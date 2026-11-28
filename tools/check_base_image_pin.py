@@ -55,6 +55,7 @@ NODE_URL_RE = re.compile(r"^https://nodejs\.org/dist/v(?P<ver>[0-9]+\.[0-9]+\.[0
 NODE_SHA_RE = re.compile(r"^sha256 (?P<sha>[0-9a-f]{64})$")
 ARG_RE = re.compile(r"^\s*ARG\s+(?P<name>[A-Z_][A-Z_0-9]*)=(?P<val>[^\s#]+)\s*$", re.M)
 NODE_ARGS = ("NODE_TARBALL", "NODE_SHA256")
+SUPPORT_PIN_REL = os.path.join("docker", "support.pin")
 
 
 def read_pin(root=HERE):
@@ -218,6 +219,41 @@ def node_url_reachable(url):
         return True, f"could not reach the URL ({type(e).__name__}); the pin is unaffected"
 
 
+def read_support_pin(root=HERE):
+    """-> (entries, None) where entries is [(url, sha)], or (None, None) if absent.
+
+    Each line is `<url> <sha256>`; a .deb URL with a version in the name is the
+    shape this file is for. A line without a digest is refused, because a URL alone
+    pins nothing - the file it names can be replaced.
+    """
+    path = os.path.join(root, SUPPORT_PIN_REL)
+    if not os.path.exists(path):
+        return None, None
+    entries = []
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) != 2:
+            if len(parts) == 1 and parts[0].endswith(".deb"):
+                return None, (f"{SUPPORT_PIN_REL.replace(os.sep, '/')} line {line!r} has no "
+                              "sha256; a URL without a digest pins nothing")
+            return None, (f"{SUPPORT_PIN_REL.replace(os.sep, '/')} line {line!r} is not "
+                          "`<url> <sha256>`")
+        url, sha = parts
+        if not url.startswith("https://") or not url.endswith(".deb"):
+            return None, (f"{SUPPORT_PIN_REL.replace(os.sep, '/')} line {url!r} is not an "
+                          "https URL to a .deb")
+        if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            return None, (f"{SUPPORT_PIN_REL.replace(os.sep, '/')} line {sha!r} is not a "
+                          "64-hex sha256; a URL without a digest pins nothing")
+        entries.append((url, sha))
+    if not entries:
+        return None, f"{SUPPORT_PIN_REL.replace(os.sep, '/')} holds no pinned downloads"
+    return entries, None
+
+
 def main(argv=None, root=HERE):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--registry", action="store_true",
@@ -272,6 +308,21 @@ def main(argv=None, root=HERE):
             return 1
         print(f"OK   Dockerfile quotes the pinned Node tarball ({node_url.rsplit('/', 1)[-1]}, "
               f"sha256 {node_sha[:12]}…)")
+
+    support, support_err = read_support_pin(root)
+    if support_err:
+        print("FAIL", support_err)
+        return 1
+    if support is None:
+        print("NOTE no docker/support.pin: this tree pins no shared libraries")
+    else:
+        text = open(os.path.join(root, DOCKERFILE_REL), encoding="utf-8").read()
+        if "install-pinned.py" not in text or "support.pin" not in text:
+            print("FAIL docker/support.pin exists but the Dockerfile never installs it")
+            print("     the pin is only a pin if the build reads it: COPY it in and call")
+            print("     install-pinned.py --support with that path")
+            return 1
+        print(f"OK   {len(support)} pinned .deb(s), installed by install-pinned.py at build time")
 
     if not args.registry:
         print("NOTE registry not checked (--registry asks whether this digest still resolves)")

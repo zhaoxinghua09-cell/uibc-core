@@ -163,3 +163,46 @@ def test_a_tree_without_the_node_pin_is_merely_a_note(tmp_path):
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "does not claim a second interpreter" in proc.stdout
 
+
+# --- the shared libraries the pinned Node needs ------------------------------
+#
+# The first image installed Node and then died on `libatomic.so.1`, because Debian
+# slim does not carry the two libraries the official build links dynamically. The
+# fix is two pinned .deb files, not `apt-get install`: an unpinned Debian package
+# would break the same claim the base image pin makes.
+
+DEB = "https://deb.debian.org/debian/pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_amd64.deb"
+DEB_OK = f"{DEB} {NODE_SHA}\n"
+DF_WITH_SUPPORT = (DF_WITH_NODE +
+                   "COPY docker/install-pinned.py docker/support.pin /tmp/\n")
+
+
+def _tree3(tmp_path, dockerfile_text, support_text=None, node_text=NODE_OK):
+    root = _tree2(tmp_path, REF + "\n", dockerfile_text, node_text)
+    if support_text is not None:
+        (tmp_path / "docker" / "support.pin").write_text(support_text, encoding="utf-8")
+    return root
+
+
+def test_the_repository_pins_its_shared_libraries(tmp_path):
+    support, err = pin.read_support_pin(ROOT)
+    assert err is None, err
+    assert support, "no pinned libraries"
+    for url, sha in support:
+        assert url.endswith(".deb") and len(sha) == 64
+
+
+def test_a_library_url_without_a_digest_is_refused(tmp_path):
+    root = _tree3(tmp_path, DF_WITH_SUPPORT, DEB + "\n")
+    _, err = pin.read_support_pin(root)
+    assert err and "pins nothing" in err
+
+
+def test_a_support_pin_the_dockerfile_never_installs_is_red(tmp_path):
+    root = _tree3(tmp_path, DF_WITH_NODE, DEB_OK)      # Dockerfile has no COPY/RUN
+    proc = subprocess.run([sys.executable, MODULE, "--root", root],
+                          capture_output=True, text=True)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "never installs it" in proc.stdout
+
+

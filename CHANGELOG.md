@@ -1,3 +1,12 @@
+## 未发布 — 2026-11-29（人读的那一层不再丢限定词，并补上两笔 ADR 欠账）
+
+- **为什么做这件事**：V30 人因审计把机器视图（`verify` 的 JSON）与人读视图（`explain`）逐行比对，发现的是反向失效：**机器视图带着限定词，可读视图把它丢了**。`verify` 写 `PASS(unanchored)`、附 8 条 `limitations` 与 `checked`/`not_checked`；`explain` 首行只印 `result: PASS`，其余全丢，末行停在 "Violations were detected" 没有下一步。采购或法务看截图，看到的是最缺限定词的那一张。
+- **`explain` 四处改动（只动呈现层）**：首行改打 `result_label`（`PASS` → `PASS(unanchored)`）；legacy seal 的覆盖警告（原先藏在 S6 一条 PASS 的 `detail` 尾部）提升为检查列表上方的 `WARNINGS: S6_LEGACY_SEAL_COVERAGE`；末尾固定输出 `not checked:`（来自 `not_checked`）与 `next:`（`_next_action` 由 `result`/`result_scope` 推出，不与判决矛盾）；`verify-dir` 汇总行由 `1/2 packages PASS` 改为 `1/2 packages PASS(unanchored)`，passing 集合 scope 不一致时打印混合形式 `PASS (1x ...)` 而不合并成一个词。
+- **判决不变**：`verify` 的 `result` / `result_scope` / `result_label` / `warnings`（仍为 `[]`）、退出码 0/1/3、检查顺序、S1–S19 逻辑一行未动。人读层不得因可读而更乐观，机器层不得因改文案而变化。
+- **两笔 ADR 欠账**：`docs/adr/ADR-002-verdict-scope.md` 补记 MB-01（`2b964bb` / PR #608）的 `result_scope` 语义变更——该变更当时未附语料差异与受影响实现清单，直接违反 `GOVERNANCE.md` §4；本 ADR 只记录、不追认授权，并列出受影响实现七处。`docs/adr/ADR-003-verdict-presentation.md` 把上述四条呈现不变量写成可审的契约，并写明边界：不解析证据正文（保留对注入的结构性免疫），不给状态上色（全库 0 处 ANSI）。
+- **回执重封**：改 `cli.py` 立即触发 `outsider_rerun --check` 报 `DRIFT`（`receipt e1b3c67f6864 now 334abffe91cf`），证明回执真在约束内容。按正当流程提交（`daf0824`）→ `--run`（`OUTSIDER OK tree=0f1347dfd3da steps=4`）→ 重渲染看板（`BOARD OK: 2561 files, 10 gates`）→ 提交回执（`9084f37`）。**重封是同操作者干跑，不是外人实测。**
+- **测试**：2412 passed / 2 failed / 31 skipped；两个失败均为环境缺可执行（`git rebase` 环境、node 运行时），在干净树上同样失败，不属本次改动。
+
 ## 未发布 — 2026-11-28（三种报告格式补齐 JSON Schema，五种形状一个判器）
 
 - **为什么做这件事**：上一件收尾时，`uibc-mcp-authz-report/1`、`uibc-revocation-list-report/1`、`uibc-key-revocation-list-report/1` 只是"自描述"的 JSON——没有 schema，`tools/report_lint.py` 也不认它们。一个格式对外承诺了形状却没人能机器核，等于承诺只在自家脚本记得的时候成立。

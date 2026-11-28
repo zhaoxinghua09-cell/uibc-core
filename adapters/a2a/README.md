@@ -60,7 +60,7 @@ Extra surfaces in this mode:
 | `gateway/state` (RPC) | 6.1.3 | state snapshot + audit count |
 | `gateway/discover` / `GET /agents?q=` | 6.2.1, 6.2.2 a | lookup, enabled-only, ranking basis and score returned |
 | `GET /agent-record.json` | 7.2.1 b | Agent Card + registration merged into one record |
-| `X-AUIB-Trace-Id` & co. | 7.3.1 d, 9.1.2 a/d | inherited from upstream, generated when absent, echoed back |
+| `X-AUIB-Trace-Id` & co. | 7.3.1 d, 9.1.2 a/d | inherited from upstream, generated when absent, echoed back — except a value outside `[A-Za-z0-9._-]` or over 128 bytes, which is replaced whole because it is sent back in a header |
 | `gateway/transform` | 7.2.2 a/b/e | JSON ↔ XML with type markers and a round-trip gate; drift is refused, not forwarded |
 | `gateway/route` / `gateway/routes` | 8.1.1 a/b, 8.1.2 a/b | versioned route table with pointer rollback; routing decisions return threshold, candidates and score |
 | `gateway/specs` | 7.1.1 b | tool descriptor parse + validation (name, description, inputSchema, required) |

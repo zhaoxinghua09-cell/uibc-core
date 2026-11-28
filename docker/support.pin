@@ -1,0 +1,27 @@
+# support.pin - the two shared libraries the pinned Node binary needs, also pinned.
+#
+# Why this file: Node's official linux-x64 build links libstdc++.so.6 and
+# libatomic.so.1 dynamically. python:3.13-slim-bookworm is Debian slim and ships
+# neither, so the first container run of this change died with
+#
+#   node: error while loading shared libraries: libatomic.so.1: cannot open shared
+#   object file: No such file or directory
+#
+# The obvious fix (apt-get install libatomic1 libstdc++6) would put two unpinned
+# Debian packages into an image whose claim is that its contents are fixed, and
+# "bookworm's current libatomic1" is a different fact next month. So the two .deb
+# files are pinned by sha256 of their bytes, the same rule as the Node tarball:
+# the installer refuses bytes that do not match, and dpkg is only asked to unpack
+# what already matched.
+#
+# Source: deb.debian.org, the gcc-12 pool that bookworm itself ships
+# (12.2.0-14+deb12u1, the security-updated build). Downloaded 2026-11-29.
+# Sizes: libatomic1 9,376; libstdc++6 612,604; libgcc-s1 49,856 bytes.
+# libgcc-s1 is the C++ runtime's own dependency (`libgcc_s.so.1`); it is pinned here
+# rather than assumed to be in the base, because "probably present" is not the claim.
+#
+# Format: one per line, `<url> <sha256>`. Comments and blank lines ignored.
+
+https://deb.debian.org/debian/pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_amd64.deb fbd4e154a6b444229ea002cc209df099209c0adc09102e5fd21239a3d2b55e2d
+https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_amd64.deb 5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d
+https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_amd64.deb 3016e62cb4b7cd8038822870601f5ed131befe942774d0f745622cc77d8a88f7

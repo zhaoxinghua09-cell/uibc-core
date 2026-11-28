@@ -160,7 +160,7 @@ two points each. This is the receipt's <code>parity</code> step, on the page.</p
 <tr><th>what</th><th>value</th></tr>
 <tr><td>repositories pinned and re-scored</td><td class="num" id="v-repos"></td></tr>
 <tr><td>dimensions</td><td class="num" id="v-dims"></td></tr>
-<tr><td>best competitor</td><td class="num" id="v-best"></td></tr>
+<tr><td>best competitor (text-visible evidence)</td><td class="num" id="v-best"></td></tr>
 <tr><td>this repository</td><td class="num" id="v-ours"></td></tr>
 <tr><td>repositories scoring zero</td><td class="num" id="v-zero"></td></tr>
 </table>

@@ -788,7 +788,14 @@ def check(snap):
     if fails:
         print(f"\nPARITY FAIL ({len(fails)} problem(s))")
         return 1
-    print(f"PARITY OK: {len(repos)} repositories pinned and re-scored, best competitor {best}/10, "
+    # The summary line is the only part of this tool most readers will ever
+    # see, and it is the line that gets pasted into a receipt and a board.
+    # The page says "text-visible evidence, not team ability" and computes a
+    # denominator-capped variant; leaving both out of the summary would ship
+    # the one number the page spends a paragraph qualifying.
+    print(f"PARITY OK: {len(repos)} repositories pinned and re-scored, "
+          f"best competitor {best}/10 (text-visible evidence only; per-dimension "
+          f"maxima differ - see docs/COMPETITOR-EVIDENCE-LINES.md), "
           f"this repository 10/10")
     return 0
 

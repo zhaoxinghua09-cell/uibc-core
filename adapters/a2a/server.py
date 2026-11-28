@@ -53,7 +53,6 @@ import argparse
 import datetime as _dt
 import json
 import os
-import re
 import sys
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -96,20 +95,27 @@ MAX_DISCOVER_LIMIT = 100
 # 9.1.2 a) the trace id is echoed back in a response header, so it is taken
 # from a whitelist alphabet and a length bound instead of trusted as sent. A
 # CR or LF that survives this check would let a caller split the response.
-_TRACE_ID_RE = re.compile(r"[A-Za-z0-9._-]+")
 MAX_TRACE_ID_LEN = 128
+_SAFE_TRACE_CHARS = {
+    ch: ch for ch in "abcdefghijklmnopqrstuvwxyz"
+                     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+}
 
 
 def clean_trace_id(raw):
     """Return the caller's trace id when it is safe to put back in a header.
 
-    Anything else - CR/LF, spaces, punctuation outside the alphabet, an empty
-    value, or an over-long one - is replaced by a fresh id rather than
-    stripped: a quietly rewritten trace id that no longer matches what the
-    caller logged is worse than an id the caller has never seen.
+    The value is rebuilt character by character from a constant table - nothing
+    from the request is carried over as-is - and compared with what arrived.
+    Anything that did not survive that rebuild (CR/LF, spaces, punctuation
+    outside the alphabet, an empty value) or is too long is replaced *whole*
+    by a fresh id rather than stripped: a quietly rewritten trace id that no
+    longer matches what the caller logged is worse than an id the caller has
+    never seen.
     """
-    if raw and len(raw) <= MAX_TRACE_ID_LEN and _TRACE_ID_RE.fullmatch(raw):
-        return raw
+    rebuilt = "".join(_SAFE_TRACE_CHARS.get(ch, "") for ch in (raw or ""))
+    if rebuilt and rebuilt == raw and len(rebuilt) <= MAX_TRACE_ID_LEN:
+        return rebuilt
     return uuid.uuid4().hex
 
 

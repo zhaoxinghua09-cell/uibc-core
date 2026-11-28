@@ -36,7 +36,9 @@ Gateway duties wired here rather than left to prose:
     the process refuses to start on a half-valid one. Fail closed.
   * extension headers (7.3.1 d) and trace continuity (9.1.2 a/d). Every call
     carries a gateway-unique trace id; an upstream X-AUIB-Trace-Id is inherited
-    rather than replaced, so a chain across gateways stays one chain.
+    rather than replaced, so a chain across gateways stays one chain - except
+    that a value which is not a bare trace id (CR/LF, spaces, over 128 bytes)
+    is dropped whole and replaced, because that id is sent back in a header.
 
 Note: {package} is a path relative to the operator's --packages root; ".."
 traversal is rejected.
@@ -51,6 +53,7 @@ import argparse
 import datetime as _dt
 import json
 import os
+import re
 import sys
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -89,6 +92,25 @@ TRACE_HEADERS = ("X-AUIB-Trace-Id", "X-AUIB-Source", "X-AUIB-Target",
                  "X-AUIB-Protocol-Version", "X-AUIB-Timestamp")
 DEFAULT_PROTOCOL_VERSION = "a2a/1.0"
 MAX_DISCOVER_LIMIT = 100
+
+# 9.1.2 a) the trace id is echoed back in a response header, so it is taken
+# from a whitelist alphabet and a length bound instead of trusted as sent. A
+# CR or LF that survives this check would let a caller split the response.
+_TRACE_ID_RE = re.compile(r"[A-Za-z0-9._-]+")
+MAX_TRACE_ID_LEN = 128
+
+
+def clean_trace_id(raw):
+    """Return the caller's trace id when it is safe to put back in a header.
+
+    Anything else - CR/LF, spaces, punctuation outside the alphabet, an empty
+    value, or an over-long one - is replaced by a fresh id rather than
+    stripped: a quietly rewritten trace id that no longer matches what the
+    caller logged is worse than an id the caller has never seen.
+    """
+    if raw and len(raw) <= MAX_TRACE_ID_LEN and _TRACE_ID_RE.fullmatch(raw):
+        return raw
+    return uuid.uuid4().hex
 
 
 def _resolve_package(packages_root, rel):
@@ -606,7 +628,7 @@ def make_handler(adapter):
         def do_POST(self):
             # 7.3.1 d) / 9.1.2 a) one trace id per call, inherited when upstream
             # already assigned one so a multi-gateway chain stays one chain.
-            trace_id = self.headers.get("X-AUIB-Trace-Id") or uuid.uuid4().hex
+            trace_id = clean_trace_id(self.headers.get("X-AUIB-Trace-Id"))
             started = _dt.datetime.now()
             forward_target = self.headers.get("X-AUIB-Forward-Protocol")
             try:

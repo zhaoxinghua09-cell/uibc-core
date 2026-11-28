@@ -97,6 +97,20 @@ class RegistryServerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_registry(self.tmp, "bogus")
 
+    # 10. a traversal-shaped name is an unknown name, not a path (the file name
+    # comes from REGISTRY_FILES, so there is no string to concatenate)
+    def test_10_traversal_name_raises_value_error(self):
+        for hostile in ("../revocations", "revocations/../revocations",
+                        "..", "certificates.jsonl", "\\revocations"):
+            with self.assertRaises(ValueError, msg=hostile):
+                load_registry(self.tmp, hostile)
+
+    # 11. same over HTTP: 404, and no entry ever leaves the registry dir
+    def test_11_traversal_over_http_404(self):
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            self._get("/registry/%2e%2e%2frevocations")
+        self.assertEqual(cm.exception.code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -532,3 +532,17 @@ The same sixteen bytes are replayed by two independent readers —
 `uibc_core/profile2.py` and `tools/verify-js/profile2.mjs` — and the Node reader
 does not import the Python one's helpers. A disagreement between them fails
 `tests/test_profile2.py`.
+
+A third check exists for a reader who trusts neither: `tools/check_inclusion_byhand.py`
+uses only the Python standard library, decodes the COSE structure by hand, and folds
+the tree from the package's own digests. It confirms the four `OK` cases, reproduces
+the refusals that turn on a leaf, an index or a tree size, and skips the four cases
+whose answer lives in a signature, an issuer list or a registered value rather than
+guessing at them.
+
+That the two readers agree is a claim about a specific machine only if it is tested
+on one. The first run of this repository on Linux found that the Node reader had
+normalised evidence paths to a Windows separator and therefore called every declared
+file undeclared; the two readers agreed on Linux only after that was fixed
+(`tools/verify-js/profile.mjs`, `tools/verify-js/profile2.mjs`). Agreement across
+platforms is now a tested statement, not an assumption.

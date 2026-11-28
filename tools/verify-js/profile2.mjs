@@ -122,7 +122,7 @@ function packageFacts(pkgDir) {
     const rel = entry.path;
     const ch = entry.content_hash;
     if (!rel || !ch) { problems.push("entry without path or content_hash"); continue; }
-    declared.add(rel.split("/").join("\\"));
+    declared.add(rel.split("\\").join("/"));
     const full = join(pkgDir, "evidence", rel);
     if (!existsSync(full) || !statSync(full).isFile()) {
       problems.push("declared file missing: " + rel);
@@ -139,7 +139,7 @@ function packageFacts(pkgDir) {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) { walk(full); continue; }
-      const rel = relative(join(pkgDir, "evidence"), full);
+      const rel = relative(join(pkgDir, "evidence"), full).split("\\").join("/");
       if (rel === "index.json") continue;
       if (!declared.has(rel)) problems.push("undeclared file under evidence/: " + rel);
     }

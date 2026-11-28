@@ -86,6 +86,39 @@ Windows 有另一种目录链接：**junction（目录联接）**，普通用户
 | Windows 并发 + 审计（8 项） | **OK**，msvcrt 分支已实走 |
 | Windows 全量 393 项 | **OK (skipped=15)**，完整包实测 |
 | Windows S4 目录联接（junction）逃逸 | **已测**，S4 FAIL 抓住（`islink=False` 仍被抓） |
+| Linux 上的第二语言读者（Node） | **已测**（`41fb821`，首跑 4 红 → 修后 0 红），见下节 |
 | macOS | **未跑** |
 | 跨进程（同一机器） | 已测，200/200 |
 | 跨机器 / 网络挂载 | 未测，且 flock 在部分 NFS 上不生效 |
+
+## 反向的一次：Linux 首跑，抓的是 Node 读者的路径分隔符
+
+`2026-11-29`｜Linux（Python 3.12.11 / Node 22.23.4）｜对象 `41fb821`
+
+上面几节都是"在 Linux 上写的代码拿到 Windows 上验"。这一节反过来：**一套只在 Windows 上验过的东西，被拿到 Linux 上跑，红了 4 条。**
+
+```
+2171 passed, 4 failed, 12 skipped in 534.77s
+```
+
+4 条全部落在第二语言读者的测试里（`tests/test_profile2.py::TestSecondLanguage`、`tests/test_profile_vectors.py::TestSecondLanguage`）。现场是 `v1-receipt` 一例：Python 读者判 `FAIL_MALFORMED`，Node 读者判 `FAIL_PACKAGE`。
+
+追下去，原因不在 Merkle，也不在 COSE，在文件路径：`packageFacts()` 把索引里声明的相对路径统一改写成反斜杠（`rel.split("/").join("\\")`），而遍历目录拿到的相对路径用的是运行平台的分隔符。Windows 上两边都是反斜杠，对得上；Linux 上遍历侧是正斜杠，两边集合对不上，**每个已声明文件都被当成"未声明文件"**，整个包被判坏。
+
+改起来是 4 行——两处把归一化方向反过来，两处给遍历侧补上归一化（`tools/verify-js/profile.mjs`、`tools/verify-js/profile2.mjs`）：
+
+```javascript
+- const norm = rel.split("/").join("\\");
++ const norm = rel.split("\\").join("/");
+- const rel = relative(join(pkgDir, "evidence"), full);
++ const rel = relative(join(pkgDir, "evidence"), full).split("\\").join("/");
+```
+
+修后同一台机器：`2175 passed, 12 skipped, 0 failed in 541.83s`，`/2` 16 例、`/1` 12 例、新鲜度 8 组、32 例语料轴覆盖全部两读者同判。
+
+两条结论，都写在这里而不是留在口头：
+
+1. **"两个读者逐例一致"这句话此前只是 Windows 上的事实。** 只有在第二个平台上跑过，它才是跨平台的事实；这也正是本节存在的理由。
+2. **归档字节不跨平台可重现。** 同一提交 `41fb821`、同为 3073 个成员，Windows 上 `3,694,390 B / 458d2dd28990f52d`，Linux 上 `3,690,773 B / ef6116707ccc078f`。所以钉版本只能钉**提交号 + 成员数**，不能钉 tar 字节哈希；任何材料里出现"tar 的 sha256 是这个"的写法，都要同时写明它属于哪台机器。
+
+顺带一条：Linux 上引用探活得 52/57，未直达的 5 条里 4 条是 403（机房 IP 被网关拦）、1 条 imdrf 超时；同样这 4 条 URL 在 Windows 家机上是 200。**403 记"网关拦截"，不记"链接失效"**——这条与 `docs/CITATION-REACHABILITY.md` 里的引用三态是同一件事。

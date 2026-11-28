@@ -780,6 +780,22 @@ def cmd_verify(args):
     sys.exit(code)
 
 
+def _summary_label(passing_labels):
+    """The consolidated word for packages that passed, carrying its scope.
+
+    `1/2 packages PASS` reads the same whether the one passing package proved
+    internal consistency only or was pinned to an out-of-band key. Those are
+    different assurances, so the summary may not collapse them. If the passing
+    set mixes scopes, the mix is printed instead of one word.
+    """
+    if not passing_labels:
+        return "PASS"
+    if len(passing_labels) == 1:
+        return next(iter(passing_labels))
+    parts = ", ".join(f"{n}x {lab}" for lab, n in sorted(passing_labels.items()))
+    return f"PASS ({parts})"
+
+
 def cmd_verify_dir(args):
     """Verify every immediate subdirectory, one report line per package.
 
@@ -801,6 +817,7 @@ def cmd_verify_dir(args):
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     failed = []
     not_a_package = []
+    passing_labels = {}
     judged = 0
     for name in names:
         pkg = os.path.join(root, name)
@@ -829,6 +846,9 @@ def cmd_verify_dir(args):
             print(f"{name}: ERROR {str(exc)[:120]}", file=sys.stderr)
             continue
         code = 0 if report["result"] == "PASS" else 1
+        if code == 0:
+            lab = report.get("result_label") or report["result"]
+            passing_labels[lab] = passing_labels.get(lab, 0) + 1
         if getattr(args, "report", None):
             _append_line(args.report, _report_line(name, report, code))
         if code:
@@ -836,7 +856,8 @@ def cmd_verify_dir(args):
             print(f"{name}: {report.get('result_label', report['result'])} "
                   f"failed {_failed_checks(report)}",
                   file=sys.stderr)
-    print(f"{judged - len(failed)}/{judged} packages PASS")
+    print(f"{judged - len(failed)}/{judged} packages "
+          f"{_summary_label(passing_labels)}")
     if not_a_package:
         print("not checked: %d child(ren) carry no manifest.json (%s)"
               % (len(not_a_package), ", ".join(not_a_package)), file=sys.stderr)
@@ -1401,6 +1422,30 @@ def cmd_emit_cose(args):
     sys.exit(0 if valid == count else 1)
 
 
+def _next_action(report):
+    """One sentence for a person: what to do after reading this verdict.
+
+    The verdict answers "is this package consistent". It does not answer
+    "and now what", which is the question a reader actually has. V30 audit:
+    `explain` printed a bare `PASS` and stopped at "Violations were detected",
+    leaving the reader with no next step.
+    """
+    result = report.get("result")
+    scope = report.get("result_scope") or report.get("trust_level") or ""
+    if result == "PASS":
+        if scope == "unanchored":
+            return ("pin the owner key out of band (--pubkey) to turn "
+                    "PASS(unanchored) into PASS(anchored): an unanchored PASS "
+                    "proves internal consistency only")
+        return ("none for this package; re-run with --expect-head to catch "
+                "replacement by an older self-consistent package")
+    if result == "INCONCLUSIVE":
+        return ("supply the input named in the non-PASS checks above, then "
+                "re-run; INCONCLUSIVE is not a pass")
+    return ("fix the failing check(s) above and re-seal; the evidence_root "
+            "will change, so update any root you have pinned")
+
+
 def cmd_explain(args):
     """The same verifier, printed for a person.
 
@@ -1417,8 +1462,26 @@ def cmd_explain(args):
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     report = verify(pkg, key=key, pubkey=pubkey,
                     expect_head=getattr(args, "expect_head", None))
-    print(f"result: {report['result']}   verifier: {report['verifier_id']} "
+    # A bare `PASS` here is the single highest-risk output in the product:
+    # `verify` says PASS(unanchored), this view said PASS. Same verdict, and
+    # only the machine view carried the qualifier.
+    label = report.get("result_label") or report["result"]
+    print(f"result: {label}   verifier: {report['verifier_id']} "
           f"{report['verifier_version']}")
+    for w in (report.get("warnings") or []):
+        if isinstance(w, dict):
+            print(f"WARNINGS: {w.get('code', '')}: {w.get('detail', '')}")
+        else:
+            print(f"WARNINGS: {w}")
+    # A legacy seal is a PASS whose coverage is narrower than the package it
+    # sits on. `verify` records that in the S6 detail; a reader scanning the
+    # checks for "PASS" never meets it, so it is lifted to the top here.
+    for c in report.get("checks", []):
+        if c.get("id") == "S6" and "coverage=legacy" in (c.get("detail") or ""):
+            print("WARNINGS: S6_LEGACY_SEAL_COVERAGE: seal covers identity+manifest "
+                  "only; lifecycle tampering is not signed (S3 semantics are the "
+                  "only guard) - re-seal at the lifecycle-bound format to close it")
+            break
     print()
     for c in report["checks"]:
         b = c.get("basis") or {}
@@ -1435,6 +1498,13 @@ def cmd_explain(args):
     out = report.get("statement") or ""
     if out:
         print(out)
+    nc = report.get("not_checked") or []
+    if nc:
+        print()
+        print("not checked: " + "; ".join(nc))
+    nxt = _next_action(report)
+    if nxt:
+        print("next: " + nxt)
     sys.exit(0 if report["result"] == "PASS" else 1)
 
 

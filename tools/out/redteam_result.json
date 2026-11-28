@@ -1,7 +1,7 @@
 {
   "meta": {
     "probe": "redteam",
-    "generated_at_utc": "2026-11-28T14:33:45Z"
+    "generated_at_utc": "2026-11-28T17:05:28Z"
   },
   "cases": [
     {
@@ -85,7 +85,7 @@
       "expect": "PASS 且耗时线性可接受",
       "result": "PASS",
       "failed_checks": [],
-      "note": "trust=unanchored elapsed=56.0ms"
+      "note": "trust=unanchored elapsed=60.0ms"
     },
     {
       "id": "RT09",

@@ -16,7 +16,7 @@ Status: PROPOSAL. Not a ratified standard. Verification results are scoped proof
 a PASS means "no violation detected within the observed evidence boundary".
 """
 
-__version__ = "0.5.8"
+__version__ = "0.6.0"
 # A version string that is a literal, not a lookup. A clean `git clone` with
 # no installed distribution must still report the same identifier; deriving it
 # from installed package metadata made an outsider see "0.0.0-proposal"
@@ -72,4 +72,5 @@ def _module_bodies(directory):
 def spec_id() -> str:
     """`<version>@<12 hex>` — the label plus the bytes it names."""
     return "%s@%s" % (SPEC_VERSION, impl_digest()[:12])
+
 

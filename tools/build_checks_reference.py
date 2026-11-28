@@ -94,6 +94,10 @@ def build():
             dm = _DETAIL_RE.search(chunk)
             if dm:
                 detail = " ".join(dm.group(2).split())[:160]
+                # The source text is a %-format template, not a message. Print
+                # the template, not the placeholders: a doc that says "%d
+                # entr(y/ies)" is asking the reader to guess the unit.
+                detail = detail.replace("%d", "n").replace("%s", "...")
                 break
         # the nearest draft reference above or below, and only if close: a
         # draft mentioned 60 lines away is not this check's basis

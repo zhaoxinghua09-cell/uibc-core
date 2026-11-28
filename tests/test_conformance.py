@@ -42,10 +42,27 @@ class TestConformanceSuite(unittest.TestCase):
         self.assertGreaterEqual(len(man["cases"]), 34)
         # A skipped case is allowed only with a stated reason: silence is the
         # defect this rule exists to catch, an explained skip is not.
+        #
+        # The rule used to demand one exact string. Measured 2026-11-29: the
+        # exporter had grown per-attack reasons (SKIP_REASON in
+        # tools/export_conformance.py) while this assertion still expected the
+        # generic sentence, so a corpus rebuilt from the committed tool failed a
+        # test that the committed corpus passed -- two sources of truth for one
+        # field. The fix is to read the vocabulary from where it is defined: a
+        # skip reason must be the generic sentence or one the exporter documents
+        # for that attack, so a free-text excuse still fails.
+        sys.path.insert(0, os.path.join(_REPO, "tools"))
+        import export_conformance as ec
+        _generic = "no check fired; not exportable as a vector"
         for skip in man.get("skipped", []):
-            self.assertEqual(skip.get("reason") or "", "no check fired; not exportable as a vector",
-                             skip.get("attack"))
-            self.assertTrue(skip.get("attack"), "a skipped case must be named")
+            attack = skip.get("attack")
+            reason = (skip.get("reason") or "").strip()
+            self.assertTrue(attack, "a skipped case must be named")
+            self.assertTrue(reason, "a skipped case must state a reason: %s" % attack)
+            documented = ec.SKIP_REASON.get(attack)
+            self.assertIn(reason, (documented, _generic),
+                          "%s: reason is neither the documented one nor the "
+                          "generic sentence: %r" % (attack, reason))
         mutated = [c for c in man["cases"] if c.get("expect") != "accept"]
         positive = [c for c in man["cases"] if c.get("expect") == "accept"]
         self.assertGreaterEqual(len(positive), 5, "the suite needs both halves")
@@ -131,3 +148,4 @@ def _digest(pkg):
 
 if __name__ == "__main__":
     unittest.main()
+

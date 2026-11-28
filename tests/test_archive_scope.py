@@ -40,9 +40,9 @@ class TestArchiveScope(unittest.TestCase):
 
     def test_fourteen_ids_are_not_in_the_archive(self):
         unsupported = self.r["not_supported_by_the_doi"]
-        for cid in ("S7", "S8", "S9", "S10", "S13", "S16", "S18", "S19"):
+        for cid in ("S7", "S8", "S9", "S10", "S13", "S16", "S18", "S19", "S20"):
             self.assertIn(cid, unsupported)
-        self.assertEqual(len(unsupported), 14)  # S0 plus S7-S19
+        self.assertEqual(len(unsupported), 15)  # S0 plus S7-S20
 
     def test_nothing_vanished(self):
         self.assertEqual(self.r["checks_that_vanished"], [])
@@ -83,20 +83,22 @@ class TestTheGapIsClosed(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.path = os.path.join(_REPO, "docs", "ARCHIVE-BASELINE-0.4.2.json")
+        cls.path = os.path.join(_REPO, "docs", "ARCHIVE-BASELINE-0.6.0.json")
         with open(cls.path, encoding="utf-8") as f:
             cls.baseline = json.load(f)
         cls.r = ccs.build(cls.path)
 
     def test_the_new_baseline_is_also_a_measurement(self):
         self.assertEqual(len(self.baseline["verify_py_sha256"]), 64)
-        self.assertEqual(self.baseline["verify_py_bytes"], 69835)
+        # 0.6.0 is 79,192 bytes (1,479 lines): the archive now carries S20 too.
+        # The 0.4.2 figures (69,835 bytes) stay in ARCHIVE-BASELINE-0.4.2.json.
+        self.assertEqual(self.baseline["verify_py_bytes"], 79192)
         self.assertTrue(self.baseline["limits_of_this_measurement"])
 
     def test_the_new_archive_carries_every_current_check(self):
         self.assertEqual(self.r["not_supported_by_the_doi"], [])
         self.assertEqual(self.r["checks_that_vanished"], [])
-        for cid in ("S7", "S12", "S16", "S19"):
+        for cid in ("S7", "S12", "S16", "S19", "S20"):
             self.assertIn(cid, self.r["supported_by_the_doi"])
 
     def test_the_old_baseline_is_still_honest_about_itself(self):
@@ -117,3 +119,4 @@ def text_of(path):
 
 if __name__ == "__main__":
     unittest.main()
+

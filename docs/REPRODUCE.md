@@ -17,7 +17,7 @@ python3 tools/build_reproduce.py
 | 5-3 | 36 attacks / 34 caught / 32 isolated | `python3 tools/check_matrix.py --json` | `attacks=37  caught=35  isolated=32  unreached=0` | 0 |
 | 5-4 | reason counts under the same attacks | `python3 tools/compare_diagnostics.py --json` | `compared attacks=0  ours reasons=0  theirs reasons=0` | 0 |
 | 5-5 | three distribution channels 6/6/20 | `python3 tools/check_release_parity.py --json` | `archive (DOI)=6  package (pip)=6  repository=21` | 0 |
-| 5-6 | hot-path latency | `python3 tools/latency_per_call.py --json` | `median_ms=17.678  p99_ms=26.889  n=300` | 0 |
+| 5-6 | hot-path latency | `python3 tools/latency_per_call.py --json` | `median_ms=17.579  p99_ms=26.661  n=300` | 0 |
 | summary | 20 checks | `python3 -c "from uibc_core import basis; print(len([k for k in basis.BASIS if k != 'S0']))"` | `20` | 0 |
 | summary | conformance vectors | `python3 tools/run_conformance.py` | `strict 61/61   refused 55/61` | 0 |
 | summary | published numbers match the tree | `python3 tools/check_doc_facts.py` | `0 mismatch(es), 0 unmeasurable claim(s)` | 0 |

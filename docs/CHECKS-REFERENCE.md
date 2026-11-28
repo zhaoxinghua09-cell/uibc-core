@@ -47,4 +47,4 @@
 - **S17**：evidence/index.json metadata does not match
 - **S18**：evidence/index.json metadata does not match
 - **S19**：no agent_id or freshness_head.subject: a
-- **S20**：%d entr(y/ies) declare a media type outside the
+- **S20**：n entr(y/ies) declare a media type outside the

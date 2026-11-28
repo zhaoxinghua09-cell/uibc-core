@@ -1056,6 +1056,31 @@ def run_pinned(package, baseline_verdict):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # attack: a publisher who signs correctly but declares a media type outside
+    # the closed vocabulary. Nothing else about the package is wrong -- the seal
+    # verifies, the hashes match -- so only S20 can see it. This row exists
+    # because without it S20 was a check no audit attack reached, and the
+    # evidence index said so (0 red-team attacks against S20).
+    tmp = tempfile.mkdtemp()
+    try:
+        pkg = _prepare(package, tmp)
+        index_path = os.path.join(pkg, "evidence", "index.json")
+        index = _json(index_path)
+        entries = index["entries"] if isinstance(index, dict) else index
+        if entries:
+            entries[0]["media_type"] = "application/x-not-registered"
+            _dump(index_path, index)
+        checks = {c["id"]: c for c in _v(pkg)["checks"]}
+        got = checks.get("S20", {}).get("result")
+        rows.append({"name": "declare a media type outside the closed set",
+                     "expectation": "FAIL", "got": got,
+                     "failed_checks": ["S20"] if got == "FAIL" else [],
+                     "ok": got == "FAIL", "expectation_note": "",
+                     "why": "S20: the evidence index names an unregistered media "
+                            "type; the signature is fine, so S6 has nothing to say"})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     return {
         "stage": "red-team-pinned",
         "rows": rows,

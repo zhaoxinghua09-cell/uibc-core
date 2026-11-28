@@ -27,13 +27,13 @@
 | S17 | linear receipt chain | 否 | 7 | 2 | 20 |
 | S18 | policy artefact resolution | 否 | 9 | 2 | 19 |
 | S19 | freshness state | 否 | 5 | 1 | 19 |
-| S20 | media type declaration | 是 | 5 | 0 | 4 |
+| S20 | media type declaration | 是 | 6 | 1 | 5 |
 
 出厂包判定：`INCONCLUSIVE`，走到 9/21 项（未签名的包停在 S6，后面不越过去）。
 
 **每项检查都至少有一个测试文件提到**。
 
-**红队实测中从未被任何攻击抓到的检查**：S0, S20
+**红队实测中从未被任何攻击抓到的检查**：S0
 （S0 不是检查：它是验证器自身异常时的兜底条目，没有可构造的攻击，因此不计入缺口。）
 
 ## 这份索引不能证明什么

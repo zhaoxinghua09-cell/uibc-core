@@ -1,3 +1,17 @@
+## 0.6.0 — 2026-11-29（重出归档：S20 有语料了，归档门才关得上）
+
+- **为什么做这件事**：S20（media type declaration）在 0.5.8 树里是能跑的第 20 项检查，但归档里的 61 条用例一条也没打它——`tools/export_conformance.py` 当时没有 S20 用例，`test_archive_scope` 的"不覆盖清单"因此把 S20 留在缺口里。检查存在而语料不存在，等于对外件替一个没人验过的判断背书。
+- **版本 0.5.8 → 0.6.0**（`pyproject.toml`、`uibc_core/__init__.py`、`server.json` 两处）。版本动的原因是归档包的字节变了：同一个版本号配两份不同 sha 的包，是把版本号当标签用。
+- **语料重导出**：`SOURCE_DATE_EPOCH=1794700800 python tools/export_conformance.py` → `exported 61 cases, skipped 6`，同时修掉 case 59 的 digest 漂移与一条 skip reason 的措辞。`conformance/manifest.json` 仍是 61 例 / 6 skipped，skip 理由改由 `SKIP_REASON` 逐条给出。
+- **重出归档**：`build_conformance_bundle.py 0.6.0 --replace` → `cases: 477  size: 439177  sha256: b03fa51108540cb15404654b6d9f47c1d4967bd1c1f102eb41bda5a80309f509`（zip 内 477 条目，不含 `MANIFEST.sha256`）。`conformance/MANIFEST.sha256` 在 bundle **之后**重写，818 文件，`--check` 通过——顺序反了就会把 zip 自己的哈希算进树里。
+- **新 pin**：`anchors/pins/uibc-conformance-0.6.0.sha256`（sha 与 439177 bytes 三行，格式同前几个版本）。
+- **新归档基线**：`docs/ARCHIVE-BASELINE-0.6.0.json`，`doi: null`、`publication_date: null`，明写"未 Zenodo 存缴，不主张 DOI 覆盖"；实测 `verify.py` 79,192 B / 1,479 行 / `sha256:aeeb8eac…aa2e`，`archive_cases: 61`，`checks` 含 S0 与 S1–S20，`not_supported_by_the_doi` 为空。
+- **两处测试改口径**（都带注释说明理由，不是把红改成绿）：`tests/test_archive_scope.py` 的不覆盖清单 `14 → 15` 项并加入 S20（0.2.1 的 DOI 不覆盖 S0 与 S7–S20），`TestTheGapIsClosed` 改指 0.6.0 基线、`verify_py_bytes 69835 → 79192`、覆盖清单加 S20；`tests/test_conformance.py` 的 skip-reason 断言原本只认唯一一个字符串，与 exporter 的逐条理由冲突（两处真相源不一致），改为从 `tools/export_conformance.SKIP_REASON` 取词表校验，自由文本仍会红。
+- **审计侧补一条攻击**：`tools/outsider_audit.py` 的 pinned 段加"声明一个闭集外的 media type"（应为 S20 FAIL），审计攻击数 37 → 38，`docs/EVIDENCE-INDEX.md` 的 S20 行从"红队 0"变成 1。没有这条，`test_every_real_check_is_caught_by_at_least_one_attack` 会一直报 `['S20']`。
+- **派生面全部重渲染**（跑工具，不手改数字）：`docs/CHECK-MATRIX.md`、`docs/CHECKS-REFERENCE.md`（同时把抓到的 `%d`/`%s` 模板换成可读文本）、`docs/THESIS-CH5-TABLES.md`、`STATUS.md`（0.6.0 / 439177 / `b03fa511…`）、`docs/REPRODUCE.md`、`tools/out/differential-report.json`、`tools/out/redteam_result.json`、`docs/EVIDENCE-INDEX.md`。
+- **边界**：本条**没有** Zenodo 存缴，因此不主张新 DOI，`CITATION.cff` 仍钉 `version: "0.5.5"`（0.5.6 及之后都没有存缴记录，改版本号就是替没见过的字节背书）；README 的版本段同步改成 `main` 0.5.8 / 本分支 0.6.0 / PyPI 仍是 0.5.6。
+- **归档门的位置**：0.6.0 关掉的是"归档里没有 S20 用例"这一条，不是"S20 比别的检查更可靠"。归档包仍是 cases-only（不含 `uibc_core/verify.py`），基线里的 verify.py 尺寸与哈希从树里量，不从 zip 取。
+
 ## 未发布 — 2026-11-28（三种报告格式补齐 JSON Schema，五种形状一个判器）
 
 - **为什么做这件事**：上一件收尾时，`uibc-mcp-authz-report/1`、`uibc-revocation-list-report/1`、`uibc-key-revocation-list-report/1` 只是"自描述"的 JSON——没有 schema，`tools/report_lint.py` 也不认它们。一个格式对外承诺了形状却没人能机器核，等于承诺只在自家脚本记得的时候成立。

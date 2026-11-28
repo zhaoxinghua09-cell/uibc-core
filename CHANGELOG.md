@@ -1,3 +1,13 @@
+## 未发布 — 2026-11-29（证据来源判器先落码，但**不接线**）
+
+- **为什么先不接线**：设计方案原本写"新增 S20"。动手前查了一遍接线成本，发现**检查项 id 是公开 ABI**，不是内部编号：`CITATION.cff` 明写"six checks"与"S7-S19"不在已发布归档的覆盖内，`tests/test_archive_scope.py` 把这份清单钉成 14 条并断言 `not_supported_by_the_doi` 的长度。加一个 S20 不是加一行代码，是**改对外可引用的覆盖清单**，而且会立刻让那次归档的措辞失真。
+- **所以这一笔只落两种东西**：`uibc_core/provenance.py`（判一个 provenance 声明的形态与自洽，不判真伪）与 `tests/test_provenance_declaration.py`（18 个用例）。`verify.py` 一个字符没动，`checks` 数组、`result`、`result_scope`、退出码全不受影响。
+- **字段名照 SLSA 抄，不自造**：`producer`（对应 `builder.id`）、`subject_digest`、`resolved_dependencies`、`external_parameters`、`observed_at`。特别没做三件：不加 `source` 字符串（SLSA 自己写明其模型里没有 formal notion of "source"，只有 parameters 与 dependencies）；不加条目级签名（会在包内造第二个信任根）；不加任何 `trust_score`（没有分母的自评分等于邀请比较）。
+- **判什么、不判什么，写进模块 docstring**：只判必填字段在不在、digest 形态、以及**能落到包内文件上的依赖 digest 必须与字节一致**；明确不判 `producer` 是否真是它自称的那个、`observed_at` 是否真实、依赖是否完整。`validate_entry()` 在拿不到 `package_dir` 时把字节比对记为 **unjudged 而不是 FAIL**——"我核不了"不能变成"你没过"。
+- **一条跨条目规则**：两个条目声称同一主体却给出不同 digest，判为冲突。这条是"换主体"那个洞的最小拦截点。
+- **代价如实记**：`paper/paper.md` 的模块数 52 → 53（新增模块随包发行，属于事实计数，由 `test_doc_facts` 抓出，不是手改）；`docs/EVIDENCE-INDEX.md` 因静态用例数 2268 → 2286 重生。
+- **没动的**：`benchmark/corpus/cases/*` 一个没碰。所以 S20 若要接线，语料重封仍是必须付的成本，这里没有假装付过。
+
 ## 未发布 — 2026-11-29（机器层补上它一直没说的那一条警告）
 
 - **为什么做这件事**：上一笔改动把人读层修诚实了，代价是把一处不一致写进 ADR-003：`explain` 会警告 legacy seal，`report["warnings"]` 却是空数组。写下来不等于可以留着——机器通道是文档规定的门禁位置，调用方读 `warnings == []` 得到"无事"，而人在同一份包上正被警告。两个视图对同一份字节给出不同结论，这比没说更糟。

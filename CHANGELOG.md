@@ -1,4 +1,18 @@
+## 未发布 — 2026-11-28（读得了对方的第七族：授权链 20/20，且每次拒绝都指名是哪一跳、哪个成员）
+
+- **为什么做这件事**：`delegation-chain/v1` 问的是这一族里最难的一句话——**根授出的权，沿链传四手、每手都要比上一手更窄，传到末手时还包得住这个接收方吗**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegation-chain`（20 例 = allow 3 / deny 17，`corpusDigest 25218b83…`），规范对应对方 `probity-records` 的 `grants.py`（`predicate/v1/capability-grant`）。选它不是因为体量，是因为它的断言最硬：链上任意一跳放宽一点，整条链就失去根的授权。
+- **十五道检查按语料 README 的顺序落地**（`uibc_core/delegation_chain.py`，仅 stdlib）：contractId → 记录形状与时刻偏移 → 每份签名在自身 `issuerKey` 下验通 → 首份 issuer 是钉住的根、后份 issuer 是上一份 holder → 首份无 parent、后份 parent 等于上一份 body 的 digest → 判定时刻落在每份窗口内 → `maxDepth` 每跳至少降 1 → tools 子集 → 每个参数名与取值收缩 → audience 子集 → 到期不晚于父 → 预算不大于父 → 链上无吊销 digest → receiver 在末份 audience。
+- **parent 与吊销都靠重算、不读记录自述**：parent 是 `SHA-256(JCS(父 body))` 现算出来的，`revoked` 列表里比对的也是现算的 digest——一份记录无法靠"写一个和自己拼法一致的 digest"蒙过去；签名域名是 `probity-grant-v1\0`，key id 是裸公钥的 SHA-256。
+- **报告行同时带两套词表**：`reason` 是语料自己的十五个 token（答案键拿它比对），`finding` 是本读者的话——`tool_added:2:admin`、`argument_widened:3:search.region:ap`、`issuer_not_parent_holder:2`、`outside_window:1`。只说 `widens_arguments` 而不说是哪个参数，重新发证的一方根本无从改。`tools/report_lint.py` 用一张前缀→token 的表把两套词表钉在一起：同一行把 `widens_arguments` 记成 `widens_tools` 会被判不合格，而不是发出去。
+- **三处"语料没有用例、但语义必须拒"的补充**（都在自建夹具里逐个验过）：① **子授权丢掉某个参数反而更宽**——语料的封闭世界参数约定下，不带该参数就回落到工具默认值，父级那段约束等于不存在；② 同理，丢掉 audience 也是更宽，而不是"没说就都行"；③ body 或 record 里出现契约没声明的成员（例如 `cnf`）直接拒，而不是静默忽略——签名过的字段若被忽略，就等于让生产者把含义越过每一个同样忽略它的读者。
+- **两处只有实跑才看清的边界**：① 对方 `grants.py` 的 `validate_body` 会校验 `cnf`、approval、quorum 这些**本契约不带**的成员，直接把我们的记录喂给它会全拒，所以文档形状必须照契约来、不能照实现来；② 语料有一例空链，正是 `malformed_record` 的来源，说明"链长至少 1"这条得在形状检查里，不能等跑到第 4 步再靠索引越界。
+- **CLI 新增 `verify-delegation-chain`**：`--case F` 判一份 `record.json`（退出 0 allow / 1 deny / 3 读不动），`--dir D` 逐条比对 `MANIFEST.json` 的答案键，`--report` 追加 `uibc-delegation-chain-report/1`。子命令总数 24。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `08f16c3`，20 例 = allow 3 / deny 17）**：**20/20 与答案键全同**，且每条 `record.json` 的 SHA-256 都等于 manifest 声明的值——所以这一轮是对**对方发布的那串字节**判的，不是对本地改过的夹具判的。"全拒"的读者得 17/20、"全收"的得 3/20，两半分着报。
+- **测试**：`tests/test_delegation_chain.py` 54 项（测试期自签四跳链，不 vendor 对方文件）：每一族拒绝码逐个、签名/根/上一手 holder/parent/窗口/深度、五个收缩轴、吊销与接收方、以及 **8 组"两个错同时存在先报哪一个"的顺序测试**（签名先于任何收缩轴、授权先于 parent（拼接过的一跳可以带着正确 digest 却由外人签）、窗口先于深度、深度先于工具集、工具集先于参数集、参数先于 audience、audience 先于到期、到期先于预算、预算先于吊销、吊销先于 receiver）；`tests/test_delegation_chain_corpus.py` 5 项（`UIBC_DELEGATION_CHAIN_CORPUS` 门控，默认 skip），其中一条专门核对发布字节的 hash；`tests/test_report_schema_families.py` 从 20 项扩到 27 项（18 行 / 八种形状 / 新增 7 条负例）。
+- **边界**：这是我们读他们公开语料的自测，不是他们 harness 复跑；20/20 是"两边对同一份文件给出同一答案"，不是"我们的判法被他们认可"。三处补充拒绝（丢参数、丢 audience、契约外成员）语料里没有对应用例，覆盖只有我们的自建夹具。
+
 ## 未发布 — 2026-11-28（读得了对方的第六族：吊销清单的 delta 形态 52/52，两种形态并存都读）
+
 
 - **为什么做这件事**：对方 `probity-records` 在 0.10.0 起把吊销清单改成 **delta**——每份只列它**新**吊销的条目，状态要靠按 `seq` 与 `previous` 折叠整条链。这不是"另一份清单"，是"同一份清单的另一种含义"：一份已按 v1 签发的清单仍按 v1 有效，所以只认一种形态的读者会拒掉流通中的一半。规范在 `packages/probity-records/src/probity_records/revocation.py`（读到全文 348 行），语料在**另一个仓库** `probityai/probity` 的 `packages/probity-records/vectors/shared/revocation.json`（52 例，`spec/predicates/REGISTRY.md` 只登记了类型名，顺着它找不到语料）。
 - **信封不变，含义变了**：域名仍是 `probity-revocation-v1\0`，签名仍是 Ed25519 over JCS(body)，根仍由带外钉住——因此**复用** v1 的 shape/base64/时间/标识符助手与 aee 的 JCS/Ed25519，而不是抄一份：两种形态对同一串字节必须给出同一判决，只有共用同一段代码才谈得上。

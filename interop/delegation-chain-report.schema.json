@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zhaoxinghua09-cell/uibc-core/interop/delegation-chain-report.schema.json",
+  "title": "UIBC delegation chain report line",
+  "description": "One line of a JSON Lines file produced by `uibc_core.pyz verify-delegation-chain --report`. It carries the corpus' coarse token in `reason` — the field an answer key compares against — and, separately, the precise `finding` that names the grant, tool, argument or audience value behind it. Both are needed: a verdict of `widens_arguments` that does not say which argument leaves the party re-issuing a grant nothing to act on, and a finding without the coarse token cannot be compared with the suite at all. The exit code follows the suite's contract: 0 allow, 1 deny, 3 unreadable record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "vector", "result", "decision", "reason", "finding", "refused_at", "digests", "at", "verifier_id", "verifier_version", "when_utc", "exit"],
+  "properties": {
+    "format": {"const": "uibc-delegation-chain-report/1"},
+    "vector": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The corpus case id (for example `reject-issuer-swapped`) or the document this line is about."
+    },
+    "result": {
+      "enum": ["PASS", "FAIL", "ERROR"],
+      "description": "PASS only for `allow`; FAIL for any `deny`, whichever check produced it; ERROR when the record could not be read. PASS means the verdict agrees with the corpus answer key, never that the chain is trustworthy in some wider sense."
+    },
+    "decision": {
+      "enum": ["allow", "deny", null],
+      "description": "null only on an ERROR line. A denial is the reader's statement that the chain does not carry the root's authority to the receiver."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "`chain_valid` on an allowance; one of the corpus' fifteen refusing tokens otherwise: contract_id_missing, contract_id_unknown, malformed_record, signature_invalid, issuer_not_authorised, parent_mismatch, grant_not_in_window, depth_exceeded, widens_tools, widens_arguments, widens_audience, widens_expiry, widens_budget, ancestor_revoked, receiver_outside_audience."
+    },
+    "finding": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The precise reason behind `reason`: `chain_valid` on an allowance, otherwise a colon-separated fact such as `tool_added:2:admin`, `argument_widened:3:search.region:ap`, `argument_dropped:2:search.region`, `issuer_not_parent_holder:2`, `parent_not_parent_digest:2`, `expiresAt:instant_offset_missing:3`, `revoked:1`, `body_member:2:cnf`. Null only on an ERROR line."
+    },
+    "refused_at": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "The index of the grant the reader refused, counting from zero, when the finding names one; null on an allowance and on an ERROR line, and also for refusals about the record as a whole (a missing contract id, an empty chain, a receiver outside the leaf audience)."
+    },
+    "digests": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "description": "The digests, in chain order, of the grants whose canonical bytes the reader could form — `sha256` over the RFC 8785 form of the body, lowercase hex, no prefix. On an allowance this is the whole chain, so an outsider can recompute each parent link. On a denial it may be shorter: it stops at the last grant that could be canonicalised, and `refused_at` never sits further along than the digests printed. Null on an ERROR line."
+    },
+    "at": {
+      "type": ["string", "null"],
+      "description": "The instant the record asked the chain to be judged at, echoed as given. Null on an ERROR line."
+    },
+    "verifier_id": {"type": "string", "minLength": 1},
+    "verifier_version": {"type": "string", "minLength": 1},
+    "when_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "exit": {
+      "enum": [0, 1, 3],
+      "description": "The suite's contract: 0 for allow, 1 for deny, 3 for a record that could not be read. A denial never exits 0."
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Present only on an ERROR line, and required there."
+    }
+  },
+  "$comment": "Cross-field rules the subset here cannot express: PASS iff decision is allow, reason and finding are chain_valid, refused_at is null, digests has one entry per grant in the record's chain, and exit is 0; FAIL iff decision is deny, reason is one of the fifteen refusing tokens, finding names the same check (it may add detail after a colon but never contradicts the token), digests is an array of zero or more 64-hex digests and exit is 1; ERROR iff decision, reason, finding, refused_at, digests and at are all null, an error string is present, and exit is 3."
+}

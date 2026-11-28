@@ -28,7 +28,8 @@ SCHEMAS = {
     for name in ("mcp-authz-report.schema.json", "revocation-list-report.schema.json",
                  "key-revocation-list-report.schema.json",
                  "agent-card-receipt-report.schema.json",
-                 "revocation-delta-report.schema.json")
+                 "revocation-delta-report.schema.json",
+                 "delegation-chain-report.schema.json")
 }
 
 pytestmark = pytest.mark.skipif(
@@ -51,9 +52,11 @@ def _lint(lines):
 
 
 def _ours():
-    """One line of each of the fifteen shapes the five emitters can produce."""
+    """One line of each of the eighteen shapes the six emitters can produce."""
     digest = "a" * 64
     head = "sha256:" + "b" * 64
+    chain = ["c" * 64, "d" * 64, "e" * 64, "f" * 64]
+    at = "2026-11-28T12:00:00Z"
     return [
         cli._mcp_authz_line("case-1", "valid", [], 0),
         cli._mcp_authz_line("case-2", "invalid", ["prm-absent", "ath-mismatch"], 1),
@@ -73,13 +76,20 @@ def _ours():
         cli._revocation_delta_line("RL01", "accept", "in_force", None, 0, head=head, seq=1),
         cli._revocation_delta_line("RL07", "reject", "revocation_entry_repeated", 1, 1),
         cli._revocation_delta_line("RL01", None, None, None, 3, error="not readable"),
+        cli._delegation_chain_line("allow-three-hop-chain", "allow", "chain_valid",
+                                   "chain_valid", None, 0, digests=chain, at=at),
+        cli._delegation_chain_line("reject-widened-arguments", "deny", "widens_arguments",
+                                   "argument_widened:3:search.region:ap", 3, 1,
+                                   digests=chain[:3], at=at),
+        cli._delegation_chain_line("malformed-chain-empty", None, None, None, None, 3,
+                                   error="not readable"),
     ]
 
 
 def test_our_own_lines_pass_the_linter():
     proc = _lint(_ours())
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "REPORT LINT OK: 15 line(s)" in proc.stdout
+    assert "REPORT LINT OK: 18 line(s)" in proc.stdout
 
 
 def test_the_linter_names_every_format_it_can_judge():
@@ -228,6 +238,68 @@ def test_a_head_that_is_not_a_list_digest_is_refused():
     proc = _lint([line])
     assert proc.returncode == 1
     assert "head must be 'sha256:' plus 64 lowercase hex" in proc.stdout
+
+
+def test_an_acceptance_that_refuses_at_a_grant_is_refused():
+    """An accepted chain stops at no grant; naming one contradicts the verdict."""
+    line = cli._delegation_chain_line("allow-three-hop-chain", "allow", "chain_valid",
+                                      "chain_valid", 2, 0, digests=["c" * 64])
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "refuses at no grant" in proc.stdout
+
+
+def test_a_finding_from_another_token_is_refused():
+    """The two vocabularies travel together; a line where they disagree lies about the chain."""
+    line = cli._delegation_chain_line("c", "deny", "widens_tools",
+                                      "argument_dropped:2:search.region", 2, 1,
+                                      digests=["c" * 64])
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "belongs to 'widens_arguments', not to reason 'widens_tools'" in proc.stdout
+
+
+def test_a_finding_no_reader_writes_is_refused():
+    line = cli._delegation_chain_line("c", "deny", "widens_expiry",
+                                      "expiry_shortened:1", 1, 1, digests=["c" * 64])
+    line["finding"] = "trust_me:1"
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "names no prefix this reader writes" in proc.stdout
+
+
+def test_a_denial_that_refuses_past_its_digests_is_refused():
+    line = cli._delegation_chain_line("c", "deny", "widens_budget", "budget_uses:3", 3, 1,
+                                      digests=["c" * 64])
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "is past the digests this line carries" in proc.stdout
+
+
+def test_a_denial_that_exits_zero_is_refused():
+    line = cli._delegation_chain_line("c", "deny", "ancestor_revoked", "revoked:1", 1, 1,
+                                      digests=["c" * 64, "d" * 64])
+    line["exit"] = 0
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "result 'FAIL' exits 1" in proc.stdout
+
+
+def test_an_error_line_that_carries_digests_is_refused():
+    line = cli._delegation_chain_line("c", None, None, None, None, 3, error="not readable")
+    line["digests"] = ["c" * 64]
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "null decision, reason, finding, refused_at, digests and at" in proc.stdout
+
+
+def test_a_digest_that_is_not_lowercase_hex_is_refused_in_a_chain_line():
+    line = cli._delegation_chain_line("c", "deny", "parent_mismatch",
+                                      "parent_not_parent_digest:2", 2, 1,
+                                      digests=["C" * 64, "d" * 64])
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "is not 64 lowercase hex" in proc.stdout
 
 
 def test_each_new_schema_is_a_file_a_stranger_can_read_and_is_valid():

@@ -19,7 +19,10 @@ readers for the peer's MCP authorization and revocation-list corpora) follow the
 same rule — a valid answer carries no finding, a refusal carries at least one,
 and `no statement` is never written as `not revoked`. The sixth shape, a receipt
 over an A2A card, adds one rule of its own: `accept` has exactly one reason and
-a PASS line cannot carry a refusing one.
+a PASS line cannot carry a refusing one. The eighth shape, a delegation chain,
+carries two vocabularies at once — the corpus' coarse token and the reader's own
+finding — and pins them to each other: every finding prefix this reader can write
+is listed with the one token it belongs to, so the two cannot drift apart.
 """
 
 import argparse
@@ -36,6 +39,7 @@ REVOKE_SCHEMA = os.path.join(HERE, "interop", "revocation-list-report.schema.jso
 KEY_REVOKE_SCHEMA = os.path.join(HERE, "interop", "key-revocation-list-report.schema.json")
 RECEIPT_SCHEMA = os.path.join(HERE, "interop", "agent-card-receipt-report.schema.json")
 DELTA_SCHEMA = os.path.join(HERE, "interop", "revocation-delta-report.schema.json")
+CHAIN_SCHEMA = os.path.join(HERE, "interop", "delegation-chain-report.schema.json")
 
 FORMAT = "uibc-verify-report/1"
 COSE_FORMAT = "uibc-scitt-cose-report/1"
@@ -44,6 +48,7 @@ REVOKE_FORMAT = "uibc-revocation-list-report/1"
 KEY_REVOKE_FORMAT = "uibc-key-revocation-list-report/1"
 RECEIPT_FORMAT = "uibc-agent-card-receipt-report/1"
 DELTA_FORMAT = "uibc-revocation-delta-report/1"
+CHAIN_FORMAT = "uibc-delegation-chain-report/1"
 SCHEMAS = {
     FORMAT: SCHEMA,
     COSE_FORMAT: COSE_SCHEMA,
@@ -52,6 +57,7 @@ SCHEMAS = {
     KEY_REVOKE_FORMAT: KEY_REVOKE_SCHEMA,
     RECEIPT_FORMAT: RECEIPT_SCHEMA,
     DELTA_FORMAT: DELTA_SCHEMA,
+    CHAIN_FORMAT: CHAIN_SCHEMA,
 }
 COSE_CODE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESULTS = {"PASS", "FAIL", "INCONCLUSIVE", "ERROR"}
@@ -514,6 +520,173 @@ def delta_problems(line):
     return out
 
 
+CHAIN_REQUIRED = ("format", "vector", "result", "decision", "reason", "finding", "refused_at",
+                  "digests", "at", "verifier_id", "verifier_version", "when_utc", "exit")
+CHAIN_OPTIONAL = ("error",)
+CHAIN_REASON_ACCEPT = "chain_valid"
+CHAIN_REASONS = (
+    "contract_id_missing",
+    "contract_id_unknown",
+    "malformed_record",
+    "signature_invalid",
+    "issuer_not_authorised",
+    "parent_mismatch",
+    "grant_not_in_window",
+    "depth_exceeded",
+    "widens_tools",
+    "widens_arguments",
+    "widens_audience",
+    "widens_expiry",
+    "widens_budget",
+    "ancestor_revoked",
+    "receiver_outside_audience",
+)
+
+#: Every finding this reader can write, against the one coarse token it belongs to. The two
+#: vocabularies are in the same line, and a line where they disagree says two different things
+#: about one chain; this table is what stops that from shipping. A finding may carry detail
+#: after its prefix (`argument_widened:3:search.region:ap`), but the prefix decides the token.
+CHAIN_FINDING_REASONS = {
+    # the record could not be read as this contract
+    "record_not_an_object": "malformed_record",
+    "record_member": "malformed_record",
+    "chain_empty_or_not_a_list": "malformed_record",
+    "at": "malformed_record",
+    "receiver_not_text": "malformed_record",
+    "revoked_not_a_text_list": "malformed_record",
+    "rootKeyIds_not_a_text_list": "malformed_record",
+    "grant_members": "malformed_record",
+    "body_not_an_object": "malformed_record",
+    "body_member": "malformed_record",
+    "grantId_not_text": "malformed_record",
+    "issuerKey_not_text": "malformed_record",
+    "holderKey_not_text": "malformed_record",
+    "tools_not_an_object": "malformed_record",
+    "context_not_an_object": "malformed_record",
+    "maxDepth_not_a_count": "malformed_record",
+    "budget_shape": "malformed_record",
+    "budget_uses_not_a_count": "malformed_record",
+    "budget_spend_shape": "malformed_record",
+    "notBefore": "malformed_record",
+    "expiresAt": "malformed_record",
+    "tool_member": "malformed_record",
+    "tool_args_not_an_object": "malformed_record",
+    "arg_constraint": "malformed_record",
+    "context_constraint": "malformed_record",
+    # a grant's own signature
+    "not_base64_text": "signature_invalid",
+    "not_base64": "signature_invalid",
+    "not_canonical_base64": "signature_invalid",
+    "issuer_key_not_ed25519": "signature_invalid",
+    "signature_does_not_verify": "signature_invalid",
+    # authority, linkage, time, depth
+    "root_not_pinned": "issuer_not_authorised",
+    "issuer_not_parent_holder": "issuer_not_authorised",
+    "root_names_a_parent": "parent_mismatch",
+    "parent_not_parent_digest": "parent_mismatch",
+    "outside_window": "grant_not_in_window",
+    "depth_not_falling": "depth_exceeded",
+    # the narrowing axes
+    "tool_added": "widens_tools",
+    "argument_added": "widens_arguments",
+    "argument_dropped": "widens_arguments",
+    "argument_widened": "widens_arguments",
+    "audience_added": "widens_audience",
+    "audience_dropped": "widens_audience",
+    "audience_widened": "widens_audience",
+    "expiry_extended": "widens_expiry",
+    "budget_dropped": "widens_budget",
+    "budget_uses": "widens_budget",
+    "budget_spend": "widens_budget",
+    # revocation and the receiver
+    "revoked": "ancestor_revoked",
+    "receiver_not_in_leaf_audience": "receiver_outside_audience",
+    # the contract id, where the finding is the token itself
+    "contract_id_missing": "contract_id_missing",
+    "contract_id_not_this_contract": "contract_id_unknown",
+    "chain_valid": CHAIN_REASON_ACCEPT,
+}
+
+
+def chain_problems(line):
+    """What a reader of a delegation chain says about one case.
+
+    Four things are pinned: a PASS line carries `allow`/`chain_valid` and null
+    `refused_at`, with one digest per grant so an outsider can recompute every
+    parent link; a FAIL line's honest refusal is one of the corpus' fifteen
+    tokens, and its `finding` belongs to that token in the table above; `digests`
+    holds the prefix the reader actually reached — a denial may stop short, and
+    `refused_at` cannot sit further along than the digests printed, so a line
+    cannot claim to have refused at grant three while showing one digest; and the
+    exit code follows the suite (0/1/3), so a denial never exits 0.
+    """
+    out = _scaffold(line, CHAIN_REQUIRED, CHAIN_OPTIONAL, CHAIN_FORMAT)
+    if out:
+        return out
+    if line["result"] not in ("PASS", "FAIL", "ERROR"):
+        out.append("result %r is not one of PASS, FAIL, ERROR" % (line["result"],))
+    dec, reason, finding = line["decision"], line["reason"], line["finding"]
+    at, refused_at, digests = line["at"], line["refused_at"], line["digests"]
+    if dec not in ("allow", "deny", None):
+        out.append("decision %r is neither 'allow' nor 'deny'" % (dec,))
+        dec = None
+    if reason is not None and reason != CHAIN_REASON_ACCEPT and reason not in CHAIN_REASONS:
+        out.append("reason %r is not 'chain_valid' or one of the fifteen suite tokens" % (reason,))
+    if finding is not None:
+        prefix = finding.split(":", 1)[0] if isinstance(finding, str) and finding else None
+        if prefix is None:
+            out.append("finding must be a non-empty string")
+        elif prefix not in CHAIN_FINDING_REASONS:
+            out.append("finding %r names no prefix this reader writes" % (prefix,))
+        elif reason is not None and CHAIN_FINDING_REASONS[prefix] != reason:
+            out.append("finding %r belongs to %r, not to reason %r"
+                       % (prefix, CHAIN_FINDING_REASONS[prefix], reason))
+    if refused_at is not None and (isinstance(refused_at, bool) or not isinstance(refused_at, int)
+                                   or refused_at < 0):
+        out.append("refused_at must be a non-negative integer or null")
+        refused_at = None
+    if digests is not None:
+        if not isinstance(digests, list):
+            out.append("digests must be a list of 64-hex strings or null")
+        else:
+            for entry in digests:
+                if not isinstance(entry, str) or not DIGEST64.match(entry):
+                    out.append("a digests entry %r is not 64 lowercase hex" % (entry,))
+                    break
+    if at is not None and not isinstance(at, str):
+        out.append("at must be the instant as given, or null")
+    if line["result"] == "PASS":
+        if dec != "allow" or reason != CHAIN_REASON_ACCEPT or finding != CHAIN_REASON_ACCEPT:
+            out.append("a PASS line carries allow/chain_valid/chain_valid, not %r/%r/%r"
+                       % (dec, reason, finding))
+        if refused_at is not None:
+            out.append("an accepted chain refuses at no grant")
+        if not isinstance(digests, list) or not digests:
+            out.append("a PASS line must carry the digests it recomputed")
+        elif digests and (not isinstance(at, str) or not at):
+            out.append("a PASS line must carry the instant it judged at")
+    elif line["result"] == "FAIL":
+        if dec != "deny":
+            out.append("a FAIL line carries decision 'deny', not %r" % (dec,))
+        if reason not in CHAIN_REASONS:
+            out.append("a denial must name one of the fifteen suite tokens, not %r" % (reason,))
+        if isinstance(digests, list) and len(digests) and refused_at is not None:
+            if refused_at > len(digests):
+                out.append("refused_at %r is past the digests this line carries" % (refused_at,))
+    elif line["result"] == "ERROR":
+        if (dec is not None or reason is not None or finding is not None
+                or refused_at is not None or digests is not None or at is not None):
+            out.append("an ERROR line carries null decision, reason, finding, refused_at, "
+                       "digests and at")
+        if line["exit"] != 3:
+            out.append("an ERROR line exits 3, not %r" % (line["exit"],))
+    expected_exit = {"PASS": 0, "FAIL": 1}.get(line["result"])
+    if expected_exit is not None and line["exit"] != expected_exit:
+        out.append("result %r exits %d, not %r" % (line["result"], expected_exit, line["exit"]))
+    _error_block(line, out)
+    return out
+
+
 def problems_any(line):
     """Validate one line against the shape its `format` field names."""
     if isinstance(line, dict):
@@ -530,6 +703,8 @@ def problems_any(line):
             return receipt_problems(line)
         if fmt == DELTA_FORMAT:
             return delta_problems(line)
+        if fmt == CHAIN_FORMAT:
+            return chain_problems(line)
     return problems(line)
 
 

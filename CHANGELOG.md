@@ -1,8 +1,19 @@
+## 未发布 — 2026-11-29（机器层补上它一直没说的那一条警告）
+
+- **为什么做这件事**：上一笔改动把人读层修诚实了，代价是把一处不一致写进 ADR-003：`explain` 会警告 legacy seal，`report["warnings"]` 却是空数组。写下来不等于可以留着——机器通道是文档规定的门禁位置，调用方读 `warnings == []` 得到"无事"，而人在同一份包上正被警告。两个视图对同一份字节给出不同结论，这比没说更糟。
+- **`verify.py`**：把 `warnings` 从 return 字典里的内联表达式改为返回前统一构造 `_warnings`：`S1_UNCOMMITTED_EVIDENCE` 条件不变；新增一条——任一 S6 检查 `detail` 含 `coverage=legacy` 时追加 `S6_LEGACY_SEAL_COVERAGE`。`result` / `result_scope` / `result_label` / 退出码 / 检查顺序 / 检查 id 全不变；不新增字段，只是把一直为空的那个数组在该条件下填上一条。
+- **`cli.py`**：`explain` 在打印 `warnings` 后检查该 code 是否已在其中，已在则跳过 S6 扫描，避免同一警告印两遍；扫描保留为旧版 JSON（无该字段）的回退路径。
+- **实测**：`verify examples\sample-package` → `PASS(unanchored)`，`warnings` 现含一条 `S6_LEGACY_SEAL_COVERAGE`；`explain` 首行 `result: PASS(unanchored)`、紧随一行 `WARNINGS:`，只印一次。这份样例本身就是 legacy seal，正好是实物证据。
+- **两处生成文档重生**：`docs/CHECKS-REFERENCE.md`、`docs/EVIDENCE-INDEX.md` 内嵌源码行号，改动导致行号偏移（1436→1453、43→46），按 `tools/build_checks_reference.py`、`tools/build_evidence_index.py` 重生，不手改数字。
+- **`docs/adr/ADR-004-machine-warning-field.md`**：记下决策、不变量、唯一的行为差异（断言 `warnings == []` 的消费者会看到一条），并写明 stderr 早有 `warning [S6_LEGACY_SEAL_COVERAGE]`，JSON 字段的价值在于不必解析日志即可核。
+- **边界**：这是**加法**，不是收紧。legacy seal 的判决仍是 `PASS(unanchored)`；警告描述覆盖范围，不描述信任强度。
+- **回执**：`verify.py`/`cli.py` 变更触发回执漂移，按正道重封（`--run` → `--write` → 提交四件）。**重封是同操作者干跑，不是外人实测。**
+
 ## 未发布 — 2026-11-29（人读的那一层不再丢限定词，并补上两笔 ADR 欠账）
 
 - **为什么做这件事**：V30 人因审计把机器视图（`verify` 的 JSON）与人读视图（`explain`）逐行比对，发现的是反向失效：**机器视图带着限定词，可读视图把它丢了**。`verify` 写 `PASS(unanchored)`、附 8 条 `limitations` 与 `checked`/`not_checked`；`explain` 首行只印 `result: PASS`，其余全丢，末行停在 "Violations were detected" 没有下一步。采购或法务看截图，看到的是最缺限定词的那一张。
 - **`explain` 四处改动（只动呈现层）**：首行改打 `result_label`（`PASS` → `PASS(unanchored)`）；legacy seal 的覆盖警告（原先藏在 S6 一条 PASS 的 `detail` 尾部）提升为检查列表上方的 `WARNINGS: S6_LEGACY_SEAL_COVERAGE`；末尾固定输出 `not checked:`（来自 `not_checked`）与 `next:`（`_next_action` 由 `result`/`result_scope` 推出，不与判决矛盾）；`verify-dir` 汇总行由 `1/2 packages PASS` 改为 `1/2 packages PASS(unanchored)`，passing 集合 scope 不一致时打印混合形式 `PASS (1x ...)` 而不合并成一个词。
-- **判决不变**：`verify` 的 `result` / `result_scope` / `result_label` / `warnings`（仍为 `[]`）、退出码 0/1/3、检查顺序、S1–S19 逻辑一行未动。人读层不得因可读而更乐观，机器层不得因改文案而变化。
+- **判决不变**：`verify` 的 `result` / `result_scope` / `result_label` / `warnings`（当时仍为 `[]`，后由 ADR-004 在该条件下填入）、退出码 0/1/3、检查顺序、S1–S19 逻辑一行未动。人读层不得因可读而更乐观，机器层不得因改文案而变化。
 - **两笔 ADR 欠账**：`docs/adr/ADR-002-verdict-scope.md` 补记 MB-01（`2b964bb` / PR #608）的 `result_scope` 语义变更——该变更当时未附语料差异与受影响实现清单，直接违反 `GOVERNANCE.md` §4；本 ADR 只记录、不追认授权，并列出受影响实现七处。`docs/adr/ADR-003-verdict-presentation.md` 把上述四条呈现不变量写成可审的契约，并写明边界：不解析证据正文（保留对注入的结构性免疫），不给状态上色（全库 0 处 ANSI）。
 - **回执重封**：改 `cli.py` 立即触发 `outsider_rerun --check` 报 `DRIFT`（`receipt e1b3c67f6864 now 334abffe91cf`），证明回执真在约束内容。按正当流程提交（`daf0824`）→ `--run`（`OUTSIDER OK tree=0f1347dfd3da steps=4`）→ 重渲染看板（`BOARD OK: 2561 files, 10 gates`）→ 提交回执（`9084f37`）。**重封是同操作者干跑，不是外人实测。**
 - **测试**：2412 passed / 2 failed / 31 skipped；两个失败均为环境缺可执行（`git rebase` 环境、node 运行时），在干净树上同样失败，不属本次改动。

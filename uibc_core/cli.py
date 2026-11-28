@@ -1474,14 +1474,18 @@ def cmd_explain(args):
         else:
             print(f"WARNINGS: {w}")
     # A legacy seal is a PASS whose coverage is narrower than the package it
-    # sits on. `verify` records that in the S6 detail; a reader scanning the
-    # checks for "PASS" never meets it, so it is lifted to the top here.
-    for c in report.get("checks", []):
-        if c.get("id") == "S6" and "coverage=legacy" in (c.get("detail") or ""):
-            print("WARNINGS: S6_LEGACY_SEAL_COVERAGE: seal covers identity+manifest "
-                  "only; lifecycle tampering is not signed (S3 semantics are the "
-                  "only guard) - re-seal at the lifecycle-bound format to close it")
-            break
+    # sits on. `verify` now records it in `warnings`; the scan below stays so
+    # that a report built before that field existed still surfaces it. Skip it
+    # when the machine layer already carried the same code, or the reader sees
+    # one warning twice.
+    _have = {w.get("code") for w in (report.get("warnings") or []) if isinstance(w, dict)}
+    if "S6_LEGACY_SEAL_COVERAGE" not in _have:
+        for c in report.get("checks", []):
+            if c.get("id") == "S6" and "coverage=legacy" in (c.get("detail") or ""):
+                print("WARNINGS: S6_LEGACY_SEAL_COVERAGE: seal covers identity+manifest "
+                      "only; lifecycle tampering is not signed (S3 semantics are the "
+                      "only guard) - re-seal at the lifecycle-bound format to close it")
+                break
     print()
     for c in report["checks"]:
         b = c.get("basis") or {}

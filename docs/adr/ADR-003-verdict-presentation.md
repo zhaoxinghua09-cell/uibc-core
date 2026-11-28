@@ -34,7 +34,8 @@ Four invariants, all in `cli.py`:
 - `explain` becomes an interface with an ordering contract, not a convenience dump. Its first screen answers: what is the verdict, how strong is it, what is the risk, what was not checked; its last line answers what to do.
 - Machine JSON is unchanged by this ADR: `result`, `result_scope`, `result_label`, `warnings`, exit codes and check order are as ADR-002 left them. Consumers see no diff.
 - The `1/2 packages PASS(unanchored)` change touches the outsider receipt, because the receipt hashes the tree. Re-sealing is required and is done in the same commit series; a receipt that described the old tree would be the failure this tool exists to catch.
-- The `warnings[]` array in JSON stays empty for a legacy seal in this ADR. Populating it is a schema change with consumer impact and needs its own ADR plus fixture updates; doing it half-way (a warning in the human view, none in the machine view) is a known inconsistency, recorded here rather than hidden.
+- The `warnings[]` array in JSON stayed empty for a legacy seal in this ADR. Populating it is a schema change with consumer impact and needs its own ADR plus fixture updates; doing it half-way (a warning in the human view, none in the machine view) is a known inconsistency, recorded here rather than hidden.
+  - **Closed 2026-11-29** by `docs/adr/ADR-004-machine-warning-field.md`: `verify` now appends `S6_LEGACY_SEAL_COVERAGE` to `warnings`, and `explain` stops printing it twice. No verdict, scope or exit code changed.
 
 ## Alternatives considered
 

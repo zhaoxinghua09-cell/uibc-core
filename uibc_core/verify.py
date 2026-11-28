@@ -1324,6 +1324,28 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     else:
         trust_level = "unattested"
 
+    # The machine layer must carry the same warning the human layer carries.
+    # S6 records `coverage=legacy` inside its own detail, so a caller gating on
+    # report["warnings"] never met it; ADR-003 could only record that
+    # inconsistency, not close it. Filling the list here changes no verdict, no
+    # scope and no exit code - it only puts in the machine view what `explain`
+    # was already printing for a human.
+    _warnings = []
+    if not evidence_complete and _uncommitted_all:
+        _warnings.append({"code": "S1_UNCOMMITTED_EVIDENCE",
+                          "detail": "files under evidence/ are not declared by the "
+                                    f"index: {sorted(_uncommitted_all)}; this package is "
+                                    f"format v1, so the verdict is a note - re-seal at "
+                                    f"format v2, or pass --strict, to fail them"})
+    for _c in checks:
+        if _c.get("id") == "S6" and "coverage=legacy" in (_c.get("detail") or ""):
+            _warnings.append({"code": "S6_LEGACY_SEAL_COVERAGE",
+                              "detail": "seal covers identity+manifest only; lifecycle "
+                                        "tampering is not signed (S3 semantics are the only "
+                                        "guard) - re-seal at the lifecycle-bound format to "
+                                        "close it"})
+            break
+
     return {
         "verifier_id": VERIFIER_ID,
         "verifier_version": __version__,
@@ -1352,12 +1374,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         # or a package sealed at format v2, turns them into a FAIL (ERM family
         # M06, measured 2026-11-27; v2 declared by the producer in this tree; release 0.5.6).
         "format_version": _fmt,
-        "warnings": ([] if evidence_complete or not _uncommitted_all else
-                     [{"code": "S1_UNCOMMITTED_EVIDENCE",
-                       "detail": "files under evidence/ are not declared by the "
-                                 f"index: {sorted(_uncommitted_all)}; this package is "
-                                 f"format v1, so the verdict is a note - re-seal at "
-                                 f"format v2, or pass --strict, to fail them"}]),
+        "warnings": _warnings,
         "checks": checks,
         "root_algorithm": "sha256(canonical-json(sorted(content_hashes))) v0.1-provisional",
         "assurance": assurance,

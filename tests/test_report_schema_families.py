@@ -29,7 +29,8 @@ SCHEMAS = {
                  "key-revocation-list-report.schema.json",
                  "agent-card-receipt-report.schema.json",
                  "revocation-delta-report.schema.json",
-                 "delegation-chain-report.schema.json")
+                 "delegation-chain-report.schema.json",
+                 "delegator-right-report.schema.json")
 }
 
 pytestmark = pytest.mark.skipif(
@@ -52,7 +53,7 @@ def _lint(lines):
 
 
 def _ours():
-    """One line of each of the eighteen shapes the six emitters can produce."""
+    """One line of each of the twenty-one shapes the seven emitters can produce."""
     digest = "a" * 64
     head = "sha256:" + "b" * 64
     chain = ["c" * 64, "d" * 64, "e" * 64, "f" * 64]
@@ -83,13 +84,21 @@ def _ours():
                                    digests=chain[:3], at=at),
         cli._delegation_chain_line("malformed-chain-empty", None, None, None, None, 3,
                                    error="not readable"),
+        cli._delegator_right_line("allow-root-direct", "allow", "entitled", None, 0,
+                                  record_digest=digest, at=at, limit=300),
+        cli._delegator_right_line("entitlement-removed-at-deadline", "deny",
+                                  "delegation_right_removed",
+                                  "entitlement_ended:1:2026-10-26T11:55:00Z", 1,
+                                  record_digest=digest, at=at, limit=300),
+        cli._delegator_right_line("malformed-chain-empty", None, None, None, 3,
+                                  error="not readable"),
     ]
 
 
 def test_our_own_lines_pass_the_linter():
     proc = _lint(_ours())
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "REPORT LINT OK: 18 line(s)" in proc.stdout
+    assert "REPORT LINT OK: 21 line(s)" in proc.stdout
 
 
 def test_the_linter_names_every_format_it_can_judge():
@@ -300,6 +309,67 @@ def test_a_digest_that_is_not_lowercase_hex_is_refused_in_a_chain_line():
     proc = _lint([line])
     assert proc.returncode == 1
     assert "is not 64 lowercase hex" in proc.stdout
+
+
+def test_a_delegator_refusal_wearing_the_entitled_reason_is_refused():
+    """`entitled` is an allowance; a denial cannot borrow it to look settled."""
+    line = cli._delegator_right_line("c", "deny", "entitled", None, 1,
+                                     record_digest="a" * 64,
+                                     at="2026-10-26T12:00:00Z", limit=300)
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "must name one of the seven suite tokens" in proc.stdout
+
+
+def test_a_delegator_finding_from_another_token_is_refused():
+    line = cli._delegator_right_line("c", "deny", "delegator_not_entitled",
+                                     "scope_removed:0:2026-10-26T11:55:00Z", 1,
+                                     record_digest="a" * 64,
+                                     at="2026-10-26T12:00:00Z", limit=300)
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "belongs to 'ancestor_scope_removed', not to reason 'delegator_not_entitled'" in proc.stdout
+
+
+def test_a_delegator_allowance_under_no_limit_is_refused():
+    """Both allowing reasons depend on the limit; without it a reader cannot tell them apart."""
+    line = cli._delegator_right_line("c", "allow", "entitled", None, 0,
+                                     record_digest="a" * 64,
+                                     at="2026-10-26T12:00:00Z", limit=None)
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "must carry the digest, the instant and the limit it judged" in proc.stdout
+
+
+def test_a_delegator_denial_that_exits_zero_is_refused():
+    line = cli._delegator_right_line("c", "deny", "ancestor_scope_removed",
+                                     "scope_removed:0:2026-10-26T11:55:00Z", 1,
+                                     record_digest="a" * 64,
+                                     at="2026-10-26T12:00:00Z", limit=300)
+    line["exit"] = 0
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "result 'FAIL' exits 1" in proc.stdout
+
+
+def test_a_delegator_error_line_that_carries_a_digest_is_refused():
+    line = cli._delegator_right_line("c", None, None, None, 3, error="not readable")
+    line["record_digest"] = "a" * 64
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "null decision, reason, finding, record_digest, at and propagation_limit_seconds" \
+        in proc.stdout
+
+
+def test_a_delegator_negative_limit_on_a_denial_is_carried_not_refused():
+    """The record stated it; the line echoes it. Silencing it would hide what was judged."""
+    line = cli._delegator_right_line("c", "deny", "malformed_record",
+                                     "propagation_limit_not_a_count", 1,
+                                     record_digest="a" * 64,
+                                     at="2026-10-26T12:00:00Z", limit=-1)
+    proc = _lint([line])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "REPORT LINT OK: 1 line(s)" in proc.stdout
 
 
 def test_each_new_schema_is_a_file_a_stranger_can_read_and_is_valid():

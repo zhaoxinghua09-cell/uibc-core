@@ -1335,8 +1335,119 @@ def cmd_verify_delegation_chain(args):
     sys.exit(0 if ok else 1)
 
 
-KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"
+DELEGATOR_RIGHT_REPORT_FORMAT = "uibc-delegator-right-report/1"
 
+
+def _delegator_right_line(member, decision, reason, finding, exit_code, error=None,
+                          record_digest=None, at=None, limit=None):
+    """One report line for a delegator-right case.
+
+    The line carries the digest of the bytes it judged, so a third party can
+    recompute an answer instead of taking one on its word, and it carries the
+    propagation limit the decision was made under, because 300 seconds and 300
+    hours turn the same record into two different verdicts. A refusal that exits
+    0, or an allow that names no limit, would let a harness read the wrong side
+    of that line.
+    """
+    line = {
+        "format": DELEGATOR_RIGHT_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision == "allow" else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "record_digest": None if error else record_digest,
+        "at": None if error else at,
+        "propagation_limit_seconds": None if error else limit,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_delegator_right(args):
+    """Judge whether a delegated request stays inside its delegators' rights.
+
+      * `--case F` judges one `record.json` — the chain, the entitlements the
+        authoritative source holds, the scope removals that reached it, and the
+        propagation limit.
+      * `--dir D` judges a corpus directory (its `MANIFEST.json` carries the
+        answer key) and compares every case.
+
+    Seven checks run in the order the suite names them, and the first failure is
+    the verdict: the contract id, the record's shape, the request against the
+    leaf scope and each grant against its parent, the entitlement of every
+    non-root grantor at issue, whether any of those entitlements ended at least
+    the propagation limit before the decision, and whether any grant on the
+    chain had the operation removed at the source that early. A reader that
+    checked only the chain's signatures, expiry and narrowing would allow every
+    denied case in this suite, which is what the suite exists to catch. What the
+    record cannot prove is stated in the module: it asserts the source's facts.
+    """
+    from . import delegator_right as dr
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        row = dr.judge_case(path)
+        if row.get("error"):
+            if report_path:
+                _append_line(report_path,
+                             _delegator_right_line(member, None, None, None, 3,
+                                                   error=row["error"]))
+            print(f"error: {row['error']}", file=sys.stderr)
+            sys.exit(3)
+        answer = {"decision": row["decision"], "reason": row["reason"],
+                  "finding": row["finding"]}
+        if report_path:
+            _append_line(report_path,
+                         _delegator_right_line(member, row["decision"], row["reason"],
+                                               row["finding"],
+                                               0 if row["decision"] == "allow" else 1,
+                                               record_digest=row["record_digest"],
+                                               at=row["at"],
+                                               limit=row["propagation_limit_seconds"]))
+        if row["decision"] != "allow":
+            print(f"refusal: {row['reason']} ({row['finding']})", file=sys.stderr)
+        print(json.dumps(answer))
+        sys.exit(0 if row["decision"] == "allow" else 1)
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = dr.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got, want = record["got"], record.get("expected") or {}
+        if report_path:
+            # The line's exit follows the decision the reader reached, never whether it agreed
+            # with the answer key: a denial that exits 0 would be read as an approval by any
+            # harness, and the agreement is reported by this command's own exit code.
+            _append_line(report_path,
+                         _delegator_right_line(ident, got.get("decision"), got.get("reason"),
+                                               got.get("finding"),
+                                               0 if got.get("decision") == "allow" else 1,
+                                               record_digest=got.get("record_digest"),
+                                               at=got.get("at"),
+                                               limit=got.get("propagation_limit_seconds")))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got.get('decision')}/{got.get('reason')}, expected "
+                  f"{want.get('decision')}/{want.get('reason')}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"
 
 def _key_revocation_list_line(member, decision, reason, basis, exit_code, error=None):
     """One report line for a key-revocation-list case.
@@ -1957,6 +2068,17 @@ def main():
     p.add_argument("--report", default=None, metavar="JSONL",
                    help="append one uibc-delegation-chain-report/1 line per member")
     p.set_defaults(func=cmd_verify_delegation_chain)
+
+    p = sub.add_parser("verify-delegator-right",
+                       help="judge whether a delegated request stays inside its delegators' "
+                            "rights (delegator-right/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: chain, entitlements, removals, propagation limit")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-delegator-right-report/1 line per member")
+    p.set_defaults(func=cmd_verify_delegator_right)
 
     p = sub.add_parser("verify-key-revocation-list",
                        help="read the signed key-revocation list "

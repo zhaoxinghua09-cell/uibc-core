@@ -50,9 +50,9 @@ RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-v
 ARG NODE_TARBALL=https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz
 ARG NODE_SHA256=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
 
-COPY docker/install-node.py /tmp/install-node.py
+COPY docker/install-pinned.py docker/support.pin /tmp/
 RUN NODE_TARBALL="${NODE_TARBALL}" NODE_SHA256="${NODE_SHA256}" \
-    python /tmp/install-node.py \
+    python /tmp/install-pinned.py --node /usr/local/lib/nodejs --support /tmp/support.pin \
     && node --version \
     && node -e "console.log('node reports', process.version, process.arch, process.platform)"
 

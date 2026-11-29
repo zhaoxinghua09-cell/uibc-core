@@ -180,6 +180,14 @@ same receipts may fix a different set. What makes this one checkable is that it
 is stated in one place, so a disagreement about "what was registered" is a
 disagreement with this text rather than an inference from silence.
 
+One member needs a warning because its name is the same under both identifiers
+and its value is not: `root` is the flat hash under `uibc-scitt/1` and the
+[RFC9162] Merkle root under `uibc-scitt/2` (Section 4.2.1). A verifier learns
+which one it holds from `profile` and from nothing else; the two are different
+values over identical evidence, and a check that recomputes one and compares it
+with a receipt issued under the other will fail — correctly, but with a verdict
+that names the wrong cause if the reader has not also read `profile`.
+
 ### 4.2.1 `uibc-scitt/2`: a tree root, and an inclusion proof with a fixed shape
 
 `/1` registers a root that is a *flat* hash: [RFC8785] serialization of the
@@ -189,12 +197,18 @@ a property of the composition, not a gap in the verifier.
 
 `/2` changes exactly two things and nothing else.
 
-**The root.** The leaves are the package's content hashes, taken in ascending
-order of the 32-byte digest; each digest is hashed as bytes, `leaf =
-SHA-256(0x00 || digest)`, and the root is the [RFC9162] Merkle tree hash (its MTH
-definition, section 2.1 of that RFC) over those leaves. An empty tree is not reachable: a package with
-`count = 0` is refused at step 1, so the empty-tree convention never decides a
-verdict. The registered value is still four members, with the `profile` member
+**The root.** The leaves are the package's content hashes — the 32-byte digests
+`evidence/index.json` declares, not the files themselves — taken in ascending
+order of the digest; each digest is hashed as bytes, `leaf =
+SHA-256(0x00 || digest)`. Note what that makes a leaf: a hash of a digest, and
+every interior node a hash of hashes. This is deliberate, not a double-hash
+slip. The tree has to commit to the same 32 bytes the flat root commits to, so
+that a package can be proved into a tree from its index alone, without
+re-reading evidence the verifier may not hold. The root is the [RFC9162] Merkle
+tree hash (its MTH definition, section 2.1 of that RFC) over those leaves. An
+empty tree is not reachable: a package with `count = 0` is refused at step 1
+(Section 5, step 1), so the empty-tree convention never decides a verdict. The
+registered value is still four members, with the `profile` member
 `"uibc-scitt/2"` and `root` the Merkle root in lowercase hex.
 
 **The proof.** `vdp` (COSE label 396) is a CBOR array of exactly four elements:
@@ -219,7 +233,13 @@ without the rest of the package. That is the practical reason `vdp` exists, and
 it is why a profile that leaves it undefined has not finished the registration
 problem.
 
-## 4.2.2 Why a second identifier and not an amendment
+**The `vds`.** A `/2` receipt carries `vds = 1`, the label this profile uses for
+the [RFC9162] tree over SHA-256 leaves. The registry entry that would pin that
+number-and-name pair is still `TBD` (Section 9), so the pairing is stated here
+and a verifier that meets a different label refuses the receipt as an unsupported
+scheme rather than assuming what the tree is.
+
+### 4.2.2 Why a second identifier and not an amendment
 
 The two roots are different values over identical evidence, so every `/1`
 receipt would become unverifiable the moment `/2`'s root definition replaced it
@@ -270,6 +290,12 @@ profile even if it knows nothing else about the package.
    not the flat hash of `/1`; the same three facts are read either way. The
    verifier MUST NOT take the root from the package's own
    `manifest.json` without recomputing it: that field is what is being checked.
+   A package whose index declares **zero** entries is refused here, as
+   `FAIL_MALFORMED` under both profiles: the root over an empty list is a
+   constant, so every empty package would carry the same root and `count` would
+   say nothing about what was registered. The rule sits at step 1 rather than
+   later so that an empty package is not reported as "evidence that failed to
+   match" — a claim about content — when it in fact declares no content.
 2. **Reconstruct the registered value.** Build the four-member object of
    Section 4.2 from the recomputed root, the recomputed entry count, the
    `agent_id` and the profile string, serialize with [RFC8785], and require the
@@ -393,9 +419,13 @@ Specific to this profile:
 
 ## 9. IANA Considerations
 
-This document requests no IANA action. It registers no `vds` value: the values
-this profile reads are those the [RFC9942] profiles register, and a profile that
-minted its own would be asking a verifier to support a tree nobody else uses.
+This document requests no IANA action. It registers no `vds` value and no COSE
+label. The numbers it uses — `vds = 1` for the [RFC9162] tree and label 396 for
+`vdp` — are this profile's own conventions, stated in Section 4.2.1 so that a
+reader can implement them exactly; neither is presented as an assigned registry
+value. A profile that minted a `vds` number and asked the registry to back-fill
+it would be asking verifiers to support a tree nobody else uses, which is why the
+request is absent rather than pending.
 
 ## 10. References
 
@@ -414,13 +444,18 @@ iterated since 2023 and stands at revision 06, while `-mmr-profile` is a new
 document whose first revision is 00. Both were read in the same month, which is
 why they appear together with different numbers.
 
-Neither is normative here, and that has a consequence for how far this profile
-can go: the shape of the inclusion proof (`vdp`) is defined by the verifiable-data-structure
-profile a service applies, not by [RFC9942]. A verifier that checked a `vdp` without
-first choosing one of those profiles would be guessing at its encoding. This
-document therefore stops at the step-3 boundary and says so, rather than defining
-a `vdp` of its own — which would be exactly the "new format" this profile exists
-to avoid.
+Neither is normative here, and that has a consequence the document states
+rather than glosses over: [RFC9942] does not fix the shape of an inclusion
+proof, and neither profile read above pins, at the revision read, an encoding
+this document could adopt verbatim. So the two identifiers differ in how far
+they go. `/1` stops at the step-3 boundary: its root is a flat hash, there is no
+proof to encode, and it says so (Section 4.2.1). `/2` fixes the shape of its own
+proof (Section 4.2.1), and that encoding — a four-element array under label 396
+— is a decision of this profile, not a reading of either receipt profile or of
+the registry. It is stated in one place, with vectors, so that a verifier either
+implements exactly that shape or refuses the receipt: guessing what a `vdp` means
+because some profile somewhere defines "a proof" is the failure this document
+exists to make unavailable.
 
 ## Appendix A. Mapping to the companion package document
 
@@ -467,7 +502,7 @@ python tools/run_profile2_vectors.py
 node tools/verify-js/profile2.mjs --vectors conformance/profile2/cases.json
 ```
 
-Three limits of that code, stated rather than implied by it passing:
+Four limits of that code, stated rather than implied by it passing:
 
 - **`/1` never returns `OK`, and that is now a property, not a gap.** `/1`
   registers a flat root over sorted content hashes; nothing about that value can
@@ -477,8 +512,10 @@ Three limits of that code, stated rather than implied by it passing:
   path rather than only a one-leaf tree.
 - **`vds` values are supplied by the caller.** The registry entries that would pin
   them are still `TBD`, so supporting a tree is a decision a verifier makes and
-  states, not something this document can hand it. `/2` accepts exactly `vds = 1`
-  (`rfc9162-sha256`); anything else is `UNSUPPORTED_SCHEME`.
+  states, not something this document can hand it. `/2` accepts `vds = 1`, the
+  label this profile gives the name `rfc9162-sha256`; that name is this
+  document's, not a registered one — the entry it would occupy is still `TBD`
+  (Section 9) — and anything other than `1` is `UNSUPPORTED_SCHEME`.
 - **Issuer trust is the caller's input.** The code can refuse a key outside a
   trusted set, but it cannot invent that set: without one, the issuer question is
   reported as `NOT_CHECKED`, and `/2` returns `PARTIAL_ISSUER_UNCHECKED` — not

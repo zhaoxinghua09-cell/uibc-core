@@ -52,6 +52,12 @@ OK (skipped=15)
 
 **Windows 全量 393 项通过。** Linux 是 `skipped=14`，差的那 1 项是：
 
+> 这一节里的 393 / 14 / 15 是 **2026-11-18 当天**的计数，原样保留。同一台
+> Windows 机器在 2026-11-29 的同一个包上是 `2158 passed, 32 skipped`
+> （283 subtests），Linux 上是 `2175 passed, 12 skipped`。数字变了是因为包里
+> 的测试随提交增加，不是结论变了；把 393 读成现值就是过期读数，现值以最近
+> 一次实跑的日志为准。
+
 ```
 test_evidence_symlink_outside_the_package_fails_s4
   skipped 'this platform does not allow creating symlinks'

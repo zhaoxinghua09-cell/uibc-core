@@ -293,6 +293,12 @@ function verify(pkgDir, receiptBytes, opts = {}) {
     steps.push({ step: 1, name: "recompute root", outcome: FAIL_PACKAGE, detail: facts.problems.slice(0, 6) });
     return ret(FAIL_PACKAGE);
   }
+  if (facts.count === 0) {
+    steps.push({ step: 1, name: "recompute root", outcome: FAIL_MALFORMED,
+                 detail: "package declares zero entries: the empty tree is not a " +
+                         "value this profile registers" });
+    return ret(FAIL_MALFORMED);
+  }
   steps.push({ step: 1, name: "recompute root", outcome: "ok",
                detail: "rfc6962 root=" + facts.root.slice(0, 16) + " count=" + facts.count +
                        " agent_id=" + facts.agentId });

@@ -200,6 +200,11 @@ def verify(pkg_dir: str, receipt: bytes,
         steps.append({"step": 1, "name": "recompute root", "outcome": FAIL_PACKAGE,
                       "detail": problems[:6]})
         return _ret(FAIL_PACKAGE)
+    if count == 0:
+        steps.append({"step": 1, "name": "recompute root", "outcome": FAIL_MALFORMED,
+                      "detail": "package declares zero entries: the empty tree is not a "
+                                "value this profile registers"})
+        return _ret(FAIL_MALFORMED)
     steps.append({"step": 1, "name": "recompute root", "outcome": "ok",
                   "detail": "rfc6962 root=%s count=%d agent_id=%s"
                             % (root_hex[:16], count, agent_id)})

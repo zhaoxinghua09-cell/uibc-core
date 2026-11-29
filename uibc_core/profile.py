@@ -56,8 +56,8 @@ def registered_value(root_hex: str, count: int, agent_id: str,
     the package format, no signature. Anything more would make the registered value
     depend on data the receipt does not cover.
     """
-    if not isinstance(count, int) or isinstance(count, bool):
-        raise TypeValue("count must be an int")
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        raise TypeValue("count must be a positive int")
     if not isinstance(root_hex, str) or len(root_hex) != 64:
         raise TypeValue("root must be 64 lowercase hex characters")
     obj = {"profile": profile, "root": root_hex, "count": count, "agent_id": agent_id}
@@ -173,6 +173,16 @@ def verify(pkg_dir: str, receipt: bytes, supported_vds: Optional[Dict[int, str]]
                       "detail": problems[:6]})
         return _ret(FAIL_PACKAGE)
 
+    if count == 0:
+        # A package whose index declares no entries has no value to register: the
+        # root over an empty list is a constant, so every empty package would carry
+        # the same root and `count` would say nothing. Refused at step 1 so that a
+        # reader cannot mistake it for a package whose evidence merely failed a
+        # later check. Section 5, step 1 states the same rule.
+        steps.append({"step": 1, "name": "recompute root", "outcome": FAIL_MALFORMED,
+                      "detail": "package declares zero entries: the empty tree is not a "
+                                "value this profile registers"})
+        return _ret(FAIL_MALFORMED)
     steps.append({"step": 1, "name": "recompute root", "outcome": "ok",
                   "detail": "root=%s count=%d agent_id=%s" % (root_hex[:16], count, agent_id)})
 

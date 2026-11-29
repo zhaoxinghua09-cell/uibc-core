@@ -1959,6 +1959,8 @@ tests/test_atomic_replace.py
 tests/test_audit_sealed_release.py
 tests/test_auditor_trust.py
 tests/test_authority_age.py
+tests/test_authority_at_dispatch.py
+tests/test_authority_at_dispatch_corpus.py
 tests/test_base_image_pin.py
 tests/test_basis.py
 tests/test_bid_address.py
@@ -2536,6 +2538,7 @@ uibc_core/agent_card_receipt.py
 uibc_core/agent_identity_code.py
 uibc_core/anchor.py
 uibc_core/authority_age.py
+uibc_core/authority_at_dispatch.py
 uibc_core/basis.py
 uibc_core/bid_address.py
 uibc_core/bid_binary.py

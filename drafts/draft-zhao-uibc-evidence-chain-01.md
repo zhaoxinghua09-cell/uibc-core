@@ -79,8 +79,10 @@ described in [RFC2119] and [RFC8174].
   the encoding; this bullet is self-contained so that the definition does not
   point at itself). A head is not a
   package and does not carry evidence; the root is one of its members, not the
-  whole. Appendix F states the tiers that range over heads; it does not define
-  the statement, so the two sections do not point at each other.
+  whole. Appendix F states the tiers that range over heads and points back here
+  for the statement; this bullet does not point at Appendix F, so the
+  dependency runs one way — Appendix F needs Section 2, and Section 2 is
+  readable without Appendix F.
 - **Tree size**: the number of leaves a head commits to; monotone non-decreasing
   across successive heads (Appendix F).
 - **Witness**: an independent key holder that co-signs a head; a witness is
@@ -169,8 +171,9 @@ re-derive both byte strings. The root is stored in `manifest.json` and is the
 object that gets anchored, signed, and compared.
 
 The root is **not** a Merkle root: it is one SHA-256 over a sorted list of
-30-byte-to-64-byte hex strings. Where a package carries inclusion proofs, the
-tree is a different object with its own construction (Section 4.2).
+content-hash entries, each a 64-hex-character (32-byte) SHA-256 digest. Where a
+package carries inclusion proofs, the tree is a different object with its own
+construction (Section 4.2).
 
 Because the root covers content hashes rather than paths, moving a file
 without changing its content does not change the root; changing one byte does.
@@ -299,7 +302,7 @@ from another:
 | `authority` | was this actor entitled to say this? | S3 (lifecycle actors, ordering, once-only activation) |
 | `binding` | is this the actor the package names? | S2 (identity consistent across identity, manifest and events) |
 | `status` | is this still the current state? | S8 (checkpoint), S9 (out-of-band pin), S15 (anchor resolution), S17 (receipt chain) |
-| `evidence` | do the bytes still hash to what is committed? | S1, S4, S5, S7, S10, S11, S12, S13, S18, and S19 where implemented |
+| `evidence` | do the bytes still hash to what is committed? | S1, S4, S5, S7, S10, S11, S12, S13, S16 where a token is present, S18, and S19 where implemented |
 
 `NOT_CHECKED` is the verdict for a member check that did not run, was skipped,
 or returned `INCONCLUSIVE`. It is **not** a weaker pass: a dimension with no
@@ -352,6 +355,14 @@ a security consideration rather than claiming the anchor hides anything.
 This sentence is about the *anchor request*. The head of Appendix F is a
 different object: it carries the root plus the tree size, is signed, and travels
 between witnesses, never to the anchor backend, which has no use for it.
+
+One qualification, because a backend carries an envelope of its own: the Nostr
+backend of Section 8.3 puts the root inside a NIP-01 event, and that event
+carries a `pubkey`, a `created_at`, a `kind` and a `tags` list besides the
+content. Those are transport metadata of the backend's message, not package
+content. What a reader of that log learns about the *package* is still only the
+root; what it learns about the *submitter* may include the signing key and the
+submission time, which is a different disclosure and is not claimed away here.
 
 ### 8.2 Two states, not one
 
@@ -509,7 +520,9 @@ document does not claim one now.
 
 ## 12. References
 
-Normative: [RFC2119], [RFC8174], [RFC3339], [RFC8032], [RFC2104].
+Normative: [RFC2119], [RFC8174], [RFC3339], [RFC8032], [RFC2104], [RFC8785]
+(the canonical serialization every byte string here is computed over),
+[RFC6962] (the `rfc6962` Merkle construction of Section 4.2).
 
 Published standards this document builds on, read 2026-11-27: [RFC9943] (*An
 Architecture for Trustworthy and Transparent Digital Supply Chains*, Proposed
@@ -830,7 +843,7 @@ registration states no time at all.
 ### G.4 To implement, in order
 
 1. read `state` in `uibc_core/anchor.py`, default `anchored`;
-2. add the four rejections of 17.2 as distinct problems, not as generic
+2. add the four rejections of G.2 as distinct problems, not as generic
    "unresolvable";
 3. pin the current verdict for an unresolvable anchor with a vector;
 4. build AC2 / AC4 / AC5 on top of a real fixture;

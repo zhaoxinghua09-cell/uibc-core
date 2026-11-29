@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T00:40:18Z",
+ "generated_at": "2026-11-29T00:40:37Z",
  "tree_sha256": "f977495166eb1dcd7485d36558e1e1ff1bac659c071ee48e4721a5edfb6b2edb",
  "files_hashed": 2583,
  "content_sha256": "b4b6b8abe2f78196ca3c31ed550aad2589b14e3c37e30d1062da7ccb86d52b60",
@@ -292,7 +292,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -307,7 +307,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 0.4,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -321,7 +321,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -335,9 +335,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 5.3,
+   "seconds": 2.7,
    "stdout_sha256": "b0f293b725ad86fee3b37d08682eaf82e18bfb8dce36d464f477a87731100853",
-   "tail": "41 passed, 1 warning in 2.50s"
+   "tail": "41 passed, 1 warning in 2.06s"
   }
  ],
  "ok": true

@@ -4,6 +4,8 @@ This document exists because "trust us" is not evidence. Everything below runs o
 
 ## Zero: the archive that needs no repository
 
+`conformance/uibc-conformance-0.6.0.zip` — sha256 `b03fa51108540cb15404654b6d9f47c1d4967bd1c1f102eb41bda5a80309f509`, 439,177 bytes, 477 entries, 61 cases, 20 checks (S1-S20). Pin: `anchors/pins/uibc-conformance-0.6.0.sha256`. This is the archive to audit when the question is "does the package exercise all twenty checks" — the 0.5.x archives carry 59 cases and no S20 vector. It is not deposited on Zenodo, so no DOI covers these bytes; `docs/ARCHIVE-BASELINE-0.6.0.json` says so in its own fields. Anonymous fetch: https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.6.0.zip — that URL answers 404 until this branch merges to `main`; until then take the zip from the checkout and compare against `b03fa5110854…`.
+
 `conformance/uibc-conformance-0.5.5.zip` — sha256 `9cab24943117801ed4f02c8400a899916f237a1e2e668116eaac4accfb17932e`, 359,696 bytes. Pin: `anchors/pins/uibc-conformance-0.5.5.sha256`. The build is deterministic for a given tree, and this hash is reproducible only from the tree that produced it: `0.4.1` was built at commit `d72c4f9`, and rebuilding from today's tree gives `083c0dbc…` because the runner template was fixed afterwards. `tools/build_conformance_bundle.py` therefore refuses to overwrite a pinned archive whose bytes would change, and prints both hashes (measured 2026-11-20, exit 3). A version number names one set of bytes; "latest" does not. 
 
 One thing here is weaker than it reads: the archive's runner falls back to a

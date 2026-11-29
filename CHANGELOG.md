@@ -1,3 +1,15 @@
+## 未发布 — 2026-11-29（读得了对方的第九族：派发时刻的权限 14/14，把"批过字节"与"当时有权"分开）
+
+- **为什么做这件事**：`authority-at-dispatch/v1` 的 README 把问题写得很直白——批准只说明某人在某一刻同意过一次，**动作离开的那一刻**还成不成立是另一件事。语料把已批准的字节钉住，每次只变一件事：证据年龄、授权窗口、撤销时刻、跳间 scope、实际派发的字节/目标/工具。语料在 `agent-evidence-vectors` 的 `corpora/vectors-authority-at-dispatch`（14 例 = allow 4 / deny 10，`corpusDigest 6ca7ba7e…dff`），契约出自对方 `agent-evidence-observer` 的 `interop/authority-unreachable-2026-10-03/CONTRACT.md`。
+- **八道检查按语料 README 的顺序落地**（`uibc_core/authority_at_dispatch.py`，仅 stdlib）：contractId → 契约 id → 证据年龄与自身时刻自洽 → 年龄不超过上限 → 判定时刻前无撤销 → 判定时刻落在每份授权窗口 → 每跳 scope ⊆ 上一跳 → 派发字节/目标/工具与批准一致且工具在末跳 scope 内。首失败即判决。
+- **两个边界刻意放在宽的一侧，因为语料在量它们**：证据刚好等于上限算新鲜；撤销时刻等于判定时刻**已经生效**（`<=`），之后一秒不回推。后一条与 `delegator_right` 用同一个 token `grant_revoked`——两族说的是同一条规则，换成两个词就会让同一事实在两族里判出两种结果。
+- **拒绝要指名**：`finding` 写到跳、grantId、时刻或操作，如 `revoked_before_decision:grant-1:2026-10-03T11:58:00Z:2026-10-03T12:00:00Z`、`scope_widened:1:ticket.delete`、`tool_not_in_leaf_scope:ticket.delete`。只写"拒绝"对持有一张被拒派发单的人没有用。
+- **读者不能做的事写进模块**：它能判的是记录与自身一致、派发字节与批准的摘要一致；权威证据是否真实、撤销清单是否完整、副作用是否真的发生，它判不了——记录只是断言了这些。把断言当证明是本族最容易犯的错。
+- **语料来源可复算**：`corpusDigest` 由本地按 `gen_vectors.py` 的拼法（排序键 JSON + 换行后 SHA-256）从已提交文件重算，每例 `record.json` 与 `dispatched.bin` 的 SHA-256 逐条比对声明值；改一个字节在任何判决之前就报错。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `1ab5db7`，14 例 = allow 4 / deny 10）**：**14/14 与答案键全同**；拒绝分布 `dispatch_not_approved` 3，其余七个 token 各 1。任何"对所有成员给同一个答案"的读者最多得 4/14，测试把这条钉住。
+- **测试**：`tests/test_authority_at_dispatch.py` 24 项（两处边界的 ±1 秒、撤销落在判定时刻与之后一秒、到期恰在判定时刻、scope 放宽指名、工具在末跳 scope 内但非批准项、检查顺序两组、缺 payload / 非 JSON / 空链归"读不动"而不是"放行"）；`tests/test_authority_at_dispatch_corpus.py` 8 项（`UIBC_AUTHORITY_AT_DISPATCH_CORPUS` 门控，含改一个字节即报错、改 record 即被自身声明哈希拒、常量答案上限 4/14）。带 env **32 passed**，不带 env 24 passed / 8 skipped。
+- **本轮刻意不带的两件**：`verify-authority-at-dispatch` 子命令与 `uibc-authority-at-dispatch-report/1` 报告形状留到下一轮——报告形状的价值在于 `tools/report_lint.py` 能对它判定，只发 schema 不发判器，就是又一个"承诺了但验不了"的形状。读者与语料判据本轮完整。
+
 ## 未发布 — 2026-11-29（读得了对方的第八族：委托权 26/26，把"签名+到期+收窄"之外的第四件事也判了）
 
 - **为什么做这件事**：`delegator-right/v1` 的 README 第一句就是冲着上一族来的——**只检查签名、到期与收窄的验证器会放行这里每一条 deny**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegator-right`（26 例 = allow 7 / deny 19，`corpusDigest 255ee8c8…ad1ed`），措辞出自 OWASP AIT Pillar 2 §5.1 L4（Tymofii Pidlisnyi 2026-10-22 的提案）。选它是因为它问的是前七族都没问的问题：**委托方当时到底有没有这项权利，以及源端的撤销有没有来得及传到执行点**。

@@ -1234,6 +1234,107 @@ def cmd_verify_revocation_delta(args):
     sys.exit(0 if ok else 1)
 
 
+DELEGATION_CHAIN_REPORT_FORMAT = "uibc-delegation-chain-report/1"
+
+
+def _delegation_chain_line(member, decision, reason, finding, refused_at, exit_code,
+                           error=None, digests=None, at=None):
+    """One report line for a delegation-chain case.
+
+    The line carries the coarse token the corpus' answer key compares against
+    *and* the finding that names the grant, tool or argument behind it: a
+    ``widens_arguments`` that does not say which argument tells the party
+    re-issuing a grant nothing. The recomputed digests of the grants the
+    reader accepted travel too, so an outsider can walk the chain itself.
+    """
+    line = {
+        "format": DELEGATION_CHAIN_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision == "allow" else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "refused_at": None if error else refused_at,
+        "digests": None if error else digests,
+        "at": None if error else at,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_delegation_chain(args):
+    """Judge a chain of signed capability grants under delegation-chain/v1.
+
+      * `--case F` judges one `record.json` — the chain, the pinned root key
+        ids, the judging instant, the receiver and the revoked digests.
+      * `--dir D` judges a corpus directory (its `MANIFEST.json` carries the
+        answer key) and compares every case.
+
+    Fifteen checks run in the order the suite names them and the first failure
+    is the verdict: the contract id, the record's shape, every signature under
+    the grant's own key, the issuer of each hop, the parent digest, the
+    window, the depth, then the narrowing axes (tools, arguments, audience,
+    expiry, budget), then revocation, then the receiver. Two of those are easy
+    to get wrong in a way the corpus cannot show: an argument the child drops is
+    wider, not narrower, and a parent link is a digest recomputed from bytes,
+    never a string a record carries about itself.
+    """
+    from . import delegation_chain as dc
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        result = dc.judge_case(path)
+        if result.get("error"):
+            if report_path:
+                _append_line(report_path,
+                             _delegation_chain_line(member, None, None, None, None, 3,
+                                                    error=result["error"]))
+            print(f"error: {result['error']}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path,
+                         _delegation_chain_line(member, result["decision"], result["reason"],
+                                                result["finding"], result["refused_at"],
+                                                0 if result["decision"] == "allow" else 1,
+                                                digests=result["digests"], at=result["at"]))
+        if result["decision"] != "allow":
+            print(f"refusal: {result['reason']} ({result['finding']})", file=sys.stderr)
+        print(json.dumps({"decision": result["decision"], "reason": result["reason"],
+                          "finding": result["finding"], "refused_at": result["refused_at"]}))
+        sys.exit(0 if result["decision"] == "allow" else 1)
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = dc.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got, want = record["got"], record["expected"]
+        if report_path:
+            _append_line(report_path,
+                         _delegation_chain_line(ident, got.get("decision"), got.get("reason"),
+                                                got.get("finding"), got.get("refused_at"),
+                                                0 if record["conforms"] else 1,
+                                                digests=got.get("digests"), at=got.get("at")))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got.get('decision')}, expected {want.get('decision')}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
 KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"
 
 
@@ -1845,6 +1946,17 @@ def main():
     p.add_argument("--report", default=None, metavar="JSONL",
                    help="append one uibc-revocation-delta-report/1 line per member")
     p.set_defaults(func=cmd_verify_revocation_delta)
+
+    p = sub.add_parser("verify-delegation-chain",
+                       help="judge a chain of signed capability grants "
+                            "(delegation-chain/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: chain, root key ids, instant, receiver, revoked")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-delegation-chain-report/1 line per member")
+    p.set_defaults(func=cmd_verify_delegation_chain)
 
     p = sub.add_parser("verify-key-revocation-list",
                        help="read the signed key-revocation list "

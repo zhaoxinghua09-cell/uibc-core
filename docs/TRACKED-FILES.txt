@@ -1860,6 +1860,7 @@ index.html
 interop/CONSUMERS.json
 interop/README.md
 interop/agent-card-receipt-report.schema.json
+interop/delegation-chain-report.schema.json
 interop/key-revocation-list-report.schema.json
 interop/mcp-authz-report.schema.json
 interop/revocation-delta-report.schema.json
@@ -2017,6 +2018,8 @@ tests/test_dashboard.py
 tests/test_decision_receipt.py
 tests/test_decision_vectors.py
 tests/test_delegation.py
+tests/test_delegation_chain.py
+tests/test_delegation_chain_corpus.py
 tests/test_diagnostics_compare.py
 tests/test_did.py
 tests/test_did_bid.py
@@ -2542,6 +2545,7 @@ uibc_core/compliance.py
 uibc_core/composition.py
 uibc_core/cose_min.py
 uibc_core/coverage_feed.py
+uibc_core/delegation_chain.py
 uibc_core/did.py
 uibc_core/did_cn.py
 uibc_core/did_peer.py

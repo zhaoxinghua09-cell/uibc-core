@@ -414,6 +414,71 @@ here says the graded result in a receipt is true — the reader checks that the
 receipt is well formed, current and unrevoked, not that the agent deserves its
 `pass`.
 
+## Read a chain of capability grants that only narrows
+
+`uibc_core/delegation_chain.py` reads `delegation-chain/v1` — the suite the peer
+publishes for `predicate/v1/capability-grant` (`grants.py` in their records
+package). One record carries four signed grants root to leaf, the pinned root
+key ids, the instant the chain is judged at, the receiving agent and the digests
+of revoked grants. The question is one line: **does the root's authority still
+bound what the leaf can do**?
+
+| what | how |
+|---|---|
+| signature | Ed25519 over `"probity-grant-v1\0"` ‖ JCS(body), verified under the grant's own `issuerKey` |
+| key id | SHA-256 of the raw public key, hex |
+| parent link | SHA-256 of JCS(parent body), hex — recomputed from the bytes, never read from the record |
+| narrowing | tools, then each argument's name and value set, then the audience, then the expiry, then the budget |
+
+```bash
+python uibc_core.pyz verify-delegation-chain --case cases/reject-widened-arguments/record.json
+python uibc_core.pyz verify-delegation-chain --dir . --report runs.jsonl
+```
+
+Fifteen refusals, in the order the suite names them:
+
+| code | finding it carries |
+|---|---|
+| `contract_id_missing` | — |
+| `contract_id_unknown` | `contract_id_not_this_contract` |
+| `malformed_record` | `body_member:<depth>:<name>`, `record_member:<name>`, `at:instant_offset_missing`, `budget_spend_shape:<depth>`, … |
+| `signature_invalid` | `signature_does_not_verify:<depth>`, `issuer_key_not_ed25519:<depth>`, `not_canonical_base64` |
+| `issuer_not_authorised` | `root_not_pinned`, `issuer_not_parent_holder:<depth>` |
+| `parent_mismatch` | `parent_not_parent_digest:<depth>`, `root_names_a_parent` |
+| `grant_not_in_window` | `outside_window:<depth>` |
+| `depth_exceeded` | `depth_not_falling:<depth>` |
+| `widens_tools` | `tool_added:<depth>:<tool>` |
+| `widens_arguments` | `argument_added\|dropped\|widened:<depth>:<tool>.<arg>[:<value>]` |
+| `widens_audience` | `audience_added\|dropped:<depth>`, `audience_widened:<depth>:<value>` |
+| `widens_expiry` | `expiry_extended:<depth>` |
+| `widens_budget` | `budget_uses:<depth>`, `budget_dropped:<depth>`, `budget_spend:<depth>` |
+| `ancestor_revoked` | `revoked:<depth>` |
+| `receiver_outside_audience` | `receiver_not_in_leaf_audience` |
+
+The report carries both vocabularies on purpose: the token is what an answer key
+compares against, and the finding is what the party re-issuing a grant needs.
+`tools/report_lint.py` pins them to each other through one table, so a line that
+files `widens_arguments` under `widens_tools` is refused by name rather than
+shipped.
+
+Three refusals here are ours, not the corpus' prose: an argument the child **drops**
+is wider, not narrower (with the argument absent, the tool's default applies and
+the parent's bound is gone); the same for an audience the child drops; and a
+body or record member the contract does not name is refused rather than ignored,
+because a signed field nobody agreed on would otherwise carry meaning past every
+reader that ignores it too.
+
+Measured, 2026-11-28, against `corpora/vectors-delegation-chain` of
+`probityai/agent-evidence-vectors` at `08f16c3` (20 cases, 3 allow / 17 deny,
+`corpusDigest 25218b83…`): **20 of 20 members match the answer key**, and each
+`record.json`'s SHA-256 equals the digest the manifest declares for it, so the
+pass is over the bytes the peer published rather than a local edit. A reader
+that denied everything would score 17/20 and one that allowed everything 3/20.
+
+The corpus is not vendored: `tests/test_delegation_chain_corpus.py` runs only
+when `UIBC_DELEGATION_CHAIN_CORPUS` names the directory, and the checked-in
+tests sign their own four-hop chains at test time from fixed seeds.
+
 ## Answer "is this key revoked at this time"
 
 `uibc_core/key_revocation_list.py` reads one signed list of revoked keys, the
@@ -452,9 +517,9 @@ for every member. The corpus digest recomputed from the files themselves
 matches the one it declares, so this is the same corpus version. Reading is
 ours; their harness was not re-run.
 
-## Every report shape has a schema, and one linter judges all seven
+## Every report shape has a schema, and one linter judges all eight
 
-Seven JSON Lines shapes are produced by this repository, and since 2026-11-28
+Eight JSON Lines shapes are produced by this repository, and since 2026-11-28
 each has its own draft 2020-12 schema in this directory:
 
 | format | schema | what one line says |
@@ -466,15 +531,17 @@ each has its own draft 2020-12 schema in this directory:
 | `uibc-key-revocation-list-report/1` | `key-revocation-list-report.schema.json` | one question — is this key revoked now — decision, reason, rule |
 | `uibc-agent-card-receipt-report/1` | `agent-card-receipt-report.schema.json` | one receipt over a card: decision, one of sixteen reasons, the digest computed |
 | `uibc-revocation-delta-report/1` | `revocation-delta-report.schema.json` | one case of a delta suite: decision, one of ten suite tokens, and the `head`/`seq` an acceptance leaves in force |
+| `uibc-delegation-chain-report/1` | `delegation-chain-report.schema.json` | one chain case: decision, one of fifteen suite tokens, the finding behind it, and the digests the reader recomputed |
 
 `tools/report_lint.py` takes any producer's JSONL file and judges each line by
 the rules its own `format` names, with no third-party dependency. It also runs
 the cross-field rules a schema subset cannot express: a refusal that exits 0, a
 `no_statement` filed as `not_revoked`, a reached decision with no rule behind
 it, an `ERROR` line carrying a verdict, in the receipt shape an `accept`
-wearing one of the fifteen refusing reasons, and in the delta shape an
-acceptance with no head to carry forward or a head on a refusal. Each is
-refused by name.
+wearing one of the fifteen refusing reasons, in the delta shape an acceptance
+with no head to carry forward or a head on a refusal, and in the chain shape a
+finding that belongs to another token or a `refused_at` past the digests the
+line prints. Each is refused by name.
 
 ```
 python tools/report_lint.py runs.jsonl

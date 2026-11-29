@@ -17,15 +17,15 @@
 # plus these five hashes and nothing else. No index is asked for a newer release,
 # no build backend runs, no compiler is needed.
 #
-# pytest 9.2.0. The file used to stay on 8.4.2 and the note here said the suite
-# predated 9.x - that was true when it was written, and it stayed true long enough
-# for #619 (a bot) to propose 9.0.3, get closed, and the file be renamed to keep
-# bots out. Only half of that trade was right: the bot editing a hash-pinned line
-# is the thing to stop, but freezing 8.4.2 also froze a known-vulnerable runner.
-# PYSEC-2026-1845 (pytest's tmpdir handling, published 2026-07-07) covers every
-# release below 9.0.3, and Scorecard reports it against this repository. 9.2.0 is
-# also what CI resolves from the `pytest>=9.0.3` floor in pyproject.toml, so
-# container and CI stop running two different runners.
+# pytest 9.2.0, not the 8.x line. PYSEC-2026-1845 ("pytest has vulnerable tmpdir
+# handling", published 2026-07-07, introduced: 0 / fixed: 9.0.3) covers every
+# release below 9.0.3, so the 8.4.2 pin this file used to carry was installing a
+# known-vulnerable runner in a container that exists to be trusted. 9.2.0 is also
+# what a resolver picks from the `pytest>=9.0.3` floor in pyproject.toml, so the
+# container and CI now run the same runner instead of two different ones.
+# The other pins already satisfy 9.2.0's floors (iniconfig>=2, packaging>=24,
+# pluggy>=1.6,<2, pygments>=2.15); none of them had to move. The 7-module subset
+# the four steps run (41 tests) was executed on pytest 9.2.0 before this pin moved.
 #
 pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
@@ -35,11 +35,9 @@ packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
 pluggy==1.7.0 \
     --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
-# The other four pins did not move: 9.2.0's floors are iniconfig>=2, packaging>=24,
-# pluggy>=1.6,<2, pygments>=2.15, and this file already pins above all of them.
-# --require-hashes refuses a range as well as an unpinned name: the first build
-# failed on exactly this line ("all requirements must have their versions pinned
-# with =="). A transitive requirement is still a requirement, and leaving it ranged
-# would let a re-run install different bytes.
+# pytest 9.2.0 asks for pygments>=2.15, and --require-hashes refuses a range as well
+# as an unpinned name: the first build failed on exactly this line ("all requirements
+# must have their versions pinned with =="). A transitive requirement is still a
+# requirement, and leaving it ranged would let a re-run install different bytes.
 pygments==2.21.0 \
     --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9

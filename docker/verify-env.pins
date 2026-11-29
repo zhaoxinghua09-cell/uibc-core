@@ -1,5 +1,16 @@
 # Everything the container is allowed to install, pinned by wheel hash.
 #
+# Why the name is not `requirements*.txt`: dependabot's pip ecosystem scans the
+# repository for files matching that pattern, and it did - #619 proposed
+# `pytest 8.4.2 -> 9.0.3` against this file. A bot rewriting a hash-pinned line is
+# exactly the failure this file exists to prevent: the hash would change, the
+# container would run a different test runner, and the receipt that says which
+# environment produced the four steps would describe an environment nobody chose.
+#
+# Upgrading this file is a deliberate act: change the version and its hash by
+# hand, say in the commit why, and re-seal the receipt so the numbers move with
+# the change. The name keeps the bot out; the hashes keep everyone honest.
+#
 # Why hashes and not just versions: a version is a name, a hash is the artefact.
 # pip refuses to install a wheel whose bytes do not match, so the environment the
 # four steps run in is fixed by the base-image digest in docker/base-image.pin

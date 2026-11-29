@@ -41,6 +41,8 @@ RECEIPT_SCHEMA = os.path.join(HERE, "interop", "agent-card-receipt-report.schema
 DELTA_SCHEMA = os.path.join(HERE, "interop", "revocation-delta-report.schema.json")
 CHAIN_SCHEMA = os.path.join(HERE, "interop", "delegation-chain-report.schema.json")
 
+DELEGATOR_SCHEMA = os.path.join(HERE, "interop", "delegator-right-report.schema.json")
+
 FORMAT = "uibc-verify-report/1"
 COSE_FORMAT = "uibc-scitt-cose-report/1"
 MCP_FORMAT = "uibc-mcp-authz-report/1"
@@ -49,6 +51,7 @@ KEY_REVOKE_FORMAT = "uibc-key-revocation-list-report/1"
 RECEIPT_FORMAT = "uibc-agent-card-receipt-report/1"
 DELTA_FORMAT = "uibc-revocation-delta-report/1"
 CHAIN_FORMAT = "uibc-delegation-chain-report/1"
+DELEGATOR_FORMAT = "uibc-delegator-right-report/1"
 SCHEMAS = {
     FORMAT: SCHEMA,
     COSE_FORMAT: COSE_SCHEMA,
@@ -58,6 +61,7 @@ SCHEMAS = {
     RECEIPT_FORMAT: RECEIPT_SCHEMA,
     DELTA_FORMAT: DELTA_SCHEMA,
     CHAIN_FORMAT: CHAIN_SCHEMA,
+    DELEGATOR_FORMAT: DELEGATOR_SCHEMA,
 }
 COSE_CODE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESULTS = {"PASS", "FAIL", "INCONCLUSIVE", "ERROR"}
@@ -687,6 +691,133 @@ def chain_problems(line):
     return out
 
 
+DELEGATOR_REQUIRED = ("format", "vector", "result", "decision", "reason", "finding",
+                      "record_digest", "at", "propagation_limit_seconds",
+                      "verifier_id", "verifier_version", "when_utc", "exit")
+DELEGATOR_OPTIONAL = ("error",)
+DELEGATOR_ACCEPT = ("entitled", "within_propagation_limit")
+DELEGATOR_REASONS = (
+    "contract_id_missing",
+    "contract_id_unknown",
+    "malformed_record",
+    "delegate_exceeds_delegator",
+    "delegator_not_entitled",
+    "delegation_right_removed",
+    "ancestor_scope_removed",
+)
+
+#: Every finding this reader can write, against the one coarse token it belongs to. Two
+#: vocabularies in one line means a line where they disagree says two things about one
+#: delegation; this table is what stops that from shipping. A finding may carry detail after
+#: its prefix (`no_entitlement:1:agent:planner`), and only the prefix decides the token.
+DELEGATOR_FINDING_REASONS = {
+    # the record could not be read as this contract
+    "record_not_an_object": "malformed_record",
+    "record_member": "malformed_record",
+    "propagation_limit_not_a_count": "malformed_record",
+    "decision_time_not_an_instant": "malformed_record",
+    "request_not_an_object": "malformed_record",
+    "operation_not_text": "malformed_record",
+    "chain_empty_or_not_a_list": "malformed_record",
+    "rights_not_a_list": "malformed_record",
+    "roots_not_a_text_list": "malformed_record",
+    "hop_not_an_object": "malformed_record",
+    "hop_member": "malformed_record",
+    "hop_instant": "malformed_record",
+    "scope_not_a_text_list": "malformed_record",
+    "narrowings_not_a_list": "malformed_record",
+    "narrowing_not_an_object": "malformed_record",
+    "narrowing_member": "malformed_record",
+    "narrowing_operation_not_text": "malformed_record",
+    "narrowing_effective_at": "malformed_record",
+    "right_not_an_object": "malformed_record",
+    "right_member": "malformed_record",
+    "right_from": "malformed_record",
+    "right_until": "malformed_record",
+    "malformed_record": "malformed_record",
+    # the delegation itself
+    "request_not_in_leaf_scope": "delegate_exceeds_delegator",
+    "child_scope_not_inside_parent": "delegate_exceeds_delegator",
+    "no_entitlement": "delegator_not_entitled",
+    "entitlement_ended": "delegation_right_removed",
+    "scope_removed": "ancestor_scope_removed",
+    # the contract id, where the finding is the token itself
+    "contract_id_missing": "contract_id_missing",
+    "contract_id_not_this_contract": "contract_id_unknown",
+}
+
+
+def delegator_problems(line):
+    """What a reader of a delegator-right record says about one case.
+
+    Four things are pinned: a PASS line carries `allow` with one of the two allowing reasons,
+    a null finding, the digest of the bytes it judged and the propagation limit it answered
+    under, because 300 seconds and 300 hours turn one record into two verdicts; a FAIL line's
+    refusal is one of the seven suite tokens and its `finding` belongs to that token in the
+    table above; an ERROR line is the only line that may carry `error`, and it carries null
+    everything else; and the exit code follows the suite (0/1/3), so a denial never exits 0.
+    """
+    out = _scaffold(line, DELEGATOR_REQUIRED, DELEGATOR_OPTIONAL, DELEGATOR_FORMAT)
+    if out:
+        return out
+    if line["result"] not in ("PASS", "FAIL", "ERROR"):
+        out.append("result %r is not one of PASS, FAIL, ERROR" % (line["result"],))
+    dec, reason, finding = line["decision"], line["reason"], line["finding"]
+    digest, at, limit = line["record_digest"], line["at"], line["propagation_limit_seconds"]
+    if dec not in ("allow", "deny", None):
+        out.append("decision %r is neither 'allow' nor 'deny'" % (dec,))
+        dec = None
+    if reason is not None and reason not in DELEGATOR_ACCEPT + DELEGATOR_REASONS:
+        out.append("reason %r is neither an allowing nor a refusing suite token" % (reason,))
+    if finding is not None:
+        prefix = finding.split(":", 1)[0] if isinstance(finding, str) and finding else None
+        if prefix is None:
+            out.append("finding must be a non-empty string")
+        elif prefix not in DELEGATOR_FINDING_REASONS:
+            out.append("finding %r names no prefix this reader writes" % (prefix,))
+        elif reason is not None and DELEGATOR_FINDING_REASONS[prefix] != reason:
+            out.append("finding %r belongs to %r, not to reason %r"
+                       % (prefix, DELEGATOR_FINDING_REASONS[prefix], reason))
+    if digest is not None and not (isinstance(digest, str) and DIGEST64.match(digest)):
+        out.append("record_digest must be 64 lowercase hex characters or null")
+    if at is not None and (not isinstance(at, str) or not at):
+        out.append("at must be the instant as given, or null")
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int)):
+        out.append("propagation_limit_seconds must be an integer or null, echoed from the record")
+        limit = None
+    if line["result"] == "PASS":
+        if dec != "allow" or reason not in DELEGATOR_ACCEPT:
+            out.append("a PASS line carries allow with an allowing reason, not %r/%r"
+                       % (dec, reason))
+        if finding is not None:
+            out.append("an allowance has no finding, only a reason")
+        if digest is None or at is None or limit is None:
+            out.append("a PASS line must carry the digest, the instant and the limit it judged")
+        elif limit < 0:
+            out.append("an allowance cannot have been decided under a negative limit")
+    elif line["result"] == "FAIL":
+        if dec != "deny":
+            out.append("a FAIL line carries decision 'deny', not %r" % (dec,))
+        if reason not in DELEGATOR_REASONS:
+            out.append("a denial must name one of the seven suite tokens, not %r" % (reason,))
+        if digest is None:
+            out.append("a denial judged a file and must print its digest")
+        if at is None:
+            out.append("a denial judged a record and must print its instant")
+    elif line["result"] == "ERROR":
+        if (dec is not None or reason is not None or finding is not None
+                or digest is not None or at is not None or limit is not None):
+            out.append("an ERROR line carries null decision, reason, finding, record_digest, "
+                       "at and propagation_limit_seconds")
+        if line["exit"] != 3:
+            out.append("an ERROR line exits 3, not %r" % (line["exit"],))
+    expected_exit = {"PASS": 0, "FAIL": 1}.get(line["result"])
+    if expected_exit is not None and line["exit"] != expected_exit:
+        out.append("result %r exits %d, not %r" % (line["result"], expected_exit, line["exit"]))
+    _error_block(line, out)
+    return out
+
+
 def problems_any(line):
     """Validate one line against the shape its `format` field names."""
     if isinstance(line, dict):
@@ -705,6 +836,8 @@ def problems_any(line):
             return delta_problems(line)
         if fmt == CHAIN_FORMAT:
             return chain_problems(line)
+        if fmt == DELEGATOR_FORMAT:
+            return delegator_problems(line)
     return problems(line)
 
 

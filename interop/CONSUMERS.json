@@ -2,7 +2,7 @@
   "format": "uibc-interop/consumers/1",
   "note": "What this project produces that another project can consume, and what it currently consumes from others. Written so a reader does not have to reverse-engineer the repository to find out. Every 'measured' line is something that was run, with the date; every 'not-consumed' line is a real absence, not a plan.",
   "project": "zhaoxinghua09-cell/uibc-core",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "produces": [
     {
       "id": "uibc-conformance-archive",
@@ -54,6 +54,15 @@
       "where": "uibc_core.pyz verify-delegation-chain --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/delegation-chain-report.schema.json; checker: tools/report_lint.py",
       "measured": "2026-11-28: tests/test_report_schema_families.py carries emitted lines for this shape and seven contracts of its own (an acceptance that names a refused grant, a finding belonging to another token, a finding no reader writes, a refusal past the digests it prints, a denial exiting 0, an ERROR line with digests, and a digest that is not lowercase hex); tests/test_delegation_chain.py covers the CLI and every exit code",
       "caveat": "the finding vocabulary is ours; the fifteen tokens are the suite's. A consumer that reads only the token gets a comparable verdict, and one that reads only the finding cannot compare with an answer key - the line carries both for that reason"
+    },
+    {
+      "id": "uibc-delegator-right-report",
+      "what": "one JSON line per delegator-right case: the decision, one of the seven suite tokens for a denial, the precise finding that names the hop, principal, instant or operation behind it, the digest of the record it judged, and the propagation limit the decision was made under",
+      "where": "uibc_core.pyz verify-delegator-right --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/delegator-right-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-29: 26 of 26 members of corpora/vectors-delegator-right match the answer key on decision and reason, and every record digest matches the manifest; tests/test_report_schema_families.py carries emitted lines for this shape and six contracts of its own (a denial wearing `entitled`, a finding belonging to another token, an allowance under no limit, a denial exiting 0, an ERROR line with a digest, and the negative limit echoed from a record refused for stating it)",
+      "caveat": "the finding vocabulary is ours and the seven tokens are the suite's; the line carries both for that reason. More importantly, the record asserts the source's entitlements and removals and this reader cannot check that assertion - PASS means the delegation stays inside the rights the record *states*, not that the statement is true; a grantor named in `roots` is trusted without lookup",
+      "consumes": "delegator-right/v1",
+      "produces": "uibc-delegator-right-report"
     },
     {
       "id": "uibc-receipt",
@@ -116,6 +125,12 @@
       "status": "consumed (reader implemented 2026-11-28)",
       "measured": "2026-11-28: on the shared vectors packages/probity-records/vectors/shared/revocation.json of probityai/probity at c86b20c (52 cases: 7 accept, 45 reject, file sha256 e9d4284d...ef00fc - a single file, not a manifest'd directory) our reader matched the answer key for 52/52, on all eight folded fields for the acceptances and on the token plus the position for the refusals (shape 24, signer_not_a_root 6, signature_unverified 4, entry_repeated 3, gap 2, rollback 2, entry_from_future 1, other_chain 1, previous_mismatch 1, time_reversed 1). Deltas are folded here, the eight kinds are checked including the RFC 7638 thumbprint form of idp-key, and both type hosts are accepted.",
       "blocked_by": "none for reading. The suite lives in their records package rather than in the vectors repository, so a reader following spec/predicates/REGISTRY.md alone would not find it; one member carries a seq beyond 2^53 and the suite expects it refused as shape, which is matched, and their reader's integer-range rule is otherwise checked against our own cases rather than theirs; their reference verifier has not been re-run against this build."
+    },
+    {
+      "id": "delegator-right-v1",
+      "status": "consumed (reader implemented 2026-11-29)",
+      "measured": "2026-11-29: on the peer corpus corpora/vectors-delegator-right at head 08f16c3 (26 members: 7 allow, 19 deny, corpusDigest 255ee8c8...ad1ed) our reader matched the answer key for 26/26 on decision and reason, and every record.json SHA-256 equals the digest the manifest declares for it, so the pass is over the published bytes. Seven checks run in the suite's order: contract id, shape and strict JSON, the request against the leaf scope and each scope against its parent, the entitlement of every non-root grantor at issue, that entitlement against the propagation limit, and any removal of the operation on the chain. Two allowances are reported separately - entitled, and within_propagation_limit, which says the source had removed the right but the removal had not yet reached enforcement, never that the right survived.",
+      "blocked_by": "the record asserts the source's entitlements and removals and carries no signature or digest linking consecutive grants, so a record that lies about the source passes every check and no reader without that source's own log can catch it; a grantor named in roots is trusted and its entitlement is not looked up, which the suite's reference reader also does and which a test here pins rather than patches. Three refusals are ours where the corpus is silent - a member the contract does not name, strict JSON with repeated members or non-finite numbers, and an instant without an offset - and are covered by our own fixtures. The peer's identifier module declares two hosts for this contract (probityai.github.io and probityai.org, expected to flip), so we accept both and refuse http, ports, trailing slashes, upper case and trailing dots."
     },
     {
       "id": "delegation-chain-v1",

@@ -479,6 +479,58 @@ The corpus is not vendored: `tests/test_delegation_chain_corpus.py` runs only
 when `UIBC_DELEGATION_CHAIN_CORPUS` names the directory, and the checked-in
 tests sign their own four-hop chains at test time from fixed seeds.
 
+## Answer "did this delegation stay inside its delegators' rights"
+
+`uibc_core/delegator_right.py` reads `delegator-right/v1` — the peer's newest
+suite, and the one that punctures the family above. One record carries the
+request (agent, operation, resource), the chain of grants that led to it, what
+each delegator was **entitled** to at the authoritative source, the scope
+removals the source had already made, and the separate **propagation limit**:
+how long a change at the source may take to reach enforcement. The record
+carries no signatures and no digests to link consecutive grants; the chain is
+named by ids, and the facts about the source are assertions.
+
+| check, in the order the suite names it | refusal |
+|---|---|
+| contract id present, and this contract | `contract_id_missing`, `contract_id_unknown` |
+| record shape, every instant with an offset, strict JSON | `malformed_record` |
+| the requested operation is in the leaf scope, and every scope is inside its parent's | `delegate_exceeds_delegator` |
+| every non-root grantor held an entitlement for the operation it delegated, at issue | `delegator_not_entitled` |
+| that entitlement had not ended at least the propagation limit before the decision | `delegation_right_removed` |
+| no grant on the chain had the operation removed at the source that early | `ancestor_scope_removed` |
+
+```bash
+python uibc_core.pyz verify-delegator-right --case cases/entitlement-removed-at-deadline/record.json
+python uibc_core.pyz verify-delegator-right --dir . --report runs.jsonl
+```
+
+Two allowances, and the second is the one worth reading twice: `entitled`, and
+`within_propagation_limit` — the source **had** already removed the right, but
+the removal had not yet reached enforcement at the decision instant. That is a
+cache tolerance, not a statement that the right survived. The suite turns on
+exactly this difference: a reader that checks signatures, expiry and narrowing
+alone allows every denied case in the suite; a reader that treats any source
+removal as instantaneous denies the tolerated ones.
+
+Measured, 2026-11-29, against `corpora/vectors-delegator-right` (26 members: 7
+allow / 19 deny, `corpusDigest 255ee8c8…ad1ed` at the peer's `08f16c3`): **26 of
+26 members match the answer key on decision and reason**, and the digest of
+every `record.json` matches the manifest. Refusal spread: `delegator_not_entitled`
+5, `malformed_record` 6, `delegation_right_removed` 2, `ancestor_scope_removed`
+2, `delegate_exceeds_delegator` 2, `contract_id_missing` 1,
+`contract_id_unknown` 1.
+
+Three things this does not establish. The record's `rights`, `narrowings` and
+`roots` are the producer's assertions; a record that lies about the source
+passes every check, and no reader without the source's own log can catch that.
+A grantor named in `roots` is trusted and its entitlement is not looked up —
+that is the sharpest edge in the contract, and it is pinned by a test rather
+than patched over here. And the identifier is recognised at two hosts
+(`probityai.github.io` and `probityai.org`, which the peer's own `identifiers.py`
+declares to be one contract and expects to flip); a reader that accepts only one
+host scores 26/26 today and refuses every new record after the flip, so this
+reader compares scheme and host literally and accepts both.
+
 ## Answer "is this key revoked at this time"
 
 `uibc_core/key_revocation_list.py` reads one signed list of revoked keys, the

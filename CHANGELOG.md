@@ -1,3 +1,16 @@
+## 未发布 — 2026-11-29（读得了对方的第八族：委托权 26/26，把"签名+到期+收窄"之外的第四件事也判了）
+
+- **为什么做这件事**：`delegator-right/v1` 的 README 第一句就是冲着上一族来的——**只检查签名、到期与收窄的验证器会放行这里每一条 deny**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegator-right`（26 例 = allow 7 / deny 19，`corpusDigest 255ee8c8…ad1ed`），措辞出自 OWASP AIT Pillar 2 §5.1 L4（Tymofii Pidlisnyi 2026-10-22 的提案）。选它是因为它问的是前七族都没问的问题：**委托方当时到底有没有这项权利，以及源端的撤销有没有来得及传到执行点**。
+- **七道检查按语料 README 的顺序落地**（`uibc_core/delegator_right.py`，仅 stdlib）：contractId → 记录形状/类型/所有时刻带偏移 → 请求操作在末份 scope 且每份 scope ⊆ 上一份 → 每个非 root 的 grantor 在签发时持有委托该操作的 entitlement → 该 entitlement 未在判定前至少 `propagationLimitSeconds` 结束 → 链上任一 grant 未在源端移除该操作且已达限。首失败即判决。
+- **两种放行，第二种值得读两遍**：`entitled`；`within_propagation_limit`——源端**已经**撤销，但撤销在判定时刻还没传到执行点。那是缓存容差，不是"权利还在"。整族的分界就在这两者之间：把任何源端撤销当成瞬时生效的读者，会把语料里那 2 例容差内的 allow 判成 deny；只看链的读者，会把 19 例 deny 全放行。
+- **两处只有实跑才看清的边界**：① 契约有两个宿主——publisher 的 `identifiers.py` 明写 `probityai.github.io` 与 `probityai.org` 是同一契约、下一次发版会翻转；只认一个宿主的读者今天照样 26/26，翻转后会拒掉全部新记录，故按 scheme+host 逐字比较、两宿主都认，`http://`、尾斜杠、端口、大写、尾点一律不认；② 对方的 `strictjson.py` 拒重复成员、`NaN`/`Infinity`/溢出字面量，而 Python 的 `json` 保留最后一个重复成员、另一解析器可能保留第一个——所以这三类字节归 `malformed_record`，不交给解析器默认行为决定。
+- **三处"语料没有用例、但必须拒"的自建立场**：契约外成员不静默忽略（record/hop/narrowing/right 四级）；严格 JSON 三拒；时刻必须带偏移。逐条写在模块 docstring 里，并在测试里固定。
+- **两条刻意不做、写进 docstring 的边界**：记录的 `rights`/`narrowings`/`roots` 是生产方对源端事实的**断言**，撒谎的记录会过全部检查——没有源端自己的日志，任何读者都抓不住；`roots` 里的 grantor 被直接信任、不查 entitlement（`root_grantor_is_trusted` 测试点明这是契约最锋利处）。
+- **报告行带第三样东西**：除了 `reason`（语料 token，可比答案键）与 `finding`（指到具体跳/主体/时刻/操作，如 `entitlement_ended:1:2026-10-26T11:55:00Z`），还带 `propagation_limit_seconds`——同一个记录在 300 秒和 300 小时下是两个判决，行里不写限制，读的人就没法复算。实跑暴露的一处：语料有一例把限制写成负数并被判 `malformed_record`，行照原样回显 `-1`；schema 原写"非负"会把这行判不合格，改成"允负但仅出现在因此被拒的记录上、放行行必须非负"，判器同步。
+- **CLI 新增 `verify-delegator-right`**：`--case F` 判一份 `record.json`（退出 0 allow / 1 deny / 3 读不动），`--dir D` 逐条比对 `MANIFEST.json`，`--report` 追加 `uibc-delegator-right-report/1`，行里的 `exit` 跟判定走（不看是否与答案键一致），命令自身的退出码才表示是否全同。子命令总数 25，报告形状增至第九种。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `08f16c3`，26 例 = allow 7 / deny 19）**：**26/26 与答案键全同**，每条 `record.json` 的 SHA-256 都等于 manifest 声明值，`corpusDigest` 由本地重算并相符。拒绝分布：`delegator_not_entitled` 5、`malformed_record` 6、`delegation_right_removed` 2、`ancestor_scope_removed` 2、`delegate_exceeds_delegator` 2、`contract_id_missing` 1、`contract_id_unknown` 1。"全拒"得 19/26、"全收"得 7/26。
+- **测试**：`tests/test_delegator_right.py` 53 项（含 `until == issuedAt` 的严格小于边界、`until == deadline` 拒而 `deadline+1s` 允、narrowing 三时刻、契约 id 六种拼法、检查顺序四组互斥、严格 JSON 重复成员与四种非有限数）；`tests/test_delegator_right_corpus.py` 5 项（`UIBC_DELEGATOR_RIGHT_CORPUS` 门控，14 条精确 finding 逐例核对）；`tests/test_report_schema_families.py` 增至 21 行 / 九形状、新增 6 条本形状专属契约。带 env **58 passed**，不带 env 语料 5 项 skip。
+
 ## 未发布 — 2026-11-28（读得了对方的第七族：授权链 20/20，且每次拒绝都指名是哪一跳、哪个成员）
 
 - **为什么做这件事**：`delegation-chain/v1` 问的是这一族里最难的一句话——**根授出的权，沿链传四手、每手都要比上一手更窄，传到末手时还包得住这个接收方吗**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegation-chain`（20 例 = allow 3 / deny 17，`corpusDigest 25218b83…`），规范对应对方 `probity-records` 的 `grants.py`（`predicate/v1/capability-grant`）。选它不是因为体量，是因为它的断言最硬：链上任意一跳放宽一点，整条链就失去根的授权。

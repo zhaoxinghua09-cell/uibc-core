@@ -1,4 +1,3 @@
-# uibc-conformance 0.6.0 - archive built from this repository on Windows
-
-b03fa51108540cb15404654b6d9f47c1d4967bd1c1f102eb41bda5a80309f509  conformance/uibc-conformance-0.6.0.zip
-# 439177 bytes
+# uibc-conformance-0.6.0: sha256 of the cases-only bundle, built under SOURCE_DATE_EPOCH=1794700800
+c1829e11e95a8b531499734e51415400cf79fc87af2ab9efe1a669b4517b2d33  conformance/uibc-conformance-0.6.0.zip
+# 439150 bytes

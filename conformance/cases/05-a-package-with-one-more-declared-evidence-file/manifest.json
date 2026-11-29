@@ -4,11 +4,11 @@
   "agent_version": "0.1.0",
   "created_at": "2026-11-15T00:00:00Z",
   "evidence_count": 3,
-  "evidence_root": "146dd7749d2ac70d3ea9ce40a250604beb5dd15a7e02eb953f74c595484b0504",
+  "evidence_root": "a54c4b6c55d4af950d808abf5d8a07f11053cdc72e02108b83a002e80c9d87c5",
   "status": "SUBMITTED",
   "evidence_index_digest": "sha256:ab8b706288e6eb70cba7e0805d344ef1fd1a851e6edbca1715a4401f8b1823d3",
   "lifecycle_head": "sha256:b1b221a7da325f7d4e72ff003d6fe03a741e1bc1eda42dc1139122f22e74abdb",
-  "checkpoint_head": "sha256:e19d6cdc4b347a1205ae2658119250141f0ede76e7d573c7ec87dd79f2235629",
+  "checkpoint_head": "sha256:017504f4e6dc9e7f1e80b8a6708c56ffaf19068f7cfbeef15a3596b9e9b9da23",
   "min_verifier_version": "0.6.0",
   "format_version": 2
 }

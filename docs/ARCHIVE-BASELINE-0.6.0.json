@@ -8,8 +8,8 @@
   "version_declared": "0.6.0",
   "publication_date": null,
   "archive_file": "conformance/uibc-conformance-0.6.0.zip",
-  "archive_file_bytes": 439177,
-  "archive_file_sha256": "b03fa51108540cb15404654b6d9f47c1d4967bd1c1f102eb41bda5a80309f509",
+  "archive_file_bytes": 439150,
+  "archive_file_sha256": "c1829e11e95a8b531499734e51415400cf79fc87af2ab9efe1a669b4517b2d33",
   "archive_cases": 61,
   "verify_py_path_in_archive": "uibc_core/verify.py (in the repository tree the archive is built from; the conformance bundle itself carries cases, not code)",
   "verify_py_sha256": "aeeb8eacb83a2c935970dcdb77d11be2570dfc8b490a5f4dfd140b7ba3f0aa2e",
@@ -41,6 +41,6 @@
   "checks_that_are_not_top_level": [
     "S0"
   ],
-  "how_measured": "In a clean checkout, `python tools/export_conformance.py` (SOURCE_DATE_EPOCH=1794700800) rebuilt 61 cases, `build_conformance_manifest.py` wrote 817 hashes, `build_conformance_bundle.py 0.6.0` produced 439,177 bytes pinned at b03fa511...; uibc_core/verify.py was hashed and regex-scanned for quoted S-ids in the same tree, and the archive was listed to count `cases/*/manifest.json`.",
+  "how_measured": "In a clean checkout, `python tools/export_conformance.py` (SOURCE_DATE_EPOCH=1794700800) rebuilt 61 cases, `build_conformance_manifest.py` wrote 817 hashes, `build_conformance_bundle.py 0.6.0` produced 439,150 bytes pinned at b03fa511...; uibc_core/verify.py was hashed and regex-scanned for quoted S-ids in the same tree, and the archive was listed to count `cases/*/manifest.json`.",
   "limits_of_this_measurement": "No Zenodo deposit exists for 0.6.0, so doi is null on purpose: this baseline measures the archive, not a DOI that covers it. Nothing here says an external reviewer ran the archive; the counts are ours, re-derivable with the three commands above."
 }

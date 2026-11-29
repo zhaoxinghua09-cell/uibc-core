@@ -71,7 +71,7 @@
       "expected_result": "INCONCLUSIVE",
       "expected_checks": [],
       "path": "cases/05-a-package-with-one-more-declared-evidence-file",
-      "sha256": "0bf4aad9a2eb37c9b34d8363eccaabd3a6c57b82cfe1ea8ebf3b9ed17b7be5f0"
+      "sha256": "5381463dd34898f8821765a4f1b0ce781b26f6ae92e4bf9e4c469a39ca7dbc84"
     },
     {
       "id": "06",
@@ -476,7 +476,7 @@
         "S6"
       ],
       "path": "cases/36-flip-one-bit-in-an-ed25519-signature",
-      "sha256": "0f7ea8b737f0f6f54fb8201649218ededf40c4b33e6daad911849492cc4aeaa7"
+      "sha256": "3e16b1e4e55f3d61573afc0cb68d47f2e841dc58d6fb0d9d8b3e68f114eca64d"
     },
     {
       "id": "37",
@@ -777,7 +777,7 @@
         "S6"
       ],
       "path": "cases/59-halve-the-signature-of-a-publicly-verifiable-sea",
-      "sha256": "d15e05fb46fc6012cc9ac38072cafc42b741c06e6e8d405623cb9a6a1dda93e6"
+      "sha256": "9b4fe0626ce792fb2bfd24759df43da61def2e8c6e4e2b10ea84e9b868900539"
     },
     {
       "id": "60",
@@ -790,7 +790,7 @@
         "S6"
       ],
       "path": "cases/60-misspell-the-schema-string-after-a-public-seal",
-      "sha256": "942314582b84612477ea9ab0a0c9d74eb4993137abd3ba2b700a8cf5a6be3eb4"
+      "sha256": "c39280718d797767fd1d1f6bf6ea68808503b7e8afeab84bb6170e3c27097fc5"
     },
     {
       "id": "61",
@@ -803,7 +803,7 @@
         "S20"
       ],
       "path": "cases/61-relabel-media-type-on-a-publicly-sealed-package",
-      "sha256": "f7e484c9980f8fb657d1384c48367a5b003458489509d45535b800ba3fc98904"
+      "sha256": "53b492c1fc4e68316fc669dcd347912c0c91cc09d5e3ad5d36ba93f0786c9d22"
     }
   ],
   "skipped": [

@@ -63,7 +63,7 @@ jobs:
           docker run --rm uibc-verify:${{ github.sha }} \
             python -c "import sys, pytest; print('python', sys.version.split()[0], 'pytest', pytest.__version__)"
           docker run --rm uibc-verify:${{ github.sha }} node --version
-          sha256sum docker/base-image.pin docker/requirements-verify.txt docker/node.pin
+          sha256sum docker/base-image.pin docker/verify-env.pins docker/node.pin
 
       - name: Four steps inside the pinned environment
         run: |

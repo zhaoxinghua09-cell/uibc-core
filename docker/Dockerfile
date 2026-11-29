@@ -4,7 +4,7 @@
 #
 # What this fixes: the interpreter and the OS packages under it (from the pinned
 # base image) and every third-party module the run imports (four wheels, pinned by
-# sha256 in docker/requirements-verify.txt). Nothing else is installed.
+# sha256 in docker/verify-env.pins). Nothing else is installed.
 #
 # What this does not fix: the machine, the kernel, the clock, and the CPU. Two
 # runs of this image produce the same pytest report; they are not bit-identical
@@ -33,8 +33,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /repo
 
-COPY docker/requirements-verify.txt /tmp/requirements-verify.txt
-RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-verify.txt \
+COPY docker/verify-env.pins /tmp/verify-env.pins
+RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/verify-env.pins \
     && python -c "import pytest, sys; print('pytest', pytest.__version__, 'on', sys.version.split()[0])"
 
 # The second implementation's interpreter, pinned by tarball digest.
@@ -42,7 +42,7 @@ RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-v
 # One of the 41 tests shell-outs to `node` and skips itself when node is absent,
 # so without this line the image reported "40 passed, 1 skipped" and passed the
 # fourth step on a slightly narrower set than the host does. Node is installed from
-# the pinned tarball by docker/install-node.py - standard library only, no apt, no
+# the pinned tarball by docker/install-pinned.py - standard library only, no apt, no
 # unpinned Debian package - and the digest is re-checked before anything is
 # extracted. Only after that can the container also run the cross-implementation
 # digest check (`tools/tree_digest_second_impl.py --check`), which the workflow

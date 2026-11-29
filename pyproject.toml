@@ -35,9 +35,10 @@ verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6"]
 conformance = ["agent-evidence-vectors==0.36.3"]
 # Test runner only. Thirteen test modules import pytest at module level, so the
 # README's unittest entry cannot even collect them unless pytest is importable.
-# Floor is 9.0.3, not 8: PYSEC-2026-1845 (pytest's tmpdir handling) covers every
-# release below 9.0.3, so `>=8` let an installer resolve into the vulnerable window.
-# The container's pins (docker/verify-env.pins) were moved to 9.2.0 for the same reason.
+# Floor is 9.0.3, not 8: PYSEC-2026-1845 ("pytest has vulnerable tmpdir handling",
+# fixed in 9.0.3) makes every earlier release a known-vulnerable runner, and
+# Scorecard flagged this repository for it. docker/verify-env.pins carries 9.2.0,
+# so CI and the container resolve to the same runner instead of two different ones.
 test = ["pytest>=9.0.3"]
 # Measured 2026-11-19: 15 of the 16 tests that CI was skipping were skipping only
 # because this extra was not installed. Installing it turns "527 OK (skipped=16)" into

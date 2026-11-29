@@ -8,7 +8,7 @@
 | 检查 | 名称 | 出厂包是否走到 | 测试 | 红队 | 文档 |
 |---|---|---|---|---|---|
 | S0 | verifier robustness | 否 | 5 | 0 | 14 |
-| S1 | package structure | 是 | 18 | 1 | 38 |
+| S1 | package structure | 是 | 18 | 1 | 39 |
 | S2 | identity consistency | 是 | 9 | 1 | 23 |
 | S3 | lifecycle state machine + semantics | 是 | 12 | 1 | 23 |
 | S4 | evidence integrity | 是 | 26 | 3 | 46 |
@@ -27,7 +27,7 @@
 | S17 | linear receipt chain | 否 | 7 | 2 | 20 |
 | S18 | policy artefact resolution | 否 | 9 | 2 | 19 |
 | S19 | freshness state | 否 | 5 | 1 | 19 |
-| S20 | media type declaration | 是 | 6 | 1 | 5 |
+| S20 | media type declaration | 是 | 6 | 1 | 6 |
 
 出厂包判定：`INCONCLUSIVE`，走到 9/21 项（未签名的包停在 S6，后面不越过去）。
 

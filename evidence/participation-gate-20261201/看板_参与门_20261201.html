@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>参与门看板 · 2026-12-01</title><style>
+:root{--ink:#14161a;--dim:#5b6068;--line:#e4e7eb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 -apple-system,"Segoe UI","PingFang SC",sans-serif;color:var(--ink);background:#f6f7f9}
+.wrap{max-width:1060px;margin:0 auto;padding:32px 24px 56px}
+h1{font-size:26px;margin:0 0 6px} .sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+.banner{border-radius:10px;padding:18px 20px;margin-bottom:24px;background:#fbe4e2;border:1px solid #f2c4bf}
+.banner b{font-size:20px;color:#b3261e} .banner p{margin:6px 0 0;color:#6b3a37}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 26px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:650;line-height:1.2} .kpi .l{color:var(--dim);font-size:12px;margin-top:4px}
+.reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px;margin-bottom:28px}
+.chip{background:var(--b);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:12px 14px}
+.cid{font-size:11px;color:var(--dim);letter-spacing:.05em} .cname{font-weight:600;margin:2px 0 6px}
+.cv{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 7px}
+.cw{font-size:12px;color:var(--dim);margin-top:8px}
+h2{font-size:17px;margin:30px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left} th{background:#f0f2f4;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums} code{font:12px ui-monospace,Consolas,monospace;color:#333}
+.note{margin-top:26px;font-size:12px;color:var(--dim);border-top:1px dashed var(--line);padding-top:14px}
+.verdict{font-weight:700}
+</style></head><body><div class="wrap">
+<h1>参与基本要求门 · 看板</h1>
+<div class="sub">2026-12-01 · 判据：8 条 REQ，缺一条就 REFUSE · 数据全部来自 receipts/，本页零外链、可离线打开</div>
+
+<div class="banner"><b class="verdict">REFUSE</b>
+<p>阻塞项：REQ-1、REQ-4。REQ-1 专家流程与 REQ-4 外人/外部 AI 全量实跑仍是 NOT_YET——
+自跑只能记同操作者干跑，不许写成“已满足”。</p></div>
+
+<div class="kpis">
+<div class="kpi"><div class="v" data-num="8">8</div><div class="l">机检 REQ 条数</div></div>
+<div class="kpi"><div class="v" data-num="6">6</div><div class="l">整条 PASS</div></div>
+<div class="kpi"><div class="v" data-num="12">12</div><div class="l">匿名取件、sha 全一致</div></div>
+<div class="kpi"><div class="v" data-num="17">17</div><div class="l">投毒例全部被拦（17/17）</div></div>
+</div>
+
+<h2>七条 REQ 当场判定</h2><div class="reqs"><div class="chip" style="--c:#5f6368;--b:#eef0f2"><div class="cid">REQ-1</div><div class="cname">专家流程</div><div class="cv">NOT_YET</div><div class="cw">专家评审回执 0 件</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-2</div><div class="cname">全面调研</div><div class="cv">PASS</div><div class="cw">分母：universe_total=127，实取 28 份（全面扫描_20261129.json）</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-3</div><div class="cname">红队</div><div class="cv">PASS</div><div class="cw">自测 1 组，投毒全拦（合计 15 例）</div></div><div class="chip" style="--c:#5f6368;--b:#eef0f2"><div class="cid">REQ-4</div><div class="cname">外人/外部AI全量实跑</div><div class="cv">NOT_YET</div><div class="cw">third_party=true 的回执 0 件，其中 operator_class=third_party 的 0 件</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-5</div><div class="cname">引用链接直达</div><div class="cv">PASS</div><div class="cw">文档 URL 15 条全可达；收据坏链 15 条已全部补正（逐条实测 200，见 link_fix 回执）</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-6</div><div class="cname">可视化</div><div class="cv">PASS</div><div class="cw">看板 看板_参与门_20261201.html：0 外部资源，内嵌读数 7 项</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-7</div><div class="cname">GitHub 外人实测</div><div class="cv">PASS</div><div class="cw">匿名取到 12 件、sha 全部对上（operator=same_operator_dry_run）</div></div><div class="chip" style="--c:#0b7a3b;--b:#e8f4ec"><div class="cid">REQ-8</div><div class="cname">推送可核</div><div class="cv">PASS</div><div class="cw">2 条推送：远端 ref sha 与声称一致，探针文件字节与本地对象一致（writes_performed=0）</div></div></div>
+
+<h2>GitHub 外人角度实测：匿名取件 12 次，字节逐一对 sha</h2>
+<table><thead><tr><th>ref</th><th>path</th><th>http</th><th>bytes</th><th>sha256[:16]</th><th>与我方对象</th></tr></thead>
+<tbody><tr><td><code>82a57aa4</code></td><td><code>tools/out/release_status.json</code></td><td class="n">200</td><td class="n">402</td><td><code>d805faa979b8ef0b</code></td><td>一致</td></tr><tr><td><code>82a57aa4</code></td><td><code>tools/out/release_status.json.ots</code></td><td class="n">200</td><td class="n">3536</td><td><code>0a1705be81704c83</code></td><td>一致</td></tr><tr><td><code>82a57aa4</code></td><td><code>tests/fixtures/anchor/ots_head.ots</code></td><td class="n">200</td><td class="n">3536</td><td><code>dd8417f9192b4f17</code></td><td>一致</td></tr><tr><td><code>82a57aa4</code></td><td><code>tests/fixtures/anchor/anchored_head.json</code></td><td class="n">200</td><td class="n">276</td><td><code>4ad23d9153c33c77</code></td><td>一致</td></tr><tr><td><code>82a57aa4</code></td><td><code>tools/anchor_ots.py</code></td><td class="n">200</td><td class="n">11583</td><td><code>320317f023b3af5e</code></td><td>一致</td></tr><tr><td><code>82a57aa4</code></td><td><code>docs/EXTERNAL-ANCHOR.md</code></td><td class="n">200</td><td class="n">20219</td><td><code>71559af0bcc046b5</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>tools/out/release_status.json</code></td><td class="n">200</td><td class="n">259</td><td><code>cf0d3319a7249fbc</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>tools/out/release_status.json.ots</code></td><td class="n">200</td><td class="n">207</td><td><code>9c22be2489a0fd5b</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>tests/fixtures/anchor/ots_head.ots</code></td><td class="n">200</td><td class="n">207</td><td><code>9c22be2489a0fd5b</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>tests/fixtures/anchor/anchored_head.json</code></td><td class="n">200</td><td class="n">276</td><td><code>4ad23d9153c33c77</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>tools/anchor_ots.py</code></td><td class="n">200</td><td class="n">13759</td><td><code>85582d3b1c4ae47f</code></td><td>一致</td></tr><tr><td><code>9613be62</code></td><td><code>docs/EXTERNAL-ANCHOR.md</code></td><td class="n">200</td><td class="n">11809</td><td><code>a12b8180fa841b70</code></td><td>一致</td></tr></tbody></table>
+<p class="sub" style="margin-top:8px">通道：raw.githubusercontent.com + 匿名 curl（无 token、无 cookie）。比的是“该 ref 的 git 对象字节”与“匿名取回的字节”，
+所以 200 不够，sha 必须相同才算过。</p>
+
+<h2>OTS 锚：分支上真、main 上是坏的</h2>
+<table><tbody>
+<tr><th>分支 82a57aa 的证明</th><td><b>bitcoin_attested</b> · 3 条区块陈述均 977449 · 绑定的 json sha <code>d805faa979b8ef0b</code>（402 B）· 证明 3536 B</td></tr>
+<tr><th>区块头交叉核对</th><td>HEADER_MATCHES_ATTESTATION · 高度 977449 · 哈希 <code>00000000000000000001b9b5…</code> · 两源一致 · tip 978249</td></tr>
+<tr><th>main 9613be6 的证明</th><td><b>不是 pending，是坏的</b>：207 B、sha <code>9c22be2489a0fd5b</code>，与仓库自己判为“不可读”的那份字节相同；官方客户端报 <code>not_a_timestamp_file</code></td></tr>
+<tr><th>旧版工具读新证明</th><td>no_attestation —— 工具漏读，不是证明失效</td></tr>
+</tbody></table>
+
+<h2>推送可核（只核已发生的写入，本轮写入数 0）</h2>
+<table><thead><tr><th>repo</th><th>ref</th><th>声称提交</th><th>远端 sha</th><th>ref 一致</th><th>探针文件字节</th></tr></thead><tbody>
+<tr><td>zhaoxinghua09-cell/uibc-core</td><td><code>refs/heads/docs/zh-guide-and-measured-numbers</code></td><td><code>82a57aa48897</code></td><td><code>82a57aa48897</code></td><td>是</td><td>一致</td></tr><tr><td>zhaoxinghua09-cell/aikr</td><td><code>refs/heads/gateway-delegation-v0</code></td><td><code>b533f05c8fa1</code></td><td><code>b533f05c8fa1</code></td><td>是</td><td>一致</td></tr>
+</tbody></table>
+<p class="sub" style="margin-top:8px">判据：匿名 <code>git ls-remote</code> 的 ref sha 必须等于我们声称的提交；该提交上的探针文件要能匿名取回并与本地对象字节相同。缺口：本轮两个身份都没有写凭据，所以只核了历史推送，没有新写入。</p>
+
+<h2>引用链接直达</h2>
+<table><tbody>
+<tr><th>读者可见文档</th><td data-num="15">15 条 URL，实测可达 15 条（{&#x27;REACHABLE&#x27;: 15}）</td></tr>
+<tr><th>收据内留存 URL</th><td data-num="41">41 条，可达 36 条，死链 5 条（截断存储，追证会 404）</td></tr>
+<tr><th>补正结果</th><td data-num="15">坏链 15 条，补正落地 <b>15</b> 条、逐条实测 200，残留 0 条；根因：扫描器把句号吃进 URL、且不合并 72 列硬换行</td></tr>
+</tbody></table>
+
+<div class="note">口径：本页所有读数由 <code>reproduce/participation_gate.py</code> 从 <code>receipts/*.json</code> 机算得出；
+匿名通道由我方发起，记 <code>operator=same_operator_dry_run</code>、<code>third_party=false</code>。
+“看板能自证”只说明数字对得上收据，不说明结论已被第三方验证。</div>
+</div></body></html>

@@ -1,0 +1,147 @@
+{
+ "kind": "link_fix",
+ "source_receipt": "receipts/全面扫描_20261129.json",
+ "checked_at": "2026-12-01",
+ "root_cause": "sweep_universe.py 的正则把草稿里 URL 后的句号吃进去，且不合并 72 列硬换行，导致跨行 URL 只留半截；修法见 fix_scan_urls.py extract_fixed()",
+ "items": [
+  {
+   "draft": "draft-birkholz-cose-receipts-ccf-profile",
+   "rev": 5,
+   "bad_url": "https://github.com/ietf-scitt/draft-birkholz-cose-cometre-ccf-",
+   "kind": "B_truncated",
+   "fixed_url": "https://github.com/ietf-scitt/draft-birkholz-cose-cometre-ccf-profile",
+   "status": 200,
+   "how": "回取 draft-birkholz-cose-receipts-ccf-profile-05 正文合并换行后重抽，实测 200"
+  },
+  {
+   "draft": "draft-ietf-scitt-scrapi",
+   "rev": 11,
+   "bad_url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-scrapi.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-scrapi",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-scitt-architecture",
+   "rev": 22,
+   "bad_url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-architecture.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-architecture",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-fft-rats-eat-measured-component",
+   "rev": 3,
+   "bad_url": "https://github.com/thomas-fossati/draft-fft-rats-eat-measured-",
+   "kind": "B_truncated",
+   "fixed_url": "https://github.com/thomas-fossati/draft-fft-rats-eat-measured-component",
+   "status": 200,
+   "how": "回取 draft-fft-rats-eat-measured-component-03 正文合并换行后重抽，实测 200"
+  },
+  {
+   "draft": "draft-birkholz-rats-corim",
+   "rev": 3,
+   "bad_url": "https://github.com/ietf-rats/draft-",
+   "kind": "B_truncated",
+   "fixed_url": "https://github.com/ietf-rats/draft-birkholz-rats-corim",
+   "status": 200,
+   "how": "回取 draft-birkholz-rats-corim-03 正文合并换行后重抽，实测 200"
+  },
+  {
+   "draft": "draft-birkholz-rats-corim",
+   "rev": 3,
+   "bad_url": "https://github.com/ietf-rats/draft-birkholz-rats-corim.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-rats/draft-birkholz-rats-corim",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-lundblade-rats-eat-media-type",
+   "rev": 0,
+   "bad_url": "https://github.com/thomas-fossati/draft-eat-mt.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/thomas-fossati/draft-eat-mt",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-rats-eat-media-type",
+   "rev": 12,
+   "bad_url": "https://github.com/thomas-fossati/draft-eat-mt.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/thomas-fossati/draft-eat-mt",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-moriarty-rats-posture-assessment",
+   "rev": 1,
+   "bad_url": "https://github.com/kme/draft-moriarty-attestationsets.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/kme/draft-moriarty-attestationsets",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-wimse-aims",
+   "rev": 1,
+   "bad_url": "https://github.com/ietf-wg-wimse/draft-ietf-",
+   "kind": "B_truncated",
+   "fixed_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims",
+   "status": 200,
+   "how": "回取 draft-ietf-wimse-aims-01 正文合并换行后重抽，实测 200"
+  },
+  {
+   "draft": "draft-ietf-wimse-s2s-protocol",
+   "rev": 7,
+   "bad_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-wimse-identifier",
+   "rev": 4,
+   "bad_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-identifier.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-identifier",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-wimse-workload-creds",
+   "rev": 3,
+   "bad_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-ietf-wimse-wpt",
+   "rev": 2,
+   "bad_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  },
+  {
+   "draft": "draft-klrc-aiagent-auth",
+   "rev": 3,
+   "bad_url": "https://github.com/PieterKas/agent2agent-auth-framework.",
+   "kind": "A_trailing_punct",
+   "fixed_url": "https://github.com/PieterKas/agent2agent-auth-framework",
+   "status": 200,
+   "how": "剥尾部标点后复测 200"
+  }
+ ],
+ "fixed": 15,
+ "unresolved": [],
+ "operator": "same_operator_dry_run",
+ "third_party": false
+}

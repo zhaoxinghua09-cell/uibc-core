@@ -1,0 +1,147 @@
+{
+ "kind": "outsider_fetch",
+ "repo": "zhaoxinghua09-cell/uibc-core",
+ "refs": [
+  "82a57aa48897f87618473c0d8088e54844099338",
+  "9613be62239294ed6898859c0d918245a1a24461"
+ ],
+ "channel": "raw.githubusercontent.com + curl，无 token、无 cookie、无登录态",
+ "items": [
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "tools/out/release_status.json",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/tools/out/release_status.json",
+   "status": 200,
+   "bytes": 402,
+   "sha256_16": "d805faa979b8ef0b",
+   "expected_sha256_16": "d805faa979b8ef0b",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "tools/out/release_status.json.ots",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/tools/out/release_status.json.ots",
+   "status": 200,
+   "bytes": 3536,
+   "sha256_16": "0a1705be81704c83",
+   "expected_sha256_16": "0a1705be81704c83",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "tests/fixtures/anchor/ots_head.ots",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/tests/fixtures/anchor/ots_head.ots",
+   "status": 200,
+   "bytes": 3536,
+   "sha256_16": "dd8417f9192b4f17",
+   "expected_sha256_16": "dd8417f9192b4f17",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "tests/fixtures/anchor/anchored_head.json",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/tests/fixtures/anchor/anchored_head.json",
+   "status": 200,
+   "bytes": 276,
+   "sha256_16": "4ad23d9153c33c77",
+   "expected_sha256_16": "4ad23d9153c33c77",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "tools/anchor_ots.py",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/tools/anchor_ots.py",
+   "status": 200,
+   "bytes": 11583,
+   "sha256_16": "320317f023b3af5e",
+   "expected_sha256_16": "320317f023b3af5e",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "82a57aa48897f87618473c0d8088e54844099338",
+   "path": "docs/EXTERNAL-ANCHOR.md",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/82a57aa48897f87618473c0d8088e54844099338/docs/EXTERNAL-ANCHOR.md",
+   "status": 200,
+   "bytes": 20219,
+   "sha256_16": "71559af0bcc046b5",
+   "expected_sha256_16": "71559af0bcc046b5",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "tools/out/release_status.json",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/tools/out/release_status.json",
+   "status": 200,
+   "bytes": 259,
+   "sha256_16": "cf0d3319a7249fbc",
+   "expected_sha256_16": "cf0d3319a7249fbc",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "tools/out/release_status.json.ots",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/tools/out/release_status.json.ots",
+   "status": 200,
+   "bytes": 207,
+   "sha256_16": "9c22be2489a0fd5b",
+   "expected_sha256_16": "9c22be2489a0fd5b",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "tests/fixtures/anchor/ots_head.ots",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/tests/fixtures/anchor/ots_head.ots",
+   "status": 200,
+   "bytes": 207,
+   "sha256_16": "9c22be2489a0fd5b",
+   "expected_sha256_16": "9c22be2489a0fd5b",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "tests/fixtures/anchor/anchored_head.json",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/tests/fixtures/anchor/anchored_head.json",
+   "status": 200,
+   "bytes": 276,
+   "sha256_16": "4ad23d9153c33c77",
+   "expected_sha256_16": "4ad23d9153c33c77",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "tools/anchor_ots.py",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/tools/anchor_ots.py",
+   "status": 200,
+   "bytes": 13759,
+   "sha256_16": "85582d3b1c4ae47f",
+   "expected_sha256_16": "85582d3b1c4ae47f",
+   "bytes_identical": true,
+   "no_credentials": true
+  },
+  {
+   "ref": "9613be62239294ed6898859c0d918245a1a24461",
+   "path": "docs/EXTERNAL-ANCHOR.md",
+   "url": "https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/9613be62239294ed6898859c0d918245a1a24461/docs/EXTERNAL-ANCHOR.md",
+   "status": 200,
+   "bytes": 11809,
+   "sha256_16": "a12b8180fa841b70",
+   "expected_sha256_16": "a12b8180fa841b70",
+   "bytes_identical": true,
+   "no_credentials": true
+  }
+ ],
+ "all_identical": true,
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "note": "匿名通道由我方发起，不是第三方实测；它证明的是公开可取、字节可比，不是有人真跑过。"
+}

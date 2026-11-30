@@ -1,0 +1,65 @@
+{
+ "kind": "replay",
+ "built_at": "2026-12-01",
+ "bundle": "D:\\tmp\\pkg2\\x\\20261201_参与门",
+ "file_count": 24,
+ "steps": {
+  "manifest": {
+   "ok": true,
+   "notes": [
+    "22 件逐一核过"
+   ]
+  },
+  "selftest": {
+   "ok": true,
+   "rows": [
+    {
+     "gate": "absence_gate.py",
+     "exit": 0,
+     "line": "RED-OK",
+     "passed": true
+    },
+    {
+     "gate": "claim_gates.py",
+     "exit": 0,
+     "line": "selftest 3/3",
+     "passed": true
+    },
+    {
+     "gate": "participation_gate.py",
+     "exit": 0,
+     "line": "selftest 8/8",
+     "passed": true
+    },
+    {
+     "gate": "link_probe.py",
+     "exit": 0,
+     "line": "selftest 3/3",
+     "passed": true
+    },
+    {
+     "gate": "outsider_fetch.py",
+     "exit": 0,
+     "line": "selftest 2/2",
+     "passed": true
+    }
+   ]
+  },
+  "gate": {
+   "ok": true,
+   "note": "verdict REFUSE / blocking ['REQ-1', 'REQ-4'] / 逐条一致=True"
+  },
+  "cross": {
+   "ok": true,
+   "notes": [
+    "链接补正 15/15 全落地",
+    "匿名取件 12 件，异常 0 件",
+    "推送核验 2 条，all_ok=True，写入数=0"
+   ]
+  }
+ },
+ "all_ok": true,
+ "operator_class": "same_operator_dry_run",
+ "third_party": false,
+ "note": "复跑证明包可被陌生人重现；发起人仍是本操作者，不构成第三方实测。"
+}

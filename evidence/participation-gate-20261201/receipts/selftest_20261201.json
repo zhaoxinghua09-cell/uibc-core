@@ -1,0 +1,41 @@
+{
+ "kind": "selftest",
+ "built_at": "2026-12-01",
+ "groups": [
+  {
+   "gate": "absence_gate",
+   "line": "RED-OK（1 例投毒被拦，输出只报 RED-OK，无 n/n 计数）",
+   "pass": 1,
+   "total": 1
+  },
+  {
+   "gate": "claim_gates",
+   "line": "selftest 3/3",
+   "pass": 3,
+   "total": 3
+  },
+  {
+   "gate": "participation_gate",
+   "line": "selftest 8/8",
+   "pass": 8,
+   "total": 8
+  },
+  {
+   "gate": "link_probe",
+   "line": "selftest 3/3",
+   "pass": 3,
+   "total": 3
+  },
+  {
+   "gate": "outsider_fetch",
+   "line": "selftest 2/2",
+   "pass": 2,
+   "total": 2
+  }
+ ],
+ "pass": 17,
+ "total": 17,
+ "operator_class": "same_operator_dry_run",
+ "third_party": false,
+ "note": "五道门自测的投毒例全部被拦（participation_gate 已扩到 8 例，含推送对不上远端/无推送回执两例）；自测只证明判据会红，不证明对外结论成立。"
+}

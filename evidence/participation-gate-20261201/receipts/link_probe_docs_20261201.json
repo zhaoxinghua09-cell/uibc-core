@@ -1,0 +1,199 @@
+{
+ "kind": "link_probe",
+ "scope": "docs",
+ "probe_ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+ "files_scanned": [
+  "README.md",
+  "三道门_20261129.md",
+  "全面扫描_四WG分母_20261129.md",
+  "巡检_OTS_20261130.md",
+  "更正_APS半边审计_20261129.md",
+  "看板_APS半边审计_20261129.html",
+  "看板_三道门_20261129.html",
+  "看板_全面扫描分母_20261129.html",
+  "看板_四对象补测_20261129.html",
+  "看板_缺席主张门_20261129.html",
+  "看板_缺席门v2_20261129.html",
+  "竞品补测_四对象_20261129.md",
+  "缺席主张门_20261129.md",
+  "缺席门v2_20261129.md"
+ ],
+ "url_count": 15,
+ "by_verdict": {
+  "REACHABLE": 15
+ },
+ "reachable": 15,
+ "not_reachable": [],
+ "results": [
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 286529,
+   "ms": 1404,
+   "url": "https://datatracker.ietf.org/wg/oauth/documents/",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 133314,
+   "ms": 1250,
+   "url": "https://datatracker.ietf.org/wg/rats/documents/",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 103783,
+   "ms": 1145,
+   "url": "https://datatracker.ietf.org/wg/scitt/documents/",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 78541,
+   "ms": 1047,
+   "url": "https://datatracker.ietf.org/wg/wimse/documents/",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 225531,
+   "ms": 514,
+   "final": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims",
+   "url": "https://github.com/PieterKas/agent2agent-auth-framework",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 784791,
+   "ms": 599,
+   "url": "https://github.com/Silentpartnercoding/minority-prophet/commit/b4ee46924ebe8fd0bee38b4986a01229e859764b",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 463781,
+   "ms": 604,
+   "final": "https://github.com/agent-passport-system/agent-passport-system",
+   "url": "https://github.com/aeoess/agent-passport-system",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 313776,
+   "ms": 610,
+   "final": "https://github.com/agent-passport-system/agent-passport-system/blob/main/tests/conformance/conformance-negatives.test.ts",
+   "attempts": [
+    {
+     "code": 429,
+     "verdict": "BLOCKED_BY_UA"
+    },
+    {
+     "code": 429,
+     "verdict": "BLOCKED_BY_UA"
+    },
+    {
+     "code": 200,
+     "verdict": "REACHABLE"
+    }
+   ],
+   "url": "https://github.com/aeoess/agent-passport-system/blob/main/tests/conformance/conformance-negatives.test.ts",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 217747,
+   "ms": 554,
+   "url": "https://github.com/e-somoza/atn-prototype",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 48833,
+   "ms": 894,
+   "url": "https://www.ietf.org/archive/id/draft-he-agentproto-verifier-evidence-00.txt",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 108348,
+   "ms": 1071,
+   "url": "https://www.ietf.org/archive/id/draft-ietf-rats-tpm-based-network-device-attest-08.txt",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 62722,
+   "ms": 1044,
+   "url": "https://www.ietf.org/archive/id/draft-klrc-aiagent-auth-00.txt",
+   "cited_in": [
+    "全面扫描_四WG分母_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 12425,
+   "ms": 865,
+   "url": "https://www.ietf.org/archive/id/draft-pidlisnyi-aps-00.txt",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 52768,
+   "ms": 928,
+   "url": "https://www.ietf.org/archive/id/draft-schrock-ep-bounded-capability-receipts-02.txt",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 104805,
+   "ms": 1069,
+   "url": "https://www.ietf.org/archive/id/draft-somoza-dmsc-atn-agent-trust-negotiation-00.txt",
+   "cited_in": [
+    "竞品补测_四对象_20261129.md"
+   ]
+  }
+ ],
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "note": "匿名通道由我方发起，只能记为同操作者干跑，不算外人实测。"
+}

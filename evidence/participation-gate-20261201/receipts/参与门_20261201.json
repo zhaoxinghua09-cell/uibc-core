@@ -1,0 +1,60 @@
+{
+ "checked_at": "2026-12-01",
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "rows": [
+  {
+   "id": "REQ-1",
+   "name": "专家流程",
+   "verdict": "NOT_YET",
+   "why": "专家评审回执 0 件"
+  },
+  {
+   "id": "REQ-2",
+   "name": "全面调研",
+   "verdict": "PASS",
+   "why": "分母：universe_total=127，实取 28 份（全面扫描_20261129.json）"
+  },
+  {
+   "id": "REQ-3",
+   "name": "红队",
+   "verdict": "PASS",
+   "why": "自测 1 组，投毒全拦（合计 17 例）"
+  },
+  {
+   "id": "REQ-4",
+   "name": "外人/外部AI全量实跑",
+   "verdict": "NOT_YET",
+   "why": "third_party=true 的回执 0 件，其中 operator_class=third_party 的 0 件"
+  },
+  {
+   "id": "REQ-5",
+   "name": "引用链接直达",
+   "verdict": "PASS",
+   "why": "文档 URL 15 条全可达；收据坏链 15 条已全部补正（逐条实测 200，见 link_fix 回执）"
+  },
+  {
+   "id": "REQ-6",
+   "name": "可视化",
+   "verdict": "PASS",
+   "why": "看板 看板_参与门_20261201.html：0 外部资源，内嵌读数 7 项"
+  },
+  {
+   "id": "REQ-7",
+   "name": "GitHub 外人实测",
+   "verdict": "PASS",
+   "why": "匿名取到 12 件、sha 全部对上（operator=same_operator_dry_run）"
+  },
+  {
+   "id": "REQ-8",
+   "name": "推送可核",
+   "verdict": "PASS",
+   "why": "2 条推送：远端 ref sha 与声称一致，探针文件字节与本地对象一致（writes_performed=0）"
+  }
+ ],
+ "verdict": "REFUSE",
+ "blocking": [
+  "REQ-1",
+  "REQ-4"
+ ]
+}

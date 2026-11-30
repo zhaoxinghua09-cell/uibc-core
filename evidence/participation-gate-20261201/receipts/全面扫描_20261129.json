@@ -1,0 +1,412 @@
+{
+ "built_at": "2026-11-29T07:01:29+08:00",
+ "groups": [
+  "scitt",
+  "rats",
+  "oauth",
+  "wimse"
+ ],
+ "universe": {
+  "scitt": {
+   "total": 7,
+   "fetched_rows": 7,
+   "topic_hits": 6
+  },
+  "rats": {
+   "total": 36,
+   "fetched_rows": 36,
+   "topic_hits": 34
+  },
+  "oauth": {
+   "total": 72,
+   "fetched_rows": 72,
+   "topic_hits": 21
+  },
+  "wimse": {
+   "total": 12,
+   "fetched_rows": 12,
+   "topic_hits": 6
+  }
+ },
+ "universe_total": 127,
+ "topic_hits_total": 67,
+ "probed": [
+  {
+   "group": "scitt",
+   "name": "draft-birkholz-cose-receipts-ccf-profile",
+   "title": "COSE Receipts with CCF",
+   "rev": 5,
+   "bytes": 19699,
+   "repo_urls": [
+    "https://github.com/ietf-scitt/draft-birkholz-cose-cometre-ccf-",
+    "https://github.com/microsoft/ccf"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "scitt",
+   "name": "draft-bryce-cose-receipts-mmr-profile",
+   "title": "COSE Receipts for MMRs",
+   "rev": 5,
+   "bytes": 51189,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "scitt",
+   "name": "draft-ietf-scitt-scrapi",
+   "title": "Supply Chain Integrity, Transparency, and Trust (SCITT) Reference APIs",
+   "rev": 11,
+   "bytes": 50640,
+   "repo_urls": [
+    "https://github.com/ietf-wg-scitt/draft-ietf-scitt-scrapi."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "scitt",
+   "name": "draft-ietf-scitt-architecture",
+   "title": "An Architecture for Trustworthy and Transparent Digital Supply Chains",
+   "rev": 22,
+   "bytes": 87928,
+   "repo_urls": [
+    "https://github.com/ietf-wg-scitt/draft-ietf-scitt-architecture."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "scitt",
+   "name": "draft-ietf-scitt-receipts-ccf-profile",
+   "title": "CCF Profile for COSE Receipts",
+   "rev": 6,
+   "bytes": 38032,
+   "repo_urls": [
+    "https://github.com/microsoft/ccf"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "scitt",
+   "name": "draft-ietf-scitt-receipts-mmr-profile",
+   "title": "COSE Receipts for MMRs",
+   "rev": 0,
+   "bytes": 51189,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-fft-rats-eat-measured-component",
+   "title": "EAT Measured Component",
+   "rev": 3,
+   "bytes": 26566,
+   "repo_urls": [
+    "https://github.com/thomas-fossati/draft-fft-rats-eat-measured-"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-ietf-rats-architecture",
+   "title": "Remote ATtestation procedureS (RATS) Architecture",
+   "rev": 22,
+   "bytes": 133959,
+   "repo_urls": [
+    "https://github.com/ietf-rats-wg/architecture"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-ietf-rats-tpm-based-network-device-attest",
+   "title": "TPM-based Network Device Remote Integrity Verification",
+   "rev": 14,
+   "bytes": 111136,
+   "repo_urls": [
+    "https://github.com/Labs64/swid-maven-plugin"
+   ],
+   "suite_phrases": [
+    "test suite"
+   ],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-birkholz-rats-corim",
+   "title": "Concise Reference Integrity Manifest",
+   "rev": 3,
+   "bytes": 62238,
+   "repo_urls": [
+    "https://github.com/cocli/README.md",
+    "https://github.com/ietf-rats/draft-",
+    "https://github.com/ietf-rats/draft-birkholz-rats-corim.",
+    "https://github.com/veraison/corim"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": true,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-lundblade-rats-eat-media-type",
+   "title": "EAT Media Types",
+   "rev": 0,
+   "bytes": 23761,
+   "repo_urls": [
+    "https://github.com/thomas-fossati/draft-eat-mt."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-ietf-rats-eat-media-type",
+   "title": "EAT Media Types",
+   "rev": 12,
+   "bytes": 29835,
+   "repo_urls": [
+    "https://github.com/ietf-rats-wg/draft-eat-mt",
+    "https://github.com/thomas-fossati/draft-eat-mt."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-moriarty-rats-posture-assessment",
+   "title": "Remote Posture Assessment for Systems, Containers, and Applications",
+   "rev": 1,
+   "bytes": 27376,
+   "repo_urls": [
+    "https://github.com/kme/draft-moriarty-attestationsets."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "rats",
+   "name": "draft-ounsworth-rats-pkix-evidence",
+   "title": "PKI-based Attestation Evidence",
+   "rev": 0,
+   "bytes": 51207,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-token-exchange",
+   "title": "OAuth 2.0 Token Exchange",
+   "rev": 19,
+   "bytes": 79303,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-dpop",
+   "title": "OAuth 2.0 Demonstrating Proof of Possession (DPoP)",
+   "rev": 16,
+   "bytes": 110093,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-web-delegation",
+   "title": "The OAuth Protocol: Web Delegation",
+   "rev": 1,
+   "bytes": 36780,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-pop-key-distribution",
+   "title": "OAuth 2.0 Proof-of-Possession: Authorization Server to Client Key Distribution",
+   "rev": 7,
+   "bytes": 32926,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-proof-of-possession",
+   "title": "Proof-of-Possession Key Semantics for JSON Web Tokens (JWTs)",
+   "rev": 11,
+   "bytes": 37329,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-jwsreq",
+   "title": "The OAuth 2.0 Authorization Framework: JWT-Secured Authorization Request (JAR)",
+   "rev": 34,
+   "bytes": 74046,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-spop",
+   "title": "Proof Key for Code Exchange by OAuth Public Clients",
+   "rev": 15,
+   "bytes": 43847,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "oauth",
+   "name": "draft-ietf-oauth-device-flow",
+   "title": "OAuth 2.0 Device Authorization Grant",
+   "rev": 15,
+   "bytes": 50921,
+   "repo_urls": [],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-ietf-wimse-aims",
+   "title": "AI Identity Management System",
+   "rev": 1,
+   "bytes": 79706,
+   "repo_urls": [
+    "https://github.com/PieterKas/agent2agent-auth-framework",
+    "https://github.com/a2aproject/A2A",
+    "https://github.com/google-agentic-commerce/AP2",
+    "https://github.com/ietf-wg-wimse/draft-ietf-"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-ietf-wimse-s2s-protocol",
+   "title": "WIMSE Workload-to-Workload Authentication",
+   "rev": 7,
+   "bytes": 75448,
+   "repo_urls": [
+    "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol.",
+    "https://github.com/spiffe/spiffe"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": true,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-ietf-wimse-identifier",
+   "title": "Workload Identifier",
+   "rev": 4,
+   "bytes": 33182,
+   "repo_urls": [
+    "https://github.com/ietf-wg-wimse/draft-ietf-wimse-identifier.",
+    "https://github.com/spiffe/spiffe"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-ietf-wimse-workload-creds",
+   "title": "WIMSE Workload Credentials",
+   "rev": 3,
+   "bytes": 65841,
+   "repo_urls": [
+    "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol.",
+    "https://github.com/kanywst/wimsey",
+    "https://github.com/spiffe/spiffe"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": true,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-ietf-wimse-wpt",
+   "title": "WIMSE Workload Proof Token",
+   "rev": 2,
+   "bytes": 43002,
+   "repo_urls": [
+    "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol."
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  },
+  {
+   "group": "wimse",
+   "name": "draft-klrc-aiagent-auth",
+   "title": "AI Agent Authentication and Authorization",
+   "rev": 3,
+   "bytes": 71098,
+   "repo_urls": [
+    "https://github.com/PieterKas/agent2agent-auth-framework",
+    "https://github.com/PieterKas/agent2agent-auth-framework.",
+    "https://github.com/a2aproject/A2A",
+    "https://github.com/google-agentic-commerce/AP2"
+   ],
+   "suite_phrases": [],
+   "has_implementation_status": false,
+   "has_conformance_section": false
+  }
+ ],
+ "counts": {
+  "probed": 28,
+  "with_repo": 17,
+  "with_suite_phrase": 1,
+  "with_implementation_status": 3,
+  "fetched_errors": 0
+ },
+ "method_limits": [
+  "分母是四个工作组的 Internet-Draft 记录数，不含 RFC、不含其他工作组、不含未提交到 IETF 的产品",
+  "标题/摘要正则判定 themed，是上界不是精确值",
+  "每组只取标题命中的前 8 份取全文，其余命中只计数不取文",
+  "仓址只看正文里的 github 链接；套件只看词组出现，不代表可执行"
+ ],
+ "operator_class": "same_operator_dry_run",
+ "operator": "Steven Zhao 同操作者干跑（云主机 vm）",
+ "third_party": false,
+ "operator_note": "自跑不得记为外人实测；S9/G5 须无关系第三方另出",
+ "operator_declared_at": "2026-11-29T07:10+08:00"
+}

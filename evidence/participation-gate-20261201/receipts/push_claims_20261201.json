@@ -1,0 +1,24 @@
+{
+ "built_at": "2026-12-01",
+ "rule": "只登记能指名道姓的推送：repo + ref + 声称的提交 + 一个可匿名取回的探针文件",
+ "claims": [
+  {
+   "repo": "zhaoxinghua09-cell/uibc-core",
+   "repo_url": "https://github.com/zhaoxinghua09-cell/uibc-core.git",
+   "ref": "refs/heads/docs/zh-guide-and-measured-numbers",
+   "sha": "82a57aa48897f87618473c0d8088e54844099338",
+   "repo_path": "clone",
+   "probe_path": "tools/out/release_status.json.ots",
+   "claim_source": "11-26 升级提交 2036c29 所在分支，OTS 文档与 fixture 同批落地"
+  },
+  {
+   "repo": "zhaoxinghua09-cell/aikr",
+   "repo_url": "https://github.com/zhaoxinghua09-cell/aikr.git",
+   "ref": "refs/heads/gateway-delegation-v0",
+   "sha": "b533f05c8fa12fe8a9c823f41d111264408ac043",
+   "repo_path": "work/aikr_probe",
+   "probe_path": "trust/gateway-delegation-v0/check.py",
+   "claim_source": "PR #43 head；实测该提交只在 fork 分支上，上游 w3c-cg/aikr 只有 main（f8761d56），所以外人在上游仓里搜不到，只能经 PR 看到"
+  }
+ ]
+}

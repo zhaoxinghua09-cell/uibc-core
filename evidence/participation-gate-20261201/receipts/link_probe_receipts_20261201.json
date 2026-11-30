@@ -1,0 +1,514 @@
+{
+ "kind": "link_probe",
+ "scope": "receipts",
+ "probe_ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+ "files_scanned": [
+  "APS_半边审计_20261129.json",
+  "OTS_巡检_20261130.json",
+  "link_probe_docs_20261201.json",
+  "link_probe_receipts_20261201.json",
+  "score_snapshot.json",
+  "全面扫描_20261129.json",
+  "全面扫描_收据_20261129.json",
+  "双门_20261129.json",
+  "四对象补测_20261129.json",
+  "缺席门_20261129.json"
+ ],
+ "url_count": 41,
+ "by_verdict": {
+  "REACHABLE": 36,
+  "DEAD": 5
+ },
+ "reachable": 36,
+ "not_reachable": [
+  "https://github.com/cocli/README.md",
+  "https://github.com/ietf-rats/draft-",
+  "https://github.com/ietf-scitt/draft-birkholz-cose-cometre-ccf-",
+  "https://github.com/ietf-wg-wimse/draft-ietf-",
+  "https://github.com/thomas-fossati/draft-fft-rats-eat-measured-"
+ ],
+ "results": [
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 21497,
+   "ms": 628,
+   "url": "https://codeload.github.com/PieterKas/agent2agent-auth-framework/tar.gz/refs/heads/main",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_收据_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 286529,
+   "ms": 1426,
+   "url": "https://datatracker.ietf.org/wg/oauth/documents/",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 133314,
+   "ms": 1232,
+   "url": "https://datatracker.ietf.org/wg/rats/documents/",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 103783,
+   "ms": 1114,
+   "url": "https://datatracker.ietf.org/wg/scitt/documents/",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 78541,
+   "ms": 1076,
+   "url": "https://datatracker.ietf.org/wg/wimse/documents/",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 192504,
+   "ms": 540,
+   "url": "https://github.com/KME/draft-moriarty-rats-posture-assessment",
+   "cited_in": [
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 239818,
+   "ms": 528,
+   "url": "https://github.com/Labs64/swid-maven-plugin",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 225531,
+   "ms": 521,
+   "final": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims",
+   "url": "https://github.com/PieterKas/agent2agent-auth-framework",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_收据_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 784791,
+   "ms": 652,
+   "url": "https://github.com/Silentpartnercoding/minority-prophet/commit/b4ee46924ebe8fd0bee38b4986a01229e859764b",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 317998,
+   "ms": 526,
+   "url": "https://github.com/a2aproject/A2A",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_收据_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 463782,
+   "ms": 579,
+   "final": "https://github.com/agent-passport-system/agent-passport-system",
+   "url": "https://github.com/aeoess/agent-passport-system",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 313745,
+   "ms": 645,
+   "final": "https://github.com/agent-passport-system/agent-passport-system/blob/main/tests/conformance/conformance-negatives.test.ts",
+   "url": "https://github.com/aeoess/agent-passport-system/blob/main/tests/conformance/conformance-negatives.test.ts",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 463777,
+   "ms": 561,
+   "url": "https://github.com/agent-passport-system/agent-passport-system",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 313777,
+   "ms": 580,
+   "url": "https://github.com/agent-passport-system/agent-passport-system/blob/main/tests/conformance/conformance-negatives.test.ts",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "DEAD",
+   "code": 404,
+   "bytes": 223723,
+   "ms": 534,
+   "url": "https://github.com/cocli/README.md",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 217747,
+   "ms": 546,
+   "url": "https://github.com/e-somoza/atn-prototype",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 310587,
+   "ms": 1041,
+   "url": "https://github.com/google-agentic-commerce/AP2",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_收据_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 241051,
+   "ms": 546,
+   "url": "https://github.com/ietf-rats-wg/architecture",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 228483,
+   "ms": 565,
+   "url": "https://github.com/ietf-rats-wg/draft-eat-mt",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "DEAD",
+   "code": 404,
+   "bytes": 223694,
+   "ms": 546,
+   "url": "https://github.com/ietf-rats/draft-",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 235919,
+   "ms": 1108,
+   "url": "https://github.com/ietf-rats/draft-birkholz-rats-corim",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "DEAD",
+   "code": 404,
+   "bytes": 224018,
+   "ms": 516,
+   "url": "https://github.com/ietf-scitt/draft-birkholz-cose-cometre-ccf-",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 231187,
+   "ms": 582,
+   "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-architecture",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 227620,
+   "ms": 1089,
+   "url": "https://github.com/ietf-wg-scitt/draft-ietf-scitt-scrapi",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "DEAD",
+   "code": 404,
+   "bytes": 223843,
+   "ms": 601,
+   "url": "https://github.com/ietf-wg-wimse/draft-ietf-",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 225489,
+   "ms": 546,
+   "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-aims",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 219780,
+   "ms": 516,
+   "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-identifier",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 248592,
+   "ms": 532,
+   "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-s2s-protocol",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 309856,
+   "ms": 512,
+   "url": "https://github.com/kanywst/wimsey",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 192545,
+   "ms": 1279,
+   "final": "https://github.com/KME/draft-moriarty-rats-posture-assessment",
+   "url": "https://github.com/kme/draft-moriarty-attestationsets",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 314644,
+   "ms": 1179,
+   "url": "https://github.com/microsoft/ccf",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 266911,
+   "ms": 1053,
+   "url": "https://github.com/spiffe/spiffe",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 228482,
+   "ms": 1495,
+   "final": "https://github.com/ietf-rats-wg/draft-eat-mt",
+   "url": "https://github.com/thomas-fossati/draft-eat-mt",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "DEAD",
+   "code": 404,
+   "bytes": 224058,
+   "ms": 614,
+   "url": "https://github.com/thomas-fossati/draft-fft-rats-eat-measured-",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 287113,
+   "ms": 1127,
+   "url": "https://github.com/veraison/corim",
+   "cited_in": [
+    "link_probe_receipts_20261201.json",
+    "全面扫描_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 48833,
+   "ms": 956,
+   "url": "https://www.ietf.org/archive/id/draft-he-agentproto-verifier-evidence-00.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 108348,
+   "ms": 1068,
+   "url": "https://www.ietf.org/archive/id/draft-ietf-rats-tpm-based-network-device-attest-08.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 62722,
+   "ms": 1059,
+   "url": "https://www.ietf.org/archive/id/draft-klrc-aiagent-auth-00.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json",
+    "全面扫描_收据_20261129.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 12425,
+   "ms": 893,
+   "url": "https://www.ietf.org/archive/id/draft-pidlisnyi-aps-00.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 52768,
+   "ms": 930,
+   "url": "https://www.ietf.org/archive/id/draft-schrock-ep-bounded-capability-receipts-02.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  },
+  {
+   "verdict": "REACHABLE",
+   "code": 200,
+   "bytes": 104805,
+   "ms": 1090,
+   "url": "https://www.ietf.org/archive/id/draft-somoza-dmsc-atn-agent-trust-negotiation-00.txt",
+   "cited_in": [
+    "link_probe_docs_20261201.json",
+    "link_probe_receipts_20261201.json"
+   ]
+  }
+ ],
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "note": "匿名通道由我方发起，只能记为同操作者干跑，不算外人实测。"
+}

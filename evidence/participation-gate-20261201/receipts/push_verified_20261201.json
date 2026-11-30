@@ -1,0 +1,36 @@
+{
+ "kind": "push_verified",
+ "checked_at": "2026-12-01",
+ "method": "git ls-remote（匿名读）+ raw 取该提交上的文件并与本地对象比 sha",
+ "items": [
+  {
+   "repo": "zhaoxinghua09-cell/uibc-core",
+   "ref": "refs/heads/docs/zh-guide-and-measured-numbers",
+   "claimed_sha": "82a57aa48897",
+   "remote_sha": "82a57aa48897",
+   "ref_matches": true,
+   "probe_path": "tools/out/release_status.json.ots",
+   "probe_http": 200,
+   "probe_sha16": "0a1705be81704c83",
+   "blob_identical": true,
+   "ok": true
+  },
+  {
+   "repo": "zhaoxinghua09-cell/aikr",
+   "ref": "refs/heads/gateway-delegation-v0",
+   "claimed_sha": "b533f05c8fa1",
+   "remote_sha": "b533f05c8fa1",
+   "ref_matches": true,
+   "probe_path": "trust/gateway-delegation-v0/check.py",
+   "probe_http": 200,
+   "probe_sha16": "4bfe29f076189e4a",
+   "blob_identical": true,
+   "ok": true
+  }
+ ],
+ "all_ok": true,
+ "writes_performed": 0,
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "note": "只核对已发生的推送；本轮没有任何写入。"
+}

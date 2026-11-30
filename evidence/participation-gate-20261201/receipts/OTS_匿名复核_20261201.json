@@ -1,0 +1,48 @@
+{
+ "kind": "ots_anonymous_recheck",
+ "checked_at": "2026-12-01",
+ "channel": "raw.githubusercontent.com 匿名（无 token/无登录态）取分支 82a57aa 的 json+proof+工具，本地跑",
+ "branch": {
+  "ref": "82a57aa48897f87618473c0d8088e54844099338",
+  "json_bytes": 402,
+  "json_sha16": "d805faa979b8ef0b",
+  "proof_bytes": 3536,
+  "proof_sha16": "0a1705be81704c83"
+ },
+ "verify_branch_tool": {
+  "status": "bitcoin_attested",
+  "bitcoin_block": [
+   "977449",
+   "977449",
+   "977449"
+  ],
+  "pending_calendar": 3,
+  "bound": true
+ },
+ "crosscheck": {
+  "verdict": "HEADER_MATCHES_ATTESTATION",
+  "height": 977449,
+  "block_hash": "00000000000000000001b9b568f25bb0dbb631c3084632a22135c3bfcb0f11a7",
+  "merkle_root": "4729e14ae4fdbc63766eab797e18be2da2150c24f8421c25cccb0485eba01bde",
+  "sources": [
+   "blockstream.info",
+   "blockchain.info"
+  ],
+  "tip": 978249
+ },
+ "verify_main_tool_on_branch_proof": {
+  "status": "no_attestation",
+  "detail": "旧版 tools/anchor_ots.py（816e69f）把升级后的证明读成 UnknownAttestation —— 工具的漏读，不是证明失效",
+  "tool_sha16": "4be5a55d941946ad"
+ },
+ "main_proof_invalid": {
+  "ref": "9613be62239294ed6898859c0d918245a1a24461",
+  "proof_bytes": 207,
+  "proof_sha16_expected": "9c22be2489a0fd5b",
+  "fact": "main 的 tools/out/release_status.json.ots 与 tests/fixtures/anchor/ots_head.ots 是同一份 207 B 字节（sha 9c22be24…），首 32 字节 f0087497… 不是容器魔数，即仓库自己文档判为不可读的那份",
+  "oss_tool_verdict": "not_a_timestamp_file（官方客户端亦拒绝）"
+ },
+ "operator": "same_operator_dry_run",
+ "third_party": false,
+ "note": "匿名通道由我方发起；证明的是公开可取与字节可比，不是第三方实测。"
+}

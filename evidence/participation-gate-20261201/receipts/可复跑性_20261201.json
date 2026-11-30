@@ -1,0 +1,201 @@
+{
+ "kind": "repro_axis",
+ "date": "2026-12-01",
+ "rule": "四项各 1 分，只看文件名，不判质量",
+ "operator_class": "same_operator_dry_run",
+ "rows": [
+  {
+   "status": "OK",
+   "head": "9613be622392",
+   "files": 2592,
+   "ci": 19,
+   "corpus": 792,
+   "entry": [],
+   "sums": [
+    ".github/workflows/manifest-verify-demo.yml",
+    "MANIFEST.in",
+    "ai/manifest.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "conformance/cases/01-the-shipped-package-untouched/evidence/files/action-log.txt",
+    "conformance/cases/01-the-shipped-package-untouched/evidence/files/run-summary.txt",
+    "conformance/cases/01-the-shipped-package-untouched/evidence/index.json"
+   ],
+   "name": "uibc-core(我方)",
+   "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "f8761d560f55",
+   "files": 106,
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "trust/key-evidence-states-v0/SHA256SUMS"
+   ],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "aikr(我方)",
+   "url": "https://github.com/w3c-cg/aikr",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "611483bcca01",
+   "files": 7663,
+   "ci": 60,
+   "corpus": 215,
+   "entry": [],
+   "sums": [
+    "caid/interop/consequential-action-v1/manifest.json",
+    "caid/interop/consequential-action-v1/manifest.test.mjs",
+    "conformance/referee/fixtures/manifest.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "conformance/clean-room/bundle.v1.json",
+    "conformance/clean-room/conformance-manifest.v1.json",
+    "conformance/clean-room/frozen-v1/conformance/clean-room/bundle.v1.json"
+   ],
+   "name": "emilia-protocol",
+   "url": "https://github.com/emiliaprotocol/emilia-protocol",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "d182475df9f9",
+   "files": 1534,
+   "ci": 15,
+   "corpus": 19,
+   "entry": [],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [
+    "conformance/action-ref-v1/vectors.json",
+    "conformance/activation/v0/vectors.json",
+    "conformance/authority-bounds/v0/vectors.json"
+   ],
+   "name": "agent-passport-system",
+   "url": "https://github.com/aeoess/agent-passport-system",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "4f0abcd42864",
+   "files": 14,
+   "ci": 4,
+   "corpus": 0,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "agent2agent-auth-framework",
+   "url": "https://github.com/PieterKas/agent2agent-auth-framework",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "b598a5810d40",
+   "files": 2071,
+   "ci": 2,
+   "corpus": 0,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [
+    "evaluations/multi-model-v1/data/published/openrouter-confirmatory-v1/manifest.json",
+    "research/adversarial-weighting/PREREGISTRATION.sha256",
+    "research/field-evidence/2026-08-06/SHA256SUMS"
+   ],
+   "score": 3,
+   "corpus_sample": [],
+   "name": "minority-prophet",
+   "url": "https://github.com/Silentpartnercoding/minority-prophet",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "d171797fdafb",
+   "files": 7,
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "atn-prototype",
+   "url": "https://github.com/e-somoza/atn-prototype",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "0139b694bd67",
+   "files": 446,
+   "ci": 1,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "interop/authzen-todo-application/public/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "authzen(OpenID)",
+   "url": "https://github.com/openid/authzen",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "43fa69885aff",
+   "files": 2758,
+   "ci": 17,
+   "corpus": 0,
+   "entry": [
+    "livehtml.sh"
+   ],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "ccf(Microsoft)",
+   "url": "https://github.com/microsoft/ccf",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "97931cbba9f1",
+   "files": 11,
+   "ci": 3,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "veraison",
+   "url": "https://github.com/veraison/veraison",
+   "ref": "main"
+  }
+ ],
+ "branch_check": {
+  "ref": "docs/zh-guide-and-measured-numbers=82a57aa",
+  "files": 495,
+  "ci": 9,
+  "corpus": 55,
+  "entry": [],
+  "sums": [
+   ".github/workflows/manifest-verify-demo.yml",
+   "ai/manifest.json",
+   "anchors/20261117_public_drafts.sha256"
+  ],
+  "score": 3
+ },
+ "ours_review": {
+  "uibc_core": "3/4：缺根级一键入口（我们的 replay_bundle 在 发布前审查 里，没进仓，所以按\"只看仓内文件名\"的规则不计分）",
+  "aikr": "1/4：无 CI 工作流，仅一本哈希清单",
+  "corpus_note": "corpus 计数含 fixtures，与对手语料不可直接比大小；只比\"有没有\"，不比\"多不多\"",
+  "entry_note": "收紧过：.html/.md/.txt/.json 不计入入口，避免把静态页当可复跑脚本（最初口径把 verify.html 算入口，给了我们假的 4/4）"
+ }
+}

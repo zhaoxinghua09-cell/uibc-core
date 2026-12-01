@@ -1,6 +1,6 @@
 """One command that names the obligation you forgot, instead of a red CI.
 
-Three checks in this repository go stale for the same reason: a file changed and
+Four checks in this repository go stale for the same reason: a file changed and
 something that describes the file set was not re-made. The failure always
 arrives later, on a machine that cannot explain it:
 
@@ -10,7 +10,9 @@ arrives later, on a machine that cannot explain it:
 * `docs/EVIDENCE-INDEX.md` counts `def test_*`; adding tests moves the count and
   the page goes stale (`test_evidence_index`, `test_doc_facts_cite`);
 * `docs/outsider-rerun-receipt.json` describes a commit's blobs, so it is only
-  current until the next commit that touches a digested file.
+  current until the next commit that touches a digested file;
+* and none of the three describe an uncommitted edit at all - they read HEAD, so
+  a swallowed commit leaves all three certifying a tree that is not on disk.
 
 On 2026-12-01 two of these cost five red CI jobs apiece, twice, because the
 order was remembered and not enforced. This tool is the enforcement: it runs the
@@ -65,6 +67,19 @@ def membership_gap(root: str):
     return sorted(now - listed), sorted(listed - now)
 
 
+def uncommitted(root: str):
+    """Paths git reports as changed but not committed, `-z` so names stay literal.
+
+    `-uall` because the default collapses a new directory to `docs/`, which hides
+    however many files are actually inside it.
+    """
+    proc = subprocess.run(["git", "status", "--porcelain", "-z", "-uall"], cwd=root,
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        return []
+    return [p[3:] for p in proc.stdout.split("\0") if p.strip()]
+
+
 def delegate(cmd):
     proc = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
@@ -82,6 +97,22 @@ def main(argv=None) -> int:
     root = os.path.abspath(args.root)
 
     problems = []
+
+    # 0. Is there anything to push at all? On 2026-12-01 this tool printed
+    #    "PREPUSH OK" while four edited files sat uncommitted: a `git commit`
+    #    argument was swallowed by a shell wrapper, nothing was recorded, and the
+    #    gate happily certified the previous commit. Every check below reads HEAD,
+    #    so a dirty tree makes them all describe a commit that is about to be
+    #    contradicted by the one you meant to push.
+    changed = uncommitted(root)
+    if changed:
+        problems.append(("working tree",
+                         f"{len(changed)} uncommitted change(s): {', '.join(changed[:5])}"
+                         + (" ..." if len(changed) > 5 else ""),
+                         ["git add -A", "git commit -m '<what you changed and why>'",
+                          "python tools/check_prepush_obligations.py"]))
+    elif args.verbose:
+        print("OK   working tree: clean (these checks certify HEAD)")
 
     missing, gone = membership_gap(root)
     if missing or gone:

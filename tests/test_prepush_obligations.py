@@ -63,8 +63,39 @@ def test_agreeing_list_has_no_gap(tmp_path):
     assert mod.membership_gap(str(repo)) == ([], [])
 
 
+def _commit(path):
+    subprocess.run(["git", "-C", str(path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t",
+                    "commit", "-qm", "base"], check=True)
+
+
+def test_uncommitted_edit_is_an_obligation(tmp_path):
+    """2026-12-01: a swallowed commit made this tool certify HEAD while four
+    edited files sat in the working tree. The edits were real, the push was not."""
+    mod = _load()
+    repo = tmp_path / "dirty"
+    _tiny_repo(repo, ["a.txt"], ["a.txt"])
+    _commit(repo)
+    assert mod.uncommitted(str(repo)) == []
+    (repo / "a.txt").write_text("changed after the commit\n", encoding="utf-8")
+    assert mod.uncommitted(str(repo)) == ["a.txt"], mod.uncommitted(str(repo))
+
+
+def test_an_untracked_file_also_counts(tmp_path):
+    mod = _load()
+    repo = tmp_path / "untracked"
+    _tiny_repo(repo, ["a.txt"], ["a.txt"])
+    _commit(repo)
+    (repo / "b.txt").write_text("new\n", encoding="utf-8")
+    assert mod.uncommitted(str(repo)) == ["b.txt"]
+
+
 def test_the_real_repository_passes_or_names_its_obligation():
-    """The tool must end in a verdict, not a wall of text."""
+    """The tool must end in a verdict, not a wall of text.
+
+    Exit 1 is allowed: this check runs on working trees where somebody is mid-edit,
+    and naming that honestly is the point.
+    """
     rc = subprocess.run([sys.executable, TOOL, "--skip-slow"],
                         cwd=ROOT, capture_output=True, text=True)
     assert rc.returncode in (0, 1), (rc.returncode, rc.stdout[-400:], rc.stderr[-400:])

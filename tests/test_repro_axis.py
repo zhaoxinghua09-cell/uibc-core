@@ -13,7 +13,6 @@ Both are checkable from the source and from the receipt, which is what this does
 
 import datetime
 import importlib.util
-import json
 import os
 import re
 

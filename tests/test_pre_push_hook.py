@@ -95,7 +95,9 @@ def test_the_resolver_falls_back_to_path(tmp_path):
     fake = bindir / "python3"
     fake.write_text("#!/bin/sh\necho fake\n", encoding="utf-8")
     fake.chmod(0o755)
-    env = {"PATH": str(bindir)}
+    # PATH must still contain the shell itself, or subprocess cannot even start
+    # it: Python resolves the executable through the child's PATH.
+    env = {"PATH": os.pathsep.join([str(bindir), os.path.dirname(shutil.which("sh"))])}
     out = subprocess.run(["sh", "-c", "%s\nresolve_python" % _resolver_source()],
                          env=env, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
@@ -107,6 +109,10 @@ def test_the_resolver_fails_closed_without_anything(tmp_path):
         return
     if os.path.exists("C:/Users/Administrator/.workbuddy/binaries/python/versions/3.13.12/python.exe"):
         return
+    # A shell with nothing else on PATH: no python3, no python, no old path.
+    bindir = tmp_path / "shellonly"
+    bindir.mkdir()
+    (bindir / "sh").symlink_to(shutil.which("sh"))
     out = subprocess.run(["sh", "-c", "%s\nresolve_python" % _resolver_source()],
-                         env={"PATH": str(tmp_path)}, capture_output=True, text=True)
+                         env={"PATH": str(bindir)}, capture_output=True, text=True)
     assert out.returncode == 1, out.stdout + out.stderr

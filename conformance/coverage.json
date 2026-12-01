@@ -11,7 +11,9 @@
   "checks": 19,
   "covered": 16,
   "uncovered": 3,
-  "oracle_cases": 20
+  "oracle_cases": 20,
+  "oracle_cases_total": 30,
+  "oracle_checks": 19
  },
  "checks": [
   {

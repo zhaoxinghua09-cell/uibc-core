@@ -46,6 +46,17 @@ def test_the_oracle_total_matches_the_oracle_file():
     doc = _coverage()
     expected = sum(len(v) for v in _oracle_first_fail().values())
     assert doc["totals"]["oracle_cases"] == expected
+    total = len(json.load(open(ORACLE, encoding="utf-8"))["cases"])
+    assert doc["totals"]["oracle_cases_total"] == total
+    assert doc["totals"]["oracle_cases"] <= doc["totals"]["oracle_cases_total"]
+
+
+def test_the_oracle_names_every_check_the_package_suite_knows():
+    """The regression this round was about: 16/19 looked like 16/19 overall."""
+    doc = _coverage()
+    assert doc["totals"]["oracle_checks"] == doc["totals"]["checks"] == 19
+    named = {row["id"] for row in doc["checks"] if row["oracle_cases"]}
+    assert named == {row["id"] for row in doc["checks"]}
 
 
 def test_the_package_case_count_is_unchanged_by_the_second_suite():

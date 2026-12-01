@@ -93,6 +93,7 @@ def main() -> int:
     uncovered = [cid for cid in known if not by_check[cid]]
     oracle_by_check = oracle_cases_by_check(ORACLE)
     oracle_total = sum(len(v) for v in oracle_by_check.values())
+    oracle_cases_total = len(json.load(open(ORACLE, encoding="utf-8"))["cases"]) if os.path.exists(ORACLE) else 0
     doc = {
         "format": "uibc-core/conformance-coverage/1",
         "generated_by": "tools/conformance_coverage.py",
@@ -101,7 +102,9 @@ def main() -> int:
                    "checks": "docs/EVIDENCE-INDEX.md"},
         "totals": {"cases": len(cases), "checks": len(known),
                    "covered": len(covered), "uncovered": len(uncovered),
-                   "oracle_cases": oracle_total},
+                   "oracle_cases": oracle_total,
+                   "oracle_cases_total": oracle_cases_total,
+                   "oracle_checks": len([cid for cid in known if oracle_by_check.get(cid)])},
         "checks": [{"id": cid, "title": title, "cases": by_check[cid],
                     "oracle_cases": oracle_by_check.get(cid, [])}
                    for cid, title in checks],
@@ -119,10 +122,14 @@ def main() -> int:
     print("%s: %d cases, %d/%d checks covered, %d uncovered (%s)"
           % (OUT, len(cases), len(covered), len(known), len(uncovered), ", ".join(uncovered)))
     if oracle_total:
-        print("  oracle suite: %d cases name a first-failing check; %d of the %d uncovered "
-              "checks have cases there (%s)"
-              % (oracle_total, len(doc["also_covered_by_oracle"]), len(uncovered),
-                 ", ".join(row["id"] for row in doc["also_covered_by_oracle"]) or "none"))
+        print("  oracle suite: %d cases, %d of them name a first-failing check (the other %d assert "
+              "a verdict without naming one); those name %d of the %d checks"
+              % (oracle_cases_total, oracle_total, oracle_cases_total - oracle_total,
+                 doc["totals"]["oracle_checks"], len(known)))
+        if doc["also_covered_by_oracle"]:
+            print("  of the %d checks the package leaves empty, %d have cases there: %s"
+                  % (len(uncovered), len(doc["also_covered_by_oracle"]),
+                     ", ".join(row["id"] for row in doc["also_covered_by_oracle"])))
     if a.show:
         for cid, title in checks:
             print("  %-4s %-38s %s" % (cid, title[:38], ", ".join(by_check[cid]) or "—"))

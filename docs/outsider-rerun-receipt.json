@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T15:36:57Z",
+ "generated_at": "2026-12-01T15:46:05Z",
  "tree_sha256": "bc3acc7e1e563e8f5f940264c2672fbaf48ec0d92fa9678e30c804a1caba7c94",
  "files_hashed": 2603,
  "content_sha256": "aad18f5ed286006682ab7d230702877dd384d52ec2a0b77d003188918c6b88a5",
@@ -351,7 +351,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -365,9 +365,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 4.4,
+   "seconds": 4.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.64s"
+   "tail": "41 passed in 3.29s"
   }
  ],
  "ok": true

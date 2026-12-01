@@ -1,0 +1,131 @@
+{
+ "kind": "axis_registry",
+ "rule": "an object on record may change state, but may not vanish: it is either in the snapshot or declared unresolved, and an unresolved row never carries a score",
+ "objects": [
+  {
+   "name": "uibc-core(我方)",
+   "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "aikr(我方)",
+   "url": "https://github.com/w3c-cg/aikr",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "emilia-protocol",
+   "url": "https://github.com/emiliaprotocol/emilia-protocol",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "agent-passport-system",
+   "url": "https://github.com/aeoess/agent-passport-system",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "agent2agent-auth-framework",
+   "url": "https://github.com/PieterKas/agent2agent-auth-framework",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "minority-prophet",
+   "url": "https://github.com/Silentpartnercoding/minority-prophet",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "atn-prototype",
+   "url": "https://github.com/e-somoza/atn-prototype",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "authzen(OpenID)",
+   "url": "https://github.com/openid/authzen",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "ccf(Microsoft)",
+   "url": "https://github.com/microsoft/ccf",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "veraison",
+   "url": "https://github.com/veraison/veraison",
+   "status": "measured",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "name": "spiffe/spire",
+   "url": "https://github.com/spiffe/spire",
+   "status": "measured",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "sigstore",
+   "url": "https://github.com/sigstore/sigstore",
+   "status": "measured",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "in-toto attestation",
+   "url": "https://github.com/in-toto/attestation",
+   "status": "measured",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "hyperledger/aries",
+   "url": "https://github.com/hyperledger/aries",
+   "status": "measured",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "ccs-vectors(第三方: 守规向量集)",
+   "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
+   "status": "measured",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "duvera",
+   "url": null,
+   "status": "unresolved",
+   "reason": "no public address recorded; never opened from this project",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "name": "useorgx",
+   "url": null,
+   "status": "unresolved",
+   "reason": "no public address recorded; never opened from this project",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "name": "uibc-bench",
+   "url": null,
+   "status": "unresolved",
+   "reason": "internal bench, never published; no public address",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "name": "UIBC/vectors",
+   "url": null,
+   "status": "unresolved",
+   "reason": "internal vector directory, never published; no public address",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "name": "scvd",
+   "url": null,
+   "status": "unresolved",
+   "reason": "no public address recorded; never opened from this project",
+   "first_seen": "2026-11-29"
+  }
+ ]
+}

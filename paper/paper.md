@@ -69,12 +69,13 @@ timestamp parsing; when they are absent the corresponding checks report
 INCONCLUSIVE rather than PASS, so the absence is visible instead of papered
 over. The code is organised in three layers -- registry (identity records),
 evidence (hash/seal construction) and gates (state machine + validators) --
-implemented across 57 modules. The CLI supports package creation, validation
-and report emission, and reads eight formats authored elsewhere (tagged SCITT/COSE
+implemented across 58 modules. The CLI supports package creation, validation
+and report emission, and reads nine formats authored elsewhere (tagged SCITT/COSE
 statements, MCP authorization observations, signed revocation lists in both their
 cumulative and delta forms, key-revocation lists, receipts over A2A agent
-cards, chains of delegated capability grants, and delegations that must stay
-inside each delegator's entitlements and propagation limit); validation
+cards, chains of delegated capability grants, delegations that must stay
+inside each delegator's entitlements and propagation limit, and refusals
+whose reason must be the first code a third party's draft owes); validation
 semantics are intentionally conservative and
 scoped (see Summary). Test coverage is counted once, in
 `docs/EVIDENCE-INDEX.md`, and not retyped here; the suite skips

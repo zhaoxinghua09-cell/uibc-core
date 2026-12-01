@@ -30,7 +30,8 @@ SCHEMAS = {
                  "agent-card-receipt-report.schema.json",
                  "revocation-delta-report.schema.json",
                  "delegation-chain-report.schema.json",
-                 "delegator-right-report.schema.json")
+                 "delegator-right-report.schema.json",
+                 "refusal-reason-report.schema.json")
 }
 
 pytestmark = pytest.mark.skipif(
@@ -53,7 +54,7 @@ def _lint(lines):
 
 
 def _ours():
-    """One line of each of the twenty-one shapes the seven emitters can produce."""
+    """One line of each of the twenty-five shapes the eight emitters can produce."""
     digest = "a" * 64
     head = "sha256:" + "b" * 64
     chain = ["c" * 64, "d" * 64, "e" * 64, "f" * 64]
@@ -92,13 +93,31 @@ def _ours():
                                   record_digest=digest, at=at, limit=300),
         cli._delegator_right_line("malformed-chain-empty", None, None, None, 3,
                                   error="not readable"),
+        cli._refusal_reason_line("conformant-expiry-over-revocation", "conformant",
+                                 "response_follows_source",
+                                 "response_follows_source:first=evidence_expired",
+                                 {"emitted": "evidence_expired", "owed": "evidence_expired"}, 0,
+                                 record_digest=digest),
+        cli._refusal_reason_line("nonconformant-expiry-over-mismatch", "nonconformant",
+                                 "later_value_emitted",
+                                 "later_value_emitted:emitted=evidence_expired:"
+                                 "owed=evidence_binding_mismatch",
+                                 {"emitted": "evidence_expired",
+                                  "owed": "evidence_binding_mismatch"}, 1,
+                                 record_digest=digest),
+        cli._refusal_reason_line("open-boundary-undeclared", "ambiguous",
+                                 "boundary_undeclared", "boundary_undeclared:atInstant=true",
+                                 {"emitted": "null", "owed": "evidence_expired|null"}, 2,
+                                 record_digest=digest),
+        cli._refusal_reason_line("absent", None, None, None, None, 3,
+                                 error="not readable"),
     ]
 
 
 def test_our_own_lines_pass_the_linter():
     proc = _lint(_ours())
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "REPORT LINT OK: 21 line(s)" in proc.stdout
+    assert "REPORT LINT OK: 25 line(s)" in proc.stdout
 
 
 def test_the_linter_names_every_format_it_can_judge():
@@ -370,6 +389,61 @@ def test_a_delegator_negative_limit_on_a_denial_is_carried_not_refused():
     proc = _lint([line])
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "REPORT LINT OK: 1 line(s)" in proc.stdout
+
+
+def test_an_open_case_declared_conformant_is_refused():
+    """The draft leaves the boundary question open; a line may not decide it as a pass."""
+    line = cli._refusal_reason_line("open-boundary-undeclared", "ambiguous",
+                                    "boundary_undeclared", "boundary_undeclared:atInstant=true",
+                                    {"emitted": "null", "owed": "evidence_expired|null"}, 2,
+                                    record_digest="a" * 64)
+    line["decision"] = "conformant"
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "result 'OPEN' carries decision 'conformant', not 'ambiguous'" in proc.stdout
+
+
+def test_an_open_case_that_exits_zero_is_refused():
+    line = cli._refusal_reason_line("open-boundary-undeclared", "ambiguous",
+                                    "boundary_undeclared", "boundary_undeclared:atInstant=true",
+                                    {"emitted": "null", "owed": "evidence_expired|null"}, 2,
+                                    record_digest="a" * 64)
+    line["exit"] = 0
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "result 'OPEN' exits 2, not 0" in proc.stdout
+
+
+def test_a_refusal_wearing_an_open_reason_is_refused():
+    line = cli._refusal_reason_line("c", "ambiguous", "boundary_undeclared",
+                                    "boundary_undeclared:atInstant=true",
+                                    {"emitted": "null", "owed": "null"}, 2,
+                                    record_digest="a" * 64)
+    line["result"] = "FAIL"
+    line["decision"] = "nonconformant"
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "one of the ten draft checks or malformed_record" in proc.stdout
+
+
+def test_a_line_without_the_owed_pair_is_refused():
+    """`later_value_emitted` alone says nothing about which two codes were in play."""
+    line = cli._refusal_reason_line("c", "nonconformant", "later_value_emitted",
+                                    "later_value_emitted:emitted=evidence_expired:"
+                                    "owed=evidence_binding_mismatch",
+                                    {"emitted": "evidence_expired"}, 1,
+                                    record_digest="a" * 64)
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "retained carries exactly 'emitted' and 'owed'" in proc.stdout
+
+
+def test_an_error_line_that_carries_a_refusal_verdict_is_refused():
+    line = cli._refusal_reason_line("c", None, None, None, None, 3, error="not readable")
+    line["decision"] = "nonconformant"
+    proc = _lint([line])
+    assert proc.returncode == 1
+    assert "an ERROR line carries null decision" in proc.stdout
 
 
 def test_each_new_schema_is_a_file_a_stranger_can_read_and_is_valid():

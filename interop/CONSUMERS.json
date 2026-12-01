@@ -65,6 +65,15 @@
       "produces": "uibc-delegator-right-report"
     },
     {
+      "id": "uibc-refusal-reason-report",
+      "what": "one JSON line per refusal-reason case: the decision (`conformant`, `nonconformant` or `ambiguous`), the reason (the draft's five codes, one of the ten checks, one of the two open questions, or `response_follows_source`), the finding naming the codes that were emitted and owed, the emitted/owed pair itself, and the digest of the record it judged",
+      "where": "uibc_core.pyz verify-refusal-reason --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/refusal-reason-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-29: 33 of 33 members of corpora/vectors-refusal-reason-priority match the answer key on decision, reason and the retained pair, and every record digest matches the manifest; tests/test_report_schema_families.py carries emitted lines for this shape and five contracts of its own (an open case declared conformant, an open case exiting 0, a refusal wearing one of the two open questions, a retained pair missing `owed`, and an error line that still carries a verdict)",
+      "caveat": "the five codes and their order are a third party's draft (`draft-li-rttp-iqa-addressing-02`), not this suite's; the finding vocabulary is ours and only the `response_follows_source`/three-check names overlap. PASS means the response carried the first code the draft's order owes over the facts the record *asserts* - not that the facts are true. OPEN is a real answer: the draft settles neither boundary question, and this reader refuses to fold them into a pass or a refusal. Our three additions beyond the corpus are pinned but untested against any peer record: member closure, boolean-typed facts, and `present` required with `fresh` optional",
+      "consumes": "refusal-reason-priority/v1",
+      "produces": "uibc-refusal-reason-report"
+    },
+    {
       "id": "uibc-receipt",
       "what": "the record a kit run leaves behind: verifier version, case count, passed count, and who ran it",
       "where": "receipt.json, written by run.py",

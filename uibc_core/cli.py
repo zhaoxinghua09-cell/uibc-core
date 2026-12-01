@@ -1447,6 +1447,105 @@ def cmd_verify_delegator_right(args):
     sys.exit(0 if ok else 1)
 
 
+REFUSAL_REASON_REPORT_FORMAT = "uibc-refusal-reason-report/1"
+
+
+def _refusal_reason_line(member, decision, reason, finding, retained, exit_code,
+                         error=None, record_digest=None):
+    """One report line for a refusal-reason case.
+
+    Unlike every shape before this one, a case here has three outcomes and the exit code
+    says which: 0 conformant, 1 nonconformant, 2 ambiguous. A line that flattened "the
+    draft leaves this open" into a pass or a refusal would make a decision the draft does
+    not make, so `ambiguous` gets its own result and its own code. The `retained` pair —
+    the code emitted and the codes licensed — is carried because a reader who sees only
+    `later_value_emitted` cannot tell which two values were in play.
+    """
+    line = {
+        "format": REFUSAL_REASON_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else {0: "PASS", 1: "FAIL", 2: "OPEN"}[exit_code],
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "retained": None if error else retained,
+        "record_digest": None if error else record_digest,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": 3 if error else exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_refusal_reason(args):
+    """Judge a response against the refusal vocabulary of draft-li-rttp-iqa-addressing-02.
+
+      * `--case F` judges one `record.json`: the facts the answer was given over, the code
+        it emitted, and — at the lease instant — the boundary the deployment declared.
+      * `--dir D` judges a corpus and compares every member with its answer key.
+
+    Ten checks run in the draft's order and the first failure is the verdict; the priority
+    is the point of the family, so `later_value_emitted` compares the emitted code with the
+    *first* applicable one, not with any applicable one. Three outcomes are kept apart: a
+    pass (0), a refusal (1), and `ambiguous` (2) where section 6.1 leaves the boundary to a
+    declared convention with no stated consequence — no boundary declared, or a declaration
+    the answer contradicts. Unreadable bytes are 3, apart from any verdict, because "we
+    could not read this" and "this answer is wrong" are different findings.
+    """
+    from . import refusal_reason as rr
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        row = rr.judge_case(path)
+        if row.get("error"):
+            if report_path:
+                _append_line(report_path, _refusal_reason_line(
+                    member, None, None, None, None, 3, error=row["error"]))
+            print(f"error: {row['error']}", file=sys.stderr)
+            sys.exit(3)
+        answer = {"decision": row["decision"], "reason": row["reason"]}
+        if report_path:
+            _append_line(report_path, _refusal_reason_line(
+                member, row["decision"], row["reason"], row["finding"], row["retained"],
+                rr.EXIT_FOR[row["decision"]], record_digest=row["record_digest"]))
+        if row["decision"] != rr.CONFORMANT:
+            print(f"{row['decision']}: {row['reason']}", file=sys.stderr)
+        print(json.dumps(answer))
+        sys.exit(rr.EXIT_FOR[row["decision"]])
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = rr.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got = record["got"]
+        if report_path:
+            # The line's exit follows the decision reached, never whether it agreed with the
+            # answer key: agreement is what this command's own exit code reports.
+            _append_line(report_path, _refusal_reason_line(
+                ident, got["decision"], got["reason"], record["finding"],
+                record["retained"], rr.EXIT_FOR[got["decision"]],
+                record_digest=record["record_digest"]))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']}/{got['reason']}, expected "
+                  f"{record['expected'].get('decision')}/{record['expected'].get('reason')}",
+                  file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key"
+          f" (corpus digest {'holds' if summary['corpus_digest_matches'] else 'differs'})")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
 KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"
 
 def _key_revocation_list_line(member, decision, reason, basis, exit_code, error=None):
@@ -2079,6 +2178,17 @@ def main():
     p.add_argument("--report", default=None, metavar="JSONL",
                    help="append one uibc-delegator-right-report/1 line per member")
     p.set_defaults(func=cmd_verify_delegator_right)
+
+    p = sub.add_parser("verify-refusal-reason",
+                       help="judge a response against the refusal vocabulary and priority order "
+                            "of draft-li-rttp-iqa-addressing-02 (refusal-reason-priority/v1)")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: the facts, the code emitted, the declared boundary")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-refusal-reason-report/1 line per member")
+    p.set_defaults(func=cmd_verify_refusal_reason)
 
     p = sub.add_parser("verify-key-revocation-list",
                        help="read the signed key-revocation list "

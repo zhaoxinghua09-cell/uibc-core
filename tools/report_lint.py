@@ -42,6 +42,7 @@ DELTA_SCHEMA = os.path.join(HERE, "interop", "revocation-delta-report.schema.jso
 CHAIN_SCHEMA = os.path.join(HERE, "interop", "delegation-chain-report.schema.json")
 
 DELEGATOR_SCHEMA = os.path.join(HERE, "interop", "delegator-right-report.schema.json")
+REFUSAL_REASON_SCHEMA = os.path.join(HERE, "interop", "refusal-reason-report.schema.json")
 
 FORMAT = "uibc-verify-report/1"
 COSE_FORMAT = "uibc-scitt-cose-report/1"
@@ -52,6 +53,7 @@ RECEIPT_FORMAT = "uibc-agent-card-receipt-report/1"
 DELTA_FORMAT = "uibc-revocation-delta-report/1"
 CHAIN_FORMAT = "uibc-delegation-chain-report/1"
 DELEGATOR_FORMAT = "uibc-delegator-right-report/1"
+REFUSAL_REASON_FORMAT = "uibc-refusal-reason-report/1"
 SCHEMAS = {
     FORMAT: SCHEMA,
     COSE_FORMAT: COSE_SCHEMA,
@@ -62,6 +64,7 @@ SCHEMAS = {
     DELTA_FORMAT: DELTA_SCHEMA,
     CHAIN_FORMAT: CHAIN_SCHEMA,
     DELEGATOR_FORMAT: DELEGATOR_SCHEMA,
+    REFUSAL_REASON_FORMAT: REFUSAL_REASON_SCHEMA,
 }
 COSE_CODE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 RESULTS = {"PASS", "FAIL", "INCONCLUSIVE", "ERROR"}
@@ -818,6 +821,160 @@ def delegator_problems(line):
     return out
 
 
+REFUSAL_REQUIRED = ("format", "vector", "result", "decision", "reason", "finding",
+                    "retained", "record_digest", "verifier_id", "verifier_version",
+                    "when_utc", "exit")
+REFUSAL_OPTIONAL = ("error",)
+REFUSAL_CHECKS = (
+    "contract_id_missing",
+    "contract_id_unknown",
+    "reason_member_absent",
+    "reason_outside_closed_set",
+    "answer_outside_both_boundary_readings",
+    "refusal_without_condition",
+    "condition_ignored",
+    "later_value_emitted",
+    "observation_backfilled",
+    "evidence_renewed_by_diagnostic_read",
+)
+REFUSAL_OPEN = ("boundary_undeclared", "declaration_contradicts_use")
+REFUSAL_REASONS = REFUSAL_CHECKS + REFUSAL_OPEN + ("response_follows_source",
+                                                   "malformed_record")
+#: The one code the draft licenses as a pass.
+REFUSAL_PASS = "response_follows_source"
+#: What each result must carry: the decision, the exit code, and the reasons allowed.
+REFUSAL_RESULT_FOR = {"PASS": ("conformant", 0), "FAIL": ("nonconformant", 1),
+                      "OPEN": ("ambiguous", 2)}
+
+#: Every finding prefix this reader can write, against the one reason it belongs to. The
+#: vocabulary here is the draft's and the finding is ours; a line where the two disagree
+#: would say two things about one answer, and this table is what stops that from shipping.
+REFUSAL_FINDING_REASONS = {
+    "response_follows_source": "response_follows_source",
+    "contract_id_missing": "contract_id_missing",
+    "contract_id_unknown": "contract_id_unknown",
+    "reason_member_absent": "reason_member_absent",
+    "reason_outside_closed_set": "reason_outside_closed_set",
+    "answer_outside_both_boundary_readings": "answer_outside_both_boundary_readings",
+    "refusal_without_condition": "refusal_without_condition",
+    "condition_ignored": "condition_ignored",
+    "later_value_emitted": "later_value_emitted",
+    "observation_backfilled": "observation_backfilled",
+    "evidence_renewed_by_diagnostic_read": "evidence_renewed_by_diagnostic_read",
+    "boundary_undeclared": "boundary_undeclared",
+    "declaration_contradicts_use": "declaration_contradicts_use",
+    "record_not_an_object": "malformed_record",
+    "record_member": "malformed_record",
+    "facts_not_an_object": "malformed_record",
+    "fact_member": "malformed_record",
+    "fact_not_a_boolean": "malformed_record",
+    "fact_not_a_text": "malformed_record",
+    "fact_not_a_count": "malformed_record",
+    "lease_not_an_object": "malformed_record",
+    "lease_member": "malformed_record",
+    "lease_member_absent": "malformed_record",
+    "lease_not_a_boolean": "malformed_record",
+    "lease_boundary_not_a_convention": "malformed_record",
+    "relied_not_an_object": "malformed_record",
+    "relied_member": "malformed_record",
+    "relied_member_absent": "malformed_record",
+    "relied_not_a_boolean": "malformed_record",
+    "relied_instant": "malformed_record",
+    "diagnostic_read_not_an_object": "malformed_record",
+    "diagnostic_member": "malformed_record",
+    "diagnostic_not_a_boolean": "malformed_record",
+    "diagnostic_instant": "malformed_record",
+    "response_not_an_object": "malformed_record",
+    "response_member": "malformed_record",
+    "grant_ref_not_an_object": "malformed_record",
+    "grant_ref_member": "malformed_record",
+    "grant_ref_instant": "malformed_record",
+    "grant_ref_not_a_text": "malformed_record",
+    "malformed_record": "malformed_record",
+}
+
+
+def _refusal_retained_problems(retained):
+    """The emitted/owed pair: three ways to say "no code", and all three are different."""
+    if not isinstance(retained, dict):
+        return ["retained must be an object carrying the emitted and licensed codes"]
+    out = []
+    if sorted(retained) != ["emitted", "owed"]:
+        out.append("retained carries exactly 'emitted' and 'owed', not %r" % (sorted(retained),))
+        return out
+    for key in ("emitted", "owed"):
+        if not isinstance(retained[key], str) or not retained[key]:
+            out.append("retained[%r] must be a non-empty string" % key)
+    if isinstance(retained.get("emitted"), str) and retained["emitted"] not in (
+            "null", "absent", "evidence_binding_mismatch", "evidence_expired",
+            "authority_not_determined", "authority_revoked", "operation_not_permitted",
+            "granted", "authority_suspended"):
+        out.append("retained['emitted'] is %r, which is neither a code, nor null, nor absent, "
+                   "nor a value outside the set that a refusal is reported for"
+                   % (retained["emitted"],))
+    return out
+
+
+def refusal_problems(line):
+    """What a reader of a refusal-reason record says about one answer.
+
+    Four things are pinned. The decision must be the one the result names, and `OPEN` must
+    stay `ambiguous` — a line that folded an open question into a pass or a refusal would
+    make a decision the draft does not make. A pass carries `response_follows_source`, a
+    refusal one of the ten checks or our `malformed_record`, and an open case one of the two
+    open questions, with the finding's prefix belonging to that same token. Every line that
+    reached a verdict carries the digest of the bytes and the emitted/owed pair, because a
+    consumer reading only `later_value_emitted` cannot tell which two codes were in play.
+    And the exit code follows the draft: 0, 1 or 2 by result, never 0 for a refusal, and 3
+    only on an error line.
+    """
+    out = _scaffold(line, REFUSAL_REQUIRED, REFUSAL_OPTIONAL, REFUSAL_REASON_FORMAT)
+    if out or line["result"] == "ERROR":
+        if not out:
+            for key in ("decision", "reason", "finding", "retained", "record_digest"):
+                if line[key] is not None:
+                    out.append("an ERROR line carries null %s" % key)
+            if line["exit"] != 3:
+                out.append("an ERROR line exits 3, not %r" % (line["exit"],))
+        _error_block(line, out)
+        return out
+    if line["result"] not in REFUSAL_RESULT_FOR:
+        out.append("result %r is not one of PASS, FAIL, OPEN, ERROR" % (line["result"],))
+        return out
+    decision, code = REFUSAL_RESULT_FOR[line["result"]]
+    if line["decision"] != decision:
+        out.append("result %r carries decision %r, not %r"
+                   % (line["result"], line["decision"], decision))
+    if line["exit"] != code:
+        out.append("result %r exits %d, not %r" % (line["result"], code, line["exit"]))
+    reason = line["reason"]
+    if line["result"] == "PASS":
+        if reason != REFUSAL_PASS:
+            out.append("a PASS line carries reason %r, not %r" % (reason, REFUSAL_PASS))
+    elif line["result"] == "FAIL":
+        if reason not in REFUSAL_CHECKS + ("malformed_record",):
+            out.append("a refusal names one of the ten draft checks or malformed_record, "
+                       "not %r" % (reason,))
+    else:
+        if reason not in REFUSAL_OPEN:
+            out.append("an open case names one of %r, not %r" % (list(REFUSAL_OPEN), reason))
+    finding = line["finding"]
+    if not isinstance(finding, str) or not finding:
+        out.append("finding must be a non-empty string")
+    else:
+        prefix = finding.split(":", 1)[0]
+        if prefix not in REFUSAL_FINDING_REASONS:
+            out.append("finding %r names no prefix this reader writes" % (prefix,))
+        elif REFUSAL_FINDING_REASONS[prefix] != reason:
+            out.append("finding %r belongs to %r, not to reason %r"
+                       % (prefix, REFUSAL_FINDING_REASONS[prefix], reason))
+    out += _refusal_retained_problems(line["retained"])
+    if not (isinstance(line["record_digest"], str) and DIGEST64.match(line["record_digest"])):
+        out.append("record_digest must be 64 lowercase hex characters")
+    _error_block(line, out)
+    return out
+
+
 def problems_any(line):
     """Validate one line against the shape its `format` field names."""
     if isinstance(line, dict):
@@ -838,6 +995,8 @@ def problems_any(line):
             return chain_problems(line)
         if fmt == DELEGATOR_FORMAT:
             return delegator_problems(line)
+        if fmt == REFUSAL_REASON_FORMAT:
+            return refusal_problems(line)
     return problems(line)
 
 

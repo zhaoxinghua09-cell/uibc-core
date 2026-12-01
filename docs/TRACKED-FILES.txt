@@ -1346,6 +1346,7 @@ docs/parity-d3-bracket.json
 docs/parity-sensitivity.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
+docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/spec-sources/MANIFEST.json
@@ -1964,6 +1965,7 @@ tests/test_auditor_trust.py
 tests/test_authority_age.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_axis_snapshot.py
 tests/test_base_image_pin.py
 tests/test_basis.py
 tests/test_bid_address.py

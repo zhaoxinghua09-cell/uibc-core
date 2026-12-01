@@ -2011,6 +2011,7 @@ tests/test_corpus_erm.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
 tests/test_coverage_feed.py
+tests/test_coverage_oracle.py
 tests/test_created_at_required.py
 tests/test_cross_sink.py
 tests/test_crosscheck_aac_history_frame.py

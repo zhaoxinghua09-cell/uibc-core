@@ -36,6 +36,16 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      # 2026-12-2: the score gate, at last, runs in CI. Until today it was a tool
+      # somebody had to remember to call, which is the same as not having it: the
+      # 2026-12-01 receipt carried a 4/4 next to url=null - the one competitor
+      # ahead of us was the one row nobody else could open - and nothing failed.
+      # The committed snapshot makes the claim auditable by a stranger; this step
+      # makes a number-next-to-nothing fail on the contribution instead of on the
+      # next inspection.
+      - name: Score gate
+        run: python tools/repro_axis.py --gate docs/repro-axis-snapshot.json
+
   test:
     runs-on: ubuntu-latest
     strategy:

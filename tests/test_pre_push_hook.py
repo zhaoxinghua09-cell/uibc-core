@@ -18,8 +18,17 @@ import re
 import shutil
 import subprocess
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(ROOT, ".githooks", "pre-push")
+
+# The hook is a repository mechanism: it lives beside .git, not inside the
+# package. `sdist-self-check` unpacks the sdist and runs these tests there, where
+# .githooks does not exist - 7 failures on 2026-12-01 taught that the hard way.
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(HOOK),
+    reason=".githooks/ ships with the repository, not with the sdist")
 
 ABSOLUTE = re.compile(r"(?:[A-Za-z]:/|\]?/[A-Za-z0-9._-]+/)")
 

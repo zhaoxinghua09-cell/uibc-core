@@ -2147,6 +2147,7 @@ tests/test_release_pins.py
 tests/test_release_readiness.py
 tests/test_report_schema.py
 tests/test_report_schema_families.py
+tests/test_repro_axis.py
 tests/test_reproduce.py
 tests/test_reproduce_gate_guard.py
 tests/test_resolve_generated.py

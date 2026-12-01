@@ -2127,6 +2127,7 @@ tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
 tests/test_receipt_node_parity.py
+tests/test_receipt_view.py
 tests/test_recheck.py
 tests/test_records_surface.py
 tests/test_refs_check.py
@@ -2306,6 +2307,7 @@ tools/check_outward_receipt.py
 tools/check_phrases.py
 tools/check_pins.py
 tools/check_pypi_provenance.py
+tools/check_receipt_view.py
 tools/check_register_row.py
 tools/check_release_anchors.py
 tools/check_release_parity.py

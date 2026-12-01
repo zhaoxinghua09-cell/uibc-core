@@ -1288,6 +1288,7 @@ docs/assurance/DECISION-RECEIPT.md
 docs/assurance/NETWORK-SCOPE.md
 docs/assurance/REVOCATION-DEMO.md
 docs/assurance/far-profile.json
+docs/axis-registry.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1965,6 +1966,7 @@ tests/test_auditor_trust.py
 tests/test_authority_age.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_axis_registry.py
 tests/test_axis_snapshot.py
 tests/test_base_image_pin.py
 tests/test_basis.py
@@ -2261,6 +2263,7 @@ tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_official_bid_driver.py
 tools/audit_sealed_release.py
+tools/axis_registry.py
 tools/banned_phrases.txt
 tools/bid_sdk_address.mjs
 tools/bid_sdk_address_batch.mjs

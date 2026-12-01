@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""D11「外人可复跑性」机检 —— 用文件清单量"陌生人能不能在别人机器上跑起来"。
+
+口径（全部只看文件名，不读内容、不判质量，避免把"写得好看"当成"能复跑"）：
+  CI      : .github/workflows/* 的数量
+  CORPUS  : conformance|vectors|testdata|cases|fixtures 目录下的 .json/.yml/.yaml/.txt/.cbor 件数
+  ENTRY   : 根级一键入口（Makefile / reproduce* / replay* / verify* / run.sh / justfile / taskfile）
+  SUMS    : 哈希清单（SHA256SUMS* / MANIFEST* / checksums* / *.sha256）
+得分 0–4：四项各 1 分。只报到手的事实，不推断质量。
+
+取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
+再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
+"""
+import argparse, json, re, shutil, subprocess, sys, os
+from pathlib import Path
+
+REPOS = [
+    ("uibc-core(我方)", "https://github.com/zhaoxinghua09-cell/uibc-core", "main"),
+    ("aikr(我方)", "https://github.com/w3c-cg/aikr", "main"),
+    ("emilia-protocol", "https://github.com/emiliaprotocol/emilia-protocol", "main"),
+    ("agent-passport-system", "https://github.com/aeoess/agent-passport-system", "main"),
+    ("agent2agent-auth-framework", "https://github.com/PieterKas/agent2agent-auth-framework", "main"),
+    ("minority-prophet", "https://github.com/Silentpartnercoding/minority-prophet", "main"),
+    ("atn-prototype", "https://github.com/e-somoza/atn-prototype", "main"),
+    ("authzen(OpenID)", "https://github.com/openid/authzen", "main"),
+    ("ccf(Microsoft)", "https://github.com/microsoft/ccf", "main"),
+    ("veraison", "https://github.com/veraison/veraison", "main"),
+
+    ("spiffe/spire", "https://github.com/spiffe/spire", "main"),
+    ("sigstore", "https://github.com/sigstore/sigstore", "main"),
+    ("in-toto attestation", "https://github.com/in-toto/attestation", "main"),
+    ("hyperledger/aries", "https://github.com/hyperledger/aries", "main"),
+]
+
+CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")
+CORPUS = re.compile(r"^(conformance|vectors|testdata|cases|fixtures)/", re.I)
+CORPUS_EXT = re.compile(r"\.(json|yml|yaml|txt|cbor)$", re.I)
+SUMS = re.compile(r"(^|/)(SHA256SUMS[^/]*|MANIFEST[^/]*|checksums[^/]*|[^/]*\.sha256)$", re.I)
+ENTRY = re.compile(r"^(Makefile|makefile|justfile|Justfile|Taskfile[^/]*|reproduce[^/]*|replay[^/]*|verify[^/]*|run\.sh|run\.py|[^/]*\.sh)$")
+
+
+def clone(url, ref, dst):
+    if dst.exists():
+        shutil.rmtree(dst)
+    r = subprocess.run(["git", "clone", "--filter=blob:none", "--depth", "1", "--no-checkout", "-q",
+                        "-b", ref, url, str(dst)], capture_output=True, text=True, timeout=300)
+    return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""]
+
+
+def measure(url, ref, dst):
+    ok, err = clone(url, ref, dst)
+    if not ok:
+        return {"status": "CLONE_FAILED", "note": err[0][:120]}
+    r = subprocess.run(["git", "-C", str(dst), "ls-tree", "-r", "--name-only", "HEAD"],
+                       capture_output=True, text=True, timeout=180)
+    files = [f for f in r.stdout.splitlines() if f.strip()]
+    ci = [f for f in files if CI.match(f)]
+    corpus = [f for f in files if CORPUS.match(f) and CORPUS_EXT.search(f)]
+    sums = [f for f in files if SUMS.search(f)]
+    entry = [f for f in files if ENTRY.match(f) and not f.lower().endswith((".html", ".md", ".txt", ".json"))]
+    sha = subprocess.run(["git", "-C", str(dst), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    score = sum([1 if ci else 0, 1 if corpus else 0, 1 if entry else 0, 1 if sums else 0])
+    return {"status": "OK", "head": sha[:12], "files": len(files),
+            "ci": len(ci), "corpus": len(corpus), "entry": entry[:4], "sums": sums[:3],
+            "score": score, "corpus_sample": corpus[:3]}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="receipts/可复跑性_20261201.json")
+    ap.add_argument("--work", default="work/repro_axis")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+
+    if a.selftest:
+        # 投毒自测：构造四个假仓的文件清单，验证判据会不会红/绿
+        cases = [
+            ([".github/workflows/ci.yml"], "conformance/v1.json", "Makefile", "SHA256SUMS", 4),
+            ([], "docs/x.json", "README.md", "", 0),
+            (["README.md"], "", "", "", 0),
+            ([".github/workflows/a.yaml"], "vectors/1.json", "", "checksums.txt", 3),
+        ]
+        passed = 0
+        for lst, corpus, entry, sums, want in cases:
+            files = list(lst) + ([corpus] if corpus else []) + ([entry] if entry else []) + ([sums] if sums else [])
+            got = sum([1 if [f for f in files if CI.match(f)] else 0,
+                       1 if [f for f in files if CORPUS.match(f) and CORPUS_EXT.search(f)] else 0,
+                       1 if [f for f in files if ENTRY.match(f)] else 0,
+                       1 if [f for f in files if SUMS.search(f)] else 0])
+            if got == want:
+                passed += 1
+            print(f"{'PASS' if got == want else 'FAIL'}  want={want} got={got}  {files}")
+        print(f"selftest {passed}/{len(cases)}")
+        sys.exit(0 if passed == len(cases) else 2)
+
+    work = Path(a.work); work.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name, url, ref in REPOS:
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower())[:24]
+        try:
+            m = measure(url, ref, work / slug)
+        except Exception as e:
+            m = {"status": "ERROR", "note": f"{type(e).__name__}: {e}"[:120]}
+        m.update({"name": name, "url": url, "ref": ref})
+        rows.append(m)
+        print(f"{m.get('status'):12} {name:26} score={m.get('score')} files={m.get('files')} ci={m.get('ci')} corpus={m.get('corpus')} sums={len(m.get('sums', []))}")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps({"kind": "repro_axis", "date": "2026-12-01",
+                                       "rule": "四项各 1 分，只看文件名，不判质量",
+                                       "operator_class": "same_operator_dry_run",
+                                       "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    ok_rows = [r for r in rows if r.get("status") == "OK"]
+    print(f"\nmeasured {len(ok_rows)}/{len(rows)} → {a.out}")
+
+
+if __name__ == "__main__":
+    main()

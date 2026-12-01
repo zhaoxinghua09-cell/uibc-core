@@ -92,7 +92,6 @@ def step_tests():
         if r.returncode != 0 and "no tests ran" not in out:
             row.append(("TESTS pytest", "FAIL", (tail[0] if tail else "")[:140]))
             return "fail"
-        n_skip = out.count("skipped")
         status = "PARTIAL" if missing else "PASS"
         row.append(("TESTS pytest", status,
                     (tail[0] if tail else "ok")[:110] + (f" | 缺可选依赖: {','.join(missing)}" if missing else "")))

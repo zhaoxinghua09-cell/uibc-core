@@ -11,7 +11,7 @@
 取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
 再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
 """
-import argparse, json, re, shutil, subprocess, sys, os
+import argparse, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 REPOS = [

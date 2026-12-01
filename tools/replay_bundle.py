@@ -12,7 +12,7 @@
 *它证明的是"这包东西现在还能被陌生人复现"，不是"外人实测过"* —— 发起人仍是我们，
   所以回执里 operator_class 只能写 same_operator_dry_run。
 """
-import argparse, hashlib, json, subprocess, sys, tempfile, shutil
+import tempfile, argparse, hashlib, json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -63,9 +63,11 @@ def step_gate():
     if not (ROOT / "participation_gate.py").exists():
         return True, "跳过（本包未带门）", None
     before = json.loads(rec_path.read_text(encoding="utf-8")) if rec_path.exists() else None
-    r = subprocess.run([sys.executable, "participation_gate.py", "--out", "/tmp/_replay_gate.json"],
-                       capture_output=True, text=True, cwd=str(ROOT), timeout=300)
-    after = json.loads(Path("/tmp/_replay_gate.json").read_text(encoding="utf-8"))
+    # 临时文件走系统临时目录：写死 /tmp 在 Windows 上等于写进不存在的路径
+    tmp_out = Path(tempfile.gettempdir()) / "_replay_gate.json"
+    subprocess.run([sys.executable, "participation_gate.py", "--out", str(tmp_out)],
+                   capture_output=True, text=True, cwd=str(ROOT), timeout=300)
+    after = json.loads(tmp_out.read_text(encoding="utf-8"))
     if before is None:
         return False, "包内没有归档回执，无法比对", after
     v_same = before.get("verdict") == after.get("verdict")

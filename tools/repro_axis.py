@@ -46,17 +46,34 @@ ENTRY = re.compile(r"^(Makefile|makefile|justfile|Justfile|Taskfile[^/]*|reprodu
 
 
 def clone(url, ref, dst):
-    if dst.exists():
-        shutil.rmtree(dst)
+    """Clone into `dst`, never into a directory that a previous run left locked.
+
+    Windows keeps a handle on .git/objects/pack for a moment after a clone, and
+    a plain rmtree then raised PermissionError - which turned a measurable row
+    into status=ERROR. Third Windows-path defect in this project; the fix is to
+    tolerate the stale directory and clone beside it instead of giving up.
+    """
+    if Path(dst).exists():
+        shutil.rmtree(dst, ignore_errors=True)
+    if Path(dst).exists():
+        dst = Path(str(dst) + "-" + datetime.datetime.now().strftime("%H%M%S%f"))
     r = subprocess.run(["git", "clone", "--filter=blob:none", "--depth", "1", "--no-checkout", "-q",
                         "-b", ref, url, str(dst)], capture_output=True, text=True, timeout=300)
-    return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""]
+    return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""], dst
 
 
 def measure(url, ref, dst):
-    ok, err = clone(url, ref, dst)
+    if not (url or "").strip():
+        # Nothing to clone: this is not a 0, it is "not measured" - a row we
+        # cannot open must never carry a number a reader could compare with one
+        # that was actually measured.
+        return {"status": "NO_PUBLIC_ADDRESS", "score": None,
+                "note": "no public address recorded for this row"}
+    ok, err, dst = clone(url, ref, dst)
     if not ok:
-        return {"status": "CLONE_FAILED", "note": err[0][:120]}
+        # Same rule on the other side: a failed clone is a network/environment
+        # fact, not evidence that the repo lacks CI, corpus or entry scripts.
+        return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120]}
     r = subprocess.run(["git", "-C", str(dst), "ls-tree", "-r", "--name-only", "HEAD"],
                        capture_output=True, text=True, timeout=180)
     files = [f for f in r.stdout.splitlines() if f.strip()]
@@ -69,6 +86,31 @@ def measure(url, ref, dst):
     return {"status": "OK", "head": sha[:12], "files": len(files),
             "ci": len(ci), "corpus": len(corpus), "entry": entry[:4], "sums": sums[:3],
             "score": score, "corpus_sample": corpus[:3]}
+
+
+def gate_rows(rows):
+    """Any row that mixes a number with an unmeasured state is a false green.
+
+    History (2026-12-01 receipt): the third-party vector set that scored 4/4
+    carried `url: null` - the one competitor ahead of us was the one nobody
+    could re-open. A number next to an empty address reads as a measurement
+    and is not one, so the gate refuses the pair in both directions.
+    """
+    bad = []
+    for r in rows:
+        name = r.get("name") or r.get("url") or "<unnamed>"
+        status = r.get("status")
+        score = r.get("score")
+        url = (r.get("url") or "").strip()
+        if status != "NO_PUBLIC_ADDRESS" and not url:
+            bad.append(f"{name}: no url recorded (score={score})")
+        if score is not None and status != "OK":
+            bad.append(f"{name}: score={score} with status={status} (only OK rows may carry a score)")
+        if score is None and status == "OK":
+            bad.append(f"{name}: status=OK but no score")
+        if score is not None and not (isinstance(score, int) and 0 <= score <= 4):
+            bad.append(f"{name}: score={score} outside 0..4")
+    return bad
 
 
 def run_date() -> str:
@@ -86,7 +128,17 @@ def main():
     ap.add_argument("--out", default="receipts/可复跑性_20261201.json")
     ap.add_argument("--work", default="work/repro_axis")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--gate", help="check an existing receipt: refuse a score that sits next to an unmeasured state")
     a = ap.parse_args()
+
+    if a.gate:
+        doc = json.loads(Path(a.gate).read_text(encoding="utf-8"))
+        rows = doc.get("rows", [])
+        bad = gate_rows(rows)
+        for line in bad:
+            print("VIOLATION " + line)
+        print(f"gate: {len(rows)} rows, {len(bad)} violations -> {'FAIL' if bad else 'PASS'}")
+        sys.exit(2 if bad else 0)
 
     if a.selftest:
         # 投毒自测：构造四个假仓的文件清单，验证判据会不会红/绿

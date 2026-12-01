@@ -1900,6 +1900,8 @@ registry/disputes.jsonl
 registry/index.html
 registry/revocations.jsonl
 registry_server/server.py
+repro.sh
+reproduce.py
 robots.txt
 sbom.spdx.json
 schema.jsonld
@@ -2468,7 +2470,9 @@ tools/release_lab_bundle.py
 tools/release_status.py
 tools/render_bid_binary_layout.py
 tools/render_outsider_board.py
+tools/replay_bundle.py
 tools/report_lint.py
+tools/repro_axis.py
 tools/reproduce_gate.py
 tools/resolve_generated.py
 tools/reverify.ps1

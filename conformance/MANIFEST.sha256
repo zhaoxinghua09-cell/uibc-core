@@ -458,7 +458,7 @@ b18aad3098c431a5327e25fe8dba2720aa065db284d361c0a8ee988cad4acb9a  cases/58-swap-
 a8777a2d71a457c27bd3c0c2d8a3162b29a6915eb7b2773e5b81857c746a3870  cases/58-swap-the-order-of-the-receipt-chain/lifecycle.json
 c0af050edcf048e2d693e6e253587cad6db903a0825a97485e7051698d8aae54  cases/58-swap-the-order-of-the-receipt-chain/manifest.json
 7818a90e7d31d2c0715ade3f9fc9d7e6fdbd5c4c8f75a25fc9668ff069695b65  cases/58-swap-the-order-of-the-receipt-chain/signatures/seal.json
-bb6570730b3eaead2cb6978ae8b6a10d35aaf37a338ecfe9170a553cc3dbb297  coverage.json
+3e5bf7a8f9b74b17d06053289017a00d462cd4010e7e008916f33be8955ae701  coverage.json
 6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d  decisions/cases/01/pkg/evidence/.lock
 b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060  decisions/cases/01/pkg/evidence/files/a.txt
 f2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad  decisions/cases/01/pkg/evidence/files/b.txt

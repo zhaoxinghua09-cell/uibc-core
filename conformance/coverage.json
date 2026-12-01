@@ -3,13 +3,15 @@
  "generated_by": "tools/conformance_coverage.py",
  "source": {
   "manifest": "conformance/manifest.json",
+  "oracle": "conformance/oracle/expected.json",
   "checks": "docs/EVIDENCE-INDEX.md"
  },
  "totals": {
   "cases": 58,
   "checks": 19,
   "covered": 16,
-  "uncovered": 3
+  "uncovered": 3,
+  "oracle_cases": 20
  },
  "checks": [
   {
@@ -17,6 +19,9 @@
    "title": "package structure",
    "cases": [
     "11"
+   ],
+   "oracle_cases": [
+    "oracle-s01-undeclared-file"
    ]
   },
   {
@@ -25,6 +30,9 @@
    "cases": [
     "14",
     "45"
+   ],
+   "oracle_cases": [
+    "oracle-s02-identity"
    ]
   },
   {
@@ -33,6 +41,9 @@
    "cases": [
     "13",
     "46"
+   ],
+   "oracle_cases": [
+    "oracle-s03-calendar"
    ]
   },
   {
@@ -52,6 +63,10 @@
     "51",
     "52",
     "54"
+   ],
+   "oracle_cases": [
+    "oracle-tampered",
+    "oracle-deleted"
    ]
   },
   {
@@ -62,6 +77,9 @@
     "15",
     "16",
     "49"
+   ],
+   "oracle_cases": [
+    "oracle-duplicated"
    ]
   },
   {
@@ -70,6 +88,9 @@
    "cases": [
     "17",
     "36"
+   ],
+   "oracle_cases": [
+    "oracle-unsealed"
    ]
   },
   {
@@ -77,6 +98,9 @@
    "title": "evidence index metadata",
    "cases": [
     "32"
+   ],
+   "oracle_cases": [
+    "oracle-s07-index-metadata"
    ]
   },
   {
@@ -85,12 +109,18 @@
    "cases": [
     "32",
     "34"
+   ],
+   "oracle_cases": [
+    "oracle-s08-log-truncated"
    ]
   },
   {
    "id": "S9",
    "title": "head pinned out-of-band",
-   "cases": []
+   "cases": [],
+   "oracle_cases": [
+    "oracle-s09-rollback-pin"
+   ]
   },
   {
    "id": "S10",
@@ -98,6 +128,9 @@
    "cases": [
     "33",
     "35"
+   ],
+   "oracle_cases": [
+    "oracle-s10-closure"
    ]
   },
   {
@@ -105,6 +138,9 @@
    "title": "strict serialization",
    "cases": [
     "12"
+   ],
+   "oracle_cases": [
+    "oracle-s11-duplicate-member"
    ]
   },
   {
@@ -120,6 +156,9 @@
     "44",
     "49",
     "53"
+   ],
+   "oracle_cases": [
+    "oracle-s12-id-only"
    ]
   },
   {
@@ -132,6 +171,9 @@
     "21",
     "55",
     "56"
+   ],
+   "oracle_cases": [
+    "oracle-s13-merkle-root"
    ]
   },
   {
@@ -140,6 +182,9 @@
    "cases": [
     "24",
     "25"
+   ],
+   "oracle_cases": [
+    "oracle-s14-base64-padding"
    ]
   },
   {
@@ -150,12 +195,18 @@
     "27",
     "28",
     "29"
+   ],
+   "oracle_cases": [
+    "oracle-s15-anchor-time"
    ]
   },
   {
    "id": "S16",
    "title": "external timestamp (RFC 3161)",
-   "cases": []
+   "cases": [],
+   "oracle_cases": [
+    "oracle-s16-token-byte"
+   ]
   },
   {
    "id": "S17",
@@ -165,6 +216,9 @@
     "23",
     "57",
     "58"
+   ],
+   "oracle_cases": [
+    "oracle-s17-receipt-body"
    ]
   },
   {
@@ -173,12 +227,18 @@
    "cases": [
     "30",
     "31"
+   ],
+   "oracle_cases": [
+    "oracle-s18-policy-artefact"
    ]
   },
   {
    "id": "S19",
    "title": "freshness state",
-   "cases": []
+   "cases": [],
+   "oracle_cases": [
+    "oracle-s19-stale-state"
+   ]
   }
  ],
  "excluded": [
@@ -191,17 +251,46 @@
   {
    "id": "S9",
    "title": "head pinned out-of-band",
-   "reason": "需要带外参数（钉住的链头），不在包内，无法由包本身判定；由 head-pinned 模式的篡改基准 M20 与延迟/复跑脚本覆盖"
+   "reason": "需要带外参数（钉住的链头），不在包内，无法由包本身判定；由 head-pinned 模式的篡改基准 M20 与延迟/复跑脚本覆盖",
+   "oracle_cases": [
+    "oracle-s09-rollback-pin"
+   ]
   },
   {
    "id": "S16",
    "title": "external timestamp (RFC 3161)",
-   "reason": "需要外部 RFC 3161 时间戳 token，不在包内；由 `tools/anchor_tsa.py --verify`（仓内已附 token 与 CA）覆盖"
+   "reason": "需要外部 RFC 3161 时间戳 token，不在包内；由 `tools/anchor_tsa.py --verify`（仓内已附 token 与 CA）覆盖",
+   "oracle_cases": [
+    "oracle-s16-token-byte"
+   ]
   },
   {
    "id": "S19",
    "title": "freshness state",
-   "reason": "需要跨包的新鲜度状态（重放/旧序号），单包无法自证；由红队 RT16 与 head-pinned 模式覆盖"
+   "reason": "需要跨包的新鲜度状态（重放/旧序号），单包无法自证；由红队 RT16 与 head-pinned 模式覆盖",
+   "oracle_cases": [
+    "oracle-s19-stale-state"
+   ]
+  }
+ ],
+ "also_covered_by_oracle": [
+  {
+   "id": "S9",
+   "oracle_cases": [
+    "oracle-s09-rollback-pin"
+   ]
+  },
+  {
+   "id": "S16",
+   "oracle_cases": [
+    "oracle-s16-token-byte"
+   ]
+  },
+  {
+   "id": "S19",
+   "oracle_cases": [
+    "oracle-s19-stale-state"
+   ]
   }
  ]
 }

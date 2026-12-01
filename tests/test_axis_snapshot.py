@@ -10,6 +10,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "docs" / "repro-axis-snapshot.json"
 CI = ROOT / ".github" / "workflows" / "ci.yml"
@@ -47,7 +49,13 @@ def test_the_snapshot_passes_its_own_gate():
     assert bad == [], bad
 
 
+@pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
 def test_ci_actually_calls_the_gate():
+    # Second time this class of failure bit us: the sdist ships docs/ but not
+    # .github/ (2026-12-02, sdist-self-check red: FileNotFoundError on ci.yml;
+    # the hooks test hit the same thing on 2026-12-01). The guard is about the
+    # repository, so it is skipped - loudly named, not silently absent - when
+    # the workflow file is not shipped.
     text = CI.read_text(encoding="utf-8")
     assert "tools/repro_axis.py --gate docs/repro-axis-snapshot.json" in text, \
         "the gate step was dropped from ci.yml - the rule is back to being a habit"

@@ -2117,6 +2117,7 @@ tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
+tests/test_prepush_obligations.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
 tests/test_published_anchor.py
@@ -2306,6 +2307,7 @@ tools/check_outsider_entry.py
 tools/check_outward_receipt.py
 tools/check_phrases.py
 tools/check_pins.py
+tools/check_prepush_obligations.py
 tools/check_pypi_provenance.py
 tools/check_receipt_view.py
 tools/check_register_row.py

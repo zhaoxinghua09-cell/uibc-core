@@ -1,3 +1,15 @@
+## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
+
+- **为什么做这件事**：前八族的词表都是语料自带的；`refusal-reason-priority/v1` 不是——五个拒绝码、它们的**先后顺序**、两个开放问都出自 `draft-li-rttp-iqa-addressing-02`（ShaoBao Li, Aicent Stack，issue 453 提交，#492 里确认 rev 02），对方把 draft 原文与指纹 `02491c5a59d1…85044` 一并 vendored，并只**点名**两个自家一致性家族（`aicent-grant-ref`/`aicent-lease-boundary`）而不复述。所以这一族真正考的是**跨词表对齐**：同一个词在我们和第三方那里是不是同一件事。
+- **顺序就是全部题目**：`evidence_binding_mismatch → evidence_expired → authority_not_determined → authority_revoked → operation_not_permitted`，响应必须携带**第一个成立**的码。语料里最锋利的一例是"绑定不符和证据过期同时成立、却答了 `evidence_expired`"——那不是放行，是拒绝，因为 draft 该说 `evidence_binding_mismatch`。
+- **十道检查 + 两个开放问**（`uibc_core/refusal_reason.py`，仅 stdlib）：contractId → 记录形状/成员闭包/严格 JSON → reason 必须在场且属闭集 → 答案落在租约边界两种读法之一 → 有拒绝必须有条件 → 有条件却拒绝 → 发出的码必须是顺序欠的第一个 → 观察时刻不得晚于读它的时刻 → 诊断读不得把证据续到 grant 到期之后。`boundary_undeclared`（租约未声明边界）与 `declaration_contradicts_use`（声明与用法相反）判决为 `ambiguous`，CLI 退出 2——**不折进 PASS/FAIL**，折进去就是替 draft 做了它没做的决定。
+- **首轮 6/33 不符，全部一个原因**：成员白名单比记录窄——`reliedOnObservation` 还有 `asOfMs`、`leaseInstant` 还有 `frameAccepted`、`diagnosticRead` 还有 `asOfMs`/`successful`。放宽到记录实际成员后 33/33。这六例是**对答案键比对出来的，不是读散文读出来的**。
+- **三处只有逐条比对才看清的语义**：① `authority` 的 `unreachable` 与 `staleObservation` **共用** `authority_not_determined`；② `operationPermitted` 参考实现用 `is False`（字符串或句柄的 0 不触发），与其余三键真值语义不同；③ 续期只在"有诊断读、且 relied 不 fresh、且 `expiresAtMs > grantExpiresAtMs`"时成立，等号不算。
+- **自建立场三处（语料无用例，写进 docstring 并以测试固定）**：七级成员白名单（未知成员 → `malformed_record`，不静默忽略）；`facts` 必须是真布尔（字符串 `"false"` 会被 Python 真值判成"有效期"，归 `fact_not_a_boolean`）；`reliedOnObservation` 的 `present` 必需、`fresh` 可选（缺席即"不新鲜"）。
+- **报告形状第十种**：`interop/refusal-reason-report.schema.json`，首次引入 `PASS/FAIL/OPEN/ERROR` 四值 `result` 与 `retained{emitted,owed}`——只写 `later_value_emitted` 的读者看不出是哪两个码在打架。`tools/report_lint.py` 增判器 `refusal_problems` 与 finding 前缀表，把"结论与理由、理由与前缀、前缀与结算对"三对钉死；`tests/test_report_schema_families.py` 21 行 → 25 行、九形状 → 十一形状，并新增五条负例（开放问判成 conformant、OPEN 退 0、拒绝穿开放问、retained 缺 `owed`、ERROR 行带判决）。
+- **实测**：`corpora/vectors-refusal-reason-priority` 33 例，**33/33 与答案键在 decision、reason、retained 三项全同**，逐例 `record.json` 的 SHA-256 与 manifest 一致（`corpusDigest 372fe137…40ad65`，对方 HEAD `1ab5db7`）；分布与 manifest 的 counts 完全一致（15/15/3）。
+- **不建立的四件事**：事实是记录的断言；`unreachable`/`staleObservation` 合为一码是参考实现的读法而非 draft 强制；租约边界问题真的开放（33 例里 3 例只能答"文本没说"）；记录里没有任何签名可校验。
+
 ## 未发布 — 2026-11-29（读得了对方的第九族：派发时刻的权限 14/14，把"批过字节"与"当时有权"分开）
 
 - **为什么做这件事**：`authority-at-dispatch/v1` 的 README 把问题写得很直白——批准只说明某人在某一刻同意过一次，**动作离开的那一刻**还成不成立是另一件事。语料把已批准的字节钉住，每次只变一件事：证据年龄、授权窗口、撤销时刻、跳间 scope、实际派发的字节/目标/工具。语料在 `agent-evidence-vectors` 的 `corpora/vectors-authority-at-dispatch`（14 例 = allow 4 / deny 10，`corpusDigest 6ca7ba7e…dff`），契约出自对方 `agent-evidence-observer` 的 `interop/authority-unreachable-2026-10-03/CONTRACT.md`。

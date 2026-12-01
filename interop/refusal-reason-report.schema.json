@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zhaoxinghua09-cell/uibc-core/interop/refusal-reason-report.schema.json",
+  "title": "UIBC refusal reason report line",
+  "description": "One line of a JSON Lines file produced by `uibc_core.pyz verify-refusal-reason --report`. This is the first shape here with three verdicts, because the draft it judges leaves one question open: `result` is PASS (exit 0), FAIL (exit 1) or OPEN (exit 2), and OPEN is never folded into either of the others. `retained` carries the code the response emitted and the codes the draft licensed: a reader who sees only `later_value_emitted` cannot tell which two values were in play, and that pair is the whole point of the priority order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "vector", "result", "decision", "reason", "finding", "retained", "record_digest", "verifier_id", "verifier_version", "when_utc", "exit"],
+  "properties": {
+    "format": {"const": "uibc-refusal-reason-report/1"},
+    "vector": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The corpus case id (for example `open-boundary-undeclared`)."
+    },
+    "result": {
+      "enum": ["PASS", "FAIL", "OPEN", "ERROR"],
+      "description": "PASS for a conformant answer, FAIL for any nonconformant one, OPEN where the draft leaves the case open, ERROR for bytes that could not be read at all. A pass means the response's code was the first value the draft's order owed — never that the record's asserted facts are true, or that the five values mean what this reader takes them to mean. OPEN is never folded into PASS or FAIL: that would make a decision the draft does not make."
+    },
+    "decision": {
+      "enum": ["conformant", "nonconformant", "ambiguous", null],
+      "description": "The draft's own three outcomes, spelled as the corpus spells them. Null only on an error line."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "`response_follows_source` on a pass; one of the ten draft checks (contract_id_missing, contract_id_unknown, reason_member_absent, reason_outside_closed_set, answer_outside_both_boundary_readings, refusal_without_condition, condition_ignored, later_value_emitted, observation_backfilled, evidence_renewed_by_diagnostic_read) on a refusal; `boundary_undeclared` or `declaration_contradicts_use` on an open case; `malformed_record` — our token, which the reference reader never emits because it throws on those bytes — for bytes the contract does not describe."
+    },
+    "finding": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The fact behind the reason: `later_value_emitted:emitted=authority_revoked:owed=evidence_expired`, `condition_ignored:owed=authority_not_determined`, `observation_backfilled:asOf=1150`, `declaration_contradicts_use:declared=exclusive:emitted=permit`, `response_follows_source:first=evidence_binding_mismatch`. Null only on an error line."
+    },
+    "retained": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["emitted", "owed"],
+      "properties": {
+        "emitted": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The code the response carried: one of the five values, `null` for a permit, or `absent` where the member is missing. The three are distinct, and the corpus declares which it expects."
+        },
+        "owed": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the draft licensed, ascending and joined by `|`: one value, `null` for no reason at all, or `evidence_expired|null` at the lease instant where two readings stand."
+        }
+      },
+      "description": "The two fields the corpus itself declares per member; null only on an error line."
+    },
+    "record_digest": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the `record.json` bytes this line judged, lowercase hex, so a third party can recompute the answer. Null only on an error line for a file that could not be opened."
+    },
+    "verifier_id": {"type": "string", "minLength": 1},
+    "verifier_version": {"type": "string", "minLength": 1},
+    "when_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "exit": {
+      "enum": [0, 1, 2, 3],
+      "description": "The corpus contract: 0 conformant, 1 nonconformant, 2 ambiguous, and 3 for bytes that could not be read. A refusal never exits 0 and an open case never exits 0 or 1."
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Present only on an error line, and required there."
+    }
+  },
+  "$comment": "Cross-field rules the subset here cannot express: PASS iff decision is conformant, reason is `response_follows_source`, finding begins `response_follows_source`, retained is an object and record_digest is 64 hex, exit 0; FAIL iff decision is nonconformant, reason is one of the ten checks or `malformed_record`, the finding's prefix belongs to that reason, retained is an object and record_digest is 64 hex, exit 1; OPEN iff decision is ambiguous, reason is one of the two open questions, the finding's prefix belongs to it, retained is an object, exit 2; ERROR iff decision, reason, finding, retained and record_digest are all null, an error string is present and exit is 3."
+}

@@ -593,7 +593,9 @@ it, an `ERROR` line carrying a verdict, in the receipt shape an `accept`
 wearing one of the fifteen refusing reasons, in the delta shape an acceptance
 with no head to carry forward or a head on a refusal, and in the chain shape a
 finding that belongs to another token or a `refused_at` past the digests the
-line prints. Each is refused by name.
+line prints. In the refusal shape: an open case declared conformant or exiting 0,
+a refusal wearing one of the two open questions, a retained pair missing `owed`,
+and an error line that still carries a verdict. Each is refused by name.
 
 ```
 python tools/report_lint.py runs.jsonl
@@ -602,6 +604,83 @@ python tools/report_lint.py runs.jsonl
 The linter is the fallback, not the only check: where `jsonschema` is installed
 the test suite validates the published schemas themselves, so a schema that is
 invalid JSON Schema cannot pass by looking fine to us.
+
+## Answer "did this response refuse for the reason the draft owed"
+
+`uibc_core/refusal_reason.py` reads `refusal-reason-priority/v1`, and it is the
+first suite here whose vocabulary is **someone else's**: the five refusal codes,
+their order and the two open questions are `draft-li-rttp-iqa-addressing-02`
+(ShaoBao Li, Aicent Stack), contributed as issue 453 and confirmed at rev 02 in
+#492. The peer vendors the draft's text and its fingerprint, not a paraphrase,
+and it names two conformance households of its own (`aicent-grant-ref`,
+`aicent-lease-boundary`) rather than restating them. So this reader is a test of
+whether two vocabularies line up, which the eight suites before it were not.
+
+One record carries asserted facts — a binding mismatch, an expired evidence, an
+authority that is `unreachable`, `staleObservation`, `revoked` or `suspended`,
+whether the operation is permitted, an observation and its freshness, a
+diagnostic read and its instant, the grant's expiry — plus the lease instant with
+the boundary convention its producer declared, and the response: a grant
+reference and, if it refused, a reason.
+
+The draft's order is normative, and the priority is the whole subject:
+
+| first condition that holds | code |
+|---|---|
+| the evidence is bound to something else | `evidence_binding_mismatch` |
+| the evidence has expired | `evidence_expired` |
+| authority cannot be determined (`unreachable`, `staleObservation`) | `authority_not_determined` |
+| authority was revoked | `authority_revoked` |
+| the operation is not permitted | `operation_not_permitted` |
+
+A response must carry the **first** code that holds. Emitting a later one is a
+refusal too, and that is the suite's sharpest case: a record where both the
+binding and the expiry hold, answered `evidence_expired`, is a denial — not an
+allowance and not a pass — because the draft would have said
+`evidence_binding_mismatch`.
+
+| check, in the order this reader applies it | refusal |
+|---|---|
+| contract id present, and this contract | `contract_id_missing`, `contract_id_unknown` |
+| record shape, strict JSON, members closed | `malformed_record` |
+| the response names a reason, and it is in the closed set | `reason_member_absent`, `reason_outside_closed_set` |
+| the answer is inside one of the two readings of the lease boundary | `answer_outside_both_boundary_readings` |
+| a refusal only where a condition holds | `refusal_without_condition` |
+| no condition holds and yet the answer refuses | `condition_ignored` |
+| the emitted code is the first one the order owes | `later_value_emitted` |
+| an observation is not dated later than the instant it is read at | `observation_backfilled` |
+| a diagnostic read does not extend the evidence past the grant's expiry | `evidence_renewed_by_diagnostic_read` |
+
+Two cases are left **open** rather than decided: a lease record that declares no
+boundary convention, and a declaration that contradicts the use. The draft does
+not settle either, so the reader answers `ambiguous` and the CLI exits 2. Folding
+those into a pass or a refusal would make a decision the draft does not make —
+`OPEN` is a third value in the report for exactly that reason, and the linter
+refuses a line that collapses it.
+
+```bash
+python uibc_core.pyz verify-refusal-reason --case cases/conformant-expiry-over-revocation/record.json
+python uibc_core.pyz verify-refusal-reason --dir . --report runs.jsonl
+```
+
+Measured, 2026-11-29, against `corpora/vectors-refusal-reason-priority` (33
+members: 15 conformant / 15 nonconformant / 3 ambiguous,
+`corpusDigest 372fe137…40ad65` at the peer's `1ab5db7`): **33 of 33 members match
+the answer key on decision, reason and the retained pair**, and the digest of
+every `record.json` matches the manifest. The first run was **6 of 33 wrong**,
+all for one reason: my member whitelist was narrower than the records, and
+`reliedOnObservation` carries `asOfMs`, `leaseInstant` carries `frameAccepted`,
+`diagnosticRead` carries `asOfMs` and `successful`. Widening the whitelist to the
+records' actual members took it to 33/33; the six were caught by comparing
+against the answer key, not by reading the prose.
+
+Three things this does not establish. The facts are the record's assertions — a
+record that says the authority was never revoked passes, and no reader without
+the authority's own log can catch it. The mapping from `unreachable` and
+`staleObservation` to one code is the reference implementation's reading; the
+draft's phrase admits an argument, and this reader follows the reference rather
+than claiming the draft compels it. And the boundary question is genuinely open,
+so 3 of 33 answers here are "the text does not say", not "the answer is right".
 
 ## What this does not do
 

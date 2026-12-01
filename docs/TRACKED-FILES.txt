@@ -1864,6 +1864,7 @@ interop/delegation-chain-report.schema.json
 interop/delegator-right-report.schema.json
 interop/key-revocation-list-report.schema.json
 interop/mcp-authz-report.schema.json
+interop/refusal-reason-report.schema.json
 interop/revocation-delta-report.schema.json
 interop/revocation-list-report.schema.json
 interop/scitt-cose-report.schema.json
@@ -2127,6 +2128,8 @@ tests/test_receipt_node_parity.py
 tests/test_recheck.py
 tests/test_records_surface.py
 tests/test_refs_check.py
+tests/test_refusal_reason.py
+tests/test_refusal_reason_corpus.py
 tests/test_register_row.py
 tests/test_registry_census.py
 tests/test_registry_server.py
@@ -2573,6 +2576,7 @@ uibc_core/neutral_anchor.py
 uibc_core/phantom.py
 uibc_core/policy.py
 uibc_core/records.py
+uibc_core/refusal_reason.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/runtime.py

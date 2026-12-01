@@ -11,7 +11,7 @@
 取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
 再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
 """
-import argparse, json, re, shutil, subprocess, sys
+import argparse, datetime, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 REPOS = [
@@ -30,6 +30,12 @@ REPOS = [
     ("sigstore", "https://github.com/sigstore/sigstore", "main"),
     ("in-toto attestation", "https://github.com/in-toto/attestation", "main"),
     ("hyperledger/aries", "https://github.com/hyperledger/aries", "main"),
+
+    # The one row that used to carry no address: on 2026-12-01 the receipt said
+    # url=null for the third-party vector set that scored 4/4 - i.e. the single
+    # competitor beating us was the one nobody else could re-measure. Found by
+    # anonymous search on 2026-12-02; measured head 3b6f8032cb8a, score 4.
+    ("ccs-vectors(第三方: 守规向量集)", "https://github.com/DSHCorrectover/ccs-conformance-vectors", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")
@@ -63,6 +69,16 @@ def measure(url, ref, dst):
     return {"status": "OK", "head": sha[:12], "files": len(files),
             "ci": len(ci), "corpus": len(corpus), "entry": entry[:4], "sums": sums[:3],
             "score": score, "corpus_sample": corpus[:3]}
+
+
+def run_date() -> str:
+    """The date comes from the clock, not from the author.
+
+    A literal here meant every re-run re-labelled itself 2026-12-01: the table
+    looked refreshed while claiming the day it was written. Same defect family as
+    the baked interpreter path in .githooks/pre-push.
+    """
+    return datetime.date.today().isoformat()
 
 
 def main():
@@ -105,7 +121,9 @@ def main():
         rows.append(m)
         print(f"{m.get('status'):12} {name:26} score={m.get('score')} files={m.get('files')} ci={m.get('ci')} corpus={m.get('corpus')} sums={len(m.get('sums', []))}")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps({"kind": "repro_axis", "date": "2026-12-01",
+    Path(a.out).write_text(json.dumps({"kind": "repro_axis", "date": run_date(),
+                                       "measured_at_utc": datetime.datetime.now(datetime.timezone.utc)
+                                       .strftime("%Y-%m-%dT%H:%M:%SZ"),
                                        "rule": "四项各 1 分，只看文件名，不判质量",
                                        "operator_class": "same_operator_dry_run",
                                        "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")

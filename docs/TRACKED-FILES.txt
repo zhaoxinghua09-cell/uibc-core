@@ -2118,6 +2118,7 @@ tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
+tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py

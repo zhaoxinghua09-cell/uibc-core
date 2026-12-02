@@ -1298,6 +1298,7 @@ docs/comparison.md
 docs/competitor-evidence-lines.json
 docs/competitor-parity.json
 docs/competitor-realrun.json
+docs/conformance-regen-report.json
 docs/conformance/aas1-mapping.json
 docs/conformance/pics.json
 docs/conformance/pixit.json
@@ -2015,6 +2016,7 @@ tests/test_conformance_archive_pin.py
 tests/test_conformance_corpus.py
 tests/test_conformance_harness.py
 tests/test_conformance_package.py
+tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
 tests/test_contribution.py
 tests/test_corpus_erm.py
@@ -2350,6 +2352,7 @@ tools/conformance_bundle_run.py
 tools/conformance_check.py
 tools/conformance_coverage.py
 tools/conformance_harness.py
+tools/conformance_regen_report.py
 tools/conformance_vectors.py
 tools/convention_crosswalk.py
 tools/corpus_erm.py

@@ -1,24 +1,27 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T02:53:28Z",
+ "measured_at_utc": "2026-12-02T14:50:41Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
   {
    "status": "OK",
-   "head": "a2dd0f4b5415",
-   "files": 2599,
-   "via": "ssh",
+   "head": "88b9952407ae",
+   "files": 2636,
+   "via": "https",
    "ci": 19,
    "corpus": 792,
-   "entry": [],
+   "entry": [
+    "repro.sh",
+    "reproduce.py"
+   ],
    "sums": [
     ".github/workflows/manifest-verify-demo.yml",
     "MANIFEST.in",
     "ai/manifest.json"
    ],
-   "score": 3,
+   "score": 4,
    "corpus_sample": [
     "conformance/cases/01-the-shipped-package-untouched/evidence/files/action-log.txt",
     "conformance/cases/01-the-shipped-package-untouched/evidence/files/run-summary.txt",
@@ -30,9 +33,9 @@
   },
   {
    "status": "OK",
-   "head": "a51fa205880b",
+   "head": "43d133aa902a",
    "files": 107,
-   "via": "ssh",
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -49,7 +52,7 @@
    "status": "OK",
    "head": "611483bcca01",
    "files": 7663,
-   "via": "ssh",
+   "via": "https",
    "ci": 60,
    "corpus": 215,
    "entry": [],
@@ -72,7 +75,7 @@
    "status": "OK",
    "head": "876749afbe3b",
    "files": 1534,
-   "via": "ssh",
+   "via": "https",
    "ci": 15,
    "corpus": 19,
    "entry": [],
@@ -91,7 +94,7 @@
    "status": "OK",
    "head": "4f0abcd42864",
    "files": 14,
-   "via": "ssh",
+   "via": "https",
    "ci": 4,
    "corpus": 0,
    "entry": [
@@ -108,7 +111,7 @@
    "status": "OK",
    "head": "b598a5810d40",
    "files": 2071,
-   "via": "ssh",
+   "via": "https",
    "ci": 2,
    "corpus": 0,
    "entry": [
@@ -129,7 +132,7 @@
    "status": "OK",
    "head": "d171797fdafb",
    "files": 7,
-   "via": "ssh",
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -144,7 +147,7 @@
    "status": "OK",
    "head": "0139b694bd67",
    "files": 446,
-   "via": "ssh",
+   "via": "https",
    "ci": 1,
    "corpus": 0,
    "entry": [],
@@ -159,9 +162,9 @@
   },
   {
    "status": "OK",
-   "head": "5c17f9e15618",
-   "files": 2761,
-   "via": "ssh",
+   "head": "471067df97ef",
+   "files": 2773,
+   "via": "https",
    "ci": 17,
    "corpus": 0,
    "entry": [
@@ -178,7 +181,7 @@
    "status": "OK",
    "head": "97931cbba9f1",
    "files": 11,
-   "via": "ssh",
+   "via": "https",
    "ci": 3,
    "corpus": 0,
    "entry": [],
@@ -191,7 +194,7 @@
   },
   {
    "status": "OK",
-   "head": "d510beba3caf",
+   "head": "4dd85de66275",
    "files": 2342,
    "via": "https",
    "ci": 13,
@@ -279,13 +282,495 @@
    "name": "ccs-vectors(第三方: 守规向量集)",
    "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
    "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "75942b97af3b",
+   "files": 1256,
+   "via": "https",
+   "ci": 5,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "useorgx",
+   "url": "https://github.com/useorgx/orgx-mcp",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "c6aee9a339a4",
+   "files": 59,
+   "via": "https",
+   "ci": 3,
+   "corpus": 12,
+   "entry": [],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [
+    "conformance/agent-work-receipt-integrity-report.v0.1.schema.json",
+    "conformance/agent-work-receipt-integrity-vectors.v0.1.json",
+    "conformance/agent-work-receipt-v0.3-vectors.json"
+   ],
+   "name": "useorgx/agent-work-receipt",
+   "url": "https://github.com/useorgx/agent-work-receipt",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "7f70b4880ae7",
+   "files": 2435,
+   "via": "https",
+   "ci": 16,
+   "corpus": 33,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [
+    "MANIFEST.in",
+    "conformance/sep2828/MANIFEST.json",
+    "tests/adversarial/MANIFEST.sha256"
+   ],
+   "score": 4,
+   "corpus_sample": [
+    "conformance/independent/ep-scitt-pr662/RESULT.txt",
+    "conformance/independent/ep-scitt-pr662/report.independent.json",
+    "conformance/independent/ep-scitt-pr662/vectors.reference.json"
+   ],
+   "name": "vaara",
+   "url": "https://github.com/vaaraio/vaara",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "57aafe4fb902",
+   "files": 5043,
+   "via": "https",
+   "ci": 15,
+   "corpus": 1,
+   "entry": [],
+   "sums": [
+    "docs/ard-discovery/2026-09-06/manifest-before.json",
+    "docs/ard-discovery/2026-09-06/manifest-live-alias.json",
+    "docs/ard-discovery/2026-09-06/manifest-live-canonical.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "conformance/offer-receipt-vectors.json"
+   ],
+   "name": "scvd",
+   "url": "https://github.com/seancrecord/scvd-general-store-repo",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "a6943294a099",
+   "files": 266,
+   "via": "https",
+   "ci": 3,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "mcp/mcpb/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "ATTEST(attestlayer)",
+   "url": "https://github.com/dev-prathap/ATTEST",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "3b5a701fa619",
+   "files": 333,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "aer-1(gitlab)",
+   "url": "https://gitlab.com/rambozambodotdev/aer1",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "59ea88092d82",
+   "files": 417,
+   "via": "https",
+   "ci": 6,
+   "corpus": 170,
+   "entry": [],
+   "sums": [
+    "editions/2026-11-20/SHA256SUMS.txt",
+    "manifest.json",
+    "research/live-paid-call-2026-11-16/fixtures/manifest.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "vectors/acceptance-binding/crossed-deliverable.json",
+    "vectors/acceptance-binding/pairs-same-deliverable.json",
+    "vectors/acceptance-binding/producer-signed-inside-record.json"
+   ],
+   "name": "agent-receipt-verify",
+   "url": "https://github.com/holistis/agent-receipt-verify",
+   "ref": "main"
+  },
+  {
+   "status": "NOT_REACHABLE",
+   "score": null,
+   "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
+   "failure_class": "no_public_repo",
+   "attempts": 1,
+   "name": "agentreceipt",
+   "url": "https://github.com/Ayushpund/agentreceipt",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "0d3c6524f89d",
+   "files": 42,
+   "via": "https",
+   "ci": 2,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "agent-receipt-kit",
+   "url": "https://github.com/lkopietz3-byte/agent-receipt-kit",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "032aaf94bfe6",
+   "files": 20,
+   "via": "https",
+   "ci": 4,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "receiptchain",
+   "url": "https://github.com/CloudCorpRecords/receiptchain",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "fd6e562ef0ef",
+   "files": 62,
+   "via": "https",
+   "ci": 1,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "getstub/recipes",
+   "url": "https://github.com/getstub/recipes",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "e0dacc98e7b0",
+   "files": 32,
+   "via": "https",
+   "ci": 1,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "sar-sdk",
+   "url": "https://github.com/xmandate-ai/sar-sdk",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "efc029fb1454",
+   "files": 27,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "sar-envelope",
+   "url": "https://github.com/nutstrut/sar-envelope",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "0eddd1898243",
+   "files": 60,
+   "via": "https",
+   "ci": 2,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "aptos-inference-sdk",
+   "url": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "5d7c7dd3cd19",
+   "files": 18187,
+   "via": "https",
+   "ci": 7,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "GRC_Claw",
+   "url": "https://github.com/AAH20/GRC_Claw",
+   "ref": "main"
+  },
+  {
+   "status": "NOT_REACHABLE",
+   "score": null,
+   "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
+   "failure_class": "no_public_repo",
+   "attempts": 1,
+   "name": "credo-ts-internal",
+   "url": "https://github.com/VeriDID/credo-ts-internal",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "0c6f77d8c943",
+   "files": 2646,
+   "via": "https",
+   "ci": 7,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "credo-ts(OpenWallet)",
+   "url": "https://github.com/openwallet-foundation/credo-ts",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "8a6f7aae3c48",
+   "files": 484,
+   "via": "https",
+   "ci": 5,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "crates/pask-site/fixtures/res-001/evidence/manifest.json",
+    "crates/pask-wire/tests/fixtures/phase2/manifest.json",
+    "crates/pask-wire/tests/fixtures/phase3/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "pask-workspace",
+   "url": "https://github.com/wilder-robotics/pask-workspace",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "a79221fbd007",
+   "files": 9307,
+   "via": "https",
+   "ci": 19,
+   "corpus": 1,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [
+    "examples/playground-replay/secret-exfil-url-blocked/manifest.json",
+    "internal/capabilitymanifest/manifest.go",
+    "internal/capabilitymanifest/manifest_test.go"
+   ],
+   "score": 4,
+   "corpus_sample": [
+    "testdata/python_verifier_fixture/requirements.txt"
+   ],
+   "name": "pipelock",
+   "url": "https://github.com/pipelab-org/pipelock",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bc91888fe1c4",
+   "files": 3219,
+   "via": "ssh",
+   "ci": 4,
+   "corpus": 198,
+   "entry": [],
+   "sums": [
+    "connectors/github/tools/git/push/manifest.json",
+    "connectors/link/tools/link/payment/manifest.json",
+    "connectors/reddit/tools/reddit/brave/manifest.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "fixtures/contracts/canonical-json/runx-receipt-c14n-v1.oracles.json",
+    "fixtures/contracts/canonical-json/runx-stable-json-v1.cases.json",
+    "fixtures/contracts/canonical-json/runx-stable-json-v1.numbers.cases.json"
+   ],
+   "name": "runx",
+   "url": "https://github.com/runxhq/runx",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "3076e938bf84",
+   "files": 609,
+   "via": "ssh",
+   "ci": 13,
+   "corpus": 0,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "macp-runtime",
+   "url": "https://github.com/multiagentcoordinationprotocol/macp-runtime",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "e034e874b3f9",
+   "files": 1698,
+   "via": "https",
+   "ci": 31,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "apps/marketing/public/manifest.json",
+    "test-corpus/sdk-conformance/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "SBO3L-ethglobal",
+   "url": "https://github.com/B2JK-Industry/SBO3L-ethglobal-openagents-2026",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "b2e09551d915",
+   "files": 606,
+   "via": "ssh",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "swt3-ai",
+   "url": "https://github.com/tenova-labs/swt3-ai",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "b69e3f6795f2",
+   "files": 433,
+   "via": "ssh",
+   "ci": 6,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "nearai/inference-sdk",
+   "url": "https://github.com/nearai/inference-sdk",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bbb0f8f48891",
+   "files": 24,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "life-after-code",
+   "url": "https://gitlab.com/nobanks-lab/life-after-code",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "68db4e0f4800",
+   "files": 7,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/langchain",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-langchain-starter",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bb97cf586997",
+   "files": 7,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/crewai",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-crewai-starter",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "417bdbf73764",
+   "files": 8,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/claude-marketplace",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-claude-marketplace",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "318473ce925b",
+   "files": 15,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [
+    "verify.py"
+   ],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "zambo/proofstack-binance",
+   "url": "https://gitlab.com/rambozambodotdev/hackathon-blitz-proofstack-binance",
+   "ref": "main"
   }
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438",
-  "rows_sha256": "095898e2e97bfc8782e955d20d375cd46abc8d2ab553712c248a5c8b23d6df7d",
-  "rows": 15,
+  "tool_sha256": "8124853ba7c0d2a66baa269f148685ff830bc47a6c37ed10a55925b2e06f6348",
+  "rows_sha256": "bffad9215fa90755c3ce8f081b4507cdda56b586279421bc6432fc0042679588",
+  "rows": 44,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }
 }

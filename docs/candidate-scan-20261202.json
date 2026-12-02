@@ -1,0 +1,665 @@
+{
+ "kind": "candidate_scan",
+ "scanned_at": "2026-12-02",
+ "why": "Competitor searches up to round 80 queried GitHub repositories only. This scans the npm registry instead, so a package whose repository is unstarred, private or hosted elsewhere can still be seen - and so that every result is either quoted or dismissed on the record, not dropped.",
+ "query_surface": {
+  "before": "GET /search/repositories (GitHub), rounds 69-80",
+  "now": [
+   "npm registry search",
+   "PyPI search page (attempted)"
+  ],
+  "still_unread": [
+   "PyPI (client challenge on the search page; no API)",
+   "crates.io, Maven Central, NuGet, RubyGems (not queried at all)",
+   "GitLab, Codeberg, Gitee project search (not queried at all)",
+   "anything not published to a package registry: papers, RFCs, company docs"
+  ]
+ },
+ "queries": [
+  {
+   "registry": "npm",
+   "text": "attestation receipt",
+   "http_status": 200,
+   "readable": true,
+   "hits_shown": 6,
+   "hits": [
+    {
+     "name": "@simplewebauthn/server",
+     "version": "14.1.0",
+     "published": "2026-11-06",
+     "description": "SimpleWebAuthn for Servers",
+     "address": "https://github.com/MasterKale/SimpleWebAuthn"
+    },
+    {
+     "name": "sar-sdk",
+     "version": "0.2.0",
+     "published": "2026-03-27",
+     "description": "TypeScript SDK for SAR (Settlement Attestation Receipt) — sign, verify, and resolve portable execution proofs for agent commerce. Supports v0.1 and v0.2 (counterparty).",
+     "address": "https://github.com/xmandate-ai/sar-sdk"
+    },
+    {
+     "name": "sar-envelope",
+     "version": "0.1.0",
+     "published": "2026-07-26",
+     "description": "Portable SAR (Settlement Attestation Receipt) v0.1 envelope primitives: JCS canonicalization, receipt ID derivation, Ed25519 signature-input construction, and .well-known/sar-keys.json key discovery.",
+     "address": "https://github.com/nutstrut/sar-envelope"
+    },
+    {
+     "name": "@evervault/wasm-attestation-bindings",
+     "version": "0.3.1",
+     "published": "2025-10-28",
+     "description": "This project contains the WASM interface for validating the PCRs presented in an Enclave attestation document in the Browser.",
+     "address": ""
+    },
+    {
+     "name": "@actions/attest",
+     "version": "3.2.0",
+     "published": "2026-02-26",
+     "description": "Actions attestation lib",
+     "address": "https://github.com/actions/toolkit"
+    },
+    {
+     "name": "@tinfoilsh/verifier",
+     "version": "1.4.0",
+     "published": "2026-11-06",
+     "description": "AMD SEV-SNP attestation verifier for Node.js and browsers",
+     "address": "https://github.com/tinfoilsh/tinfoil-js"
+    }
+   ]
+  },
+  {
+   "registry": "pypi",
+   "text": "attestation receipt",
+   "http_status": 200,
+   "readable": false,
+   "body_bytes": 3036,
+   "hits_shown": 0,
+   "hits": [],
+   "note": "answered 200 with a bot-challenge page and no result list; recorded as unreadable, which is not the same as 'no package matches'"
+  },
+  {
+   "registry": "npm",
+   "text": "model provenance",
+   "http_status": 200,
+   "readable": true,
+   "hits_shown": 6,
+   "hits": [
+    {
+     "name": "@deepseek-ai/dsh-host-plugin-inventory",
+     "version": "0.0.1-rc.3",
+     "published": "2026-08-12",
+     "description": "Read-only Remote projection of current Cordis Loader plugin state",
+     "address": "https://github.com/deepseek-ai/deepseek-harness"
+    },
+    {
+     "name": "@grc-claw/ai-supply-chain",
+     "version": "0.8.0",
+     "published": "2026-06-28",
+     "description": "AI Supply Chain Sovereignty — Model Provenance, TEE Attestation, Federated Governance",
+     "address": "https://github.com/AAH20/GRC_Claw"
+    },
+    {
+     "name": "@launchdarkly/js-sdk-common",
+     "version": "2.32.4",
+     "published": "2026-12-01",
+     "description": "LaunchDarkly SDK for JavaScript - common code",
+     "address": "https://github.com/launchdarkly/js-core"
+    },
+    {
+     "name": "jscpd-linux-x64-gnu",
+     "version": "5.4.3",
+     "published": "2026-11-08",
+     "description": "Prebuilt Linux x64 GNU binaries for jscpd",
+     "address": "https://github.com/kucherenko/jscpd"
+    },
+    {
+     "name": "@launchdarkly/js-server-sdk-common",
+     "version": "2.27.0",
+     "published": "2026-12-01",
+     "description": "LaunchDarkly Server SDK for JavaScript - common code",
+     "address": "https://github.com/launchdarkly/js-core"
+    },
+    {
+     "name": "@deepseek-ai/dsh-client-ui-settings-plugin-inventory",
+     "version": "0.0.1-rc.3",
+     "published": "2026-08-12",
+     "description": "Read-only Cordis Loader inventory tab in Web Plugins settings",
+     "address": "https://github.com/deepseek-ai/deepseek-harness"
+    }
+   ]
+  },
+  {
+   "registry": "pypi",
+   "text": "model provenance",
+   "http_status": 200,
+   "readable": false,
+   "body_bytes": 3036,
+   "hits_shown": 0,
+   "hits": [],
+   "note": "answered 200 with a bot-challenge page and no result list; recorded as unreadable, which is not the same as 'no package matches'"
+  },
+  {
+   "registry": "npm",
+   "text": "inference attestation",
+   "http_status": 200,
+   "readable": true,
+   "hits_shown": 6,
+   "hits": [
+    {
+     "name": "@simplewebauthn/server",
+     "version": "14.1.0",
+     "published": "2026-11-06",
+     "description": "SimpleWebAuthn for Servers",
+     "address": "https://github.com/MasterKale/SimpleWebAuthn"
+    },
+    {
+     "name": "@aptos-labs/inference-verifier",
+     "version": "0.1.5",
+     "published": "2026-11-14",
+     "description": "Offline attestation verifier for the Aptos inference router.",
+     "address": "https://github.com/aptos-labs/aptos-inference-sdk-ts"
+    },
+    {
+     "name": "@huggingface/inference",
+     "version": "4.13.33",
+     "published": "2026-11-16",
+     "description": "Typescript client for the Hugging Face Inference Providers and Inference Endpoints",
+     "address": "https://github.com/huggingface/huggingface.js"
+    },
+    {
+     "name": "@aptos-labs/inference-sdk",
+     "version": "0.4.0",
+     "published": "2026-11-14",
+     "description": "Client for the Aptos confidential inference router.",
+     "address": "https://github.com/aptos-labs/aptos-inference-sdk-ts"
+    },
+    {
+     "name": "@evervault/wasm-attestation-bindings",
+     "version": "0.3.1",
+     "published": "2025-10-28",
+     "description": "This project contains the WASM interface for validating the PCRs presented in an Enclave attestation document in the Browser.",
+     "address": ""
+    },
+    {
+     "name": "@actions/attest",
+     "version": "3.2.0",
+     "published": "2026-02-26",
+     "description": "Actions attestation lib",
+     "address": "https://github.com/actions/toolkit"
+    }
+   ]
+  },
+  {
+   "registry": "pypi",
+   "text": "inference attestation",
+   "http_status": 200,
+   "readable": false,
+   "body_bytes": 3036,
+   "hits_shown": 0,
+   "hits": [],
+   "note": "answered 200 with a bot-challenge page and no result list; recorded as unreadable, which is not the same as 'no package matches'"
+  },
+  {
+   "registry": "npm",
+   "text": "agent receipt",
+   "http_status": 200,
+   "readable": true,
+   "hits_shown": 6,
+   "hits": [
+    {
+     "name": "agent-receipt-verify",
+     "version": "0.2.26",
+     "published": "2026-11-05",
+     "description": "Checks x402 endpoint conformance before an agent pays, and links the receipt to its settlement.",
+     "address": "https://github.com/holistis/agent-receipt-verify"
+    },
+    {
+     "name": "@agent-receipt/cli",
+     "version": "0.2.14",
+     "published": "2026-11-27",
+     "description": "A checkable record of every change your AI coding agent makes: what it was asked, what it changed, and what looked risky. Works with Claude Code, Cursor and Antigravity. Local-first, secrets redacted.",
+     "address": "https://github.com/Ayushpund/agentreceipt"
+    },
+    {
+     "name": "aer-1",
+     "version": "0.1.28",
+     "published": "2026-11-12",
+     "description": "AER-1: verifiable receipts for AI agents (JavaScript/TypeScript). One checkable AI agent receipt per tool call, verifiable offline with no server, in the open AER-1 format (IETF Internet-Draft draft-z",
+     "address": "https://gitlab.com/rambozambodotdev/aer1"
+    },
+    {
+     "name": "agent-receipt-kit",
+     "version": "0.3.1",
+     "published": "2026-11-21",
+     "description": "Dependency-free TypeScript checks that compare an AI agent's report with the actions and evidence ids it was issued and with a caller-supplied observation.",
+     "address": "https://github.com/lkopietz3-byte/agent-receipt-kit"
+    },
+    {
+     "name": "@reneturcios/receiptchain",
+     "version": "0.1.0",
+     "published": "2026-11-16",
+     "description": "Agent receipt audit reads, forwarded from the hosted agent-receipts service: verify signed provenance receipts by id or in full, and list an agent's receipt hash-chain to audit everything it has attes",
+     "address": "https://github.com/CloudCorpRecords/receiptchain"
+    },
+    {
+     "name": "@getstub/mcp-check",
+     "version": "0.1.0",
+     "published": "2026-09-15",
+     "description": "Verify what an AI agent did on someone's behalf. Resolves a signed agent receipt at a neutral registry, showing what was asked, what was done, what money moved, and what commercial influence the opera",
+     "address": "https://github.com/getstub/recipes"
+    }
+   ]
+  },
+  {
+   "registry": "pypi",
+   "text": "agent receipt",
+   "http_status": 200,
+   "readable": false,
+   "body_bytes": 3036,
+   "hits_shown": 0,
+   "hits": [],
+   "note": "answered 200 with a bot-challenge page and no result list; recorded as unreadable, which is not the same as 'no package matches'"
+  },
+  {
+   "registry": "npm",
+   "text": "proof of execution",
+   "http_status": 200,
+   "readable": true,
+   "hits_shown": 6,
+   "hits": [
+    {
+     "name": "xsspoc-mtp01",
+     "version": "1.0.0",
+     "published": "2026-11-17",
+     "description": "xss proof-of-execution",
+     "address": ""
+    },
+    {
+     "name": "@aztec-foundation/noir-acvm_js",
+     "version": "6.1.0",
+     "published": "2026-11-19",
+     "description": "The `acvm_js` package enables users to execute an ACIR program, i.e. generating an initial witness from a set of inputs and calculating a partial witness. This partial witness can then be used to crea",
+     "address": "https://github.com/AztecProtocol/aztec-packages"
+    },
+    {
+     "name": "@aztec/noir-acvm_js",
+     "version": "5.3.0",
+     "published": "2026-10-26",
+     "description": "The `acvm_js` package enables users to execute an ACIR program, i.e. generating an initial witness from a set of inputs and calculating a partial witness. This partial witness can then be used to crea",
+     "address": "https://github.com/noir-lang/noir"
+    },
+    {
+     "name": "@oobe-protocol-labs/sap-mcp-server",
+     "version": "0.9.86",
+     "published": "2026-09-20",
+     "description": "Official MCP gateway for OOBE Protocol SAP — AI agents can interact with SAP identity, registry, reputation, tools, memory, payments, settlement, and proof-of-execution on Solana",
+     "address": "https://github.com/OOBE-PROTOCOL/sap-mcp"
+    },
+    {
+     "name": "@veridid/poe",
+     "version": "1.0.0",
+     "published": "2026-11-20",
+     "description": "Proof of Execution (PoE) protocol for Credo: request and verify zero-knowledge proofs that a program executed correctly.",
+     "address": "https://github.com/VeriDID/credo-ts-internal"
+    },
+    {
+     "name": "@ajna-inc/poe",
+     "version": "0.6.2",
+     "published": "2026-04-25",
+     "description": "Proof of Execution (PoE) protocol for Credo-ts - zero-knowledge proofs of program execution",
+     "address": "https://github.com/openwallet-foundation/credo-ts"
+    }
+   ]
+  },
+  {
+   "registry": "pypi",
+   "text": "proof of execution",
+   "http_status": 200,
+   "readable": false,
+   "body_bytes": 3036,
+   "hits_shown": 0,
+   "hits": [],
+   "note": "answered 200 with a bot-challenge page and no result list; recorded as unreadable, which is not the same as 'no package matches'"
+  }
+ ],
+ "candidates": [
+  {
+   "name": "@actions/attest",
+   "version": "3.2.0",
+   "published": "2026-02-26",
+   "address": "https://github.com/actions/toolkit",
+   "found_by": [
+    "attestation receipt",
+    "inference attestation"
+   ],
+   "description": "Actions attestation lib",
+   "verdict": "out_of_space",
+   "reason": "attests CI build provenance for artifacts; not about an agent's actions or a re-runnable corpus"
+  },
+  {
+   "name": "@agent-receipt/cli",
+   "version": "0.2.14",
+   "published": "2026-11-27",
+   "address": "https://github.com/Ayushpund/agentreceipt",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "A checkable record of every change your AI coding agent makes: what it was asked, what it changed, and what looked risky. Works with Claude Code, Cursor and Antigravity. Local-first, secrets redacted.",
+   "verdict": "in_space",
+   "reason": "a checkable record of what an coding agent was asked, changed and what looked risky"
+  },
+  {
+   "name": "@ajna-inc/poe",
+   "version": "0.6.2",
+   "published": "2026-04-25",
+   "address": "https://github.com/openwallet-foundation/credo-ts",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "Proof of Execution (PoE) protocol for Credo-ts - zero-knowledge proofs of program execution",
+   "verdict": "in_space",
+   "reason": "the upstream Credo PoE package; kept separately because its repository differs from @veridid/poe's"
+  },
+  {
+   "name": "@aptos-labs/inference-sdk",
+   "version": "0.4.0",
+   "published": "2026-11-14",
+   "address": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+   "found_by": [
+    "inference attestation"
+   ],
+   "description": "Client for the Aptos confidential inference router.",
+   "verdict": "in_space",
+   "reason": "client for a confidential inference router; same repository as the verifier, so one object not two"
+  },
+  {
+   "name": "@aptos-labs/inference-verifier",
+   "version": "0.1.5",
+   "published": "2026-11-14",
+   "address": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+   "found_by": [
+    "inference attestation"
+   ],
+   "description": "Offline attestation verifier for the Aptos inference router.",
+   "verdict": "in_space",
+   "reason": "offline attestation verifier for an inference router - the verifier-you-can-run-yourself shape"
+  },
+  {
+   "name": "@aztec-foundation/noir-acvm_js",
+   "version": "6.1.0",
+   "published": "2026-11-19",
+   "address": "https://github.com/AztecProtocol/aztec-packages",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "The `acvm_js` package enables users to execute an ACIR program, i.e. generating an initial witness from a set of inputs and calculating a partial witness. This partial witness can then be used to crea",
+   "verdict": "out_of_space",
+   "reason": "a zk circuit VM compiled to JS; execution here means running a circuit, not producing a receipt"
+  },
+  {
+   "name": "@aztec/noir-acvm_js",
+   "version": "5.3.0",
+   "published": "2026-10-26",
+   "address": "https://github.com/noir-lang/noir",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "The `acvm_js` package enables users to execute an ACIR program, i.e. generating an initial witness from a set of inputs and calculating a partial witness. This partial witness can then be used to crea",
+   "verdict": "out_of_space",
+   "reason": "same package, different scope; zk circuit VM"
+  },
+  {
+   "name": "@deepseek-ai/dsh-client-ui-settings-plugin-inventory",
+   "version": "0.0.1-rc.3",
+   "published": "2026-08-12",
+   "address": "https://github.com/deepseek-ai/deepseek-harness",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "Read-only Cordis Loader inventory tab in Web Plugins settings",
+   "verdict": "out_of_space",
+   "reason": "a settings tab listing plugins; 'inventory' matched but it inventories UI state"
+  },
+  {
+   "name": "@deepseek-ai/dsh-host-plugin-inventory",
+   "version": "0.0.1-rc.3",
+   "published": "2026-08-12",
+   "address": "https://github.com/deepseek-ai/deepseek-harness",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "Read-only Remote projection of current Cordis Loader plugin state",
+   "verdict": "out_of_space",
+   "reason": "a read-only plugin-state projection; no evidence, no receipt"
+  },
+  {
+   "name": "@evervault/wasm-attestation-bindings",
+   "version": "0.3.1",
+   "published": "2025-10-28",
+   "address": "",
+   "found_by": [
+    "attestation receipt",
+    "inference attestation"
+   ],
+   "description": "This project contains the WASM interface for validating the PCRs presented in an Enclave attestation document in the Browser.",
+   "verdict": "out_of_space",
+   "reason": "WASM bindings that validate enclave PCRs - hardware attestation, no corpus and no receipt format"
+  },
+  {
+   "name": "@getstub/mcp-check",
+   "version": "0.1.0",
+   "published": "2026-09-15",
+   "address": "https://github.com/getstub/recipes",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "Verify what an AI agent did on someone's behalf. Resolves a signed agent receipt at a neutral registry, showing what was asked, what was done, what money moved, and what commercial influence the opera",
+   "verdict": "in_space",
+   "reason": "resolves a signed agent receipt at a neutral registry and shows what was asked, done and paid"
+  },
+  {
+   "name": "@grc-claw/ai-supply-chain",
+   "version": "0.8.0",
+   "published": "2026-06-28",
+   "address": "https://github.com/AAH20/GRC_Claw",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "AI Supply Chain Sovereignty — Model Provenance, TEE Attestation, Federated Governance",
+   "verdict": "in_space",
+   "reason": "model provenance plus TEE attestation plus federated governance - same vocabulary, different mechanism"
+  },
+  {
+   "name": "@huggingface/inference",
+   "version": "4.13.33",
+   "published": "2026-11-16",
+   "address": "https://github.com/huggingface/huggingface.js",
+   "found_by": [
+    "inference attestation"
+   ],
+   "description": "Typescript client for the Hugging Face Inference Providers and Inference Endpoints",
+   "verdict": "out_of_space",
+   "reason": "an API client for inference providers"
+  },
+  {
+   "name": "@launchdarkly/js-sdk-common",
+   "version": "2.32.4",
+   "published": "2026-12-01",
+   "address": "https://github.com/launchdarkly/js-core",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "LaunchDarkly SDK for JavaScript - common code",
+   "verdict": "out_of_space",
+   "reason": "shared SDK code for a feature-flag service"
+  },
+  {
+   "name": "@launchdarkly/js-server-sdk-common",
+   "version": "2.27.0",
+   "published": "2026-12-01",
+   "address": "https://github.com/launchdarkly/js-core",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "LaunchDarkly Server SDK for JavaScript - common code",
+   "verdict": "out_of_space",
+   "reason": "shared server SDK code for a feature-flag service"
+  },
+  {
+   "name": "@oobe-protocol-labs/sap-mcp-server",
+   "version": "0.9.86",
+   "published": "2026-09-20",
+   "address": "https://github.com/OOBE-PROTOCOL/sap-mcp",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "Official MCP gateway for OOBE Protocol SAP — AI agents can interact with SAP identity, registry, reputation, tools, memory, payments, settlement, and proof-of-execution on Solana",
+   "verdict": "out_of_space",
+   "reason": "an MCP gateway for an identity/registry protocol; no receipts or corpora"
+  },
+  {
+   "name": "@reneturcios/receiptchain",
+   "version": "0.1.0",
+   "published": "2026-11-16",
+   "address": "https://github.com/CloudCorpRecords/receiptchain",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "Agent receipt audit reads, forwarded from the hosted agent-receipts service: verify signed provenance receipts by id or in full, and list an agent's receipt hash-chain to audit everything it has attes",
+   "verdict": "in_space",
+   "reason": "verify signed provenance receipts by id and list an agent's receipt hash-chain"
+  },
+  {
+   "name": "@simplewebauthn/server",
+   "version": "14.1.0",
+   "published": "2026-11-06",
+   "address": "https://github.com/MasterKale/SimpleWebAuthn",
+   "found_by": [
+    "attestation receipt",
+    "inference attestation"
+   ],
+   "description": "SimpleWebAuthn for Servers",
+   "verdict": "out_of_space",
+   "reason": "WebAuthn server library; 'attestation' here is authenticator registration"
+  },
+  {
+   "name": "@tinfoilsh/verifier",
+   "version": "1.4.0",
+   "published": "2026-11-06",
+   "address": "https://github.com/tinfoilsh/tinfoil-js",
+   "found_by": [
+    "attestation receipt"
+   ],
+   "description": "AMD SEV-SNP attestation verifier for Node.js and browsers",
+   "verdict": "out_of_space",
+   "reason": "SEV-SNP attestation verifier - trusts a CPU vendor's quote instead of a re-runnable corpus; a different trust mechanism, not the same object"
+  },
+  {
+   "name": "@veridid/poe",
+   "version": "1.0.0",
+   "published": "2026-11-20",
+   "address": "https://github.com/VeriDID/credo-ts-internal",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "Proof of Execution (PoE) protocol for Credo: request and verify zero-knowledge proofs that a program executed correctly.",
+   "verdict": "in_space",
+   "reason": "zero-knowledge proof that a program executed correctly - a different mechanism for the claim a receipt makes"
+  },
+  {
+   "name": "aer-1",
+   "version": "0.1.28",
+   "published": "2026-11-12",
+   "address": "https://gitlab.com/rambozambodotdev/aer1",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "AER-1: verifiable receipts for AI agents (JavaScript/TypeScript). One checkable AI agent receipt per tool call, verifiable offline with no server, in the open AER-1 format (IETF Internet-Draft draft-z",
+   "verdict": "in_space",
+   "reason": "one checkable receipt per tool call, verifiable offline, published as an IETF Internet-Draft (draft-zambo-aer1). Same claim as ours, different format"
+  },
+  {
+   "name": "agent-receipt-kit",
+   "version": "0.3.1",
+   "published": "2026-11-21",
+   "address": "https://github.com/lkopietz3-byte/agent-receipt-kit",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "Dependency-free TypeScript checks that compare an AI agent's report with the actions and evidence ids it was issued and with a caller-supplied observation.",
+   "verdict": "in_space",
+   "reason": "compares an agent's own report against the evidence ids it was issued - the self-report-vs-evidence split we grade on"
+  },
+  {
+   "name": "agent-receipt-verify",
+   "version": "0.2.26",
+   "published": "2026-11-05",
+   "address": "https://github.com/holistis/agent-receipt-verify",
+   "found_by": [
+    "agent receipt"
+   ],
+   "description": "Checks x402 endpoint conformance before an agent pays, and links the receipt to its settlement.",
+   "verdict": "in_space",
+   "reason": "checks x402 endpoint conformance before payment and links the receipt to settlement"
+  },
+  {
+   "name": "jscpd-linux-x64-gnu",
+   "version": "5.4.3",
+   "published": "2026-11-08",
+   "address": "https://github.com/kucherenko/jscpd",
+   "found_by": [
+    "model provenance"
+   ],
+   "description": "Prebuilt Linux x64 GNU binaries for jscpd",
+   "verdict": "out_of_space",
+   "reason": "prebuilt binary for a copy-paste detector"
+  },
+  {
+   "name": "sar-envelope",
+   "version": "0.1.0",
+   "published": "2026-07-26",
+   "address": "https://github.com/nutstrut/sar-envelope",
+   "found_by": [
+    "attestation receipt"
+   ],
+   "description": "Portable SAR (Settlement Attestation Receipt) v0.1 envelope primitives: JCS canonicalization, receipt ID derivation, Ed25519 signature-input construction, and .well-known/sar-keys.json key discovery.",
+   "verdict": "in_space",
+   "reason": "JCS canonicalisation, receipt-id derivation and signature input for the SAR family - the envelope layer only"
+  },
+  {
+   "name": "sar-sdk",
+   "version": "0.2.0",
+   "published": "2026-03-27",
+   "address": "https://github.com/xmandate-ai/sar-sdk",
+   "found_by": [
+    "attestation receipt"
+   ],
+   "description": "TypeScript SDK for SAR (Settlement Attestation Receipt) — sign, verify, and resolve portable execution proofs for agent commerce. Supports v0.1 and v0.2 (counterparty).",
+   "verdict": "in_space",
+   "reason": "sign, verify and resolve portable execution proofs for agent commerce"
+  },
+  {
+   "name": "xsspoc-mtp01",
+   "version": "1.0.0",
+   "published": "2026-11-17",
+   "address": "",
+   "found_by": [
+    "proof of execution"
+   ],
+   "description": "xss proof-of-execution",
+   "verdict": "out_of_space",
+   "reason": "an XSS proof of concept; 'proof of execution' matched a web exploit demo"
+  }
+ ],
+ "counts": {
+  "queries_run": 5,
+  "registries_read": 1,
+  "registries_unreadable": 1,
+  "distinct_hits": 27,
+  "in_space": 13,
+  "out_of_space": 14,
+  "known": 0,
+  "unreviewed": 0
+ },
+ "limit": "One registry, five phrases, six results each, one day. A package that names itself differently than these five phrases will not appear, and the two registries that return nothing readable are not evidence of absence. This widens the shelf that was read; it does not close the search."
+}

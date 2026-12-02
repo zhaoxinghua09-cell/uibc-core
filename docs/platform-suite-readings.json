@@ -1,0 +1,80 @@
+{
+ "kind": "platform_suite_readings",
+ "why": "docs/CROSS-PLATFORM.md carried a row saying macOS never ran. The 2026-12-02 run of test-macos finished, so that row is wrong now. This file is the number, with the job it came from, so the row cannot drift back to \"not run\" while nothing checks it.",
+ "rule": "a row may only be quoted with the head and the job id it was taken at; a platform with no row is said to have no row, not to have passed",
+ "head": {
+  "repo": "https://github.com/zhaoxinghua09-cell/uibc-core",
+  "branch": "tools/repro-entry-20261201",
+  "commit": "010bca37f42fac97b834664b9b5f5bdea5345f4a",
+  "date": "2026-12-02"
+ },
+ "reads_full_suite": true,
+ "rows": [
+  {
+   "platform": "linux",
+   "runner": "ubuntu-latest",
+   "python": ["3.10", "3.11", "3.12", "3.13"],
+   "passed": 2891,
+   "skipped": 73,
+   "subtests": 272,
+   "seconds": {"3.10": 177.64, "3.11": 160.82, "3.12": 190.04, "3.13": 133.59},
+   "job_ids": {"3.10": 143408780345, "3.11": 143408780375, "3.12": 143408780568, "3.13": 143408780650},
+   "note": "all four interpreters report the same three numbers; the seconds differ by interpreter"
+  },
+  {
+   "platform": "macos",
+   "runner": "macos-latest (arm64)",
+   "python": ["3.13"],
+   "passed": 2888,
+   "skipped": 76,
+   "subtests": 272,
+   "seconds": {"3.13": 266.27},
+   "job_ids": {"3.13": 143408780459},
+   "note": "first macOS reading on record. Three tests that run on Linux skip here and none of the three fail; the job does not print skip reasons, so they are not named in this file",
+   "python_build": "3.13.17 (arm64)"
+  }
+ ],
+ "recheck": {
+  "why": "the rows above were taken at 010bca3, which is the head this file was written against. They were re-read on the pushed head so the pin is a live reading and not a frozen one",
+  "commit": "4e32740c8f472ca4f2b54de7932253168e675c03",
+  "date": "2026-12-02",
+  "rows": [
+   {
+    "platform": "linux",
+    "runner": "ubuntu-latest",
+    "python": ["3.10", "3.11", "3.12", "3.13"],
+    "passed": 2895,
+    "skipped": 73,
+    "subtests": 272,
+    "seconds": {"3.11": 140.48, "3.13": 159.63},
+    "job_ids": {"3.10": 143417193546, "3.11": 143417193533, "3.12": 143417193674, "3.13": 143417193594},
+    "note": "3.10 and 3.12 completed green but their logs were not opened for this table; the two that were read agree, and all four jobs are named so the unread ones can be checked"
+   },
+   {
+    "platform": "macos",
+    "runner": "macos-latest (arm64)",
+    "python": ["3.13"],
+    "passed": 2892,
+    "skipped": 76,
+    "subtests": 272,
+    "seconds": {"3.13": 306.59},
+    "job_ids": {"3.13": 143417193447},
+    "python_build": "3.13.17 (arm64)"
+   }
+  ],
+  "delta": {"passed": -3, "skipped": 3, "subtests": 0},
+  "reading": "both heads give the same platform gap (-3 passed / +3 skipped). Each platform gained exactly four passes, which is the four tests added in round 80 - the pin was not written to a number that only holds at one commit"
+ },
+ "not_measured": {
+  "windows_full_suite_at_this_head": "the Windows runner jobs (windows-probes, windows-clone-bytes) run probes, not the suite. The last full Windows-desktop reading is 2026-11-18 and covers an older, smaller suite (393 tests) - it is a real reading, but not of this suite at this head",
+  "darwin_conformance_regen": "tests/test_conformance_regen.py pins one changed-file count per platform and its table has win32 and linux only; on macOS that guard skips. Round 80 made the skip say so instead of looking like a pass, but the number itself still does not exist",
+  "macos_skip_names": "the job runs pytest with -q and prints no skip reasons, so which three tests skip on macOS is not named anywhere; one of the three is known by construction (the regen guard), the other two are not"
+ },
+ "delta": {
+  "passed": -3,
+  "skipped": 3,
+  "subtests": 0,
+  "reading": "the same head, the same suite, one platform: macOS skips three more and passes three fewer"
+ },
+ "limit": "one run per head, one runner image per platform. This is a reading, not a platform guarantee: a green macOS job says the suite passed on that image, not that macOS as a platform is covered"
+}

@@ -36,12 +36,9 @@ NOT_DETECTED = "No violation was detected within the observed evidence boundary.
 # found in this run is not repeated under its standing wording.
 NOT_CHECKED_ALWAYS = [
         ("external timestamp", "external timestamp anchoring"),
-    ("receipt", "compliance receipts"),
-    ("policy", "policy artefacts"),
-    ("strict base64", "strict base64 of identity notes"),
-    ("attestation closure", "attestation closure"),
-    ("duplicate JSON member", "duplicate JSON member names"),
-    ("behavioral", "behavioral evaluation"),
+        ("policy", "policy artefacts"),
+        ("attestation closure", "attestation closure"),
+        ("behavioral", "behavioral evaluation"),
     ("memory fidelity", "memory fidelity/continuity"),
     ("anchor", "anchor resolution"),
 ]
@@ -310,6 +307,107 @@ def merkle_violations(package_dir, index, manifest) -> list:
                         % unreconstructed)
     if seen_indices and sorted(seen_indices) != list(range(len(seen_indices))):
         problems.append("V12:proof indices are not 0..n-1 exactly once")
+    return problems
+
+
+def strict_serialization_violations(package_dir) -> list:
+    """V13: duplicate member names in any JSON object, and non-strict base64.
+
+    Two byte-level rules that a parser silently repairs:
+
+      * `{"a": 1, "a": 2}` is legal JSON to Python's loader and the last member wins.
+        A verifier that reads it as `{"a": 2}` has read a document nobody signed.
+      * `note_b64` must be canonical standard base64 - padding present, alphabet
+        standard, decode/re-encode round trip stable. Unpadded base64 decodes fine
+        under permissive decoders, which is exactly the kind of leniency that lets
+        two different byte strings mean the same note.
+
+    Both derived from the check descriptions in the corpus ("duplicates, raw controls",
+    "strict base64"), measured against the published fixtures, not copied from the
+    reference's decoder.
+    """
+    problems = []
+    if _has_duplicate_members(package_dir):
+        problems.append("V13:duplicate JSON member name")
+    identity_file = os.path.join(package_dir, "identity.json")
+    note = None
+    if os.path.isfile(identity_file):
+        try:
+            with open(identity_file, encoding="utf-8") as fh:
+                note = json.load(fh).get("note_b64")
+        except (ValueError, OSError):
+            note = None
+    if note is not None:
+        if not isinstance(note, str):
+            problems.append("V13:note_b64(not a string)")
+        else:
+            if len(note) % 4:
+                problems.append("V13:note_b64(length %d is not a multiple of 4)" % len(note))
+            if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", note):
+                problems.append("V13:note_b64(not the standard alphabet)")
+            else:
+                try:
+                    if base64.b64encode(base64.b64decode(note, validate=True)).decode() != note:
+                        problems.append("V13:note_b64(does not round-trip)")
+                except Exception:
+                    problems.append("V13:note_b64(does not decode strictly)")
+    return problems
+
+
+def receipt_chain_violations(package_dir) -> list:
+    """V14: the linear receipt chain, checked link by link.
+
+    `evidence/chain.json` holds receipts in order. Each entry carries an envelope and
+    the hash of the *previous envelope*; the first entry points at the zero hash. The
+    hash convention was measured on the eight published chains whose links are intact:
+    `sha256(JCS(envelope))` matches all of them, a plain `json.dumps` does not.
+
+    Four ways a chain can lie, each with a published fixture:
+      * a body edited after sealing, so the next link no longer hashes it;
+      * a first entry claiming a predecessor, i.e. a genesis it does not have;
+      * a zeroed back-link in the middle;
+      * receipts in an order their own timestamps do not support.
+    """
+    problems = []
+    path = os.path.join(package_dir, "evidence", "chain.json")
+    if not os.path.isfile(path):
+        return problems            # no chain: nothing to verify, not a pass
+    try:
+        with open(path, encoding="utf-8") as fh:
+            chain = json.load(fh)
+    except (ValueError, OSError):
+        return ["V14:chain.json unreadable"]
+    if not isinstance(chain, dict):
+        return ["V14:chain.json is not an object"]
+    if chain.get("schema") != "uibc-core/receipt-chain/0":
+        problems.append("V14:schema(%r)" % (chain.get("schema"),))
+    receipts = chain.get("receipts")
+    if not isinstance(receipts, list) or not receipts:
+        return problems + ["V14:receipts(empty or not a list)"]
+    ids, last_at = [], None
+    for pos, receipt in enumerate(receipts):
+        if not isinstance(receipt, dict) or not isinstance(receipt.get("envelope"), dict):
+            problems.append("V14:receipt@%d(no envelope)" % pos)
+            continue
+        envelope = receipt["envelope"]
+        rid = envelope.get("receipt")
+        if rid in ids:
+            problems.append("V14:receipt@%d(duplicate id %r)" % (pos, rid))
+        ids.append(rid)
+        at = envelope.get("at")
+        if isinstance(at, str):
+            if last_at is not None and at < last_at:
+                problems.append("V14:receipt@%d(at %s precedes %s)" % (pos, at, last_at))
+            last_at = at
+        link = receipt.get("previous_receipt_hash")
+        if pos == 0:
+            if link != "0" * 64:
+                problems.append("V14:receipt@0(predecessor is not the zero hash)")
+        else:
+            previous = receipts[pos - 1].get("envelope")
+            if sha256_bytes(canon_bytes(previous)).hex() != link:
+                problems.append("V14:receipt@%d(back-link does not hash the previous envelope)"
+                                % pos)
     return problems
 
 
@@ -601,6 +699,8 @@ def independent_verify(package_dir: str, key: bytes = None,
     outcomes["V10"] = "PASS" if not value_level_violations(manifest, events) else "FAIL"
     outcomes["V11"] = "PASS" if not index_value_violations(index, manifest.get("evidence_count")) else "FAIL"
     outcomes["V12"] = "PASS" if not merkle_violations(package_dir, index, manifest) else "FAIL"
+    outcomes["V13"] = "PASS" if not strict_serialization_violations(package_dir) else "FAIL"
+    outcomes["V14"] = "PASS" if not receipt_chain_violations(package_dir) else "FAIL"
 
     hashes, bad = [], False
     for e in index:
@@ -663,23 +763,8 @@ def independent_verify(package_dir: str, key: bytes = None,
         unjudged.append("anchor resolution (evidence/anchors.json)")
     if os.path.isfile(os.path.join(package_dir, "evidence", "external_anchor.json")):
         unjudged.append("external timestamp (evidence/external_anchor.json)")
-    if os.path.isfile(os.path.join(package_dir, "evidence", "chain.json")):
-        unjudged.append("receipt chain (evidence/chain.json)")
     if os.path.isfile(os.path.join(package_dir, "evidence", "policies.json")):
         unjudged.append("policy artefacts (evidence/policies.json)")
-    identity = None
-    try:
-        identity = load("identity.json") or {}
-    except Exception:
-        identity = {}
-    if isinstance(identity, dict) and identity.get("note_b64") is not None:
-        unjudged.append("strict base64 (identity.note_b64)")
-    # Duplicate JSON member names are detectable without deciding whether they are
-    # violations; this implementation has no rule for that, so it says it cannot judge
-    # rather than counting them as fine. (Duplicate evidence_id used to be listed here
-    # too; as of round 75 V11 judges it, so saying "cannot judge" would be false.)
-    if _has_duplicate_members(package_dir):
-        unjudged.append("duplicate JSON member name (S11 class)")
 
     # overall (seal v0.3 three-valued rule, same as the reference):
     # FAIL anywhere -> FAIL; unresolved INCONCLUSIVE anywhere -> INCONCLUSIVE.
@@ -702,20 +787,21 @@ def independent_verify(package_dir: str, key: bytes = None,
             "scope": ("Structure, identity consistency, lifecycle state machine, evidence "
                       "content hashes, evidence index metadata, value-level validity of "
                       "timestamps and event identifiers, RFC 6962 inclusion proofs against the "
-                      "declared root, and the seal signature, using rules V1-V12 only."),
+                      "declared root, the strict serialization of the notes and JSON, the receipt "
+                      "chain, and the seal signature, using rules V1-V14 only."),
             "limitations": [
-                "Rules V1-V12 cover some of the checks the reference implements; the rest "
+                "Rules V1-V14 cover some of the checks the reference implements; the rest "
                 "are declared not checked rather than assumed clean.",
                 "HMAC seals are symmetric: verification needs the owner key. Ed25519 "
                 "seals are third-party verifiable with the key recorded in the seal.",
                 "In open mode the seal key is read out of the package under test, so a "
                 "passing signature proves internal consistency only ('unanchored').",
-                "No anchor, receipt, policy, freshness or strict-base64 evaluation "
+                "No anchor, policy or freshness evaluation "
                 "exists in this implementation.",
             ],
             "checked": ["structure", "identity", "lifecycle", "evidence hashes",
                         "index metadata", "value-level identifiers", "inclusion proofs",
-                        "seal signature"],
+                        "strict serialization", "receipt chain", "seal signature"],
             "not_checked": _not_checked(unjudged),
             "statement": NOT_DETECTED,
             "strict": key is not None}

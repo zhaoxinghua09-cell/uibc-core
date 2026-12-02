@@ -5,7 +5,7 @@
   "files": [
    {
     "path": "independent_verifier/iverify.py",
-    "sha256": "3b8cdeb6e091d2eb412bec3d5f3e30a1cde8e9c785aea53442c6e131505414e8",
+    "sha256": "b8e481608cafdf450bc9e66c1d3fa636ff0533d32a1023df478636fd24c95d8e",
     "imports": [
      {
       "module": "base64",
@@ -100,7 +100,9 @@
    "V7"
   ],
   "S10": [],
-  "S11": [],
+  "S11": [
+   "V13"
+  ],
   "S12": [
    "V10",
    "V11"
@@ -108,10 +110,14 @@
   "S13": [
    "V12"
   ],
-  "S14": [],
+  "S14": [
+   "V13"
+  ],
   "S15": [],
   "S16": [],
-  "S17": [],
+  "S17": [
+   "V14"
+  ],
   "S18": [],
   "S19": [],
   "S2": [
@@ -145,10 +151,10 @@
  },
  "summary": {
   "cases": 58,
-  "passed": 43,
-  "in_scope": 43,
-  "passed_in_scope": 43,
-  "unnamed": 15,
+  "passed": 50,
+  "in_scope": 50,
+  "passed_in_scope": 50,
+  "unnamed": 8,
   "refused_under_another_check": 0,
   "failed": 0
  },
@@ -301,13 +307,13 @@
    "expected_checks": [
     "S11"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S11"
+   "result": "FAIL",
+   "named": [
+    "S11->V13"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S11->V13"
   },
   {
    "id": "13",
@@ -454,13 +460,13 @@
    "expected_checks": [
     "S17"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S17"
+   "result": "FAIL",
+   "named": [
+    "S17->V14"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S17->V14"
   },
   {
    "id": "23",
@@ -469,13 +475,13 @@
    "expected_checks": [
     "S17"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S17"
+   "result": "FAIL",
+   "named": [
+    "S17->V14"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S17->V14"
   },
   {
    "id": "24",
@@ -484,13 +490,13 @@
    "expected_checks": [
     "S14"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S14"
+   "result": "FAIL",
+   "named": [
+    "S14->V13"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S14->V13"
   },
   {
    "id": "25",
@@ -499,13 +505,13 @@
    "expected_checks": [
     "S14"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S14"
+   "result": "FAIL",
+   "named": [
+    "S14->V13"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S14->V13"
   },
   {
    "id": "26",
@@ -985,13 +991,13 @@
    "expected_checks": [
     "S17"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S17"
+   "result": "FAIL",
+   "named": [
+    "S17->V14"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S17->V14"
   },
   {
    "id": "58",
@@ -1000,13 +1006,13 @@
    "expected_checks": [
     "S17"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S17"
+   "result": "FAIL",
+   "named": [
+    "S17->V14"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S17->V14"
   }
  ]
 }

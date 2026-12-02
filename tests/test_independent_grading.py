@@ -71,7 +71,8 @@ def test_the_check_map_is_read_from_the_document_that_auditors_read():
     mapping = ig.parse_check_map()
     assert mapping["S4"] == ["V4"] and mapping["S5"] == ["V5"] and mapping["S8"] == ["V9"]
     assert mapping["S1"] == ["V1", "V7"], mapping["S1"]
-    assert mapping["S13"] == ["V12"] and mapping["S10"] == [], "mapped vs missing must both be read"
+    assert mapping["S13"] == ["V12"] and mapping["S11"] == ["V13"]
+    assert mapping["S17"] == ["V14"] and mapping["S10"] == [], "mapped vs missing must both be read"
     assert mapping["S9"] == [], "missing coverage must stay empty"
     assert len(mapping) == 20, sorted(mapping)
 
@@ -121,7 +122,7 @@ def test_every_in_scope_case_passes():
     doc = json.loads(GRADE.read_text(encoding="utf-8"))
     assert doc["audit"]["clean"]
     assert doc["vectors"]["exit"] == 0
-    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 43, doc["summary"]
+    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 50, doc["summary"]
 
 
 ENTRY = {"evidence_id": "9e0b42ae-444d-4fde-b693-2ee8d7420b79", "type": "ACTION",
@@ -196,6 +197,52 @@ def test_v12_refuses_a_size_that_contradicts_the_index(tmp_path):
 def test_v12_refuses_an_index_outside_the_tree(tmp_path):
     pkg, entries, man = _merkle_pkg(tmp_path, indices=(1, 2))
     assert iverify.merkle_violations(pkg, entries, man)
+
+
+def test_v13_refuses_an_unpadded_note(tmp_path):
+    d = tmp_path
+    (d / "identity.json").write_text(json.dumps({"agent_id": "a", "note_b64": "aGVsbG8"}))
+    assert iverify.strict_serialization_violations(str(d))
+
+
+def test_v13_refuses_a_repeated_member(tmp_path):
+    (tmp_path / "identity.json").write_text('{"agent_id": "a", "agent_id": "b"}')
+    assert iverify.strict_serialization_violations(str(tmp_path))
+
+
+def test_v13_accepts_a_canonical_note(tmp_path):
+    (tmp_path / "identity.json").write_text(json.dumps({"agent_id": "a", "note_b64": "aGVsbG8="}))
+    assert iverify.strict_serialization_violations(str(tmp_path)) == []
+
+
+def _chain(tmp_path, back_link=None, first_link="0" * 64, order=(0, 1)):
+    envs = [{"receipt": "r1", "at": "2026-11-18T00:01:00Z"},
+            {"receipt": "r2", "at": "2026-11-18T00:02:00Z"}]
+    link2 = hashlib.sha256(json.dumps(envs[0], sort_keys=True,
+                                      separators=(",", ":")).encode()).hexdigest()
+    receipts = [{"envelope": envs[0], "previous_receipt_hash": first_link},
+                {"envelope": envs[1], "previous_receipt_hash": back_link or link2}]
+    receipts = [receipts[i] for i in order]
+    (tmp_path / "evidence").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "evidence" / "chain.json").write_text(json.dumps(
+        {"schema": "uibc-core/receipt-chain/0", "receipts": receipts}))
+    return str(tmp_path)
+
+
+def test_v14_passes_a_chain_it_built_itself(tmp_path):
+    assert iverify.receipt_chain_violations(_chain(tmp_path)) == []
+
+
+def test_v14_refuses_a_zeroed_back_link(tmp_path):
+    assert iverify.receipt_chain_violations(_chain(tmp_path, back_link="0" * 64))
+
+
+def test_v14_refuses_a_genesis_claim(tmp_path):
+    assert iverify.receipt_chain_violations(_chain(tmp_path, first_link="ab" * 32))
+
+
+def test_v14_refuses_an_order_the_timestamps_contradict(tmp_path):
+    assert iverify.receipt_chain_violations(_chain(tmp_path, order=(1, 0)))
 
 
 def test_v11_refuses_a_declared_count_that_disagrees_with_the_index():

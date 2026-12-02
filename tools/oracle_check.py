@@ -33,13 +33,15 @@ from iverify import independent_verify                   # noqa: E402
 import outsider_audit as oa                              # noqa: E402  (mutations only)
 
 V_TO_S = {"V1": "S1", "V2": "S2", "V3": "S3", "V4": "S4", "V5": "S5", "V6": "S6",
-          "V10": "S12", "V11": "S12", "V12": "S13"}
+          "V10": "S12", "V11": "S12", "V12": "S13", "V13": "S11+S14",
+          "V14": "S17"}
 # Rules the independent implementation emits: V1-V6 answer a whole reference check, V10/V11
 # answer one S12 sub-family between them. V7-V9 were added when the benchmark corpus showed
 # the verifier missing S1/S7/S8, but they pair with *parts* of those checks, so they are not
 # counted as coverage - counting nine rules as "nine checks covered" would be the same
 # overclaim this repository keeps catching in others.
-IND_RULES = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"]
+IND_RULES = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12",
+             "V13", "V14"]
 
 # case name, mutation, expected top-level verdict, expected FIRST failing check in strict mode
 ORACLE = [

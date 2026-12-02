@@ -2090,6 +2090,7 @@ tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
 tests/test_independent_value_level.py
+tests/test_index_digest_scope.py
 tests/test_interop_dsse_external.py
 tests/test_interop_intoto.py
 tests/test_interop_result.py

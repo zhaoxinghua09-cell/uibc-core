@@ -50,3 +50,18 @@
 **没跑**：`detached-sig-v1`、`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance` —— 那四组考的是他们 CCS 的准入语义，不是我们这一层。
 
 读数：`docs/ccs-canonicalization-crossrun.json`；出处：`docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md`（**他们的 `README.md` 一字未动**，manifest 钉着它的 sha256）。
+
+## 同一片语料，门的顺序
+
+上一节说的是判决对不对；这一节说判决是**哪个门**给的。
+
+| 门 | 这一片上的触发 |
+|---|---|
+| G1 信封字节本身是 JCS 规范 | **4/4 触发**——他们是两空格缩进打印，我们要求原字节即规范；若让它判决，`allow` 会被读成 FAIL（**一个假阴性**） |
+| G2 能解析、拒重复成员 | 0/4 |
+| G3 `signed_payload` 字符串对自身对象规范 | 1/4（`payload-tamper`：多一字节，载荷不再是 JSON） |
+| G4 载荷等于信封本体 | 1/4（同上） |
+| G5 指纹绑定 | 0/4 |
+| G6 签名对载荷原串验过 | 3/4 |
+
+结论：他们的**信封不规范、载荷规范**，而我们的严格门是针对包（package）的，不是针对收据的。把两者混同，代价是拒掉一份有效收据。读数：`docs/ccs-detached-sig-gate-order.json`。

@@ -1,0 +1,239 @@
+{
+  "corpus": "ccs-conformance-vectors / detached-sig-v1",
+  "false_negatives_if_envelope_canonical_required": [
+    "detached-allow.json"
+  ],
+  "findings": {
+    "G1_alone_would_flip_the_valid_receipt_to_FAIL": true,
+    "G1_fires_on_all_four": true,
+    "G3_passes_on_every_parsable_payload": false,
+    "envelope_canonical_is_not_a_precondition_for_the_signature": true,
+    "payload_tamper_stops_at_G3_not_G6": true
+  },
+  "gate_fires": {
+    "G1": [
+      "detached-allow.json",
+      "detached-payload-tamper.json",
+      "detached-sig-tamper.json",
+      "detached-missing-sig.json"
+    ],
+    "G2": [],
+    "G3": [
+      "detached-payload-tamper.json"
+    ],
+    "G4": [
+      "detached-payload-tamper.json"
+    ],
+    "G5": [],
+    "G6": [
+      "detached-payload-tamper.json",
+      "detached-sig-tamper.json",
+      "detached-missing-sig.json"
+    ]
+  },
+  "gate_fires_deciding": {
+    "G1": [],
+    "G2": [],
+    "G3": [
+      "detached-payload-tamper.json"
+    ],
+    "G4": [
+      "detached-payload-tamper.json"
+    ],
+    "G5": [],
+    "G6": [
+      "detached-payload-tamper.json",
+      "detached-sig-tamper.json",
+      "detached-missing-sig.json"
+    ]
+  },
+  "labels_agree": 4,
+  "labels_total": 4,
+  "question": "which of our gates fires first on their receipts, and does the label alone tell us that?",
+  "reading": "Their envelope is pretty-printed and fails our canonical-bytes parser (G1) on all four files, while their signed_payload string is canonical under our JCS on every parsable case (G3). Both facts live in the same file. A verifier that treats 'the envelope must be canonical' as a precondition refuses four receipts their protocol accepts; a verifier that treats 'the payload need not be canonical' as harmless accepts a padded payload. Our gates separate the two, and that separation is what makes the 4/4 of round 105 a statement about verdicts rather than about luck.",
+  "traces": [
+    {
+      "case": "detached-allow.json",
+      "first_failing_gate": null,
+      "first_failing_gate_any": "G1",
+      "gates": [
+        {
+          "deciding": false,
+          "detail": "refused: payload bytes are not RFC 8785 canonical",
+          "gate": "G1",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "parsed, no duplicate member names",
+          "gate": "G2",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload string is canonical",
+          "gate": "G3",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload equals the envelope body",
+          "gate": "G4",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "declared fingerprint is a prefix of the recomputed one",
+          "gate": "G5",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "signature verifies",
+          "gate": "G6",
+          "ok": true
+        }
+      ],
+      "their_label": "PASS",
+      "verdict": "PASS",
+      "verdict_if_envelope_canonical_required": "FAIL"
+    },
+    {
+      "case": "detached-payload-tamper.json",
+      "first_failing_gate": "G3",
+      "first_failing_gate_any": "G1",
+      "gates": [
+        {
+          "deciding": false,
+          "detail": "refused: payload bytes are not RFC 8785 canonical",
+          "gate": "G1",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "parsed, no duplicate member names",
+          "gate": "G2",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload is not parseable JSON: Expecting ',' delimiter: line 1 column 634 (char 633)",
+          "gate": "G3",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "payload differs from the envelope body",
+          "gate": "G4",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "declared fingerprint is a prefix of the recomputed one",
+          "gate": "G5",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "signature does not verify",
+          "gate": "G6",
+          "ok": false
+        }
+      ],
+      "their_label": "FAIL",
+      "verdict": "FAIL",
+      "verdict_if_envelope_canonical_required": "FAIL"
+    },
+    {
+      "case": "detached-sig-tamper.json",
+      "first_failing_gate": "G6",
+      "first_failing_gate_any": "G1",
+      "gates": [
+        {
+          "deciding": false,
+          "detail": "refused: payload bytes are not RFC 8785 canonical",
+          "gate": "G1",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "parsed, no duplicate member names",
+          "gate": "G2",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload string is canonical",
+          "gate": "G3",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload equals the envelope body",
+          "gate": "G4",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "declared fingerprint is a prefix of the recomputed one",
+          "gate": "G5",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "signature does not verify",
+          "gate": "G6",
+          "ok": false
+        }
+      ],
+      "their_label": "FAIL",
+      "verdict": "FAIL",
+      "verdict_if_envelope_canonical_required": "FAIL"
+    },
+    {
+      "case": "detached-missing-sig.json",
+      "first_failing_gate": "G6",
+      "gates": [
+        {
+          "deciding": false,
+          "detail": "refused: payload bytes are not RFC 8785 canonical",
+          "gate": "G1",
+          "ok": false
+        },
+        {
+          "deciding": true,
+          "detail": "parsed, no duplicate member names",
+          "gate": "G2",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload string is canonical",
+          "gate": "G3",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "payload equals the envelope body",
+          "gate": "G4",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "declared fingerprint is a prefix of the recomputed one",
+          "gate": "G5",
+          "ok": true
+        },
+        {
+          "deciding": true,
+          "detail": "MISSING: no sidecar file",
+          "gate": "G6",
+          "ok": false
+        }
+      ],
+      "note": "missing evidence, not a rejection - the gate did not judge anything",
+      "their_label": "ERROR",
+      "verdict": "ERROR"
+    }
+  ]
+}

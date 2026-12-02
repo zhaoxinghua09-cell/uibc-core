@@ -1298,6 +1298,7 @@ docs/candidate-score-useorgx.json
 docs/canonicalize-threeway.json
 docs/ccs-canonicalization-crossrun.json
 docs/ccs-detached-sig-crossrun.json
+docs/ccs-detached-sig-gate-order.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -2071,6 +2072,7 @@ tests/test_candidate_score.py
 tests/test_canonicalize_threeway.py
 tests/test_ccs_canonicalization_crossrun.py
 tests/test_ccs_detached_sig_crossrun.py
+tests/test_ccs_detached_sig_gate_order.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2393,6 +2395,7 @@ tools/build_zipapp.py
 tools/canonicalize_threeway.py
 tools/ccs_canonicalization_crossrun.py
 tools/ccs_detached_sig_crossrun.py
+tools/ccs_detached_sig_gate_order.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py

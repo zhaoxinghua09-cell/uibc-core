@@ -11,8 +11,9 @@ checked against.
 - **wrong**: the round-69 briefing and board said `ccf(Microsoft)` scored **4/4**, and used
   it as the table's ceiling row
 - **right**: `ccf(Microsoft)` scores **2/4** (2761 files, 17 CI workflows, no corpus
-  directory at the four names, head `5c17f9e15618`). The only 4/4 is
-  `ccs-vectors(第三方: 守规向量集)` (662 files, 2 CI, 299 corpus files, head `3b6f8032cb8a`).
+  directory at the four names, head `5c17f9e15618`). The only 4/4 in that reading was
+  `ccs-vectors(第三方: 守规向量集)` (662 files, 2 CI, 299 corpus files, head `3b6f8032cb8a`); a
+  third arrived later, see E6.
 - **check against**: `docs/repro-axis-snapshot.json` rows, and the rendered `docs/AXIS-BOARD.md`
 - **why it happened**: two names differing by one letter, read from a fact table instead of
   from the JSON that holds the readings. The count "four objects at 3/4 or above" was
@@ -55,6 +56,27 @@ checked against.
 - **what it did not change**: no score moved between the two passes; only the digest did.
 - **check against**: `tests/test_ruler_archive.py`, which also asserts that the archived reading
   does *not* verify against the current ruler - proving the archive is load-bearing.
+
+## E6 — the set was treated as the field, and it was not closed
+
+- **found in**: round 73, searching for peers instead of for more evidence about the peers already
+  on the table
+- **wrong**: rounds 70-72 read as if the sixteen objects were the whole comparable field, and
+  said "the only 4/4 besides us is `ccs-vectors`". That was true of the table, not of the field.
+  One search returned `vaaraio/vaara`, which scores **4/4** (2435 files, 16 CI workflows, 33
+  corpus files, Makefile entry, three checksum manifests, head `7f70b4880ae7`) and ships
+  per-profile checkers that import no issuer code - a stronger conformance story than ours, on
+  a narrower format.
+- **right**: three objects now stand at 4/4 (uibc-core, ccs-vectors, vaara). Our own row is not
+  ahead on the ruler, and no claim of being ahead of the field survives this. The board and the
+  snapshot carry 18 rows; the record carries 22 objects with 4 still unresolved.
+- **what it did not change**: the ruler. `vaara` earns its 4 points under the same four filename
+  patterns as everyone else; nothing was relaxed to let a competitor in or to keep us on top.
+- **also honest**: `arc-protocol` (PyPI, 58 tests, Ed25519 receipts over an RFC 6962 log) is a
+  peer that is *not* on record, because its repository address did not resolve. No address, no
+  row - it is named here rather than scored on a guess.
+- **check against**: `docs/repro-axis-snapshot.json`, `docs/SNAPSHOT-DELTA.md`,
+  `tests/test_snapshot_delta.py::test_the_two_new_rows_carry_the_numbers_measured_in_round_73`
 
 ## E3 — round 70's 4/4 was provisional; as of round 71 it is inside the snapshot
 

@@ -1,7 +1,7 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T08:08:15Z",
+ "measured_at_utc": "2026-12-02T08:25:25Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
@@ -297,13 +297,57 @@
    "name": "useorgx",
    "url": "https://github.com/useorgx/orgx-mcp",
    "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "c6aee9a339a4",
+   "files": 59,
+   "via": "https",
+   "ci": 3,
+   "corpus": 12,
+   "entry": [],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [
+    "conformance/agent-work-receipt-integrity-report.v0.1.schema.json",
+    "conformance/agent-work-receipt-integrity-vectors.v0.1.json",
+    "conformance/agent-work-receipt-v0.3-vectors.json"
+   ],
+   "name": "useorgx/agent-work-receipt",
+   "url": "https://github.com/useorgx/agent-work-receipt",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "7f70b4880ae7",
+   "files": 2435,
+   "via": "https",
+   "ci": 16,
+   "corpus": 33,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [
+    "MANIFEST.in",
+    "conformance/sep2828/MANIFEST.json",
+    "tests/adversarial/MANIFEST.sha256"
+   ],
+   "score": 4,
+   "corpus_sample": [
+    "conformance/independent/ep-scitt-pr662/RESULT.txt",
+    "conformance/independent/ep-scitt-pr662/report.independent.json",
+    "conformance/independent/ep-scitt-pr662/vectors.reference.json"
+   ],
+   "name": "vaara",
+   "url": "https://github.com/vaaraio/vaara",
+   "ref": "main"
   }
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "c7bb17e3c4dd71217297ea0134de3c30fffbfc88ac397ec4977acae539848caa",
-  "rows_sha256": "efae98fd3c81a48ef846edaa63da9ef739802e1cba2cb66d9f4f3530ea96e48f",
-  "rows": 16,
+  "tool_sha256": "e5869f95c783ad0766040c460bc27360479644712dc961f95e20431993aaa27f",
+  "rows_sha256": "ea3f5b96c47bef877b5b32c4e24dacd8b2f9174b5f5da7f928d561f1cd51a4cf",
+  "rows": 18,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }
 }

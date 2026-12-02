@@ -25,6 +25,16 @@ def test_the_archived_ruler_is_kept_and_named_by_its_digest():
     assert OLD_RULER.stem.endswith(digest[:12]), "the archived ruler's name must carry its digest"
 
 
+def test_every_archived_ruler_names_its_own_digest():
+    """Round 73 moved the ruler again. The archive now holds two of them, and a file whose
+    name does not match its own bytes would be a ruler that cannot be found by its reading."""
+    rulers = sorted((ROOT / "docs" / "rulers").glob("repro_axis-*.py"))
+    assert len(rulers) >= 2, rulers
+    for p in rulers:
+        digest = ra.tool_digest(str(p))
+        assert p.stem.endswith(digest[:12]), (p.name, digest)
+
+
 def test_the_archived_snapshot_verifies_against_the_archived_ruler():
     doc = json.loads(OLD_READING.read_text(encoding="utf-8"))
     assert ra.verify_provenance(doc, str(OLD_RULER)) == []
@@ -41,3 +51,13 @@ def test_the_archived_snapshot_does_not_verify_against_the_current_ruler():
 def test_the_current_snapshot_verifies_against_the_current_ruler():
     doc = json.loads(CUR_READING.read_text(encoding="utf-8"))
     assert ra.verify_provenance(doc) == []
+
+
+def test_the_second_generation_archived_ruler_verifies_the_reading_it_made():
+    """Round 73 added two objects, so the ruler moved a second time. The 08:08 reading (16 rows)
+    is checkable only with the ruler archived at that moment - and not with today's."""
+    reading = ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json"
+    ruler = ROOT / "docs" / "rulers" / "repro_axis-c7bb17e3c4dd.py"
+    doc = json.loads(reading.read_text(encoding="utf-8"))
+    assert ra.verify_provenance(doc, str(ruler)) == []
+    assert ra.verify_provenance(doc), "the current ruler still matches the 08:08 reading"

@@ -1,57 +1,81 @@
 """A re-measure is only honest if the previous reading survives it.
 
-Rounds 71 and 72 each replaced docs/repro-axis-snapshot.json: first with a fresh fifteen, then
-with a sixteen that includes the promoted useorgx row. Both earlier readings are kept byte for
-byte, and the delta is computed rather than remembered - so these tests say which change
-belongs to which step instead of letting the two blend into one "we improved".
+Rounds 71, 72 and 73 each replaced docs/repro-axis-snapshot.json: fifteen after the merge,
+sixteen with the promoted useorgx row, then eighteen after a search turned up two peers that had
+never been on the table. Every earlier reading is kept byte for byte and the delta is computed
+rather than remembered - so these tests say which change belongs to which step instead of letting
+them blend into one "we improved".
 """
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIRST = ROOT / "docs" / "repro-axis-snapshot-20261202T0253Z.json"   # 02:53:28Z, 15 rows, before the merge
-SECOND = ROOT / "docs" / "repro-axis-snapshot-20261202T0743Z.json"  # 07:43:22Z, 15 rows, after the merge
-NEW = ROOT / "docs" / "repro-axis-snapshot.json"                    # 08:08:15Z, 16 rows, useorgx promoted
+ARCHIVE = [
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T0253Z.json", "2026-12-02T02:53:28Z", 15),  # before the merge
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T0743Z.json", "2026-12-02T07:43:22Z", 15),  # after the merge
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json", "2026-12-02T08:08:15Z", 16),  # useorgx promoted
+]
+NEW = ROOT / "docs" / "repro-axis-snapshot.json"
+BASE = ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json"
 DELTA = ROOT / "docs" / "snapshot-delta-20261202.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import snapshot_diff as sd  # noqa: E402
 
 
-def test_both_earlier_snapshots_are_kept():
-    first = json.loads(FIRST.read_text(encoding="utf-8"))
-    second = json.loads(SECOND.read_text(encoding="utf-8"))
-    assert first["measured_at_utc"] == "2026-12-02T02:53:28Z" and len(first["rows"]) == 15
-    assert second["measured_at_utc"] == "2026-12-02T07:43:22Z" and len(second["rows"]) == 15
+def test_every_earlier_snapshot_is_kept_with_its_own_clock_and_row_count():
+    for path, clock, rows in ARCHIVE:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        assert doc["measured_at_utc"] == clock and len(doc["rows"]) == rows, path.name
 
 
-def test_the_current_snapshot_is_later_and_carries_the_promoted_object():
+def test_the_archive_is_in_order_and_the_current_reading_is_newest():
+    clocks = [json.loads(p.read_text(encoding="utf-8"))["measured_at_utc"] for p, _, _ in ARCHIVE]
+    assert clocks == sorted(clocks)
+    current = json.loads(NEW.read_text(encoding="utf-8"))["measured_at_utc"]
+    assert current > clocks[-1]
+
+
+def test_the_current_snapshot_carries_the_two_objects_round_73_found():
     new = json.loads(NEW.read_text(encoding="utf-8"))
-    second = json.loads(SECOND.read_text(encoding="utf-8"))
-    assert new["measured_at_utc"] > second["measured_at_utc"]
+    base = json.loads(BASE.read_text(encoding="utf-8"))
     names_new = {r["name"] for r in new["rows"]}
-    names_second = {r["name"] for r in second["rows"]}
-    assert names_new - names_second == {"useorgx"}
-    assert names_second - names_new == set()
+    names_base = {r["name"] for r in base["rows"]}
+    assert names_new - names_base == {"useorgx/agent-work-receipt", "vaara"}
+    assert names_base - names_new == set()
+    assert len(new["rows"]) == 18
 
 
 def test_the_delta_on_disk_matches_a_fresh_computation():
     d = json.loads(DELTA.read_text(encoding="utf-8"))
-    fresh = sd.diff(*sd.load(SECOND), *sd.load(NEW))
+    fresh = sd.diff(*sd.load(BASE), *sd.load(NEW))
     assert d == fresh, "the recorded delta is not what the two snapshots produce"
 
 
 def test_this_delta_is_an_addition_not_a_score_movement():
-    """Round 72 added an object; it must not be reported as if a competitor changed."""
+    """Round 73 added objects; it must not be reported as if a competitor changed."""
     d = json.loads(DELTA.read_text(encoding="utf-8"))
     assert sd.verdict(d) == "OBJECT_SET_CHANGED"
-    assert d["only_in_new"] == ["useorgx"] and d["only_in_old"] == []
+    assert sorted(d["only_in_new"]) == ["useorgx/agent-work-receipt", "vaara"]
+    assert d["only_in_old"] == []
     assert not [r for r in d["rows"] if r["state"] == "score_changed"]
 
 
-def test_the_useorgx_row_carries_the_round_69_number():
+def test_the_promoted_useorgx_row_keeps_its_round_69_number():
     rows = {r["name"]: r for r in json.loads(NEW.read_text(encoding="utf-8"))["rows"]}
     assert rows["useorgx"]["score"] == 1
     assert rows["useorgx"]["ci"] == 5 and rows["useorgx"]["corpus"] == 0
     assert rows["useorgx"]["entry"] == [] and rows["useorgx"]["sums"] == []
+
+
+def test_the_two_new_rows_carry_the_numbers_measured_in_round_73():
+    rows = {r["name"]: r for r in json.loads(NEW.read_text(encoding="utf-8"))["rows"]}
+    vaara = rows["vaara"]
+    assert vaara["score"] == 4
+    assert (vaara["files"], vaara["ci"], vaara["corpus"]) == (2435, 16, 33)
+    assert vaara["entry"] == ["Makefile"] and vaara["sums"] == [
+        "MANIFEST.in", "conformance/sep2828/MANIFEST.json", "tests/adversarial/MANIFEST.sha256"]
+    awr = rows["useorgx/agent-work-receipt"]
+    assert awr["score"] == 2 and (awr["files"], awr["ci"], awr["corpus"]) == (59, 3, 12)
+    assert awr["entry"] == [] and awr["sums"] == []

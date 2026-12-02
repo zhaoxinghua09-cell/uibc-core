@@ -1,9 +1,10 @@
 {
- "old_measured_at": "2026-12-02T07:43:22Z",
- "new_measured_at": "2026-12-02T08:08:15Z",
+ "old_measured_at": "2026-12-02T08:08:15Z",
+ "new_measured_at": "2026-12-02T08:25:25Z",
  "only_in_old": [],
  "only_in_new": [
-  "useorgx"
+  "useorgx/agent-work-receipt",
+  "vaara"
  ],
  "rows": [
   {
@@ -143,6 +144,16 @@
    "new_score": 4,
    "old_head": "88b9952407ae",
    "new_head": "88b9952407ae",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "useorgx",
+   "state": "unchanged",
+   "old_score": 1,
+   "new_score": 1,
+   "old_head": "12b00c865c80",
+   "new_head": "12b00c865c80",
    "old_status": "OK",
    "new_status": "OK"
   },

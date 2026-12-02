@@ -31,10 +31,11 @@ def _reg():
 def test_the_committed_pair_passes_its_own_gate():
     r = axis_registry.coverage(_snap(), _reg())
     assert r["ok"], r
-    # Round 72 promoted useorgx, so the record stayed at 20 objects while the measured
-    # side moved 15 -> 16 and the unresolved side 5 -> 4. The totals are asserted, not
-    # just the pass, so an object leaving the record without a trace fails here.
-    assert r["on_record"] == 20 and r["measured_today"] == 16 and len(r["unresolved"]) == 4, r
+    # Round 72 promoted useorgx (20 objects, 16 measured), round 73 added two objects found
+    # by search (agent-work-receipt, vaara) so the record is 22 with 18 measured and the same
+    # 4 still unresolved. The totals are asserted, not just the pass, so an object leaving
+    # the record without a trace fails here.
+    assert r["on_record"] == 22 and r["measured_today"] == 18 and len(r["unresolved"]) == 4, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():

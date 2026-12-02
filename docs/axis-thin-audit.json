@@ -146,10 +146,28 @@
    "head_matches": true,
    "thin": [],
    "files": 1255
+  },
+  {
+   "name": "useorgx/agent-work-receipt",
+   "score": 2,
+   "head_now": "c6aee9a339a4",
+   "head_in_snapshot": "c6aee9a339a4",
+   "head_matches": true,
+   "thin": [],
+   "files": 59
+  },
+  {
+   "name": "vaara",
+   "score": 4,
+   "head_now": "7f70b4880ae7",
+   "head_in_snapshot": "7f70b4880ae7",
+   "head_matches": true,
+   "thin": [],
+   "files": 2435
   }
  ],
  "totals": {
-  "rows": 16,
+  "rows": 18,
   "flagged": 0,
   "points_resting_on_nothing": 0
  },

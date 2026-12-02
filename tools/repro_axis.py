@@ -43,6 +43,16 @@ REPOS = [
     # number was not comparable because it was taken alone. Round 72 registered it,
     # so it is now measured in the same pass as everyone else.
     ("useorgx", "https://github.com/useorgx/orgx-mcp", "main"),
+
+    # Round 73 searched for peers that had never entered the set. Two repos came back with
+    # an address and a schema of their own:
+    #   useorgx/agent-work-receipt - the receipt schema, validator and offline verifier
+    #   vaaraio/vaara               - recomputable decision receipts with per-profile
+    #                                 conformance vectors and checkers that import no issuer
+    # A third, arc-protocol, is on PyPI with 58 tests but its repository address did not
+    # resolve, so it is not on record: no address means no row.
+    ("useorgx/agent-work-receipt", "https://github.com/useorgx/agent-work-receipt", "main"),
+    ("vaara", "https://github.com/vaaraio/vaara", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")

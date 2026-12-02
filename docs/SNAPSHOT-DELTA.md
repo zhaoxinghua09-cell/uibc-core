@@ -1,8 +1,8 @@
-- old: 2026-12-02T07:43:22Z
-- new: 2026-12-02T08:08:15Z
+- old: 2026-12-02T08:08:15Z
+- new: 2026-12-02T08:25:25Z
 - verdict: **OBJECT_SET_CHANGED**
 
-- appeared: useorgx
+- appeared: useorgx/agent-work-receipt, vaara
 
 | object | old | new | state |
 |---|---|---|---|
@@ -20,4 +20,5 @@
 | sigstore | 2 @ 7ad6530c37d9 | 2 @ 7ad6530c37d9 | unchanged |
 | spiffe/spire | 2 @ d510beba3caf | 2 @ d510beba3caf | unchanged |
 | uibc-core(我方) | 4 @ 88b9952407ae | 4 @ 88b9952407ae | unchanged |
+| useorgx | 1 @ 12b00c865c80 | 1 @ 12b00c865c80 | unchanged |
 | veraison | 1 @ 97931cbba9f1 | 1 @ 97931cbba9f1 | unchanged |

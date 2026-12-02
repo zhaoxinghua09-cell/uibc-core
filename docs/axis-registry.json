@@ -126,6 +126,20 @@
    "status": "unresolved",
    "reason": "no public address recorded; never opened from this project",
    "first_seen": "2026-11-29"
+  },
+  {
+   "name": "useorgx/agent-work-receipt",
+   "url": "https://github.com/useorgx/agent-work-receipt",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "found_by": "round 73: found by searching for peers; the receipt schema, deterministic validator and offline verifier"
+  },
+  {
+   "name": "vaara",
+   "url": "https://github.com/vaaraio/vaara",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "found_by": "round 73: found by searching for peers; recomputable decision receipts with per-profile conformance vectors and checkers that import no issuer"
   }
  ]
 }

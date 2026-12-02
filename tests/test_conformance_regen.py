@@ -85,7 +85,8 @@ def test_both_platforms_share_one_head_and_one_ruler():
     assert d["repo_head"] == json.loads(REPORT.read_text(encoding="utf-8"))["repo_head"]
 
 
-@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="the generator walks git-tracked files; without .git the diff reads 0")
+@pytest.mark.skipif(not (ROOT / ".git").exists() or sys.platform not in EXPECTED,
+                    reason="needs .git (the generator walks tracked files) and a reading taken on this platform")
 def test_the_gap_is_this_platforms_number():
     """The committed report must agree with the pinned row for this platform.
 

@@ -61,8 +61,14 @@ def copy_tree(tmp_path):
     return dst
 
 
+@pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
 def test_ci_actually_spells_out_its_gates():
-    """If this fails, ci.yml changed shape and the runner below stops seeing the gates."""
+    """If this fails, ci.yml changed shape and the runner below stops seeing the gates.
+
+    Guarded like its siblings: the sdist ships `tests/` but not `.github/`, so without
+    this marker the shape check runs against [] and fails where ci.yml simply is not
+    (measured: sdist-self-check red on 3cf3ab3, 1 failed / 2690 passed).
+    """
     cmds = ci_gate_commands()
     assert len(cmds) >= 5, cmds
     assert any("--gate docs/repro-axis-snapshot.json" in c for c in cmds)

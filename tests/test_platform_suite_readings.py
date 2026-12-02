@@ -49,4 +49,46 @@ def test_the_unmeasured_things_are_named_rather_than_left_empty():
     d = _doc()
     assert d["not_measured"]["windows_full_suite_at_this_head"].strip()
     assert d["not_measured"]["darwin_conformance_regen"].strip()
+    assert d["not_measured"]["macos_skip_names"].strip()
     assert "010bca37f42fac97b834664b9b5f5bdea5345f4a" in d["head"]["commit"]
+
+
+def test_the_recheck_is_read_the_same_way_as_the_first_rows():
+    """A number pinned at one commit is a snapshot; a number re-read at the pushed head is a pin.
+
+    Same rules as the first rows: one row per platform, every row traceable to a job id.
+    """
+    d = _doc()
+    rc = d["recheck"]
+    assert len(rc["commit"]) == 40 and all(c in "0123456789abcdef" for c in rc["commit"]), (
+        "the recheck has to name the full commit it was read at, not a branch or a short sha")
+    assert rc["commit"] != d["head"]["commit"], (
+        "the recheck is supposed to be a second head, not the same commit twice")
+    assert {r["platform"] for r in rc["rows"]} == {"linux", "macos"}
+    for r in rc["rows"]:
+        assert isinstance(r["passed"], int) and r["passed"] > 0
+        assert isinstance(r["skipped"], int) and r["skipped"] >= 0
+        assert r["job_ids"], "%s (recheck): no job id" % r["platform"]
+        assert all(isinstance(v, int) for v in r["job_ids"].values())
+        assert set(r["job_ids"]) == set(r["python"])
+
+
+def test_the_two_heads_agree_on_the_gap_and_on_what_was_added():
+    """If a commit adds tests, both platforms must gain the same number of passes.
+
+    If one platform gained and the other did not, the suite is not the same suite on
+    both rows and the gap in this file is measuring the wrong thing.
+    """
+    d = _doc()
+    first = {r["platform"]: r for r in d["rows"]}
+    again = {r["platform"]: r for r in d["recheck"]["rows"]}
+    gap_first = first["macos"]["passed"] - first["linux"]["passed"]
+    gap_again = again["macos"]["passed"] - again["linux"]["passed"]
+    assert gap_first == gap_again == d["delta"]["passed"] == d["recheck"]["delta"]["passed"], (
+        "the platform gap moved between heads: %r then %r" % (gap_first, gap_again))
+    for p in ("linux", "macos"):
+        assert again[p]["passed"] - first[p]["passed"] == again["linux"]["passed"] - first["linux"]["passed"], (
+            "%s did not gain the same number of passes as the other platform - the two heads "
+            "did not run the same suite" % p)
+        assert again[p]["skipped"] == first[p]["skipped"], (
+            "%s: skipped count changed between heads without being explained" % p)

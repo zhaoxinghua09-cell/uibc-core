@@ -2,7 +2,11 @@
  "checked": "2026-12-02",
  "method": "one web search per name, reading what came back rather than trusting the name",
  "why": "the registry carries five rows with status unresolved; a row without an address is a name on a ledger, not an object anyone can score, and after a few rounds nobody remembers which ones were looked for",
- "verdicts_allowed": ["repo_found", "exists_no_public_repo", "no_public_address"],
+ "verdicts_allowed": [
+  "repo_found",
+  "exists_no_public_repo",
+  "no_public_address"
+ ],
  "limit": "a null result is a record of one search on one day, not a proof that no such object exists",
  "rows": [
   {
@@ -52,6 +56,27 @@
     "https://www.ietf.org/archive/id/1id-abstracts.txt - COSE receipts / Merkle proofs drafts, adjacent subject, different name"
    ],
    "note": "the acronym does not resolve to anything; the search returns adjacent standards instead. Same proposal: drop the row."
+  },
+  {
+   "name": "attesthook",
+   "query": "attesthook agent test claim proof receipt",
+   "verdict": "repo_found",
+   "found": "https://github.com/black-leg-nameko/attesthook",
+   "note": "found by search, verified by git ls-remote 2b525a7e, then cloned and ran its 31 tests read-only on 2026-12-03"
+  },
+  {
+   "name": "AtlaSent action",
+   "query": "AtlaSent signed decision receipt action",
+   "verdict": "repo_found",
+   "found": "https://github.com/Atlasent/atlasent-action",
+   "note": "found by search, verified by git ls-remote 91e85b6e; not cloned, so nothing about its tests is measured"
+  },
+  {
+   "name": "exochain",
+   "query": "exochain agent passport receipt",
+   "verdict": "repo_found",
+   "found": "https://github.com/exochain/exochain",
+   "note": "found by search, verified by git ls-remote 195e5a60; not cloned, so nothing about its tests is measured"
   }
  ],
  "proposals": [

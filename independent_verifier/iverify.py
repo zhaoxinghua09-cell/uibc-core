@@ -42,7 +42,6 @@ NOT_CHECKED_ALWAYS = [
     ("strict base64", "strict base64 of identity notes"),
     ("attestation closure", "attestation closure"),
     ("duplicate JSON member", "duplicate JSON member names"),
-    ("duplicate evidence_id", "duplicate evidence identifiers"),
     ("behavioral", "behavioral evaluation"),
     ("memory fidelity", "memory fidelity/continuity"),
     ("anchor", "anchor resolution"),
@@ -609,9 +608,9 @@ def independent_verify(package_dir: str, key: bytes = None,
             "scope": ("Structure, identity consistency, lifecycle state machine, evidence "
                       "content hashes, evidence index metadata, value-level validity of "
                       "timestamps and event identifiers, and the seal signature, "
-                      "using rules V1-V10 only."),
+                      "using rules V1-V11 only."),
             "limitations": [
-                "Rules V1-V9 cover nine of the checks the reference implements; the rest "
+                "Rules V1-V11 cover some of the checks the reference implements; the rest "
                 "are declared not checked rather than assumed clean.",
                 "HMAC seals are symmetric: verification needs the owner key. Ed25519 "
                 "seals are third-party verifiable with the key recorded in the seal.",

@@ -127,3 +127,26 @@ checked against.
 - **what changed in the ordering**: nothing among the competitors; our own row moved from third
   equal (3/4) to tied first (4/4) with `ccs-vectors`. Two objects on 4/4 is still not a contest.
 - **check against**: `docs/SNAPSHOT-DELTA.md`, `docs/snapshot-delta-20261202.json`
+
+## E9 — round 75 kept declaring a blindness it had just cured
+
+- **found in**: round 75, in CI (`test (3.12)` red on "declines to judge 9"), then reproduced
+  locally with `python tools/oracle_check.py`
+- **wrong**: two sentences, in code and in a document, both saying the second implementation
+  cannot judge `duplicate evidence_id`. `independent_verifier/iverify.py` still carried it in
+  `NOT_CHECKED_ALWAYS`, and `docs/ORACLE.md` still listed it among the artefacts the scope
+  guard declines on. V11 judges it now. A false limitation is the same defect as an overclaim:
+  a report that understates its own reach cannot be trusted about its gaps either.
+- **right**: the standing non-goal is gone; the guard reason list already had it removed.
+  Three stale labels went with it: `NOT_CHECKED_ALWAYS`, `tools/oracle_check.py`'s rule list
+  (said nine, printed "9 (V1..V9)" while V10/V11 answered), and the embedded verifier's
+  `check_vocabulary` (a literal "V1-V9" shipped into packages). The vocabulary is now derived
+  from the ids that answered; the rule list lists eleven and S12 gets its pair, 7 of 19.
+  Measured afterwards: the second implementation declines on **8** of the 18 hostile packages
+  (was 9), declares **10** things it did not check (was 11), of which **6** are absent from
+  the reference's list (was 7).
+- **what it changed in the numbers**: nothing in the grading (37/58 unchanged). The
+  published pair count moved 6 -> 7 because S12 finally had a rule to pair with, not because
+  two implementations were found to say the same thing twice.
+- **check against**: `python tools/oracle_check.py` output, `tests/test_oracle.py`,
+  `docs/ORACLE.md`

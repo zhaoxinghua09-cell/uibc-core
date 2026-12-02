@@ -32,12 +32,14 @@ from uibc_core import cli as ucli                        # noqa: E402
 from iverify import independent_verify                   # noqa: E402
 import outsider_audit as oa                              # noqa: E402  (mutations only)
 
-V_TO_S = {"V1": "S1", "V2": "S2", "V3": "S3", "V4": "S4", "V5": "S5", "V6": "S6"}
-# What the independent implementation emits as of v1.1. It is not V1-V6 only: three parity
-# rules were added after the benchmark corpus showed it missing them, and they pair with
-# parts of S1/S7/S8 rather than with whole checks. Counting nine rules as "nine checks
-# covered" would be the same overclaim this repository keeps catching in others.
-IND_RULES = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9"]
+V_TO_S = {"V1": "S1", "V2": "S2", "V3": "S3", "V4": "S4", "V5": "S5", "V6": "S6",
+          "V10": "S12", "V11": "S12"}
+# Rules the independent implementation emits: V1-V6 answer a whole reference check, V10/V11
+# answer one S12 sub-family between them. V7-V9 were added when the benchmark corpus showed
+# the verifier missing S1/S7/S8, but they pair with *parts* of those checks, so they are not
+# counted as coverage - counting nine rules as "nine checks covered" would be the same
+# overclaim this repository keeps catching in others.
+IND_RULES = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11"]
 
 # case name, mutation, expected top-level verdict, expected FIRST failing check in strict mode
 ORACLE = [
@@ -843,9 +845,13 @@ def main():
           % (len(observed), ", ".join(observed)))
     print("rules the independent implementation emits: %d (%s)"
           % (len(ind_rules), ", ".join(ind_rules)))
+    by_s = {}
+    for v in mapped:
+        by_s.setdefault(V_TO_S[v], []).append(v)
     print("exact id-mapped pairs (CHECK_MAP): %d of %d (%s)"
-          % (len(mapped), len(observed),
-             ", ".join("%s->%s" % (V_TO_S[k], k) for k in mapped)))
+          % (len(by_s), len(observed),
+             ", ".join("%s->%s" % (s, "+".join(by_s[s])) for s in
+                       sorted(by_s, key=lambda i: int(i[1:]) if i[1:].isdigit() else 0))))
     print("unmapped independent rules: %s - these pair with parts of S1/S7/S8, "
           "not with whole checks, so they are not counted as coverage"
           % (", ".join(r for r in ind_rules if r not in V_TO_S) or "none"))

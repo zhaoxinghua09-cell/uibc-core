@@ -27,3 +27,17 @@ checked against.
 - **right**: `docs/AXIS-BOARD.md` is generated from both sources with `--check`; the two
   documents are still the sources of truth, the board is only a view
 - **check against**: `python tools/render_axis_board.py --check`
+
+## E3 — round 70's 4/4 was provisional; as of round 71 it is inside the snapshot
+
+- **found in**: round 71, when the snapshot was re-measured over all fifteen objects
+- **wrong**: round 70 said our 4/4 "is not a registry change" and must not be compared with a 3
+  taken the day before. True at the time, but it left the reader with two numbers of different
+  standing and no date on which they could meet.
+- **right**: the snapshot taken at 07:43:22Z on the same day records uibc-core at 4/4, head
+  `88b9952407ae`, entry `[repro.sh, reproduce.py]`, and every other row at the same head it had
+  at 02:53:28Z. The 3 is now archived at `docs/repro-axis-snapshot-20261202T0253Z.json`, not
+  overwritten.
+- **what changed in the ordering**: nothing among the competitors; our own row moved from third
+  equal (3/4) to tied first (4/4) with `ccs-vectors`. Two objects on 4/4 is still not a contest.
+- **check against**: `docs/SNAPSHOT-DELTA.md`, `docs/snapshot-delta-20261202.json`

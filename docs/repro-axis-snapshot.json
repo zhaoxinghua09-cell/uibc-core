@@ -1,24 +1,27 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T02:53:28Z",
+ "measured_at_utc": "2026-12-02T07:43:22Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
   {
    "status": "OK",
-   "head": "a2dd0f4b5415",
-   "files": 2599,
-   "via": "ssh",
+   "head": "88b9952407ae",
+   "files": 2636,
+   "via": "https",
    "ci": 19,
    "corpus": 792,
-   "entry": [],
+   "entry": [
+    "repro.sh",
+    "reproduce.py"
+   ],
    "sums": [
     ".github/workflows/manifest-verify-demo.yml",
     "MANIFEST.in",
     "ai/manifest.json"
    ],
-   "score": 3,
+   "score": 4,
    "corpus_sample": [
     "conformance/cases/01-the-shipped-package-untouched/evidence/files/action-log.txt",
     "conformance/cases/01-the-shipped-package-untouched/evidence/files/run-summary.txt",
@@ -30,9 +33,9 @@
   },
   {
    "status": "OK",
-   "head": "a51fa205880b",
+   "head": "43d133aa902a",
    "files": 107,
-   "via": "ssh",
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -49,7 +52,7 @@
    "status": "OK",
    "head": "611483bcca01",
    "files": 7663,
-   "via": "ssh",
+   "via": "https",
    "ci": 60,
    "corpus": 215,
    "entry": [],
@@ -72,7 +75,7 @@
    "status": "OK",
    "head": "876749afbe3b",
    "files": 1534,
-   "via": "ssh",
+   "via": "https",
    "ci": 15,
    "corpus": 19,
    "entry": [],
@@ -91,7 +94,7 @@
    "status": "OK",
    "head": "4f0abcd42864",
    "files": 14,
-   "via": "ssh",
+   "via": "https",
    "ci": 4,
    "corpus": 0,
    "entry": [
@@ -108,7 +111,7 @@
    "status": "OK",
    "head": "b598a5810d40",
    "files": 2071,
-   "via": "ssh",
+   "via": "https",
    "ci": 2,
    "corpus": 0,
    "entry": [
@@ -129,7 +132,7 @@
    "status": "OK",
    "head": "d171797fdafb",
    "files": 7,
-   "via": "ssh",
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -144,7 +147,7 @@
    "status": "OK",
    "head": "0139b694bd67",
    "files": 446,
-   "via": "ssh",
+   "via": "https",
    "ci": 1,
    "corpus": 0,
    "entry": [],
@@ -161,7 +164,7 @@
    "status": "OK",
    "head": "5c17f9e15618",
    "files": 2761,
-   "via": "ssh",
+   "via": "https",
    "ci": 17,
    "corpus": 0,
    "entry": [
@@ -178,7 +181,7 @@
    "status": "OK",
    "head": "97931cbba9f1",
    "files": 11,
-   "via": "ssh",
+   "via": "https",
    "ci": 3,
    "corpus": 0,
    "entry": [],
@@ -284,7 +287,7 @@
  "provenance": {
   "tool": "tools/repro_axis.py",
   "tool_sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438",
-  "rows_sha256": "095898e2e97bfc8782e955d20d375cd46abc8d2ab553712c248a5c8b23d6df7d",
+  "rows_sha256": "7a22f310f186fa6268bd3941f032fd5949bb756a88de1ea3ca506b202c2d78ba",
   "rows": 15,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }

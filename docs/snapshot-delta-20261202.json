@@ -1,0 +1,158 @@
+{
+ "old_measured_at": "2026-12-02T02:53:28Z",
+ "new_measured_at": "2026-12-02T07:43:22Z",
+ "only_in_old": [],
+ "only_in_new": [],
+ "rows": [
+  {
+   "name": "agent-passport-system",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "876749afbe3b",
+   "new_head": "876749afbe3b",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "agent2agent-auth-framework",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "4f0abcd42864",
+   "new_head": "4f0abcd42864",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "aikr(我方)",
+   "state": "moved_head_same_score",
+   "old_score": 1,
+   "new_score": 1,
+   "old_head": "a51fa205880b",
+   "new_head": "43d133aa902a",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "atn-prototype",
+   "state": "unchanged",
+   "old_score": 0,
+   "new_score": 0,
+   "old_head": "d171797fdafb",
+   "new_head": "d171797fdafb",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "authzen(OpenID)",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "0139b694bd67",
+   "new_head": "0139b694bd67",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "ccf(Microsoft)",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "5c17f9e15618",
+   "new_head": "5c17f9e15618",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "ccs-vectors(第三方: 守规向量集)",
+   "state": "unchanged",
+   "old_score": 4,
+   "new_score": 4,
+   "old_head": "3b6f8032cb8a",
+   "new_head": "3b6f8032cb8a",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "emilia-protocol",
+   "state": "unchanged",
+   "old_score": 3,
+   "new_score": 3,
+   "old_head": "611483bcca01",
+   "new_head": "611483bcca01",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "hyperledger/aries",
+   "state": "unchanged",
+   "old_score": 0,
+   "new_score": 0,
+   "old_head": "aea26e5a78d1",
+   "new_head": "aea26e5a78d1",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "in-toto attestation",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "50bf01716982",
+   "new_head": "50bf01716982",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "minority-prophet",
+   "state": "unchanged",
+   "old_score": 3,
+   "new_score": 3,
+   "old_head": "b598a5810d40",
+   "new_head": "b598a5810d40",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "sigstore",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "7ad6530c37d9",
+   "new_head": "7ad6530c37d9",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "spiffe/spire",
+   "state": "unchanged",
+   "old_score": 2,
+   "new_score": 2,
+   "old_head": "d510beba3caf",
+   "new_head": "d510beba3caf",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "uibc-core(我方)",
+   "state": "score_changed",
+   "old_score": 3,
+   "new_score": 4,
+   "old_head": "a2dd0f4b5415",
+   "new_head": "88b9952407ae",
+   "old_status": "OK",
+   "new_status": "OK"
+  },
+  {
+   "name": "veraison",
+   "state": "unchanged",
+   "old_score": 1,
+   "new_score": 1,
+   "old_head": "97931cbba9f1",
+   "new_head": "97931cbba9f1",
+   "old_status": "OK",
+   "new_status": "OK"
+  }
+ ]
+}

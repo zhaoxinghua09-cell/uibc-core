@@ -1241,6 +1241,7 @@ docs/SEP2828-CARRIAGE.md
 docs/SETTLEMENT-BOUNDARY.json
 docs/SETTLEMENT-BOUNDARY.md
 docs/SKIPPED.md
+docs/SNAPSHOT-DELTA.md
 docs/SPEC-MUST-INDEX.md
 docs/SPEC-PROPOSAL-v0.1.md
 docs/STRANGER-TRIAL.md
@@ -1355,10 +1356,12 @@ docs/parity-sensitivity.json
 docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
+docs/repro-axis-snapshot-20261202T0253Z.json
 docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/self-remeasure-20261202.json
+docs/snapshot-delta-20261202.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt
@@ -2194,6 +2197,7 @@ tests/test_sep2828_carriage.py
 tests/test_serve_verify.py
 tests/test_settlement_boundary.py
 tests/test_sm2.py
+tests/test_snapshot_delta.py
 tests/test_sources.py
 tests/test_state_collapse.py
 tests/test_status_page.py
@@ -2521,6 +2525,7 @@ tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py
+tools/snapshot_diff.py
 tools/state_collapse.py
 tools/status_page.py
 tools/stranger_competitor_check.py
@@ -2639,3 +2644,18 @@ vectors/bid-resolution-v1.json
 verify-node/README.md
 verify-node/verify_receipt.mjs
 verify.html
+work/r71/agent-passport-system
+work/r71/agent2agent-auth-framewo
+work/r71/aikr-
+work/r71/atn-prototype
+work/r71/authzen-openid-
+work/r71/ccf-microsoft-
+work/r71/ccs-vectors-
+work/r71/emilia-protocol
+work/r71/hyperledger-aries
+work/r71/in-toto-attestation
+work/r71/minority-prophet
+work/r71/sigstore
+work/r71/spiffe-spire
+work/r71/uibc-core-
+work/r71/veraison

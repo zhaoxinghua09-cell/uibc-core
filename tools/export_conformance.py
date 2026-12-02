@@ -43,7 +43,7 @@ _ED_SEED = "5f" * 32
 
 def _seal_with_ed25519(pkg, tmp=None):
     seed_path = tmp or os.path.join(tempfile.mkdtemp(prefix="uibc-seed-"), "ed.seed")
-    with open(seed_path, "w", encoding="ascii") as fh:
+    with open(seed_path, "w", encoding="ascii", newline="\n") as fh:
         fh.write("ed25519:" + _ED_SEED)
     subprocess.run([sys.executable, "-m", "uibc_core.cli", "submit", pkg,
                     "--key", seed_path], check=True, cwd=_REPO, capture_output=True)
@@ -60,7 +60,7 @@ def flip_ed25519_signature(pkg):
         seal = json.load(fh)
     sig = seal["signature"]
     seal["signature"] = ("A" if sig[0] != "A" else "B") + sig[1:]
-    with open(path, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(seal, fh, ensure_ascii=False, indent=2)
 
 
@@ -127,7 +127,7 @@ def build_positive(name, fn, why, index):
             # package the way an owner would", and hand-writing the index got
             # the member name wrong once already.
             body = os.path.join(tmp, "extra-declared.txt")
-            with open(body, "w", encoding="utf-8") as fh:
+            with open(body, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write("declared, therefore legitimate\n")
             subprocess.run([sys.executable, "-m", "uibc_core.cli", "evidence", pkg,
                             "--type", "ACTION", "--file", body],
@@ -248,7 +248,7 @@ def export():
         "cases": cases,
         "skipped": skipped,
     }
-    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
     # No archive is written here. Measured 2026-11-20: this block wrote
     # `uibc-conformance-0.4.0.zip` unconditionally -- it removed the file first -- and

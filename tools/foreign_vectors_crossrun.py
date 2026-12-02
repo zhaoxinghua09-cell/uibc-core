@@ -121,6 +121,80 @@ def _leg_strict(raw_text: str) -> dict:
     return out
 
 
+def _key_binding(doc: dict) -> dict:
+    """Their RFC 7638 thumbprint against ours, computed from the JWK they publish."""
+    from uibc_core.mcp_authz import jwk_thumbprint
+
+    kb = doc.get("key_binding")
+    if not kb:
+        return {"present": False}
+    ours = jwk_thumbprint(kb["jwk"])
+    return {"present": True, "ours": ours, "theirs": kb["rfc7638_thumbprint"],
+            "match": ours == kb["rfc7638_thumbprint"],
+            "thumbprint_input_matches_rule": kb.get("rfc7638_thumbprint_input")
+            == {"crv": kb["jwk"].get("crv"), "kty": kb["jwk"].get("kty"), "x": kb["jwk"].get("x")}
+            or kb.get("rfc7638_thumbprint_input") is None}
+
+
+def _receipt_chain(doc: dict) -> dict:
+    """Their entry hashes, recomputed by our canonicaliser under their own rule.
+
+    The rule is theirs, stated in the fixture: `contentOf(record)` drops `sig`,
+    then canonicalise, then sha256 with a `sha256:` prefix. If our canonicaliser
+    and our reading of that rule are right, the three entry hashes come out
+    byte-equal to the ones they derived with their own implementation.
+    """
+    from uibc_core.canonical import canonicalize
+
+    rc = doc.get("receipt_chain")
+    if not rc:
+        return {"present": False}
+    rows = []
+    gen = rc["genesis_prev_hash"]
+    for i, rec in enumerate(rc["receipts"]):
+        content = {k: v for k, v in rec.items() if k != "sig"}
+        ours = "sha256:" + hashlib.sha256(canonicalize(content)).hexdigest()
+        expected = rc["entry_hashes"][i] if i < len(rc.get("entry_hashes", [])) else None
+        want_prev = gen if i == 0 else rc["entry_hashes"][i - 1]
+        rows.append({"seq": rec.get("seq"), "entry_hash_match": ours == expected,
+                     "hash": ours, "expected": expected,
+                     "prev_link_ok": rec.get("prev_hash") == want_prev})
+    head = rc.get("checkpoint_example", {}).get("head_hash")
+    return {"present": True, "rows": rows,
+            "checkpoint_head_matches_last": head == rc["entry_hashes"][-1],
+            "all_match": all(r["entry_hash_match"] and r["prev_link_ok"] for r in rows)
+            and head == rc["entry_hashes"][-1]}
+
+
+def _negative(doc: dict) -> list:
+    """The one negative vector that can be run without a real signature.
+
+    N2 hands over a signature whose S is >= L. A verifier that recomputes over
+    such a signature instead of refusing it will hash a re-encoded receipt and
+    disagree with everyone else; so the check is "does our verifier refuse it",
+    with an arbitrary message (the refusal must be about the encoding, not the
+    content).
+    """
+    import base64
+
+    from uibc_core.ed25519 import verify as ed25519_verify
+
+    rows = []
+    for n in doc.get("negative", []):
+        if n.get("name") != "N2_high_S_malleability":
+            rows.append({"id": n.get("name"), "run": False,
+                         "reason": "needs a real signature and a resolved key; not run here"})
+            continue
+        sig = base64.urlsafe_b64decode(n["sig_b64u"] + "=" * (-len(n["sig_b64u"]) % 4))
+        x = doc["receipt_chain"]["signing_jwk_public"]["x"]
+        pub = base64.urlsafe_b64decode(x + "=" * (-len(x) % 4))
+        verdict = ed25519_verify(pub, b"", sig)
+        rows.append({"id": n["name"], "run": True, "our_verifier_returns": bool(verdict),
+                     "refused": verdict is False,
+                     "theirs": n.get("expected")})
+    return rows
+
+
 def measure(vectors_path: Path) -> dict:
     doc = json.loads(vectors_path.read_text(encoding="utf-8"))
     vecs = []
@@ -182,8 +256,11 @@ def measure(vectors_path: Path) -> dict:
             "vocabulary_same": (v.get("expected_reason", "") in str(ours["strict_ingest"].get("detail", ""))),
         })
 
+    res_kb = _key_binding(doc)
+    chain = _receipt_chain(doc)
+    neg = _negative(doc)
+
     return {
-        "what": "a foreign vector file run through our implementations, against the foreign file's own expected hashes",
         "vectors_file": str(vectors_path),
         "vector_count": len(rows),
         "comparable": sum(1 for r in rows if r["comparable"]),
@@ -191,6 +268,9 @@ def measure(vectors_path: Path) -> dict:
         "js_source_sha256": js.get("source_sha256"),
         "rows": rows,
         "strict_parse": strict_rows,
+        "key_binding": _key_binding(doc),
+        "receipt_chain": _receipt_chain(doc),
+        "negative": _negative(doc),
         "per_leg": per_leg,
         "summary": {"match_all_legs": sum(1 for r in rows if r["comparable"] and all(x == "match" for x in r["verdict"].values())),
                     "mismatch": bad,
@@ -198,7 +278,11 @@ def measure(vectors_path: Path) -> dict:
                     "unrecorded_mismatch": [b for b in bad if b not in KNOWN_DIVERGENCES],
                     "strict_parse_both_reject": [r["id"] for r in strict_rows if r["verdict_parity"]],
                     "strict_parse_not_both_reject": [r["id"] for r in strict_rows if not r["verdict_parity"]],
-                    "reason_vocabulary_same": [r["id"] for r in strict_rows if r["vocabulary_same"]]},
+                    "reason_vocabulary_same": [r["id"] for r in strict_rows if r["vocabulary_same"]],
+                    "key_binding_match": bool(res_kb.get("match")),
+                    "receipt_chain_all_match": bool(chain.get("all_match")),
+                    "negative_refused": [r["id"] for r in neg if r.get("run") and r.get("refused")],
+                    "negative_not_run": [r["id"] for r in neg if not r.get("run")]},
         "limit": ("the vectors are the neighbour's, the expectations are the neighbour's, the run is ours. "
                   "This shows their published bytes and our bytes coincide; it does not show that they ran "
                   "our file, and it is not a third-party test of us."),

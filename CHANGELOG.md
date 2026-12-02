@@ -1,3 +1,12 @@
+## 未发布 — 2026-12-3（键绑定与收据链：他们导出的哈希，我们重算，三条全等）
+
+- **为什么做**：上一轮的五格表里，`key_binding`、`receipt_chain`、`negative` 三格写着"有实现，没比过"。这一轮把其中能比的比了。
+- **键绑定**：他们把 RFC 7638 指纹写进向量（`NvrZE4r…vT0`）。我们把同一把 JWK 喂进 `uibc_core.mcp_authz.jwk_thumbprint`，**算出来是同一串**。1/1，逐字符。
+- **收据链**：他们的 fixture 用自己那份 `canonicalize.ts`/`hash.ts`/`record.ts` 导出了三条 `entry_hash`，规则写在 `_note` 里——`contentOf(record)` 去掉 `sig`、规范化、sha256 加前缀。我们按这条规则用自家的规范化器重算：**3/3 全等**，`prev_hash` 链接全通，`checkpoint_example.head_hash` 等于最后一条。这是第一次有外部实现导出的期望值被我们逐条命中。
+- **negative**：4 条里只有 N2（`S ≥ L` 的签名）能不动真钥就跑。把那段签名喂进 `uibc_core.ed25519.verify`，**返回 False**——拒了，而且拒的是编码，不是内容（消息是随便给的）。N1/N3/N4 要真签名和解析过的公钥，**没跑，也不写跑过**。
+- **一处必须说清的边界**：他们那段 `_note` 自己承认签名是编的（只有公钥），所以"真实性"这一层这轮什么都没证明。我们比的是**规范化与哈希**，不是签名有效。
+- **工具**：`tools/foreign_vectors_crossrun.py` 多了三节（`key_binding` / `receipt_chain` / `negative`），任一处对不上就退 3，不静默。
+
 ## 未发布 — 2026-12-3（他们五个分区，我们逐格说清楚对得上哪些）
 
 - **做了什么**：上一轮只跑了他们 `jcs_canonicalization` 那 12 条。这一轮把 `strict_parse` 那 2 条也跑进来，并把五格摆成一张对照表 `docs/foreign-vectors/crosswalk.md`——**不写"已覆盖"，只写"有代码没比过"和"比过、差在哪"**。

@@ -1,19 +1,20 @@
-# 他们家五个分区，我们家对得上哪些
+# 他们家五个分区，我们家逐格跑过什么
 
 对象：`docs/foreign-vectors/chirindo-vectors-v1.json`（`LembaGang/chirindo` @ `a885f850`）。
 
-这张表只回答一件事：**他们的每个分区，我们有没有能跑的东西**。不回答"谁更好"，也不给分——分数在尺子（`tools/repro_axis.py`）那边，四个文件名的事情，跟语义覆盖无关。
+这张表只回答一件事：**他们的每个分区，我们跑过没有、跑出来对不对得上**。不回答"谁更好"，也不给分——分数在尺子（`tools/repro_axis.py`）那边，那是四个文件名的事，跟语义覆盖无关。
 
-| 他们分区 | 他们测什么 | 我们家对得上的 | 覆盖到什么程度 |
+| 他们分区 | 他们测什么 | 我们的实现 | 2026-12-03 实测 |
 |---|---|---|---|
-| `jcs_canonicalization` | 12 条 JCS 字节（含 UTF-16 键序、ES6 数字、NFC/NFD、空容器） | `uibc_core.canonical`、`independent_verifier.iverify`、`tools/verify-js` | **逐条比过哈希**：两条 Python 腿 10/10 可比向量（另 2 条无期望字节），JS 腿 9/10（`2^53` 处拒），见 `docs/foreign-vectors-crossrun.json` |
-| `strict_parse` | 2 条必须拒：`2^53+1`、重复成员 | `uibc_core.aee._strict_payload_parse` | **判决对得上（2/2 拒），理由词不同**：他们 `unsafe_number`/`duplicate_member`，我们统一 `payload-not-ijson` + 明细；且 SP1 是裸数字，我们按"不是 JSON 对象"拒，不是按范围拒，解析层单独看是放过的 |
-| `key_binding` | RFC 7638 JWK 指纹 + 一个 jwks 文档 | 我们多个模块里有 `thumbprint`（`mcp_authz`、`agent_card_receipt`、`key_revocation_list`、`revocation_delta`、`cli`） | **有代码，没比过**：本轮没有把他们那一个 `rfc7638_thumbprint` 喂进来算 |
-| `receipt_chain` | 一条 genesis + receipts 列表 + 签名公钥 | `uibc_core.chain`、`merkle`、`tlog`、`translog` | **有实现，没比过**：他们的收据格式与我们不同（`evidence.action/1`），链不通用，比字节没有意义，能比的是"同一批叶子算出的根" |
-| `negative` | 4 条被篡改的收据（改判决、改链等） | `verify.py` 的各 S 检查 + 我们的 negative 语料 | **有判器，没比过**：要在他们的收据上跑我们的判器，得先写一个适配层，本轮没做 |
+| `jcs_canonicalization` | 12 条 JCS 字节（含 UTF-16 键序、ES6 数字、NFC/NFD、空容器） | `uibc_core.canonical` / `independent_verifier.iverify` / `tools/verify-js` | 两条 Python 腿 **10/10** 可比向量（另 2 条无期望字节）；JS 腿 **9/10**（`2^53` 处拒，已登记） |
+| `strict_parse` | 2 条必须拒：`2^53+1`、重复成员 | `uibc_core.aee._strict_payload_parse` | 判决 **2/2 拒**；理由词不同（他们分类码，我们一个笼统码 + 明细）；SP1 是按"不是 JSON 对象"拒的，不是按范围 |
+| `key_binding` | RFC 7638 JWK 指纹 + 一个 jwks 文档 | `uibc_core.mcp_authz.jwk_thumbprint` | **对上了**：算出来 `NvrZE4r…vT0`，与他们发布的值同一串 |
+| `receipt_chain` | genesis + 3 条收据 + checkpoint | `uibc_core.canonical` + 他们的 `contentOf` 规则（去掉 `sig` 再规范化） | **3/3 对上**：三条 entry hash 逐条相等，prev 链接全通，checkpoint head 等于最后一条 |
+| `negative` | 4 条被篡改/畸形收据 | `uibc_core.ed25519.verify` | **N2 拒了**（S ≥ L 的签名）；N1/N3/N4 未跑（要真签名与解析过的公钥，本轮没造） |
 
-## 结论（就说这三句）
+## 结论（四句）
 
-1. 能逐字节比的，只有规范化那一格：两条 Python 腿全对，JS 腿差一格且已登记。
-2. 能比判决、不能比理由词的，是严格摄入那一格：2/2 都拒，但我们的拒绝码是**一个笼统码 + 明细**，他们的是**分类码**——要真的对齐，得有一张码表，不是改一行。
-3. 剩下三格（键绑定、收据链、negative）我们**有实现、没比过**。这三格是本轮之后的活，不写"已覆盖"。
+1. 逐字节能比的，只有规范化那一格：两条 Python 腿全对，JS 腿差一格且已登记。
+2. 判决能比、理由词不能比的，是严格摄入那一格：2/2 都拒，但拒绝码体系不同，对齐要一张码表，不是改一行。
+3. **键绑定与收据链这两格，本轮真跑通了**：他们用自己的实现导出 entry hash，我们用我们的规范化器按他们的规则重算，三条全等——这是第一次有外部实现的期望值被我们逐条命中，而不是自己跟自己对。
+4. `negative` 只跑了不依赖真签名的那一条（N2）。另外三条要真签名和解析过的公钥，**没跑就不写跑过**。

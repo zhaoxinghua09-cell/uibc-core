@@ -1,5 +1,4 @@
 {
- "what": "a foreign vector file run through our implementations, against the foreign file's own expected hashes",
  "vectors_file": "docs\\foreign-vectors\\chirindo-vectors-v1.json",
  "vector_count": 12,
  "comparable": 10,
@@ -220,6 +219,65 @@
    "vocabulary_same": false
   }
  ],
+ "key_binding": {
+  "present": true,
+  "ours": "NvrZE4rGdm3rW7l4aFU_Y4r_KGtb8s-b6BAxEdC-vT0",
+  "theirs": "NvrZE4rGdm3rW7l4aFU_Y4r_KGtb8s-b6BAxEdC-vT0",
+  "match": true,
+  "thumbprint_input_matches_rule": false
+ },
+ "receipt_chain": {
+  "present": true,
+  "rows": [
+   {
+    "seq": 0,
+    "entry_hash_match": true,
+    "hash": "sha256:6b8f2464ff5a5200b77bf1ffc9e80aa0dedad74a71005922cd00976436d0d2f4",
+    "expected": "sha256:6b8f2464ff5a5200b77bf1ffc9e80aa0dedad74a71005922cd00976436d0d2f4",
+    "prev_link_ok": true
+   },
+   {
+    "seq": 1,
+    "entry_hash_match": true,
+    "hash": "sha256:82f8c644d1d347f75a5961de93331e6400fd8c3ba5e8459b0289efff6d3852d3",
+    "expected": "sha256:82f8c644d1d347f75a5961de93331e6400fd8c3ba5e8459b0289efff6d3852d3",
+    "prev_link_ok": true
+   },
+   {
+    "seq": 2,
+    "entry_hash_match": true,
+    "hash": "sha256:37cf65da9b5230ba5b664a4e73c5fa6a2710da4cd7e83e6ee917ed90258a6080",
+    "expected": "sha256:37cf65da9b5230ba5b664a4e73c5fa6a2710da4cd7e83e6ee917ed90258a6080",
+    "prev_link_ok": true
+   }
+  ],
+  "checkpoint_head_matches_last": true,
+  "all_match": true
+ },
+ "negative": [
+  {
+   "id": "N1_tampered_decision",
+   "run": false,
+   "reason": "needs a real signature and a resolved key; not run here"
+  },
+  {
+   "id": "N2_high_S_malleability",
+   "run": true,
+   "our_verifier_returns": false,
+   "refused": true,
+   "theirs": "REJECTED (RFC 8032 5.1.7 requires S < L)"
+  },
+  {
+   "id": "N3_seq_gap",
+   "run": false,
+   "reason": "needs a real signature and a resolved key; not run here"
+  },
+  {
+   "id": "N4_thumbprint_mismatch",
+   "run": false,
+   "reason": "needs a real signature and a resolved key; not run here"
+  }
+ ],
  "per_leg": {
   "uibc_core": "10/10",
   "iverify": "10/10",
@@ -239,7 +297,17 @@
    "SP2_duplicate_member_REJECT"
   ],
   "strict_parse_not_both_reject": [],
-  "reason_vocabulary_same": []
+  "reason_vocabulary_same": [],
+  "key_binding_match": true,
+  "receipt_chain_all_match": true,
+  "negative_refused": [
+   "N2_high_S_malleability"
+  ],
+  "negative_not_run": [
+   "N1_tampered_decision",
+   "N3_seq_gap",
+   "N4_thumbprint_mismatch"
+  ]
  },
  "limit": "the vectors are the neighbour's, the expectations are the neighbour's, the run is ours. This shows their published bytes and our bytes coincide; it does not show that they ran our file, and it is not a third-party test of us."
 }

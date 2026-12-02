@@ -78,6 +78,38 @@ def test_the_reason_words_differ_and_that_is_written_down():
     assert res["summary"]["reason_vocabulary_same"] == []
 
 
+def test_key_binding_thumbprint_matches_theirs():
+    res = fx.measure(VECTORS)
+    assert res["key_binding"]["present"] is True
+    assert res["key_binding"]["match"] is True
+    assert res["key_binding"]["ours"] == res["key_binding"]["theirs"]
+
+
+def test_their_entry_hashes_come_out_equal_under_our_canonicaliser():
+    res = fx.measure(VECTORS)
+    chain = res["receipt_chain"]
+    assert chain["present"] is True
+    assert len(chain["rows"]) == 3
+    assert all(r["entry_hash_match"] for r in chain["rows"])
+    assert all(r["prev_link_ok"] for r in chain["rows"])
+    assert chain["checkpoint_head_matches_last"] is True
+    assert res["summary"]["receipt_chain_all_match"] is True
+
+
+def test_our_verifier_refuses_the_malleable_signature():
+    res = fx.measure(VECTORS)
+    n2 = [r for r in res["negative"] if r["id"] == "N2_high_S_malleability"][0]
+    assert n2["run"] is True
+    assert n2["refused"] is True
+    assert res["summary"]["negative_refused"] == ["N2_high_S_malleability"]
+
+
+def test_the_three_negatives_that_need_a_real_key_are_not_counted_as_run():
+    res = fx.measure(VECTORS)
+    assert res["summary"]["negative_not_run"] == [
+        "N1_tampered_decision", "N3_seq_gap", "N4_thumbprint_mismatch"]
+
+
 def test_the_tool_exits_green_while_every_mismatch_is_written_down(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "foreign_vectors_crossrun.py"),
                         "--vectors", str(VECTORS), "--out", str(tmp_path / "fx.json")],

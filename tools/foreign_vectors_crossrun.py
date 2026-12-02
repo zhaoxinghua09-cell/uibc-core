@@ -105,7 +105,7 @@ def measure(vectors_path: Path) -> dict:
         try:
             parsed[v["id"]] = json.loads(v["raw"])
             js_items.append({"id": v["id"], "json": v["raw"]})
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             parsed[v["id"]] = None
             js_items.append({"id": v["id"], "json": "null"})
 

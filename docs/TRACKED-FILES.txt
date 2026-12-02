@@ -1368,7 +1368,9 @@ docs/repro-axis-snapshot-20261202T0743Z.json
 docs/repro-axis-snapshot-20261202T0808Z.json
 docs/repro-axis-snapshot-20261202T0825Z.json
 docs/repro-axis-snapshot-20261202T1028Z.json
+docs/repro-axis-snapshot-20261202T1355Z.json
 docs/repro-axis-snapshot.json
+docs/repro-axis-snapshot.new.json
 docs/rulers/repro_axis-aac8881bf120.py
 docs/rulers/repro_axis-c7bb17e3c4dd.py
 docs/samples/eqms-sample-1.json
@@ -1376,6 +1378,7 @@ docs/samples/eqms-verdict-1.json
 docs/self-remeasure-20261202.json
 docs/snapshot-delta-20261202-r79.json
 docs/snapshot-delta-20261202-r85.json
+docs/snapshot-delta-20261202-r88.json
 docs/snapshot-delta-20261202.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
@@ -2171,6 +2174,7 @@ tests/test_publisher_attestation.py
 tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
+tests/test_reachability_class.py
 tests/test_readme_crosswalk_counts.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_view.py

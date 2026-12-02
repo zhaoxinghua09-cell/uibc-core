@@ -68,6 +68,23 @@ REPOS = [
     # dev-prathap/ATTEST - "Decide / Gate / Verify / Attest", a ledger with a hash chain and
     # two SDKs that verify each other's ledgers. Its own claim is the same shape as aikr's.
     ("ATTEST(attestlayer)", "https://github.com/dev-prathap/ATTEST", "main"),
+
+    # Round 81 recorded twelve objects as found-in-space and not measured, in
+    # docs/candidate-queue.json with a 30-day limit. Round 82 measures them, which is
+    # what the queue was for: the sharpest one, aer-1, was invisible to the GitHub
+    # repository search for twelve rounds because it is on GitLab.
+    ("aer-1(gitlab)", "https://gitlab.com/rambozambodotdev/aer1", "main"),
+    ("agent-receipt-verify", "https://github.com/holistis/agent-receipt-verify", "main"),
+    ("agentreceipt", "https://github.com/Ayushpund/agentreceipt", "main"),
+    ("agent-receipt-kit", "https://github.com/lkopietz3-byte/agent-receipt-kit", "main"),
+    ("receiptchain", "https://github.com/CloudCorpRecords/receiptchain", "main"),
+    ("getstub/recipes", "https://github.com/getstub/recipes", "main"),
+    ("sar-sdk", "https://github.com/xmandate-ai/sar-sdk", "main"),
+    ("sar-envelope", "https://github.com/nutstrut/sar-envelope", "main"),
+    ("aptos-inference-sdk", "https://github.com/aptos-labs/aptos-inference-sdk-ts", "main"),
+    ("GRC_Claw", "https://github.com/AAH20/GRC_Claw", "main"),
+    ("credo-ts-internal", "https://github.com/VeriDID/credo-ts-internal", "main"),
+    ("credo-ts(OpenWallet)", "https://github.com/openwallet-foundation/credo-ts", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")

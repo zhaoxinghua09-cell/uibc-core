@@ -78,11 +78,11 @@
   {
    "name": "ccf(Microsoft)",
    "score": 2,
-   "head_now": "fba92a796d30",
-   "head_in_snapshot": "fba92a796d30",
+   "head_now": "3e6c4423743d",
+   "head_in_snapshot": "3e6c4423743d",
    "head_matches": true,
    "thin": [],
-   "files": 2762
+   "files": 2773
   },
   {
    "name": "veraison",
@@ -182,10 +182,100 @@
    "head_matches": true,
    "thin": [],
    "files": 266
+  },
+  {
+   "name": "aer-1(gitlab)",
+   "score": 0,
+   "head_now": "3b5a701fa619",
+   "head_in_snapshot": "3b5a701fa619",
+   "head_matches": true,
+   "thin": [],
+   "files": 333
+  },
+  {
+   "name": "agent-receipt-verify",
+   "score": 3,
+   "head_now": "59ea88092d82",
+   "head_in_snapshot": "59ea88092d82",
+   "head_matches": true,
+   "thin": [],
+   "files": 417
+  },
+  {
+   "name": "agent-receipt-kit",
+   "score": 1,
+   "head_now": "0d3c6524f89d",
+   "head_in_snapshot": "0d3c6524f89d",
+   "head_matches": true,
+   "thin": [],
+   "files": 42
+  },
+  {
+   "name": "receiptchain",
+   "score": 1,
+   "head_now": "032aaf94bfe6",
+   "head_in_snapshot": "032aaf94bfe6",
+   "head_matches": true,
+   "thin": [],
+   "files": 20
+  },
+  {
+   "name": "getstub/recipes",
+   "score": 1,
+   "head_now": "fd6e562ef0ef",
+   "head_in_snapshot": "fd6e562ef0ef",
+   "head_matches": true,
+   "thin": [],
+   "files": 62
+  },
+  {
+   "name": "sar-sdk",
+   "score": 1,
+   "head_now": "e0dacc98e7b0",
+   "head_in_snapshot": "e0dacc98e7b0",
+   "head_matches": true,
+   "thin": [],
+   "files": 32
+  },
+  {
+   "name": "sar-envelope",
+   "score": 0,
+   "head_now": "efc029fb1454",
+   "head_in_snapshot": "efc029fb1454",
+   "head_matches": true,
+   "thin": [],
+   "files": 27
+  },
+  {
+   "name": "aptos-inference-sdk",
+   "score": 1,
+   "head_now": "0eddd1898243",
+   "head_in_snapshot": "0eddd1898243",
+   "head_matches": true,
+   "thin": [],
+   "files": 60
+  },
+  {
+   "name": "GRC_Claw",
+   "score": 1,
+   "head_now": "5d7c7dd3cd19",
+   "head_in_snapshot": "5d7c7dd3cd19",
+   "head_matches": true,
+   "thin": [],
+   "files": 18187
+  },
+  {
+   "name": "credo-ts(OpenWallet)",
+   "score": 1,
+   "head_now": "da5f4b41459e",
+   "head_in_snapshot": "da5f4b41459e",
+   "head_matches": true,
+   "thin": [],
+   "files": 2644
   }
  ],
  "totals": {
-  "rows": 20,
+  "rows": 30,
   "flagged": 0,
   "points_resting_on_nothing": 0
  },

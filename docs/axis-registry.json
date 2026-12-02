@@ -161,6 +161,90 @@
    "status": "unresolved",
    "reason": "round 73: on PyPI with 58 tests, repository address did not resolve",
    "first_seen": "2026-12-02"
+  },
+  {
+   "name": "aer-1(gitlab)",
+   "url": "https://gitlab.com/rambozambodotdev/aer1",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "agent-receipt-verify",
+   "url": "https://github.com/holistis/agent-receipt-verify",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "agentreceipt",
+   "url": "https://github.com/Ayushpund/agentreceipt",
+   "status": "unresolved",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
+  },
+  {
+   "name": "agent-receipt-kit",
+   "url": "https://github.com/lkopietz3-byte/agent-receipt-kit",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "receiptchain",
+   "url": "https://github.com/CloudCorpRecords/receiptchain",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "getstub/recipes",
+   "url": "https://github.com/getstub/recipes",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "sar-sdk",
+   "url": "https://github.com/xmandate-ai/sar-sdk",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "sar-envelope",
+   "url": "https://github.com/nutstrut/sar-envelope",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "aptos-inference-sdk",
+   "url": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "GRC_Claw",
+   "url": "https://github.com/AAH20/GRC_Claw",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+  },
+  {
+   "name": "credo-ts-internal",
+   "url": "https://github.com/VeriDID/credo-ts-internal",
+   "status": "unresolved",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
+  },
+  {
+   "name": "credo-ts(OpenWallet)",
+   "url": "https://github.com/openwallet-foundation/credo-ts",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
   }
  ]
 }

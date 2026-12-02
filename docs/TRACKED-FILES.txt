@@ -1284,6 +1284,7 @@ docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots
 docs/api-scope.md
 docs/appeals/README.md
+docs/archive/candidate-score-useorgx-20261202.json
 docs/assurance/ADMISSION.md
 docs/assurance/CONFORMANCE-CLARIFICATIONS.md
 docs/assurance/CONVENTION-CROSSWALK.md
@@ -1294,7 +1295,6 @@ docs/assurance/far-profile.json
 docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
-docs/candidate-score-useorgx.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1357,7 +1357,9 @@ docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
 docs/repro-axis-snapshot-20261202T0253Z.json
+docs/repro-axis-snapshot-20261202T0743Z.json
 docs/repro-axis-snapshot.json
+docs/rulers/repro_axis-aac8881bf120.py
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/self-remeasure-20261202.json
@@ -2163,6 +2165,7 @@ tests/test_refusal_reason.py
 tests/test_refusal_reason_corpus.py
 tests/test_register_row.py
 tests/test_registry_census.py
+tests/test_registry_promotion.py
 tests/test_registry_server.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
@@ -2183,6 +2186,7 @@ tests/test_revocation_list.py
 tests/test_revocation_list_corpus.py
 tests/test_revocation_overlay.py
 tests/test_robustness.py
+tests/test_ruler_archive.py
 tests/test_run_all_evidence.py
 tests/test_run_registry.py
 tests/test_run_script_preflight.py

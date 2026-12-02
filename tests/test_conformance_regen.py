@@ -1,0 +1,68 @@
+"""Pin how far the committed conformance fixtures are from what the generator writes.
+
+Round 64 measured that `export_conformance.py` is the only CI command that writes; CI
+runs it and nothing compares the result to what is committed. This file holds the
+number still, so it can only change by a decision.
+
+Measured 2026-12-2 on Windows, commit 68ed61c, same tool: 6 files differ - three
+manifests gain `format_version: 2` and move `min_verifier_version` 0.5.0 -> 0.5.8, two
+signatures and one root move with them. Two runs in two copies are byte-identical, so
+this is staleness, not noise.
+
+On Linux the same tool read 170. Nearly all of those are the CRLF endings the fixtures
+were cut with on Windows plus the evidence roots that hash those bytes - Python's text
+mode picks the newline per platform. The report splits `newline_only_files` from
+`content_files` for exactly this reason, and `docs/EVIDENCE-INDEX.md` is excluded from
+both counts because `build_evidence_index.py --check` already owns it.
+
+The pin below is Windows-only on purpose: the numbers were re-taken after the index
+exclusion only here, so asserting a Linux figure would be quoting a reading from a
+different version of the ruler - the thing round 63 is about.
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORT = ROOT / "docs" / "conformance-regen-report.json"
+
+sys.path.insert(0, str(ROOT / "tools"))
+import conformance_regen_report as crr  # noqa: E402
+
+EXPECTED = {"win32": 6}  # sys.platform keys: platform.system().lower() says "windows", which is no key
+
+
+def test_the_committed_report_adds_up():
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert d["changed_files"] == len(d["changed_paths"])
+    assert d["changed_files"] == d["newline_only_files"] + d["content_files"]
+    assert d["generator"] == "tools/export_conformance.py"
+    assert d["deterministic_two_runs"] is True
+
+
+def test_the_report_names_what_moved_in_the_schema():
+    d = json.loads(REPORT.read_text(encoding="utf-8"))
+    assert "format_version" in d["changed_fields"], "the 0.5.0 manifests gaining format_version 2 is the gap"
+    assert "min_verifier_version" in d["changed_fields"]
+
+
+def test_the_index_output_is_not_counted_as_generator_drift():
+    assert crr.BUILD_INDEX_OUTPUTS == ("docs/EVIDENCE-INDEX.md",)
+
+
+@pytest.mark.skipif(sys.platform not in EXPECTED, reason="reading pinned on Windows only")
+def test_the_gap_is_this_platforms_number():
+    """Pinned: a change here is a decision, not drift.
+
+    If this fails after a regeneration was committed, raise the number in the same
+    commit as the fixtures. If it fails with nothing regenerated, the generator moved
+    on its own - which is what this test exists to make loud.
+    """
+    d = crr.measure(ROOT)
+    assert not [p for p in d["changed_paths"] if p in crr.BUILD_INDEX_OUTPUTS]
+    assert d["changed_files"] == EXPECTED[sys.platform], (
+        f"{d['changed_files']} file(s) differ on this platform; expected {EXPECTED[sys.platform]}. "
+        f"Fields: {sorted(d['changed_fields'])}"
+    )

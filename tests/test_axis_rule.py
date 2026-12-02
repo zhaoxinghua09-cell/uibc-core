@@ -57,3 +57,15 @@ def test_ci_checks_the_frozen_rule():
     text = CI.read_text(encoding="utf-8")
     assert "tools/axis_rule.py --check docs/axis-rule-v1.json" in text, \
         "the rule check was dropped from ci.yml - a silent pattern change would look like a normal round"
+
+
+def test_the_cli_accepts_the_path_the_way_ci_spells_it():
+    """Local `--check` passed while CI's `--check <path>` died on "unrecognized arguments".
+
+    The file is checked by the exact command ci.yml runs, not by a variant of it.
+    """
+    import subprocess
+    out = subprocess.run([sys.executable, str(ROOT / "tools" / "axis_rule.py"),
+                          "--check", str(FROZEN)], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr + out.stdout
+    assert "SAME" in out.stdout

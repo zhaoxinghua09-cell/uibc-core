@@ -58,7 +58,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="write the frozen file from the live ruler")
     ap.add_argument("--check", action="store_true", help="compare the frozen file against the live ruler")
-    ap.add_argument("--path", default=str(FROZEN))
+    # Both `--check` and `--check <file>` must work: the README and CI spell it with
+    # the path, while a reader trying it out usually omits it.
+    ap.add_argument("path", nargs="?", default=str(FROZEN))
     a = ap.parse_args()
 
     live = live_rule()

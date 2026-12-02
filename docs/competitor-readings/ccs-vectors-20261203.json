@@ -1,0 +1,34 @@
+{
+ "object": "ccs-conformance-vectors (DSHCorrectover)",
+ "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
+ "commit": "3b6f803",
+ "checked": "2026-12-03",
+ "what_it_is": "a third-party conformance vector collection for their own CCS receipt protocol, with sub-corpora: canonicalization-v1, detached-sig-v1, mustfail-v1, l3-rollback-evidence-v0.1, v1.4.0-conformance (100+ cases)",
+ "ruler_previously": "4/4 (CI, corpus, entry, sums) — recorded 2026-12-03 in docs/repro-axis-snapshot.json",
+ "semantic_reading_this_round": {
+  "corpus": "vectors/canonicalization-v1 (2 cases, 16 manifest-pinned files)",
+  "command": "python3 tools/ccs_canonicalization_crossrun.py --out docs/ccs-canonicalization-crossrun.json",
+  "assertions": "20/20",
+  "manifest": "16/16 pinned and verified; no unpinned file on disk",
+  "cross_case_controls": "canonical bytes differ, signature bytes differ",
+  "what_makes_it_runnable": "they publish the non-conformant preimages as bytes (rejected-literal.json, confusion-*.json) plus a negative signature over the rejected literal, so rejection can be tested without us writing a broken canonicaliser"
+ },
+ "their_own_checker": {
+  "command": "/tmp/venv/bin/python checkers/independent_checker.py vectors/canonicalization-v1",
+  "result": "81/81 checks, 2/2 cases, ALL VECTORS PASSED",
+  "requires": [
+   "jcs",
+   "cryptography"
+  ],
+  "note": "most of those 81 are the checker's own self-checks; they do not add up with our 20"
+ },
+ "not_run": [
+  "detached-sig-v1",
+  "mustfail-v1",
+  "l3-rollback-evidence-v0.1",
+  "v1.4.0-conformance"
+ ],
+ "why_not_run": "those four sets assert their CCS admission semantics, not the canonicalisation layer our primitives implement",
+ "reading_file": "docs/ccs-canonicalization-crossrun.json",
+ "provenance_note": "docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md (their own README.md left byte-identical, verified by their manifest)"
+}

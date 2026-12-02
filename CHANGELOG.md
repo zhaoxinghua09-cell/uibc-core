@@ -1,3 +1,13 @@
+## 未发布 — 2026-12-3（第三份语料：对抗性向量集，20/20，manifest 16/16）
+
+- **第三份外来语料**：`ccs-conformance-vectors`（`DSHCorrectover`，公开仓 @ `3b6f803`，CC0 / 检查器 MIT）。之前它在尺子上是 4/4，但**从没被语义跑过**；这一轮跑了它的 `canonicalization-v1`。
+- **这份为什么好跑**：它不是产品自吹的语料，是专门打 RFC 8785 两个坑的——整数 `-0` 字面量、数值与字符串混淆。而且它把**非合规实现的预像字节直接发布**（`rejected-literal.json`、`confusion-*.json`），还配了一条对这些坏预像的真签名。所以测"拒绝"不必自己造坏规范化器，只用自己的 JCS 算规范字节，再核对他们的签名在坏预像上是不是 INVALID。
+- **20/20 断言**：规范字节 hex/utf8/sha256 三种口径、`canonical.jcs` 文件字节、原始输入 sha256、正签名在规范字节 VALID、正签名在 rejected-literal 与每个 confusion 上 INVALID（含预像字节 sha256 核对）、negzero 的负签名在 rejected 上 VALID 而在规范字节上 INVALID。跨案例控制：两个案例规范字节与签名字节都不同。
+- **语料自身的完整性也核了**：他们 `manifest.json` 钉了 16 个文件的 sha256，我们逐一对上，并反向检查"磁盘上有、manifest 里没有"的文件——0 个。`manifest.json` 不能自钉，单列。
+- **没跑的四组写明**：`detached-sig-v1`、`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance` 考的是他们 CCS 的准入语义，不是我们这层；不跑就不写跑过。
+- **他们自己的检查器也跑了**：81/81、2/2（要 `jcs` + `cryptography`）。它那 81 条多数是自检，**跟我们这 20 条不能相加**。
+- **一处纪律**：他们的 `README.md` 是他们的文件（manifest 钉着 sha256），我们另写 `PROVENANCE.md`；测试里有一条专门断言"他们的 README 仍与 manifest 的哈希一致"。
+
 ## 未发布 — 2026-12-3（第二份外来语料：八条用例，三个 8/8）
 
 - **找到了第二个能跑的对手语料**：`agent-receipts@0.1.0`（npm 包）。它的 GitHub 仓库 `agent-viscro/agent-receipts` 匿名 404，但**包本身公开**，于是从 tarball 取（`257741dce0c4…a2ce1`，69,517 字节，MIT）。之前这一行在登记表里叫 `unresolved`，现在至少语料是被跑过的。

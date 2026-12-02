@@ -35,3 +35,18 @@
 2. 他们的 `verify_all` **根本不读** `expected_signing_payload_sha256`——只比签名错误码。也就是说他们自己的规范化实现坏了，自己的合规跑仍然会全绿。
 
 读数：`docs/agent-receipts-crossrun.json`；出处与改动说明：`docs/foreign-vectors/agent-receipts-v0.1/README.md`。
+
+## 第三份语料：ccs-conformance-vectors / canonicalization-v1
+
+这份不是产品自己的语料，是第三方专门造的**对抗性**向量集：打 RFC 8785 的两个经典坑（整数 `-0` 字面量、数值与其字符串形式混淆）。它的关键设计是——**把非合规实现的预像字节直接发布**（`rejected-literal.json`、`confusion-*.json`），外加一条对非合规预像的真签名。于是测"拒绝"不必自己造坏规范化器。
+
+| 项 | 读数 |
+|---|---|
+| 断言（我们的原语能判的） | **20/20**（规范字节 hex/utf8/sha256、`canonical.jcs` 文件字节、原始输入 sha256、正签名 VALID、正签名在 rejected-literal 与每个 confusion 上 INVALID、negzero 的负签名在 rejected 上 VALID 在规范上 INVALID） |
+| 他们的 manifest | **16/16 钉住并核对通过**；磁盘上没有被 manifest 漏掉的文件 |
+| 跨案例控制 | 两个案例规范字节不同、签名字节不同 |
+| 他们自己的检查器 | 81/81 检查、2/2 案例全过（要 `jcs` + `cryptography`，不进我们 CI） |
+
+**没跑**：`detached-sig-v1`、`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance` —— 那四组考的是他们 CCS 的准入语义，不是我们这一层。
+
+读数：`docs/ccs-canonicalization-crossrun.json`；出处：`docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md`（**他们的 `README.md` 一字未动**，manifest 钉着它的 sha256）。

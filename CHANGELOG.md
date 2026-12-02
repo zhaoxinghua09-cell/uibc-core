@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-03（最近的邻居也拿尺子量：3/4，钉在草案里的摘要不在它树里）
+
+- **做了什么**：把 `draft-msebenzi-evidence-action` 附录 B 点名的参考实现 `LembaGang/chirindo`（Apache-2.0，`@headlessoracle/chirindo` 0.3.0）克隆下来实测，而不是接着读别人对它的转述。head `a885f850`，423 个文件，第一次打开用的是 ssh——本机 https 连续三次 `Connection was reset`。
+- **尺子读数 3/4**：CI 3 个工作流、语料 3 件（`conformance/vectors-v1.json` 五个分区：`jcs_canonicalization`/`key_binding`/`receipt_chain`/`negative`/`strict_parse`）、根级入口 0、哈希清单 0。
+- **两处可核的差**：① 草案把语料清单钉成 `dad4e77cc5072446832b0b1771de11e2fc14094c6671061366477e60ce214ef3`，把整棵树 423 个文件逐个 sha256，没有一个等于它——钉住的摘要不在这个仓的这个 head 上（草案该处没给 URL，所以只记"这份树里没有"，不记"世上没有"）；② `node conformance/verify-harness/check-vectors.mjs` 从干净克隆直接 `rc=1 ERR_MODULE_NOT_FOUND`，外人第一条命令就起不来（缺的是安装/构建步，不是向量本身错）。
+- **该抄的地方**：它附录 B.2 自己列缺口——fail-closed 值没发出、recorder 每条记录 gate 为 null、gate_receipt 未绑定上游、指数溢出未拒。把"做不到什么"写进正文，是我们一直在做而邻居也在做的事，这点上不给分也不扣分。
+- **登记**：`docs/axis-registry.json` 29 条 / 11 unresolved / 18 已测（`chirindo (evidence.action reference impl)` 进 unresolved，读数在 `docs/competitor-readings/chirindo-20261203.json`，理由链到该件）。新对象未进快照流水线，所以不给它编号，只在理由里给 3/4。
+
 ## 未发布 — 2026-12-03（D-002 归口：S7 索引摘要按封装作用域算，v1.1 的盲区写成 INFO 而不是 PASS）
 
 - **缺陷**（任务单 P0-02，D-002）：`evidence_id` / `media_type` / `created_at` 三个身份字段在 v1.1 的索引摘要之外。改其中一个，`evidence_index_digest` 不变、S7 照旧 PASS——封装"通过"却已经不是同一个包。

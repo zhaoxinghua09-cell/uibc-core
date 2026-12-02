@@ -1,0 +1,35 @@
+{
+ "what": "the reference implementation named by draft-msebenzi-evidence-action, opened and hashed",
+ "date": "2026-12-03",
+ "object": "chirindo (@headlessoracle/chirindo 0.3.0)",
+ "url": "https://github.com/LembaGang/chirindo",
+ "head": "a885f850fbfbab35888a4daee15473dee94cacd3",
+ "clone": "shallow, over ssh (https reset three times from this host)",
+ "files": 423,
+ "ruler": {
+  "ci": 3,
+  "corpus": 3,
+  "sums": 0,
+  "entry": 0,
+  "score": "3/4",
+  "note": "no hash manifest and no root-level entry; conformance/ has vectors-v1.json plus a harness"
+ },
+ "checks": [
+  {
+   "check": "the draft pins a corpus manifest digest dad4e77cc5072446832b0b1771de11e2fc14094c6671061366477e60ce214ef3",
+   "result": "not found: sha256 of all 423 files in the tree at HEAD, none equals the pinned digest",
+   "limit": "the draft does not give a URL for the bundle in the text read; it may be published outside the repository. What is checked here is one statement: this repository at this HEAD does not contain it."
+  },
+  {
+   "check": "run the published checker: node conformance/verify-harness/check-vectors.mjs",
+   "result": "rc=1, ERR_MODULE_NOT_FOUND - the harness does not start from a clean clone",
+   "limit": "a package install or build step may be what is missing; the point recorded is that a stranger's first command fails, not that the vectors fail"
+  },
+  {
+   "check": "there is a vector file: conformance/vectors-v1.json (sha256 68a3e2367e15539f..., five sections: jcs_canonicalization, key_binding, receipt_chain, negative, strict_parse)",
+   "result": "present; six vectors as the draft describes (allow / deny / fail-closed / tampered / chain-multi / canonicalization-key-order)"
+  }
+ ],
+ "why_this_matters": "This is the closest neighbour found so far: same tri-state verdicts, same frozen-corpus discipline, same 'state what it does not prove' appendix - and its own appendix B.2 lists gaps honestly, including 'the fail-closed disposition is not emitted' and 'no implementation emits a payment reference'. Publishing the gaps is the part we should copy.",
+ "not_claimed": "no score for the idea, no verdict on the draft, no claim that the bundle does not exist"
+}

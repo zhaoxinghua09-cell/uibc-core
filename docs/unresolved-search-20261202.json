@@ -108,6 +108,13 @@
    "verdict": "exists_no_public_repo",
    "found": "https://www.npmjs.com/package/agent-receipts-cli",
    "note": "found by search 2026-12-03; no public source tree, so unscored"
+  },
+  {
+   "name": "chirindo (evidence.action reference impl)",
+   "query": "LembaGang/chirindo evidence.action reference implementation",
+   "verdict": "repo_found",
+   "found": "https://github.com/LembaGang/chirindo",
+   "note": "found through the draft's Appendix B; cloned and hashed 2026-12-03"
   }
  ],
  "proposals": [

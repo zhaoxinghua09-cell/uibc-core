@@ -1303,6 +1303,7 @@ docs/competitor-parity.json
 docs/competitor-readings/20261203-ietf-cluster.json
 docs/competitor-readings/20261203-scores.json
 docs/competitor-readings/attesthook.json
+docs/competitor-readings/chirindo-20261203.json
 docs/competitor-realrun.json
 docs/conformance-regen-readings.json
 docs/conformance-regen-report.json

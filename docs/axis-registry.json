@@ -191,6 +191,13 @@
    "status": "unresolved",
    "reason": "found 2026-12-03; npm package claims 8 conformance vectors and a Python reference implementation. The GitHub repository named in its metadata asked for credentials on ls-remote, so it is on record from npm only",
    "first_seen": "2026-12-03"
+  },
+  {
+   "name": "chirindo (evidence.action reference impl)",
+   "url": "https://github.com/LembaGang/chirindo",
+   "status": "unresolved",
+   "reason": "the reference implementation named by draft-msebenzi-evidence-action; opened 2026-12-03 at head a885f850, 423 files, 3/4 on the four-file ruler (no hash manifest, no root entry). The corpus-manifest digest pinned in the draft was not found among those 423 files, and its checker does not start from a clean clone. Not in the snapshot pipeline, so no number in this record - see docs/competitor-readings/chirindo-20261203.json",
+   "first_seen": "2026-12-03"
   }
  ]
 }

@@ -53,6 +53,15 @@ jobs:
       - name: Registry coverage
         run: python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json
 
+      # 2026-12-2: the two steps above check that the table is *self-consistent*.
+      # Neither can tell a number this tool produced from a number typed into the
+      # JSON, nor whether the ruler was edited after the reading. The snapshot
+      # therefore carries the row digest and the tool digest; editing a score
+      # breaks the first, editing tools/repro_axis.py breaks the second. Regenerate
+      # the snapshot (command in docs/REPRODUCTION.md) instead of patching it.
+      - name: Provenance
+        run: python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json
+
   test:
     runs-on: ubuntu-latest
     strategy:

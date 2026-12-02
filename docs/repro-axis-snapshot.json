@@ -1,7 +1,7 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-01T22:35:37Z",
+ "measured_at_utc": "2026-12-01T23:54:26Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
@@ -9,6 +9,7 @@
    "status": "OK",
    "head": "a2dd0f4b5415",
    "files": 2599,
+   "via": "https",
    "ci": 19,
    "corpus": 792,
    "entry": [],
@@ -31,6 +32,7 @@
    "status": "OK",
    "head": "a51fa205880b",
    "files": 107,
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -47,6 +49,7 @@
    "status": "OK",
    "head": "611483bcca01",
    "files": 7663,
+   "via": "ssh",
    "ci": 60,
    "corpus": 215,
    "entry": [],
@@ -69,6 +72,7 @@
    "status": "OK",
    "head": "d182475df9f9",
    "files": 1534,
+   "via": "https",
    "ci": 15,
    "corpus": 19,
    "entry": [],
@@ -87,6 +91,7 @@
    "status": "OK",
    "head": "4f0abcd42864",
    "files": 14,
+   "via": "ssh",
    "ci": 4,
    "corpus": 0,
    "entry": [
@@ -103,6 +108,7 @@
    "status": "OK",
    "head": "b598a5810d40",
    "files": 2071,
+   "via": "https",
    "ci": 2,
    "corpus": 0,
    "entry": [
@@ -123,6 +129,7 @@
    "status": "OK",
    "head": "d171797fdafb",
    "files": 7,
+   "via": "ssh",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -137,6 +144,7 @@
    "status": "OK",
    "head": "0139b694bd67",
    "files": 446,
+   "via": "ssh",
    "ci": 1,
    "corpus": 0,
    "entry": [],
@@ -153,6 +161,7 @@
    "status": "OK",
    "head": "5c17f9e15618",
    "files": 2761,
+   "via": "ssh",
    "ci": 17,
    "corpus": 0,
    "entry": [
@@ -169,6 +178,7 @@
    "status": "OK",
    "head": "97931cbba9f1",
    "files": 11,
+   "via": "https",
    "ci": 3,
    "corpus": 0,
    "entry": [],
@@ -183,6 +193,7 @@
    "status": "OK",
    "head": "d510beba3caf",
    "files": 2342,
+   "via": "ssh",
    "ci": 13,
    "corpus": 0,
    "entry": [
@@ -199,6 +210,7 @@
    "status": "OK",
    "head": "7ad6530c37d9",
    "files": 314,
+   "via": "https",
    "ci": 8,
    "corpus": 0,
    "entry": [
@@ -215,6 +227,7 @@
    "status": "OK",
    "head": "50bf01716982",
    "files": 202,
+   "via": "ssh",
    "ci": 5,
    "corpus": 0,
    "entry": [
@@ -231,6 +244,7 @@
    "status": "OK",
    "head": "aea26e5a78d1",
    "files": 18,
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -245,6 +259,7 @@
    "status": "OK",
    "head": "3b6f8032cb8a",
    "files": 662,
+   "via": "ssh",
    "ci": 2,
    "corpus": 299,
    "entry": [
@@ -265,5 +280,12 @@
    "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
    "ref": "main"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "tools/repro_axis.py",
+  "tool_sha256": "82c16836291b78c75e2d0dc67b0c00c24d22a578a6c7ed4cfc5e9e53f050b6d4",
+  "rows_sha256": "55e2c2f9a8b6e02f4254a3243bb439f5aa78f7dff6676adc3c70680de1e007cb",
+  "rows": 15,
+  "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
+ }
 }

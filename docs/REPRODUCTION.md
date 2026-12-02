@@ -33,3 +33,24 @@ Two numbers that look inconsistent and are not: **1,173** is the count of test f
 - Run by us, on a second machine and a different operating system. That removes "it only works on the author's machine"; it does not remove "the author is judging the author".
 - The 33 skips are platform-conditional and were not investigated here; a skip is not a pass.
 - Row 6 of the eight "best" criteria stays **partial** until someone outside this project repeats exactly these steps and publishes what they got.
+
+## The competitor table: who produced each number
+
+`docs/repro-axis-snapshot.json` is the 15-object reading behind every 0-4 score quoted in the review notes: one row per public object, the commit it was measured at, and the four file-name tests that make a point each. Three checks run in CI and none of them needs the network:
+
+| File | Command | What it refuses |
+|---|---|---|
+| `docs/repro-axis-snapshot.json` | `python tools/repro_axis.py --gate docs/repro-axis-snapshot.json` | a score sitting next to a row that was never measured, or next to a row with no public address |
+| `docs/repro-axis-snapshot.json` + `docs/axis-registry.json` | `python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json` | a row that quietly disappears, or an unresolved row that carries a score |
+| `docs/repro-axis-snapshot.json` | `python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json` | a score edited by hand, or a ruler changed after the reading |
+
+Regenerating the table (needs the network, roughly three to eight minutes, 15 anonymous clones):
+
+```sh
+python tools/repro_axis.py --out docs/repro-axis-snapshot.json --work /tmp/axis
+python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json
+```
+
+What the provenance block proves and does not: it is a self-hash, not a signature. Editing a number breaks `rows_sha256`; editing `tools/repro_axis.py` after the reading breaks `tool_sha256`, which is why **any change to the ruler obliges a fresh reading** rather than a patched file. It does not stop someone who recomputes both hashes. A stranger's protection is not this block but the rule, which lets them re-run the same tool on the same public URLs and compare.
+
+The tool hashes its own source with newlines normalised to LF, so the CRLF checkout on Windows and the LF checkout on the runners agree. Transport is recorded per row (`via`): on the machine used for the 2026-12-02 reading, `github.com:443` reset intermittently and 8 of the 15 rows were cloned over `ssh://git@github.com/...` instead. The content and the pinned `head` are the same either way; the address printed in each row stays the public HTTPS one, which is what a stranger clones.

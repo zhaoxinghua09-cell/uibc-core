@@ -11,7 +11,7 @@
 取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
 再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
 """
-import argparse, datetime, json, re, shutil, subprocess, sys
+import argparse, datetime, hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 REPOS = [
@@ -62,6 +62,15 @@ def clone(url, ref, dst):
     return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""], dst
 
 
+def ssh_url(url):
+    """"https://github.com/o/r" -> "ssh://git@github.com/o/r.git" (None if not github)."""
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+?)(?:\.git)?/?$", (url or "").strip())
+    return f"ssh://git@github.com/{m.group(1)}/{m.group(2)}.git" if m else None
+
+
+HTTPS_TROUBLE = re.compile(r"443|Connection was reset|expected flush|Recv failure|Could not resolve")
+
+
 def measure(url, ref, dst):
     if not (url or "").strip():
         # Nothing to clone: this is not a 0, it is "not measured" - a row we
@@ -70,6 +79,18 @@ def measure(url, ref, dst):
         return {"status": "NO_PUBLIC_ADDRESS", "score": None,
                 "note": "no public address recorded for this row"}
     ok, err, dst = clone(url, ref, dst)
+    via = "https"
+    if not ok and HTTPS_TROUBLE.search(" ".join(err)):
+        # On this host github.com:443 resets intermittently while ssh:22 stays up.
+        # Falling back to ssh keeps the reading about the repository, not about the
+        # transport; which one carried it is recorded so a reader can discount it.
+        alt = ssh_url(url)
+        if alt:
+            ok2, err2, dst2 = clone(alt, ref, dst)
+            if ok2:
+                ok, dst, via = True, dst2, "ssh"
+            else:
+                err = err2
     if not ok:
         # Same rule on the other side: a failed clone is a network/environment
         # fact, not evidence that the repo lacks CI, corpus or entry scripts.
@@ -83,9 +104,51 @@ def measure(url, ref, dst):
     entry = [f for f in files if ENTRY.match(f) and not f.lower().endswith((".html", ".md", ".txt", ".json"))]
     sha = subprocess.run(["git", "-C", str(dst), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     score = sum([1 if ci else 0, 1 if corpus else 0, 1 if entry else 0, 1 if sums else 0])
-    return {"status": "OK", "head": sha[:12], "files": len(files),
+    return {"status": "OK", "head": sha[:12], "files": len(files), "via": via,
             "ci": len(ci), "corpus": len(corpus), "entry": entry[:4], "sums": sums[:3],
             "score": score, "corpus_sample": corpus[:3]}
+
+
+def canonical_rows(rows):
+    return json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def rows_digest(rows):
+    return hashlib.sha256(canonical_rows(rows).encode("utf-8")).hexdigest()
+
+
+def tool_digest(path=None):
+    """sha256 of this tool's own source, newlines normalised before hashing.
+
+    Normalising is not cosmetic: the repository is checked out on Windows with
+    CRLF and on the CI runners with LF, so a raw hash would differ by platform
+    and the check would red on checkout style, not on content. Third time this
+    project has been bitten by "same bytes on one machine, different on another".
+    """
+    p = Path(path or __file__)
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def verify_provenance(doc, tool_path=None):
+    """A reading has to name the ruler that produced it.
+
+    The gate (--gate) checks *consistency*: no number next to an unmeasured row.
+    It cannot tell a number produced by this tool from a number somebody typed,
+    and it cannot tell whether the ruler has been changed since. So the snapshot
+    carries two hashes: the rows (canonicalised) and the tool source. Editing a
+    score breaks the first; editing the ruler breaks the second.
+    """
+    bad = []
+    prov = doc.get("provenance")
+    if not isinstance(prov, dict):
+        return ["no provenance block: this snapshot does not say who produced it"]
+    if prov.get("rows_sha256") != rows_digest(doc.get("rows", [])):
+        bad.append("rows_sha256 does not match the rows: a number was edited by hand")
+    if prov.get("tool_sha256") != tool_digest(tool_path):
+        bad.append("tool_sha256 does not match tools/repro_axis.py: the ruler changed after the reading")
+    if prov.get("rows") != len(doc.get("rows", [])):
+        bad.append("provenance.rows disagrees with the row count")
+    return bad
 
 
 def gate_rows(rows):
@@ -129,7 +192,17 @@ def main():
     ap.add_argument("--work", default="work/repro_axis")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--gate", help="check an existing receipt: refuse a score that sits next to an unmeasured state")
+    ap.add_argument("--verify-provenance", metavar="SNAPSHOT",
+                    help="check that a snapshot's rows and its ruler are the ones that produced it")
     a = ap.parse_args()
+
+    if a.verify_provenance:
+        doc = json.loads(Path(a.verify_provenance).read_text(encoding="utf-8"))
+        bad = verify_provenance(doc)
+        for line in bad:
+            print("PROVENANCE " + line)
+        print(f"provenance: {len(doc.get('rows', []))} rows -> {'FAIL' if bad else 'PASS'}")
+        sys.exit(2 if bad else 0)
 
     if a.gate:
         doc = json.loads(Path(a.gate).read_text(encoding="utf-8"))
@@ -173,12 +246,18 @@ def main():
         rows.append(m)
         print(f"{m.get('status'):12} {name:26} score={m.get('score')} files={m.get('files')} ci={m.get('ci')} corpus={m.get('corpus')} sums={len(m.get('sums', []))}")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps({"kind": "repro_axis", "date": run_date(),
-                                       "measured_at_utc": datetime.datetime.now(datetime.timezone.utc)
-                                       .strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                       "rule": "四项各 1 分，只看文件名，不判质量",
-                                       "operator_class": "same_operator_dry_run",
-                                       "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    doc = {"kind": "repro_axis", "date": run_date(),
+           "measured_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "rule": "四项各 1 分，只看文件名，不判质量",
+           "operator_class": "same_operator_dry_run",
+           "rows": rows,
+           "provenance": {"tool": "tools/repro_axis.py",
+                          "tool_sha256": tool_digest(),
+                          "rows_sha256": rows_digest(rows),
+                          "rows": len(rows),
+                          "note": "self-hashed, not signed: it catches a hand-edited number and a "
+                                  "ruler changed after the reading; it does not stop a determined forger"}}
+    Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     ok_rows = [r for r in rows if r.get("status") == "OK"]
     print(f"\nmeasured {len(ok_rows)}/{len(rows)} → {a.out}")
 

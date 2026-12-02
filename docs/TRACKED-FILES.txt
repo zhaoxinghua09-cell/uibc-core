@@ -1300,6 +1300,7 @@ docs/claims-register.md
 docs/comparison.md
 docs/competitor-evidence-lines.json
 docs/competitor-parity.json
+docs/competitor-readings/20261203-scores.json
 docs/competitor-readings/attesthook.json
 docs/competitor-realrun.json
 docs/conformance-regen-readings.json

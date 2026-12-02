@@ -43,13 +43,19 @@ def _cell(r):
 
 def render():
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    cand = json.loads(CANDIDATE.read_text(encoding="utf-8"))
+    cand = json.loads(CANDIDATE.read_text(encoding="utf-8")) if CANDIDATE.exists() else {"rows": [], "date": "-"}
     rows = []
     for r in snap["rows"]:
         rows.append({"name": r["name"], "score": _score(r), "status": r.get("status", ""),
                      "head": (r.get("head") or "")[:12], "src": "snapshot",
                      "detail": f"{r.get('files', '?')} files / ci {r.get('ci', '?')} / corpus {r.get('corpus', '?')}"})
+    snap_names = {r["name"] for r in snap["rows"]}
     for r in cand["rows"]:
+        if r["name"] in snap_names:
+            # An object that has since been registered is measured inside the
+            # snapshot; keeping both rows would show the same object twice with
+            # numbers taken at different times.
+            continue
         rows.append({"name": r["name"], "score": _score(r), "status": r.get("status", ""),
                      "head": (r.get("head") or "")[:12], "src": "candidate",
                      "detail": f"{r.get('files', '?')} files / ci {r.get('ci', '?')} / corpus {r.get('corpus', '?')}"})
@@ -62,8 +68,12 @@ def render():
         "",
         f"- snapshot: `docs/repro-axis-snapshot.json`, measured at {snap['measured_at_utc']}, "
         f"{len(snap['rows'])} rows",
-        f"- candidates: `docs/candidate-score-useorgx.json`, {cand['date']}, {len(cand['rows'])} rows, "
-        "scored outside the snapshot pipeline",
+        (f"- candidates: `docs/candidate-score-useorgx.json`, {cand.get('date', '-')}, {len(cand['rows'])} rows, "
+         "scored outside the snapshot pipeline (rows since registered are not repeated here)"
+         if CANDIDATE.exists() else
+         "- candidates: none pending. The round-69 candidate rows were registered in round 72 and are "
+         "measured inside the snapshot; the file they came from is kept at "
+         "`docs/archive/candidate-score-useorgx-20261202.json`"),
         f"- ruler: `tools/repro_axis.py` sha256 {ra.tool_digest()[:16]}...; rule: {snap['rule']}",
         "",
         "| # | object | score | head | source | detail |",

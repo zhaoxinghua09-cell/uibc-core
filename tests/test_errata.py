@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "docs" / "AXIS-BOARD.md"
 ERRATA = ROOT / "docs" / "ERRATA.md"
 SNAPSHOT = ROOT / "docs" / "repro-axis-snapshot.json"
-CANDIDATE = ROOT / "docs" / "candidate-score-useorgx.json"
+CANDIDATE = ROOT / "docs" / "archive" / "candidate-score-useorgx-20261202.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import render_axis_board as rab  # noqa: E402
@@ -31,8 +31,14 @@ def test_board_carries_every_snapshot_row_and_every_candidate():
     for r in json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"]:
         assert f"| {r['name']} |" in text, f"snapshot row missing from the board: {r['name']}"
     for r in json.loads(CANDIDATE.read_text(encoding="utf-8"))["rows"]:
-        line = [ln for ln in text.splitlines() if f"| {r['name']} |" in ln]
-        assert line and "| candidate |" in line[0], f"candidate row must be labelled: {r['name']}"
+        if f"| {r['name']} |" in text:
+            assert "| candidate |" in [ln for ln in text.splitlines() if f"| {r['name']} |" in ln][0], (
+                "a row taken outside the snapshot must say so"
+            )
+        else:
+            # Round 72 registered useorgx, so its candidate row is not repeated on the
+            # board; the object itself must then still be there, from the snapshot.
+            assert "useorgx" in text, "an archived candidate's object disappeared from the board"
 
 
 def test_board_says_what_the_number_is_not():

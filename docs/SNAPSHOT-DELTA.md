@@ -1,13 +1,14 @@
-- old: 2026-12-02T02:53:28Z
-- new: 2026-12-02T07:43:22Z
-- verdict: **SCORED_DIFFERENTLY**
+- old: 2026-12-02T07:43:22Z
+- new: 2026-12-02T08:08:15Z
+- verdict: **OBJECT_SET_CHANGED**
 
+- appeared: useorgx
 
 | object | old | new | state |
 |---|---|---|---|
 | agent-passport-system | 2 @ 876749afbe3b | 2 @ 876749afbe3b | unchanged |
 | agent2agent-auth-framework | 2 @ 4f0abcd42864 | 2 @ 4f0abcd42864 | unchanged |
-| aikr(我方) | 1 @ a51fa205880b | 1 @ 43d133aa902a | moved_head_same_score |
+| aikr(我方) | 1 @ 43d133aa902a | 1 @ 43d133aa902a | unchanged |
 | atn-prototype | 0 @ d171797fdafb | 0 @ d171797fdafb | unchanged |
 | authzen(OpenID) | 2 @ 0139b694bd67 | 2 @ 0139b694bd67 | unchanged |
 | ccf(Microsoft) | 2 @ 5c17f9e15618 | 2 @ 5c17f9e15618 | unchanged |
@@ -18,5 +19,5 @@
 | minority-prophet | 3 @ b598a5810d40 | 3 @ b598a5810d40 | unchanged |
 | sigstore | 2 @ 7ad6530c37d9 | 2 @ 7ad6530c37d9 | unchanged |
 | spiffe/spire | 2 @ d510beba3caf | 2 @ d510beba3caf | unchanged |
-| uibc-core(我方) | 3 @ a2dd0f4b5415 | 4 @ 88b9952407ae | score_changed |
+| uibc-core(我方) | 4 @ 88b9952407ae | 4 @ 88b9952407ae | unchanged |
 | veraison | 1 @ 97931cbba9f1 | 1 @ 97931cbba9f1 | unchanged |

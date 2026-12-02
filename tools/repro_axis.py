@@ -36,6 +36,13 @@ REPOS = [
     # competitor beating us was the one nobody else could re-measure. Found by
     # anonymous search on 2026-12-02; measured head 3b6f8032cb8a, score 4.
     ("ccs-vectors(第三方: 守规向量集)", "https://github.com/DSHCorrectover/ccs-conformance-vectors", "main"),
+
+    # Round 68 found this while searching the five rows that had never been searched;
+    # round 69 scored it outside the pipeline (1/4: five CI workflows, no corpus
+    # directory at the four names, no root entry, no digest manifest) and said the
+    # number was not comparable because it was taken alone. Round 72 registered it,
+    # so it is now measured in the same pass as everyone else.
+    ("useorgx", "https://github.com/useorgx/orgx-mcp", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")
@@ -198,11 +205,14 @@ def main():
     ap.add_argument("--gate", help="check an existing receipt: refuse a score that sits next to an unmeasured state")
     ap.add_argument("--verify-provenance", metavar="SNAPSHOT",
                     help="check that a snapshot's rows and its ruler are the ones that produced it")
+    ap.add_argument("--tool", metavar="RULER",
+                    help="with --verify-provenance: verify against this ruler file, not the current one "
+                         "(an archived snapshot was measured by an archived ruler)")
     a = ap.parse_args()
 
     if a.verify_provenance:
         doc = json.loads(Path(a.verify_provenance).read_text(encoding="utf-8"))
-        bad = verify_provenance(doc)
+        bad = verify_provenance(doc, a.tool)
         for line in bad:
             print("PROVENANCE " + line)
         print(f"provenance: {len(doc.get('rows', []))} rows -> {'FAIL' if bad else 'PASS'}")

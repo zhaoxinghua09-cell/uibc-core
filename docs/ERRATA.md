@@ -28,6 +28,34 @@ checked against.
   documents are still the sources of truth, the board is only a view
 - **check against**: `python tools/render_axis_board.py --check`
 
+## E4 — round 69's candidate row was left standing after its object was registered
+
+- **found in**: round 72, when useorgx was promoted to the registry and measured in the same pass
+- **wrong**: `docs/candidate-score-useorgx.json` held a 1/4 for `useorgx/orgx-mcp` taken on its
+  own at 12:xx, while the snapshot would now hold a 1/4 for the same object taken at 08:08. Two
+  files, one object, two moments - a reader comparing them could not tell which number stood.
+- **right**: the object is on record as `useorgx` with its address, measured inside the snapshot
+  at 08:08:15Z (1/4, 1255 files, 5 CI workflows, no corpus directory at the four names); the
+  candidate file is kept at `docs/archive/candidate-score-useorgx-20261202.json` and no longer
+  appears on the board.
+- **what it did not change**: the number. 1/4 is what round 69 measured alone and what round 72
+  measured in company - which is the only useful thing a promotion can show.
+- **check against**: `tests/test_registry_promotion.py`,
+  `python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json`
+
+## E5 — the ruler changed twice in one round, and the first re-measure was taken with the wrong one
+
+- **found in**: round 72, immediately after the first 16-object pass
+- **wrong**: the snapshot taken at 08:0x recorded a ruler digest that no longer existed by the
+  time the round ended: `--tool` was added to `repro_axis.py` after the measurement, so
+  `--verify-provenance` failed with "the ruler changed after the reading".
+- **right**: the sixteen were re-measured with the final ruler (08:08:15Z), and the previous
+  ruler is kept at `docs/rulers/repro_axis-aac8881bf120.py` so that earlier snapshots can still
+  be checked - against the ruler that made them, via `--verify-provenance … --tool`.
+- **what it did not change**: no score moved between the two passes; only the digest did.
+- **check against**: `tests/test_ruler_archive.py`, which also asserts that the archived reading
+  does *not* verify against the current ruler - proving the archive is load-bearing.
+
 ## E3 — round 70's 4/4 was provisional; as of round 71 it is inside the snapshot
 
 - **found in**: round 71, when the snapshot was re-measured over all fifteen objects

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs" / "candidate-score-useorgx.json"
+DOC = ROOT / "docs" / "archive" / "candidate-score-useorgx-20261202.json"
 FROZEN = ROOT / "docs" / "axis-rule-v1.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -29,7 +29,10 @@ def test_the_candidate_is_scored_under_the_frozen_rule():
 
 def test_the_candidate_names_its_ruler():
     d = _doc()
-    assert d["tool"]["sha256"] == ra.tool_digest(), "this score was taken with another version of repro_axis"
+    archived_ruler = ROOT / "docs" / "rulers" / "repro_axis-aac8881bf120.py"
+    assert d["tool"]["sha256"] == ra.tool_digest(str(archived_ruler)), (
+        "this score was taken before the ruler moved; it must be checked against the archived ruler"
+    )
 
 
 def test_every_row_is_a_number_or_explicitly_not_measured():
@@ -58,7 +61,10 @@ def test_our_own_re_measure_is_labelled_as_ours():
     if not SELF.exists():
         return
     d = json.loads(SELF.read_text(encoding="utf-8"))
-    assert d["tool"]["sha256"] == ra.tool_digest(), "re-measured with another version of the ruler"
+    archived_ruler = ROOT / "docs" / "rulers" / "repro_axis-aac8881bf120.py"
+    assert d["tool"]["sha256"] == ra.tool_digest(str(archived_ruler)), (
+        "re-measured with another version of the ruler; round 72's ruler is not the one that took this"
+    )
     assert d["rule"] == json.loads(FROZEN.read_text(encoding="utf-8"))["scoring"]
     assert "outside the snapshot" in d["scope"]
     row = d["rows"][0]

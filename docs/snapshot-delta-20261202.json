@@ -1,8 +1,10 @@
 {
- "old_measured_at": "2026-12-02T02:53:28Z",
- "new_measured_at": "2026-12-02T07:43:22Z",
+ "old_measured_at": "2026-12-02T07:43:22Z",
+ "new_measured_at": "2026-12-02T08:08:15Z",
  "only_in_old": [],
- "only_in_new": [],
+ "only_in_new": [
+  "useorgx"
+ ],
  "rows": [
   {
    "name": "agent-passport-system",
@@ -26,10 +28,10 @@
   },
   {
    "name": "aikr(我方)",
-   "state": "moved_head_same_score",
+   "state": "unchanged",
    "old_score": 1,
    "new_score": 1,
-   "old_head": "a51fa205880b",
+   "old_head": "43d133aa902a",
    "new_head": "43d133aa902a",
    "old_status": "OK",
    "new_status": "OK"
@@ -136,10 +138,10 @@
   },
   {
    "name": "uibc-core(我方)",
-   "state": "score_changed",
-   "old_score": 3,
+   "state": "unchanged",
+   "old_score": 4,
    "new_score": 4,
-   "old_head": "a2dd0f4b5415",
+   "old_head": "88b9952407ae",
    "new_head": "88b9952407ae",
    "old_status": "OK",
    "new_status": "OK"

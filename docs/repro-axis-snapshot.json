@@ -1,7 +1,7 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T07:43:22Z",
+ "measured_at_utc": "2026-12-02T08:08:15Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
@@ -282,13 +282,28 @@
    "name": "ccs-vectors(第三方: 守规向量集)",
    "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
    "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "12b00c865c80",
+   "files": 1255,
+   "via": "https",
+   "ci": 5,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "useorgx",
+   "url": "https://github.com/useorgx/orgx-mcp",
+   "ref": "main"
   }
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438",
-  "rows_sha256": "7a22f310f186fa6268bd3941f032fd5949bb756a88de1ea3ca506b202c2d78ba",
-  "rows": 15,
+  "tool_sha256": "c7bb17e3c4dd71217297ea0134de3c30fffbfc88ac397ec4977acae539848caa",
+  "rows_sha256": "efae98fd3c81a48ef846edaa63da9ef739802e1cba2cb66d9f4f3530ea96e48f",
+  "rows": 16,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }
 }

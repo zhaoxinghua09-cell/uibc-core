@@ -101,10 +101,10 @@
   },
   {
    "name": "useorgx",
-   "url": null,
-   "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
-   "first_seen": "2026-11-29"
+   "url": "https://github.com/useorgx/orgx-mcp",
+   "status": "measured",
+   "first_seen": "2026-11-29",
+   "promoted": "round 72: found by the round-68 search, scored outside the pipeline in round 69 (1/4), registered here so it is measured in the same pass as everyone else"
   },
   {
    "name": "uibc-bench",

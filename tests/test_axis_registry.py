@@ -31,7 +31,10 @@ def _reg():
 def test_the_committed_pair_passes_its_own_gate():
     r = axis_registry.coverage(_snap(), _reg())
     assert r["ok"], r
-    assert r["on_record"] == 20 and r["measured_today"] == 15 and len(r["unresolved"]) == 5, r
+    # Round 72 promoted useorgx, so the record stayed at 20 objects while the measured
+    # side moved 15 -> 16 and the unresolved side 5 -> 4. The totals are asserted, not
+    # just the pass, so an object leaving the record without a trace fails here.
+    assert r["on_record"] == 20 and r["measured_today"] == 16 and len(r["unresolved"]) == 4, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():
@@ -44,10 +47,12 @@ def test_a_measured_row_cannot_be_dropped_from_the_snapshot():
 def test_an_unresolved_row_may_be_absent_but_may_not_be_scored():
     # absent is fine
     assert axis_registry.coverage(_snap(), _reg())["ok"]
-    # present with a number is not: "cannot open it" and "it scored 2" cannot both hold
-    rows = _snap() + [{"name": "useorgx", "url": None, "status": "OK", "score": 2}]
+    # present with a number is not: "cannot open it" and "it scored 2" cannot both hold.
+    # useorgx was this test's example until round 72 promoted it; the rule is about the
+    # state, not about that name, so it moves to one still on record as unresolved.
+    rows = _snap() + [{"name": "scvd", "url": None, "status": "OK", "score": 2}]
     r = axis_registry.coverage(rows, _reg())
-    assert r["scored_while_unresolved"] == ["useorgx"], r
+    assert r["scored_while_unresolved"] == ["scvd"], r
     assert not r["ok"]
 
 

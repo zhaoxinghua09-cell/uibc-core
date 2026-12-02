@@ -126,6 +126,30 @@
    "status": "unresolved",
    "reason": "no public address recorded; never opened from this project",
    "first_seen": "2026-11-29"
+  },
+  {
+   "name": "attesthook",
+   "url": "https://github.com/black-leg-nameko/attesthook",
+   "status": "unresolved",
+   "first_seen": "2026-12-03",
+   "note": "Closest neighbour found so far: it refuses an agent's 'tests pass' claim unless a fresh receipt names a command that succeeded without changing the tree, and the start tree, end tree and current tree agree. That is our 'a false zero' rule stated as a product - it binds the claim to a command, we additionally bind the evidence to a sealed index and a checkpoint. Registered, not scored: no measurement taken yet.",
+   "discovered_via": "npm package page -> repository link, 2026-12-03"
+  },
+  {
+   "name": "AtlaSent action",
+   "url": "https://github.com/Atlasent/atlasent-action",
+   "status": "unresolved",
+   "first_seen": "2026-12-03",
+   "note": "A GitHub Action that mints an evidence receipt per deployment decision, HMAC-signed with a rotating key id. Signed receipt, no sealed evidence index, no checkpoint head. Registered, not scored.",
+   "discovered_via": "action.yml read from the repository, 2026-12-03"
+  },
+  {
+   "name": "exochain",
+   "url": "https://github.com/exochain/exochain",
+   "status": "unresolved",
+   "first_seen": "2026-12-03",
+   "note": "Rust node with an agent passport model (identity + delegation + consent + attestation + sanction state) and a receipts table keyed by hash. Wider than our subject - it runs the registry, we judge a package - and its readiness audit asks for the passport endpoint our corpus already exercises at the package level. Registered, not scored.",
+   "discovered_via": "repository audit document, 2026-12-03"
   }
  ]
 }

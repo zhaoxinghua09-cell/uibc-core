@@ -23,15 +23,16 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs" / "conformance-regen-report.json"
+READINGS = ROOT / "docs" / "conformance-regen-readings.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import conformance_regen_report as crr  # noqa: E402
 
-EXPECTED = {"win32": 6}  # sys.platform keys: platform.system().lower() says "windows", which is no key
+# Both platforms, one head, one ruler. sys.platform keys: platform.system().lower()
+# says "windows", which is no key at all - that cost one failed run to find out.
+EXPECTED = {"win32": 6, "linux": 170}
 
 
 def test_the_committed_report_adds_up():
@@ -60,9 +61,24 @@ def test_the_index_output_is_not_counted_as_generator_drift():
     assert crr.BUILD_INDEX_OUTPUTS == ("docs/EVIDENCE-INDEX.md",)
 
 
-@pytest.mark.skipif(sys.platform not in EXPECTED, reason="reading pinned on Windows only")
+def test_both_platforms_share_one_head_and_one_ruler():
+    """The point of the readings file: two numbers that a reader can put side by side.
+
+    Round 65 published a Linux figure taken before the tool learned to exclude
+    docs/EVIDENCE-INDEX.md and before it carried a ruler hash - comparable to nothing.
+    """
+    d = json.loads(READINGS.read_text(encoding="utf-8"))
+    assert d["ruler"]["sha256"] == crr._ruler_sha(), "readings were taken with another version of the tool"
+    assert set(d["readings"]) == set(EXPECTED), "a platform without a pinned number is a number nobody checked"
+    for platform, row in d["readings"].items():
+        assert row["changed_files"] == EXPECTED[platform], f"{platform}: {row['changed_files']} vs pinned {EXPECTED[platform]}"
+        assert row["changed_files"] == row["content_files"] + row["newline_only_files"]
+        assert row["deterministic_two_runs"] is True
+    assert d["repo_head"] == json.loads(REPORT.read_text(encoding="utf-8"))["repo_head"]
+
+
 def test_the_gap_is_this_platforms_number():
-    """Pinned: a change here is a decision, not drift.
+    """The committed report must agree with the pinned row for this platform.
 
     If this fails after a regeneration was committed, raise the number in the same
     commit as the fixtures. If it fails with nothing regenerated, the generator moved

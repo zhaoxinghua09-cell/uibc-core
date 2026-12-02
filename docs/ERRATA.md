@@ -171,3 +171,27 @@ checked against.
   registry 22 -> 25 objects, unresolved 4 -> 5.
 - **check against**: `tests/test_axis_registry.py`, `tests/test_snapshot_delta.py`,
   `python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json`
+
+## E11 — the competitor search had only ever read one index
+
+- **found in**: round 81, by widening the search instead of re-reading it: five npm registry
+  queries returned 27 packages; 13 of them (across 12 repositories) were kept as in the same
+  space, and not one of those 12 addresses had ever been returned by the GitHub repository
+  search used in rounds 69-80.
+- **wrong**: the phrase "we compared against the field" rested on `GET /search/repositories`
+  alone. A package whose repository is unstarred, private or hosted off GitHub is invisible
+  to that index - `aer-1` (`https://gitlab.com/rambozambodotdev/aer1`) publishes one
+  checkable receipt per tool call, verifiable offline, and cites an IETF Internet-Draft;
+  it was in the same space for months without appearing. Nothing in the repo recorded which
+  indexes had been read, so the gap could not be seen from the output.
+- **right**: the search surface is now written down (`query_surface` in
+  `docs/candidate-scan-20261202.json`, including the shelves still unread: PyPI is behind a
+  client challenge, and crates.io / Maven / NuGet / RubyGems / GitLab / Codeberg were not
+  queried at all). Every hit carries a disposition, and every kept object enters
+  `docs/candidate-queue.json` with the date it was found. A PyPI query answering 200 with a
+  challenge page is recorded as unreadable, not as "no package matches".
+- **what it changed in the numbers**: nothing inside the snapshot. 20 measured rows stay 20;
+  the queue starts at 12 objects found in space and not measured, all pending, and
+  `docs/AXIS-BOARD.md` now states that line so the 20 rows cannot be quoted as the field.
+- **check against**: `tests/test_candidate_scan.py`,
+  `python tools/candidate_scan.py --check docs/candidate-scan-20261202.json --check-queue docs/candidate-queue.json`

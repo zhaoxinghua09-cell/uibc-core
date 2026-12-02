@@ -6,6 +6,7 @@ when the table on disk is not what this file produces.
 - snapshot: `docs/repro-axis-snapshot.json`, measured at 2026-12-02T10:28:23Z, 20 rows
 - candidates: none pending. The round-69 candidate rows were registered in round 72 and are measured inside the snapshot; the file they came from is kept at `docs/archive/candidate-score-useorgx-20261202.json`
 - ruler: `tools/repro_axis.py` sha256 b14b6684cee58613...; rule: 四项各 1 分，只看文件名，不判质量
+- queue: `docs/candidate-queue.json` - 12 objects found in space and not measured (12 pending); the rows above are the measured subset, not the field
 
 | # | object | score | head | source | detail |
 |---|---|---|---|---|---|

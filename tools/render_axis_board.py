@@ -41,6 +41,22 @@ def _cell(r):
     return str(s) if s is not None else "-"
 
 
+def _queue_line():
+    """The table is what was measured. This line says how much is known and not measured.
+
+    Without it, "20 objects" reads as the whole field, and the dozen objects found by the
+    registry scan and still unmeasured would be invisible in the one document people quote.
+    """
+    q = ROOT / "docs" / "candidate-queue.json"
+    if not q.exists():
+        return "- queue: no `docs/candidate-queue.json` - nothing is known-but-unmeasured"
+    doc = json.loads(q.read_text(encoding="utf-8"))
+    c = doc.get("counts") or {}
+    return (f"- queue: `docs/candidate-queue.json` - {c.get('in_space_objects', '?')} objects "
+            f"found in space and not measured ({c.get('pending', '?')} pending); the rows above "
+            "are the measured subset, not the field")
+
+
 def render():
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     cand = json.loads(CANDIDATE.read_text(encoding="utf-8")) if CANDIDATE.exists() else {"rows": [], "date": "-"}
@@ -75,7 +91,7 @@ def render():
          "measured inside the snapshot; the file they came from is kept at "
          "`docs/archive/candidate-score-useorgx-20261202.json`"),
         f"- ruler: `tools/repro_axis.py` sha256 {ra.tool_digest()[:16]}...; rule: {snap['rule']}",
-        "",
+        (_queue_line()),        "",
         "| # | object | score | head | source | detail |",
         "|---|---|---|---|---|---|",
     ]

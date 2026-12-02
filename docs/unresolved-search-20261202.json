@@ -1,20 +1,24 @@
 {
  "checked": "2026-12-02",
  "method": "one web search per name, reading what came back rather than trusting the name",
- "why": "the registry carries five rows with status unresolved; a row without an address is a name on a ledger, not an object anyone can score, and after a few rounds nobody remembers which ones were looked for",
- "verdicts_allowed": ["repo_found", "exists_no_public_repo", "no_public_address"],
+ "why": "the registry carries five rows with status unresolved; a row without an address is a name on a ledger, not an object anyone can score, and after a few rounds nobody remembers which ones were looked for Round 79 went back over these rows; scvd turned out to have an address, duvera is still a product without a repository, and two more names entered the ledger with no address at all.",
+ "verdicts_allowed": [
+  "repo_found",
+  "exists_no_public_repo",
+  "no_public_address"
+ ],
  "limit": "a null result is a record of one search on one day, not a proof that no such object exists",
  "rows": [
   {
    "name": "duvera",
-   "query": "duvera AI agent evidence github repository",
+   "query": "duvera AI agent evidence github repository; then GitHub repository search \"duvera\"",
    "verdict": "exists_no_public_repo",
    "found": [
     "https://app.duvera.ai/mcp - an MCP gateway described as 'Governed AI actions with signed, verifiable receipts'",
     "https://aptlynx.net/servers/ai.duvera/gateway - 52 tools, checked 2026-11-14",
     "https://odel.app/modules/duvera/gateway - namespace ai.duvera verified by the MCP Registry"
    ],
-   "note": "a product, not a repository: the closest public artefact is an MCP endpoint. Scorable only if it publishes a repo, a spec, or a vector set we can run."
+   "note": "round 79 re-check: repository search returns 20 rows, none of them this product; what exists publicly is a hosted MCP gateway, not a source repository. Still exists_no_public_repo, and now with the search output recorded as the reason."
   },
   {
    "name": "useorgx",
@@ -46,12 +50,31 @@
   {
    "name": "scvd",
    "query": "\"scvd\" agent evidence receipt verification github OR spec",
+   "verdict": "repo_found",
+   "found": [
+    "https://github.com/seancrecord/scvd-general-store-repo"
+   ],
+   "note": "round 79: the earlier \"no public address\" was wrong. Searched the bare name and the repository's own description matched this object (\"signature/receipt checks ... settlement attestations ... Bitcoin-anchored observation corpus\"). Measured in the same snapshot: 3/4."
+  },
+  {
+   "name": "aiir(AI Integrity Receipts)",
+   "query": "aiir attestation github repository; git ls-remote invariant-systems-ai/aiir and invariant-systems-ai/receipt-action",
    "verdict": "no_public_address",
    "found": [
-    "https://slsa.dev/spec/v0.1/verification_summary - SLSA VSA, adjacent subject, different name",
-    "https://www.ietf.org/archive/id/1id-abstracts.txt - COSE receipts / Merkle proofs drafts, adjacent subject, different name"
+    "https://pypi.org/project/ai-attestation/ - names github.com/invariant-systems-ai/receipt-action",
+    "https://gitlab.com/invariant-systems/aiir - a GitLab project page exists for the same name"
    ],
-   "note": "the acronym does not resolve to anything; the search returns adjacent standards instead. Same proposal: drop the row."
+   "note": "round 79: the PyPI page names a GitHub address that does not resolve; git ls-remote asks for credentials, which is what GitHub does for a name that is not there. There is no address we can clone, so there is no row - same rule as arc-protocol."
+  },
+  {
+   "name": "arc-protocol",
+   "query": "arc-protocol receipts Ed25519 RFC 6962 github repository",
+   "verdict": "no_public_address",
+   "found": [
+    "https://pypi.org/ - a package with 58 tests in its sdist",
+    "repository address did not resolve"
+   ],
+   "note": "round 73 found it on PyPI with a real test suite but no repository address; round 79 re-checked and it still does not resolve. On record as unresolved so it cannot quietly vanish."
   }
  ],
  "proposals": [

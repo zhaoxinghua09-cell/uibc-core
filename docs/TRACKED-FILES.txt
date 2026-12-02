@@ -1349,6 +1349,7 @@ docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
 docs/parity-d3-bracket.json
 docs/parity-sensitivity.json
+docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
 docs/repro-axis-snapshot.json
@@ -2133,6 +2134,7 @@ tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
+tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
 tests/test_published_anchor.py
@@ -2475,6 +2477,7 @@ tools/pccp_case.py
 tools/pin_release.py
 tools/pre_push_gate.py
 tools/preflight_release.py
+tools/prepush_sdist_sim.py
 tools/probe_address_binding.py
 tools/probe_didcn_platform.py
 tools/probe_evidence_identity.py

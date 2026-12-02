@@ -1,6 +1,11 @@
 {
  "generator": "tools/export_conformance.py",
- "repo_head": "68ed61c",
+ "ruler": {
+  "tool": "tools/conformance_regen_report.py",
+  "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
+ },
+ "platform": "win32",
+ "repo_head": "0128441",
  "changed_files": 6,
  "newline_only_files": 0,
  "content_files": 6,

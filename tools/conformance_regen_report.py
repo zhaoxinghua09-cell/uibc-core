@@ -19,6 +19,7 @@ Two measurements shaped the method:
   is staleness, not noise.
 """
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -30,6 +31,17 @@ ROOT = Path(__file__).resolve().parent.parent
 GENERATOR = "tools/export_conformance.py"
 IGNORE = ("__pycache__", "*.pyc", ".pytest_cache", ".ruff_cache")
 BUILD_INDEX_OUTPUTS = ("docs/EVIDENCE-INDEX.md",)
+
+
+def _ruler_sha():
+    """Hash of this file, so a reading can say which paper it was measured on.
+
+    Round 61 bound a reading to the snapshot that produced it and round 63 froze the
+    axis patterns; this is the same problem one level down. A number from a previous
+    version of this tool is not comparable to a number from this one, and without the
+    hash nobody can tell which is which.
+    """
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 def _copy(src, dst):
@@ -76,11 +88,15 @@ def measure(repo, twice=False):
     try:
         one = tmp / "one"
         _copy(repo, one)
+        # The copy carries whatever was dirty in the working tree, and git status inside
+        # it reports that as a modification - my own uncommitted edit looked like
+        # generator drift until this baseline was taken before the run.
+        baseline = set(_changed(one))
         _run(one)
         # docs/EVIDENCE-INDEX.md is build_evidence_index.py's output - it moves when the
         # test count moves, and `build_evidence_index.py --check` already owns that.
-        # Counting it here would report a difference that is not the generator's.
-        changed = [rel for rel in _changed(one) if rel not in BUILD_INDEX_OUTPUTS]
+        changed = [rel for rel in _changed(one)
+                   if rel not in baseline and rel not in BUILD_INDEX_OUTPUTS]
         newline_only = [rel for rel in changed if _only_newlines(repo / rel, one / rel)]
         fields = {}
         for rel in changed:
@@ -94,13 +110,18 @@ def measure(repo, twice=False):
         if twice:
             two = tmp / "two"
             _copy(repo, two)
+            baseline2 = set(_changed(two))
             _run(two)
-            deterministic = [rel for rel in _changed(two) if rel not in BUILD_INDEX_OUTPUTS] == changed and all(
+            two_changed = [rel for rel in _changed(two)
+                           if rel not in baseline2 and rel not in BUILD_INDEX_OUTPUTS]
+            deterministic = two_changed == changed and all(
                 (one / rel).read_bytes() == (two / rel).read_bytes()
                 for rel in changed if (two / rel).is_file()
             )
         return {
             "generator": GENERATOR,
+            "ruler": {"tool": "tools/conformance_regen_report.py", "sha256": _ruler_sha()},
+            "platform": sys.platform,
             "repo_head": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo,
                                         capture_output=True, text=True).stdout.strip(),
             "changed_files": len(changed),

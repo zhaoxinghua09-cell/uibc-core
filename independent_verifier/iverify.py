@@ -338,11 +338,21 @@ def _hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def index_metadata_digest(entries) -> str:
-    """Metadata-only digest of the evidence index (mirrors check S7)."""
-    meta = [{"path": str(e.get("path", "")), "type": e.get("type"),
+def index_metadata_digest(entries, scope="v1.2") -> str:
+    """Metadata-only digest of the evidence index (mirrors check S7).
+
+    v1.2 binds evidence_id / media_type / created_at; v1.1 did not, and D-002 is the proof
+    that those three could be rewritten with the verdict untouched.
+    """
+    meta = []
+    for e in entries:
+        m = {"path": str(e.get("path", "")), "type": e.get("type"),
              "note": e.get("note"), "action_digest": e.get("action_digest")}
-            for e in entries]
+        if scope == "v1.2":
+            m["evidence_id"] = e.get("evidence_id")
+            m["media_type"] = e.get("media_type")
+            m["created_at"] = e.get("created_at")
+        meta.append(m)
     meta.sort(key=lambda m: m["path"])
     return "sha256:" + _hex(canon_bytes(meta))
 
@@ -486,7 +496,15 @@ def independent_verify(package_dir: str, key: bytes = None,
 
     sealed_idx = manifest.get("evidence_index_digest")
     if sealed_idx:
-        outcomes["V8"] = ("PASS" if index_metadata_digest(index) == sealed_idx
+        # Which scope a package was sealed under is a fact about the package, not a preference:
+        # recomputing under the wrong one turns a clean legacy package into a false FAIL.
+        if index_metadata_digest(index, "v1.2") == sealed_idx:
+            index_scope = "v1.2"
+        elif index_metadata_digest(index, "v1.1") == sealed_idx:
+            index_scope = "v1.1"
+        else:
+            index_scope = "v1.2"
+        outcomes["V8"] = ("PASS" if index_metadata_digest(index, index_scope) == sealed_idx
                           else "FAIL")
     else:
         outcomes["V8"] = "INCONCLUSIVE"
@@ -496,7 +514,7 @@ def independent_verify(package_dir: str, key: bytes = None,
         recomputed = checkpoint_head(lifecycle_head(events),
                                      manifest.get("evidence_root") or
                                      root_from_hashes(hashes),
-                                     index_metadata_digest(index), len(index))
+                                     index_metadata_digest(index, index_scope), len(index))
         outcomes["V9"] = "PASS" if recomputed == sealed_ckpt else "FAIL"
     else:
         outcomes["V9"] = "INCONCLUSIVE"

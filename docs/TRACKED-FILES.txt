@@ -1348,6 +1348,7 @@ docs/external-review/EXTERNAL-NODE-002-ours-rerun.json
 docs/external-review/EXTERNAL-NODE-002-returned.json
 docs/external-review/EXTERNAL-NODE-002.md
 docs/external-review/RE-RUN-REQUEST.md
+docs/foreign-negative-receipts.json
 docs/foreign-vectors-crossrun.json
 docs/foreign-vectors/README.md
 docs/foreign-vectors/chirindo-vectors-v1.json
@@ -2087,6 +2088,7 @@ tests/test_field_coverage.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
 tests/test_foreign_container.py
+tests/test_foreign_negative_receipts.py
 tests/test_foreign_vectors_crossrun.py
 tests/test_framework_adapters.py
 tests/test_freshness.py
@@ -2405,6 +2407,7 @@ tools/export_conformance.py
 tools/external_crypto_check.py
 tools/external_node_check.py
 tools/external_node_regression.py
+tools/foreign_negative_receipts.py
 tools/foreign_vectors_crossrun.py
 tools/gateway_conformance.py
 tools/gen-sbom.py

@@ -5,7 +5,7 @@
   "files": [
    {
     "path": "independent_verifier/iverify.py",
-    "sha256": "66db8feb98b52e70ef3c4d4e0ab3dbb2c5d97bc517c92c9b92e3ae7a250d06f4",
+    "sha256": "6434a0d8ee42be29871cb5a4443030f15606b8a22e0000b5aabefb2e305ef180",
     "imports": [
      {
       "module": "base64",
@@ -101,7 +101,10 @@
   ],
   "S10": [],
   "S11": [],
-  "S12": [],
+  "S12": [
+   "V10",
+   "V11"
+  ],
   "S13": [],
   "S14": [],
   "S15": [],
@@ -140,10 +143,11 @@
  },
  "summary": {
   "cases": 58,
-  "passed": 31,
-  "in_scope": 28,
-  "passed_in_scope": 28,
-  "unnamed": 27,
+  "passed": 37,
+  "in_scope": 37,
+  "passed_in_scope": 37,
+  "unnamed": 21,
+  "refused_under_another_check": 0,
   "failed": 0
  },
  "cases": [
@@ -312,12 +316,12 @@
     "S3"
    ],
    "result": "FAIL",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "named": [
+    "S12->V10"
    ],
-   "ok": false,
-   "why": "refused, but the expected check is outside this implementation (S12)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V10"
   },
   {
    "id": "14",
@@ -359,13 +363,12 @@
    ],
    "result": "FAIL",
    "named": [
+    "S12->V11",
     "S5->V5"
    ],
-   "unmapped": [
-    "S12"
-   ],
+   "unmapped": [],
    "ok": true,
-   "why": "refused, naming S5->V5"
+   "why": "refused, naming S12->V11, S5->V5"
   },
   {
    "id": "17",
@@ -706,13 +709,13 @@
    "expected_checks": [
     "S12"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "result": "FAIL",
+   "named": [
+    "S12->V11"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V11"
   },
   {
    "id": "40",
@@ -721,13 +724,13 @@
    "expected_checks": [
     "S12"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "result": "FAIL",
+   "named": [
+    "S12->V11"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V11"
   },
   {
    "id": "41",
@@ -736,13 +739,13 @@
    "expected_checks": [
     "S12"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "result": "FAIL",
+   "named": [
+    "S12->V11"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V11"
   },
   {
    "id": "42",
@@ -754,13 +757,12 @@
    ],
    "result": "FAIL",
    "named": [
+    "S12->V11",
     "S4->V4"
    ],
-   "unmapped": [
-    "S12"
-   ],
+   "unmapped": [],
    "ok": true,
-   "why": "refused, naming S4->V4"
+   "why": "refused, naming S12->V11, S4->V4"
   },
   {
    "id": "43",
@@ -784,13 +786,13 @@
    "expected_checks": [
     "S12"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "result": "FAIL",
+   "named": [
+    "S12->V11"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V11"
   },
   {
    "id": "45",
@@ -862,13 +864,12 @@
    ],
    "result": "FAIL",
    "named": [
+    "S12->V11",
     "S5->V5"
    ],
-   "unmapped": [
-    "S12"
-   ],
+   "unmapped": [],
    "ok": true,
-   "why": "refused, naming S5->V5"
+   "why": "refused, naming S12->V11, S5->V5"
   },
   {
    "id": "50",
@@ -922,13 +923,13 @@
    "expected_checks": [
     "S12"
    ],
-   "result": "INCONCLUSIVE",
-   "named": [],
-   "unmapped": [
-    "S12"
+   "result": "FAIL",
+   "named": [
+    "S12->V11"
    ],
-   "ok": false,
-   "why": "did not refuse (result INCONCLUSIVE)"
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S12->V11"
   },
   {
    "id": "54",

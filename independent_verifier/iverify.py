@@ -179,6 +179,48 @@ def value_level_violations(manifest, events) -> list:
     return problems
 
 
+def index_value_violations(index, declared=None) -> list:
+    """V11: the same value discipline as V10, applied to the evidence index.
+
+    V10 judges manifest and lifecycle values. The index carries the other dates and
+    identifiers in a package, and until round 75 nothing here looked at them: a
+    package could declare an impossible calendar date, the same evidence_id twice, or
+    one path twice and still come back PASS. Written from the corpus rules ("S12
+    judges identifier values", "every date, not the first"), not from the reference.
+
+    A declared `evidence_count` that disagrees with the index belongs here too: it is a
+    value that is structurally fine and factually wrong. Measured against the reference
+    on case 44, the count mismatch is filed under S12 there as well.
+    """
+    problems = []
+    if isinstance(declared, int) and declared != len(index):
+        problems.append("V11:evidence_count(%d != %d)" % (declared, len(index)))
+    seen_ids, seen_paths = set(), set()
+    for pos, entry in enumerate(index):
+        if not isinstance(entry, dict):
+            problems.append("V11:entry@%d" % pos)
+            continue
+        if not _rfc3339_zoned(entry.get("created_at")):
+            problems.append("V11:created_at@%d" % pos)
+        eid = entry.get("evidence_id")
+        if not _canonical_lower_uuid(eid):
+            problems.append("V11:evidence_id@%d" % pos)
+        elif eid in seen_ids:
+            problems.append("V11:duplicate-evidence_id@%d" % pos)
+        seen_ids.add(eid)
+        path = entry.get("path")
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.split("/"):
+            problems.append("V11:path@%d" % pos)
+        elif path in seen_paths:
+            problems.append("V11:duplicate-path@%d" % pos)
+        seen_paths.add(path)
+        for field in ("type", "media_type", "note"):
+            value = entry.get(field)
+            if isinstance(value, str) and value != value.strip():
+                problems.append("V11:%s@%d" % (field, pos))
+    return problems
+
+
 def lifecycle_violations(events) -> list:
     """L1-L7 reimplemented from the spec rule list."""
     problems, seen, prev_ref, prev_kind, registered = [], set(), None, None, False
@@ -465,6 +507,7 @@ def independent_verify(package_dir: str, key: bytes = None,
 
     outcomes["V3"] = "PASS" if not lifecycle_violations(events) else "FAIL"
     outcomes["V10"] = "PASS" if not value_level_violations(manifest, events) else "FAIL"
+    outcomes["V11"] = "PASS" if not index_value_violations(index, manifest.get("evidence_count")) else "FAIL"
 
     hashes, bad = [], False
     for e in index:
@@ -538,17 +581,10 @@ def independent_verify(package_dir: str, key: bytes = None,
         identity = {}
     if isinstance(identity, dict) and identity.get("note_b64") is not None:
         unjudged.append("strict base64 (identity.note_b64)")
-    # Duplicate identifiers and duplicate JSON member names are detectable without
-    # deciding whether they are violations; this implementation has no rule for either,
-    # so it says it cannot judge rather than counting them as fine.
-    try:
-        index = load("evidence/index.json")
-        entries = index["entries"] if isinstance(index, dict) else index
-        ids = [e.get("evidence_id") for e in entries]
-        if len(ids) != len(set(ids)):
-            unjudged.append("duplicate evidence_id (S12 class)")
-    except Exception:
-        pass
+    # Duplicate JSON member names are detectable without deciding whether they are
+    # violations; this implementation has no rule for that, so it says it cannot judge
+    # rather than counting them as fine. (Duplicate evidence_id used to be listed here
+    # too; as of round 75 V11 judges it, so saying "cannot judge" would be false.)
     if _has_duplicate_members(package_dir):
         unjudged.append("duplicate JSON member name (S11 class)")
 

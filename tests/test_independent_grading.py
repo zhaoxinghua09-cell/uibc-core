@@ -107,7 +107,10 @@ def test_the_recorded_grade_agrees_with_its_own_rows():
     assert s["passed"] == sum(1 for c in doc["cases"] if c["ok"])
     assert s["passed_in_scope"] == sum(1 for c in doc["cases"] if c["ok"] and not c["unmapped"])
     assert s["in_scope"] == sum(1 for c in doc["cases"] if not c["unmapped"])
-    assert s["failed"] == sum(1 for c in doc["cases"] if not c["ok"] and not c["unmapped"])
+    assert s["refused_under_another_check"] == sum(1 for c in doc["cases"]
+                                                   if c["why"].startswith("refused under"))
+    assert s["failed"] == sum(1 for c in doc["cases"] if not c["ok"] and not c["unmapped"]
+                              and not c["why"].startswith("refused under"))
     assert s["cases"] == 58 and len(doc["cases"]) == 58
 
 
@@ -116,8 +119,40 @@ def test_every_in_scope_case_passes():
     doc = json.loads(GRADE.read_text(encoding="utf-8"))
     assert doc["audit"]["clean"]
     assert doc["vectors"]["exit"] == 0
-    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"], [
-        c for c in doc["cases"] if not c["ok"] and not c["unmapped"]]
+    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 37, doc["summary"]
+
+
+ENTRY = {"evidence_id": "9e0b42ae-444d-4fde-b693-2ee8d7420b79", "type": "ACTION",
+         "path": "files/a.txt", "content_hash": "00", "created_at": "2026-11-06T06:20:53Z",
+         "media_type": "text/plain", "note": "a"}
+
+
+def _index(**over):
+    return [dict(ENTRY, **over)]
+
+
+def test_v11_passes_a_clean_index():
+    assert iverify.index_value_violations(_index(), 1) == []
+
+
+def test_v11_refuses_an_impossible_calendar_date():
+    assert iverify.index_value_violations(_index(created_at="2026-11-31T00:00:00Z"), 1)
+
+
+def test_v11_refuses_a_timestamp_without_the_z_form():
+    assert iverify.index_value_violations(_index(created_at="2026-11-06T06:20:53"), 1)
+
+
+def test_v11_refuses_a_duplicate_identifier_and_a_duplicate_path():
+    dup_id = _index() + [dict(ENTRY, path="files/b.txt")]
+    assert any("duplicate-evidence_id" in p for p in iverify.index_value_violations(dup_id, 2))
+    dup_path = _index() + [dict(ENTRY, evidence_id="cb638151-910d-46f9-a0a4-d2e34ebbd3fa")]
+    assert any("duplicate-path" in p for p in iverify.index_value_violations(dup_path, 2))
+
+
+def test_v11_refuses_a_declared_count_that_disagrees_with_the_index():
+    """Case 44. The reference files this under S12 too, measured on the case itself."""
+    assert iverify.index_value_violations(_index() + [dict(ENTRY, path="files/b.txt")], 1)
 
 
 def test_the_markdown_is_generated_from_the_json():

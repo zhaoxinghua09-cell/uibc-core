@@ -32,7 +32,7 @@ independent** — same maintainer, same trust root. See `iverify.py` header.
 | S9 | head pinned out-of-band (rollback / older-package substitution) | — | missing | no out-of-band observed-head comparison in the independent verifier; an older fully self-consistent package passes. |
 | S10 | attestation closure declared | — | missing | attestation-set closure check not implemented. |
 | S11 | strict serialization (byte-level: duplicates, raw controls, NaN/Inf) | — | missing | byte-level strict serialization not implemented. |
-| S12 | timestamp / identifier strictness (RFC 3339, UUID, whitespace) | — | missing | value-level timestamp/identifier validation not implemented. |
+| S12 | timestamp / identifier strictness (RFC 3339, UUID, whitespace) | V10, V11 | partial | V10 judges `manifest.created_at` and lifecycle `timestamp`/`event_id`; V11 (round 75) judges the evidence index: `created_at` as a bare `…Z` instant that must also be a real calendar date, `evidence_id` as a lowercase UUID and unique, `path` unique and not absolute or escaping, and no padded `type`/`media_type`/`note`. Reference also validates identity fields, `policy_hash` shape and the strict note encoding. |
 | S13 | Merkle inclusion proofs | — | missing | RFC 6962 inclusion proof verification not implemented. |
 | S14 | strict base64 | — | missing | strict base64 decoder/shape check not implemented. |
 | S15 | anchor event resolution | — | missing | anchor inclusion/root resolution not implemented. |
@@ -44,8 +44,8 @@ independent** — same maintainer, same trust root. See `iverify.py` header.
 ## Coverage summary
 
 - full: S5, S7
-- partial: S1, S2, S3, S4, S6, S8
-- missing: S0, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19
+- partial: S1, S2, S3, S4, S6, S8, S12
+- missing: S0, S9, S10, S11, S13, S14, S15, S16, S17, S18, S19
 
 The independent verifier currently exercises the core structure/identity/
 lifecycle/integrity/root/seal/checkpoint path. The v1.1 semantic, proof,

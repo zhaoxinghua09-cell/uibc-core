@@ -271,7 +271,17 @@ def grade(rows, mapping):
             ok, why = False, ("refused, but the expected check is outside this implementation (%s)"
                               % ", ".join(sorted(unmapped)))
         else:
-            ok, why = False, "refused, but named no expected check"
+            # Round 75: case 44 refuses on the declared-count rule, which the check map
+            # files under S2, while the manifest lists S12. Recorded as its own verdict -
+            # naming a check the manifest does not ask for is not a pass, and it is not
+            # "cannot judge" either.
+            elsewhere = [sid for sid, vs in sorted(mapping.items())
+                         if sid not in want and any(r["checks"].get(v) == "FAIL" for v in vs)]
+            if elsewhere:
+                ok, why = False, ("refused under %s, but the manifest asks for %s"
+                                  % (", ".join(elsewhere), ", ".join(sorted(want)) or "none"))
+            else:
+                ok, why = False, "refused, but named no expected check"
         out.append({"id": r["id"], "expect": expect, "expected_result": r["expected_result"],
                     "expected_checks": sorted(want), "result": r["result"],
                     "named": sorted(named), "unmapped": sorted(unmapped),
@@ -306,7 +316,11 @@ def build():
         "summary": {"cases": len(graded), "passed": passed,
                     "in_scope": in_scope, "passed_in_scope": passed_in_scope,
                     "unnamed": sum(1 for g in graded if not g["ok"] and g["unmapped"]),
-                    "failed": sum(1 for g in graded if not g["ok"] and not g["unmapped"])},
+                    "refused_under_another_check": sum(1 for g in graded
+                                                       if g["why"].startswith("refused under")),
+                    "failed": sum(1 for g in graded if not g["ok"] and not g["unmapped"]
+                                  and not g["why"].startswith("refused under")),
+                    },
         "cases": graded,
     }
 
@@ -326,7 +340,10 @@ def render_md(doc):
               "raises for `%s`." % ", ".join(doc["audit"]["forbidden"]), "",
               "## Readings", "",
               "- cases graded: **%d / %d** passed" % (s["passed"], s["cases"]),
+              "- in scope (every expected check has a counterpart here): **%d**, of which **%d** passed"
+              % (s["in_scope"], s["passed_in_scope"]),
               "- refused but the expected check is outside this implementation: %d" % s["unnamed"],
+              "- refused under a check the manifest does not ask for: %d" % s["refused_under_another_check"],
               "- refused named no expected check, or was accepted where refusal was required: %d" % s["failed"],
               "- vector file check (`%s`): exit %d" % (doc["vectors"]["path"], doc["vectors"]["exit"]),
               "", "## Cases", "",

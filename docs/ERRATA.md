@@ -98,6 +98,22 @@ checked against.
 - **check against**: `tests/test_independent_grading.py`,
   `python tools/independent_grading.py --gate`
 
+## E8 — case 44's own reason names the wrong check
+
+- **found in**: round 75, while grading case 44 with the extended independent implementation
+- **wrong**: `conformance/manifest.json` case 44 ("count one file fewer than declared") carries
+  the reason text *"S2 compares counts across files"*. S2 does not compare counts: measured on
+  this case, the reference verifier's S2 passes on the agent_id comparison and the **S12** check
+  is the one that fails with "evidence_count says 1, index holds 2".
+- **right**: nothing in the machine expectation was wrong - `expected_checks: ["S12"]` is what
+  the reference actually does. The prose is what is wrong, and it is left in place rather than
+  rewritten, because the corpus is published: the correction lives here.
+- **what it changed in the numbers**: nothing. It did make the last in-scope failure of round 75
+  disappear once the count rule was filed under S12 (where the reference files it) instead of
+  under S2 (where the sentence pointed).
+- **check against**: `docs/independent-grade.json` case 44, and
+  `python -c "from uibc_core.verify import verify; ..."` on that case
+
 ## E3 — round 70's 4/4 was provisional; as of round 71 it is inside the snapshot
 
 - **found in**: round 71, when the snapshot was re-measured over all fifteen objects

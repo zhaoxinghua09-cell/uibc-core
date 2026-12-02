@@ -836,12 +836,25 @@ function verify(pkg, opts = {}) {
           catch { /* S4 reports the missing file; the count still stands */ }
         }
         const root = sha256(canonicalBytes(hs.slice().sort()));
-        const meta = entries.map((e) => ({
-          path: String(e.path || ""), type: e.type, note: e.note,
-          action_digest: e.action_digest ?? null,
-        }));
-        meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-        const indexDigest = "sha256:" + sha256(canonicalBytes(meta));
+        const metaFor = (scope) => {
+          const meta = entries.map((e) => {
+            const m = {
+              path: String(e.path || ""), type: e.type, note: e.note,
+              action_digest: e.action_digest ?? null,
+            };
+            if (scope === "v1.2") {
+              m.evidence_id = e.evidence_id ?? null;
+              m.media_type = e.media_type ?? null;
+              m.created_at = e.created_at ?? null;
+            }
+            return m;
+          });
+          meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+          return "sha256:" + sha256(canonicalBytes(meta));
+        };
+        const sealedIdx = String(m.evidence_index_digest || "");
+        const indexDigest = metaFor(metaFor("v1.2") === sealedIdx ? "v1.2"
+                         : metaFor("v1.1") === sealedIdx ? "v1.1" : "v1.2");
         const lcPath = join(pkg, "lifecycle.json");
         const lc = existsSync(lcPath) ? readJson(lcPath) : {};
         const events = lc.events || [];

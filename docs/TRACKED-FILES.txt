@@ -1995,6 +1995,7 @@ tests/test_channel.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
+tests/test_ci_gate_commands.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_stdout_encoding.py

@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "eeb338890e198f30b19d144b287be2f147250c92cf5e095efec288814a880f81",
+  "expected_signature_b64url": "Ht9-ZPzPtYt1LMLYFT2PBguvqT-lVctrbLpj49t5CSCITgQc32YTub5uiK4iovyjYMLoCsoH4qvLUYyvJv7bBQ",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 03-disclosure-modes"
+}

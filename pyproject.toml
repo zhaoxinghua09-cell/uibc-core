@@ -90,3 +90,8 @@ select = ["E9", "F"]
 [tool.ruff.lint.per-file-ignores]
 # A package __init__ exists to re-export; pyflakes reads a re-export as an unused import.
 "__init__.py" = ["F401"]
+# Vendored third-party code under docs/foreign-vectors/. These bytes must stay
+# identical to the published package (a test asserts their sha256), so their unused
+# imports and dead locals are recorded, not fixed: editing someone else's file to
+# satisfy our linter would make the "content unchanged" claim false.
+"docs/foreign-vectors/**" = ["F"]

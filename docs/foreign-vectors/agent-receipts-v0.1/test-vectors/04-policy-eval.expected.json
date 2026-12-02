@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "92665acad34a97dd89b9433b332f9bb0b111d41bf32a4f744978e98b8d17595e",
+  "expected_signature_b64url": "i2dw_86YlqZEb3Z-jaEyi3aLyf9m0OD2DvmVqsYp7LaFhTyF-EfPrTzXFH8CTd7tBySM35ZI9GYvAzk0Bb2cDg",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 04-policy-eval"
+}

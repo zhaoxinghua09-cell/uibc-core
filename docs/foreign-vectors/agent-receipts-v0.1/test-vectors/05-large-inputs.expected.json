@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "79ca9af4dfe78f7cd7856b59cf40540876ca3c0f43131d72a65bb3645269a8e4",
+  "expected_signature_b64url": "z7e1GmDcw_wflETbwhPIu6aiJrFN9N6dstkzjPSFnCZH5uGLlgNcSoTG0tSonyILh-W45Epukdme8kepH9QLAQ",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 05-large-inputs"
+}

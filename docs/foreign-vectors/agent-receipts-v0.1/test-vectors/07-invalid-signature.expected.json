@@ -1,0 +1,10 @@
+{
+  "should_verify": false,
+  "expected_signing_payload_sha256": "07289f6ee80169818ae53532fd390b010830b11d69bfd5a62bac278522380f52",
+  "expected_signature_b64url": null,
+  "expected_errors": [
+    "E_SIG_INVALID"
+  ],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 07-invalid-signature"
+}

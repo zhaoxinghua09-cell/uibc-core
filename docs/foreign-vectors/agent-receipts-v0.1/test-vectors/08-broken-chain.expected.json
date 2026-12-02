@@ -1,0 +1,10 @@
+{
+  "should_verify": false,
+  "expected_signing_payload_sha256": "452b150188f5c0c0417fbeffd36a54fbdf6a7f4db9e48f9e4542736a05b3e5f5",
+  "expected_signature_b64url": null,
+  "expected_errors": [
+    "E_CHAIN_BROKEN"
+  ],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 08-broken-chain"
+}

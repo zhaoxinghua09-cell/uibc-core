@@ -1,0 +1,7 @@
+{
+  "key_id": "test_key_vector_2026",
+  "alg": "ed25519",
+  "public_key_b64url": "YGGHsriB6RdHVDX7Cv2MPacfFQgiEMh9QsMGsUH4Ciw",
+  "public_key_hex": "606187b2b881e917475435fb0afd8c3da71f15082210c87d42c306b141f80a2c",
+  "description": "Deterministic test key generated from seed for conformance testing"
+}

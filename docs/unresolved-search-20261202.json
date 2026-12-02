@@ -106,8 +106,8 @@
    "name": "agent-receipts (npm)",
    "query": "https://www.npmjs.com/package/agent-receipts-cli",
    "verdict": "exists_no_public_repo",
-   "found": "https://www.npmjs.com/package/agent-receipts-cli",
-   "note": "found by search 2026-12-03; no public source tree, so unscored"
+   "found": "https://www.npmjs.com/package/agent-receipts",
+   "note": "found by search 2026-12-03; the npm package is public and was pulled and measured 2026-12-03 (8/8 payload hashes, 8/8 signature verdicts, 8/8 error codes against their own sidecars) — see docs/competitor-readings/agent-receipts-20261203.json; the github repository behind it is private, so the four-filename ruler still cannot be applied"
   },
   {
    "name": "chirindo (evidence.action reference impl)",

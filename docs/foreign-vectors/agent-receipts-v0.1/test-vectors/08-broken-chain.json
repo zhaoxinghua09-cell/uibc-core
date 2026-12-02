@@ -1,0 +1,99 @@
+[
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7KAAAAAAAAAAAAAAAAA81",
+    "ts": "2026-05-19T14:32:10.000Z",
+    "agent": {
+      "framework": "claude-code",
+      "model": "claude-sonnet-4-20250514"
+    },
+    "principal": {
+      "type": "user",
+      "id": "aswin@agent-viscro.dev",
+      "auth_method": "system_keychain",
+      "scopes": [
+        "filesystem.read",
+        "filesystem.write"
+      ]
+    },
+    "action": {
+      "kind": "tool_call",
+      "tool": "filesystem.read_file",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:9e3b0ccc189c99e23a1e4486798d4bfa4de277cf0567c6176693f96990ac8447"
+      },
+      "outputs": {
+        "disclosure": "hash",
+        "hash": "sha256:ce054c3044de8c1056eeef05943864f0f3e94f7f68839967acdaa246ef8f8224"
+      },
+      "duration_ms": 5
+    },
+    "mcp": {
+      "server": "filesystem",
+      "server_version": "0.6.2",
+      "transport": "stdio"
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "RQtZBFRUxoZZFZ6kq_VNp8LpLHr45dtZlM6D5-x-BgGUWdvUtJ7JJYdgDdW5g6AT2EthOS9oNgvT4zHiNB8SBA"
+    }
+  },
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7KAAAAAAAAAAAAAAAAA82",
+    "ts": "2026-05-19T14:32:12.000Z",
+    "agent": {
+      "framework": "claude-code"
+    },
+    "principal": {
+      "type": "user",
+      "id": "test_user"
+    },
+    "parents": [
+      "rcpt_01HQ000000DEADBEEF00000000"
+    ],
+    "action": {
+      "kind": "tool_call",
+      "tool": "filesystem.read_file",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "90DyflqEhJ1HHlEZ-K8HzZFiMgV7AIL_6lTlb_u3qF5PY7JIYuVm-5V7Kv0iqhOUTjT2IZppylSw4-LLV3bXAg"
+    }
+  },
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7KAAAAAAAAAAAAAAAAA83",
+    "ts": "2026-05-19T14:32:13.000Z",
+    "agent": {
+      "framework": "claude-code"
+    },
+    "principal": {
+      "type": "user",
+      "id": "test_user"
+    },
+    "parents": [
+      "rcpt_01HQX7KAAAAAAAAAAAAAAAAA82"
+    ],
+    "action": {
+      "kind": "tool_call",
+      "tool": "filesystem.list",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "CK0YWNlIN5XS9DQWMfbqvht8FYdCkE9UGqmV8lN1TChp1jXgx2JWpwOZiEwAEdgtQKXavgVFi1HP7pV2NYeSDw"
+    }
+  }
+]

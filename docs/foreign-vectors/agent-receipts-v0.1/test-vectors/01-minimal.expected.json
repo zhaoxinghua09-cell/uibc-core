@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "e41e8246f656e3a733fc70418da5022bae165b959e1c6dfb8df7c33e8b1a2749",
+  "expected_signature_b64url": "3cbcTbJnJ21ECozCdAybPfereLn2UOt9Zwx0aunbEsM40QeLW9CS4yA3WB-TXrmZwOoUnUeANdhUcmx36hDFDw",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 01-minimal"
+}

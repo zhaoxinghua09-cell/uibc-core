@@ -1,0 +1,42 @@
+{
+  "v": "0.1",
+  "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T403",
+  "ts": "2026-05-19T14:33:00.000Z",
+  "agent": {
+    "framework": "claude-code",
+    "model": "claude-sonnet-4-20250514"
+  },
+  "principal": {
+    "type": "user",
+    "id": "test_user"
+  },
+  "action": {
+    "kind": "tool_call",
+    "tool": "email.send",
+    "inputs": {
+      "disclosure": "merkle",
+      "root": "sha256:f068d28bfdacfd62582863a0369704a9bd42f47f5397c0be69abdd9bcdb3c3db",
+      "schema": "email.send@1",
+      "leaf_count": 4,
+      "tree_algo": "rfc6962-bin"
+    },
+    "outputs": {
+      "disclosure": "plaintext",
+      "content": {
+        "status": "sent",
+        "message_id": "msg_abc123"
+      }
+    }
+  },
+  "reasoning": {
+    "disclosure": "encrypted",
+    "ciphertext": "ZW5jcnlwdGVkX3JlYXNvbmluZ19wbGFjZWhvbGRlcl9ieXRlc19oZXJlX2Zvcl90ZXN0",
+    "recipient_key_id": "auditor_corp_2026",
+    "alg": "x25519-xchacha20poly1305"
+  },
+  "sig": {
+    "key_id": "test_key_vector_2026",
+    "alg": "ed25519",
+    "value": "Ht9-ZPzPtYt1LMLYFT2PBguvqT-lVctrbLpj49t5CSCITgQc32YTub5uiK4iovyjYMLoCsoH4qvLUYyvJv7bBQ"
+  }
+}

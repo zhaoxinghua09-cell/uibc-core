@@ -1,0 +1,54 @@
+{
+  "v": "0.1",
+  "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T404",
+  "ts": "2026-05-19T14:34:00.000Z",
+  "agent": {
+    "framework": "claude-code",
+    "framework_version": "1.4.2",
+    "model": "claude-opus-4-7",
+    "instance": "inst_8f3a2b1c"
+  },
+  "principal": {
+    "type": "user",
+    "id": "aswin@agent-viscro.dev",
+    "auth_method": "system_keychain",
+    "scopes": [
+      "filesystem.write",
+      "github.write"
+    ]
+  },
+  "action": {
+    "kind": "tool_call",
+    "tool": "filesystem.write_file",
+    "tool_version": "1.0.0",
+    "inputs": {
+      "disclosure": "hash",
+      "hash": "sha256:c5d98866cfcfa87fbe4439cf1cbd52c4163e86285add6a8a46b20a119325d4f9"
+    },
+    "outputs": {
+      "disclosure": "hash",
+      "hash": "sha256:59aab7724b7d3fb4d1581e5cbd4650b31c472453b81ee9eec2ecd9e6e6f95727"
+    },
+    "duration_ms": 47
+  },
+  "policy": {
+    "id": "production_write_guard",
+    "version": "2.1.0",
+    "decision": "allow",
+    "eval_hash": "sha256:102fb4cba823c29ac43bc13a8397050d54ec7d66e8b02f59d85e61dd19c59689"
+  },
+  "reasoning": {
+    "disclosure": "hash",
+    "hash": "sha256:cf78b11d5f9f7a0546efd73a74f213e644f98996e824ee9a6f4d05a3b655ee4b"
+  },
+  "mcp": {
+    "server": "filesystem",
+    "server_version": "0.6.2",
+    "transport": "stdio"
+  },
+  "sig": {
+    "key_id": "test_key_vector_2026",
+    "alg": "ed25519",
+    "value": "i2dw_86YlqZEb3Z-jaEyi3aLyf9m0OD2DvmVqsYp7LaFhTyF-EfPrTzXFH8CTd7tBySM35ZI9GYvAzk0Bb2cDg"
+  }
+}

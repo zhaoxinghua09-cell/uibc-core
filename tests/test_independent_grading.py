@@ -72,7 +72,8 @@ def test_the_check_map_is_read_from_the_document_that_auditors_read():
     assert mapping["S4"] == ["V4"] and mapping["S5"] == ["V5"] and mapping["S8"] == ["V9"]
     assert mapping["S1"] == ["V1", "V7"], mapping["S1"]
     assert mapping["S13"] == ["V12"] and mapping["S11"] == ["V13"]
-    assert mapping["S17"] == ["V14"] and mapping["S10"] == [], "mapped vs missing must both be read"
+    assert mapping["S17"] == ["V14"] and mapping["S10"] == ["V17"]
+    assert mapping["S15"] == ["V15"] and mapping["S18"] == ["V16"], "mapped vs missing must both be read"
     assert mapping["S9"] == [], "missing coverage must stay empty"
     assert len(mapping) == 20, sorted(mapping)
 
@@ -122,7 +123,7 @@ def test_every_in_scope_case_passes():
     doc = json.loads(GRADE.read_text(encoding="utf-8"))
     assert doc["audit"]["clean"]
     assert doc["vectors"]["exit"] == 0
-    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 50, doc["summary"]
+    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 58, doc["summary"]
 
 
 ENTRY = {"evidence_id": "9e0b42ae-444d-4fde-b693-2ee8d7420b79", "type": "ACTION",
@@ -243,6 +244,49 @@ def test_v14_refuses_a_genesis_claim(tmp_path):
 
 def test_v14_refuses_an_order_the_timestamps_contradict(tmp_path):
     assert iverify.receipt_chain_violations(_chain(tmp_path, order=(1, 0)))
+
+
+def test_v15_refuses_a_proof_that_does_not_fold_to_the_root(tmp_path):
+    (tmp_path / "evidence").mkdir(parents=True, exist_ok=True)
+    leaf = hashlib.sha256(b"leaf").digest()
+    sib = hashlib.sha256(b"sib").digest()
+    real = hashlib.sha256(b"\x01" + leaf + sib).hexdigest()
+    doc = {"anchors": [{"id": "a", "leaf_hash": leaf.hex(), "root": "00" * 32,
+                        "anchored_at": "2026-11-17T08:00:00Z", "size": 2, "index": 0,
+                        "proof": [sib.hex()]}]}
+    (tmp_path / "evidence" / "anchors.json").write_text(json.dumps(doc))
+    assert iverify.anchor_violations(str(tmp_path))
+    doc["anchors"][0]["root"] = real
+    (tmp_path / "evidence" / "anchors.json").write_text(json.dumps(doc))
+    assert iverify.anchor_violations(str(tmp_path)) == []
+
+
+def test_v15_refuses_an_impossible_anchor_date(tmp_path):
+    (tmp_path / "evidence").mkdir(parents=True, exist_ok=True)
+    leaf = hashlib.sha256(b"leaf").digest()
+    doc = {"anchors": [{"id": "a", "leaf_hash": leaf.hex(), "root": leaf.hex(),
+                        "anchored_at": "2026-02-30T00:00:00Z", "size": 1, "index": 0,
+                        "proof": []}]}
+    (tmp_path / "evidence" / "anchors.json").write_text(json.dumps(doc))
+    assert iverify.anchor_violations(str(tmp_path))
+
+
+def test_v16_refuses_a_policy_digest_that_does_not_match(tmp_path):
+    (tmp_path / "evidence" / "policies").mkdir(parents=True)
+    (tmp_path / "evidence" / "policies" / "p.json").write_text("{}")
+    (tmp_path / "evidence" / "policies.json").write_text(json.dumps(
+        {"policies": [{"path": "evidence/policies/p.json", "digest": "sha256:" + "f" * 64}]}))
+    assert iverify.policy_violations(str(tmp_path))
+
+
+def test_v17_refuses_a_closure_missing_a_part_or_holding_a_non_digest():
+    base = {k: "b" * 64 for k in ("model_weights", "tokenizer", "chat_template",
+                                  "engine_build", "decoding", "numeric_env")}
+    assert iverify.closure_violations({"closure": base}) == []
+    missing = dict(base)
+    missing.pop("engine_build")
+    assert iverify.closure_violations({"closure": missing})
+    assert iverify.closure_violations({"closure": dict(base, model_weights="not-a-digest")})
 
 
 def test_v11_refuses_a_declared_count_that_disagrees_with_the_index():

@@ -18,6 +18,7 @@ that is a SPEC BUG (ambiguous spec), not merely a code bug.
 """
 
 import base64
+import datetime
 import hashlib
 import hmac
 import json
@@ -36,12 +37,9 @@ NOT_DETECTED = "No violation was detected within the observed evidence boundary.
 # found in this run is not repeated under its standing wording.
 NOT_CHECKED_ALWAYS = [
         ("external timestamp", "external timestamp anchoring"),
-        ("policy", "policy artefacts"),
-        ("attestation closure", "attestation closure"),
-        ("behavioral", "behavioral evaluation"),
+                        ("behavioral", "behavioral evaluation"),
     ("memory fidelity", "memory fidelity/continuity"),
-    ("anchor", "anchor resolution"),
-]
+    ]
 
 
 def _not_checked(unjudged):
@@ -411,6 +409,146 @@ def receipt_chain_violations(package_dir) -> list:
     return problems
 
 
+def closure_violations(manifest) -> list:
+    """V17: the attestation closure declared in the manifest (S10).
+
+    `manifest.closure` is the package's statement about the parts of the system that
+    produced the evidence: model weights, tokenizer, chat template, engine build,
+    decoding configuration and numeric environment. Two things are checkable without
+    any external oracle:
+
+      * every part is named - a closure that silently drops `engine_build` describes
+        a run whose engine cannot be identified from the package;
+      * every value is a 64-hex digest - `"not-a-digest"` is a placeholder wearing the
+        shape of a commitment.
+
+    The six names are what every published valid package declares (measured across the
+    corpus, 4 of 4 packages carrying a closure); they are not read out of the
+    reference implementation.
+    """
+    closure = manifest.get("closure") if isinstance(manifest, dict) else None
+    if not isinstance(closure, dict):
+        return []                  # no closure declared: nothing to verify here
+    problems = []
+    for part in ("model_weights", "tokenizer", "chat_template", "engine_build",
+                 "decoding", "numeric_env"):
+        if part not in closure:
+            problems.append("V17:closure missing %r" % part)
+    for part, value in closure.items():
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            problems.append("V17:closure %r is not a 64-hex digest" % part)
+    return problems
+
+
+def policy_violations(package_dir) -> list:
+    """V16: policy artefacts cited by digest (S18).
+
+    `evidence/policies.json` lists a path and a `sha256:` digest for each policy the
+    package relies on. Either the bytes behind the digest exist and hash to it, or the
+    citation proves nothing. A path that is not on disk and a digest that does not
+    match are different failures and are reported as different failures.
+    """
+    problems = []
+    path = os.path.join(package_dir, "evidence", "policies.json")
+    if not os.path.isfile(path):
+        return problems
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (ValueError, OSError):
+        return ["V16:policies.json unreadable"]
+    entries = doc.get("policies") if isinstance(doc, dict) else None
+    if not isinstance(entries, list):
+        return ["V16:policies(missing or not a list)"]
+    for pos, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            problems.append("V16:policy@%d(not an object)" % pos)
+            continue
+        rel = entry.get("path")
+        digest = entry.get("digest")
+        target = os.path.join(package_dir, rel) if isinstance(rel, str) else ""
+        if not rel or not os.path.isfile(target):
+            problems.append("V16:policy@%d(%r is not on disk)" % (pos, rel))
+            continue
+        if not isinstance(digest, str) or not digest.startswith("sha256:") \
+                or not re.fullmatch(r"[0-9a-f]{64}", digest[7:]):
+            problems.append("V16:policy@%d(digest %r is not a sha256 digest)" % (pos, digest))
+            continue
+        if sha256_file(target) != digest[7:]:
+            problems.append("V16:policy@%d(%r does not hash to its cited digest)" % (pos, rel))
+    return problems
+
+
+def anchor_violations(package_dir) -> list:
+    """V15: anchors resolved against the tree they name (S15).
+
+    `evidence/anchors.json` names a resolver and, per anchor, a leaf hash, the root it
+    claims to be included under, the tree size and index, and the sibling proof. The
+    same RFC 6962 folding V12 uses for the package's own tree applies here, with the
+    leaf hash taken as given - so an anchor whose proof does not fold to the root, or
+    whose `anchored_at` is not a real instant, is detectable inside the package.
+
+    Deliberately out of scope, and said so in CHECK-MAP: whether the root itself means
+    anything outside the package. An anchor that folds correctly to a root this
+    verifier cannot date or confirm is still only self-consistent.
+    """
+    problems = []
+    path = os.path.join(package_dir, "evidence", "anchors.json")
+    if not os.path.isfile(path):
+        return problems
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (ValueError, OSError):
+        return ["V15:anchors.json unreadable"]
+    anchors = doc.get("anchors") if isinstance(doc, dict) else None
+    if not isinstance(anchors, list):
+        return ["V15:anchors(missing or not a list)"]
+    for pos, anchor in enumerate(anchors):
+        if not isinstance(anchor, dict):
+            problems.append("V15:anchor@%d(not an object)" % pos)
+            continue
+        leaf = anchor.get("leaf_hash")
+        if not isinstance(leaf, str) or not re.fullmatch(r"[0-9a-f]{64}", leaf):
+            problems.append("V15:anchor@%d(leaf_hash is not a digest)" % pos)
+            continue
+        root = anchor.get("root")
+        if not isinstance(root, str) or not re.fullmatch(r"[0-9a-f]{64}", root):
+            problems.append("V15:anchor@%d(root is not a digest)" % pos)
+            continue
+        at = anchor.get("anchored_at")
+        if not _strict_instant(at):
+            problems.append("V15:anchor@%d(anchored_at %r is not a real instant)" % (pos, at))
+        index = anchor.get("index")
+        if not isinstance(index, int) or isinstance(index, bool) or index < 0:
+            problems.append("V15:anchor@%d(index %r)" % (pos, index))
+            continue
+        try:
+            siblings = [bytes.fromhex(h) for h in (anchor.get("proof") or [])]
+        except (TypeError, ValueError):
+            problems.append("V15:anchor@%d(proof hash is not hex)" % pos)
+            continue
+        node, j = bytes.fromhex(leaf), index
+        for sibling in siblings:
+            node = (sha256_bytes(b"\x01" + sibling + node) if j % 2
+                    else sha256_bytes(b"\x01" + node + sibling))
+            j //= 2
+        if node.hex() != root:
+            problems.append("V15:anchor@%d(proof does not fold to the stated root)" % pos)
+    return problems
+
+
+def _strict_instant(value) -> bool:
+    """`YYYY-MM-DDTHH:MM:SSZ`, calendar-real, no offsets."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
+        return False
+    try:
+        datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
+
+
 def lifecycle_violations(events) -> list:
     """L1-L7 reimplemented from the spec rule list."""
     problems, seen, prev_ref, prev_kind, registered = [], set(), None, None, False
@@ -701,6 +839,9 @@ def independent_verify(package_dir: str, key: bytes = None,
     outcomes["V12"] = "PASS" if not merkle_violations(package_dir, index, manifest) else "FAIL"
     outcomes["V13"] = "PASS" if not strict_serialization_violations(package_dir) else "FAIL"
     outcomes["V14"] = "PASS" if not receipt_chain_violations(package_dir) else "FAIL"
+    outcomes["V15"] = "PASS" if not anchor_violations(package_dir) else "FAIL"
+    outcomes["V16"] = "PASS" if not policy_violations(package_dir) else "FAIL"
+    outcomes["V17"] = "PASS" if not closure_violations(manifest) else "FAIL"
 
     hashes, bad = [], False
     for e in index:
@@ -757,14 +898,8 @@ def independent_verify(package_dir: str, key: bytes = None,
         manifest = load("manifest.json") or {}
     except Exception:
         manifest = {}
-    if isinstance(manifest, dict) and manifest.get("closure") is not None:
-        unjudged.append("attestation closure (manifest.closure)")
-    if os.path.isfile(os.path.join(package_dir, "evidence", "anchors.json")):
-        unjudged.append("anchor resolution (evidence/anchors.json)")
     if os.path.isfile(os.path.join(package_dir, "evidence", "external_anchor.json")):
         unjudged.append("external timestamp (evidence/external_anchor.json)")
-    if os.path.isfile(os.path.join(package_dir, "evidence", "policies.json")):
-        unjudged.append("policy artefacts (evidence/policies.json)")
 
     # overall (seal v0.3 three-valued rule, same as the reference):
     # FAIL anywhere -> FAIL; unresolved INCONCLUSIVE anywhere -> INCONCLUSIVE.
@@ -788,20 +923,22 @@ def independent_verify(package_dir: str, key: bytes = None,
                       "content hashes, evidence index metadata, value-level validity of "
                       "timestamps and event identifiers, RFC 6962 inclusion proofs against the "
                       "declared root, the strict serialization of the notes and JSON, the receipt "
-                      "chain, and the seal signature, using rules V1-V14 only."),
+                      "chain, anchor folding, policy citations, the declared closure, and the seal "
+                      "signature, using rules V1-V17 only."),
             "limitations": [
-                "Rules V1-V14 cover some of the checks the reference implements; the rest "
+                "Rules V1-V17 cover some of the checks the reference implements; the rest "
                 "are declared not checked rather than assumed clean.",
                 "HMAC seals are symmetric: verification needs the owner key. Ed25519 "
                 "seals are third-party verifiable with the key recorded in the seal.",
                 "In open mode the seal key is read out of the package under test, so a "
                 "passing signature proves internal consistency only ('unanchored').",
-                "No anchor, policy or freshness evaluation "
+                "No freshness evaluation, and no external date or log for the roots "
                 "exists in this implementation.",
             ],
             "checked": ["structure", "identity", "lifecycle", "evidence hashes",
                         "index metadata", "value-level identifiers", "inclusion proofs",
-                        "strict serialization", "receipt chain", "seal signature"],
+                        "strict serialization", "receipt chain", "anchors", "policy citations",
+                        "closure", "seal signature"],
             "not_checked": _not_checked(unjudged),
             "statement": NOT_DETECTED,
             "strict": key is not None}

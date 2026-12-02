@@ -130,9 +130,9 @@ while the independent one returns **`PASS`**. It is not lying. It does not imple
 identifier rule, so on a package that breaks only that rule it has nothing to object to.
 
 Restating a qualitative note in `INDEPENDENCE.md` as a number: agreement covers
-**10 of 19 checks**; 9 checks have one implementation only. (Six when this section was
-written; S11/S12/S13/S14/S17 joined later — value rules in round 75, inclusion proofs in
-76, serialization and the receipt chain in 77 — see the note under the block below.)
+**13 of 19 checks**; 6 checks have one implementation only. (Six when this section was
+written; S11/S12/S13/S14/S15/S17/S18/S10 joined later — rounds 75-78 — see the note under
+the block below.)
 
 **These numbers are printed by the tool, not written in this document.** Each run ends
 with four lines:
@@ -140,8 +140,8 @@ with four lines:
 ```
 checks evaluated by the reference across these cases: 19 (S1, ..., S19)
 rules the independent implementation emits: 12 (V1, ..., V12)
-exact id-mapped pairs (CHECK_MAP): 10 of 19 (S1->V1, ..., S6->V6, S11+S14->V13,
-S12->V10+V11, S13->V12, S17->V14)
+exact id-mapped pairs (CHECK_MAP): 13 of 19 (S1->V1, ..., S6->V6, S10->V17,
+S11+S14->V13, S12->V10+V11, S13->V12, S15->V15, S17->V14, S18->V16)
 unmapped independent rules: V7, V8, V9
 ```
 
@@ -158,15 +158,16 @@ Two corrections are baked into that shape, both against earlier text here:
 1. **`19` is not the number declared in the source.** It is the number that produced output
    on at least one of the thirty packages. A declared check that no package ever reaches
    looks exactly like a check that does not exist; this count is what tells them apart.
-2. **The second implementation is not "V1–V6".** It emits fourteen rules: V7 (undeclared root
+2. **The second implementation is not "V1–V6".** It emits seventeen rules: V7 (undeclared root
    files), V8 (index metadata digest) and V9 (checkpoint head) were added for parity
    against S1, S7 and S8 after the benchmark corpus showed them missing; V10/V11 judge the
-   S12 value rules, V12 the S13 inclusion proofs, V13 the S11/S14 byte-level rules and V14
-   the S17 receipt chain. V7–V9 pair with *parts* of those checks rather than whole checks,
-   so nine counted rules is not "nine checks covered" — but the earlier sentence in this
-   document, which said the second implementation stops at V6 and that thirteen checks have
-   one implementation only, was wrong, and it was wrong in this repository's own favour for
-   the direction that mattered least.
+   S12 value rules, V12 the S13 inclusion proofs, V13 the S11/S14 byte-level rules, V14
+   the S17 receipt chain, V15 the S15 anchor folding, V16 the S18 policy citations and V17
+   the S10 declared closure. V7–V9 pair with *parts* of those checks rather than whole
+   checks, so nine counted rules is not "nine checks covered" — but the earlier sentence
+   in this document, which said the second implementation stops at V6 and that thirteen
+   checks have one implementation only, was wrong, and it was wrong in this repository's
+   own favour for the direction that mattered least.
 
 Where a case's first failure lands on an unmapped rule, the verdict is still scored and the
 code is printed as `V7 (unmapped)` rather than being counted as a disagreement: the two
@@ -210,16 +211,16 @@ Across the 18 hostile packages the reference rejects, the second implementation 
 act on.
 
 The fix is a **scope guard**, not a rule. Before returning any verdict the second
-implementation now lists the artefacts it has no rule for — attestation closure, anchor
-resolution, external timestamp, policy artefacts, freshness state — and if any is present
-it returns `INCONCLUSIVE` naming them. The list has shrunk every round it was measured:
-`duplicate evidence_id` left with V11, `Merkle proof` with V12, and `receipt chain`,
-`strict base64` and `duplicate JSON member names` with V13/V14, so the count below has
-fallen three times.
+implementation now lists the artefacts it has no rule for — external timestamp and
+freshness state, plus whatever it meets at run time — and if any is present it returns
+`INCONCLUSIVE` naming them. The list has shrunk every round it was measured: `duplicate
+evidence_id` left with V11, `Merkle proof` with V12, `receipt chain`/`strict base64`/
+`duplicate JSON member names` with V13/V14, and `attestation closure`/`anchor resolution`/
+`policy artefacts` with V15-V17.
 
 ```
 measured: of 18 hostile packages the reference rejects, the second
-          implementation says PASS on 0 and declines to judge 4
+          implementation says PASS on 0 and declines to judge 1
 ```
 
 **The guard lowers every number in this document rather than raising one.** It does not add
@@ -229,15 +230,15 @@ make. The accept side pays for it too: `accept-anchored-policy` now comes back
 anchors it cannot resolve. On the accept side the oracle therefore scores "no false alarm"
 as **not FAIL** — declining to judge is allowed, rejecting is not — and records which it did.
 
-## Per-check decidability — what "10 of 19 exactly paired" was hiding
+## Per-check decidability — what "13 of 19 exactly paired" was hiding
 
 The pair count is about identifiers. The question a reader actually has is behavioural: on a
 package where the reference fails check S, does the second implementation ever reach `FAIL`?
 
 ```
 measured: of 17 checks the hostile corpus exercises, the second implementation
-          reaches 13 by rule (S1,S2,S3,S4,S5,S6,S7,S8,S11,S12,S13,S14,S17)
-          and can never reach 4 (S10,S15,S16,S18)
+          reaches 16 by rule (S1,S2,S3,S4,S5,S6,S7,S8,S10,S11,S12,S13,S14,S15,S17,S18)
+          and can never reach 1 (S16)
 ```
 
 S9 and S19 were absent from the package list when these numbers were taken: no package can
@@ -268,8 +269,8 @@ second implementation now emits the same disclosure shape the reference does —
 `limitations`, `checked`, `not_checked`, `statement` — alongside its `unjudged` guard list.
 
 ```
-measured: things each implementation declares it did NOT check - reference 5, second 6;
-          2 of the second's are absent from the reference's list (closure,policy),
+measured: things each implementation declares it did NOT check - reference 5, second 4;
+          0 of the second's are absent from the reference's list (none),
           and the reference names 1 the second does not (lifecycle event signature)
 ```
 

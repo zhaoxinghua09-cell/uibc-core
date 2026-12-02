@@ -1367,6 +1367,7 @@ docs/repro-axis-snapshot-20261202T0253Z.json
 docs/repro-axis-snapshot-20261202T0743Z.json
 docs/repro-axis-snapshot-20261202T0808Z.json
 docs/repro-axis-snapshot-20261202T0825Z.json
+docs/repro-axis-snapshot-20261202T1028Z.json
 docs/repro-axis-snapshot.json
 docs/rulers/repro_axis-aac8881bf120.py
 docs/rulers/repro_axis-c7bb17e3c4dd.py
@@ -1374,6 +1375,7 @@ docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/self-remeasure-20261202.json
 docs/snapshot-delta-20261202-r79.json
+docs/snapshot-delta-20261202-r85.json
 docs/snapshot-delta-20261202.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md

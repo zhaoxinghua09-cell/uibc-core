@@ -1371,6 +1371,7 @@ docs/thesis/03-evidence-boundary.md
 docs/thesis/04-verifier.md
 docs/thesis/06-conclusion.md
 docs/thesis/README.md
+docs/unresolved-search-20261202.json
 docs/upstream-package/competitor-defects/HISTORY.json
 docs/upstream-package/competitor-defects/README.md
 docs/upstream-package/competitor-defects/SHA256SUMS.json
@@ -2201,6 +2202,7 @@ tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_state.py
 tests/test_uibc_core.py
+tests/test_unresolved_search.py
 tests/test_upstream_corpus_watch.py
 tests/test_upstream_ledger.py
 tests/test_upstream_vector_package.py

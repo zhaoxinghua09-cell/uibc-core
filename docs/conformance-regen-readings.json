@@ -4,9 +4,9 @@
   "tool": "tools/conformance_regen_report.py",
   "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
  },
- "repo_head": "bc9b31d",
- "taken": "2026-12-02",
- "purpose": "One number per platform, taken at one head with one ruler. Re-taken after the corpus was made platform-neutral (LF writes + 0644 index modes), so both rows are 0: the committed corpus is now exactly what the generator writes on either platform.",
+ "repo_head": "de2fd53",
+ "taken": "2026-12-03",
+ "purpose": "One number per platform, taken at one head with one ruler. Re-taken after the fixtures were sealed at the repository's own version instead of whatever distribution was installed, so both rows are 0 and neither number depends on the machine that took it.",
  "readings": {
   "win32": {
    "changed_files": 0,
@@ -14,7 +14,7 @@
    "content_files": 0,
    "deterministic_two_runs": true,
    "changed_fields": {},
-   "note": "re-cut from the tool at bc9b31d; two runs in two copies byte-identical"
+   "note": "measured in a Windows clone at de2fd53; two runs byte-identical"
   },
   "linux": {
    "changed_files": 0,
@@ -22,7 +22,7 @@
    "content_files": 0,
    "deterministic_two_runs": true,
    "changed_fields": {},
-   "note": "measured on the Linux clone at this head; the previous 170 was CRLF + 0755 mode bits, both fixed at the source"
+   "note": "measured in the Linux clone at de2fd53 after fetching the same head; two runs byte-identical"
   }
  },
  "how_to_compare": "a row may only be quoted next to the ruler hash and the head it was taken at; the pinned test refuses a report whose ruler hash is not the tool in the tree",

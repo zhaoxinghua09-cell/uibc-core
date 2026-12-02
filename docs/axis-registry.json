@@ -96,7 +96,7 @@
    "name": "duvera",
    "url": null,
    "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "reason": "round 79 probed again: GitHub repository search for \"duvera\" returns 20 rows, none of them this product; what the web shows is a hosted MCP gateway (app.duvera...), not a source repository. No address still means no row.",
    "first_seen": "2026-11-29"
   },
   {
@@ -110,21 +110,21 @@
    "name": "uibc-bench",
    "url": null,
    "status": "unresolved",
-   "reason": "internal bench, never published; no public address",
+   "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
    "first_seen": "2026-11-29"
   },
   {
    "name": "UIBC/vectors",
    "url": null,
    "status": "unresolved",
-   "reason": "internal vector directory, never published; no public address",
+   "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
    "first_seen": "2026-11-29"
   },
   {
    "name": "scvd",
-   "url": null,
-   "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "url": "https://github.com/seancrecord/scvd-general-store-repo",
+   "status": "measured",
+   "reason": "round 79: address found by searching the name; its own description is \"signature/receipt checks ... settlement attestations ... Bitcoin-anchored observation corpus\" - measurable, so it is now measured instead of presumed",
    "first_seen": "2026-11-29"
   },
   {
@@ -140,6 +140,27 @@
    "status": "measured",
    "first_seen": "2026-12-02",
    "found_by": "round 73: found by searching for peers; recomputable decision receipts with per-profile conformance vectors and checkers that import no issuer"
+  },
+  {
+   "name": "ATTEST(attestlayer)",
+   "url": "https://github.com/dev-prathap/ATTEST",
+   "status": "measured",
+   "first_seen": "2026-12-02",
+   "found_by": "round 79: found while searching for peers; Decide/Gate/Verify/Attest ledger with hash chain and two SDKs that verify each other's ledgers"
+  },
+  {
+   "name": "aiir(AI Integrity Receipts)",
+   "url": null,
+   "status": "unresolved",
+   "reason": "round 79: PyPI page names github.com/invariant-systems-ai/receipt-action, which does not resolve (git ls-remote asks for credentials); no address, no row",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "name": "arc-protocol",
+   "url": null,
+   "status": "unresolved",
+   "reason": "round 73: on PyPI with 58 tests, repository address did not resolve",
+   "first_seen": "2026-12-02"
   }
  ]
 }

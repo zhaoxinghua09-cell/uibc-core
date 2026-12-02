@@ -69,7 +69,7 @@ checked against.
   a narrower format.
 - **right**: three objects now stand at 4/4 (uibc-core, ccs-vectors, vaara). Our own row is not
   ahead on the ruler, and no claim of being ahead of the field survives this. The board and the
-  snapshot carry 18 rows; the record carries 22 objects with 4 still unresolved.
+  snapshot carried 18 rows; the record carried 22 objects with 4 still unresolved (round 79 changed both: 20 rows, 25 objects, 5 unresolved — see E10).
 - **what it did not change**: the ruler. `vaara` earns its 4 points under the same four filename
   patterns as everyone else; nothing was relaxed to let a competitor in or to keep us on top.
 - **also honest**: `arc-protocol` (PyPI, 58 tests, Ed25519 receipts over an RFC 6962 log) is a
@@ -150,3 +150,24 @@ checked against.
   two implementations were found to say the same thing twice.
 - **check against**: `python tools/oracle_check.py` output, `tests/test_oracle.py`,
   `docs/ORACLE.md`
+
+## E10 — a test whose example was promoted out from under it
+
+- **found in**: round 79, locally: `tests/test_axis_registry.py` went red while the registry
+  itself passed its own gate (`registry: 25 on record, 5 unresolved, 20 measured -> PASS`)
+- **wrong**: that test proved "an unresolved row may be absent but may not be scored" by
+  injecting a row named `scvd`, and `scvd` had just stopped being unresolved: round 79 found
+  its address and measured it. The same injection then read as a legal row, so the test failed
+  for a reason that was the repository doing exactly what it should. `tests/test_snapshot_delta.py`
+  had the same shape - it pinned `scvd` out of the snapshot as "objects round 73 found" - and
+  failed the moment `scvd` entered it.
+- **right**: the rule is about the state, not about the name. The unresolved example moved to
+  `duvera` (still on record as unresolved, with round-79 evidence for why). The snapshot test now
+  says "the two objects round 79 found" and asserts the round-73 rows under their own name, so
+  each assertion carries the round it belongs to. Nothing was relaxed to make either test pass:
+  the numbers they pin moved 22/18/4 -> 25/20/5 because two objects were measured and two
+  address-less peers were put on record.
+- **what it changed in the numbers**: the axis snapshot 18 -> 20 rows (scvd 3, ATTEST 2);
+  registry 22 -> 25 objects, unresolved 4 -> 5.
+- **check against**: `tests/test_axis_registry.py`, `tests/test_snapshot_delta.py`,
+  `python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json`

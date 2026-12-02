@@ -32,10 +32,13 @@ def test_the_committed_pair_passes_its_own_gate():
     r = axis_registry.coverage(_snap(), _reg())
     assert r["ok"], r
     # Round 72 promoted useorgx (20 objects, 16 measured), round 73 added two objects found
-    # by search (agent-work-receipt, vaara) so the record is 22 with 18 measured and the same
-    # 4 still unresolved. The totals are asserted, not just the pass, so an object leaving
-    # the record without a trace fails here.
-    assert r["on_record"] == 22 and r["measured_today"] == 18 and len(r["unresolved"]) == 4, r
+    # by search (agent-work-receipt, vaara) so the record became 22 with 18 measured.
+    # The totals are asserted, not just the pass, so an object leaving the record without a
+    # trace fails here.
+    # Round 79 measured scvd (found by searching the name) and added ATTEST (found while
+    # searching for peers), and put two more address-less peers on record as unresolved
+    # (aiir, arc-protocol). So 25 on record, 20 measured, 5 unresolved.
+    assert r["on_record"] == 25 and r["measured_today"] == 20 and len(r["unresolved"]) == 5, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():
@@ -51,9 +54,11 @@ def test_an_unresolved_row_may_be_absent_but_may_not_be_scored():
     # present with a number is not: "cannot open it" and "it scored 2" cannot both hold.
     # useorgx was this test's example until round 72 promoted it; the rule is about the
     # state, not about that name, so it moves to one still on record as unresolved.
-    rows = _snap() + [{"name": "scvd", "url": None, "status": "OK", "score": 2}]
+    # scvd was this test's example until round 79 found its address and measured it; the rule
+    # is about the state, not about that name, so the example moves to one still unresolved.
+    rows = _snap() + [{"name": "duvera", "url": None, "status": "OK", "score": 2}]
     r = axis_registry.coverage(rows, _reg())
-    assert r["scored_while_unresolved"] == ["scvd"], r
+    assert r["scored_while_unresolved"] == ["duvera"], r
     assert not r["ok"]
 
 

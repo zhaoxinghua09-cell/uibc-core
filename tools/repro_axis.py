@@ -53,6 +53,21 @@ REPOS = [
     # resolve, so it is not on record: no address means no row.
     ("useorgx/agent-work-receipt", "https://github.com/useorgx/agent-work-receipt", "main"),
     ("vaara", "https://github.com/vaaraio/vaara", "main"),
+
+    # Round 79 went back to the four rows that had never had an address.
+    #   scvd was "no public address recorded" -> found: its own description says
+    #        "signed-offer and receipt checks ... settlement attestations ... Bitcoin-anchored
+    #        observation corpus", so it is the same class of object as us and measurable.
+    #   duvera: GitHub search returns 20 repos, none of them the product; what the web shows is
+    #        a hosted gateway (app.duvera...), not a source repository. Stays unresolved.
+    #   uibc-bench / UIBC/vectors: searching "uibc" returns only our own two repos plus unrelated
+    #        names - the recorded reason ("internal, never published") now has a second witness.
+    ("scvd", "https://github.com/seancrecord/scvd-general-store-repo", "main"),
+
+    # Round 79 also picked up a peer the round-73 sweep did not return: attestlayer (npm) /
+    # dev-prathap/ATTEST - "Decide / Gate / Verify / Attest", a ledger with a hash chain and
+    # two SDKs that verify each other's ledgers. Its own claim is the same shape as aikr's.
+    ("ATTEST(attestlayer)", "https://github.com/dev-prathap/ATTEST", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")

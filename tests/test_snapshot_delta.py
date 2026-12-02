@@ -15,10 +15,11 @@ ARCHIVE = [
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0253Z.json", "2026-12-02T02:53:28Z", 15),  # before the merge
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0743Z.json", "2026-12-02T07:43:22Z", 15),  # after the merge
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json", "2026-12-02T08:08:15Z", 16),  # useorgx promoted
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json", "2026-12-02T08:25:25Z", 18),  # rounds 74-78, unchanged
 ]
 NEW = ROOT / "docs" / "repro-axis-snapshot.json"
-BASE = ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json"
-DELTA = ROOT / "docs" / "snapshot-delta-20261202.json"
+BASE = ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json"
+DELTA = ROOT / "docs" / "snapshot-delta-20261202-r79.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import snapshot_diff as sd  # noqa: E402
@@ -37,14 +38,16 @@ def test_the_archive_is_in_order_and_the_current_reading_is_newest():
     assert current > clocks[-1]
 
 
-def test_the_current_snapshot_carries_the_two_objects_round_73_found():
+def test_the_current_snapshot_carries_the_two_objects_round_79_found():
+    """Round 79 went back to the rows that had never had an address: scvd turned out to have one
+    and is now measured; ATTEST came back from the peer search and had never been on the table."""
     new = json.loads(NEW.read_text(encoding="utf-8"))
     base = json.loads(BASE.read_text(encoding="utf-8"))
     names_new = {r["name"] for r in new["rows"]}
     names_base = {r["name"] for r in base["rows"]}
-    assert names_new - names_base == {"useorgx/agent-work-receipt", "vaara"}
+    assert names_new - names_base == {"scvd", "ATTEST(attestlayer)"}
     assert names_base - names_new == set()
-    assert len(new["rows"]) == 18
+    assert len(new["rows"]) == 20
 
 
 def test_the_delta_on_disk_matches_a_fresh_computation():
@@ -54,10 +57,10 @@ def test_the_delta_on_disk_matches_a_fresh_computation():
 
 
 def test_this_delta_is_an_addition_not_a_score_movement():
-    """Round 73 added objects; it must not be reported as if a competitor changed."""
+    """Round 79 added objects; it must not be reported as if a competitor changed."""
     d = json.loads(DELTA.read_text(encoding="utf-8"))
     assert sd.verdict(d) == "OBJECT_SET_CHANGED"
-    assert sorted(d["only_in_new"]) == ["useorgx/agent-work-receipt", "vaara"]
+    assert sorted(d["only_in_new"]) == ["ATTEST(attestlayer)", "scvd"]
     assert d["only_in_old"] == []
     assert not [r for r in d["rows"] if r["state"] == "score_changed"]
 
@@ -67,6 +70,14 @@ def test_the_promoted_useorgx_row_keeps_its_round_69_number():
     assert rows["useorgx"]["score"] == 1
     assert rows["useorgx"]["ci"] == 5 and rows["useorgx"]["corpus"] == 0
     assert rows["useorgx"]["entry"] == [] and rows["useorgx"]["sums"] == []
+
+
+def test_the_two_rows_round_79_added_carry_their_own_numbers():
+    rows = {r["name"]: r for r in json.loads(NEW.read_text(encoding="utf-8"))["rows"]}
+    scvd = rows["scvd"]
+    assert scvd["score"] == 3 and (scvd["files"], scvd["ci"], scvd["corpus"]) == (5043, 15, 1)
+    at = rows["ATTEST(attestlayer)"]
+    assert at["score"] == 2 and (at["files"], at["ci"], at["corpus"]) == (266, 3, 0)
 
 
 def test_the_two_new_rows_carry_the_numbers_measured_in_round_73():

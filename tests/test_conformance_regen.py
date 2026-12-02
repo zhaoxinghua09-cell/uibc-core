@@ -44,11 +44,17 @@ def test_the_committed_report_adds_up():
 
 
 def test_the_report_names_its_ruler():
-    """A reading without its ruler hash is the thing rounds 61 and 63 were built to stop."""
+    """A reading without its ruler hash is the thing rounds 61 and 63 were built to stop.
+
+    The committed report is whichever platform last took it, so the platform is only
+    checked to be one this file pins - requiring it to be the current one made the
+    suite red on Linux with a Windows-taken report, which is the round 55/57 mistake
+    (a platform-specific artefact asserted as portable) in a new place.
+    """
     d = json.loads(REPORT.read_text(encoding="utf-8"))
     assert d["ruler"]["tool"] == "tools/conformance_regen_report.py"
     assert d["ruler"]["sha256"] == crr._ruler_sha(), "the report was taken with another version of the tool - re-run it"
-    assert d["platform"] == sys.platform
+    assert d["platform"] in EXPECTED
 
 
 def test_the_report_names_what_moved_in_the_schema():

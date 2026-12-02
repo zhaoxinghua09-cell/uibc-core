@@ -46,7 +46,39 @@ def test_the_exactness_gate_still_refuses_what_no_double_can_hold():
         canon_bytes([2 ** 53 + 1])
 
 
-def test_the_tool_exits_green_while_the_mismatch_is_written_down(tmp_path):
+def test_strict_parse_vectors_are_refused_by_the_strict_ingest_layer():
+    res = fx.measure(VECTORS)
+    rows = {r["id"]: r for r in res["strict_parse"]}
+    assert set(rows) == {"SP1_unsafe_integer_REJECT", "SP2_duplicate_member_REJECT"}
+    assert res["summary"]["strict_parse_both_reject"] == list(rows)
+    assert res["summary"]["strict_parse_not_both_reject"] == []
+    assert all(r["ours"]["strict_ingest"]["verdict"] == "rejected" for r in rows.values())
+
+
+def test_the_unsafe_integer_is_refused_for_shape_not_for_the_integer():
+    """SP1 is a bare number; our strict ingest is object-shaped.
+
+    So it refuses - but with `payload is not a JSON object`, not with a range
+    verdict - and the parse layer on its own accepts the literal. Recorded, not
+    papered over.
+    """
+    res = fx.measure(VECTORS)
+    sp1 = [r for r in res["strict_parse"] if r["id"] == "SP1_unsafe_integer_REJECT"][0]
+    assert sp1["ours"]["strict_ingest"]["code"] == "payload-not-canonical"
+    assert "not a JSON object" in sp1["ours"]["strict_ingest"]["detail"]
+    assert sp1["ours"]["parse_only"]["verdict"] == "accepted"
+
+
+def test_the_reason_words_differ_and_that_is_written_down():
+    res = fx.measure(VECTORS)
+    sp2 = [r for r in res["strict_parse"] if r["id"] == "SP2_duplicate_member_REJECT"][0]
+    assert sp2["verdict_parity"] is True
+    assert "duplicate member" in sp2["ours"]["strict_ingest"]["detail"]
+    assert sp2["ours"]["strict_ingest"]["code"] == "payload-not-ijson"
+    assert res["summary"]["reason_vocabulary_same"] == []
+
+
+def test_the_tool_exits_green_while_every_mismatch_is_written_down(tmp_path):
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "foreign_vectors_crossrun.py"),
                         "--vectors", str(VECTORS), "--out", str(tmp_path / "fx.json")],
                        capture_output=True, text=True, cwd=str(ROOT))

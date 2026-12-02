@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-3（他们五个分区，我们逐格说清楚对得上哪些）
+
+- **做了什么**：上一轮只跑了他们 `jcs_canonicalization` 那 12 条。这一轮把 `strict_parse` 那 2 条也跑进来，并把五格摆成一张对照表 `docs/foreign-vectors/crosswalk.md`——**不写"已覆盖"，只写"有代码没比过"和"比过、差在哪"**。
+- **严格摄入这一格**：判决对得上（2/2 拒），理由词对不上。他们 `unsafe_number` / `duplicate_member`，我们是**一个笼统码 `payload-not-ijson` + 明细**。要真对齐得有一张码表，不是改一行。
+- **顺带量出一个层次事实**：`SP1` 是裸数字 `9007199254740993`。我们的 `_parse_json_value`（只解析那层）**放过**它；`_strict_payload_parse`（记录载荷真正走的那层）拒了，但拒的理由是"payload is not a JSON object"——形状优先，不是范围判定。整数范围检查在第二层里（`_walk_check_ints`），不在第一层。这是实测出来的，不是读代码猜的；也说明拿第一层当"严格摄入"去报数会报错账。
+- **剩下三格如实标注**：`key_binding`（RFC 7638 指纹）我们有代码（`mcp_authz`、`agent_card_receipt`、`key_revocation_list`、`revocation_delta`、`cli`）但**没把他们那一个指纹喂进来算**；`receipt_chain` 与 `negative` 同理——格式不同（他们 `evidence.action/1`），比字节没意义，能比的是"同一批叶子算出的根"和"在他们的收据上跑我们的判器"，那要适配层，本轮没做。
+- **工具**：`tools/foreign_vectors_crossrun.py` 现在同时报两层（`parse_only` / `strict_ingest`）的判定，严格摄入不一票否决式地绿：只要有一条我们没拒，工具退 3。
+
 ## 未发布 — 2026-12-3（把别人的向量跑进我们自己的判器：两条腿 10/10，第三条停在 2^53）
 
 - **为什么做**：上一轮那张三腿表是我们自己跟自己对。这一轮补上更硬的一半——**别人发布的向量、别人写下的期望哈希**，用我们的实现跑一遍，逐条比 sha256。文件原样 vendored 到 `docs/foreign-vectors/chirindo-vectors-v1.json`（Apache-2.0，来源 `LembaGang/chirindo` 的 `a885f850`，一个字节没改，说明写在同目录 `README.md`）。

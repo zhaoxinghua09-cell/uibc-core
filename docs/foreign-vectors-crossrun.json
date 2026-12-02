@@ -180,6 +180,46 @@
    }
   }
  ],
+ "strict_parse": [
+  {
+   "id": "SP1_unsafe_integer_REJECT",
+   "input": "9007199254740993",
+   "their_reason": "unsafe_number",
+   "ours": {
+    "parse_only": {
+     "verdict": "accepted"
+    },
+    "strict_ingest": {
+     "verdict": "rejected",
+     "code": "payload-not-canonical",
+     "detail": "payload is not a JSON object"
+    },
+    "verdict": "rejected"
+   },
+   "verdict_parity": true,
+   "vocabulary_same": false
+  },
+  {
+   "id": "SP2_duplicate_member_REJECT",
+   "input": "{\"a\":1,\"a\":2}",
+   "their_reason": "duplicate_member",
+   "ours": {
+    "parse_only": {
+     "verdict": "rejected",
+     "code": "payload-not-ijson",
+     "detail": "duplicate member 'a'"
+    },
+    "strict_ingest": {
+     "verdict": "rejected",
+     "code": "payload-not-ijson",
+     "detail": "duplicate member 'a'"
+    },
+    "verdict": "rejected"
+   },
+   "verdict_parity": true,
+   "vocabulary_same": false
+  }
+ ],
  "per_leg": {
   "uibc_core": "10/10",
   "iverify": "10/10",
@@ -193,7 +233,13 @@
   "known_divergence": {
    "V3_numbers_es6": "the JS leg refuses 2**53 (`Number.isSafeInteger(9007199254740992)` is false) while the vector's own expected bytes, and both Python legs, print it in the fixed form. The gate belongs to strict ingest, where their SP1 and our strict-parse layer test it; refusing it inside jcs means a document others canonicalise cannot be verified here. Not changed unilaterally: loosening a verifier turns refusals into passes."
   },
-  "unrecorded_mismatch": []
+  "unrecorded_mismatch": [],
+  "strict_parse_both_reject": [
+   "SP1_unsafe_integer_REJECT",
+   "SP2_duplicate_member_REJECT"
+  ],
+  "strict_parse_not_both_reject": [],
+  "reason_vocabulary_same": []
  },
  "limit": "the vectors are the neighbour's, the expectations are the neighbour's, the run is ours. This shows their published bytes and our bytes coincide; it does not show that they ran our file, and it is not a third-party test of us."
 }

@@ -93,6 +93,34 @@ def _leg_js(items: list[dict]) -> dict:
             "results": {row["id"]: row for row in data["results"]}}
 
 
+def _leg_strict(raw_text: str) -> dict:
+    """Run the house strict-ingest parser and report what it said, verbatim.
+
+    Two layers, both recorded: `_parse_json_value` (parse only) and
+    `_strict_payload_parse` (the one record payloads actually go through). The
+    integer range check lives in the second, not the first - measured here
+    2026-12-03, because a bare `9007199254740993` passes the parse layer clean.
+
+    The foreign file asks for a refusal and names its own reason. We refuse too,
+    but under a different name: their `unsafe_number`/`duplicate_member` against
+    our single `payload-not-ijson` with a detail string. So the comparison is
+    verdict-first, vocabulary-second, and both are recorded.
+    """
+    from uibc_core.aee import _IJsonError, _parse_json_value, _strict_payload_parse
+
+    out = {}
+    for label, fn in (("parse_only", _parse_json_value), ("strict_ingest", _strict_payload_parse)):
+        try:
+            fn(raw_text.encode("utf-8"))
+            out[label] = {"verdict": "accepted"}
+        except _IJsonError as exc:
+            out[label] = {"verdict": "rejected", "code": getattr(exc, "code", "?"), "detail": str(exc)}
+        except Exception as exc:  # noqa: BLE001
+            out[label] = {"verdict": "error", "code": type(exc).__name__, "detail": str(exc)[:120]}
+    out["verdict"] = out["strict_ingest"]["verdict"]
+    return out
+
+
 def measure(vectors_path: Path) -> dict:
     doc = json.loads(vectors_path.read_text(encoding="utf-8"))
     vecs = []
@@ -143,6 +171,17 @@ def measure(vectors_path: Path) -> dict:
     for leg in ("uibc_core", "iverify", "verify-js"):
         got = [r for r in rows if r["comparable"] and r["verdict"].get(leg) == "match"]
         per_leg[leg] = "%d/%d" % (len(got), sum(1 for r in rows if r["comparable"]))
+    strict_rows = []
+    for v in doc.get("strict_parse", []):
+        ours = _leg_strict(v["input"])
+        strict_rows.append({
+            "id": v["name"], "input": v["input"],
+            "their_reason": v.get("expected_reason"),
+            "ours": ours,
+            "verdict_parity": ours["verdict"] == "rejected",
+            "vocabulary_same": (v.get("expected_reason", "") in str(ours["strict_ingest"].get("detail", ""))),
+        })
+
     return {
         "what": "a foreign vector file run through our implementations, against the foreign file's own expected hashes",
         "vectors_file": str(vectors_path),
@@ -151,11 +190,15 @@ def measure(vectors_path: Path) -> dict:
         "no_expected_hash": no_expected,
         "js_source_sha256": js.get("source_sha256"),
         "rows": rows,
+        "strict_parse": strict_rows,
         "per_leg": per_leg,
         "summary": {"match_all_legs": sum(1 for r in rows if r["comparable"] and all(x == "match" for x in r["verdict"].values())),
                     "mismatch": bad,
                     "known_divergence": {k: KNOWN_DIVERGENCES[k] for k in KNOWN_DIVERGENCES if k in bad},
-                    "unrecorded_mismatch": [b for b in bad if b not in KNOWN_DIVERGENCES]},
+                    "unrecorded_mismatch": [b for b in bad if b not in KNOWN_DIVERGENCES],
+                    "strict_parse_both_reject": [r["id"] for r in strict_rows if r["verdict_parity"]],
+                    "strict_parse_not_both_reject": [r["id"] for r in strict_rows if not r["verdict_parity"]],
+                    "reason_vocabulary_same": [r["id"] for r in strict_rows if r["vocabulary_same"]]},
         "limit": ("the vectors are the neighbour's, the expectations are the neighbour's, the run is ours. "
                   "This shows their published bytes and our bytes coincide; it does not show that they ran "
                   "our file, and it is not a third-party test of us."),
@@ -174,6 +217,12 @@ def main() -> int:
           % (res["comparable"], res["vector_count"],
              ", ".join("%s %s" % (k, v) for k, v in res["per_leg"].items())))
     print("no expected hash (must-refuse vectors, not hashed here): %s" % res["no_expected_hash"])
+    if res["summary"]["strict_parse_not_both_reject"]:
+        print("strict-parse: we do NOT refuse what they refuse: %s" % res["summary"]["strict_parse_not_both_reject"])
+        return 3
+    print("strict-parse: both refuse on %d/%d | same reason word: %s"
+          % (len(res["summary"]["strict_parse_both_reject"]), len(res["strict_parse"]),
+             res["summary"]["reason_vocabulary_same"] or "none (different vocabulary)"))
     if res["summary"]["unrecorded_mismatch"]:
         print("unrecorded mismatch: %s" % res["summary"]["unrecorded_mismatch"])
         return 3

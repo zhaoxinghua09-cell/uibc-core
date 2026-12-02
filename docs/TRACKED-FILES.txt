@@ -1351,6 +1351,7 @@ docs/external-review/RE-RUN-REQUEST.md
 docs/foreign-vectors-crossrun.json
 docs/foreign-vectors/README.md
 docs/foreign-vectors/chirindo-vectors-v1.json
+docs/foreign-vectors/crosswalk.md
 docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md

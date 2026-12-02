@@ -35,8 +35,7 @@ NOT_DETECTED = "No violation was detected within the observed evidence boundary.
 # non-goal of this implementation). A topic already reported as an unjudged artefact
 # found in this run is not repeated under its standing wording.
 NOT_CHECKED_ALWAYS = [
-    ("Merkle proof", "Merkle proof and root recomputation"),
-    ("external timestamp", "external timestamp anchoring"),
+        ("external timestamp", "external timestamp anchoring"),
     ("receipt", "compliance receipts"),
     ("policy", "policy artefacts"),
     ("strict base64", "strict base64 of identity notes"),
@@ -123,6 +122,14 @@ def canon_bytes(obj) -> bytes:
     """RFC 8785 (JCS) canonical serialization - written from the SPEC, not from
     uibc_core.canonical. The two must agree only because JCS is deterministic."""
     return _jcs_value(obj).encode("utf-8")
+
+
+def sha256_bytes(data: bytes) -> bytes:
+    return hashlib.sha256(data).digest()
+
+
+def _is_hex(text) -> bool:
+    return isinstance(text, str) and all(c in "0123456789abcdefABCDEF" for c in text)
 
 
 def sha256_file(path) -> str:
@@ -217,6 +224,92 @@ def index_value_violations(index, declared=None) -> list:
             value = entry.get(field)
             if isinstance(value, str) and value != value.strip():
                 problems.append("V11:%s@%d" % (field, pos))
+    return problems
+
+
+def merkle_violations(package_dir, index, manifest) -> list:
+    """V12: RFC 6962 inclusion proofs, written from the spec, not from the reference.
+
+    The package carries `evidence/merkle.json`: an algorithm name, a declared size,
+    a root, and one inclusion proof per evidence file (its leaf index, its path, and
+    the sibling hashes from the leaf to the root). The tree is the standard one -
+    leaf = SHA256(0x00 || file bytes), node = SHA256(0x01 || left || right) - so a
+    proof either reconstructs the declared root or it does not, and that is decidable
+    without reading any other implementation.
+
+    Four questions are separable and are all asked here:
+      * does the declared size agree with the proofs, the index and the manifest count;
+      * does every proof point at a file the index actually lists;
+      * do the proof indices cover 0..n-1 exactly once;
+      * does each proof reconstruct the root that is declared.
+
+    Measurement that pinned the leaf convention: on the shipped tree, only
+    SHA256(0x00 || file bytes) with SHA256(0x01 || left || right) reproduces the root;
+    the content-hash-as-leaf variants do not.
+    """
+    problems = []
+    path = os.path.join(package_dir, "evidence", "merkle.json")
+    if not os.path.isfile(path):
+        return problems            # no tree in this package: nothing to verify, not a pass
+    try:
+        with open(path, encoding="utf-8") as f:
+            merkle = json.load(f)
+    except (ValueError, OSError):
+        return ["V12:merkle.json unreadable"]
+    if not isinstance(merkle, dict):
+        return ["V12:merkle.json is not an object"]
+    if merkle.get("algorithm") != "rfc6962-sha256":
+        problems.append("V12:algorithm(%r)" % (merkle.get("algorithm"),))
+    proofs = merkle.get("proofs") or []
+    size = merkle.get("size")
+    if not isinstance(size, int) or size != len(proofs):
+        problems.append("V12:size(%r != %d proofs)" % (size, len(proofs)))
+    if size != len(index):
+        problems.append("V12:size(%r != %d index entries)" % (size, len(index)))
+    if manifest.get("evidence_count") != size:
+        problems.append("V12:evidence_count(%r != size %r)"
+                        % (manifest.get("evidence_count"), size))
+    root = merkle.get("root")
+    if not isinstance(root, str) or len(root) != 64 or not _is_hex(root):
+        problems.append("V12:root(not a 64-hex digest)")
+        root = ""
+    listed = {e.get("path") for e in index if isinstance(e, dict)}
+    seen_indices, unreconstructed = [], 0
+    for pos, proof in enumerate(proofs):
+        if not isinstance(proof, dict):
+            problems.append("V12:proof@%d(not an object)" % pos)
+            continue
+        idx = proof.get("index")
+        if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < (size or 0):
+            problems.append("V12:proof@%d(index %r outside 0..size-1)" % (pos, idx))
+            continue
+        seen_indices.append(idx)
+        rel = proof.get("path")
+        if rel not in listed:
+            problems.append("V12:proof@%d(path %r not in the evidence index)" % (pos, rel))
+            continue
+        leaf_file = os.path.join(package_dir, "evidence", rel)
+        if not os.path.isfile(leaf_file):
+            problems.append("V12:proof@%d(file %r missing)" % (pos, rel))
+            continue
+        try:
+            siblings = [bytes.fromhex(h) for h in (proof.get("proof") or [])]
+        except (TypeError, ValueError):
+            problems.append("V12:proof@%d(sibling hash is not hex)" % pos)
+            continue
+        node = sha256_bytes(b"\x00" + open(leaf_file, "rb").read())
+        j = idx
+        for sibling in siblings:
+            node = (sha256_bytes(b"\x01" + sibling + node) if j % 2
+                    else sha256_bytes(b"\x01" + node + sibling))
+            j //= 2
+        if root and node.hex() != root:
+            unreconstructed += 1
+    if unreconstructed:
+        problems.append("V12:%d proof(s) do not reconstruct the declared root"
+                        % unreconstructed)
+    if seen_indices and sorted(seen_indices) != list(range(len(seen_indices))):
+        problems.append("V12:proof indices are not 0..n-1 exactly once")
     return problems
 
 
@@ -507,6 +600,7 @@ def independent_verify(package_dir: str, key: bytes = None,
     outcomes["V3"] = "PASS" if not lifecycle_violations(events) else "FAIL"
     outcomes["V10"] = "PASS" if not value_level_violations(manifest, events) else "FAIL"
     outcomes["V11"] = "PASS" if not index_value_violations(index, manifest.get("evidence_count")) else "FAIL"
+    outcomes["V12"] = "PASS" if not merkle_violations(package_dir, index, manifest) else "FAIL"
 
     hashes, bad = [], False
     for e in index:
@@ -607,20 +701,21 @@ def independent_verify(package_dir: str, key: bytes = None,
             # purpose, since a consumer only needs to know it was not checked.
             "scope": ("Structure, identity consistency, lifecycle state machine, evidence "
                       "content hashes, evidence index metadata, value-level validity of "
-                      "timestamps and event identifiers, and the seal signature, "
-                      "using rules V1-V11 only."),
+                      "timestamps and event identifiers, RFC 6962 inclusion proofs against the "
+                      "declared root, and the seal signature, using rules V1-V12 only."),
             "limitations": [
-                "Rules V1-V11 cover some of the checks the reference implements; the rest "
+                "Rules V1-V12 cover some of the checks the reference implements; the rest "
                 "are declared not checked rather than assumed clean.",
                 "HMAC seals are symmetric: verification needs the owner key. Ed25519 "
                 "seals are third-party verifiable with the key recorded in the seal.",
                 "In open mode the seal key is read out of the package under test, so a "
                 "passing signature proves internal consistency only ('unanchored').",
-                "No Merkle proof, anchor, receipt, policy or strict-base64 evaluation "
+                "No anchor, receipt, policy, freshness or strict-base64 evaluation "
                 "exists in this implementation.",
             ],
             "checked": ["structure", "identity", "lifecycle", "evidence hashes",
-                        "index metadata", "seal signature"],
+                        "index metadata", "value-level identifiers", "inclusion proofs",
+                        "seal signature"],
             "not_checked": _not_checked(unjudged),
             "statement": NOT_DETECTED,
             "strict": key is not None}

@@ -130,33 +130,37 @@ while the independent one returns **`PASS`**. It is not lying. It does not imple
 identifier rule, so on a package that breaks only that rule it has nothing to object to.
 
 Restating a qualitative note in `INDEPENDENCE.md` as a number: agreement covers
-**7 of 19 checks**; 12 checks have one implementation only. (Six when this section was
-written; S12 joined after the value rules landed — see the note under the block below.)
+**8 of 19 checks**; 11 checks have one implementation only. (Six when this section was
+written; S12 and S13 joined later — value rules in round 75, inclusion proofs in 76 — see
+the note under the block below.)
 
 **These numbers are printed by the tool, not written in this document.** Each run ends
 with four lines:
 
 ```
 checks evaluated by the reference across these cases: 19 (S1, ..., S19)
-rules the independent implementation emits: 11 (V1, ..., V11)
-exact id-mapped pairs (CHECK_MAP): 7 of 19 (S1->V1, ..., S6->V6, S12->V10+V11)
+rules the independent implementation emits: 12 (V1, ..., V12)
+exact id-mapped pairs (CHECK_MAP): 8 of 19 (S1->V1, ..., S6->V6, S12->V10+V11, S13->V12)
 unmapped independent rules: V7, V8, V9
 ```
 
 The list of emitted rules is a constant in `tools/oracle_check.py` and it went stale in
 round 75: V10/V11 existed and V11 was already inside the grading gate, while this line still
 said nine. Found by the check that pins the string, fixed by adding them and giving S12 its
-pair. The pair count moved 6 -> 7 for that reason, not because anything was implemented twice.
+pair. Round 76 removed the cause of that class of stale line for the *vocabulary* (derived
+from ids that answered) but the list itself is still hand-kept: V12 was added to it by hand
+when the inclusion-proof rule landed. The pair count moved 6 -> 7 -> 8 because S12 then S13
+got rules to pair with, not because anything was implemented twice.
 
 Two corrections are baked into that shape, both against earlier text here:
 
 1. **`19` is not the number declared in the source.** It is the number that produced output
    on at least one of the thirty packages. A declared check that no package ever reaches
    looks exactly like a check that does not exist; this count is what tells them apart.
-2. **The second implementation is not "V1–V6".** It emits eleven rules: V7 (undeclared root
+2. **The second implementation is not "V1–V6".** It emits twelve rules: V7 (undeclared root
    files), V8 (index metadata digest) and V9 (checkpoint head) were added for parity
    against S1, S7 and S8 after the benchmark corpus showed them missing; V10/V11 judge the
-   S12 value rules. V7–V9 pair with *parts* of those checks rather than whole checks, so
+   S12 value rules and V12 the S13 inclusion proofs. V7–V9 pair with *parts* of those checks rather than whole checks, so
    nine counted rules is not "nine checks covered" — but the earlier sentence in this
    document, which said the second implementation stops at V6 and that thirteen checks have
    one implementation only, was wrong, and it was wrong in this repository's own favour for
@@ -208,11 +212,12 @@ implementation now lists the artefacts it has no rule for — attestation closur
 resolution, external timestamp, receipt chain, policy artefacts, strict base64, duplicate
 JSON member names — and if any is present it returns `INCONCLUSIVE` naming them.
 `duplicate evidence_id` used to be on that list; since the S12 value rules landed it is
-judged outright instead, which is why the number below is one lower than it was.
+judged outright instead, and `Merkle proof` left the standing non-goals when V12 landed, so
+the count below has fallen twice.
 
 ```
 measured: of 18 hostile packages the reference rejects, the second
-          implementation says PASS on 0 and declines to judge 8
+          implementation says PASS on 0 and declines to judge 7
 ```
 
 **The guard lowers every number in this document rather than raising one.** It does not add
@@ -222,15 +227,15 @@ make. The accept side pays for it too: `accept-anchored-policy` now comes back
 anchors it cannot resolve. On the accept side the oracle therefore scores "no false alarm"
 as **not FAIL** — declining to judge is allowed, rejecting is not — and records which it did.
 
-## Per-check decidability — what "7 of 19 exactly paired" was hiding
+## Per-check decidability — what "8 of 19 exactly paired" was hiding
 
 The pair count is about identifiers. The question a reader actually has is behavioural: on a
 package where the reference fails check S, does the second implementation ever reach `FAIL`?
 
 ```
 measured: of 17 checks the hostile corpus exercises, the second implementation
-          reaches 9 by rule (S1,S2,S3,S4,S5,S6,S7,S8,S12)
-          and can never reach 8 (S10,S11,S13,S14,S15,S16,S17,S18)
+          reaches 10 by rule (S1,S2,S3,S4,S5,S6,S7,S8,S12,S13)
+          and can never reach 7 (S10,S11,S14,S15,S16,S17,S18)
 ```
 
 S9 and S19 were absent from the package list when these numbers were taken: no package can
@@ -261,9 +266,9 @@ second implementation now emits the same disclosure shape the reference does —
 `limitations`, `checked`, `not_checked`, `statement` — alongside its `unjudged` guard list.
 
 ```
-measured: things each implementation declares it did NOT check - reference 5, second 10;
-          6 of the second's are absent from the reference's list
-          (base64,closure,duplicate json,merkle,policy,receipt),
+measured: things each implementation declares it did NOT check - reference 5, second 9;
+          5 of the second's are absent from the reference's list
+          (base64,closure,duplicate json,policy,receipt),
           and the reference names 1 the second does not (lifecycle event signature)
 ```
 

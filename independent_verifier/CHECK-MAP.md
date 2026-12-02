@@ -1,4 +1,4 @@
-# Independent verifier ↔ reference check mapping (V1–V9 ↔ S0–S19)
+# Independent verifier ↔ reference check mapping (V1–V12 ↔ S0–S19)
 
 Purpose: make the second implementation's coverage auditable check by check,
 instead of only comparing the top-level verdict. Agreement on a mapped check
@@ -33,7 +33,7 @@ independent** — same maintainer, same trust root. See `iverify.py` header.
 | S10 | attestation closure declared | — | missing | attestation-set closure check not implemented. |
 | S11 | strict serialization (byte-level: duplicates, raw controls, NaN/Inf) | — | missing | byte-level strict serialization not implemented. |
 | S12 | timestamp / identifier strictness (RFC 3339, UUID, whitespace) | V10, V11 | partial | V10 judges `manifest.created_at` and lifecycle `timestamp`/`event_id`; V11 (round 75) judges the evidence index: `created_at` as a bare `…Z` instant that must also be a real calendar date, `evidence_id` as a lowercase UUID and unique, `path` unique and not absolute or escaping, and no padded `type`/`media_type`/`note`. Reference also validates identity fields, `policy_hash` shape and the strict note encoding. |
-| S13 | Merkle inclusion proofs | — | missing | RFC 6962 inclusion proof verification not implemented. |
+| S13 | Merkle inclusion proofs | V12 | partial | V12 rebuilds each proof from the leaf (`SHA256(0x00 || file bytes)`) to the declared root (`SHA256(0x01 || left || right)`) and also checks size against proofs/index/manifest count, index coverage and path membership. The gap column is deliberately not enumerated: this rule set was derived from the six S13 mutations in the corpus, not from the reference's full S13 surface, so anything S13 checks beyond a single tree's inclusion proofs is unverified here. |
 | S14 | strict base64 | — | missing | strict base64 decoder/shape check not implemented. |
 | S15 | anchor event resolution | — | missing | anchor inclusion/root resolution not implemented. |
 | S16 | external timestamp (RFC 3161) | — | missing | TSA token verification not implemented. |
@@ -44,8 +44,8 @@ independent** — same maintainer, same trust root. See `iverify.py` header.
 ## Coverage summary
 
 - full: S5, S7
-- partial: S1, S2, S3, S4, S6, S8, S12
-- missing: S0, S9, S10, S11, S13, S14, S15, S16, S17, S18, S19
+- partial: S1, S2, S3, S4, S6, S8, S12, S13
+- missing: S0, S9, S10, S11, S14, S15, S16, S17, S18, S19
 
 The independent verifier currently exercises the core structure/identity/
 lifecycle/integrity/root/seal/checkpoint path. The v1.1 semantic, proof,

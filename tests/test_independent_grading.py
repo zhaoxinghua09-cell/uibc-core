@@ -9,6 +9,7 @@ These tests hold the gate still: the audit must bite on an injected import, the 
 actually block, the check map must come from the document, and the recorded grade must be what
 the rows say.
 """
+import hashlib
 import json
 import subprocess
 import sys
@@ -70,7 +71,8 @@ def test_the_check_map_is_read_from_the_document_that_auditors_read():
     mapping = ig.parse_check_map()
     assert mapping["S4"] == ["V4"] and mapping["S5"] == ["V5"] and mapping["S8"] == ["V9"]
     assert mapping["S1"] == ["V1", "V7"], mapping["S1"]
-    assert mapping["S9"] == [] and mapping["S13"] == [], "missing coverage must stay empty"
+    assert mapping["S13"] == ["V12"] and mapping["S10"] == [], "mapped vs missing must both be read"
+    assert mapping["S9"] == [], "missing coverage must stay empty"
     assert len(mapping) == 20, sorted(mapping)
 
 
@@ -119,7 +121,7 @@ def test_every_in_scope_case_passes():
     doc = json.loads(GRADE.read_text(encoding="utf-8"))
     assert doc["audit"]["clean"]
     assert doc["vectors"]["exit"] == 0
-    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 37, doc["summary"]
+    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"] == 43, doc["summary"]
 
 
 ENTRY = {"evidence_id": "9e0b42ae-444d-4fde-b693-2ee8d7420b79", "type": "ACTION",
@@ -148,6 +150,52 @@ def test_v11_refuses_a_duplicate_identifier_and_a_duplicate_path():
     assert any("duplicate-evidence_id" in p for p in iverify.index_value_violations(dup_id, 2))
     dup_path = _index() + [dict(ENTRY, evidence_id="cb638151-910d-46f9-a0a4-d2e34ebbd3fa")]
     assert any("duplicate-path" in p for p in iverify.index_value_violations(dup_path, 2))
+
+
+def _merkle_pkg(tmp_path, proof=None, size=2, root_hex=None, indices=(0, 1)):
+    """A two-leaf tree built here, not copied from a shipped fixture."""
+    d = tmp_path / "pkg"
+    (d / "evidence" / "files").mkdir(parents=True)
+    for name in ("a.txt", "b.txt"):
+        (d / "evidence" / "files" / name).write_bytes(name.encode())
+    leaves = [hashlib.sha256(b"\x00" + ("a.txt".encode() if n == "a.txt" else b"b.txt")).digest()
+              for n in ("a.txt", "b.txt")]
+    root = hashlib.sha256(b"\x01" + leaves[0] + leaves[1]).hexdigest()
+    entries = [{"path": "files/a.txt"}, {"path": "files/b.txt"}]
+    (d / "evidence" / "index.json").write_text(json.dumps({"entries": entries}))
+    proofs = []
+    sibs = [leaves[1].hex(), leaves[0].hex()]
+    for k, name in enumerate(("files/a.txt", "files/b.txt")):
+        proofs.append({"index": indices[k], "path": name,
+                       "proof": [sibs[k]] if proof is None else proof})
+    (d / "evidence" / "merkle.json").write_text(json.dumps(
+        {"algorithm": "rfc6962-sha256", "size": size, "root": root_hex or root, "proofs": proofs}))
+    return str(d), entries, {"evidence_count": 2}
+
+
+def test_v12_passes_a_tree_it_built_itself(tmp_path):
+    pkg, entries, man = _merkle_pkg(tmp_path)
+    assert iverify.merkle_violations(pkg, entries, man) == []
+
+
+def test_v12_refuses_a_replaced_root(tmp_path):
+    pkg, entries, man = _merkle_pkg(tmp_path, root_hex="00" * 32)
+    assert iverify.merkle_violations(pkg, entries, man)
+
+
+def test_v12_refuses_a_truncated_proof(tmp_path):
+    pkg, entries, man = _merkle_pkg(tmp_path, proof=[])
+    assert iverify.merkle_violations(pkg, entries, man)
+
+
+def test_v12_refuses_a_size_that_contradicts_the_index(tmp_path):
+    pkg, entries, man = _merkle_pkg(tmp_path, size=3)
+    assert iverify.merkle_violations(pkg, entries, man)
+
+
+def test_v12_refuses_an_index_outside_the_tree(tmp_path):
+    pkg, entries, man = _merkle_pkg(tmp_path, indices=(1, 2))
+    assert iverify.merkle_violations(pkg, entries, man)
 
 
 def test_v11_refuses_a_declared_count_that_disagrees_with_the_index():

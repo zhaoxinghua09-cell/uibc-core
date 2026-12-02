@@ -1291,6 +1291,7 @@ docs/assurance/far-profile.json
 docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
+docs/candidate-score-useorgx.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1993,6 +1994,7 @@ tests/test_bid_vectors.py
 tests/test_binding_note.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
+tests/test_candidate_score.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2510,6 +2512,7 @@ tools/run_all_evidence.py
 tools/run_authority_age_vectors.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py

@@ -2,14 +2,14 @@
 
 每条检查对应到：验证器里的定义、覆盖它的测试、指向它的红队攻击、以及提到它的文档。**重新生成即可复核**，不会随记忆漂移。
 
-**测试套件：2702 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
+**测试套件：2707 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
 
 
 | 检查 | 名称 | 出厂包是否走到 | 测试 | 红队 | 文档 |
 |---|---|---|---|---|---|
 | S0 | verifier robustness | 否 | 5 | 0 | 15 |
 | S1 | package structure | 是 | 19 | 1 | 40 |
-| S2 | identity consistency | 是 | 9 | 1 | 24 |
+| S2 | identity consistency | 是 | 9 | 1 | 25 |
 | S3 | lifecycle state machine + semantics | 是 | 12 | 1 | 24 |
 | S4 | evidence integrity | 是 | 26 | 3 | 47 |
 | S5 | evidence root | 是 | 15 | 3 | 38 |
@@ -19,7 +19,7 @@
 | S9 | head pinned out-of-band | 否 | 11 | 1 | 44 |
 | S10 | attestation closure declared | 否 | 6 | 2 | 13 |
 | S11 | strict serialization | 是 | 7 | 1 | 23 |
-| S12 | timestamp and identifier strictness | 是 | 13 | 2 | 24 |
+| S12 | timestamp and identifier strictness | 是 | 14 | 2 | 25 |
 | S13 | merkle inclusion proofs | 否 | 11 | 4 | 16 |
 | S14 | strict base64 | 否 | 5 | 2 | 10 |
 | S15 | anchor event resolution | 否 | 7 | 4 | 15 |

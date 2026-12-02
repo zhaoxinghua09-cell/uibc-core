@@ -1298,6 +1298,7 @@ docs/comparison.md
 docs/competitor-evidence-lines.json
 docs/competitor-parity.json
 docs/competitor-realrun.json
+docs/conformance-regen-readings.json
 docs/conformance-regen-report.json
 docs/conformance/aas1-mapping.json
 docs/conformance/pics.json

@@ -36,6 +36,40 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      # 2026-12-2: the score gate, at last, runs in CI. Until today it was a tool
+      # somebody had to remember to call, which is the same as not having it: the
+      # 2026-12-01 receipt carried a 4/4 next to url=null - the one competitor
+      # ahead of us was the one row nobody else could open - and nothing failed.
+      # The committed snapshot makes the claim auditable by a stranger; this step
+      # makes a number-next-to-nothing fail on the contribution instead of on the
+      # next inspection.
+      - name: Score gate
+        run: python tools/repro_axis.py --gate docs/repro-axis-snapshot.json
+
+      # 2026-12-2: the five rows that had scores and no address were handled by
+      # dropping them from the table, which is not a state a reader can audit.
+      # The registry makes "on record" explicit, so a row can change state but
+      # cannot quietly disappear - and an unresolved row can never carry a score.
+      - name: Registry coverage
+        run: python tools/axis_registry.py --check docs/repro-axis-snapshot.json docs/axis-registry.json
+
+      # 2026-12-2: the two steps above check that the table is *self-consistent*.
+      # Neither can tell a number this tool produced from a number typed into the
+      # JSON, nor whether the ruler was edited after the reading. The snapshot
+      # therefore carries the row digest and the tool digest; editing a score
+      # breaks the first, editing tools/repro_axis.py breaks the second. Regenerate
+      # the snapshot (command in docs/REPRODUCTION.md) instead of patching it.
+      - name: Provenance
+        run: python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json
+
+      # 2026-12-2: provenance compares a reading to the ruler that produced it. It
+      # cannot see the legitimate path - change a pattern, re-measure, commit both -
+      # after which everything is green and yesterday's numbers came from another
+      # rule. The rule text is frozen in docs/axis-rule-v1.json; a pattern change
+      # must move to a new version and say the old readings are not comparable.
+      - name: Rule freeze
+        run: python tools/axis_rule.py --check docs/axis-rule-v1.json
+
   test:
     runs-on: ubuntu-latest
     strategy:

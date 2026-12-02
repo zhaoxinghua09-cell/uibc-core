@@ -1,0 +1,39 @@
+{
+ "kind": "candidate-score",
+ "date": "2026-12-02",
+ "scope": "score of a candidate object, taken outside the snapshot pipeline: not in docs/repro-axis-snapshot.json and not in docs/axis-registry.json",
+ "rule": "one point per axis, four axes, names only: no content, no quality",
+ "tool": {
+  "path": "tools/repro_axis.py",
+  "sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438"
+ },
+ "rows": [
+  {
+   "name": "useorgx/orgx-mcp",
+   "status": "OK",
+   "head": "12b00c865c80",
+   "files": 1255,
+   "via": "https",
+   "ci": 5,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": []
+  },
+  {
+   "name": "useorgx/orgx-claude-code-plugin",
+   "status": "OK",
+   "head": "54b3c50c5ec4",
+   "files": 38,
+   "via": "https",
+   "ci": 2,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": []
+  }
+ ],
+ "limit": "the four patterns are filename-level and were tuned on a Python repository with a conformance/ tree; a JavaScript plugin scoring low says the patterns do not fit its shape, not that it lacks evidence"
+}

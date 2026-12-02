@@ -2,13 +2,45 @@
 # uibc-core pre-push gate (poka-yoke Rung 1: Control)
 # Full test suite must pass before any push. Non-zero exit = push blocked.
 # Self-test: UIBC_HOOK_SELFTEST=1 simulates failure and must exit 1.
-PY="C:/Users/Administrator/.workbuddy/binaries/python/versions/3.13.12/python.exe"
+#
+# The interpreter is resolved, never baked. This line used to read
+#   PY="C:/Users/Administrator/.workbuddy/binaries/python/versions/3.13.12/python.exe"
+# which made the gate work on exactly one machine and quietly block every
+# other one - a push gate that cannot run looks the same as a pass.
+# Order: $UIBC_PYTHON, then python3/python on PATH, then that old absolute
+# path only if it still exists. Nothing found = blocked, with the repair.
+resolve_python() {
+  if [ -n "$UIBC_PYTHON" ]; then
+    echo "$UIBC_PYTHON"
+    return 0
+  fi
+  for cand in python3 python; do
+    if command -v "$cand" >/dev/null 2>&1; then
+      command -v "$cand"
+      return 0
+    fi
+  done
+  if [ -x "C:/Users/Administrator/.workbuddy/binaries/python/versions/3.13.12/python.exe" ]; then
+    echo "C:/Users/Administrator/.workbuddy/binaries/python/versions/3.13.12/python.exe"
+    return 0
+  fi
+  return 1
+}
+
 echo "[uibc-gate] pre-push: running full test suite..."
 if [ -n "$UIBC_HOOK_SELFTEST" ]; then
   echo "[uibc-gate] BLOCKED (selftest): simulated failure" >&2
   exit 1
 fi
 cd "$(git rev-parse --show-toplevel)" || exit 1
+
+PY=$(resolve_python) || {
+  echo "[uibc-gate] BLOCKED: no Python interpreter found for the test suite." >&2
+  echo "[uibc-gate] Set UIBC_PYTHON=/path/to/python (or put python3 on PATH) and retry." >&2
+  exit 1
+}
+echo "[uibc-gate] interpreter: $PY"
+
 out=$("$PY" -m unittest tests.test_uibc_core 2>&1); rc=$?
 echo "$out" | tail -3
 if [ "$rc" -ne 0 ]; then

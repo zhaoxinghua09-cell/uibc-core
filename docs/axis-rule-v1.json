@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "frozen_at": "2026-12-02",
+ "scoring": "one point per axis, four axes, names only: no content, no quality",
+ "axes": {
+  "ci": "^\\.github/workflows/[^/]+\\.(yml|yaml)$",
+  "corpus": "^(conformance|vectors|testdata|cases|fixtures)/",
+  "corpus_ext": "\\.(json|yml|yaml|txt|cbor)$",
+  "entry": "^(Makefile|makefile|justfile|Justfile|Taskfile[^/]*|reproduce[^/]*|replay[^/]*|verify[^/]*|run\\.sh|run\\.py|[^/]*\\.sh)$",
+  "entry_excludes": ".html/.md/.txt/.json suffixes are not counted as entry scripts",
+  "sums": "(^|/)(SHA256SUMS[^/]*|MANIFEST[^/]*|checksums[^/]*|[^/]*\\.sha256)$"
+ },
+ "change_policy": "changing any pattern starts a new version; readings taken under the old version are then not comparable and their tables must say so"
+}

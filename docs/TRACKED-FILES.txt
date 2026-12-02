@@ -1288,6 +1288,10 @@ docs/assurance/DECISION-RECEIPT.md
 docs/assurance/NETWORK-SCOPE.md
 docs/assurance/REVOCATION-DEMO.md
 docs/assurance/far-profile.json
+docs/axis-registry.json
+docs/axis-rule-v1.json
+docs/axis-thin-audit.json
+docs/candidate-score-useorgx.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1295,6 +1299,8 @@ docs/comparison.md
 docs/competitor-evidence-lines.json
 docs/competitor-parity.json
 docs/competitor-realrun.json
+docs/conformance-regen-readings.json
+docs/conformance-regen-report.json
 docs/conformance/aas1-mapping.json
 docs/conformance/pics.json
 docs/conformance/pixit.json
@@ -1344,8 +1350,10 @@ docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
 docs/parity-d3-bracket.json
 docs/parity-sensitivity.json
+docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
+docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/spec-sources/MANIFEST.json
@@ -1364,6 +1372,7 @@ docs/thesis/03-evidence-boundary.md
 docs/thesis/04-verifier.md
 docs/thesis/06-conclusion.md
 docs/thesis/README.md
+docs/unresolved-search-20261202.json
 docs/upstream-package/competitor-defects/HISTORY.json
 docs/upstream-package/competitor-defects/README.md
 docs/upstream-package/competitor-defects/SHA256SUMS.json
@@ -1900,6 +1909,8 @@ registry/disputes.jsonl
 registry/index.html
 registry/revocations.jsonl
 registry_server/server.py
+repro.sh
+reproduce.py
 robots.txt
 sbom.spdx.json
 schema.jsonld
@@ -1962,6 +1973,11 @@ tests/test_auditor_trust.py
 tests/test_authority_age.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_axis_provenance.py
+tests/test_axis_registry.py
+tests/test_axis_rule.py
+tests/test_axis_snapshot.py
+tests/test_axis_thin_audit.py
 tests/test_base_image_pin.py
 tests/test_basis.py
 tests/test_bid_address.py
@@ -1978,12 +1994,14 @@ tests/test_bid_vectors.py
 tests/test_binding_note.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
+tests/test_candidate_score.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
+tests/test_ci_gate_commands.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_stdout_encoding.py
@@ -2003,12 +2021,14 @@ tests/test_conformance_archive_pin.py
 tests/test_conformance_corpus.py
 tests/test_conformance_harness.py
 tests/test_conformance_package.py
+tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
 tests/test_contribution.py
 tests/test_corpus_erm.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
 tests/test_coverage_feed.py
+tests/test_coverage_oracle.py
 tests/test_created_at_required.py
 tests/test_cross_sink.py
 tests/test_crosscheck_aac_history_frame.py
@@ -2115,6 +2135,9 @@ tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
+tests/test_pre_push_hook.py
+tests/test_prepush_obligations.py
+tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
 tests/test_published_anchor.py
@@ -2125,6 +2148,7 @@ tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
 tests/test_receipt_node_parity.py
+tests/test_receipt_view.py
 tests/test_recheck.py
 tests/test_records_surface.py
 tests/test_refs_check.py
@@ -2141,6 +2165,8 @@ tests/test_release_pins.py
 tests/test_release_readiness.py
 tests/test_report_schema.py
 tests/test_report_schema_families.py
+tests/test_repro_axis.py
+tests/test_repro_axis_gate.py
 tests/test_reproduce.py
 tests/test_reproduce_gate_guard.py
 tests/test_resolve_generated.py
@@ -2178,6 +2204,7 @@ tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_state.py
 tests/test_uibc_core.py
+tests/test_unresolved_search.py
 tests/test_upstream_corpus_watch.py
 tests/test_upstream_ledger.py
 tests/test_upstream_vector_package.py
@@ -2251,6 +2278,9 @@ tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_official_bid_driver.py
 tools/audit_sealed_release.py
+tools/axis_registry.py
+tools/axis_rule.py
+tools/axis_thin_audit.py
 tools/banned_phrases.txt
 tools/bid_sdk_address.mjs
 tools/bid_sdk_address_batch.mjs
@@ -2303,7 +2333,9 @@ tools/check_outsider_entry.py
 tools/check_outward_receipt.py
 tools/check_phrases.py
 tools/check_pins.py
+tools/check_prepush_obligations.py
 tools/check_pypi_provenance.py
+tools/check_receipt_view.py
 tools/check_register_row.py
 tools/check_release_anchors.py
 tools/check_release_parity.py
@@ -2327,6 +2359,7 @@ tools/conformance_bundle_run.py
 tools/conformance_check.py
 tools/conformance_coverage.py
 tools/conformance_harness.py
+tools/conformance_regen_report.py
 tools/conformance_vectors.py
 tools/convention_crosswalk.py
 tools/corpus_erm.py
@@ -2448,6 +2481,7 @@ tools/pccp_case.py
 tools/pin_release.py
 tools/pre_push_gate.py
 tools/preflight_release.py
+tools/prepush_sdist_sim.py
 tools/probe_address_binding.py
 tools/probe_didcn_platform.py
 tools/probe_evidence_identity.py
@@ -2468,7 +2502,9 @@ tools/release_lab_bundle.py
 tools/release_status.py
 tools/render_bid_binary_layout.py
 tools/render_outsider_board.py
+tools/replay_bundle.py
 tools/report_lint.py
+tools/repro_axis.py
 tools/reproduce_gate.py
 tools/resolve_generated.py
 tools/reverify.ps1
@@ -2476,6 +2512,7 @@ tools/run_all_evidence.py
 tools/run_authority_age_vectors.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py

@@ -132,7 +132,7 @@
    "url": "https://github.com/black-leg-nameko/attesthook",
    "status": "unresolved",
    "first_seen": "2026-12-03",
-   "note": "Closest neighbour found so far: it refuses an agent's 'tests pass' claim unless a fresh receipt names a command that succeeded without changing the tree, and the start tree, end tree and current tree agree. That is our 'a false zero' rule stated as a product - it binds the claim to a command, we additionally bind the evidence to a sealed index and a checkpoint. Registered, not scored: no measurement taken yet.",
+   "note": "Measured read-only on a Linux clone (2026-12-03): shallow clone, `npm install`, `npx vitest run` -> 6 files / 31 tests passed in 13s on node 22.23.4; its `demo` blocks a claim of '4,985 passed, 7 failed' as COMMAND_FAILED with tree 6bd23d0. It binds a claim to one command and one tree; it has no sealed evidence index and no checkpoint head. Still unscored on our 0-10 axis: the two rulers are not the same ruler.",
    "discovered_via": "npm package page -> repository link, 2026-12-03"
   },
   {

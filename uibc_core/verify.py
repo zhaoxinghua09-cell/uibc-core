@@ -1021,11 +1021,21 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     # S4b: index METADATA must match its committed digest (v1.1). Content
     # hashes alone cannot see an entry's type/note/action_digest being
     # rewritten; the index digest is carried in the sealed manifest.
+    index_digest_scope = "v1.2"
     index_digest_field = manifest.get("evidence_index_digest")
     if index_digest_field:
         from .canonical import index_metadata_digest as _imd
-        actual_index_digest = _imd(index)
-        if actual_index_digest != index_digest_field:
+        index_digest_scope = "v1.2"
+        actual_index_digest = _imd(index, "v1.2")
+        if actual_index_digest != index_digest_field and _imd(index, "v1.1") == index_digest_field:
+            # Sealed under the old scope: still verifiable, but three fields a reader uses
+            # to identify the artifact sit outside the digest. Calling that PASS would hide D-002.
+            index_digest_scope = "v1.1"
+            checks.append({"id": "S7", "name": "evidence index metadata",
+                           "result": "INFO",
+                           "detail": "legacy v1.1 index digest: evidence_id, media_type and "
+                                     "created_at are NOT bound; repack to seal v1.2"})
+        elif actual_index_digest != index_digest_field:
             ok = False
             checks.append({"id": "S7", "name": "evidence index metadata",
                            "result": "FAIL",
@@ -1081,7 +1091,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         actual_ckpt = _ch(actual_lc_head,
                           evidence_root_for(recomputed_hashes,
                                             manifest.get("root_algorithm")),
-                          _imd2(index), len(entries))
+                          _imd2(index, index_digest_scope), len(entries))
     except Exception as e:
         # a NaN / non-ECMAScript number anywhere in the state we commit to
         actual_ckpt = "sha256:uncomputable"

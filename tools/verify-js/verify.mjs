@@ -568,14 +568,34 @@ function verify(pkg, opts = {}) {
       const index = readJson(join(pkg, "evidence/index.json"));
       const declared = manifest.evidence_index_digest || index.evidence_index_digest;
       if (declared) {
-        const meta = (index.entries || []).map((e) => ({
-          path: String(e.path || ""), type: e.type, note: e.note,
-          action_digest: e.action_digest ?? null,
-        }));
-        meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-        const got = "sha256:" + sha256(canonicalBytes(meta));
-        if (got !== declared) {
-          const c = checks.find((x) => x.id === "S7");
+        // v1.2 (this release) binds evidence_id / media_type / created_at; v1.1 did not, and
+        // D-002 is the proof that those three could be rewritten with the verdict untouched.
+        const indexDigest = (scope) => {
+          const meta = (index.entries || []).map((e) => {
+            const m = {
+              path: String(e.path || ""), type: e.type, note: e.note,
+              action_digest: e.action_digest ?? null,
+            };
+            if (scope === "v1.2") {
+              m.evidence_id = e.evidence_id ?? null;
+              m.media_type = e.media_type ?? null;
+              m.created_at = e.created_at ?? null;
+            }
+            return m;
+          });
+          meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+          return "sha256:" + sha256(canonicalBytes(meta));
+        };
+        const got12 = indexDigest("v1.2");
+        const got11 = indexDigest("v1.1");
+        const c = checks.find((x) => x.id === "S7");
+        if (got12 !== declared && got11 === declared) {
+          // Sealed under the old scope: verifiable, but three identifying fields are outside it.
+          // Saying PASS here would let a backdated, re-identified record look fully sealed.
+          c.result = "INFO";
+          c.detail = "legacy v1.1 index digest: evidence_id, media_type and created_at are NOT " +
+                     "bound; repack to seal v1.2";
+        } else if (got12 !== declared) {
           c.result = "FAIL";
           c.detail = "metadata digest does not re-derive";
         }

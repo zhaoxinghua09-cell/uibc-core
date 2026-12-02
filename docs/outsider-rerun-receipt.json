@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-02T23:09:43Z",
- "tree_sha256": "3436cbbc4f20cd009bc3979e70c0e2e346dfc687e9eb56e446f31d7ef6f60048",
+ "generated_at": "2026-12-02T23:17:57Z",
+ "tree_sha256": "08e75bf73fd168e64af49bae93ddfccfc9244b86ce88658dde901b4e9e1ea43e",
  "files_hashed": 2727,
- "content_sha256": "d66a080459edea1dc2e7c3d041158cb0ba6c23531f68d7342b761a32bc5ed44d",
+ "content_sha256": "3e8d49a41104aa39328d85df947033c608e36b241765e0ee270cbf15e8ca638a",
  "content_files": 2727,
- "content_lf_sha256": "5af7d44920c4ff3c9e3d2e3398f4b187ab642862db23751ad2b117d1a81a62ae",
+ "content_lf_sha256": "d3f7c26838f08bd1dbf6515fec263b13b6a0bc2f3f4bbf6bfb23f95c049996c4",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "aa99b60a4793c385dbd0edbc5b990272144e9872c64b1c621059e73ba932ff55",
+  "sha256": "d2ec11749a55748420ee6b80ede3ae12dd9a0d6701e1e0225d12b994646f3eee",
   "entries": 2727
  },
  "digest_excludes": [
@@ -323,7 +323,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.2,
+   "seconds": 0.7,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -339,7 +339,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.0,
+   "seconds": 1.1,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -354,7 +354,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -369,9 +369,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 9.6,
+   "seconds": 7.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 8.18s"
+   "tail": "41 passed in 5.84s"
   }
  ],
  "ok": true

@@ -78,8 +78,8 @@
   {
    "name": "ccf(Microsoft)",
    "score": 2,
-   "head_now": "3e6c4423743d",
-   "head_in_snapshot": "3e6c4423743d",
+   "head_now": "471067df97ef",
+   "head_in_snapshot": "471067df97ef",
    "head_matches": true,
    "thin": [],
    "files": 2773
@@ -96,8 +96,8 @@
   {
    "name": "spiffe/spire",
    "score": 2,
-   "head_now": "d510beba3caf",
-   "head_in_snapshot": "d510beba3caf",
+   "head_now": "4dd85de66275",
+   "head_in_snapshot": "4dd85de66275",
    "head_matches": true,
    "thin": [],
    "files": 2342
@@ -267,15 +267,123 @@
   {
    "name": "credo-ts(OpenWallet)",
    "score": 1,
-   "head_now": "da5f4b41459e",
-   "head_in_snapshot": "da5f4b41459e",
+   "head_now": "0c6f77d8c943",
+   "head_in_snapshot": "0c6f77d8c943",
    "head_matches": true,
    "thin": [],
-   "files": 2644
+   "files": 2646
+  },
+  {
+   "name": "pask-workspace",
+   "score": 2,
+   "head_now": "8a6f7aae3c48",
+   "head_in_snapshot": "8a6f7aae3c48",
+   "head_matches": true,
+   "thin": [],
+   "files": 484
+  },
+  {
+   "name": "pipelock",
+   "score": 4,
+   "head_now": "a79221fbd007",
+   "head_in_snapshot": "a79221fbd007",
+   "head_matches": true,
+   "thin": [],
+   "files": 9307
+  },
+  {
+   "name": "runx",
+   "score": 3,
+   "head_now": "bc91888fe1c4",
+   "head_in_snapshot": "bc91888fe1c4",
+   "head_matches": true,
+   "thin": [],
+   "files": 3219
+  },
+  {
+   "name": "macp-runtime",
+   "score": 2,
+   "head_now": "3076e938bf84",
+   "head_in_snapshot": "3076e938bf84",
+   "head_matches": true,
+   "thin": [],
+   "files": 609
+  },
+  {
+   "name": "SBO3L-ethglobal",
+   "score": 2,
+   "head_now": "e034e874b3f9",
+   "head_in_snapshot": "e034e874b3f9",
+   "head_matches": true,
+   "thin": [],
+   "files": 1698
+  },
+  {
+   "name": "swt3-ai",
+   "score": 0,
+   "head_now": "b2e09551d915",
+   "head_in_snapshot": "b2e09551d915",
+   "head_matches": true,
+   "thin": [],
+   "files": 606
+  },
+  {
+   "name": "nearai/inference-sdk",
+   "score": 1,
+   "head_now": "b69e3f6795f2",
+   "head_in_snapshot": "b69e3f6795f2",
+   "head_matches": true,
+   "thin": [],
+   "files": 433
+  },
+  {
+   "name": "life-after-code",
+   "score": 0,
+   "head_now": "bbb0f8f48891",
+   "head_in_snapshot": "bbb0f8f48891",
+   "head_matches": true,
+   "thin": [],
+   "files": 24
+  },
+  {
+   "name": "zambo/langchain",
+   "score": 0,
+   "head_now": "68db4e0f4800",
+   "head_in_snapshot": "68db4e0f4800",
+   "head_matches": true,
+   "thin": [],
+   "files": 7
+  },
+  {
+   "name": "zambo/crewai",
+   "score": 0,
+   "head_now": "bb97cf586997",
+   "head_in_snapshot": "bb97cf586997",
+   "head_matches": true,
+   "thin": [],
+   "files": 7
+  },
+  {
+   "name": "zambo/claude-marketplace",
+   "score": 0,
+   "head_now": "417bdbf73764",
+   "head_in_snapshot": "417bdbf73764",
+   "head_matches": true,
+   "thin": [],
+   "files": 8
+  },
+  {
+   "name": "zambo/proofstack-binance",
+   "score": 1,
+   "head_now": "318473ce925b",
+   "head_in_snapshot": "318473ce925b",
+   "head_matches": true,
+   "thin": [],
+   "files": 15
   }
  ],
  "totals": {
-  "rows": 30,
+  "rows": 42,
   "flagged": 0,
   "points_resting_on_nothing": 0
  },

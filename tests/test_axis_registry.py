@@ -40,8 +40,9 @@ def test_the_committed_pair_passes_its_own_gate():
     # (aiir, arc-protocol). So 25 on record, 20 measured, 5 unresolved.
     # Round 85 measured the 12 objects the npm scan found (30 of 32 reachable; agentreceipt and
     # credo-ts-internal answer 404, so they are on record as unresolved). 37 on record,
-    # 32 measured today, 7 unresolved.
-    assert r["on_record"] == 37 and r["measured_today"] == 32 and len(r["unresolved"]) == 7, r
+    # 32 measured today, 7 unresolved. Round 88 put twelve more shelf objects on the ruler, so
+# the registry now holds 49 on record, 44 measured today, still 7 unresolved.
+    assert r["on_record"] == 49 and r["measured_today"] == 44 and len(r["unresolved"]) == 7, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():

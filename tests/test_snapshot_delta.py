@@ -17,12 +17,15 @@ ARCHIVE = [
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json", "2026-12-02T08:08:15Z", 16),  # useorgx promoted
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json", "2026-12-02T08:25:25Z", 18),  # rounds 74-78, unchanged
     (ROOT / "docs" / "repro-axis-snapshot-20261202T1028Z.json", "2026-12-02T10:28:23Z", 20),  # round 79, +scvd +ATTEST
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T1355Z.json", "2026-12-02T13:55:32Z", 32),  # round 85, +12 from the npm scan
 ]
 NEW = ROOT / "docs" / "repro-axis-snapshot.json"
 BASE = ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json"
 R79 = ROOT / "docs" / "repro-axis-snapshot-20261202T1028Z.json"
 DELTA = ROOT / "docs" / "snapshot-delta-20261202-r79.json"
 DELTA85 = ROOT / "docs" / "snapshot-delta-20261202-r85.json"
+R85 = ROOT / "docs" / "repro-axis-snapshot-20261202T1355Z.json"
+DELTA88 = ROOT / "docs" / "snapshot-delta-20261202-r88.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import snapshot_diff as sd  # noqa: E402
@@ -56,7 +59,7 @@ def test_round_79_added_exactly_two_objects():
 def test_round_85_added_exactly_the_twelve_from_the_npm_scan():
     """Round 85 measured what the round-81 npm scan found. Adding twelve objects is a claim of its
     own: every one of them must be a new name, and none of the twenty may leave."""
-    new = json.loads(NEW.read_text(encoding="utf-8"))
+    new = json.loads(R85.read_text(encoding="utf-8"))
     r79 = json.loads(R79.read_text(encoding="utf-8"))
     new_names = {r["name"] for r in new["rows"]}
     old_names = {r["name"] for r in r79["rows"]}
@@ -77,7 +80,7 @@ def test_the_delta_on_disk_matches_a_fresh_computation():
 
 def test_the_round_85_delta_on_disk_matches_a_fresh_computation():
     d = json.loads(DELTA85.read_text(encoding="utf-8"))
-    fresh = sd.diff(*sd.load(R79), *sd.load(NEW))
+    fresh = sd.diff(*sd.load(R79), *sd.load(R85))
     assert d == fresh, "the round-85 delta is not what the 20-row and 32-row snapshots produce"
 
 
@@ -120,3 +123,40 @@ def test_the_two_new_rows_carry_the_numbers_measured_in_round_73():
     awr = rows["useorgx/agent-work-receipt"]
     assert awr["score"] == 2 and (awr["files"], awr["ci"], awr["corpus"]) == (59, 3, 12)
     assert awr["entry"] == [] and awr["sums"] == []
+
+
+def test_round_88_added_exactly_the_twelve_from_the_round_82_shelf():
+    """Round 88 read the shelf ledger round 82 left behind and put twelve more objects on the
+    ruler. Same rule as round 85: every one a new name, none of the thirty-two may leave."""
+    new = json.loads(NEW.read_text(encoding="utf-8"))
+    r85 = json.loads(R85.read_text(encoding="utf-8"))
+    new_names = {r["name"] for r in new["rows"]}
+    old_names = {r["name"] for r in r85["rows"]}
+    assert sorted(new_names - old_names) == ["SBO3L-ethglobal", "life-after-code", "macp-runtime",
+                                             "nearai/inference-sdk", "pask-workspace", "pipelock",
+                                             "runx", "swt3-ai", "zambo/claude-marketplace",
+                                             "zambo/crewai", "zambo/langchain",
+                                             "zambo/proofstack-binance"]
+    assert old_names - new_names == set()
+    assert len(new["rows"]) == 44
+
+
+def test_the_round_88_delta_on_disk_matches_a_fresh_computation():
+    d = json.loads(DELTA88.read_text(encoding="utf-8"))
+    fresh = sd.diff(*sd.load(R85), *sd.load(NEW))
+    assert d == fresh, "the round-88 delta is not what the 32-row and 44-row snapshots produce"
+    assert sd.verdict(d) == "OBJECT_SET_CHANGED"
+    assert len(d["only_in_new"]) == 12 and d["only_in_old"] == []
+    assert not [r for r in d["rows"] if r["state"] == "score_changed"], \
+        "round 88 added objects; it must not be reported as a competitor changing score"
+
+
+def test_the_two_rows_that_never_opened_say_why():
+    """Round 88's whole finding: 'unreachable' used to be one word for two causes. A row that
+    failed to open must now carry which kind of failure it was, and how many tries it took."""
+    new = json.loads(NEW.read_text(encoding="utf-8"))
+    bad = [r for r in new["rows"] if r["status"] != "OK"]
+    assert {r["name"] for r in bad} == {"agentreceipt", "credo-ts-internal"}
+    for r in bad:
+        assert r["failure_class"] == "no_public_repo", r
+        assert r["attempts"] == 1, r

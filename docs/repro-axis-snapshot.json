@@ -1,7 +1,7 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T13:55:32Z",
+ "measured_at_utc": "2026-12-02T14:50:41Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
@@ -162,7 +162,7 @@
   },
   {
    "status": "OK",
-   "head": "3e6c4423743d",
+   "head": "471067df97ef",
    "files": 2773,
    "via": "https",
    "ci": 17,
@@ -194,7 +194,7 @@
   },
   {
    "status": "OK",
-   "head": "d510beba3caf",
+   "head": "4dd85de66275",
    "files": 2342,
    "via": "https",
    "ci": 13,
@@ -422,6 +422,8 @@
    "status": "NOT_REACHABLE",
    "score": null,
    "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
+   "failure_class": "no_public_repo",
+   "attempts": 1,
    "name": "agentreceipt",
    "url": "https://github.com/Ayushpund/agentreceipt",
    "ref": "main"
@@ -535,14 +537,16 @@
    "status": "NOT_REACHABLE",
    "score": null,
    "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
+   "failure_class": "no_public_repo",
+   "attempts": 1,
    "name": "credo-ts-internal",
    "url": "https://github.com/VeriDID/credo-ts-internal",
    "ref": "main"
   },
   {
    "status": "OK",
-   "head": "da5f4b41459e",
-   "files": 2644,
+   "head": "0c6f77d8c943",
+   "files": 2646,
    "via": "https",
    "ci": 7,
    "corpus": 0,
@@ -553,13 +557,220 @@
    "name": "credo-ts(OpenWallet)",
    "url": "https://github.com/openwallet-foundation/credo-ts",
    "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "8a6f7aae3c48",
+   "files": 484,
+   "via": "https",
+   "ci": 5,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "crates/pask-site/fixtures/res-001/evidence/manifest.json",
+    "crates/pask-wire/tests/fixtures/phase2/manifest.json",
+    "crates/pask-wire/tests/fixtures/phase3/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "pask-workspace",
+   "url": "https://github.com/wilder-robotics/pask-workspace",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "a79221fbd007",
+   "files": 9307,
+   "via": "https",
+   "ci": 19,
+   "corpus": 1,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [
+    "examples/playground-replay/secret-exfil-url-blocked/manifest.json",
+    "internal/capabilitymanifest/manifest.go",
+    "internal/capabilitymanifest/manifest_test.go"
+   ],
+   "score": 4,
+   "corpus_sample": [
+    "testdata/python_verifier_fixture/requirements.txt"
+   ],
+   "name": "pipelock",
+   "url": "https://github.com/pipelab-org/pipelock",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bc91888fe1c4",
+   "files": 3219,
+   "via": "ssh",
+   "ci": 4,
+   "corpus": 198,
+   "entry": [],
+   "sums": [
+    "connectors/github/tools/git/push/manifest.json",
+    "connectors/link/tools/link/payment/manifest.json",
+    "connectors/reddit/tools/reddit/brave/manifest.json"
+   ],
+   "score": 3,
+   "corpus_sample": [
+    "fixtures/contracts/canonical-json/runx-receipt-c14n-v1.oracles.json",
+    "fixtures/contracts/canonical-json/runx-stable-json-v1.cases.json",
+    "fixtures/contracts/canonical-json/runx-stable-json-v1.numbers.cases.json"
+   ],
+   "name": "runx",
+   "url": "https://github.com/runxhq/runx",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "3076e938bf84",
+   "files": 609,
+   "via": "ssh",
+   "ci": 13,
+   "corpus": 0,
+   "entry": [
+    "Makefile"
+   ],
+   "sums": [],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "macp-runtime",
+   "url": "https://github.com/multiagentcoordinationprotocol/macp-runtime",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "e034e874b3f9",
+   "files": 1698,
+   "via": "https",
+   "ci": 31,
+   "corpus": 0,
+   "entry": [],
+   "sums": [
+    "apps/marketing/public/manifest.json",
+    "test-corpus/sdk-conformance/manifest.json"
+   ],
+   "score": 2,
+   "corpus_sample": [],
+   "name": "SBO3L-ethglobal",
+   "url": "https://github.com/B2JK-Industry/SBO3L-ethglobal-openagents-2026",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "b2e09551d915",
+   "files": 606,
+   "via": "ssh",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "swt3-ai",
+   "url": "https://github.com/tenova-labs/swt3-ai",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "b69e3f6795f2",
+   "files": 433,
+   "via": "ssh",
+   "ci": 6,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "nearai/inference-sdk",
+   "url": "https://github.com/nearai/inference-sdk",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bbb0f8f48891",
+   "files": 24,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "life-after-code",
+   "url": "https://gitlab.com/nobanks-lab/life-after-code",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "68db4e0f4800",
+   "files": 7,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/langchain",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-langchain-starter",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "bb97cf586997",
+   "files": 7,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/crewai",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-crewai-starter",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "417bdbf73764",
+   "files": 8,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [],
+   "sums": [],
+   "score": 0,
+   "corpus_sample": [],
+   "name": "zambo/claude-marketplace",
+   "url": "https://gitlab.com/rambozambodotdev/zambo-claude-marketplace",
+   "ref": "main"
+  },
+  {
+   "status": "OK",
+   "head": "318473ce925b",
+   "files": 15,
+   "via": "https",
+   "ci": 0,
+   "corpus": 0,
+   "entry": [
+    "verify.py"
+   ],
+   "sums": [],
+   "score": 1,
+   "corpus_sample": [],
+   "name": "zambo/proofstack-binance",
+   "url": "https://gitlab.com/rambozambodotdev/hackathon-blitz-proofstack-binance",
+   "ref": "main"
   }
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "e68f22a54eca3db2f1283e4a0e69ef13f82b91af6d2bedbb180d94a48b3cba85",
-  "rows_sha256": "738955b594d5b82ba4bf10ecbf7977e3d23e5711fdc317438460daed44e094cc",
-  "rows": 32,
+  "tool_sha256": "8124853ba7c0d2a66baa269f148685ff830bc47a6c37ed10a55925b2e06f6348",
+  "rows_sha256": "bffad9215fa90755c3ce8f081b4507cdda56b586279421bc6432fc0042679588",
+  "rows": 44,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }
 }

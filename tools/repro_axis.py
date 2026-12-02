@@ -11,7 +11,7 @@
 取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
 再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
 """
-import argparse, datetime, hashlib, json, re, shutil, subprocess, sys
+import argparse, datetime, hashlib, json, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 REPOS = [
@@ -85,8 +85,24 @@ REPOS = [
     ("GRC_Claw", "https://github.com/AAH20/GRC_Claw", "main"),
     ("credo-ts-internal", "https://github.com/VeriDID/credo-ts-internal", "main"),
     ("credo-ts(OpenWallet)", "https://github.com/openwallet-foundation/credo-ts", "main"),
+    # Round 82 walked six package shelves (crates.io, NuGet, RubyGems, GitLab, Maven, Codeberg)
+    # and found 65 packages naming 14 repositories. None of them was measured; they lived in a
+    # ledger on one machine. Being on this list says only that they exist, produce something
+    # receipt-shaped, and can now be scored by anyone who clones them - the scores below are what
+    # the four shapes say, not a verdict on the work.
+    ("pask-workspace", "https://github.com/wilder-robotics/pask-workspace", "main"),
+    ("pipelock", "https://github.com/pipelab-org/pipelock", "main"),
+    ("runx", "https://github.com/runxhq/runx", "main"),
+    ("macp-runtime", "https://github.com/multiagentcoordinationprotocol/macp-runtime", "main"),
+    ("SBO3L-ethglobal", "https://github.com/B2JK-Industry/SBO3L-ethglobal-openagents-2026", "main"),
+    ("swt3-ai", "https://github.com/tenova-labs/swt3-ai", "main"),
+    ("nearai/inference-sdk", "https://github.com/nearai/inference-sdk", "main"),
+    ("life-after-code", "https://gitlab.com/nobanks-lab/life-after-code", "main"),
+    ("zambo/langchain", "https://gitlab.com/rambozambodotdev/zambo-langchain-starter", "main"),
+    ("zambo/crewai", "https://gitlab.com/rambozambodotdev/zambo-crewai-starter", "main"),
+    ("zambo/claude-marketplace", "https://gitlab.com/rambozambodotdev/zambo-claude-marketplace", "main"),
+    ("zambo/proofstack-binance", "https://gitlab.com/rambozambodotdev/hackathon-blitz-proofstack-binance", "main"),
 ]
-
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")
 CORPUS = re.compile(r"^(conformance|vectors|testdata|cases|fixtures)/", re.I)
 CORPUS_EXT = re.compile(r"\.(json|yml|yaml|txt|cbor)$", re.I)
@@ -122,6 +138,8 @@ def ssh_url(url):
 
 
 HTTPS_TROUBLE = re.compile(r"443|Connection was reset|expected flush|Recv failure|Could not resolve")
+# The host answered: this is not ours to read (private, deleted, or renamed away).
+NO_REPO = re.compile(r"could not read Username|Authentication failed|Repository not found|not found|does not appear to be a git repository")
 
 
 def measure(url, ref, dst):
@@ -133,6 +151,14 @@ def measure(url, ref, dst):
                 "note": "no public address recorded for this row"}
     ok, err, dst = clone(url, ref, dst)
     via = "https"
+    # A single failed attempt is a transport fact, not a property of the repository: the same
+    # address answered ls-remote minutes before and after. Retry before concluding anything.
+    ATTEMPTS = 3
+    attempt = 1
+    while not ok and attempt < ATTEMPTS and not NO_REPO.search(" ".join(err)):
+        time.sleep(4 * attempt)
+        attempt += 1
+        ok, err, dst = clone(url, ref, dst)
     if not ok and HTTPS_TROUBLE.search(" ".join(err)):
         # On this host github.com:443 resets intermittently while ssh:22 stays up.
         # Falling back to ssh keeps the reading about the repository, not about the
@@ -146,8 +172,12 @@ def measure(url, ref, dst):
                 err = err2
     if not ok:
         # Same rule on the other side: a failed clone is a network/environment
-        # fact, not evidence that the repo lacks CI, corpus or entry scripts.
-        return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120]}
+        # fact, not evidence that the repo lacks CI, corpus or entry scripts. But "we could
+        # not open it" has two very different causes, and a row that does not say which one
+        # is a row a reader will over-read.
+        cls = "no_public_repo" if NO_REPO.search(" ".join(err)) else "transport"
+        return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120],
+                "failure_class": cls, "attempts": attempt}
     r = subprocess.run(["git", "-C", str(dst), "ls-tree", "-r", "--name-only", "HEAD"],
                        capture_output=True, text=True, timeout=180)
     files = [f for f in r.stdout.splitlines() if f.strip()]

@@ -1,250 +1,334 @@
 {
- "kind": "axis_registry",
- "rule": "an object on record may change state, but may not vanish: it is either in the snapshot or declared unresolved, and an unresolved row never carries a score",
- "objects": [
-  {
-   "name": "uibc-core(我方)",
-   "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "aikr(我方)",
-   "url": "https://github.com/w3c-cg/aikr",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "emilia-protocol",
-   "url": "https://github.com/emiliaprotocol/emilia-protocol",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "agent-passport-system",
-   "url": "https://github.com/aeoess/agent-passport-system",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "agent2agent-auth-framework",
-   "url": "https://github.com/PieterKas/agent2agent-auth-framework",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "minority-prophet",
-   "url": "https://github.com/Silentpartnercoding/minority-prophet",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "atn-prototype",
-   "url": "https://github.com/e-somoza/atn-prototype",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "authzen(OpenID)",
-   "url": "https://github.com/openid/authzen",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "ccf(Microsoft)",
-   "url": "https://github.com/microsoft/ccf",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "veraison",
-   "url": "https://github.com/veraison/veraison",
-   "status": "measured",
-   "first_seen": "2026-12-01"
-  },
-  {
-   "name": "spiffe/spire",
-   "url": "https://github.com/spiffe/spire",
-   "status": "measured",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "sigstore",
-   "url": "https://github.com/sigstore/sigstore",
-   "status": "measured",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "in-toto attestation",
-   "url": "https://github.com/in-toto/attestation",
-   "status": "measured",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "hyperledger/aries",
-   "url": "https://github.com/hyperledger/aries",
-   "status": "measured",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "ccs-vectors(第三方: 守规向量集)",
-   "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
-   "status": "measured",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "duvera",
-   "url": null,
-   "status": "unresolved",
-   "reason": "round 79 probed again: GitHub repository search for \"duvera\" returns 20 rows, none of them this product; what the web shows is a hosted MCP gateway (app.duvera...), not a source repository. No address still means no row.",
-   "first_seen": "2026-11-29"
-  },
-  {
-   "name": "useorgx",
-   "url": "https://github.com/useorgx/orgx-mcp",
-   "status": "measured",
-   "first_seen": "2026-11-29",
-   "promoted": "round 72: found by the round-68 search, scored outside the pipeline in round 69 (1/4), registered here so it is measured in the same pass as everyone else"
-  },
-  {
-   "name": "uibc-bench",
-   "url": null,
-   "status": "unresolved",
-   "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
-   "first_seen": "2026-11-29"
-  },
-  {
-   "name": "UIBC/vectors",
-   "url": null,
-   "status": "unresolved",
-   "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
-   "first_seen": "2026-11-29"
-  },
-  {
-   "name": "scvd",
-   "url": "https://github.com/seancrecord/scvd-general-store-repo",
-   "status": "measured",
-   "reason": "round 79: address found by searching the name; its own description is \"signature/receipt checks ... settlement attestations ... Bitcoin-anchored observation corpus\" - measurable, so it is now measured instead of presumed",
-   "first_seen": "2026-11-29"
-  },
-  {
-   "name": "useorgx/agent-work-receipt",
-   "url": "https://github.com/useorgx/agent-work-receipt",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "found_by": "round 73: found by searching for peers; the receipt schema, deterministic validator and offline verifier"
-  },
-  {
-   "name": "vaara",
-   "url": "https://github.com/vaaraio/vaara",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "found_by": "round 73: found by searching for peers; recomputable decision receipts with per-profile conformance vectors and checkers that import no issuer"
-  },
-  {
-   "name": "ATTEST(attestlayer)",
-   "url": "https://github.com/dev-prathap/ATTEST",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "found_by": "round 79: found while searching for peers; Decide/Gate/Verify/Attest ledger with hash chain and two SDKs that verify each other's ledgers"
-  },
-  {
-   "name": "aiir(AI Integrity Receipts)",
-   "url": null,
-   "status": "unresolved",
-   "reason": "round 79: PyPI page names github.com/invariant-systems-ai/receipt-action, which does not resolve (git ls-remote asks for credentials); no address, no row",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "arc-protocol",
-   "url": null,
-   "status": "unresolved",
-   "reason": "round 73: on PyPI with 58 tests, repository address did not resolve",
-   "first_seen": "2026-12-02"
-  },
-  {
-   "name": "aer-1(gitlab)",
-   "url": "https://gitlab.com/rambozambodotdev/aer1",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "agent-receipt-verify",
-   "url": "https://github.com/holistis/agent-receipt-verify",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "agentreceipt",
-   "url": "https://github.com/Ayushpund/agentreceipt",
-   "status": "unresolved",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
-  },
-  {
-   "name": "agent-receipt-kit",
-   "url": "https://github.com/lkopietz3-byte/agent-receipt-kit",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "receiptchain",
-   "url": "https://github.com/CloudCorpRecords/receiptchain",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "getstub/recipes",
-   "url": "https://github.com/getstub/recipes",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "sar-sdk",
-   "url": "https://github.com/xmandate-ai/sar-sdk",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "sar-envelope",
-   "url": "https://github.com/nutstrut/sar-envelope",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "aptos-inference-sdk",
-   "url": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "GRC_Claw",
-   "url": "https://github.com/AAH20/GRC_Claw",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  },
-  {
-   "name": "credo-ts-internal",
-   "url": "https://github.com/VeriDID/credo-ts-internal",
-   "status": "unresolved",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
-  },
-  {
-   "name": "credo-ts(OpenWallet)",
-   "url": "https://github.com/openwallet-foundation/credo-ts",
-   "status": "measured",
-   "first_seen": "2026-12-02",
-   "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
-  }
- ]
+  "kind": "axis_registry",
+  "rule": "an object on record may change state, but may not vanish: it is either in the snapshot or declared unresolved, and an unresolved row never carries a score",
+  "objects": [
+    {
+      "name": "uibc-core(我方)",
+      "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "aikr(我方)",
+      "url": "https://github.com/w3c-cg/aikr",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "emilia-protocol",
+      "url": "https://github.com/emiliaprotocol/emilia-protocol",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "agent-passport-system",
+      "url": "https://github.com/aeoess/agent-passport-system",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "agent2agent-auth-framework",
+      "url": "https://github.com/PieterKas/agent2agent-auth-framework",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "minority-prophet",
+      "url": "https://github.com/Silentpartnercoding/minority-prophet",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "atn-prototype",
+      "url": "https://github.com/e-somoza/atn-prototype",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "authzen(OpenID)",
+      "url": "https://github.com/openid/authzen",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "ccf(Microsoft)",
+      "url": "https://github.com/microsoft/ccf",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "veraison",
+      "url": "https://github.com/veraison/veraison",
+      "status": "measured",
+      "first_seen": "2026-12-01"
+    },
+    {
+      "name": "spiffe/spire",
+      "url": "https://github.com/spiffe/spire",
+      "status": "measured",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "sigstore",
+      "url": "https://github.com/sigstore/sigstore",
+      "status": "measured",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "in-toto attestation",
+      "url": "https://github.com/in-toto/attestation",
+      "status": "measured",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "hyperledger/aries",
+      "url": "https://github.com/hyperledger/aries",
+      "status": "measured",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "ccs-vectors(第三方: 守规向量集)",
+      "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
+      "status": "measured",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "duvera",
+      "url": null,
+      "status": "unresolved",
+      "reason": "round 79 probed again: GitHub repository search for \"duvera\" returns 20 rows, none of them this product; what the web shows is a hosted MCP gateway (app.duvera...), not a source repository. No address still means no row.",
+      "first_seen": "2026-11-29"
+    },
+    {
+      "name": "useorgx",
+      "url": "https://github.com/useorgx/orgx-mcp",
+      "status": "measured",
+      "first_seen": "2026-11-29",
+      "promoted": "round 72: found by the round-68 search, scored outside the pipeline in round 69 (1/4), registered here so it is measured in the same pass as everyone else"
+    },
+    {
+      "name": "uibc-bench",
+      "url": null,
+      "status": "unresolved",
+      "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
+      "first_seen": "2026-11-29"
+    },
+    {
+      "name": "UIBC/vectors",
+      "url": null,
+      "status": "unresolved",
+      "reason": "round 79: repository search for \"uibc\" returns only our own two repositories and unrelated names - the recorded reason has a second, public witness",
+      "first_seen": "2026-11-29"
+    },
+    {
+      "name": "scvd",
+      "url": "https://github.com/seancrecord/scvd-general-store-repo",
+      "status": "measured",
+      "reason": "round 79: address found by searching the name; its own description is \"signature/receipt checks ... settlement attestations ... Bitcoin-anchored observation corpus\" - measurable, so it is now measured instead of presumed",
+      "first_seen": "2026-11-29"
+    },
+    {
+      "name": "useorgx/agent-work-receipt",
+      "url": "https://github.com/useorgx/agent-work-receipt",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "found_by": "round 73: found by searching for peers; the receipt schema, deterministic validator and offline verifier"
+    },
+    {
+      "name": "vaara",
+      "url": "https://github.com/vaaraio/vaara",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "found_by": "round 73: found by searching for peers; recomputable decision receipts with per-profile conformance vectors and checkers that import no issuer"
+    },
+    {
+      "name": "ATTEST(attestlayer)",
+      "url": "https://github.com/dev-prathap/ATTEST",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "found_by": "round 79: found while searching for peers; Decide/Gate/Verify/Attest ledger with hash chain and two SDKs that verify each other's ledgers"
+    },
+    {
+      "name": "aiir(AI Integrity Receipts)",
+      "url": null,
+      "status": "unresolved",
+      "reason": "round 79: PyPI page names github.com/invariant-systems-ai/receipt-action, which does not resolve (git ls-remote asks for credentials); no address, no row",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "arc-protocol",
+      "url": null,
+      "status": "unresolved",
+      "reason": "round 73: on PyPI with 58 tests, repository address did not resolve",
+      "first_seen": "2026-12-02"
+    },
+    {
+      "name": "aer-1(gitlab)",
+      "url": "https://gitlab.com/rambozambodotdev/aer1",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "agent-receipt-verify",
+      "url": "https://github.com/holistis/agent-receipt-verify",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "agentreceipt",
+      "url": "https://github.com/Ayushpund/agentreceipt",
+      "status": "unresolved",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
+    },
+    {
+      "name": "agent-receipt-kit",
+      "url": "https://github.com/lkopietz3-byte/agent-receipt-kit",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "receiptchain",
+      "url": "https://github.com/CloudCorpRecords/receiptchain",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "getstub/recipes",
+      "url": "https://github.com/getstub/recipes",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "sar-sdk",
+      "url": "https://github.com/xmandate-ai/sar-sdk",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "sar-envelope",
+      "url": "https://github.com/nutstrut/sar-envelope",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "aptos-inference-sdk",
+      "url": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "GRC_Claw",
+      "url": "https://github.com/AAH20/GRC_Claw",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "credo-ts-internal",
+      "url": "https://github.com/VeriDID/credo-ts-internal",
+      "status": "unresolved",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; clone answered 'could not read Username' - private or gone, so on record without a score"
+    },
+    {
+      "name": "credo-ts(OpenWallet)",
+      "url": "https://github.com/openwallet-foundation/credo-ts",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "found by the npm registry scan on 2026-12-02; measured in the 2026-12-02 snapshot"
+    },
+    {
+      "name": "pask-workspace",
+      "url": "https://github.com/wilder-robotics/pask-workspace",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "pipelock",
+      "url": "https://github.com/pipelab-org/pipelock",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "runx",
+      "url": "https://github.com/runxhq/runx",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "macp-runtime",
+      "url": "https://github.com/multiagentcoordinationprotocol/macp-runtime",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "SBO3L-ethglobal",
+      "url": "https://github.com/B2JK-Industry/SBO3L-ethglobal-openagents-2026",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "swt3-ai",
+      "url": "https://github.com/tenova-labs/swt3-ai",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "nearai/inference-sdk",
+      "url": "https://github.com/nearai/inference-sdk",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "life-after-code",
+      "url": "https://gitlab.com/nobanks-lab/life-after-code",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "zambo/langchain",
+      "url": "https://gitlab.com/rambozambodotdev/zambo-langchain-starter",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "zambo/crewai",
+      "url": "https://gitlab.com/rambozambodotdev/zambo-crewai-starter",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "zambo/claude-marketplace",
+      "url": "https://gitlab.com/rambozambodotdev/zambo-claude-marketplace",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    },
+    {
+      "name": "zambo/proofstack-binance",
+      "url": "https://gitlab.com/rambozambodotdev/hackathon-blitz-proofstack-binance",
+      "status": "measured",
+      "first_seen": "2026-12-02",
+      "note": "joined the ruler in round 88 from the round-82 shelf ledger; scored by name shape, not by reading the bytes"
+    }
+  ]
 }

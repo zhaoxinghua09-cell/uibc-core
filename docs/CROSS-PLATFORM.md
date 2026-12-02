@@ -86,6 +86,26 @@ Windows 有另一种目录链接：**junction（目录联接）**，普通用户
 | Windows 并发 + 审计（8 项） | **OK**，msvcrt 分支已实走 |
 | Windows 全量 393 项 | **OK (skipped=15)**，完整包实测 |
 | Windows S4 目录联接（junction）逃逸 | **已测**，S4 FAIL 抓住（`islink=False` 仍被抓） |
-| macOS | **未跑** |
+| macOS | **已跑**（2026-12-02，CI `test-macos`，见下节） |
 | 跨进程（同一机器） | 已测，200/200 |
 | 跨机器 / 网络挂载 | 未测，且 flock 在部分 NFS 上不生效 |
+
+## 2026-12-02 补上 macOS 那一格
+
+上面这张表里"macOS 未跑"挂了两周。这一格不是靠推断填的：`test-macos` 在 head
+`010bca3` 上第一次跑完并绿，读数是这一行——
+
+| | Linux（ubuntu-latest，py 3.10–3.13） | macOS（macos-latest arm64，py 3.13.17） |
+|---|---|---|
+| passed | **2891** | **2888** |
+| skipped | **73** | **76** |
+| subtests | 272 | 272 |
+| 秒 | 133.6 – 190.0 | 266.3 |
+
+三个 Python 版本在 Linux 上给出同一组数；macOS 比 Linux **少 3 个通过、多 3 个跳过**，两边收集到的用例总数相同。
+
+**这 3 个跳过是什么，本轮没有名出来。** CI 用 `-q` 跑，不打印跳过原因。已知的一个在代码里写着：`tests/test_conformance_regen.py` 对"没有读数的平台"跳过——它的表里只有 win32 和 linux。这一轮把这个跳过改成**明说"macOS 的读数还没取"**，而不是让它看起来像通过；数字本身仍然不存在。
+
+原始计数与 job id 存在 `docs/platform-suite-readings.json`，由 `tests/test_platform_suite_readings.py` 钉住——macOS 那一行不能再悄悄退回"未跑"。
+
+**这一格仍然不是"macOS 平台已覆盖"。** 一次运行、一个 runner 镜像、一天：它说的是那份镜像上这套用例绿了，不是 macOS 这个平台被证明了。

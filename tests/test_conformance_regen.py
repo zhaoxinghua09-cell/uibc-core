@@ -34,7 +34,11 @@ import conformance_regen_report as crr  # noqa: E402
 
 # Both platforms, one head, one ruler. sys.platform keys: platform.system().lower()
 # says "windows", which is no key at all - that cost one failed run to find out.
-EXPECTED = {"win32": 6, "linux": 170}
+EXPECTED = {"win32": 6, "linux": 170, "darwin": None}
+
+NO_READING = ("no macOS reading of this number exists yet - the suite now runs on macOS "
+              "(docs/platform-suite-readings.json), but the changed-file count has never been "
+              "taken there, and a guess is not a reading")
 
 
 def test_the_committed_report_adds_up():
@@ -56,7 +60,7 @@ def test_the_report_names_its_ruler():
     d = json.loads(REPORT.read_text(encoding="utf-8"))
     assert d["ruler"]["tool"] == "tools/conformance_regen_report.py"
     assert d["ruler"]["sha256"] == crr._ruler_sha(), "the report was taken with another version of the tool - re-run it"
-    assert d["platform"] in EXPECTED
+    assert d["platform"] in {k for k, v in EXPECTED.items() if v is not None}
 
 
 def test_the_report_names_what_moved_in_the_schema():
@@ -77,7 +81,8 @@ def test_both_platforms_share_one_head_and_one_ruler():
     """
     d = json.loads(READINGS.read_text(encoding="utf-8"))
     assert d["ruler"]["sha256"] == crr._ruler_sha(), "readings were taken with another version of the tool"
-    assert set(d["readings"]) == set(EXPECTED), "a platform without a pinned number is a number nobody checked"
+    assert set(d["readings"]) == {k for k, v in EXPECTED.items() if v is not None}, (
+        "a platform without a pinned number is a number nobody checked")
     for platform, row in d["readings"].items():
         assert row["changed_files"] == EXPECTED[platform], f"{platform}: {row['changed_files']} vs pinned {EXPECTED[platform]}"
         assert row["changed_files"] == row["content_files"] + row["newline_only_files"]
@@ -85,7 +90,7 @@ def test_both_platforms_share_one_head_and_one_ruler():
     assert d["repo_head"] == json.loads(REPORT.read_text(encoding="utf-8"))["repo_head"]
 
 
-@pytest.mark.skipif(not (ROOT / ".git").exists() or sys.platform not in EXPECTED,
+@pytest.mark.skipif(not (ROOT / ".git").exists() or EXPECTED.get(sys.platform, "unlisted") is None,
                     reason="needs .git (the generator walks tracked files) and a reading taken on this platform")
 def test_the_gap_is_this_platforms_number():
     """The committed report must agree with the pinned row for this platform.

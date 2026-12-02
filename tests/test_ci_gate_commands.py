@@ -1,0 +1,98 @@
+"""Run CI's gate commands here, verbatim, and see which of them write.
+
+Measured 2026-12-2: five rounds in a row (52, 56, 59, 62, 63) were green on the laptop
+and red in CI, and every one had the same cause - the command run on the laptop was a
+*variant* of the command in ci.yml. Round 63 shipped `--check` locally and
+`--check <path>` in CI; the path was an option, so CI printed "unrecognized
+arguments" while the laptop said SAME.
+
+Discipline did not fix it five times. This file does: it parses ci.yml, takes the
+one-line `python tools/...` commands the workflow actually runs, and executes the
+same strings here. A flag CI uses has to be a flag the tool accepts.
+
+Per command the run happens in a throwaway copy of the tree as it will be pushed,
+because one of the thirteen writes: `export_conformance.py` rewrites 170 files under
+`conformance/cases/`. Running that in place dirties the working tree and trips the
+prepush obligation gate. The copy's tracked-file delta is read afterwards, so a
+"check" tool that starts writing fails here by name instead of in CI by mystery.
+"""
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+CI = ROOT / ".github" / "workflows" / "ci.yml"
+
+CMD = re.compile(r"^\s*run:\s+(python\s+tools/[^\s|>]+(?:\s+[^|>]+)?)\s*$")
+
+# Measured today. A check tool that starts writing, or a generator that stops, is a
+# change worth failing on rather than a detail to discover later.
+WRITERS = {"python tools/export_conformance.py"}
+
+
+def ci_gate_commands():
+    if not CI.is_file():
+        return []
+    out = []
+    for line in CI.read_text(encoding="utf-8").splitlines():
+        m = CMD.match(line)
+        if m:
+            cmd = m.group(1).strip()
+            if cmd not in out:  # ci.yml runs recheck.py twice; once here is enough
+                out.append(cmd)
+    return out
+
+
+def _tracked_changes(tree):
+    """Tracked-file changes only: untracked files (-uno excluded) are not a tool's doing."""
+    out = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=tree, capture_output=True, text=True)
+    return {line[3:].strip() for line in out.stdout.splitlines() if line.strip()}
+
+
+@pytest.fixture
+def copy_tree(tmp_path):
+    """A copy taken from ROOT as-is, without reverting it: ROOT is what the push contains."""
+    dst = tmp_path / "repo"
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", ".ruff_cache"))
+    return dst
+
+
+def test_ci_actually_spells_out_its_gates():
+    """If this fails, ci.yml changed shape and the runner below stops seeing the gates."""
+    cmds = ci_gate_commands()
+    assert len(cmds) >= 5, cmds
+    assert any("--gate docs/repro-axis-snapshot.json" in c for c in cmds)
+    assert any("--verify-provenance" in c for c in cmds)
+    assert any("axis_rule.py --check" in c for c in cmds)
+    assert any("status_page.py --check" in c for c in cmds)
+
+
+@pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
+def test_the_collected_commands_never_include_the_suite_itself():
+    """ci.yml runs `python -m pytest` on purpose - that is the suite. The runner takes `tools/` only."""
+    for cmd in ci_gate_commands():
+        assert "-m pytest" not in cmd, cmd
+        assert "tools/" in cmd, cmd
+
+
+@pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
+@pytest.mark.parametrize("cmd", ci_gate_commands())
+def test_the_ci_form_of_the_command_passes_and_only_the_generator_writes(cmd, copy_tree):
+    """The exact string runs, exits 0, and leaves behind what this file expects."""
+    before = _tracked_changes(copy_tree)
+    argv = [sys.executable if w == "python" else w for w in cmd.split()]
+    out = subprocess.run(argv, cwd=copy_tree, capture_output=True, text=True)
+    assert out.returncode == 0, f"{cmd}\n--- stdout ---\n{out.stdout}\n--- stderr ---\n{out.stderr}"
+
+    touched = _tracked_changes(copy_tree) - before
+    if cmd in WRITERS:
+        assert touched, f"{cmd} is listed as a writer but wrote nothing - the list is stale"
+    else:
+        assert not touched, (
+            f"{cmd} was treated as a check but rewrote {len(touched)} tracked file(s), "
+            f"e.g. {sorted(touched)[0]}"
+        )

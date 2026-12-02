@@ -32,6 +32,33 @@ def _s7(report):
     return {c["id"]: c["result"] for c in report["checks"]}["S7"]
 
 
+def _reseal_v11(src, dst):
+    """Copy a package and seal it the way the old scope did: digest + checkpoint at v1.1.
+
+    The corpus ships v1.2 now, so a legacy package has to be built here rather than
+    borrowed from a fixture - otherwise this test would silently start measuring the
+    new scope as soon as the corpus is re-cut.
+    """
+    from uibc_core.canonical import checkpoint_head, evidence_root, lifecycle_head
+
+    shutil.copytree(src, dst, dirs_exist_ok=True)
+    mpath = os.path.join(dst, "manifest.json")
+    ipath = os.path.join(dst, "evidence", "index.json")
+    lpath = os.path.join(dst, "lifecycle.json")
+    manifest = json.load(open(mpath, encoding="utf-8"))
+    index = json.load(open(ipath, encoding="utf-8"))
+    events = json.load(open(lpath, encoding="utf-8"))["events"]
+    manifest["evidence_index_digest"] = digest(index, "v1.1")
+    manifest["checkpoint_head"] = checkpoint_head(
+        lifecycle_head(events),
+        manifest.get("evidence_root") or evidence_root(
+            entry["sha256"] for entry in index["entries"]),
+        digest(index, "v1.1"), len(index["entries"]))
+    with open(mpath, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(manifest, fh, ensure_ascii=False)
+    return dst
+
+
 def _reseal_v12(src, dst):
     """Copy a package, drop the checkpoint, and seal the index digest under v1.2."""
     shutil.copytree(src, dst, dirs_exist_ok=True)
@@ -66,20 +93,20 @@ def test_under_v12_a_rewritten_identifying_field_fails_s7(tmp_path, field, value
 def test_under_v11_the_same_rewrite_is_invisible_and_s7_says_so(tmp_path):
     """D-002 as filed: the old scope does not see it. The verdict must not be a bare PASS -
     a reader has to be told that three identifying fields are outside the seal."""
-    src = _case()
+    src = _reseal_v11(_case(), str(tmp_path / "legacy"))
     report = verify(src)
     assert _s7(report) == "INFO", "a v1.1-sealed package must not be reported as a clean PASS"
     detail = {c["id"]: c for c in report["checks"]}["S7"]["detail"]
     for word in ("evidence_id", "media_type", "created_at"):
         assert word in detail, detail
 
-    pkg = str(tmp_path / "legacy")
-    shutil.copytree(src, pkg, dirs_exist_ok=True)
-    ipath = os.path.join(pkg, "evidence", "index.json")
+    # The rewrite goes into the copy this test already owns; copying it onto itself
+    # raised a file-in-use error on Windows.
+    ipath = os.path.join(src, "evidence", "index.json")
     index = json.load(open(ipath, encoding="utf-8"))
     index["entries"][0]["created_at"] = "2026-01-01T00:00:00Z"
     json.dump(index, open(ipath, "w", encoding="utf-8"), ensure_ascii=False)
-    assert _s7(verify(pkg)) == "INFO", "the old scope cannot see this rewrite - that is the defect"
+    assert _s7(verify(src)) == "INFO", "the old scope cannot see this rewrite - that is the defect"
 
 
 def test_the_two_scopes_disagree_exactly_on_the_three_fields():
@@ -130,3 +157,4 @@ def test_a_package_with_no_index_digest_still_checkpoints_under_its_own_scope():
                          os.path.join(root, "tools", "verify-js", "anchor.mjs"),
                          anchor], capture_output=True, text=True, timeout=180)
     assert "VERDICT: ANCHORED" in js.stdout, js.stdout + js.stderr
+

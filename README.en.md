@@ -4,7 +4,7 @@
 
 > **万物互联，数智共生** — Everything Connected, Digital-Intelligence Symbiosis.
 
-UIBC Core reference implementation v0.5.8 — agent lifecycle evidence
+UIBC Core reference implementation v0.5.9 — agent lifecycle evidence
 packages and a verifier, with three-valued verdicts (PASS / FAIL /
 INCONCLUSIVE — an undecided check is never washed into a PASS) and
 public Ed25519 seals anyone can verify, with optional key pinning.

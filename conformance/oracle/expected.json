@@ -203,7 +203,7 @@
       "mode": "strict",
       "expected_verdict": "FAIL",
       "expected_first_fail": "S9",
-      "expect_head": "sha256:9122416c83c5d1c8bf2a99f169a18551bc9798dac6cd471adf262d69105075ae"
+      "expect_head": "sha256:02528c38d468300a80da5e8c2b6d5612819f54f12d7329a2b2dda30fb9f0170a"
     },
     {
       "case": "oracle-s19-stale-state",

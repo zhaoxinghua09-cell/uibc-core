@@ -1,25 +1,28 @@
 {
  "generator": "tools/export_conformance.py",
- "ruler": {"tool": "tools/conformance_regen_report.py", "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"},
- "repo_head": "1c02abf",
+ "ruler": {
+  "tool": "tools/conformance_regen_report.py",
+  "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
+ },
+ "repo_head": "bc9b31d",
  "taken": "2026-12-02",
- "purpose": "One number per platform, taken at one head with one ruler. Round 65 quoted a Linux figure from a version of the tool that had no ruler hash and did not yet exclude docs/EVIDENCE-INDEX.md - re-taken here so the two rows are comparable.",
+ "purpose": "One number per platform, taken at one head with one ruler. Re-taken after the corpus was made platform-neutral (LF writes + 0644 index modes), so both rows are 0: the committed corpus is now exactly what the generator writes on either platform.",
  "readings": {
   "win32": {
-   "changed_files": 6,
+   "changed_files": 0,
    "newline_only_files": 0,
-   "content_files": 6,
+   "content_files": 0,
    "deterministic_two_runs": true,
-   "changed_fields": {"format_version": 3, "min_verifier_version": 3, "signature": 2},
-   "note": "real schema drift: three manifests gain format_version 2 and move min_verifier_version 0.5.0 -> 0.5.8, two signatures and the roots that hash them follow"
+   "changed_fields": {},
+   "note": "re-cut from the tool at bc9b31d; two runs in two copies byte-identical"
   },
   "linux": {
-   "changed_files": 170,
-   "newline_only_files": 1,
-   "content_files": 169,
+   "changed_files": 0,
+   "newline_only_files": 0,
+   "content_files": 0,
    "deterministic_two_runs": true,
-   "changed_fields": {"(non-json)": 45, "checkpoint_head": 1, "evidence_root": 1, "format_version": 3, "min_verifier_version": 3, "signature": 2},
-   "note": "one artefact: the committed fixtures carry CRLF and the evidence roots hash those bytes, so a Linux text-mode rewrite moves 169 of them; the six real drift files above are inside these 170"
+   "changed_fields": {},
+   "note": "measured on the Linux clone at this head; the previous 170 was CRLF + 0755 mode bits, both fixed at the source"
   }
  },
  "how_to_compare": "a row may only be quoted next to the ruler hash and the head it was taken at; the pinned test refuses a report whose ruler hash is not the tool in the tree",

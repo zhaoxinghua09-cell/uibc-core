@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-03（D-002 归口：S7 索引摘要按封装作用域算，v1.1 的盲区写成 INFO 而不是 PASS）
+
+- **缺陷**（任务单 P0-02，D-002）：`evidence_id` / `media_type` / `created_at` 三个身份字段在 v1.1 的索引摘要之外。改其中一个，`evidence_index_digest` 不变、S7 照旧 PASS——封装"通过"却已经不是同一个包。
+- **修法**：`canonical.index_metadata_digest(index, scope)`，v1.2 额外绑定那三个字段，v1.1 的算法原样保留；`verify.py` 的 S7 先按 v1.2 算，命中即 PASS；只有 v1.2 不中而 v1.1 命中时给 **INFO**，detail 点名三个未绑定字段；两者都不中仍是 FAIL。作用域贯穿 S8 checkpoint，`tools/verify-js/verify.mjs` 镜像双作用域，`independent_verifier/iverify.py` 的 V8/V9 同样按包的事实反推作用域。
+- **一个真缺陷是被老包暴露的**：`anchors/001/package/manifest.json` 有 `checkpoint_head` 却没有 `evidence_index_digest`（pre-v1.2 包）。三个判器一开始都拿 v1.2 重算，Python 与 JS 双双 VERDICT FAILED——把已发布的锚点判死。修法是"作用域是包的事实"：两个作用域各算一次 checkpoint，命中即采纳；新增回归 `test_a_package_with_no_index_digest_still_checkpoints_under_its_own_scope`。
+- **语料跨平台**：`tools/export_conformance.py` 四处 `open(..., "w")` 缺 `newline="\n"`，Windows 切出 CRLF、Linux 重生成 LF，于是 CI 读到 174 条内容差；另有 224 个 `conformance/` 文件在索引里是 `100755`，Windows 看不见、Linux 报成 modified。修完 Windows `--twice` 读 0、Linux 克隆同 head 读 0，`docs/conformance-regen-readings.json` 两行都是 0/0。
+- **代价是一件不能遮的事**：语料重封后，已发布 `0.5.8` 归档里的 case 04 与仓内字节不再相同。pin 不许覆盖，所以另起 `0.5.9`（`ee8029fc…`，469,875 B），`0.5.8` 与其 pin 原样留作历史。**0.5.9 未发布**：PyPI 无 trusted publisher 的旧问题仍在，tag 未推——发布是需单独批准的动作。
+
 ## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
 
 - **为什么做这件事**：前八族的词表都是语料自带的；`refusal-reason-priority/v1` 不是——五个拒绝码、它们的**先后顺序**、两个开放问都出自 `draft-li-rttp-iqa-addressing-02`（ShaoBao Li, Aicent Stack，issue 453 提交，#492 里确认 rev 02），对方把 draft 原文与指纹 `02491c5a59d1…85044` 一并 vendored，并只**点名**两个自家一致性家族（`aicent-grant-ref`/`aicent-lease-boundary`）而不复述。所以这一族真正考的是**跨词表对齐**：同一个词在我们和第三方那里是不是同一件事。

@@ -10,8 +10,8 @@ A conformance corpus and verifier for a per-action evidence format, published wi
 
 | fact | value | where it comes from |
 |---|---|---|
-| version | 0.5.8 | `pyproject.toml` |
-| conformance archive | `conformance/uibc-conformance-0.5.8.zip` | `conformance/uibc-conformance-0.5.8.zip` |
+| version | 0.5.9 | `pyproject.toml` |
+| conformance archive | `conformance/uibc-conformance-0.5.9.zip` | `conformance/uibc-conformance-0.5.9.zip` |
 | archive sha256 | `a5c0e5b703ee8dd9293844d759df9cf2fad2b865c9271c98c7548393ddf71ffc` | pin file |
 | archive bytes | 389203 | pin file |
 | cases inside the archive | 58 | counted from the zip |

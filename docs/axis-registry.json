@@ -101,9 +101,9 @@
   },
   {
    "name": "useorgx",
-   "url": null,
+   "url": "https://github.com/useorgx/orgx-mcp",
    "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "reason": "address known since 2026-12-03 and already opened: useorgx/orgx-mcp (1256 files, head 75942b97) and useorgx/orgx-claude-code-plugin (38 files, head 54b3c50c) were both scored 1/4 outside the snapshot pipeline (docs/candidate-score-useorgx.json). The earlier reason 'no public address recorded; never opened from this project' was wrong in the same record that held the score.",
    "first_seen": "2026-11-29"
   },
   {

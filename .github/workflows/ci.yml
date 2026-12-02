@@ -62,6 +62,14 @@ jobs:
       - name: Provenance
         run: python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json
 
+      # 2026-12-2: provenance compares a reading to the ruler that produced it. It
+      # cannot see the legitimate path - change a pattern, re-measure, commit both -
+      # after which everything is green and yesterday's numbers came from another
+      # rule. The rule text is frozen in docs/axis-rule-v1.json; a pattern change
+      # must move to a new version and say the old readings are not comparable.
+      - name: Rule freeze
+        run: python tools/axis_rule.py --check docs/axis-rule-v1.json
+
   test:
     runs-on: ubuntu-latest
     strategy:

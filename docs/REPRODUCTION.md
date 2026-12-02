@@ -64,3 +64,9 @@ python tools/axis_thin_audit.py --work <the ruler's clone directory>
 ```
 
 It reads emptiness from the git object id - every empty file shares `e69de29b...` - because the ruler's clones are `--filter=blob:none` and have no size column. Result for the 2026-12-02 reading: **0 of 15 objects** earn a point from zero-byte files only, recorded in `docs/axis-thin-audit.json` together with the head each clone sat on. The audit is weak on purpose and says so in the file: a two-byte file passes it.
+
+### The rule is frozen, not just hashed
+
+`docs/axis-rule-v1.json` writes down the four patterns and the scoring sentence that define 0-4, with the policy that changing any of them starts a new version and makes older readings **not comparable** (their tables must say so). `tools/axis_rule.py --check` compares the frozen text with what `tools/repro_axis.py` actually does, and CI runs it.
+
+Why provenance is not enough: the legitimate path is *change a pattern, re-measure, commit both*. After that the snapshot and the tool agree, CI is green, and yesterday's numbers came from a different rule. Provenance only says "this reading came from this ruler"; it cannot say "this ruler is the one that produced yesterday's numbers". The frozen file can.

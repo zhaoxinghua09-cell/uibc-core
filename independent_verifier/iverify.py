@@ -63,6 +63,25 @@ KNOWN_EVIDENCE_TYPES = {
 }
 
 
+def _es_exponent(s):
+    """Python writes `1e-07`; ECMAScript writes `1e-7`.
+
+    The leading zero in a two-digit exponent is a Python spelling, not a
+    canonical one: RFC 8785 delegates number form to Number::toString, which
+    emits `e+21` and `e-7`. A verifier that emits `1e-07` disagrees with the JS
+    verifier on the same document and with any counterparty that parses the
+    string back. Found 2026-12-03 by tools/canonicalize_threeway.py.
+    """
+    if "e" not in s and "E" not in s:
+        return s
+    mantissa, _, exp = s.partition("e" if "e" in s else "E")
+    sign = ""
+    if exp and exp[0] in "+-":
+        sign, exp = exp[0], exp[1:]
+    exp = exp.lstrip("0") or "0"
+    return "%se%s%s" % (mantissa, sign, exp)
+
+
 def _jcs_number_str(x):
     """ECMAScript Number::toString (RFC 8785 number rule), restated."""
     if isinstance(x, bool):
@@ -84,7 +103,7 @@ def _jcs_number_str(x):
                 iv = int(x)
                 if 1 <= len(str(iv)) <= 21:
                     return str(iv)
-            return s
+            return _es_exponent(s)
         if s.endswith(".0"):
             return s[:-2]
         return s

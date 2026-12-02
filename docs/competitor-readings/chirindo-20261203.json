@@ -31,5 +31,38 @@
   }
  ],
  "why_this_matters": "This is the closest neighbour found so far: same tri-state verdicts, same frozen-corpus discipline, same 'state what it does not prove' appendix - and its own appendix B.2 lists gaps honestly, including 'the fail-closed disposition is not emitted' and 'no implementation emits a payment reference'. Publishing the gaps is the part we should copy.",
- "not_claimed": "no score for the idea, no verdict on the draft, no claim that the bundle does not exist"
+ "not_claimed": "no score for the idea, no verdict on the draft, no claim that the bundle does not exist",
+ "correction_20261203b": {
+  "why": "the first reading said the checker 'does not start from a clean clone'. A second reading on Linux corrected that: it starts after a build step, and the build step is documented.",
+  "what_happened": [
+   {
+    "step": "git clone over https on Linux (this host), npm install --ignore-scripts",
+    "result": "157 packages in 3s, then rc=1 ERR_MODULE_NOT_FOUND on '@truestamp/canonify'"
+   },
+   {
+    "step": "is that import declared?",
+    "result": "no: package.json and package-lock.json contain zero occurrences of that name; the declared dependency is 'canonicalize' (a different package)"
+   },
+   {
+    "step": "npm run build, then node conformance/verify-harness/check-vectors.mjs",
+    "result": "runs, and prints a table"
+   },
+   {
+    "step": "is the build step documented?",
+    "result": "yes: README line 1014 says the checker needs the tree built (`npm install && npm run build`)"
+   },
+   {
+    "step": "version in the tree",
+    "result": "package.json says 0.7.0; the draft we read cites 0.3.0; README at HEAD documents installing 0.7.0"
+   }
+  ],
+  "corrected_statement": "a stranger's first command fails, and the reason is a build step that is documented plus one imported package that is declared nowhere; with the build run, the harness works",
+  "what_the_harness_prints": {
+   "table": "per-vector sha256 for three implementations (ours / ref / fable), plus strict-ingest rejections",
+   "canonicalization": "10 vectors, three-way byte-and-hash agreement on all ten (V1, V2, V3, V4, V5a, V5b, V6, V7a, V7b, V10)",
+   "strict_ingest": "2 vectors rejected with the expected reason: unsafe integer (reason=unsafe_number), duplicate member (reason=duplicate_member)",
+   "our_counterpart_before_this_round": "we had the same three legs in the house (shipped Python, independent Python, JS) but no such table; built in the same round as tools/canonicalize_threeway.py"
+  },
+  "honest_positioning": "its three legs are different houses; ours are all ours. Agreement between our own three implementations is a weaker claim than agreement between three houses, and the table we built says so in its own text."
+ }
 }

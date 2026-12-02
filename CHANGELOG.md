@@ -1,3 +1,13 @@
+## 未发布 — 2026-12-3（三条腿摆成一张表，摆完发现我们自己的两条先不一致）
+
+- **为什么做**：上一轮量了邻居 `chirindo` 的四个文件名（3/4），这一轮真装它、真构建、真跑它的检查器。它跑起来会打出一张表：同十条向量、三家实现、逐条 sha256，一眼看到是否同意。这个形状我们没有——三条腿都在屋里（`uibc_core.canonical`、`independent_verifier.iverify`、`tools/verify-js`），但各在各的测试文件里跑，从没有人把它们摆在一起比字节。
+- **补上**：`tools/canonicalize_threeway.py`（十条规范化向量 + 两条"必须拒"向量，三腿各算 sha256）+ `tools/verify-js/jcs-cli.mjs`（不 import 那个 1315 行、import 即执行的判器，而是把 `function jcs` 原文抠出来执行，并把抠到的源码 sha256 一并打印，谁都能确认跑的就是文件里那段）+ `tests/test_canonicalize_threeway.py`。
+- **摆完抓到的第一个缺陷是我们自己的**：`iverify` 的 `_jcs_number_str` 把 `1e-7` 写成 `1e-07`（Python 的拼法，不是 `Number::toString` 的拼法），同一份文档在 `uibc_core` 与 `iverify` 下字节不同。十秒能修的错，存了多久不知道——因为没有一张表把它摆到眼前。修法：`_es_exponent` 去掉指数前导零，回归见新测试。
+- **第二处不修，只登记**：`1e21` 在两条 Python 腿下能规范化，JS 腿直接拒（`Number.isSafeInteger(1e21)` 为假），可 `1e21` 是能精确表示的双精度数、ECMAScript 自己也序列化得了它。放宽判器会把"拒"变成"过"，这需要一个明确的决定，不是顺手改一行，所以写进 `KNOWN_DIVERGENCES`，工具因此仍退 0，但任何人读那行字就知道有一处没对齐。
+- **2^53 边界三种政策，各自都有出处**：`uibc_core` 接受能精确表示的大整数（它自己的规范化/再读不动点论证，2026-11-28 由 Atheris 逼出来）、`iverify` 在 2^53 就拒、JS 腿按 `Number.isSafeInteger`。后果直说：恰好等于 2^53 的整数，在出厂判器下能规范化，在另两条腿下被拒。`R2` 重复成员三条腿全放过——那是严格摄入层的事，不是规范化层的事，也写在表里，不冒充优点。
+- **邻居侧更正**：上一轮写它"干净克隆第一条命令起不来"。这一轮在 Linux 上装完、构建完，它跑得起来，而且构建步 README 里写着（"`npm install && npm run build`"）。真实情况是：第一条命令确实失败，原因是**有文档的构建步** + 一个**哪儿都没声明的 import**（`@truestamp/canonify`，`package.json` 与 `package-lock.json` 里都是 0 次），构建完就正常。README 在 HEAD 上装的是 `0.7.0`，而我们读的那份草案引的是 `0.3.0`。
+- **它那张表值什么**：十条规范化向量三家字节一致、两条严格摄入向量按预期拒（`unsafe_number` / `duplicate_member`）。但它的三家是三个不同的屋；我们这张表的三条腿都是我们自己的。自家三条腿互不矛盾，比三家互不矛盾弱得多——这句写进了 `docs/canonicalize-threeway.json` 的正文，不是脚注。
+
 ## 未发布 — 2026-12-03（最近的邻居也拿尺子量：3/4，钉在草案里的摘要不在它树里）
 
 - **做了什么**：把 `draft-msebenzi-evidence-action` 附录 B 点名的参考实现 `LembaGang/chirindo`（Apache-2.0，`@headlessoracle/chirindo` 0.3.0）克隆下来实测，而不是接着读别人对它的转述。head `a885f850`，423 个文件，第一次打开用的是 ssh——本机 https 连续三次 `Connection was reset`。

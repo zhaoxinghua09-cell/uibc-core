@@ -1294,6 +1294,7 @@ docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
 docs/candidate-score-useorgx.json
+docs/canonicalize-threeway.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -2002,6 +2003,7 @@ tests/test_binding_note.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_candidate_score.py
+tests/test_canonicalize_threeway.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2318,6 +2320,7 @@ tools/build_thesis_tables.py
 tools/build_translog_explorer.py
 tools/build_upstream_ledger.py
 tools/build_zipapp.py
+tools/canonicalize_threeway.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py
@@ -2547,6 +2550,7 @@ tools/verify-js/README.md
 tools/verify-js/anchor.mjs
 tools/verify-js/bid.mjs
 tools/verify-js/chain.mjs
+tools/verify-js/jcs-cli.mjs
 tools/verify-js/rfc3161.mjs
 tools/verify-js/tree-digest.mjs
 tools/verify-js/verify.mjs

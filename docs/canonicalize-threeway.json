@@ -1,0 +1,156 @@
+{
+ "what": "three implementations of the same canonicalisation over the same ten vectors",
+ "not_what": "all three legs are ours (shipped Python verifier, independent Python verifier, the JS verifier's own jcs extracted verbatim). Agreement between our own legs is not third-party agreement.",
+ "date": "2026-12-03",
+ "legs": {
+  "uibc_core": "uibc_core.canonical.canonicalize",
+  "iverify": "independent_verifier.iverify.canon_bytes",
+  "verify-js": "tools/verify-js/verify.mjs function jcs, extracted by tools/verify-js/jcs-cli.mjs"
+ },
+ "js_source_sha256": "9bc8c67862a035f2fb2df4ccd21a1778acbb08e7a31afbe5320bec770faae082",
+ "canonicalization": [
+  {
+   "id": "C1_key_sort_basic",
+   "json": "{\"b\":1,\"a\":2}",
+   "hashes": {
+    "uibc_core": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+    "iverify": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+    "verify-js": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+   },
+   "agree": true
+  },
+  {
+   "id": "C2_key_sort_utf16_astral",
+   "json": "{\"\\uffff\":1,\"\\ud83d\\ude00\":2}",
+   "hashes": {
+    "uibc_core": "48c5d098713870a7b88be7fc0ffc0a79e912d20f80ea8a4a5604426f49add103",
+    "iverify": "48c5d098713870a7b88be7fc0ffc0a79e912d20f80ea8a4a5604426f49add103",
+    "verify-js": "48c5d098713870a7b88be7fc0ffc0a79e912d20f80ea8a4a5604426f49add103"
+   },
+   "agree": true
+  },
+  {
+   "id": "C3_numbers_es6",
+   "json": "{\"a\":1e21,\"b\":1e-7,\"c\":-0.0,\"d\":0.5}",
+   "hashes": {
+    "uibc_core": "fe355d7999144370f90e05bc9fe2687771944bc04ac9bec17ebb0b2328371666",
+    "iverify": "fe355d7999144370f90e05bc9fe2687771944bc04ac9bec17ebb0b2328371666",
+    "verify-js": "ERROR"
+   },
+   "agree": false
+  },
+  {
+   "id": "C4_string_escaping",
+   "json": "{\"s\":\"q\\\"b\\\\c\\n\\u0001\\u007f\"}",
+   "hashes": {
+    "uibc_core": "ba3fc0366ea1a0f4b1ee5eba9f59f4c541d80f3e3c6e707983901666fa6310a0",
+    "iverify": "ba3fc0366ea1a0f4b1ee5eba9f59f4c541d80f3e3c6e707983901666fa6310a0",
+    "verify-js": "ba3fc0366ea1a0f4b1ee5eba9f59f4c541d80f3e3c6e707983901666fa6310a0"
+   },
+   "agree": true
+  },
+  {
+   "id": "C5_null_present",
+   "json": "{\"a\":null}",
+   "hashes": {
+    "uibc_core": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
+    "iverify": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
+    "verify-js": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8"
+   },
+   "agree": true
+  },
+  {
+   "id": "C6_empty_object",
+   "json": "{}",
+   "hashes": {
+    "uibc_core": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "iverify": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "verify-js": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+   },
+   "agree": true
+  },
+  {
+   "id": "C7_nested",
+   "json": "{\"z\":[{\"b\":1,\"a\":2},[]],\"a\":{}}",
+   "hashes": {
+    "uibc_core": "5a72e3b93ffaae201fb7b253a7e18195361de88928e3f55cde782c28bc4311d6",
+    "iverify": "5a72e3b93ffaae201fb7b253a7e18195361de88928e3f55cde782c28bc4311d6",
+    "verify-js": "5a72e3b93ffaae201fb7b253a7e18195361de88928e3f55cde782c28bc4311d6"
+   },
+   "agree": true
+  },
+  {
+   "id": "C8_unicode_nfc",
+   "json": "{\"s\":\"\\u00e9\"}",
+   "hashes": {
+    "uibc_core": "86028b41ba792eaf82aa26a45b218f6734f7f1096a86f1746c8296e088a0ccb4",
+    "iverify": "86028b41ba792eaf82aa26a45b218f6734f7f1096a86f1746c8296e088a0ccb4",
+    "verify-js": "86028b41ba792eaf82aa26a45b218f6734f7f1096a86f1746c8296e088a0ccb4"
+   },
+   "agree": true
+  },
+  {
+   "id": "C9_unicode_nfd",
+   "json": "{\"s\":\"e\\u0301\"}",
+   "hashes": {
+    "uibc_core": "1fc0bd7cc93fca8092a2041d7d01842876422aa7e2838acf42c14578e9f2be05",
+    "iverify": "1fc0bd7cc93fca8092a2041d7d01842876422aa7e2838acf42c14578e9f2be05",
+    "verify-js": "1fc0bd7cc93fca8092a2041d7d01842876422aa7e2838acf42c14578e9f2be05"
+   },
+   "agree": true
+  },
+  {
+   "id": "C10_empty_containers",
+   "json": "{\"a\":{},\"b\":[]}",
+   "hashes": {
+    "uibc_core": "aeeba1e56a144077f89e26c930dad7cf933e9383cfb8e33ddff618233b29be76",
+    "iverify": "aeeba1e56a144077f89e26c930dad7cf933e9383cfb8e33ddff618233b29be76",
+    "verify-js": "aeeba1e56a144077f89e26c930dad7cf933e9383cfb8e33ddff618233b29be76"
+   },
+   "agree": true
+  }
+ ],
+ "rejection": [
+  {
+   "id": "R1_unsafe_integer",
+   "json": "{\"n\":9007199254740992}",
+   "behaviour": {
+    "uibc_core": "canonicalized",
+    "iverify": "rejected: ValueError: JCS: integer 9007199254740992 outside safe double range",
+    "verify-js": "rejected: JCS: integer outside the ECMAScript safe range"
+   },
+   "parity": false
+  },
+  {
+   "id": "R2_duplicate_member",
+   "json": "{\"a\":1,\"a\":2}",
+   "behaviour": {
+    "uibc_core": "canonicalized",
+    "iverify": "canonicalized",
+    "verify-js": "canonicalized"
+   },
+   "parity": true
+  }
+ ],
+ "rejection_notes": {
+  "R1_unsafe_integer": "three policies at the 2**53 boundary, each written down in its own file: uibc_core accepts an integer that is exactly representable as a double (its canonicalise/re-read fixpoint argument, 2026-11-28), iverify refuses anything at or beyond 2**53, and the JS leg follows Number.isSafeInteger. Consequence stated plainly: a document holding exactly 2**53 canonicalises under the shipped verifier and is refused by the other two.",
+  "R2_duplicate_member": "all three legs accept `{\"a\":1,\"a\":2}` at the canonicalisation layer: JSON.parse and json.loads both keep the last member. This is not a shared win - the refusal belongs to the strict-ingest layer above it, and that layer is where our conformance vectors test it."
+ },
+ "summary": {
+  "vectors": 10,
+  "agree": 9,
+  "disagree": [
+   "C3_numbers_es6"
+  ],
+  "known_divergence": {
+   "C3_numbers_es6": "the JS leg's jcs refuses 1e21 (Number.isSafeInteger(1e21) is false) while both Python legs canonicalise it: 1e21 is exactly representable as a double, and ECMAScript's own Number::toString serialises it. Measured 2026-12-03. Not fixed here: loosening a verifier turns refusals into passes, which needs a deliberate decision, not an incidental edit."
+  },
+  "unrecorded_disagreement": [],
+  "rejection_parity": [
+   "R2_duplicate_member"
+  ],
+  "rejection_not_in_parity": [
+   "R1_unsafe_integer"
+  ]
+ }
+}

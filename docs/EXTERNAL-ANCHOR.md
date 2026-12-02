@@ -206,6 +206,24 @@ What this buys and what it does not: the header bytes hash to the block hash, an
 the root inside those bytes is the attestation's message, so "the proof names a
 block that exists with that root" is now arithmetic rather than a sentence.
 
+**2026-12-03, a scheduled re-read.** The same three commands were run again and
+gave the same answers: `tools/anchor_ots.py --verify` still reports a bound
+proof (file and proof digest both `d805faa9…`) listing three
+`BitcoinBlockHeaderAttestation` at height **977449** beside the three pending
+calendar attestations; `tools/ots_block_crosscheck.py --check
+docs/anchor-ots-block-977449.json` returns `ok: true`, `problems: []`,
+`HEADER_MATCHES_ATTESTATION`; `tools/ots_full_verify.py --file
+tools/out/release_status.json --proof tools/out/release_status.json.ots`
+returns `FULL_CHAIN_OF_EVIDENCE_VERIFIED`. The proof and the receipt did not
+change, so this is a dated re-read of the same evidence, not a new anchor -
+status stays `bitcoin_attested` at 977449. Still unchecked, unchanged from
+below: the global most-work chain (needs a Bitcoin Core node), competing
+branches, and reorganisation risk beyond the recorded 160-block depth. The
+fixture `tests/fixtures/anchor/ots_head.ots` was not overwritten: it commits to
+a different digest (`4ad23d91…`, the head file) and already carries the same
+block 977449, so copying `tools/out` over it would break its binding rather
+than improve it.
+
 **2026-11-26, one command for the whole chain.** Three tools were three stops
 on the same road, and a reader had to take on faith that their outputs joined.
 `python tools/ots_full_verify.py --file <head> --proof <proof>` now runs them and

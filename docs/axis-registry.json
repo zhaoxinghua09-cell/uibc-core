@@ -130,26 +130,32 @@
   {
    "name": "attesthook",
    "url": "https://github.com/black-leg-nameko/attesthook",
-   "status": "unresolved",
+   "status": "measured",
    "first_seen": "2026-12-03",
-   "note": "Measured read-only on a Linux clone (2026-12-03): shallow clone, `npm install`, `npx vitest run` -> 6 files / 31 tests passed in 13s on node 22.23.4; its `demo` blocks a claim of '4,985 passed, 7 failed' as COMMAND_FAILED with tree 6bd23d0. It binds a claim to one command and one tree; it has no sealed evidence index and no checkpoint head. Still unscored on our 0-10 axis: the two rulers are not the same ruler.",
-   "discovered_via": "npm package page -> repository link, 2026-12-03"
+   "note": "Measured 2026-12-03 on the same 4-item file-name ruler as the other rows: 1/4 (4 CI workflows, no corpus directory, no hash manifest). Separately, its 31 tests pass from a shallow clone in 13s and its demo blocks a false test claim. The score is about whether a stranger can find the files, not about whether its idea is good.",
+   "discovered_via": "npm package page -> repository link, 2026-12-03",
+   "score": 1,
+   "head": "2b525a7e0ee8"
   },
   {
    "name": "AtlaSent action",
    "url": "https://github.com/Atlasent/atlasent-action",
-   "status": "unresolved",
+   "status": "measured",
    "first_seen": "2026-12-03",
-   "note": "A GitHub Action that mints an evidence receipt per deployment decision, HMAC-signed with a rotating key id. Signed receipt, no sealed evidence index, no checkpoint head. Registered, not scored.",
-   "discovered_via": "action.yml read from the repository, 2026-12-03"
+   "note": "Measured 2026-12-03 on the same ruler: 1/4 (12 CI workflows, no corpus directory, no hash manifest). Not cloned for tests; only its file tree was read.",
+   "discovered_via": "action.yml read from the repository, 2026-12-03",
+   "score": 1,
+   "head": "91e85b6e332b"
   },
   {
    "name": "exochain",
    "url": "https://github.com/exochain/exochain",
-   "status": "unresolved",
+   "status": "measured",
    "first_seen": "2026-12-03",
-   "note": "Rust node with an agent passport model (identity + delegation + consent + attestation + sanction state) and a receipts table keyed by hash. Wider than our subject - it runs the registry, we judge a package - and its readiness audit asks for the passport endpoint our corpus already exercises at the package level. Registered, not scored.",
-   "discovered_via": "repository audit document, 2026-12-03"
+   "note": "Measured 2026-12-03 on the same ruler: 3/4 (7 CI workflows, hash manifests present, no corpus directory). Not cloned for tests; only its file tree was read.",
+   "discovered_via": "repository audit document, 2026-12-03",
+   "score": 3,
+   "head": "195e5a607ab2"
   }
  ]
 }

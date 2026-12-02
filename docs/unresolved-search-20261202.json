@@ -62,21 +62,21 @@
    "query": "attesthook agent test claim proof receipt",
    "verdict": "repo_found",
    "found": "https://github.com/black-leg-nameko/attesthook",
-   "note": "found by search, verified by git ls-remote 2b525a7e, then cloned and ran its 31 tests read-only on 2026-12-03"
+   "note": "searched, then measured on the ruler on 2026-12-03: score 1/4"
   },
   {
    "name": "AtlaSent action",
    "query": "AtlaSent signed decision receipt action",
    "verdict": "repo_found",
    "found": "https://github.com/Atlasent/atlasent-action",
-   "note": "found by search, verified by git ls-remote 91e85b6e; not cloned, so nothing about its tests is measured"
+   "note": "searched, then measured on the ruler on 2026-12-03: score 1/4"
   },
   {
    "name": "exochain",
    "query": "exochain agent passport receipt",
    "verdict": "repo_found",
    "found": "https://github.com/exochain/exochain",
-   "note": "found by search, verified by git ls-remote 195e5a60; not cloned, so nothing about its tests is measured"
+   "note": "searched, then measured on the ruler on 2026-12-03: score 3/4"
   }
  ],
  "proposals": [

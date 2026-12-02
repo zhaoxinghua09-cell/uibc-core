@@ -36,6 +36,13 @@ REPOS = [
     # competitor beating us was the one nobody else could re-measure. Found by
     # anonymous search on 2026-12-02; measured head 3b6f8032cb8a, score 4.
     ("ccs-vectors(第三方: 守规向量集)", "https://github.com/DSHCorrectover/ccs-conformance-vectors", "main"),
+
+    # Three neighbours found on 2026-12-02 by search and verified with ls-remote.
+    # Seeded here so that "we registered it" becomes "we measured it with the same
+    # rule the other 15 rows used" - file names only, no judgement of quality.
+    ("attesthook", "https://github.com/black-leg-nameko/attesthook", "main"),
+    ("AtlaSent action", "https://github.com/Atlasent/atlasent-action", "main"),
+    ("exochain", "https://github.com/exochain/exochain", "main"),
 ]
 
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")

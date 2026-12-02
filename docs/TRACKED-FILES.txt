@@ -1289,6 +1289,7 @@ docs/assurance/NETWORK-SCOPE.md
 docs/assurance/REVOCATION-DEMO.md
 docs/assurance/far-profile.json
 docs/axis-registry.json
+docs/axis-rule-v1.json
 docs/axis-thin-audit.json
 docs/citation-kit.md
 docs/cites.json
@@ -1969,6 +1970,7 @@ tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
 tests/test_axis_provenance.py
 tests/test_axis_registry.py
+tests/test_axis_rule.py
 tests/test_axis_snapshot.py
 tests/test_axis_thin_audit.py
 tests/test_base_image_pin.py
@@ -2267,6 +2269,7 @@ tools/audit_claims_receipts.py
 tools/audit_official_bid_driver.py
 tools/audit_sealed_release.py
 tools/axis_registry.py
+tools/axis_rule.py
 tools/axis_thin_audit.py
 tools/banned_phrases.txt
 tools/bid_sdk_address.mjs

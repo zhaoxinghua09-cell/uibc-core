@@ -1355,6 +1355,7 @@ docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
 docs/parity-d3-bracket.json
 docs/parity-sensitivity.json
+docs/platform-suite-readings.json
 docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
@@ -2151,6 +2152,7 @@ tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
+tests/test_platform_suite_readings.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py

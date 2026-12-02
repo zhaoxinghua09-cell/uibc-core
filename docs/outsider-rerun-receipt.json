@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-02T19:41:53Z",
- "tree_sha256": "ac3c8a74d65b9770c5936c3182deffb6dad358d72c8973143f05641571cea7da",
- "files_hashed": 2637,
- "content_sha256": "6cc43de59eb58490f6b164329cfec3aea38d7dc1afe1049b60b147a2ce742342",
- "content_files": 2637,
- "content_lf_sha256": "3d6dfd6f3df82a9bc59e8ffb731c39921ede82bac0b2289eafbd30020bf2956a",
+ "generated_at": "2026-12-02T20:05:29Z",
+ "tree_sha256": "41b25e4e9e8d0b3bc4359542950c4e511c3e58292bbb0883bc3c5a4b6938113d",
+ "files_hashed": 2638,
+ "content_sha256": "ac0cb4d8fc232e1ba3c604a60ae3452fca145cf775d9ab0665c9c43c5ad578ce",
+ "content_files": 2638,
+ "content_lf_sha256": "d5d3da367a536b3ec39667cc5403b312608fd58214c202fe03312be78a8fd702",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "35067c2f15b9246d616694dd64224936e3ab0d26f243e1a4fa0bdd4c35a5212c",
-  "entries": 2637
+  "sha256": "9a66da7e5d6252a2b4a10393c6e80a7b7e97b15998f30f8543713017ab752910",
+  "entries": 2638
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -322,7 +322,8 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "failure_class": null,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -337,6 +338,7 @@
    ],
    "missing": [],
    "ok": true,
+   "failure_class": null,
    "seconds": 0.6,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
@@ -351,6 +353,7 @@
    ],
    "missing": [],
    "ok": true,
+   "failure_class": null,
    "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
@@ -365,9 +368,10 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 4.2,
+   "failure_class": null,
+   "seconds": 5.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.48s"
+   "tail": "41 passed in 4.05s"
   }
  ],
  "ok": true

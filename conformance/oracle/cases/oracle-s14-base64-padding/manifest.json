@@ -9,6 +9,6 @@
   "evidence_index_digest": "sha256:fa59ade690f02d608f50c96d3b7e39130ba910e8eaef1226d78753c2f62ad56a",
   "lifecycle_head": "sha256:8cd3fc26f2f2890b140aec61ad287ec79ead847e28cdaed422261d694f44bf0d",
   "checkpoint_head": "sha256:a47ecd78d4f39a7b95b9e5ce7dd88cabf09336fa8471ff0836126a05731f1251",
-  "min_verifier_version": "0.5.8",
+  "min_verifier_version": "0.5.9",
   "format_version": 2
 }

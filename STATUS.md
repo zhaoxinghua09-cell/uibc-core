@@ -12,8 +12,8 @@ A conformance corpus and verifier for a per-action evidence format, published wi
 |---|---|---|
 | version | 0.5.9 | `pyproject.toml` |
 | conformance archive | `conformance/uibc-conformance-0.5.9.zip` | `conformance/uibc-conformance-0.5.9.zip` |
-| archive sha256 | `ee8029fcb6124a14bf2b4e4b86c261f8a1e65199bf6af98d0bcf39d2fcbdfc8c` | pin file |
-| archive bytes | 469875 | pin file |
+| archive sha256 | `75744012cd9e496424e1893fa95a14b54cfb00cfce1c06d20bc90183d3f8780f` | pin file |
+| archive bytes | 469868 | pin file |
 | cases inside the archive | 58 | counted from the zip |
 | archive carries its own verifier | yes | zip listing |
 | oracle cases | 30 | `conformance/oracle/cases` |

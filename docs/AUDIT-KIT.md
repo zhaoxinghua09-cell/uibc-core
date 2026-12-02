@@ -53,7 +53,7 @@ If you have not cloned anything, the corpus is one anonymous download away — n
 ```bash
 curl -fL -o corpus.zip \
   https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.5.9.zip
-sha256sum corpus.zip   # ee8029fcb6124a14bf2b4e4b86c261f8a1e65199bf6af98d0bcf39d2fcbdfc8c, 469,875 bytes
+sha256sum corpus.zip   # 75744012cd9e496424e1893fa95a14b54cfb00cfce1c06d20bc90183d3f8780f, 469,875 bytes
 unzip -q corpus.zip -d corpus && cd corpus && python run.py
 ```
 

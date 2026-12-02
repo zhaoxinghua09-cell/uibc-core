@@ -23,6 +23,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs" / "conformance-regen-report.json"
 READINGS = ROOT / "docs" / "conformance-regen-readings.json"
@@ -83,12 +85,17 @@ def test_both_platforms_share_one_head_and_one_ruler():
     assert d["repo_head"] == json.loads(REPORT.read_text(encoding="utf-8"))["repo_head"]
 
 
+@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="the generator walks git-tracked files; without .git the diff reads 0")
 def test_the_gap_is_this_platforms_number():
     """The committed report must agree with the pinned row for this platform.
 
     If this fails after a regeneration was committed, raise the number in the same
     commit as the fixtures. If it fails with nothing regenerated, the generator moved
     on its own - which is what this test exists to make loud.
+
+    Skipped in the sdist, where there is no .git: git status there returns empty text
+    and the measurement reads 0 against a pinned 170 - the trap round 65 hit once
+    already. The sdist job caught it; the guard is the round 56/59/64 pattern.
     """
     d = crr.measure(ROOT)
     assert not [p for p in d["changed_paths"] if p in crr.BUILD_INDEX_OUTPUTS]

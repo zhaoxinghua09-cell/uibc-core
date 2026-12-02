@@ -1,0 +1,199 @@
+{
+ "what": "a foreign vector file run through our implementations, against the foreign file's own expected hashes",
+ "vectors_file": "docs\\foreign-vectors\\chirindo-vectors-v1.json",
+ "vector_count": 12,
+ "comparable": 10,
+ "no_expected_hash": [
+  "V8_unsafe_integer_REJECT",
+  "V9_duplicate_keys_REJECT"
+ ],
+ "js_source_sha256": "9bc8c67862a035f2fb2df4ccd21a1778acbb08e7a31afbe5320bec770faae082",
+ "rows": [
+  {
+   "id": "V1_key_sort_basic",
+   "expected": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+    "iverify": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772",
+    "verify-js": "d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V2_key_sort_utf16_astral",
+   "expected": "501631a3d68d335e9ca61c0720b3988667790e9d652bf96d17447c9da55cbf79",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "501631a3d68d335e9ca61c0720b3988667790e9d652bf96d17447c9da55cbf79",
+    "iverify": "501631a3d68d335e9ca61c0720b3988667790e9d652bf96d17447c9da55cbf79",
+    "verify-js": "501631a3d68d335e9ca61c0720b3988667790e9d652bf96d17447c9da55cbf79"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V3_numbers_es6",
+   "expected": "d3aa46361dfb2ea302843fddece7db83e39cd81a68e0a5d284fc738b8e47a047",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "d3aa46361dfb2ea302843fddece7db83e39cd81a68e0a5d284fc738b8e47a047",
+    "iverify": "d3aa46361dfb2ea302843fddece7db83e39cd81a68e0a5d284fc738b8e47a047",
+    "verify-js": "JCS: integer outside the ECMAScript safe range"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "error: JCS: integer outside the ECMAScript safe range"
+   }
+  },
+  {
+   "id": "V4_string_escaping",
+   "expected": "747441799963b228b9e14f10dd0b56b139203b7cac754bd95a06c43a02c93f67",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "747441799963b228b9e14f10dd0b56b139203b7cac754bd95a06c43a02c93f67",
+    "iverify": "747441799963b228b9e14f10dd0b56b139203b7cac754bd95a06c43a02c93f67",
+    "verify-js": "747441799963b228b9e14f10dd0b56b139203b7cac754bd95a06c43a02c93f67"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V5a_null_present",
+   "expected": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
+    "iverify": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
+    "verify-js": "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V5b_absent",
+   "expected": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "iverify": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "verify-js": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V6_nested",
+   "expected": "4ce0510fa54b280364fe5bb9e01963d05104f7aa97651b14047305f04003fb30",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "4ce0510fa54b280364fe5bb9e01963d05104f7aa97651b14047305f04003fb30",
+    "iverify": "4ce0510fa54b280364fe5bb9e01963d05104f7aa97651b14047305f04003fb30",
+    "verify-js": "4ce0510fa54b280364fe5bb9e01963d05104f7aa97651b14047305f04003fb30"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V7a_nfc",
+   "expected": "0ca09f1dffb485d259fc791100d48ad7ae9c17f52a2bb07b608c0e28fbca34a1",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "0ca09f1dffb485d259fc791100d48ad7ae9c17f52a2bb07b608c0e28fbca34a1",
+    "iverify": "0ca09f1dffb485d259fc791100d48ad7ae9c17f52a2bb07b608c0e28fbca34a1",
+    "verify-js": "0ca09f1dffb485d259fc791100d48ad7ae9c17f52a2bb07b608c0e28fbca34a1"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V7b_nfd",
+   "expected": "4cb477ab754099c91e4c79f77deaab085090978b8abbc981c8eefde872575da8",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "4cb477ab754099c91e4c79f77deaab085090978b8abbc981c8eefde872575da8",
+    "iverify": "4cb477ab754099c91e4c79f77deaab085090978b8abbc981c8eefde872575da8",
+    "verify-js": "4cb477ab754099c91e4c79f77deaab085090978b8abbc981c8eefde872575da8"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  },
+  {
+   "id": "V8_unsafe_integer_REJECT",
+   "expected": null,
+   "comparable": false,
+   "ours": {
+    "uibc_core": "input is not JSON text"
+   },
+   "verdict": {}
+  },
+  {
+   "id": "V9_duplicate_keys_REJECT",
+   "expected": null,
+   "comparable": false,
+   "ours": {
+    "uibc_core": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c",
+    "iverify": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c",
+    "verify-js": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c"
+   },
+   "verdict": {}
+  },
+  {
+   "id": "V10_empty_containers",
+   "expected": "12db860d7676bcec84a4ea9fa9a3e39e8931c41b10d064b23ced53f06e15caae",
+   "comparable": true,
+   "ours": {
+    "uibc_core": "12db860d7676bcec84a4ea9fa9a3e39e8931c41b10d064b23ced53f06e15caae",
+    "iverify": "12db860d7676bcec84a4ea9fa9a3e39e8931c41b10d064b23ced53f06e15caae",
+    "verify-js": "12db860d7676bcec84a4ea9fa9a3e39e8931c41b10d064b23ced53f06e15caae"
+   },
+   "verdict": {
+    "uibc_core": "match",
+    "iverify": "match",
+    "verify-js": "match"
+   }
+  }
+ ],
+ "per_leg": {
+  "uibc_core": "10/10",
+  "iverify": "10/10",
+  "verify-js": "9/10"
+ },
+ "summary": {
+  "match_all_legs": 9,
+  "mismatch": [
+   "V3_numbers_es6"
+  ],
+  "known_divergence": {
+   "V3_numbers_es6": "the JS leg refuses 2**53 (`Number.isSafeInteger(9007199254740992)` is false) while the vector's own expected bytes, and both Python legs, print it in the fixed form. The gate belongs to strict ingest, where their SP1 and our strict-parse layer test it; refusing it inside jcs means a document others canonicalise cannot be verified here. Not changed unilaterally: loosening a verifier turns refusals into passes."
+  },
+  "unrecorded_mismatch": []
+ },
+ "limit": "the vectors are the neighbour's, the expectations are the neighbour's, the run is ours. This shows their published bytes and our bytes coincide; it does not show that they ran our file, and it is not a third-party test of us."
+}

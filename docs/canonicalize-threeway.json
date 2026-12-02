@@ -116,7 +116,7 @@
    "json": "{\"n\":9007199254740992}",
    "behaviour": {
     "uibc_core": "canonicalized",
-    "iverify": "rejected: ValueError: JCS: integer 9007199254740992 outside safe double range",
+    "iverify": "canonicalized",
     "verify-js": "rejected: JCS: integer outside the ECMAScript safe range"
    },
    "parity": false

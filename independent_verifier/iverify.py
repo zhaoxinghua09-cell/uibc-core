@@ -24,6 +24,7 @@ import json
 import math
 import os
 import re
+from decimal import Decimal
 
 REQUIRED = ["manifest.json", "identity.json", "lifecycle.json", "evidence/index.json"]
 KNOWN_EVENTS = {"REGISTER", "ACTIVATE", "UPDATE", "TRANSFER", "DELEGATE",
@@ -87,9 +88,21 @@ def _jcs_number_str(x):
     if isinstance(x, bool):
         raise TypeError("bool is not a JSON number")
     if isinstance(x, int):
-        if not (-(2 ** 53) + 1 <= x <= 2 ** 53 - 1):
+        if -(2 ** 53) + 1 <= x <= 2 ** 53 - 1:
+            return str(x)
+        # Beyond the safe range the gate is about precision, not about size.
+        # 2**53 itself is exactly representable as a double, and a published
+        # third-party vector file (docs/foreign-vectors/chirindo-vectors-v1.json,
+        # vector V3_numbers_es6) expects `9007199254740992` in the fixed form,
+        # not a refusal. `2**53 + 1` is not exactly representable and is still
+        # refused. Changed 2026-12-03 after that vector disagreed with this leg.
+        try:
+            as_double = float(x)
+        except OverflowError:
+            as_double = math.inf
+        if as_double != x:
             raise ValueError("JCS: integer %r outside safe double range" % (x,))
-        return str(x)
+        return _jcs_number_str(as_double)
     if isinstance(x, float):
         if math.isnan(x) or math.isinf(x):
             raise ValueError("JCS: NaN/Infinity are not valid JSON numbers")
@@ -97,12 +110,16 @@ def _jcs_number_str(x):
             return "0"
         s = json.dumps(x)
         if "e" in s or "E" in s:
-            # Python uses exponent for 1e20..; ECMAScript keeps the fixed form
-            # for whole numbers with <= 21 integer digits. Normalise that edge.
-            if x.is_integer():
-                iv = int(x)
-                if 1 <= len(str(iv)) <= 21:
-                    return str(iv)
+            # ECMAScript prints the fixed form for decimal exponents in
+            # [-6, 20] and the exponential form outside it. Python prints
+            # 1e-06 and 1e+20 exponentially, so both edges have to be
+            # re-derived, not patched case by case: the vector file we now
+            # run (V3_numbers_es6) expects `0.000001` and
+            # `100000000000000000000`, and this leg printed `1e-6` for the
+            # first one until 2026-12-03.
+            exp = int(s.split("e")[-1].split("E")[-1])
+            if -6 <= exp <= 20:
+                return format(Decimal(s), "f")
             return _es_exponent(s)
         if s.endswith(".0"):
             return s[:-2]

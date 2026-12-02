@@ -1088,10 +1088,25 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     from .canonical import lifecycle_head as _lh
     actual_lc_head = _lh(events)
     try:
-        actual_ckpt = _ch(actual_lc_head,
-                          evidence_root_for(recomputed_hashes,
-                                            manifest.get("root_algorithm")),
-                          _imd2(index, index_digest_scope), len(entries))
+        def _ckpt_for(scope):
+            return _ch(actual_lc_head,
+                       evidence_root_for(recomputed_hashes,
+                                         manifest.get("root_algorithm")),
+                       _imd2(index, scope), len(entries))
+
+        actual_ckpt = _ckpt_for(index_digest_scope)
+        # The checkpoint commits the index digest, so which scope a package was
+        # sealed under is a fact about the package. A package sealed before that
+        # field existed carries no evidence_index_digest to read the fact from;
+        # recomputing only under the new scope turned every such package into a
+        # false S8 fail - published anchors/001 is what made this loud.
+        _sealed_head = (manifest.get("checkpoint_head")
+                        if isinstance(manifest, dict) else None)
+        if _sealed_head and str(actual_ckpt) != str(_sealed_head):
+            for _scope in ("v1.1", "v1.2"):
+                if _scope != index_digest_scope and _ckpt_for(_scope) == _sealed_head:
+                    actual_ckpt = _ckpt_for(_scope)
+                    index_digest_scope = _scope
     except Exception as e:
         # a NaN / non-ECMAScript number anywhere in the state we commit to
         actual_ckpt = "sha256:uncomputable"

@@ -495,6 +495,9 @@ def independent_verify(package_dir: str, key: bytes = None,
     outcomes["V7"] = "FAIL" if extra_root else "PASS"
 
     sealed_idx = manifest.get("evidence_index_digest")
+    # A package with no sealed index digest still has a checkpoint to recompute;
+    # leaving this unbound turned a missing field into an UnboundLocalError at V9.
+    index_scope = "v1.2"
     if sealed_idx:
         # Which scope a package was sealed under is a fact about the package, not a preference:
         # recomputing under the wrong one turns a clean legacy package into a false FAIL.
@@ -511,10 +514,20 @@ def independent_verify(package_dir: str, key: bytes = None,
 
     sealed_ckpt = manifest.get("checkpoint_head")
     if sealed_ckpt:
-        recomputed = checkpoint_head(lifecycle_head(events),
-                                     manifest.get("evidence_root") or
-                                     root_from_hashes(hashes),
-                                     index_metadata_digest(index, index_scope), len(index))
+        def _ckpt(scope):
+            return checkpoint_head(lifecycle_head(events),
+                                   manifest.get("evidence_root") or
+                                   root_from_hashes(hashes),
+                                   index_metadata_digest(index, scope), len(index))
+
+        # Same fact as V8: a package with no sealed index digest still commits a
+        # checkpoint, and that checkpoint was built under whichever scope existed
+        # when it was sealed. Trying only the new scope failed clean old packages.
+        recomputed = _ckpt(index_scope)
+        for _scope in ("v1.1", "v1.2"):
+            if recomputed != sealed_ckpt and _ckpt(_scope) == sealed_ckpt:
+                recomputed = sealed_ckpt
+                break
         outcomes["V9"] = "PASS" if recomputed == sealed_ckpt else "FAIL"
     else:
         outcomes["V9"] = "INCONCLUSIVE"

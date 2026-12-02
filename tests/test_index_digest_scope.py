@@ -97,3 +97,36 @@ def test_the_two_scopes_disagree_exactly_on_the_three_fields():
 def test_an_unknown_scope_is_refused_not_guessed():
     with pytest.raises(ValueError):
         digest({"entries": []}, "v9.9")
+
+def test_a_package_with_no_index_digest_still_checkpoints_under_its_own_scope():
+    """The published anchor: a checkpoint, no `evidence_index_digest`, sealed before v1.2.
+
+    Anchoring it must still say ANCHORED. Assuming the new scope for a package that
+    never named one turned this file into a false S8/S9 fail - which is the same
+    defect as D-002 one layer down: the scope was treated as a preference rather than
+    a property of the package.
+    """
+    import subprocess
+    import sys
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    anchor = os.path.join(root, "anchors", "001")
+    if not os.path.isdir(anchor):
+        pytest.skip("no published anchor in this tree")
+
+    manifest = json.load(open(os.path.join(anchor, "package", "manifest.json"),
+                              encoding="utf-8"))
+    assert manifest.get("checkpoint_head"), "the fixture is meant to carry a checkpoint"
+    assert not manifest.get("evidence_index_digest"), "this is the pre-v1.2 shape"
+
+    r = subprocess.run([sys.executable, os.path.join(root, "tools", "anchor_check.py"),
+                        anchor], capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "ANCHORED" in r.stdout
+
+    if not shutil.which("node"):
+        return
+    js = subprocess.run([shutil.which("node"),
+                         os.path.join(root, "tools", "verify-js", "anchor.mjs"),
+                         anchor], capture_output=True, text=True, timeout=180)
+    assert "VERDICT: ANCHORED" in js.stdout, js.stdout + js.stderr

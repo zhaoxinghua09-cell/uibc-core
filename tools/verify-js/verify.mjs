@@ -870,6 +870,24 @@ function verify(pkg, opts = {}) {
           evidence_index_digest: indexDigest,
           evidence_count: entries.length,
         }));
+        // A package sealed before evidence_index_digest existed carries no field to
+        // read its scope from, but its checkpoint still commits one. Trying only the
+        // new scope failed every such package - published anchors/001 showed it.
+        if (state !== String(m.checkpoint_head) && m.checkpoint_head) {
+          const stateOf = (idx) => "sha256:" + sha256(canonicalBytes({
+            lifecycle_head: lcHead,
+            evidence_root: root,
+            evidence_index_digest: idx,
+            evidence_count: entries.length,
+          }));
+          for (const scope of ["v1.1", "v1.2"]) {
+            const s = stateOf(metaFor(scope));
+            if (s === String(m.checkpoint_head)) {
+              state = s;
+              break;
+            }
+          }
+        }
         if (state !== String(m.checkpoint_head)) {
           problems.push("state does not match the sealed checkpoint_head (manifest " +
                         String(m.checkpoint_head).slice(0, 20) + "..., disk " +

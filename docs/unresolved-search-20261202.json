@@ -1,0 +1,62 @@
+{
+ "checked": "2026-12-02",
+ "method": "one web search per name, reading what came back rather than trusting the name",
+ "why": "the registry carries five rows with status unresolved; a row without an address is a name on a ledger, not an object anyone can score, and after a few rounds nobody remembers which ones were looked for",
+ "verdicts_allowed": ["repo_found", "exists_no_public_repo", "no_public_address"],
+ "limit": "a null result is a record of one search on one day, not a proof that no such object exists",
+ "rows": [
+  {
+   "name": "duvera",
+   "query": "duvera AI agent evidence github repository",
+   "verdict": "exists_no_public_repo",
+   "found": [
+    "https://app.duvera.ai/mcp - an MCP gateway described as 'Governed AI actions with signed, verifiable receipts'",
+    "https://aptlynx.net/servers/ai.duvera/gateway - 52 tools, checked 2026-11-14",
+    "https://odel.app/modules/duvera/gateway - namespace ai.duvera verified by the MCP Registry"
+   ],
+   "note": "a product, not a repository: the closest public artefact is an MCP endpoint. Scorable only if it publishes a repo, a spec, or a vector set we can run."
+  },
+  {
+   "name": "useorgx",
+   "query": "\"useorgx\" OR \"orgx\" agent evidence github",
+   "verdict": "repo_found",
+   "found": [
+    "https://github.com/useorgx/orgx-claude-code-plugin",
+    "https://github.com/useorgx/orgx-mcp",
+    "https://www.npmjs.com/package/@useorgx/agent-work-receipt - 'an account-free interchange contract for recording what an agent was asked to do, what authority it had, what it did, what changed, how the result was checked, and what it cost'"
+   ],
+   "note": "closest comparable object found in this whole search: it is a receipt format with a published conformance signature and 'integrity vectors', which is the same subject matter as this repository's axes. Not scored this round - it has to go through the same four-axis measurement as the other fifteen, and that has not been run."
+  },
+  {
+   "name": "uibc-bench",
+   "query": "\"uibc-bench\" OR \"uibc\" conformance vectors github repository",
+   "verdict": "no_public_address",
+   "found": [
+    "http://lists.w3.org/Archives/Public/public-agent-identity/2026Nov/0043.html - a public-agent-identity post mentioning a 288-vector public corpus for a different attestation format; that is not this name and not this bench"
+   ],
+   "note": "no repository or package under this name. It appears to have been an internal working name; proposing to drop the row rather than leave it counted as an unresolved object."
+  },
+  {
+   "name": "UIBC/vectors",
+   "query": "\"uibc-bench\" OR \"uibc\" conformance vectors github repository",
+   "verdict": "no_public_address",
+   "found": [],
+   "note": "same search; nothing. If vectors are published they will be inside this repository (conformance/cases), which is a different thing from an outside object to compare against."
+  },
+  {
+   "name": "scvd",
+   "query": "\"scvd\" agent evidence receipt verification github OR spec",
+   "verdict": "no_public_address",
+   "found": [
+    "https://slsa.dev/spec/v0.1/verification_summary - SLSA VSA, adjacent subject, different name",
+    "https://www.ietf.org/archive/id/1id-abstracts.txt - COSE receipts / Merkle proofs drafts, adjacent subject, different name"
+   ],
+   "note": "the acronym does not resolve to anything; the search returns adjacent standards instead. Same proposal: drop the row."
+  }
+ ],
+ "proposals": [
+  "score useorgx/orgx-mcp and the @useorgx/agent-work-receipt contract as a real candidate, with the same four axes and the same ruler as the other fifteen - it is the first unresolved name to turn into something with a public address",
+  "drop uibc-bench, UIBC/vectors and scvd from the registry: they never had a public address and keeping them unresolved makes the ledger look like it has five pending objects when it has one real candidate and three names",
+  "keep duvera in the ledger as exists_no_public_repo, because a product with an MCP endpoint and signed receipts is worth watching even without a repo"
+ ]
+}

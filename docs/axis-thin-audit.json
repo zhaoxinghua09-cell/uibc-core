@@ -1,0 +1,148 @@
+{
+ "kind": "axis_thin_audit",
+ "about": "which reproduction points rest on zero-byte files only",
+ "snapshot": "repro-axis-snapshot.json",
+ "rows": [
+  {
+   "name": "uibc-core(我方)",
+   "score": 3,
+   "head_now": "a2dd0f4b5415",
+   "head_in_snapshot": "a2dd0f4b5415",
+   "head_matches": true,
+   "thin": [],
+   "files": 2599
+  },
+  {
+   "name": "aikr(我方)",
+   "score": 1,
+   "head_now": "a51fa205880b",
+   "head_in_snapshot": "a51fa205880b",
+   "head_matches": true,
+   "thin": [],
+   "files": 107
+  },
+  {
+   "name": "emilia-protocol",
+   "score": 3,
+   "head_now": "611483bcca01",
+   "head_in_snapshot": "611483bcca01",
+   "head_matches": true,
+   "thin": [],
+   "files": 7663
+  },
+  {
+   "name": "agent-passport-system",
+   "score": 2,
+   "head_now": "876749afbe3b",
+   "head_in_snapshot": "876749afbe3b",
+   "head_matches": true,
+   "thin": [],
+   "files": 1534
+  },
+  {
+   "name": "agent2agent-auth-framework",
+   "score": 2,
+   "head_now": "4f0abcd42864",
+   "head_in_snapshot": "4f0abcd42864",
+   "head_matches": true,
+   "thin": [],
+   "files": 14
+  },
+  {
+   "name": "minority-prophet",
+   "score": 3,
+   "head_now": "b598a5810d40",
+   "head_in_snapshot": "b598a5810d40",
+   "head_matches": true,
+   "thin": [],
+   "files": 2071
+  },
+  {
+   "name": "atn-prototype",
+   "score": 0,
+   "head_now": "d171797fdafb",
+   "head_in_snapshot": "d171797fdafb",
+   "head_matches": true,
+   "thin": [],
+   "files": 7
+  },
+  {
+   "name": "authzen(OpenID)",
+   "score": 2,
+   "head_now": "0139b694bd67",
+   "head_in_snapshot": "0139b694bd67",
+   "head_matches": true,
+   "thin": [],
+   "files": 446
+  },
+  {
+   "name": "ccf(Microsoft)",
+   "score": 2,
+   "head_now": "5c17f9e15618",
+   "head_in_snapshot": "5c17f9e15618",
+   "head_matches": true,
+   "thin": [],
+   "files": 2761
+  },
+  {
+   "name": "veraison",
+   "score": 1,
+   "head_now": "97931cbba9f1",
+   "head_in_snapshot": "97931cbba9f1",
+   "head_matches": true,
+   "thin": [],
+   "files": 11
+  },
+  {
+   "name": "spiffe/spire",
+   "score": 2,
+   "head_now": "d510beba3caf",
+   "head_in_snapshot": "d510beba3caf",
+   "head_matches": true,
+   "thin": [],
+   "files": 2342
+  },
+  {
+   "name": "sigstore",
+   "score": 2,
+   "head_now": "7ad6530c37d9",
+   "head_in_snapshot": "7ad6530c37d9",
+   "head_matches": true,
+   "thin": [],
+   "files": 314
+  },
+  {
+   "name": "in-toto attestation",
+   "score": 2,
+   "head_now": "50bf01716982",
+   "head_in_snapshot": "50bf01716982",
+   "head_matches": true,
+   "thin": [],
+   "files": 202
+  },
+  {
+   "name": "hyperledger/aries",
+   "score": 0,
+   "head_now": "aea26e5a78d1",
+   "head_in_snapshot": "aea26e5a78d1",
+   "head_matches": true,
+   "thin": [],
+   "files": 18
+  },
+  {
+   "name": "ccs-vectors(第三方: 守规向量集)",
+   "score": 4,
+   "head_now": "3b6f8032cb8a",
+   "head_in_snapshot": "3b6f8032cb8a",
+   "head_matches": true,
+   "thin": [],
+   "files": 662
+  }
+ ],
+ "totals": {
+  "rows": 15,
+  "flagged": 0,
+  "points_resting_on_nothing": 0
+ },
+ "limit": "reads blobs' object ids on the same clones the ruler used; the score itself is unchanged, and the test is weak by design: a file of two bytes passes it"
+}

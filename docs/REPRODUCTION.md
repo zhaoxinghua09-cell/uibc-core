@@ -54,3 +54,13 @@ python tools/repro_axis.py --verify-provenance docs/repro-axis-snapshot.json
 What the provenance block proves and does not: it is a self-hash, not a signature. Editing a number breaks `rows_sha256`; editing `tools/repro_axis.py` after the reading breaks `tool_sha256`, which is why **any change to the ruler obliges a fresh reading** rather than a patched file. It does not stop someone who recomputes both hashes. A stranger's protection is not this block but the rule, which lets them re-run the same tool on the same public URLs and compare.
 
 The tool hashes its own source with newlines normalised to LF, so the CRLF checkout on Windows and the LF checkout on the runners agree. Transport is recorded per row (`via`): on the machine used for the 2026-12-02 reading, `github.com:443` reset intermittently and 8 of the 15 rows were cloned over `ssh://git@github.com/...` instead. The content and the pinned `head` are the same either way; the address printed in each row stays the public HTTPS one, which is what a stranger clones.
+
+### Do the points rest on files, or on names?
+
+The ruler counts `name` matches, so a `conformance/v1.json` of zero bytes earns the corpus point. `tools/axis_thin_audit.py` answers this for the same clones the reading used, without changing the score (changing the rule would move every historical reading):
+
+```sh
+python tools/axis_thin_audit.py --work <the ruler's clone directory>
+```
+
+It reads emptiness from the git object id - every empty file shares `e69de29b...` - because the ruler's clones are `--filter=blob:none` and have no size column. Result for the 2026-12-02 reading: **0 of 15 objects** earn a point from zero-byte files only, recorded in `docs/axis-thin-audit.json` together with the head each clone sat on. The audit is weak on purpose and says so in the file: a two-byte file passes it.

@@ -57,8 +57,12 @@ def clone(url, ref, dst):
         shutil.rmtree(dst, ignore_errors=True)
     if Path(dst).exists():
         dst = Path(str(dst) + "-" + datetime.datetime.now().strftime("%H%M%S%f"))
-    r = subprocess.run(["git", "clone", "--filter=blob:none", "--depth", "1", "--no-checkout", "-q",
-                        "-b", ref, url, str(dst)], capture_output=True, text=True, timeout=300)
+    # -c http.lowSpeedLimit/Time: a clone that stalls at a few bytes per second
+    # otherwise sits until the 300 s kill, and 15 of those turn a five-minute
+    # reading into an hour. Abort and let the ssh fallback take the row.
+    r = subprocess.run(["git", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=25",
+                        "clone", "--filter=blob:none", "--depth", "1", "--no-checkout", "-q",
+                        "-b", ref, url, str(dst)], capture_output=True, text=True, timeout=180)
     return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""], dst
 
 

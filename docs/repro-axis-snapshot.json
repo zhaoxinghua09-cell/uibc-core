@@ -1,7 +1,7 @@
 {
  "kind": "repro_axis",
  "date": "2026-12-02",
- "measured_at_utc": "2026-12-01T23:54:26Z",
+ "measured_at_utc": "2026-12-02T02:53:28Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
@@ -9,7 +9,7 @@
    "status": "OK",
    "head": "a2dd0f4b5415",
    "files": 2599,
-   "via": "https",
+   "via": "ssh",
    "ci": 19,
    "corpus": 792,
    "entry": [],
@@ -32,7 +32,7 @@
    "status": "OK",
    "head": "a51fa205880b",
    "files": 107,
-   "via": "https",
+   "via": "ssh",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -70,9 +70,9 @@
   },
   {
    "status": "OK",
-   "head": "d182475df9f9",
+   "head": "876749afbe3b",
    "files": 1534,
-   "via": "https",
+   "via": "ssh",
    "ci": 15,
    "corpus": 19,
    "entry": [],
@@ -108,7 +108,7 @@
    "status": "OK",
    "head": "b598a5810d40",
    "files": 2071,
-   "via": "https",
+   "via": "ssh",
    "ci": 2,
    "corpus": 0,
    "entry": [
@@ -178,7 +178,7 @@
    "status": "OK",
    "head": "97931cbba9f1",
    "files": 11,
-   "via": "https",
+   "via": "ssh",
    "ci": 3,
    "corpus": 0,
    "entry": [],
@@ -193,7 +193,7 @@
    "status": "OK",
    "head": "d510beba3caf",
    "files": 2342,
-   "via": "ssh",
+   "via": "https",
    "ci": 13,
    "corpus": 0,
    "entry": [
@@ -227,7 +227,7 @@
    "status": "OK",
    "head": "50bf01716982",
    "files": 202,
-   "via": "ssh",
+   "via": "https",
    "ci": 5,
    "corpus": 0,
    "entry": [
@@ -259,7 +259,7 @@
    "status": "OK",
    "head": "3b6f8032cb8a",
    "files": 662,
-   "via": "ssh",
+   "via": "https",
    "ci": 2,
    "corpus": 299,
    "entry": [
@@ -283,8 +283,8 @@
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "82c16836291b78c75e2d0dc67b0c00c24d22a578a6c7ed4cfc5e9e53f050b6d4",
-  "rows_sha256": "55e2c2f9a8b6e02f4254a3243bb439f5aa78f7dff6676adc3c70680de1e007cb",
+  "tool_sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438",
+  "rows_sha256": "095898e2e97bfc8782e955d20d375cd46abc8d2ab553712c248a5c8b23d6df7d",
   "rows": 15,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }

@@ -1,0 +1,126 @@
+"""Independence is a gate, not a sentence in a docstring.
+
+`independent_verifier/iverify.py` and `tools/conformance_check.py` both said in prose that they
+never import `uibc_core`. Round 74 turned that into `tools/independent_grading.py`: a static
+import audit, a blocked child process (`python -I`, cwd outside the repo, uibc_core unimportable),
+and a grading of all published cases against the corpus's own manifest.
+
+These tests hold the gate still: the audit must bite on an injected import, the blocker must
+actually block, the check map must come from the document, and the recorded grade must be what
+the rows say.
+"""
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "independent_verifier"))
+import independent_grading as ig          # noqa: E402
+import iverify                            # noqa: E402
+
+GRADE = ROOT / "docs" / "independent-grade.json"
+MD = ROOT / "docs" / "INDEPENDENT-GRADE.md"
+
+
+def test_the_two_independent_files_pass_their_own_audit():
+    audits = [ig.audit_file(ig.IVERIFY), ig.audit_file(ig.VCHECK)]
+    assert all(a["clean"] for a in audits), audits
+    kinds = {r["kind"] for a in audits for r in a["imports"]}
+    assert "project" not in kinds, "an independent file imports this repository"
+
+
+def test_the_audit_bites_when_a_project_import_is_injected(tmp_path):
+    """A gate that cannot fail is decoration. Prepend the exact import it exists to catch."""
+    copy = tmp_path / "iverify.py"
+    copy.write_text("import uibc_core\n" + Path(ig.IVERIFY).read_text(encoding="utf-8"),
+                    encoding="utf-8")
+    a = ig.audit_file(str(copy))
+    assert not a["clean"]
+    assert [r["module"] for r in a["imports"] if r["kind"] == "project"] == ["uibc_core"]
+
+
+def test_the_blocked_process_really_cannot_import_the_package():
+    """Run the same blocker the proof uses, then try to import it."""
+    code = (
+        "import sys\n"
+        "FORBIDDEN = %r\n"
+        "class _B:\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name.split('.')[0] in FORBIDDEN:\n"
+        "            raise ImportError('blocked: ' + name)\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _B())\n"
+        "for n in FORBIDDEN:\n"
+        "    sys.modules[n] = None\n"
+        "import uibc_core\n" % (ig.FORBIDDEN,)
+    )
+    tmp = tempfile.mkdtemp(prefix="blocktest-")
+    r = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp,
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode != 0, r.stdout
+    # Either the finder's ImportError or CPython's "None in sys.modules" halt counts; both
+    # mean the import did not happen, which is the whole point.
+    assert "blocked" in r.stderr or "halted" in r.stderr or "ImportError" in r.stderr, r.stderr
+
+
+def test_the_check_map_is_read_from_the_document_that_auditors_read():
+    mapping = ig.parse_check_map()
+    assert mapping["S4"] == ["V4"] and mapping["S5"] == ["V5"] and mapping["S8"] == ["V9"]
+    assert mapping["S1"] == ["V1", "V7"], mapping["S1"]
+    assert mapping["S9"] == [] and mapping["S13"] == [], "missing coverage must stay empty"
+    assert len(mapping) == 20, sorted(mapping)
+
+
+def test_a_refusal_for_an_unmapped_check_is_not_a_pass():
+    rows = [{"id": "x", "expect": "reject", "expected_result": "FAIL",
+             "expected_checks": ["S13"], "result": "FAIL", "checks": {"V1": "PASS"}}]
+    g = ig.grade(rows, {"S13": []})[0]
+    assert not g["ok"] and g["unmapped"] == ["S13"]
+
+
+def test_a_refusal_that_names_the_expected_check_is_a_pass():
+    rows = [{"id": "x", "expect": "reject", "expected_result": "FAIL",
+             "expected_checks": ["S4"], "result": "FAIL", "checks": {"V4": "FAIL"}}]
+    g = ig.grade(rows, {"S4": ["V4"]})[0]
+    assert g["ok"] and g["named"] == ["S4->V4"]
+
+
+def test_an_accepted_case_fails_only_when_refused():
+    rows = [{"id": "x", "expect": "accept", "expected_result": "INCONCLUSIVE",
+             "expected_checks": [], "result": "FAIL", "checks": {}}]
+    assert not ig.grade(rows, {})[0]["ok"]
+
+
+def test_a_malformed_seal_is_refused_rather_than_raised(tmp_path):
+    """Found by the gate on its first run (case 17): JSONDecodeError escaped the verifier."""
+    (tmp_path / "signatures").mkdir()
+    (tmp_path / "signatures" / "seal.json").write_text("{\n  bad\n", encoding="utf-8")
+    assert iverify.check_seal(None, str(tmp_path), None) == "FAIL"
+
+
+def test_the_recorded_grade_agrees_with_its_own_rows():
+    doc = json.loads(GRADE.read_text(encoding="utf-8"))
+    s = doc["summary"]
+    assert s["passed"] == sum(1 for c in doc["cases"] if c["ok"])
+    assert s["passed_in_scope"] == sum(1 for c in doc["cases"] if c["ok"] and not c["unmapped"])
+    assert s["in_scope"] == sum(1 for c in doc["cases"] if not c["unmapped"])
+    assert s["failed"] == sum(1 for c in doc["cases"] if not c["ok"] and not c["unmapped"])
+    assert s["cases"] == 58 and len(doc["cases"]) == 58
+
+
+def test_every_in_scope_case_passes():
+    """The claim the gate makes: on the ground this implementation covers, it agrees."""
+    doc = json.loads(GRADE.read_text(encoding="utf-8"))
+    assert doc["audit"]["clean"]
+    assert doc["vectors"]["exit"] == 0
+    assert doc["summary"]["passed_in_scope"] == doc["summary"]["in_scope"], [
+        c for c in doc["cases"] if not c["ok"] and not c["unmapped"]]
+
+
+def test_the_markdown_is_generated_from_the_json():
+    doc = json.loads(GRADE.read_text(encoding="utf-8"))
+    text = MD.read_text(encoding="utf-8")
+    assert ig.render_md(doc).replace("\r\n", "\n") == text.replace("\r\n", "\n")

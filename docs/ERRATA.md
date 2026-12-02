@@ -78,6 +78,26 @@ checked against.
 - **check against**: `docs/repro-axis-snapshot.json`, `docs/SNAPSHOT-DELTA.md`,
   `tests/test_snapshot_delta.py::test_the_two_new_rows_carry_the_numbers_measured_in_round_73`
 
+## E7 — "the independent implementation agrees" covered eight fixtures, not the corpus
+
+- **found in**: round 74, the first run of `tools/independent_grading.py`
+- **wrong**: nothing on the page was numerically false, but the standing sentence
+  ("agreement between two implementations is the spec-determinism signal") was demonstrated
+  on eight fixtures. Read against a 58-case published corpus, that is a weaker claim than it
+  looks: it says nothing about the other fifty.
+- **right**: the same independent implementation, run in a process where `uibc_core` cannot be
+  imported, agrees on **28 of 28 cases whose expectations rest on a check it has**
+  (S1-S8 territory), and **cannot attempt 27** whose expectations rest on S0/S9-S19, which
+  `CHECK-MAP.md` records as missing. The vector file is reproduced **29/29** in the same kind
+  of process. Those numbers are in `docs/INDEPENDENT-GRADE.md`, one row per case.
+- **found while doing it**: the independent verifier **raised `JSONDecodeError`** on case 17
+  (a tampered seal) instead of answering FAIL. Fixed in `check_seal`, with a test that writes
+  a broken `seal.json` and requires `FAIL` rather than an exception. A crash on hostile input
+  is the reference's own S0, and the second implementation did not have it.
+- **what it did not change**: the reference verifier, the corpus, or the 4/4 axis reading.
+- **check against**: `tests/test_independent_grading.py`,
+  `python tools/independent_grading.py --gate`
+
 ## E3 — round 70's 4/4 was provisional; as of round 71 it is inside the snapshot
 
 - **found in**: round 71, when the snapshot was re-measured over all fifteen objects

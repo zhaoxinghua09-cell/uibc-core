@@ -1,0 +1,1009 @@
+{
+ "format": "uibc-core/independent-grade/1",
+ "generated_by": "tools/independent_grading.py",
+ "audit": {
+  "files": [
+   {
+    "path": "independent_verifier/iverify.py",
+    "sha256": "66db8feb98b52e70ef3c4d4e0ab3dbb2c5d97bc517c92c9b92e3ae7a250d06f4",
+    "imports": [
+     {
+      "module": "base64",
+      "kind": "stdlib"
+     },
+     {
+      "module": "datetime",
+      "kind": "stdlib"
+     },
+     {
+      "module": "hashlib",
+      "kind": "stdlib"
+     },
+     {
+      "module": "hmac",
+      "kind": "stdlib"
+     },
+     {
+      "module": "json",
+      "kind": "stdlib"
+     },
+     {
+      "module": "math",
+      "kind": "stdlib"
+     },
+     {
+      "module": "os",
+      "kind": "stdlib"
+     },
+     {
+      "module": "re",
+      "kind": "stdlib"
+     }
+    ],
+    "clean": true
+   },
+   {
+    "path": "tools/conformance_check.py",
+    "sha256": "ec4e590071dc770d6fa75c1c6dac75fd70a8c350eddd97d18d7cca5318384116",
+    "imports": [
+     {
+      "module": "asn1crypto",
+      "kind": "third_party"
+     },
+     {
+      "module": "cryptography",
+      "kind": "third_party"
+     },
+     {
+      "module": "hashlib",
+      "kind": "stdlib"
+     },
+     {
+      "module": "json",
+      "kind": "stdlib"
+     },
+     {
+      "module": "os",
+      "kind": "stdlib"
+     },
+     {
+      "module": "sys",
+      "kind": "stdlib"
+     }
+    ],
+    "clean": true
+   }
+  ],
+  "clean": true,
+  "forbidden": [
+   "uibc_core",
+   "lgd_core",
+   "verify_node",
+   "adapters",
+   "uibc_bench",
+   "iverify_reference"
+  ],
+  "allowed_third_party": [
+   "asn1crypto",
+   "cryptography"
+  ]
+ },
+ "process": {
+  "isolated": true,
+  "marker": "PROBE ok=1 cases=58 blocked=uibc_core,lgd_core,verify_node,adapters,uibc_bench,iverify_reference",
+  "note": "python -I, cwd outside the repository, import blocker installed"
+ },
+ "check_map": {
+  "S0": [],
+  "S1": [
+   "V1",
+   "V7"
+  ],
+  "S10": [],
+  "S11": [],
+  "S12": [],
+  "S13": [],
+  "S14": [],
+  "S15": [],
+  "S16": [],
+  "S17": [],
+  "S18": [],
+  "S19": [],
+  "S2": [
+   "V2"
+  ],
+  "S3": [
+   "V3"
+  ],
+  "S4": [
+   "V4"
+  ],
+  "S5": [
+   "V5"
+  ],
+  "S6": [
+   "V6"
+  ],
+  "S7": [
+   "V8"
+  ],
+  "S8": [
+   "V9"
+  ],
+  "S9": []
+ },
+ "vectors": {
+  "path": "docs/conformance/vectors.json",
+  "exit": 0,
+  "ok": true,
+  "marker": "29/29 vectors reproduced by a non-uibc implementation"
+ },
+ "summary": {
+  "cases": 58,
+  "passed": 31,
+  "in_scope": 28,
+  "passed_in_scope": 28,
+  "unnamed": 27,
+  "failed": 0
+ },
+ "cases": [
+  {
+   "id": "01",
+   "expect": "accept",
+   "expected_result": "INCONCLUSIVE",
+   "expected_checks": [],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result INCONCLUSIVE, the manifest expects INCONCLUSIVE)"
+  },
+  {
+   "id": "02",
+   "expect": "accept",
+   "expected_result": "INCONCLUSIVE",
+   "expected_checks": [],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result INCONCLUSIVE, the manifest expects INCONCLUSIVE)"
+  },
+  {
+   "id": "03",
+   "expect": "accept",
+   "expected_result": "INCONCLUSIVE",
+   "expected_checks": [],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result INCONCLUSIVE, the manifest expects INCONCLUSIVE)"
+  },
+  {
+   "id": "04",
+   "expect": "accept",
+   "expected_result": "INCONCLUSIVE",
+   "expected_checks": [],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result INCONCLUSIVE, the manifest expects INCONCLUSIVE)"
+  },
+  {
+   "id": "05",
+   "expect": "accept",
+   "expected_result": "INCONCLUSIVE",
+   "expected_checks": [],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result INCONCLUSIVE, the manifest expects INCONCLUSIVE)"
+  },
+  {
+   "id": "06",
+   "expect": "accept",
+   "expected_result": "PASS",
+   "expected_checks": [],
+   "result": "PASS",
+   "named": [],
+   "unmapped": [],
+   "ok": true,
+   "why": "accepted (result PASS, the manifest expects PASS)"
+  },
+  {
+   "id": "07",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "08",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "09",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "10",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S5"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S5->V5"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S5->V5"
+  },
+  {
+   "id": "11",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S1"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S1->V7"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S1->V7"
+  },
+  {
+   "id": "12",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S11"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S11"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "13",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12",
+    "S3"
+   ],
+   "result": "FAIL",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "refused, but the expected check is outside this implementation (S12)"
+  },
+  {
+   "id": "14",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S2"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S2->V2"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S2->V2"
+  },
+  {
+   "id": "15",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S5"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S5->V5"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S5->V5"
+  },
+  {
+   "id": "16",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12",
+    "S5"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S5->V5"
+   ],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": true,
+   "why": "refused, naming S5->V5"
+  },
+  {
+   "id": "17",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S6"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S6->V6"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S6->V6"
+  },
+  {
+   "id": "18",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "19",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "20",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "21",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "22",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S17"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S17"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "23",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S17"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S17"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "24",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S14"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S14"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "25",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S14"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S14"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "26",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S15"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S15"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "27",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S15"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S15"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "28",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S15"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S15"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "29",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S15"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S15"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "30",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S18"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S18"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "31",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S18"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S18"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "32",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S7",
+    "S8"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S7->V8",
+    "S8->V9"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S7->V8, S8->V9"
+  },
+  {
+   "id": "33",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S10"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S10"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "34",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S8"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S8->V9"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S8->V9"
+  },
+  {
+   "id": "35",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S10"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S10"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "36",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S6"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S6->V6"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S6->V6"
+  },
+  {
+   "id": "37",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "38",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "39",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "40",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "41",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "42",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12",
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "43",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "44",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "45",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S2"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S2->V2"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S2->V2"
+  },
+  {
+   "id": "46",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S3"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S3->V3"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S3->V3"
+  },
+  {
+   "id": "47",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "48",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "49",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12",
+    "S5"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S5->V5"
+   ],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": true,
+   "why": "refused, naming S5->V5"
+  },
+  {
+   "id": "50",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "51",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "52",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "53",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S12"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S12"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "54",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S4"
+   ],
+   "result": "FAIL",
+   "named": [
+    "S4->V4"
+   ],
+   "unmapped": [],
+   "ok": true,
+   "why": "refused, naming S4->V4"
+  },
+  {
+   "id": "55",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "56",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S13"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S13"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "57",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S17"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S17"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  },
+  {
+   "id": "58",
+   "expect": "reject",
+   "expected_result": "FAIL",
+   "expected_checks": [
+    "S17"
+   ],
+   "result": "INCONCLUSIVE",
+   "named": [],
+   "unmapped": [
+    "S17"
+   ],
+   "ok": false,
+   "why": "did not refuse (result INCONCLUSIVE)"
+  }
+ ]
+}

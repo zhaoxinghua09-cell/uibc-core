@@ -285,8 +285,14 @@ def check_seal(key: bytes, package_dir: str, pubkey: bytes = None) -> str:
     seal_path = os.path.join(package_dir, "signatures", "seal.json")
     if not os.path.isfile(seal_path):
         return "FAIL" if key is not None else "INCONCLUSIVE"
-    with open(seal_path, "r", encoding="utf-8") as f:
-        seal = json.load(f)
+    try:
+        with open(seal_path, "r", encoding="utf-8") as f:
+            seal = json.load(f)
+    except (OSError, ValueError):
+        # A seal that cannot be read is not a seal that verified. Found by
+        # tools/independent_grading.py on case 17 ("tamper the seal"), where a broken
+        # seal.json raised JSONDecodeError out of the verifier instead of answering.
+        return "FAIL"
     with open(os.path.join(package_dir, "identity.json"), encoding="utf-8") as f:
         identity = json.load(f)
     with open(os.path.join(package_dir, "manifest.json"), encoding="utf-8") as f:

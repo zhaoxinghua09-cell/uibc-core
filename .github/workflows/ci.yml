@@ -402,6 +402,13 @@ jobs:
         # Not the weaker "names an expected check": the same set, on all 36.
         run: python tools/cross_impl_check.py --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['agree_with_python']==d['cases'], d; print('agree', d['agree_with_python'], 'of', d['cases'])"
 
+      - name: The independent implementation, with this package unimportable
+        # Round 74. The two independent files said in prose that they never import
+        # uibc_core; this runs them in `python -I`, cwd outside the tree, with an import
+        # blocker, grades all 58 published cases against the corpus manifest, and fails if
+        # the in-scope pass count drops. Docs: docs/INDEPENDENT-GRADE.md.
+        run: python tools/independent_grading.py --gate
+
       - name: The tree digest has a second implementation too
         # Node's standard library recomputes tree_sha256 and content_sha256 from
         # the same membership; this fails if the two ever disagree, i.e. if the

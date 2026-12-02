@@ -38,7 +38,10 @@ def test_the_committed_pair_passes_its_own_gate():
     # Round 79 measured scvd (found by searching the name) and added ATTEST (found while
     # searching for peers), and put two more address-less peers on record as unresolved
     # (aiir, arc-protocol). So 25 on record, 20 measured, 5 unresolved.
-    assert r["on_record"] == 25 and r["measured_today"] == 20 and len(r["unresolved"]) == 5, r
+    # Round 85 measured the 12 objects the npm scan found (30 of 32 reachable; agentreceipt and
+    # credo-ts-internal answer 404, so they are on record as unresolved). 37 on record,
+    # 32 measured today, 7 unresolved.
+    assert r["on_record"] == 37 and r["measured_today"] == 32 and len(r["unresolved"]) == 7, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():

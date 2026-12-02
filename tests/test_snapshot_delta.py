@@ -16,10 +16,13 @@ ARCHIVE = [
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0743Z.json", "2026-12-02T07:43:22Z", 15),  # after the merge
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0808Z.json", "2026-12-02T08:08:15Z", 16),  # useorgx promoted
     (ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json", "2026-12-02T08:25:25Z", 18),  # rounds 74-78, unchanged
+    (ROOT / "docs" / "repro-axis-snapshot-20261202T1028Z.json", "2026-12-02T10:28:23Z", 20),  # round 79, +scvd +ATTEST
 ]
 NEW = ROOT / "docs" / "repro-axis-snapshot.json"
 BASE = ROOT / "docs" / "repro-axis-snapshot-20261202T0825Z.json"
+R79 = ROOT / "docs" / "repro-axis-snapshot-20261202T1028Z.json"
 DELTA = ROOT / "docs" / "snapshot-delta-20261202-r79.json"
+DELTA85 = ROOT / "docs" / "snapshot-delta-20261202-r85.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 import snapshot_diff as sd  # noqa: E402
@@ -38,22 +41,44 @@ def test_the_archive_is_in_order_and_the_current_reading_is_newest():
     assert current > clocks[-1]
 
 
-def test_the_current_snapshot_carries_the_two_objects_round_79_found():
+def test_round_79_added_exactly_two_objects():
     """Round 79 went back to the rows that had never had an address: scvd turned out to have one
     and is now measured; ATTEST came back from the peer search and had never been on the table."""
-    new = json.loads(NEW.read_text(encoding="utf-8"))
+    r79 = json.loads(R79.read_text(encoding="utf-8"))
     base = json.loads(BASE.read_text(encoding="utf-8"))
-    names_new = {r["name"] for r in new["rows"]}
+    names79 = {r["name"] for r in r79["rows"]}
     names_base = {r["name"] for r in base["rows"]}
-    assert names_new - names_base == {"scvd", "ATTEST(attestlayer)"}
-    assert names_base - names_new == set()
-    assert len(new["rows"]) == 20
+    assert names79 - names_base == {"scvd", "ATTEST(attestlayer)"}
+    assert names_base - names79 == set()
+    assert len(r79["rows"]) == 20
+
+
+def test_round_85_added_exactly_the_twelve_from_the_npm_scan():
+    """Round 85 measured what the round-81 npm scan found. Adding twelve objects is a claim of its
+    own: every one of them must be a new name, and none of the twenty may leave."""
+    new = json.loads(NEW.read_text(encoding="utf-8"))
+    r79 = json.loads(R79.read_text(encoding="utf-8"))
+    new_names = {r["name"] for r in new["rows"]}
+    old_names = {r["name"] for r in r79["rows"]}
+    assert sorted(new_names - old_names) == ["GRC_Claw", "aer-1(gitlab)", "agent-receipt-kit",
+                                             "agent-receipt-verify", "agentreceipt",
+                                             "aptos-inference-sdk", "credo-ts(OpenWallet)",
+                                             "credo-ts-internal", "getstub/recipes",
+                                             "receiptchain", "sar-envelope", "sar-sdk"]
+    assert old_names - new_names == set()
+    assert len(new["rows"]) == 32
 
 
 def test_the_delta_on_disk_matches_a_fresh_computation():
     d = json.loads(DELTA.read_text(encoding="utf-8"))
-    fresh = sd.diff(*sd.load(BASE), *sd.load(NEW))
-    assert d == fresh, "the recorded delta is not what the two snapshots produce"
+    fresh = sd.diff(*sd.load(BASE), *sd.load(R79))
+    assert d == fresh, "the round-79 delta is not what base and the 20-row snapshot produce"
+
+
+def test_the_round_85_delta_on_disk_matches_a_fresh_computation():
+    d = json.loads(DELTA85.read_text(encoding="utf-8"))
+    fresh = sd.diff(*sd.load(R79), *sd.load(NEW))
+    assert d == fresh, "the round-85 delta is not what the 20-row and 32-row snapshots produce"
 
 
 def test_this_delta_is_an_addition_not_a_score_movement():
@@ -63,6 +88,11 @@ def test_this_delta_is_an_addition_not_a_score_movement():
     assert sorted(d["only_in_new"]) == ["ATTEST(attestlayer)", "scvd"]
     assert d["only_in_old"] == []
     assert not [r for r in d["rows"] if r["state"] == "score_changed"]
+    d85 = json.loads(DELTA85.read_text(encoding="utf-8"))
+    assert sd.verdict(d85) == "OBJECT_SET_CHANGED"
+    assert len(d85["only_in_new"]) == 12 and d85["only_in_old"] == []
+    assert not [r for r in d85["rows"] if r["state"] == "score_changed"], \
+        "adding objects may not move a score: any change here is a re-measure, and belongs in its own step"
 
 
 def test_the_promoted_useorgx_row_keeps_its_round_69_number():

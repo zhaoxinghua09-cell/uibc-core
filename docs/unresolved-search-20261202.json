@@ -75,6 +75,24 @@
     "repository address did not resolve"
    ],
    "note": "round 73 found it on PyPI with a real test suite but no repository address; round 79 re-checked and it still does not resolve. On record as unresolved so it cannot quietly vanish."
+  },
+  {
+   "name": "agentreceipt",
+   "query": "npm registry search hit for the package @agent-receipt/cli, whose repository field named https://github.com/Ayushpund/agentreceipt; then GET api.github.com/repos/... and git ls-remote on 2026-12-02",
+   "verdict": "no_public_address",
+   "found": [
+    "https://github.com/Ayushpund/agentreceipt"
+   ],
+   "note": "the address the package points at is not publicly readable: the API answers 404 and a clone stops at \"could not read Username\". Private or deleted, so it stays on record with no score rather than being dropped or scored as zero."
+  },
+  {
+   "name": "credo-ts-internal",
+   "query": "npm registry search hit for the package @veridid/poe, whose repository field named https://github.com/VeriDID/credo-ts-internal; then GET api.github.com/repos/... and git ls-remote on 2026-12-02",
+   "verdict": "no_public_address",
+   "found": [
+    "https://github.com/VeriDID/credo-ts-internal"
+   ],
+   "note": "the address the package points at is not publicly readable: the API answers 404 and a clone stops at \"could not read Username\". Private or deleted, so it stays on record with no score rather than being dropped or scored as zero."
   }
  ],
  "proposals": [

@@ -1966,6 +1966,7 @@ tests/test_auditor_trust.py
 tests/test_authority_age.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_axis_provenance.py
 tests/test_axis_registry.py
 tests/test_axis_snapshot.py
 tests/test_base_image_pin.py

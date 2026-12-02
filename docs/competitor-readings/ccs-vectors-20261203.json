@@ -72,5 +72,14 @@
   "what_it_means": "their envelope is pretty-printed and non-canonical by our strict parser while their signed_payload string is canonical; a verifier that requires canonical envelopes rejects their valid receipt, a verifier that does not require a canonical payload accepts a padded one. Our gates keep the two apart and G1 is recorded as non-deciding",
   "reading_file": "docs/ccs-detached-sig-gate-order.json"
  },
- "reading_file_3": "docs/ccs-detached-sig-gate-order.json"
+ "reading_file_3": "docs/ccs-detached-sig-gate-order.json",
+ "semantic_reading_this_round_4": {
+  "what_changed": "the detached-signature judgement moved out of tools/ into uibc_core/receipt_only.py, a read-only entry that does not touch the package verifier",
+  "their_corpus_replayed_on_it": "4/4 shapes; four distinct verdicts (SELF_DECLARED_KEY_MATCHES, PAYLOAD_UNPARSEABLE, INVALID_SIGNATURE, MISSING_SIGNATURE)",
+  "vocabulary_gap": "their FAIL collapses our PAYLOAD_UNPARSEABLE and INVALID_SIGNATURE; their ERROR is our MISSING_SIGNATURE with not_judged true",
+  "caveat_carried_on_every_path": "provenance: false, key_authenticated_by: 'public key embedded in the receipt' - minting a self-consistent receipt costs nothing",
+  "reading_file": "docs/ccs-detached-sig-entry.json",
+  "doc": "docs/RECEIPT-ONLY.md"
+ },
+ "reading_file_4": "docs/ccs-detached-sig-entry.json"
 }

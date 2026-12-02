@@ -1,3 +1,12 @@
+## 未发布 — 2026-12-3（把外来发现落进产品代码：`uibc_core.receipt_only`）
+
+- **新增了一个只读入口** `uibc_core/receipt_only.py::verify_detached_receipt(receipt, sig=None)`：吃「信封 + `<file>.sig` sidecar」这种形状，返回一份报告 dict。**不碰 `verify()`/`aee`/包路径**，两文件进、一 dict 出、不写盘、不联网。
+- **判决词不是 PASS/FAIL**：`SELF_DECLARED_KEY_MATCHES` / `ENVELOPE_UNPARSEABLE` / `NO_PAYLOAD_MEMBER` / `PAYLOAD_UNPARSEABLE` / `PAYLOAD_NOT_BODY` / `KEY_BINDING_MISMATCH` / `MISSING_SIGNATURE` / `INVALID_SIGNATURE`。他们的 `FAIL` 在我们这里分成两种（`PAYLOAD_UNPARSEABLE` 与 `INVALID_SIGNATURE`）——一种可以重取、一种只能重签。`not_judged` 是这层的机读形式：`MISSING_SIGNATURE` 与 `KEY_BINDING_MISMATCH` 都在里面。
+- **`provenance: false` 在成功路径上也照写**：密钥是收据自己带的，谁都能拿自己的密钥铸一份"自洽"的收据。所以最强的判决叫 `SELF_DECLARED_KEY_MATCHES`，不叫 VALID；报告每条都带 `key_authenticated_by`，调用方只读 verdict 也丢不掉这条限定。给密钥担保是包验器（pin / `--key`）的活，不是这个入口的活。
+- **两处规范化只观察不执行**：`observations.envelope_is_canonical` 与 `payload_is_canonical` 都记，但都不参与判决。理由来自 105/106 两轮的实测：验签前重新规范化会接受从未被签的载荷，要求信封规范化会拒掉他们协议认可的收据。有一条规定是硬执行——**签名只对 `signed_payload` 的原字符串验**。
+- **用他们的四例验了这层**：`docs/ccs-detached-sig-entry.json`，4/4 形状、四个互不相同的判决、`read_only: true`、`provenance_false_everywhere: true`。
+- **他们语料够不到的六个门自己造样本测**：任意密钥铸的收据仍读自述（`minting is free`）、谎报指纹停在 `KEY_BINDING_MISMATCH`、签后改本体停在 `PAYLOAD_NOT_BODY`、**加空格的载荷用规范字节签名 → `INVALID_SIGNATURE`**（这正是"重新规范化再验"会掉进去的坑）、重复成员 = `ENVELOPE_UNPARSEABLE`、32 字节签名是 `INVALID_SIGNATURE` 而非 `MISSING_SIGNATURE`。共 14 条测试。
+
 ## 未发布 — 2026-12-3（门序：4/4 是哪个门挣来的，以及严格门会带来的一个假阴性）
 
 - **上一轮的 4/4 只说明"判决对"，不说明"门对"**。同样的 FAIL 可以由"拒掉不规范的空白"产生，也可以由"签名对不上"产生；标签一致而理由不同，读者就被误导。新增 `tools/ccs_detached_sig_gate_order.py`，把他们四份收据按我们自己的门序走一遍：G1 信封字节是否 JCS 规范 → G2 能否解析（拒重复成员）→ G3 `signed_payload` 字符串对自身对象是否规范 → G4 载荷是否等于信封本体 → G5 指纹是否绑定 → G6 签名是否验过。

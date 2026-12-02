@@ -65,3 +65,17 @@
 | G6 签名对载荷原串验过 | 3/4 |
 
 结论：他们的**信封不规范、载荷规范**，而我们的严格门是针对包（package）的，不是针对收据的。把两者混同，代价是拒掉一份有效收据。读数：`docs/ccs-detached-sig-gate-order.json`。
+
+## 从工具搬进产品：`uibc_core.receipt_only`
+
+前两节在说判决与门序；这一节把它搬进会被调用的代码里。
+
+| 项 | 读数 |
+|---|---|
+| 入口 | `uibc_core.receipt_only.verify_detached_receipt(a, b)`，只读，不碰 `verify()`/包路径 |
+| 他们四例 | **4/4 形状对上**，判决互不相同：`SELF_DECLARED_KEY_MATCHES` / `PAYLOAD_UNPARSEABLE` / `INVALID_SIGNATURE` / `MISSING_SIGNATURE` |
+| 词表差异 | 他们的 `FAIL` 在我们这里分成两种原因；他们的 `ERROR` 对应我们的 `MISSING_SIGNATURE` 且 `not_judged: true` |
+| 不声称 | 成功路径也写 `provenance: false`——密钥是收据自带的，铸一份自洽收据是免费的 |
+| 自造六个门 | 谎报指纹 / 签后改本体 / 加空格载荷 / 重复成员 / 短签名 / 任意密钥铸造，14 条测试全绿 |
+
+读数：`docs/ccs-detached-sig-entry.json`；说明：`docs/RECEIPT-ONLY.md`。

@@ -1,0 +1,79 @@
+{
+  "corpus": "ccs-conformance-vectors / detached-sig-v1",
+  "distinct_verdicts": [
+    "INVALID_SIGNATURE",
+    "MISSING_SIGNATURE",
+    "PAYLOAD_UNPARSEABLE",
+    "SELF_DECLARED_KEY_MATCHES"
+  ],
+  "entry": "uibc_core.receipt_only.verify_detached_receipt",
+  "not_judged_is_machine_readable": [
+    "detached-missing-sig.json"
+  ],
+  "provenance_false_everywhere": true,
+  "read_only": true,
+  "reading": "Their vocabulary has three words for four outcomes; ours has four verdicts and an explicit not_judged flag on top. That is why matching their labels was never the whole claim: PAYLOAD_UNPARSEABLE and INVALID_SIGNATURE are both FAIL to them, and a caller needs to tell them apart because one can be re-fetched and the other can only be re-signed.",
+  "rows": [
+    {
+      "case": "detached-allow.json",
+      "detail": "signature verifies over the stored payload; key is self-declared, not vouched for",
+      "key_authenticated_by": "public key embedded in the receipt",
+      "matches_expected_shape": true,
+      "not_judged": false,
+      "observations": {
+        "envelope_is_canonical": false,
+        "key_fingerprint": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+        "payload_is_canonical": true
+      },
+      "our_verdict": "SELF_DECLARED_KEY_MATCHES",
+      "provenance": false,
+      "their_label": "PASS"
+    },
+    {
+      "case": "detached-payload-tamper.json",
+      "detail": "signed_payload is not JSON: Expecting ',' delimiter: line 1 column 634 (char 633)",
+      "key_authenticated_by": "public key embedded in the receipt",
+      "matches_expected_shape": true,
+      "not_judged": false,
+      "observations": {
+        "envelope_is_canonical": false
+      },
+      "our_verdict": "PAYLOAD_UNPARSEABLE",
+      "provenance": false,
+      "their_label": "FAIL"
+    },
+    {
+      "case": "detached-sig-tamper.json",
+      "detail": "signature does not verify over the signed_payload string",
+      "key_authenticated_by": "public key embedded in the receipt",
+      "matches_expected_shape": true,
+      "not_judged": false,
+      "observations": {
+        "envelope_is_canonical": false,
+        "key_fingerprint": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+        "payload_is_canonical": true
+      },
+      "our_verdict": "INVALID_SIGNATURE",
+      "provenance": false,
+      "their_label": "FAIL"
+    },
+    {
+      "case": "detached-missing-sig.json",
+      "detail": "no sidecar at detached-missing-sig.json.sig",
+      "key_authenticated_by": "public key embedded in the receipt",
+      "matches_expected_shape": true,
+      "not_judged": true,
+      "observations": {
+        "envelope_is_canonical": false,
+        "key_fingerprint": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+        "payload_is_canonical": true
+      },
+      "our_verdict": "MISSING_SIGNATURE",
+      "provenance": false,
+      "their_label": "ERROR"
+    }
+  ],
+  "shape_matches": "4/4",
+  "their_labels_total": 3,
+  "verdicts_total": 4
+}

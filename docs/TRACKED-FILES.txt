@@ -1212,6 +1212,7 @@ docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
 docs/RECEIPT-FORMAT.md
+docs/RECEIPT-ONLY.md
 docs/REFS-DIRECT.md
 docs/REGISTRY-CENSUS.json
 docs/REGISTRY-CENSUS.md
@@ -1298,6 +1299,7 @@ docs/candidate-score-useorgx.json
 docs/canonicalize-threeway.json
 docs/ccs-canonicalization-crossrun.json
 docs/ccs-detached-sig-crossrun.json
+docs/ccs-detached-sig-entry.json
 docs/ccs-detached-sig-gate-order.json
 docs/citation-kit.md
 docs/cites.json
@@ -2229,6 +2231,7 @@ tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
 tests/test_receipt_node_parity.py
+tests/test_receipt_only.py
 tests/test_receipt_view.py
 tests/test_recheck.py
 tests/test_records_surface.py
@@ -2395,6 +2398,7 @@ tools/build_zipapp.py
 tools/canonicalize_threeway.py
 tools/ccs_canonicalization_crossrun.py
 tools/ccs_detached_sig_crossrun.py
+tools/ccs_detached_sig_entry.py
 tools/ccs_detached_sig_gate_order.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
@@ -2703,6 +2707,7 @@ uibc_core/merkle.py
 uibc_core/neutral_anchor.py
 uibc_core/phantom.py
 uibc_core/policy.py
+uibc_core/receipt_only.py
 uibc_core/records.py
 uibc_core/refusal_reason.py
 uibc_core/revocation_delta.py

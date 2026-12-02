@@ -23,12 +23,35 @@
   "note": "most of those 81 are the checker's own self-checks; they do not add up with our 20"
  },
  "not_run": [
-  "detached-sig-v1",
   "mustfail-v1",
   "l3-rollback-evidence-v0.1",
-  "v1.4.0-conformance"
+  "v1.4.0-conformance",
+  "v1.1.20",
+  "v1.3.0"
  ],
- "why_not_run": "those four sets assert their CCS admission semantics, not the canonicalisation layer our primitives implement",
+ "why_not_run": "those sets assert their CCS admission semantics (schema, latency, cost, security classes, rollback evidence), not the signature/canonicalisation layer our primitives implement",
  "reading_file": "docs/ccs-canonicalization-crossrun.json",
- "provenance_note": "docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md (their own README.md left byte-identical, verified by their manifest)"
+ "provenance_note": "docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md (their own README.md left byte-identical, verified by their manifest)",
+ "semantic_reading_this_round_2": {
+  "corpus": "vectors/detached-sig-v1 (4 cases, 7 manifest-pinned files)",
+  "command": "python3 tools/ccs_detached_sig_crossrun.py --out docs/ccs-detached-sig-crossrun.json",
+  "verdicts": "4/4 match their normative labels (PASS, FAIL, FAIL, ERROR)",
+  "manifest": "7/7 pinned and verified; no third-party file unpinned",
+  "cross_case_controls": [
+   "allow and payload-tamper ship a byte-identical sidecar",
+   "the same signature separates them, so the difference is the payload not the key",
+   "sig-tamper keeps the allow payload byte-identical and only the 64-byte signature differs"
+  ],
+  "what_this_slice_proves_for_us": "a detached signature over an exact signed_payload string is judgeable with our own Ed25519 and JCS: their payload member is JCS-canonical by our canonicaliser (3/3 parsable cases), and their key fingerprint is a 128-bit prefix of sha256 of the same SubjectPublicKeyInfo we compute",
+  "defect_in_their_own_house": "the payload-tamper case is one extra byte appended to signed_payload, so the member stops being JSON; a verifier that gates on 'does the payload parse' rejects it without ever touching the signature and cannot tell this from a forged one",
+  "not_run": [
+   "mustfail-v1",
+   "l3-rollback-evidence-v0.1",
+   "v1.4.0-conformance",
+   "v1.1.20",
+   "v1.3.0"
+  ]
+ },
+ "reading_file_2": "docs/ccs-detached-sig-crossrun.json",
+ "provenance_note_2": "docs/foreign-vectors/ccs-detached-sig-v1/PROVENANCE.md"
 }

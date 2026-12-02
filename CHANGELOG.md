@@ -1,3 +1,13 @@
+## 未发布 — 2026-12-3（第三份语料的第二片：detached-sig，4/4）
+
+- **同一份语料的下一片**：`ccs-conformance-vectors` 的 `vectors/detached-sig-v1`（4 案例、7 个 manifest 钉住的文件）。上一轮跑的是规范化那一层，这一片跑的是**分离签名**那一层——收据里不带签名，签名在 `<file>.sig` sidecar 里，覆盖 `signed_payload` 的**原字符串**。
+- **4/4 复现他们的规范标签**：`allow` PASS、`payload-tamper` FAIL、`sig-tamper` FAIL、`missing-sig` **ERROR**。判别器全是我们自己的：`uibc_core.ed25519` 验签、`uibc_core.canonical.canonicalize` 判 payload 与收据本体是否一致。
+- **ERROR 不等于 FAIL**：缺 sidecar 是"判不了"，不是"判了并拒绝"。工具把两者分开，测试里专门钉住这一条——把 ERROR 记成拒绝，和把 UNKNOWN 记成 PASS 是同一类错。
+- **两种篡改结构上无法区分**：篡改后的 payload 仍是 1463 字节的收据、篡改后的签名仍是 64 字节 base64。只有 Ed25519 判据能把它们分开；跨案例控制还证明了 `allow` 与 `payload-tamper` 发的是**字节相同的 sidecar**，所以差别在载荷、不在密钥。
+- **他们自己的一处细节**：`payload-tamper` 不是改某个值，而是给 `signed_payload` **末尾多一个字节**，于是这个成员不再是 JSON。好处是坏样本确实坏；代价是——凡是先判"payload 能不能 parse"的验器，会在不碰签名的前提下拒掉它，因而**分不出这跟伪造的区别**。
+- **顺带两个正面读数**：他们三份可解析案例的 `signed_payload` 用我们的 JCS 重算**逐字节相同**（说明"签字符串、别重新规范化"这条对他们成立）；他们的 `public_key_fingerprint` 是同一份 SubjectPublicKeyInfo 的 `sha256` 的 **128 位前缀**，我们重算对得上，不是照抄。
+- **没跑的仍写明**：`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance`、`v1.1.20`、`v1.3.0` 考的是他们 CCS 的准入语义，不跑就不写跑过。
+
 ## 未发布 — 2026-12-3（第三份语料：对抗性向量集，20/20，manifest 16/16）
 
 - **第三份外来语料**：`ccs-conformance-vectors`（`DSHCorrectover`，公开仓 @ `3b6f803`，CC0 / 检查器 MIT）。之前它在尺子上是 4/4，但**从没被语义跑过**；这一轮跑了它的 `canonicalization-v1`。

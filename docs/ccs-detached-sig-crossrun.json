@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "case": "detached-allow.json",
+      "der_bytes": 44,
+      "expected": "PASS",
+      "fingerprint_declared": "sha256:34b64b122ae754d371760b3fd18ddff2",
+      "fingerprint_full": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+      "has_inline_signature": false,
+      "has_signed_payload_member": true,
+      "key_binding_match": true,
+      "key_bytes": 32,
+      "matches_expected": true,
+      "payload_equals_body": true,
+      "payload_is_our_canonical_body": true,
+      "payload_parses_as_json": true,
+      "payload_sha256": "d985f8c5ce13799a7fb20b4a472a569080d0fdd5fc58f0dcb9859b7211914e08",
+      "sig_bytes": 64,
+      "sig_sha256": "573f2b1fd2c62207936f776943214e6dfb51ca68de1fdd3af3676ff51bfedbc9",
+      "signature_verifies": true,
+      "verdict": "PASS"
+    },
+    {
+      "case": "detached-payload-tamper.json",
+      "der_bytes": 44,
+      "expected": "FAIL",
+      "fingerprint_declared": "sha256:34b64b122ae754d371760b3fd18ddff2",
+      "fingerprint_full": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+      "has_inline_signature": false,
+      "has_signed_payload_member": true,
+      "key_binding_match": true,
+      "key_bytes": 32,
+      "matches_expected": true,
+      "payload_parses_as_json": false,
+      "payload_sha256": "7665d29ae6ec015a2d59ccfb7327453f8f297ddcebf905da6ac3288e02a1b144",
+      "payload_tail": "ff2\"}0",
+      "sig_bytes": 64,
+      "sig_sha256": "573f2b1fd2c62207936f776943214e6dfb51ca68de1fdd3af3676ff51bfedbc9",
+      "signature_verifies": false,
+      "verdict": "FAIL"
+    },
+    {
+      "case": "detached-sig-tamper.json",
+      "der_bytes": 44,
+      "expected": "FAIL",
+      "fingerprint_declared": "sha256:34b64b122ae754d371760b3fd18ddff2",
+      "fingerprint_full": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+      "has_inline_signature": false,
+      "has_signed_payload_member": true,
+      "key_binding_match": true,
+      "key_bytes": 32,
+      "matches_expected": true,
+      "payload_equals_body": true,
+      "payload_is_our_canonical_body": true,
+      "payload_parses_as_json": true,
+      "payload_sha256": "d985f8c5ce13799a7fb20b4a472a569080d0fdd5fc58f0dcb9859b7211914e08",
+      "sig_bytes": 64,
+      "sig_sha256": "03b8970873cc2980da28d30a3fe13f36e2790cbb72f892858c3c7445549233e6",
+      "signature_verifies": false,
+      "verdict": "FAIL"
+    },
+    {
+      "case": "detached-missing-sig.json",
+      "der_bytes": 44,
+      "error": "no sidecar file",
+      "expected": "ERROR",
+      "fingerprint_declared": "sha256:34b64b122ae754d371760b3fd18ddff2",
+      "fingerprint_full": "sha256:34b64b122ae754d371760b3fd18ddff2b34cd89409055e347687df4db43b60f3",
+      "has_inline_signature": false,
+      "has_signed_payload_member": true,
+      "key_binding_match": true,
+      "key_bytes": 32,
+      "matches_expected": true,
+      "payload_equals_body": true,
+      "payload_is_our_canonical_body": true,
+      "payload_parses_as_json": true,
+      "payload_sha256": "d985f8c5ce13799a7fb20b4a472a569080d0fdd5fc58f0dcb9859b7211914e08",
+      "signature_verifies": null,
+      "verdict": "ERROR"
+    }
+  ],
+  "cases_match_expected": "4/4",
+  "corpus": "ccs-conformance-vectors / detached-sig-v1",
+  "cross_case_control": {
+    "allow_and_payload_tamper_share_sidecar": true,
+    "payloads_differ": true,
+    "same_sidecar_verdicts_differ": true,
+    "sig_tamper_payload_equals_allow": true
+  },
+  "cross_case_ok": true,
+  "manifest": {
+    "pinned_ok": 7,
+    "pinned_total": 7,
+    "problems": [],
+    "self_unpinned": [
+      "PROVENANCE.md",
+      "manifest.json"
+    ]
+  },
+  "note": "PASS/FAIL/ERROR are their own normative labels; we reproduce them with our Ed25519 and our JCS. ERROR means the receipt cannot be judged, which is weaker than FAIL and must not be counted as a rejection.",
+  "upstream_head": "3b6f8032cb8a6736f1e052e629eae22341a945f0"
+}

@@ -1297,6 +1297,7 @@ docs/axis-thin-audit.json
 docs/candidate-score-useorgx.json
 docs/canonicalize-threeway.json
 docs/ccs-canonicalization-crossrun.json
+docs/ccs-detached-sig-crossrun.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1400,6 +1401,15 @@ docs/foreign-vectors/ccs-canonicalization-v1/pluszero/confusion-string-as-number
 docs/foreign-vectors/ccs-canonicalization-v1/pluszero/expected.json
 docs/foreign-vectors/ccs-canonicalization-v1/pluszero/input.json
 docs/foreign-vectors/ccs-canonicalization-v1/pluszero/signature.sig
+docs/foreign-vectors/ccs-detached-sig-v1/PROVENANCE.md
+docs/foreign-vectors/ccs-detached-sig-v1/detached-allow.json
+docs/foreign-vectors/ccs-detached-sig-v1/detached-allow.json.sig
+docs/foreign-vectors/ccs-detached-sig-v1/detached-missing-sig.json
+docs/foreign-vectors/ccs-detached-sig-v1/detached-payload-tamper.json
+docs/foreign-vectors/ccs-detached-sig-v1/detached-payload-tamper.json.sig
+docs/foreign-vectors/ccs-detached-sig-v1/detached-sig-tamper.json
+docs/foreign-vectors/ccs-detached-sig-v1/detached-sig-tamper.json.sig
+docs/foreign-vectors/ccs-detached-sig-v1/manifest.json
 docs/foreign-vectors/chirindo-vectors-v1.json
 docs/foreign-vectors/crosswalk.md
 docs/gateway-conformance-0174.html
@@ -2060,6 +2070,7 @@ tests/test_bundle_builder_args.py
 tests/test_candidate_score.py
 tests/test_canonicalize_threeway.py
 tests/test_ccs_canonicalization_crossrun.py
+tests/test_ccs_detached_sig_crossrun.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2381,6 +2392,7 @@ tools/build_upstream_ledger.py
 tools/build_zipapp.py
 tools/canonicalize_threeway.py
 tools/ccs_canonicalization_crossrun.py
+tools/ccs_detached_sig_crossrun.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py

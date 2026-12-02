@@ -1,0 +1,29 @@
+# Errata
+
+Corrections to numbers this repository has already published. One entry per error, added
+when the error is found, never removed. `tests/test_errata.py` checks that each entry names
+the round it corrects, the wrong value, the right value, and the file the right value can be
+checked against.
+
+## E1 — round 69 named the wrong repository as the 4/4
+
+- **found in**: round 70, while rendering `docs/AXIS-BOARD.md` from the two source files
+- **wrong**: the round-69 briefing and board said `ccf(Microsoft)` scored **4/4**, and used
+  it as the table's ceiling row
+- **right**: `ccf(Microsoft)` scores **2/4** (2761 files, 17 CI workflows, no corpus
+  directory at the four names, head `5c17f9e15618`). The only 4/4 is
+  `ccs-vectors(第三方: 守规向量集)` (662 files, 2 CI, 299 corpus files, head `3b6f8032cb8a`).
+- **check against**: `docs/repro-axis-snapshot.json` rows, and the rendered `docs/AXIS-BOARD.md`
+- **why it happened**: two names differing by one letter, read from a fact table instead of
+  from the JSON that holds the readings. The count "four objects at 3/4 or above" was
+  right; the attribution was not.
+- **what it did not change**: this repository's own 3/4, and the statement that "全面超越"
+  is not a conclusion. It does change the ordering: 3/4 is third equal, not second.
+
+## E2 — round 69's comparison line omitted that the board now exists
+
+- **found in**: round 70
+- **wrong**: the round-69 briefing invited the reader to hold two documents open and compare
+- **right**: `docs/AXIS-BOARD.md` is generated from both sources with `--check`; the two
+  documents are still the sources of truth, the board is only a view
+- **check against**: `python tools/render_axis_board.py --check`

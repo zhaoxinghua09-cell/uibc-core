@@ -1096,6 +1096,7 @@ docs/ARCHIVE-BASELINE.json
 docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
+docs/AXIS-BOARD.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
 docs/BINDING.md
@@ -1151,6 +1152,7 @@ docs/DIDCN-PROBE.md
 docs/DISPOSITIONS.md
 docs/ECOSYSTEM-MAP.md
 docs/EQMS-SAMPLE.md
+docs/ERRATA.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
 docs/EXIT-CODES.md
@@ -1356,6 +1358,7 @@ docs/refs-report.json
 docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
+docs/self-remeasure-20261202.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt
@@ -2063,6 +2066,7 @@ tests/test_doc_facts_cite.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
+tests/test_errata.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
 tests/test_external_crypto.py
@@ -2500,6 +2504,7 @@ tools/refs_check.py
 tools/registry_census.py
 tools/release_lab_bundle.py
 tools/release_status.py
+tools/render_axis_board.py
 tools/render_bid_binary_layout.py
 tools/render_outsider_board.py
 tools/replay_bundle.py

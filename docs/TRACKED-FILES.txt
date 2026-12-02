@@ -1296,6 +1296,9 @@ docs/assurance/far-profile.json
 docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
+docs/candidate-dispositions-20261202.json
+docs/candidate-queue.json
+docs/candidate-scan-20261202.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -2009,6 +2012,7 @@ tests/test_bid_vectors.py
 tests/test_binding_note.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
+tests/test_candidate_scan.py
 tests/test_candidate_score.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
@@ -2330,6 +2334,7 @@ tools/build_thesis_tables.py
 tools/build_translog_explorer.py
 tools/build_upstream_ledger.py
 tools/build_zipapp.py
+tools/candidate_scan.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py

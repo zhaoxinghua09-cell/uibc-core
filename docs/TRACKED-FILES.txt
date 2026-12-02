@@ -1170,6 +1170,7 @@ docs/GROUNDS.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
 docs/IMPLEMENTATION-STATUS.md
+docs/INDEPENDENT-GRADE.md
 docs/INTEROP-MATRIX.md
 docs/INTEROP-REQUEST.md
 docs/INTEROP-ZAMBO.md
@@ -1348,6 +1349,7 @@ docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
+docs/independent-grade.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
@@ -2100,6 +2102,7 @@ tests/test_grounds_page.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
+tests/test_independent_grading.py
 tests/test_independent_value_level.py
 tests/test_interop_dsse_external.py
 tests/test_interop_intoto.py
@@ -2407,6 +2410,7 @@ tools/gen-sbom.py
 tools/gen_must_index.py
 tools/gh_api.py
 tools/guardrail_shim.py
+tools/independent_grading.py
 tools/interop/README.md
 tools/interop/dsse_external_check.py
 tools/interop/intoto_receipt.py

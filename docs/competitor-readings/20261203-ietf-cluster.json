@@ -1,0 +1,49 @@
+{
+ "what": "a cluster found by search on 2026-12-03 that the registry did not hold: five neighbours whose public text makes the same claim this repository makes",
+ "date": "2026-12-03",
+ "why_it_matters": "Until today the sentence 'no registered neighbour publishes independently recomputable evidence plus a frozen conformance corpus' was true of the registry and false of the world. These five are the world.",
+ "objects": [
+  {
+   "name": "IETF evidence.action (msebenzi)",
+   "url": "https://datatracker.ietf.org/doc/draft-msebenzi-evidence-action/",
+   "claim": "post-hoc, independently recomputable evidence records for agent actions; tri-state VALID / INVALID / UNVERIFIABLE; conformance-vector discipline for byte-level agreement; 'deliberately states what an evidence record does not prove'",
+   "overlap_with_us": "the tri-state verdict and the frozen corpus are our S1..S12 + conformance/ shape; the 'what it does not prove' section is our limit discipline",
+   "difference_we_can_defend": "a draft specifies a format; this repository ships the format plus three independent implementations, a sealed evidence index and a lifecycle checkpoint",
+   "measured": false
+  },
+  {
+   "name": "IETF accountability composition (sato)",
+   "url": "https://www.ietf.org/archive/id/draft-mih-sato-agent-accountability-composition-00.txt",
+   "claim": "a shared conformance-vector suite any profile can be tested against; SCITT-registered anchored tier so a party trusting neither agent nor operator can verify",
+   "overlap_with_us": "shared vectors + anchoring is our conformance corpus + OTS receipt",
+   "difference_we_can_defend": "they compose profiles and point at SCITT; we run one profile end to end with a receipt a stranger can re-run today",
+   "measured": false
+  },
+  {
+   "name": "IETF CCS (correctover)",
+   "url": "https://datatracker.ietf.org/doc/draft-correctover-ccs/",
+   "claim": "seven runtime verification dimensions; Ed25519 receipts; three outcomes; normative conformance vectors CV-001..",
+   "overlap_with_us": "their conformance-vector repository is already row ccs-vectors in our ruler, measured 4/4 - the one object that ties this repository",
+   "difference_we_can_defend": "CCS is a runtime gate on tool calls; this repository is a post-hoc, offline-verifiable evidence pipeline. Different question, not a better one.",
+   "measured": "ccs-vectors 4/4 on 2026-12-03; the draft itself is not a repository and cannot be measured by the ruler"
+  },
+  {
+   "name": "scvd.store",
+   "url": "https://scvd.store/skill.md",
+   "claim": "a conformance desk: POST any third party's signed offer or receipt, get parse/schema/signature/liveness verdict; publishes known-good and known-bad vectors at /.well-known/conformance/offer-receipt-vectors.json; MIT offline verifier on npm (x402-verify)",
+   "overlap_with_us": "vectors + offline verifier + 'every verdict states what it cannot tell you'",
+   "difference_we_can_defend": "it verifies x402 payment offers; our corpus is evidence packages and our subject is the claim, not the payment",
+   "measured": false
+  },
+  {
+   "name": "agent-receipts (npm)",
+   "url": "https://www.npmjs.com/package/agent-receipts-cli",
+   "claim": "Action Receipt Protocol: Ed25519 signed receipts, '8 conformance test vectors and a Python reference implementation,' JSONL + SQLite storage, MCP proxy",
+   "overlap_with_us": "signed receipts + vectors + a second reference implementation in another language",
+   "difference_we_can_defend": "two implementations of the same spec, not two implementations that must agree on the same corpus; no evidence index, no checkpoint head, no anchored receipt",
+   "repo": "the metadata names github.com/agent-viscro/agent-receipts; git ls-remote on 2026-12-03 asked for credentials, i.e. not publicly readable - so it is registered from npm only",
+   "measured": false
+  }
+ ],
+ "limit": "read from their published pages, not from their code. Nothing here is a score; the ruler needs a tree and three of these five are documents, not trees."
+}

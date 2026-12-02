@@ -94,9 +94,9 @@
   },
   {
    "name": "duvera",
-   "url": null,
+   "url": "https://duvera.ai",
    "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "reason": "hosted MCP gateway, 52 tools, 'signed, verifiable receipts', verified publisher in the MCP Registry, working at last check 2026-11-14. Reachable, but it is a service, not a tree: the four-file ruler cannot measure it. The earlier reason 'no public address recorded' was simply wrong.",
    "first_seen": "2026-11-29"
   },
   {
@@ -156,6 +156,41 @@
    "discovered_via": "repository audit document, 2026-12-03",
    "score": 3,
    "head": "195e5a607ab2"
+  },
+  {
+   "name": "IETF evidence.action (msebenzi)",
+   "url": "https://datatracker.ietf.org/doc/draft-msebenzi-evidence-action/",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document, not a tree - the ruler has nothing to count. Claims independently recomputable evidence records with a frozen corpus; see docs/competitor-readings/20261203-ietf-cluster.json",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "IETF accountability composition (sato)",
+   "url": "https://www.ietf.org/archive/id/draft-mih-sato-agent-accountability-composition-00.txt",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document. Specifies a shared conformance-vector suite across profiles plus a SCITT-anchored tier",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "IETF CCS (correctover)",
+   "url": "https://datatracker.ietf.org/doc/draft-correctover-ccs/",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document. Its conformance-vector repository is already measured here as ccs-vectors (4/4, the one object that ties this repository)",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "scvd.store",
+   "url": "https://scvd.store/skill.md",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a service with a public vector set and an MIT offline verifier on npm (x402-verify), no public source tree - the ruler cannot measure it",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "agent-receipts (npm)",
+   "url": "https://www.npmjs.com/package/agent-receipts-cli",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; npm package claims 8 conformance vectors and a Python reference implementation. The GitHub repository named in its metadata asked for credentials on ls-remote, so it is on record from npm only",
+   "first_seen": "2026-12-03"
   }
  ]
 }

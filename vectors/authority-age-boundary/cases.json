@@ -848,6 +848,123 @@
    "expect_state": "CHANGED",
    "expect_outcome": "refused",
    "expect_reason": "authority_revoked"
+  },
+  {
+   "id": "abs-two-links-one-unanswered",
+   "kind": "decision",
+   "spec": "one declared authority never answered",
+   "why": "a profile that names two links and answers one is unresolved, not fresh: the missing link is INCONCLUSIVE",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {
+    "a": "2026-11-24T08:00:30Z"
+   },
+   "bounds": {
+    "a": 60,
+    "b": 60
+   },
+   "expect_state": "INCONCLUSIVE",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-unanswered-beside-stale",
+   "kind": "decision",
+   "spec": "one unanswered link beside one over-age link",
+   "why": "worst wins: an over-age answer fails even while another authority never answered",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {
+    "a": "2026-11-24T07:59:00Z"
+   },
+   "bounds": {
+    "a": 60,
+    "b": 60
+   },
+   "expect_state": "FAIL",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-all-unanswered",
+   "kind": "decision",
+   "spec": "two declared authorities, no answers at all",
+   "why": "nothing was asked of anybody; that is unresolved twice over, and certainly not a pass",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {},
+   "bounds": {
+    "a": 60,
+    "b": 60
+   },
+   "expect_state": "INCONCLUSIVE",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-one-link-unanswered",
+   "kind": "decision",
+   "spec": "the single named authority never answered",
+   "why": "the negative control for the 2026-12-04 regression: iterating only over the answers made this case a PASS with zero rows",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {},
+   "bounds": {
+    "a": 60
+   },
+   "expect_state": "INCONCLUSIVE",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-three-links-middle-unanswered",
+   "kind": "decision",
+   "spec": "three links, the middle one silent",
+   "why": "a silent link in the middle is still a silent link; position does not make it optional",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {
+    "a": "2026-11-24T08:00:30Z",
+    "c": "2026-11-24T08:00:30Z"
+   },
+   "bounds": {
+    "a": 60,
+    "b": 60,
+    "c": 60
+   },
+   "expect_state": "INCONCLUSIVE",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-wildcard-bound-empty-profile",
+   "kind": "decision",
+   "spec": "a wildcard bound and no declared links at all",
+   "why": "a profile that names no link claims nothing, so there is nothing to be unresolved: vacuously PASS, and this case pins that reading rather than leaving it implied",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {},
+   "bounds": {
+    "*": 60
+   },
+   "expect_state": "PASS",
+   "validation_at": "2026-11-24T08:00:00Z"
+  },
+  {
+   "id": "abs-commit-unanswered",
+   "kind": "commit",
+   "spec": "commit-time recheck with one declared authority unanswered",
+   "why": "the action must not commit while an authority it named has not answered; refusal is the expected outcome",
+   "commit_at": "2026-11-24T08:01:00Z",
+   "answers": {
+    "a": "2026-11-24T08:00:30Z"
+   },
+   "bounds": {
+    "a": 60,
+    "b": 60
+   },
+   "expect_state": "CHANGED"
+  },
+  {
+   "id": "abs-commit-all-unanswered",
+   "kind": "commit",
+   "spec": "commit-time recheck with the only declared authority unanswered",
+   "why": "no answer at the commit instant is unknown, and unknown does not execute",
+   "commit_at": "2026-11-24T08:01:00Z",
+   "answers": {},
+   "bounds": {
+    "a": 60
+   },
+   "expect_state": "CHANGED"
   }
  ]
 }

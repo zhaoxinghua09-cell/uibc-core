@@ -137,11 +137,19 @@ def evaluate_links(answers_by_link, decision_at, bounds):
     majority: any FAIL gives FAIL; otherwise any INCONCLUSIVE gives
     INCONCLUSIVE; otherwise PASS. There is no path where an unexamined link
     contributes a pass.
+
+    A link named in ``bounds`` but absent from ``answers_by_link`` is evaluated
+    as unanswered (``None``), not skipped. Iterating only over the answers made
+    "we never asked" disappear from the record entirely: a profile that
+    declared two authorities and answered one came back PASS with a single row,
+    which is the aggregate rule above contradicted by its own implementation.
+    Measured 2026-12-04 on a two-link profile with one answer.
     """
+    named = {link for link in bounds if link != "*"}
     rows = []
-    for link in sorted(answers_by_link):
+    for link in sorted(set(answers_by_link) | named):
         bound = bounds.get(link, bounds.get("*"))
-        rows.append(check_link(answers_by_link[link], decision_at, bound, link=link))
+        rows.append(check_link(answers_by_link.get(link), decision_at, bound, link=link))
     states = [r["state"] for r in rows]
     if FAIL in states:
         overall = FAIL
@@ -277,7 +285,13 @@ def commit_recheck_from_history(histories, commit_at, bounds):
             continue
         answers[link] = status["answer_iat"]
     if answers:
-        age_eval = evaluate_links(answers, commit_at, bounds)
+        # Only the answered links go in: this function has already given every
+        # other link its own row and reason code above (revoked / unknown), so
+        # handing the full bounds here would charge a silent link twice - once
+        # as the reason we recorded and again as an age verdict.
+        age_eval = evaluate_links(answers, commit_at,
+                                  {k: v for k, v in bounds.items()
+                                   if k in answers or k == "*"})
         for row in age_eval["links"]:
             rows.append(row)
             if row["state"] == FAIL:

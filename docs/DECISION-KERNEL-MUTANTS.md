@@ -15,7 +15,7 @@ that means "this wrong rule is visible".
 
 | mutant | wrong reading | properties that refused it | satisfied decision vectors |
 | --- | --- | --- | --- |
-| `missing-counts-as-pass` | a missing answer is treated as fresh | 1 (`pass_means_answered`) | **0** |
+| `missing-counts-as-pass` | a missing answer is treated as fresh | 1 (`pass_means_answered`) | 4 |
 | `bound-is-exclusive` | exactly at the bound is refused | 1 (`boundary_at_the_bound_is_pass`) | 6 |
 | `future-answer-is-fresh` | an answer dated after the decision is fresh | 2 | 6 |
 | `age-ignored` | any answer at all passes, however old | 4 | 16 |
@@ -24,6 +24,13 @@ that means "this wrong rule is visible".
 
 Baseline: 17 proved, the required-refuted control still refuted, 0 vector
 disagreements, so the run is only counted after the unmutated encoding passes.
+
+**The middle column read 0 for `missing-counts-as-pass` when this table was first
+measured.** The absence family of vectors did not exist: every decision case
+supplied an answer, so no replay could see the wrong rule. That number was
+re-measured after the family was added (`vectors/authority-age-boundary/cases.json`,
+`abs-*`, 8 cases) and it is 4. The measurement is therefore not only a statement
+about the proofs; it is the thing that produced the vectors.
 
 ## What the table says that a summary would hide
 
@@ -61,5 +68,5 @@ python tools/prove_kernel_mutants.py --json
 ```
 
 Exit code 0 requires: the baseline proves all seventeen properties and refutes
-the control, the baseline agrees with all 39 vectors, and no mutant goes
+the control, the baseline agrees with all 45 vectors, and no mutant goes
 uncaught. Any of those failing is a red run, not a note.

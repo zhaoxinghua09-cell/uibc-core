@@ -1213,6 +1213,7 @@ docs/OUTSIDER-BOARD.html
 docs/OUTSIDER-FILES.txt
 docs/OUTSIDER-RERUN.md
 docs/OUTSIDER-RUN.md
+docs/PACKET-CHAIN.md
 docs/PAPER-EVIDENCE.md
 docs/PARITY-MATRIX.md
 docs/PARITY-SENSITIVITY.md
@@ -2152,6 +2153,7 @@ tests/test_outsider_entry.py
 tests/test_outsider_rerun.py
 tests/test_outward_receipt.py
 tests/test_own_corpus_measure.py
+tests/test_packet_chain.py
 tests/test_parity_audit.py
 tests/test_parity_board.py
 tests/test_parity_calibration.py
@@ -2546,6 +2548,7 @@ tools/run_authority_quorum.py
 tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/run_packet_chain.py
 tools/run_tlog_inclusion.py
 tools/score_candidate.py
 tools/sep2828_carriage.py
@@ -2648,6 +2651,7 @@ uibc_core/mcp_server.py
 uibc_core/memory.py
 uibc_core/merkle.py
 uibc_core/neutral_anchor.py
+uibc_core/packet_chain.py
 uibc_core/phantom.py
 uibc_core/policy.py
 uibc_core/records.py

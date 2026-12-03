@@ -1,6 +1,6 @@
 {
   "agrees": false,
-  "base": "1be320c5e4fa4f2ab0b7752e52cca49423f2bba4",
+  "base": "4b595f2fd604a26d6467b77f4229d24464a5bdb4",
   "base_is": "origin/main at the merge base with this branch",
   "base_verifier_versions": [
     "0.5.8"
@@ -349,11 +349,6 @@
           "check": "S6",
           "detail": "seal.json is not readable JSON: JSONDecodeError",
           "result": "FAIL"
-        },
-        {
-          "check": "S6",
-          "detail": "package unsigned: evidence chain is internally consistent but provenance is unattested",
-          "result": "INCONCLUSIVE"
         }
       ],
       "result": "FAIL",

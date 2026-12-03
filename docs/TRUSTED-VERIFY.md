@@ -6,7 +6,7 @@ The job grades this branch's conformance cases with the **base** tree's verifier
 python tools/trusted_verify.py --all
 ```
 
-Base pinned: `1be320c5e4fa` (origin/main at the merge base with this branch), base verifier version(s) 0.5.8.
+Base pinned: `4b595f2fd604` (origin/main at the merge base with this branch), base verifier version(s) 0.5.8.
 
 | case | base verifier says | manifest expects | agrees |
 |---|---|---|---|

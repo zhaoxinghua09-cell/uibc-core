@@ -355,6 +355,139 @@ def _sig_evidence(row: dict, receipt: dict, signing_path, key, key_bound, sig, r
 
 
 
+def _digest_of_receipt(receipt: dict) -> str:
+    """The digest a chain would name: JCS of the receipt without its signature."""
+    return _jcs_sha256({k: v for k, v in receipt.items() if k != "signature"})
+
+
+def _check_chain(case_dir: Path) -> dict:
+    """Chain relations, but only where their own `chain.json` declares an order.
+
+    Their receipts carry no `prev_receipt_digest` value at all: in every chain
+    negative that field is null, so "prev hash mismatch" cannot be read off a
+    receipt. What can be read is `chain.json`: the declared order, the first
+    sequence number, and the prev digest each position expects. Everything
+    below is from that file, and the consequence is stated rather than hidden —
+    no positive case ships a `chain.json`, so these rules are exercised only by
+    negatives, and the check reports itself as not validated by a positive.
+    """
+    chain_path = case_dir / "chain.json"
+    if not chain_path.exists():
+        return {"declared": False, "violations": [], "prev_digests_agree": None}
+    chain = json.loads(chain_path.read_text(encoding="utf-8"))
+    order = chain.get("order") or []
+    receipts = []
+    for name in order:
+        path = case_dir / name
+        if not path.exists():
+            return {"declared": True, "violations": ["chain names a missing receipt: " + name],
+                    "prev_digests_agree": None}
+        receipts.append(json.loads(path.read_text(encoding="utf-8")))
+    violations = []
+    first_sequence = chain.get("first_sequence")
+    sequences = [r.get("sequence") for r in receipts]
+    if first_sequence is not None and sequences and sequences[0] != first_sequence:
+        if chain.get("expects_predecessor"):
+            violations.append("no predecessor receipt in chain (first sequence %r, expected %r)"
+                              % (sequences[0], first_sequence))
+    for k in range(1, len(sequences)):
+        if not isinstance(sequences[k], int) or not isinstance(sequences[k - 1], int):
+            continue
+        if sequences[k] - sequences[k - 1] != 1:
+            violations.append("sequence gap: %r then %r" % (sequences[k - 1], sequences[k]))
+    traces = {r.get("trace_id") for r in receipts}
+    if len(traces) > 1:
+        violations.append("trace_id differ: " + ", ".join(sorted(str(t) for t in traces)))
+    agree = []
+    expected = chain.get("expected_prev_digests") or []
+    for k in range(1, min(len(expected), len(receipts))):
+        if expected[k] is None:
+            continue
+        want = str(expected[k]).split(":")[-1]
+        got = _digest_of_receipt(receipts[k - 1])
+        agree.append({"index": k, "expected": want, "computed": got, "match": want == got})
+        if want != got:
+            violations.append("prev digest at %d is %s, the receipt before it digests to %s"
+                              % (k, want[:16], got[:16]))
+    return {"declared": True, "violations": violations, "prev_digests_agree": agree}
+
+
+
+def _check_cross_field(case_dir: Path, receipt: dict) -> list:
+    """Three relations between a receipt and the files that ship beside it.
+
+    Each was derived from their stated reason plus what the case actually
+    contains, and each names whether a positive case exercises it:
+
+    - `verdict == "block"` requires a block envelope in the response body
+      (positive `02` ships exactly that, so this rule has a positive);
+    - `linked_l1_receipt_digest` must equal JCS-without-signature of the linked
+      L1 receipt (positives `06a`/`06b`/`06c` all satisfy it);
+    - a runtime context that says `sandbox: true` while its environment reads
+      `production` contradicts itself. Their `05b` states this in one sentence;
+      no positive ships a runtime context, so this one is exercised only by
+      its negative and is reported as such.
+    """
+    violations = []
+    body_path = case_dir / "response-body.json"
+    if receipt.get("verdict") == "block" and body_path.exists():
+        body = json.loads(body_path.read_text(encoding="utf-8"))
+        if not (isinstance(body, dict) and body.get("blocked") is True):
+            violations.append("deny verdict carries no block envelope {blocked: true, ...}")
+    linked = receipt.get("linked_l1_receipt_digest")
+    if isinstance(linked, str):
+        for name in ("linked-l1-receipt.json", "linked-l1-receipt-1.json"):
+            path = case_dir / name
+            if path.exists():
+                l1 = json.loads(path.read_text(encoding="utf-8"))
+                got = _digest_of_receipt(l1)
+                if str(linked).split(":")[-1] != got:
+                    violations.append("linked_l1_receipt_digest is %s, the linked L1 receipt digests to %s"
+                                      % (str(linked).split(":")[-1][:16], got[:16]))
+                break
+    for name in ("runtime-context.json", "runtime-context-1.json"):
+        path = case_dir / name
+        if not path.exists():
+            continue
+        context = json.loads(path.read_text(encoding="utf-8"))
+        sandbox = context.get("sandbox")
+        environment = str(context.get("environment") or "").lower()
+        if sandbox is True and environment in ("production", "prod"):
+            violations.append("sandbox flag not bound to principal: sandbox=true while environment=%r"
+                              % environment)
+        break
+    return violations
+
+
+
+VERDICT_TO_THEIR_GROUP = {
+    "STRUCTURE_INVALID": "structure",
+    "DECLARED_HASH_DISAGREES": "hash",
+    "TEMPORAL_INCONSISTENT": "timestamp",
+    "CROSS_FIELD_INCONSISTENT": "cross-field",
+    "CHAIN_BROKEN": "chain",
+    "DUPLICATE_NONCE": "chain",
+    "MALFORMED_NONCE": "structure",
+    "REFUSED_UNTRUSTED_ALGORITHM": "signature",
+    "SIGNATURE_INVALID": "signature",
+    "MISSING_SIGNATURE": "signature",
+    "RECEIPT_KEY_NOT_BOUND": "signature",
+    "JCS_MISMATCH": "signature",
+}
+
+
+def _our_reason_family(case: dict) -> str:
+    """Which of their named check groups our rejection belongs to, if any."""
+    for link in case["links"]:
+        if link["verdict"] != "SIGNED_AND_CANONICAL":
+            return VERDICT_TO_THEIR_GROUP.get(link["verdict"], "?")
+    if (case.get("chain_check") or {}).get("violations"):
+        return "chain"
+    if any(link.get("duplicate_nonce_of") for link in case["links"]):
+        return "chain"
+    return "?"
+
+
 def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -> dict:
     receipt = json.loads((case_dir / receipt_name).read_text(encoding="utf-8"))
     signing_path = _signing_input_for(case_dir, receipt_name)
@@ -376,6 +509,7 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
     hash_check = _check_hashes(case_dir, receipt, suffix)
     temporal_violations = _check_temporal(receipt)
     declared_violations, declared_verdict = _check_declared_rules(receipt)
+    cross_field_violations = _check_cross_field(case_dir, receipt)
 
     row = {
         "receipt": receipt_name,
@@ -384,6 +518,7 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
         "temporal_violations": temporal_violations,
         "nonce": receipt.get("nonce"),
         "declared_rule_violations": declared_violations,
+        "cross_field_violations": cross_field_violations,
         "signing_input": signing_path.name if signing_path else None,
         "key_source": key_source,
         "signature_source": sig_source,
@@ -404,6 +539,9 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
         return row
     if declared_violations:
         row["verdict"] = declared_verdict
+        return row
+    if cross_field_violations:
+        row["verdict"] = "CROSS_FIELD_INCONSISTENT"
         return row
     if not signing_path:
         row["verdict"] = "MISSING_SIGNING_INPUT"
@@ -491,9 +629,13 @@ def build() -> dict:
         expected = json.loads((case_dir / "expected.json").read_text(encoding="utf-8"))
         receipts = sorted(p.name for p in case_dir.iterdir() if RECEIPT_RE.match(p.name))
         links = [_judge_link(case_dir, name, schema) for name in receipts]
+        chain_check = _check_chain(case_dir)
         our_verdict = None
         if links:
             our_verdict = "valid" if all(link["verdict"] == "SIGNED_AND_CANONICAL" for link in links) else "invalid"
+            chain_violations = chain_check["violations"] if chain_check["declared"] else []
+            if chain_violations:
+                our_verdict = "invalid"
             replay_of = _check_duplicate_nonce(links) if our_verdict == "valid" else None
             if replay_of is not None:
                 our_verdict = "invalid"
@@ -511,13 +653,21 @@ def build() -> dict:
                 "groups_we_do_not_implement": missing_groups,
                 "receipts_found": len(receipts),
                 "links": links,
+                "chain_check": chain_check,
                 "our_verdict": our_verdict,
                 "agrees": our_verdict == expected["verdict"] if our_verdict else None,
+                "our_reason_family": _our_reason_family({"links": links, "chain_check": chain_check})
+                if our_verdict == "invalid" else None,
+                "reason_family_agrees": None,
                 "decisive_gap": _gap_groups({"their_named_check_groups": named}, expected)
                 if our_verdict != expected["verdict"] else [],
             }
         )
 
+    for c in cases:
+        fam = c.get("our_reason_family")
+        named = c.get("their_named_check_groups") or []
+        c["reason_family_agrees"] = (fam in named) if (fam and named) else None
     compared = [c for c in cases if c["our_verdict"]]
     agree = [c["case"] for c in compared if c["agrees"]]
     disagree = [c["case"] for c in compared if not c["agrees"]]
@@ -527,6 +677,8 @@ def build() -> dict:
     negatives = [c for c in compared if c["expected_verdict"] == "invalid"]
     neg_caught = [c["case"] for c in negatives if c["our_verdict"] == "invalid"]
     neg_admitted = [c["case"] for c in negatives if c["our_verdict"] == "valid"]
+    chains = [c for c in cases if c["chain_check"]["declared"]]
+    chain_prev_agree = [a for c in chains for a in (c["chain_check"]["prev_digests_agree"] or [])]
     coverage: dict = {}
     for c in cases:
         for link in c["links"]:
@@ -539,7 +691,8 @@ def build() -> dict:
                 if link["verdict"] != "SIGNED_AND_CANONICAL":
                     caught_breakdown[link["verdict"]] = caught_breakdown.get(link["verdict"], 0) + 1
             if not any(l["verdict"] != "SIGNED_AND_CANONICAL" for l in c["links"]):
-                caught_breakdown["DUPLICATE_NONCE"] = caught_breakdown.get("DUPLICATE_NONCE", 0) + 1
+                word = "CHAIN_BROKEN" if (c.get("chain_check") or {}).get("violations") else "DUPLICATE_NONCE"
+                caught_breakdown[word] = caught_breakdown.get(word, 0) + 1
     gap_counts: dict = {}
     for c in [n for n in negatives if not n["agrees"]]:
         for g in c["decisive_gap"] or ["（未命名）"]:
@@ -578,6 +731,15 @@ def build() -> dict:
         "gap_counts": gap_counts,
         "caught_by_link_verdict": caught_breakdown,
         "digest_coverage_by_links": coverage,
+        "reason_family_compared": sum(1 for c in cases if c["reason_family_agrees"] is not None),
+        "reason_family_agrees": sum(1 for c in cases if c["reason_family_agrees"] is True),
+        "reason_family_differs": [c["case"] for c in cases if c["reason_family_agrees"] is False],
+        "chain_cases": len(chains),
+        "chain_prev_digest_agrees": sum(1 for a in chain_prev_agree if a["match"]),
+        "chain_prev_digest_compared": len(chain_prev_agree),
+        "chain_rule_validated_by_a_positive": False,
+        "cross_field_rules_with_a_positive": ["deny-wants-block-envelope", "linked-l1-digest"],
+        "cross_field_rules_without_a_positive": ["sandbox-flag-vs-environment"],
         "digest_fields": list(DIGEST_INPUTS),
         "config_ttl_seconds_assumed": CONFIG_TTL_SECONDS,
         "schema": schema,
@@ -621,10 +783,9 @@ def render_md(doc: dict) -> str:
         "结构表不是抄他们散文，而是**从他们自己的 6 个正例里学出来的**：字段集合、每字段允许的类型、",
         "非负数值字段。学出来的表不可能错杀他们的正例（6/6 仍全过），它只能去拦那些键与类型离开这两种形状的负例。",
         "",
-        "但要说清代价：密码学正确 ≠ 一致性。剩下 %d 个负向只剩两族：链（前序收据、序列、trace_id）与"
-        "跨字段语义（sandbox 标志是否绑定主体、deny 判决是否带响应承诺、L1 摘要是否就是前一条）——"
-        "这些我们仍然没实现，仍会把它们放行。把「全面超越」从句号改成一张能数的缺口表，是这个用法唯一诚实的地方。"
-        % len(doc["negatives_would_be_admitted"]),
+        "阅读时请注意：66/66 不等于「比他们强」。它等于「他们列出的 60 条负例，我们都有了对应的判据」；"
+        "其中两条链用例的理由与他们的标签不对齐，一条规则没有正例验证——这两件都写在下面，而不是留在分数里。"
+        "",
         "",
         "## 五个声明哈希：能重算几个、算到了几条链",
         "",
@@ -667,6 +828,22 @@ def render_md(doc: dict) -> str:
         "",
         "注意 `09b` 的签名本身是真的——收据上写着 `ES256`，底下却是有效的 Ed25519 签名。也就是说，"
         "验签通过不等于他们说的是真的算法；这是我们第一次必须按声明而不是按结果拒绝。",
+        "",
+        "## 链与跨字段：66/66 之后必须说清的三件事",
+        "",
+        "**第一件：他们的 `10b` 里没有它标签说的那个缺陷。** 全部链用例的收据里 `prev_receipt_digest` 都是 `null`，"
+        "所以「prev 哈希不符」根本读不到收据上；能读的只有 `chain.json`，而它给的期望摘要 `sha256:dbdfa699…` "
+        "恰好等于 receipt-1 的真实摘要（我们按 JCS 去签名重算，一致）。也就是说，按他们自己的材料，`10b` 的 prev 是「锚得住」的。"
+        "真正不符的是序列：`10b` 的 receipt-2 写着 sequence 2，前一条是 0。同一处缺口也出现在 `10c`。",
+        "",
+        "**第二件：`10a`/`10b`/`10c` 三条里有三条都被序列缺口拦住，只有 `10a` 的标签与理由一致。** "
+        "我们照实记：`10a` 命中它自己的理由；`10b`/`10c` 判决对、但我们先命中的是序列缺口，"
+        "`10c` 的 trace_id 不一致我们同时也检出并记在 `chain_check.violations` 里。这不是「全对」，是「判决全对、理由两条不对齐」。",
+        "",
+        "**第三件：有一条规则没有任何正例验证过。** `sandbox: true` 与 `environment: production` 并存算自相矛盾，"
+        "出自他们 `05b` 的一句话；6 个正例没有一个带运行时上下文，所以这条只被它的负例检验过，风险写在读数里"
+        "（`cross_field_rules_without_a_positive`）。另两条有正例撑着：deny 判决必须带 `{blocked: true}` 包络（正例 `02`），"
+        "`linked_l1_receipt_digest` 必须等于被链接 L1 收据的 JCS 去签名摘要（正例 `06a`/`06b`/`06c` 三条都验过）。",
         "",
         "## 缺口：他们靠哪一组拦住的那 %d 个" % len(doc["negatives_would_be_admitted"]),
         "",

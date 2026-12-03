@@ -34,7 +34,7 @@
 - 第 106 轮：labels_agree=4、labels_total=4、false_negatives_if_envelope_canonical_required=["detached-allow.json"]
 - 第 107 轮：shape_matches="4/4"、verdicts_total=4、distinct_verdicts=["INVALID_SIGNATURE", "MISSING_SIGNATURE", "PAYLOAD_UNPARSEABLE", "SELF_DECLARED_KEY_MATCHES"]、read_only=true、provenance_false_everywhere=true
 - 第 109 轮：vectors_total=15、must_fail_total=14、verdicts_we_issued=1、verdicts_refused=1、dimensions_out_of_our_layer=["Cost", "Latency", "Security", "Structure"]
-- 第 110 轮：cases_total=66、positives_verified="6/6"、negatives_caught=52、negatives_total=60、agreement="58/66"
+- 第 110 轮：cases_total=66、positives_verified="6/6"、negatives_caught=60、negatives_total=60、agreement="66/66"
 
 ## 唯一的产品入口，重跑结果
 

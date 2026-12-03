@@ -78,7 +78,7 @@ class TestNegativesAreSplitNotAveraged(unittest.TestCase):
         self.assertNotIn("（未命名）", doc["gap_counts"])
         self.assertTrue(set(doc["gap_counts"]) <= {"structure", "timestamp", "hash",
                                                    "cross-field", "chain", "nonce"})
-        self.assertEqual(sum(doc["gap_counts"].values()), 10)
+        self.assertEqual(sum(doc["gap_counts"].values()), 0)
         for case in doc["negatives_would_be_admitted"]:
             self.assertTrue(case, "an admitted negative carries a named group")
             self.assertGreaterEqual(len(json.dumps(case)), 8)
@@ -151,6 +151,8 @@ class TestTheCatchIsDecomposed(unittest.TestCase):
         doc = v140.build()
         self.assertEqual(sum(doc["caught_by_link_verdict"].values()), doc["negatives_caught"])
         self.assertEqual(doc["caught_by_link_verdict"].get("STRUCTURE_INVALID"), 37)
+        self.assertEqual(doc["caught_by_link_verdict"].get("CHAIN_BROKEN"), 5)
+        self.assertEqual(doc["caught_by_link_verdict"].get("CROSS_FIELD_INCONSISTENT"), 3)
         self.assertEqual(doc["caught_by_link_verdict"].get("TEMPORAL_INCONSISTENT"), 5)
 
     def test_no_positive_is_caught(self) -> None:
@@ -162,12 +164,12 @@ class TestTheCatchIsDecomposed(unittest.TestCase):
 
     def test_caught_number_is_pinned(self) -> None:
         doc = v140.build()
-        self.assertEqual(doc["negatives_caught"], 52)
-        self.assertEqual(doc["agreement"], "58/66")
+        self.assertEqual(doc["negatives_caught"], 60)
+        self.assertEqual(doc["agreement"], "66/66")
 
-    def test_the_fifty_six_are_now_eight_and_named(self) -> None:
+    def test_no_negative_is_left_admitted(self) -> None:
         doc = v140.build()
-        self.assertEqual(len(doc["negatives_would_be_admitted"]), 8)
+        self.assertEqual(len(doc["negatives_would_be_admitted"]), 0)
         for case in doc["negatives_would_be_admitted"]:
             self.assertTrue(case, "an admitted negative must be named")
 
@@ -243,8 +245,8 @@ class TestDigestCoverageIsCountedNotClaimed(unittest.TestCase):
 
     def test_caught_number_and_agreement_are_pinned(self) -> None:
         doc = v140.build()
-        self.assertEqual(doc["negatives_caught"], 52)
-        self.assertEqual(doc["agreement"], "58/66")
+        self.assertEqual(doc["negatives_caught"], 60)
+        self.assertEqual(doc["agreement"], "66/66")
         self.assertEqual(doc["caught_by_link_verdict"]["DECLARED_HASH_DISAGREES"], 5)
         self.assertEqual(doc["caught_by_link_verdict"]["DUPLICATE_NONCE"], 1)
 
@@ -329,6 +331,69 @@ class TestThreeStringRulesTheyStateInOneSentence(unittest.TestCase):
             if case["expected_verdict"] == "valid":
                 nonces = [link["nonce"] for link in case["links"]]
                 self.assertEqual(len(nonces), len(set(nonces)), case["case"])
+
+class TestChainRelationsComeFromTheirOwnChainFile(unittest.TestCase):
+    def test_the_sequence_gap_is_what_fires_on_10a(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"].endswith("10a-sequence-gap"))
+        self.assertIn("sequence gap: 0 then 2", case["chain_check"]["violations"])
+
+    def test_their_prev_digest_agrees_with_the_receipt_before_it(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"].endswith("10b-prev-hash-mismatch"))
+        agrees = case["chain_check"]["prev_digests_agree"]
+        self.assertTrue(agrees and agrees[0]["match"], "10b's prev digest anchors to receipt-1")
+
+    def test_the_unanchored_case_is_caught_by_its_digest(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"].endswith("10e-prev-hash-unanchored"))
+        self.assertTrue(any("prev digest" in v for v in case["chain_check"]["violations"]))
+
+    def test_an_empty_chain_has_no_predecessor(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"].endswith("10d-empty-chain"))
+        self.assertTrue(any("no predecessor" in v for v in case["chain_check"]["violations"]))
+
+    def test_the_trace_id_difference_is_recorded_even_when_sequence_fires_first(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"].endswith("10c-trace-id-mismatch"))
+        self.assertIn("trace_id differ: conformance-v1.4.0-trace, different-trace-id",
+                      case["chain_check"]["violations"])
+
+    def test_no_positive_ships_a_chain_file(self) -> None:
+        doc = v140.build()
+        self.assertEqual(doc["chain_cases"], 6)
+        self.assertFalse(doc["chain_rule_validated_by_a_positive"])
+
+
+class TestCrossFieldRulesAreNamedWithTheirEvidence(unittest.TestCase):
+    def test_a_deny_without_a_block_envelope_is_rejected(self) -> None:
+        row = v140._judge_link(v140.CORPUS / "05-cross-field-semantic" / "05d-verdict-response-inconsistency", "receipt.json")
+        self.assertEqual(row["verdict"], "CROSS_FIELD_INCONSISTENT")
+
+    def test_the_positive_deny_case_does_carry_one(self) -> None:
+        row = v140._judge_link(v140.CORPUS / "02-deny-pre-admission", "receipt.json")
+        self.assertEqual(row["cross_field_violations"], [])
+
+    def test_linked_l1_digest_matches_its_receipt_on_all_three_positives(self) -> None:
+        for name in ("06a-behavior-not-observed", "06b-behavior-observed-allowed", "06c-behavior-observed-rejected"):
+            row = v140._judge_link(v140.CORPUS / "06-l2-behavior" / name, "receipt.json")
+            self.assertEqual(row["cross_field_violations"], [], name)
+
+    def test_a_wrong_l1_digest_is_rejected(self) -> None:
+        row = v140._judge_link(v140.CORPUS / "06-l2-behavior" / "06d-behavior-wrong-l1-digest", "receipt.json")
+        self.assertEqual(row["verdict"], "CROSS_FIELD_INCONSISTENT")
+
+    def test_the_sandbox_rule_is_recorded_as_having_no_positive(self) -> None:
+        doc = v140.build()
+        self.assertIn("sandbox-flag-vs-environment", doc["cross_field_rules_without_a_positive"])
+        self.assertEqual(len(doc["cross_field_rules_with_a_positive"]), 2)
+
+    def test_reason_families_are_measured_only_where_they_named_one(self) -> None:
+        doc = v140.build()
+        self.assertEqual(doc["reason_family_compared"], 5)
+        self.assertEqual(doc["reason_family_agrees"], 5)
+        self.assertEqual(doc["reason_family_differs"], [])
 
 
 class TestCommittedArtifactsAreRebuilds(unittest.TestCase):

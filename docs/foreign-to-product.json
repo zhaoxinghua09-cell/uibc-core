@@ -311,7 +311,7 @@
         },
         {
           "claim": "negatives_caught",
-          "value": 52
+          "value": 60
         },
         {
           "claim": "negatives_total",
@@ -319,14 +319,14 @@
         },
         {
           "claim": "agreement",
-          "value": "58/66"
+          "value": "66/66"
         }
       ],
       "corpus": "ccs-conformance-vectors / v1.4.0-conformance",
       "kind": "signed_receipts",
       "landed_in_product": false,
       "reading": "docs/ccs-v140-receipts-crossrun.json",
-      "reading_sha256": "998c37bfe4c22e571ad3032a743cf9b45cfe80e28b113f1a53939017fc8cb089",
+      "reading_sha256": "777980de7fa4947d0531e30d47a9dc88fb8e48f8c9c5c920992aabc59f549ff3",
       "round": 110
     }
   ],

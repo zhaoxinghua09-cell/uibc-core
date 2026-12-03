@@ -1,15 +1,18 @@
 {
-  "agreement": "58/66",
+  "agreement": "66/66",
   "agrees": [
     "01-allow",
     "02-deny-pre-admission",
     "03-chain-of-3",
     "04-tampered-negative",
     "05-cross-field-semantic/05a-invalid-timestamp-month13",
+    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
     "05-cross-field-semantic/05c-response-hash-mismatch",
+    "05-cross-field-semantic/05d-verdict-response-inconsistency",
     "06-l2-behavior/06a-behavior-not-observed",
     "06-l2-behavior/06b-behavior-observed-allowed",
     "06-l2-behavior/06c-behavior-observed-rejected",
+    "06-l2-behavior/06d-behavior-wrong-l1-digest",
     "07-structure-negatives/07a-missing-action",
     "07-structure-negatives/07a-missing-args_digest",
     "07-structure-negatives/07a-missing-audience",
@@ -54,6 +57,11 @@
     "09-identity-negatives/09a-fingerprint-mismatch",
     "09-identity-negatives/09b-wrong-algorithm",
     "09-identity-negatives/09c-malformed-public-key",
+    "10-chain-negatives/10a-sequence-gap",
+    "10-chain-negatives/10b-prev-hash-mismatch",
+    "10-chain-negatives/10c-trace-id-mismatch",
+    "10-chain-negatives/10d-empty-chain",
+    "10-chain-negatives/10e-prev-hash-unanchored",
     "11-integrity-negatives/11a-request-hash-mismatch",
     "11-integrity-negatives/11b-params-hash-mismatch",
     "11-integrity-negatives/11c-config-hash-mismatch",
@@ -64,6 +72,11 @@
     {
       "agrees": true,
       "case": "01-allow",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
@@ -75,6 +88,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -101,7 +115,9 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": [
         "cross-field",
@@ -114,6 +130,11 @@
     {
       "agrees": true,
       "case": "02-deny-pre-admission",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
@@ -125,6 +146,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -151,7 +173,9 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": [
         "cross-field",
@@ -164,6 +188,11 @@
     {
       "agrees": true,
       "case": "03-chain-of-3",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
@@ -173,6 +202,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -199,6 +229,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -225,6 +256,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -251,7 +283,9 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 3,
       "their_named_check_groups": [
         "chain",
@@ -261,6 +295,11 @@
     {
       "agrees": true,
       "case": "04-tampered-negative",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "signature mismatch",
       "expected_verdict": "invalid",
@@ -269,6 +308,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -296,7 +336,9 @@
           "verdict": "SIGNATURE_INVALID"
         }
       ],
+      "our_reason_family": "signature",
       "our_verdict": "invalid",
+      "reason_family_agrees": true,
       "receipts_found": 1,
       "their_named_check_groups": [
         "signature",
@@ -306,6 +348,11 @@
     {
       "agrees": true,
       "case": "05-cross-field-semantic/05a-invalid-timestamp-month13",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "timestamp denotes impossible instant",
       "expected_verdict": "invalid",
@@ -315,6 +362,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -345,7 +393,9 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": true,
       "receipts_found": 1,
       "their_named_check_groups": [
         "signature",
@@ -354,12 +404,14 @@
       ]
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "05-cross-field-semantic/05b-sandbox-flag-mismatch",
-      "decisive_gap": [
-        "cross-field",
-        "structure"
-      ],
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
+      "decisive_gap": [],
       "expected_reason": "sandbox flag not bound to principal",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [
@@ -368,6 +420,9 @@
       ],
       "links": [
         {
+          "cross_field_violations": [
+            "sandbox flag not bound to principal: sandbox=true while environment='production'"
+          ],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -391,10 +446,12 @@
           "signing_input": "signing-input.jcs",
           "structure_violations": [],
           "temporal_violations": [],
-          "verdict": "SIGNED_AND_CANONICAL"
+          "verdict": "CROSS_FIELD_INCONSISTENT"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "cross-field",
+      "our_verdict": "invalid",
+      "reason_family_agrees": true,
       "receipts_found": 1,
       "their_named_check_groups": [
         "cross-field",
@@ -405,6 +462,11 @@
     {
       "agrees": true,
       "case": "05-cross-field-semantic/05c-response-hash-mismatch",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "response_hash does not match response body",
       "expected_verdict": "invalid",
@@ -414,6 +476,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -442,7 +505,9 @@
           "verdict": "DECLARED_HASH_DISAGREES"
         }
       ],
+      "our_reason_family": "hash",
       "our_verdict": "invalid",
+      "reason_family_agrees": true,
       "receipts_found": 1,
       "their_named_check_groups": [
         "hash",
@@ -451,12 +516,14 @@
       ]
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "05-cross-field-semantic/05d-verdict-response-inconsistency",
-      "decisive_gap": [
-        "cross-field",
-        "structure"
-      ],
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
+      "decisive_gap": [],
       "expected_reason": "deny verdict carries response commitment",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [
@@ -465,6 +532,9 @@
       ],
       "links": [
         {
+          "cross_field_violations": [
+            "deny verdict carries no block envelope {blocked: true, ...}"
+          ],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -488,10 +558,12 @@
           "signing_input": "signing-input.jcs",
           "structure_violations": [],
           "temporal_violations": [],
-          "verdict": "SIGNED_AND_CANONICAL"
+          "verdict": "CROSS_FIELD_INCONSISTENT"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "cross-field",
+      "our_verdict": "invalid",
+      "reason_family_agrees": true,
       "receipts_found": 1,
       "their_named_check_groups": [
         "cross-field",
@@ -502,6 +574,11 @@
     {
       "agrees": true,
       "case": "06-l2-behavior/06a-behavior-not-observed",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
@@ -511,6 +588,7 @@
       ],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -531,7 +609,9 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": [
         "l2",
@@ -542,12 +622,18 @@
     {
       "agrees": true,
       "case": "06-l2-behavior/06b-behavior-observed-allowed",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -568,19 +654,27 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "06-l2-behavior/06c-behavior-observed-rejected",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": null,
       "expected_verdict": "valid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -601,21 +695,29 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": null,
       "our_verdict": "valid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "06-l2-behavior/06d-behavior-wrong-l1-digest",
-      "decisive_gap": [
-        "hash"
-      ],
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
+      "decisive_gap": [],
       "expected_reason": "linked_l1_receipt_digest mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [
+            "linked_l1_receipt_digest is ffffffffffffffff, the linked L1 receipt digests to dba6c272e7ec1859"
+          ],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -633,22 +735,30 @@
           "signing_input": "signing-input.jcs",
           "structure_violations": [],
           "temporal_violations": [],
-          "verdict": "SIGNED_AND_CANONICAL"
+          "verdict": "CROSS_FIELD_INCONSISTENT"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "cross-field",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-action",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -678,19 +788,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-args_digest",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -719,19 +837,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-audience",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -760,19 +886,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-config_hash",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -802,19 +936,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-deployment_mode",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -843,19 +985,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-expires_at",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -885,19 +1035,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-issued_at",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -927,19 +1085,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-issuer",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -968,19 +1134,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-latency_us",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1010,19 +1184,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-max_clock_skew",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -1051,19 +1233,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-nonce",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1093,19 +1283,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-params_hash",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1134,19 +1332,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-public_key",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1176,19 +1382,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-public_key_fingerprint",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -1217,19 +1431,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-receipt_version",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1259,19 +1481,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-request_hash",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1300,19 +1530,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-response_hash",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1341,19 +1579,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-rule_summary",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1383,19 +1629,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-rule_version",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -1424,19 +1678,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-runtime_context_hash",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1466,19 +1728,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-sequence",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1508,19 +1778,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-signature",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1550,19 +1828,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-signing_algorithm",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1592,19 +1878,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-timestamp",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1634,19 +1928,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-tool",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1676,19 +1978,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-tool_call_id",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1718,19 +2028,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-trace_id",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1760,19 +2078,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-verdict",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1802,19 +2128,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-verified_at",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1844,19 +2178,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07a-missing-verifier_source_class",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "missing required field",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [],
@@ -1885,19 +2227,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07b-unknown-field",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "unknown field in strict mode",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1927,19 +2277,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07c-latency-as-string",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "latency_us must be non-negative number",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -1969,19 +2327,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07c-max-clock-skew-as-string",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "max_clock_skew must be non-negative number",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2013,19 +2379,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07c-sequence-as-string",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "sequence must be non-negative integer",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2055,19 +2429,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07c-timestamp-as-boolean",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "timestamp must not be boolean",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2099,19 +2481,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "07-structure-negatives/07c-verdict-as-number",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "verdict must be 'allow' or 'block'",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2141,19 +2531,27 @@
           "verdict": "STRUCTURE_INVALID"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "08-temporal-negatives/08a-expired",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "expires_at is before issued_at",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2183,19 +2581,27 @@
           "verdict": "TEMPORAL_INCONSISTENT"
         }
       ],
+      "our_reason_family": "timestamp",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "08-temporal-negatives/08b-future-timestamp",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "timestamp skew exceeds max_clock_skew",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2224,19 +2630,27 @@
           "verdict": "TEMPORAL_INCONSISTENT"
         }
       ],
+      "our_reason_family": "timestamp",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "08-temporal-negatives/08c-issued-after-timestamp",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "issued_at is after timestamp",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2265,19 +2679,27 @@
           "verdict": "TEMPORAL_INCONSISTENT"
         }
       ],
+      "our_reason_family": "timestamp",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "08-temporal-negatives/08d-clock-skew-boundary",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "timestamp skew exceeds max_clock_skew",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2306,19 +2728,27 @@
           "verdict": "TEMPORAL_INCONSISTENT"
         }
       ],
+      "our_reason_family": "timestamp",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "08-temporal-negatives/08e-verified-after-expiry",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "verified_at is 2505600s after expires_at, beyond max_clock_skew",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2347,19 +2777,27 @@
           "verdict": "TEMPORAL_INCONSISTENT"
         }
       ],
+      "our_reason_family": "timestamp",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "09-identity-negatives/09a-fingerprint-mismatch",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "fingerprint mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2388,19 +2826,27 @@
           "verdict": "DECLARED_HASH_DISAGREES"
         }
       ],
+      "our_reason_family": "hash",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "09-identity-negatives/09b-wrong-algorithm",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "signing_algorithm must be 'Ed25519'",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [
             "signing_algorithm: 'ES256' not in ['Ed25519']"
           ],
@@ -2429,19 +2875,27 @@
           "verdict": "REFUSED_UNTRUSTED_ALGORITHM"
         }
       ],
+      "our_reason_family": "signature",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "09-identity-negatives/09c-malformed-public-key",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "public key is not valid base64",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2468,21 +2922,36 @@
           "verdict": "RECEIPT_KEY_NOT_BOUND"
         }
       ],
+      "our_reason_family": "signature",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "10-chain-negatives/10a-sequence-gap",
-      "decisive_gap": [
-        "chain"
-      ],
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [
+          {
+            "computed": "64972f6fd7ef4b0e0d4a48c90f739dd4b699e2a1700a5afb7d4c423bfb73e3ef",
+            "expected": "64972f6fd7ef4b0e0d4a48c90f739dd4b699e2a1700a5afb7d4c423bfb73e3ef",
+            "index": 1,
+            "match": true
+          }
+        ],
+        "violations": [
+          "sequence gap: 0 then 2"
+        ]
+      },
+      "decisive_gap": [],
       "expected_reason": "sequence gap",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2509,6 +2978,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2535,21 +3005,36 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "chain",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 2,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "10-chain-negatives/10b-prev-hash-mismatch",
-      "decisive_gap": [
-        "hash"
-      ],
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [
+          {
+            "computed": "dbdfa699dc1e229dc883a05d04e41eda71d2c7ddc5efc53df09fe46bec5c07c7",
+            "expected": "dbdfa699dc1e229dc883a05d04e41eda71d2c7ddc5efc53df09fe46bec5c07c7",
+            "index": 1,
+            "match": true
+          }
+        ],
+        "violations": [
+          "sequence gap: 0 then 2"
+        ]
+      },
+      "decisive_gap": [],
       "expected_reason": "prev_hash mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2576,6 +3061,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2602,21 +3088,37 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "chain",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 2,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "10-chain-negatives/10c-trace-id-mismatch",
-      "decisive_gap": [
-        "chain"
-      ],
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [
+          {
+            "computed": "198f7b4b4ebcdc44fcb484847ac225a341d876f9af79600cebc1820e75f5a16c",
+            "expected": "198f7b4b4ebcdc44fcb484847ac225a341d876f9af79600cebc1820e75f5a16c",
+            "index": 1,
+            "match": true
+          }
+        ],
+        "violations": [
+          "sequence gap: 0 then 2",
+          "trace_id differ: conformance-v1.4.0-trace, different-trace-id"
+        ]
+      },
+      "decisive_gap": [],
       "expected_reason": "trace_id differ",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2643,6 +3145,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2669,21 +3172,29 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "chain",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 2,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "10-chain-negatives/10d-empty-chain",
-      "decisive_gap": [
-        "chain"
-      ],
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [],
+        "violations": [
+          "no predecessor receipt in chain (first sequence 2, expected 0)"
+        ]
+      },
+      "decisive_gap": [],
       "expected_reason": "no predecessor receipt in chain",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2710,21 +3221,36 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "chain",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
-      "agrees": false,
+      "agrees": true,
       "case": "10-chain-negatives/10e-prev-hash-unanchored",
-      "decisive_gap": [
-        "hash"
-      ],
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [
+          {
+            "computed": "ec6dab22cf3277fc45c2c4567b32533e95a54ee200d804a38dfe56934d3e8e70",
+            "expected": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "index": 1,
+            "match": false
+          }
+        ],
+        "violations": [
+          "prev digest at 1 is bbbbbbbbbbbbbbbb, the receipt before it digests to ec6dab22cf3277fc"
+        ]
+      },
+      "decisive_gap": [],
       "expected_reason": "prev_hash mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2751,6 +3277,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2777,19 +3304,27 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
-      "our_verdict": "valid",
+      "our_reason_family": "chain",
+      "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 2,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "11-integrity-negatives/11a-request-hash-mismatch",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "request_hash mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2818,19 +3353,27 @@
           "verdict": "DECLARED_HASH_DISAGREES"
         }
       ],
+      "our_reason_family": "hash",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "11-integrity-negatives/11b-params-hash-mismatch",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "params_hash mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2859,19 +3402,27 @@
           "verdict": "DECLARED_HASH_DISAGREES"
         }
       ],
+      "our_reason_family": "hash",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "11-integrity-negatives/11c-config-hash-mismatch",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "config_hash mismatch",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2900,19 +3451,34 @@
           "verdict": "DECLARED_HASH_DISAGREES"
         }
       ],
+      "our_reason_family": "hash",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "12-nonce-negatives/12a-nonce-replay",
+      "chain_check": {
+        "declared": true,
+        "prev_digests_agree": [
+          {
+            "computed": "42e55e34ad042a50ff0ab3d7cd21c54a2474f5ec6511dc6ffa19debe660d40b6",
+            "expected": "42e55e34ad042a50ff0ab3d7cd21c54a2474f5ec6511dc6ffa19debe660d40b6",
+            "index": 1,
+            "match": true
+          }
+        ],
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "duplicate nonce detected across chain",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "duplicate_nonce_of": "receipt-1.json",
           "hash_check": {
@@ -2940,6 +3506,7 @@
           "verdict": "SIGNED_AND_CANONICAL"
         },
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [],
           "hash_check": {
             "checked": [
@@ -2966,19 +3533,27 @@
           "verdict": "SIGNED_AND_CANONICAL"
         }
       ],
+      "our_reason_family": "chain",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 2,
       "their_named_check_groups": []
     },
     {
       "agrees": true,
       "case": "12-nonce-negatives/12b-empty-nonce",
+      "chain_check": {
+        "declared": false,
+        "prev_digests_agree": null,
+        "violations": []
+      },
       "decisive_gap": [],
       "expected_reason": "nonce must be non-empty",
       "expected_verdict": "invalid",
       "groups_we_do_not_implement": [],
       "links": [
         {
+          "cross_field_violations": [],
           "declared_rule_violations": [
             "nonce: empty string"
           ],
@@ -3007,7 +3582,9 @@
           "verdict": "MALFORMED_NONCE"
         }
       ],
+      "our_reason_family": "structure",
       "our_verdict": "invalid",
+      "reason_family_agrees": null,
       "receipts_found": 1,
       "their_named_check_groups": []
     }
@@ -3016,6 +3593,8 @@
   "cases_with_receipt": 66,
   "cases_without_receipt": [],
   "caught_by_link_verdict": {
+    "CHAIN_BROKEN": 5,
+    "CROSS_FIELD_INCONSISTENT": 3,
     "DECLARED_HASH_DISAGREES": 5,
     "DUPLICATE_NONCE": 1,
     "MALFORMED_NONCE": 1,
@@ -3025,8 +3604,19 @@
     "STRUCTURE_INVALID": 37,
     "TEMPORAL_INCONSISTENT": 5
   },
+  "chain_cases": 6,
+  "chain_prev_digest_agrees": 4,
+  "chain_prev_digest_compared": 5,
+  "chain_rule_validated_by_a_positive": false,
   "config_ttl_seconds_assumed": 86400,
   "corpus": "ccs-conformance-vectors / v1.4.0-conformance",
+  "cross_field_rules_with_a_positive": [
+    "deny-wants-block-envelope",
+    "linked-l1-digest"
+  ],
+  "cross_field_rules_without_a_positive": [
+    "sandbox-flag-vs-environment"
+  ],
   "digest_coverage_by_links": {
     "0": 11,
     "1": 30,
@@ -3039,16 +3629,7 @@
     "response_hash",
     "args_digest"
   ],
-  "disagrees": [
-    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
-    "05-cross-field-semantic/05d-verdict-response-inconsistency",
-    "06-l2-behavior/06d-behavior-wrong-l1-digest",
-    "10-chain-negatives/10a-sequence-gap",
-    "10-chain-negatives/10b-prev-hash-mismatch",
-    "10-chain-negatives/10c-trace-id-mismatch",
-    "10-chain-negatives/10d-empty-chain",
-    "10-chain-negatives/10e-prev-hash-unanchored"
-  ],
+  "disagrees": [],
   "expected_invalid": 60,
   "expected_valid": 6,
   "families": {
@@ -3077,15 +3658,15 @@
       "not_compared": 0
     },
     "05-cross-field-semantic": {
-      "agrees": 2,
+      "agrees": 4,
       "cases": 4,
-      "disagrees": 2,
+      "disagrees": 0,
       "not_compared": 0
     },
     "06-l2-behavior": {
-      "agrees": 3,
+      "agrees": 4,
       "cases": 4,
-      "disagrees": 1,
+      "disagrees": 0,
       "not_compared": 0
     },
     "07-structure-negatives": {
@@ -3107,9 +3688,9 @@
       "not_compared": 0
     },
     "10-chain-negatives": {
-      "agrees": 0,
+      "agrees": 5,
       "cases": 5,
-      "disagrees": 5,
+      "disagrees": 0,
       "not_compared": 0
     },
     "11-integrity-negatives": {
@@ -3125,12 +3706,7 @@
       "not_compared": 0
     }
   },
-  "gap_counts": {
-    "chain": 3,
-    "cross-field": 2,
-    "hash": 3,
-    "structure": 2
-  },
+  "gap_counts": {},
   "groups_not_implemented": [
     "structure",
     "hash",
@@ -3150,11 +3726,14 @@
     "ok": 513,
     "pinned_total": 513
   },
-  "negatives_caught": 52,
+  "negatives_caught": 60,
   "negatives_caught_cases": [
     "04-tampered-negative",
     "05-cross-field-semantic/05a-invalid-timestamp-month13",
+    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
     "05-cross-field-semantic/05c-response-hash-mismatch",
+    "05-cross-field-semantic/05d-verdict-response-inconsistency",
+    "06-l2-behavior/06d-behavior-wrong-l1-digest",
     "07-structure-negatives/07a-missing-action",
     "07-structure-negatives/07a-missing-args_digest",
     "07-structure-negatives/07a-missing-audience",
@@ -3199,6 +3778,11 @@
     "09-identity-negatives/09a-fingerprint-mismatch",
     "09-identity-negatives/09b-wrong-algorithm",
     "09-identity-negatives/09c-malformed-public-key",
+    "10-chain-negatives/10a-sequence-gap",
+    "10-chain-negatives/10b-prev-hash-mismatch",
+    "10-chain-negatives/10c-trace-id-mismatch",
+    "10-chain-negatives/10d-empty-chain",
+    "10-chain-negatives/10e-prev-hash-unanchored",
     "11-integrity-negatives/11a-request-hash-mismatch",
     "11-integrity-negatives/11b-params-hash-mismatch",
     "11-integrity-negatives/11c-config-hash-mismatch",
@@ -3206,17 +3790,11 @@
     "12-nonce-negatives/12b-empty-nonce"
   ],
   "negatives_total": 60,
-  "negatives_would_be_admitted": [
-    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
-    "05-cross-field-semantic/05d-verdict-response-inconsistency",
-    "06-l2-behavior/06d-behavior-wrong-l1-digest",
-    "10-chain-negatives/10a-sequence-gap",
-    "10-chain-negatives/10b-prev-hash-mismatch",
-    "10-chain-negatives/10c-trace-id-mismatch",
-    "10-chain-negatives/10d-empty-chain",
-    "10-chain-negatives/10e-prev-hash-unanchored"
-  ],
+  "negatives_would_be_admitted": [],
   "positives_verified": "6/6",
+  "reason_family_agrees": 5,
+  "reason_family_compared": 5,
+  "reason_family_differs": [],
   "schema": {
     "allowed_types": {
       "action": [

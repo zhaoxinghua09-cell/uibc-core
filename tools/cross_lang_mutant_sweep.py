@@ -64,6 +64,51 @@ def failed_ids(report):
                   if str(c.get("result", "")).upper() == "FAIL")
 
 
+def check_map(report):
+    return {c["id"]: str(c.get("result", "")).upper()
+            for c in (report or {}).get("checks", [])}
+
+
+def check_disagreements(js, py):
+    """Compare per check, not per verdict.
+
+    Two verifiers can reach the same verdict for opposite reasons, and can reach
+    different verdicts while agreeing on every check they both run. Comparing
+    ids is the only comparison that survives both cases.
+    """
+    a, b = check_map(js), check_map(py)
+    shared = sorted(set(a) & set(b))
+    return shared, [{"check": cid, "js": a[cid], "py": b[cid]}
+                    for cid in shared if a[cid] != b[cid]]
+
+
+def duplicate_ids(report):
+    """Ids a report emits twice.
+
+    A report with two rows for one id is not a report with more information: a
+    consumer keyed by id sees whichever row it met last, which may be the
+    softer one. This is how the sweep found case 17 emitting S6=FAIL and
+    S6=INCONCLUSIVE in the same run.
+    """
+    ids = [c.get("id") for c in (report or {}).get("checks", [])]
+    return sorted({i for i in ids if ids.count(i) > 1})
+
+
+def scope_ceiling(js):
+    """True when the JS report declares it cannot reach PASS by design.
+
+    verify-js is a structural verifier: it says in its own note that signatures,
+    Merkle proofs, external timestamps and the receipt chain are out of scope,
+    and therefore it can never say PASS. A case where it returns INCONCLUSIVE
+    and the Python verifier returns PASS with no failing check is that ceiling
+    being reported, not a defect - and it must not be counted as a disagreement.
+    """
+    if not js:
+        return False
+    return (verdict(js) == "INCONCLUSIVE" and not js.get("failed_checks")
+            and "structural verifier" in str(js.get("note", "")).lower())
+
+
 def find_json(root):
     for dp, _dn, fn in os.walk(root):
         for f in fn:
@@ -200,6 +245,10 @@ def main() -> int:
 
     rows = []
     baseline_disagree = []
+    ceilings = []
+    check_gaps = []
+    dup_ids = []
+    check_pairs = 0
     disagreements = []
     leaked = []
     formatting_broke = []
@@ -213,8 +262,22 @@ def main() -> int:
             base = os.path.join(tmp, case["id"] + "-base")
             shutil.copytree(src, base)
             bj, bp = run_js(base), verify(base)
+            for who, rep in (("js", bj), ("py", bp)):
+                d = duplicate_ids(rep)
+                if d:
+                    dup_ids.append({"case": case["id"], "scope": "baseline", "by": who, "ids": d})
+            shared, gaps = check_disagreements(bj, bp)
+            check_pairs += len(shared)
+            if gaps:
+                check_gaps.append({"case": case["id"], "scope": "baseline", "gaps": gaps})
             if verdict(bj) != verdict(bp) or failed_ids(bj) != failed_ids(bp):
-                baseline_disagree.append({"case": case["id"], "js": verdict(bj), "py": verdict(bp)})
+                if gaps or not scope_ceiling(bj):
+                    baseline_disagree.append({"case": case["id"], "js": verdict(bj),
+                                              "py": verdict(bp), "checks_compared": len(shared)})
+                else:
+                    ceilings.append({"case": case["id"], "js": verdict(bj), "py": verdict(bp),
+                                     "reason": "the JS verifier declares a structural-only scope",
+                                     "checks_compared": len(shared), "checks_disagreeing": 0})
             for kind in FORMAT_ONLY + MEANING + OBSERVE:
                 work = os.path.join(tmp, case["id"] + "-" + kind)
                 shutil.copytree(src, work)
@@ -223,13 +286,23 @@ def main() -> int:
                     continue
                 j, p = run_js(work), verify(work)
                 vj, vp = verdict(j), verdict(p)
+                for who, rep in (("js", j), ("py", p)):
+                    d = duplicate_ids(rep)
+                    if d:
+                        dup_ids.append({"case": case["id"], "scope": kind, "by": who, "ids": d})
+                shared, gaps = check_disagreements(j, p)
+                check_pairs += len(shared)
+                if gaps:
+                    check_gaps.append({"case": case["id"], "scope": kind, "gaps": gaps})
                 row = {"case": case["id"], "mutation": kind, "js": vj, "py": vp,
                        "js_failed": failed_ids(j), "py_failed": failed_ids(p),
                        "baseline_js": verdict(bj), "baseline_py": verdict(bp)}
                 rows.append(row)
                 # Only compare where the two implementations agreed to begin with:
                 # a disagreement a case already has is not something a mutation
-                # caused, and counting it here would misattribute it.
+                # caused, and counting it here would misattribute it. A declared
+                # scope ceiling is that same exclusion: the gap was there before
+                # the mutation touched anything.
                 if verdict(bj) == verdict(bp) and vj != vp:
                     disagreements.append(row)
                 if kind in MEANING and (vj == "PASS" or vp == "PASS"):
@@ -245,7 +318,11 @@ def main() -> int:
         "cases": len(cases),
         "mutants_run": len(rows),
         "skipped": len(skipped),
+        "checks_compared": check_pairs,
+        "check_disagreements": check_gaps,
+        "duplicate_check_ids": dup_ids,
         "baseline_disagreements": baseline_disagree,
+        "scope_ceilings": ceilings,
         "mutant_disagreements": disagreements,
         "meaning_mutation_passed_anything": leaked,
         "formatting_changed_verdict": formatting_broke,
@@ -267,9 +344,21 @@ def main() -> int:
         print("cases: %d   mutants run: %d   skipped: %d" % (len(cases), len(rows), len(skipped)))
         for kind, s in summary["by_mutation"].items():
             print("  %-12s run=%-4d agree=%-4d verdicts=%s" % (kind, s["run"], s["agree"], s["verdicts"]))
-        print("\nbaseline disagreements: %d" % len(baseline_disagree))
+        print("\nchecks compared per implementation pair: %d" % check_pairs)
+        print("check-level disagreements:  %d" % len(check_gaps))
+        for g in check_gaps[:8]:
+            print("   %s/%s %s" % (g["case"], g["scope"], g["gaps"]))
+        print("reports emitting a check id twice: %d" % len(dup_ids))
+        for d in dup_ids[:8]:
+            print("   %s/%s %s ids=%s" % (d["case"], d["scope"], d["by"], d["ids"]))
+        print("baseline verdict disagreements: %d" % len(baseline_disagree))
         for b in baseline_disagree[:5]:
-            print("   case %s js=%s py=%s" % (b["case"], b["js"], b["py"]))
+            print("   case %s js=%s py=%s over %d shared checks" % (
+                b["case"], b["js"], b["py"], b["checks_compared"]))
+        print("declared scope ceilings: %d" % len(ceilings))
+        for c in ceilings[:5]:
+            print("   case %s js=%s py=%s - %s, %d shared checks, 0 disagreeing" % (
+                c["case"], c["js"], c["py"], c["reason"], c["checks_compared"]))
         print("mutant disagreements:   %d" % len(disagreements))
         for d in disagreements[:8]:
             print("   %s/%s js=%s(%s) py=%s(%s)" % (d["case"], d["mutation"], d["js"],
@@ -281,10 +370,11 @@ def main() -> int:
         print("observability mutations that moved a verdict: %d of %d" % (
             len(observed), sum(1 for r in rows if r["mutation"] in OBSERVE)))
         if baseline_disagree:
-            print("\nNOTE: %d case(s) where the two implementations already disagree; "
-                  "mutants of those are compared to their own baseline, not to each other"
-                  % len(baseline_disagree))
-    return 0 if not disagreements and not leaked and not formatting_broke else 1
+            print("\nNOTE: %d case(s) where the two implementations already disagree on the "
+                  "verdict without a declared scope reason; mutants of those are compared to "
+                  "their own baseline, not to each other" % len(baseline_disagree))
+    return 0 if (not disagreements and not leaked and not formatting_broke
+                 and not check_gaps and not dup_ids) else 1
 
 
 if __name__ == "__main__":

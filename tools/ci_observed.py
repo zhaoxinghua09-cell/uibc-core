@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lfwrite import write_lf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DUMP = ROOT / "docs" / "ci-check-runs-4cc113a.json"
+DUMP = ROOT / "docs" / "ci-check-runs.json"
 READING = ROOT / "docs" / "ci-observed.json"
 PAGE = ROOT / "docs" / "CI-OBSERVED.md"
 CHAIN = "trust-chain"
@@ -54,7 +54,7 @@ def build() -> dict:
         "full_sha": raw["full_sha"],
         "source": raw["source"],
         "how_it_got_here": ("checked to disk on the host that holds the token and committed as "
-                            "docs/ci-check-runs-4cc113a.json; the file holds names, conclusions, "
+                            "docs/ci-check-runs.json; the file holds names, conclusions, "
                             "statuses and job ids, no token and no times"),
         "total": len(runs),
         "conclusions": counts,

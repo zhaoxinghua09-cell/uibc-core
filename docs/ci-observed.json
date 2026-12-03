@@ -2,22 +2,22 @@
   "chain": [
     {
       "conclusion": "success",
-      "job": "144323277891",
+      "job": "144357111874",
       "version": "3.10"
     },
     {
       "conclusion": "success",
-      "job": "144323277922",
+      "job": "144357112147",
       "version": "3.11"
     },
     {
       "conclusion": "success",
-      "job": "144323277633",
+      "job": "144357111557",
       "version": "3.12"
     },
     {
       "conclusion": "success",
-      "job": "144323278016",
+      "job": "144357112279",
       "version": "3.13"
     }
   ],
@@ -34,8 +34,8 @@
     "skipped": 1,
     "success": 32
   },
-  "full_sha": "4cc113ab0fb451e8eadec56f3a0a1740ce320307",
-  "how_it_got_here": "checked to disk on the host that holds the token and committed as docs/ci-check-runs-4cc113a.json; the file holds names, conclusions, statuses and job ids, no token and no times",
+  "full_sha": "c03643f5e3f7ac9713f01bc290c08d5fc6e52dfa",
+  "how_it_got_here": "checked to disk on the host that holds the token and committed as docs/ci-check-runs.json; the file holds names, conclusions, statuses and job ids, no token and no times",
   "how_to_refresh": "pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token, then python3 tools/ci_observed.py --write --at <sha>; the --at guard refuses a dump about any other commit",
   "limit": "this is one commit on GitHub's runners, not four platforms, and not a stranger reproducing it; independent_party_runs stays 0",
   "other_red": [
@@ -45,7 +45,7 @@
     "test-macos"
   ],
   "schema": "uibc-ci-observed/1",
-  "sha": "4cc113a",
+  "sha": "c03643f",
   "source": "GET /repos/zhaoxinghua09-cell/uibc-core/commits/<sha>/check-runs?per_page=100&filter=all",
   "total": 35,
   "verdict": "green on 4 of 4 versions",

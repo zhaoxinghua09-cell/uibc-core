@@ -1342,7 +1342,7 @@ docs/ccs-v140-mutation.json
 docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
 docs/ccs-v140-repair.json
-docs/ci-check-runs-4cc113a.json
+docs/ci-check-runs.json
 docs/ci-observed.json
 docs/citation-kit.md
 docs/cites.json

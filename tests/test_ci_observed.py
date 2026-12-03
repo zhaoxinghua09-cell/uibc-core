@@ -20,8 +20,10 @@ class TestCICounts(unittest.TestCase):
         doc = co.build()
         self.assertEqual(doc["chain_green_on"], ["3.10", "3.11", "3.12", "3.13"])
         self.assertEqual(doc["chain_red_on"], [])
-        self.assertEqual(doc["sha"], "4cc113a")
+        self.assertEqual(doc["sha"], "c03643f")
         self.assertEqual(doc["total"], 35)
+        # The tip still carries one red job of its own, and it is the oracle by design.
+        self.assertEqual(doc["other_red"], ["trusted-verify"])
 
     def test_a_red_chain_job_is_named_not_counted_green(self) -> None:
         runs = [{"name": "trust-chain (3.10)", "id": "1", "status": "completed", "conclusion": "success"},
@@ -56,13 +58,13 @@ class TestCICounts(unittest.TestCase):
         # when the first reading was left in place after the branch had moved on.
         with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "deadbee"]):
             self.assertEqual(co.main(), 1)
-        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "4cc113a"]):
+        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "c03643f"]):
             self.assertEqual(co.main(), 0)
 
     def test_the_reading_tracks_the_dump_and_not_a_number_in_the_code(self) -> None:
         with mock.patch.object(co, "READING", Path("/tmp/does-not-exist.json")):
             a = co.build()
-            self.assertEqual(a["sha"], "4cc113a")
+            self.assertEqual(a["sha"], "c03643f")
             runs = [{"name": "trust-chain (3.12)", "id": "9", "status": "completed", "conclusion": "success"}]
             raw = {"sha": "beef123", "full_sha": "beef123" * 6, "source": "s", "count": 1, "check_runs": runs}
             f = Path("/tmp/ci-tracks-dump.json")

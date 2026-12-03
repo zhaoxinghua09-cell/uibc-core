@@ -44,6 +44,7 @@ BUNDLE_DIR = ROOT / "docs" / "outsider-bundle"
 ZIP_OUT = ROOT / "docs" / "outsider-bundle.zip"
 JSON_OUT = ROOT / "docs" / "outsider-bundle.json"
 MD_OUT = ROOT / "docs" / "OUTSIDER-BUNDLE.md"
+CHALLENGE_SRC = ROOT / "docs" / "independent-runs" / "CHALLENGE.json"
 
 CASES = (
     ("01-allow", "01-allow/receipt.json", "01-allow/signing-input.jcs", True),
@@ -186,6 +187,25 @@ def _bundle_identity() -> dict:
     return {"manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest()}
 
 
+def _challenge_identity(case_name: str):
+    """Echo the challenge that was issued before this run.
+
+    `CHALLENGE.json` ships beside the checker. It is public, so echoing it does not
+    prove that anything executed; what it does prove is that the receipt came from
+    this bundle version and not from a blind copy of the template or from a bundle
+    built before the challenge existed.
+    """
+    path = Path("CHALLENGE.json")
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    return {
+        "file": "CHALLENGE.json",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "nonce": hashlib.sha256(data + b"|" + case_name.encode("utf-8")).hexdigest()[:32],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", required=True)
@@ -213,6 +233,7 @@ def main() -> int:
         "agrees_with_expected": (result.get("verdict") == expected.get("verdict")
                                  if expected else None),
         "bundle": _bundle_identity(),
+        "challenge": _challenge_identity(case_dir.name),
         "result": result,
     }
     Path(args.out).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -243,6 +264,12 @@ Expected: `01-allow` prints `valid`, `04-tampered` prints `invalid`, and each
 receipt records who ran it and which bundle version it was made against
 (`bundle.manifest_sha256`). If your verdicts differ from the two `expected.json`
 files beside each case, that is a finding - send the receipt back.
+
+Every receipt also echoes the challenge that ships as `CHALLENGE.json` beside the
+checker (`challenge.nonce`, derived per case). It is public - see it as a
+serial number for this bundle version, not as proof of execution: it tells the
+place your receipt lands that it came from this package and was not typed out of
+a template.
 
 What is checked: JCS canonicalisation of the receipt, the SHA-256 of the signing
 input, and the Ed25519 signature over it. What is **not** checked: the receipt's
@@ -317,6 +344,7 @@ def _selfcheck() -> dict:
                 "verdict": receipt.get("result", {}).get("verdict"),
                 "agrees": receipt.get("agrees_with_expected"),
                 "runner_attestation": receipt.get("runner", {}).get("attestation"),
+                "challenge_nonce": (receipt.get("challenge") or {}).get("nonce"),
             }
         # A stranger without `cryptography` should be told what to install, not
         # handed a verdict. Run the allow case once more with site-packages off.
@@ -333,6 +361,7 @@ def _selfcheck() -> dict:
             "behaviour": "reports a missing dependency and exits 3 instead of calling the receipt invalid",
         }
         ok = all(r["agrees"] is True for r in results.values())
+        ok = ok and all(r["challenge_nonce"] for r in results.values())
         return {"run_by": "same_operator_dry_run", "ok": ok, "cases": results,
                 "missing_dependency_run": missing_dependency,
                 "note": "this is our own run of the bundle, not an independent party's"}
@@ -349,6 +378,10 @@ def build() -> dict:
     (BUNDLE_DIR / "requirements.txt").write_text(REQUIREMENTS, encoding="utf-8")
     (BUNDLE_DIR / "run.sh").write_text(RUN_SH, encoding="utf-8")
     (BUNDLE_DIR / "run.ps1").write_text(RUN_PS1, encoding="utf-8")
+    # The challenge is issued before the run and ships inside the bundle, so `verify.py`
+    # can echo a value that did not exist in any earlier bundle and is not sitting in the
+    # template. One file, one canonical copy: the slot reads the same bytes we ship.
+    shutil.copyfile(CHALLENGE_SRC, BUNDLE_DIR / "CHALLENGE.json")
     cases = [_copy_case(*spec) for spec in CASES]
     manifest = _manifest()
     (BUNDLE_DIR / "MANIFEST.json").write_text(
@@ -368,6 +401,18 @@ def build() -> dict:
         "cases": cases,
         "selfcheck": check,
         "runner_fields": ["name", "org", "machine", "os", "python", "run_at_utc", "attestation"],
+        "challenge": {
+            "file": "CHALLENGE.json",
+            "sha256": hashlib.sha256(CHALLENGE_SRC.read_bytes()).hexdigest(),
+            "one_receipt_per_case": True,
+            "why": (
+                "a receipt has to echo a value that existed before the run and is not in the template, "
+                "so a blind copy and a receipt from an older bundle are distinguishable at the slot"
+            ),
+            "boundary": (
+                "the challenge is public: it narrows what a copy can look like, it does not prove execution"
+            ),
+        },
         "independent_runs": 0,
         "dependencies": ["cryptography (declared in requirements.txt)", "python standard library"],
         "imports_this_repository": False,
@@ -417,6 +462,15 @@ def render_md(doc: dict) -> str:
     dep = doc["selfcheck"]["missing_dependency_run"]
     out.append("A machine without `cryptography` gets `%s` and exit %d - %s." % (
         dep["verdict"], dep["exit_code"], dep["behaviour"]))
+    out.append("")
+    chal = doc["challenge"]
+    out.append("## The receipt also echoes a challenge")
+    out.append("")
+    out.append("`%s` ships beside the checker and is the same file the receiving slot reads "
+               "(`sha256 %s`). The receipt echoes its digest and a nonce derived per case, so a "
+               "receipt typed out of `TEMPLATE.json`, or made against an older bundle, has a value "
+               "to put there that can be checked. %s" % (
+                   chal["file"], chal["sha256"][:16], chal["boundary"].capitalize()))
     out.append("")
     out.append("## What it does not check")
     out.append("")

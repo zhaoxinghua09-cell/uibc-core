@@ -7,10 +7,11 @@
     "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
     "foreign-vectors (@zambodotdev)",
     "the bundle's own output (a stranger's receipt, before one exists)",
+    "the challenge the bundle ships and the slot that reads it",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one"
   ],
-  "corpora_total": 9,
+  "corpora_total": 10,
   "landed_in_product": [
     107
   ],
@@ -431,7 +432,7 @@
       "claims": [
         {
           "claim": "files",
-          "value": 16
+          "value": 17
         },
         {
           "claim": "cases",
@@ -473,7 +474,7 @@
       "kind": "outsider_bundle",
       "landed_in_product": false,
       "reading": "docs/outsider-bundle.json",
-      "reading_sha256": "9f02bb78c88add7d64001e27220fa0410e88fb08c0c7f4063bf04aa731483839",
+      "reading_sha256": "11b253ff372f4aac6bf96b9288a32dc91308f34921755210fd57f0ddd9f97a21",
       "round": 118
     },
     {
@@ -499,7 +500,7 @@
       "kind": "outsider_receipt_slot",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "8927bcb9da320dbcab50b985275b42c63c8603998f2e3610c33d5a04fee75e06",
+      "reading_sha256": "8f0b559841a9b1d168cd6d80336284083cb83fa9a498b5c28b2c35be7d7716b1",
       "round": 119
     },
     {
@@ -538,7 +539,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "138f4fb05171c618def8f2bec532290d13650bbaa082ce45046c2cdc376f21a7",
+      "reading_sha256": "48e42b592438478bb5cfe5172ce256444282e5612aa3c08fad2cfab2bd5368ba",
       "round": 120
     },
     {
@@ -549,14 +550,14 @@
         },
         {
           "claim": "fabrication_accepted",
-          "value": true
+          "value": false
         }
       ],
       "corpus": "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "138f4fb05171c618def8f2bec532290d13650bbaa082ce45046c2cdc376f21a7",
+      "reading_sha256": "48e42b592438478bb5cfe5172ce256444282e5612aa3c08fad2cfab2bd5368ba",
       "round": 121
     },
     {
@@ -618,9 +619,35 @@
       "reading": "docs/peer-reading-20261203.json",
       "reading_sha256": "97b4b34885aa0a5f563db45856361e5a2f609374b1ca70d518ecfa96bea51131",
       "round": 123
+    },
+    {
+      "claims": [
+        {
+          "claim": "challenge_issued",
+          "value": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb"
+        },
+        {
+          "claim": "one_receipt_per_case",
+          "value": true
+        },
+        {
+          "claim": "receipts_accepted",
+          "value": 0
+        },
+        {
+          "claim": "occupied",
+          "value": false
+        }
+      ],
+      "corpus": "the challenge the bundle ships and the slot that reads it",
+      "kind": "challenge_boundary",
+      "landed_in_product": false,
+      "reading": "docs/independent-run-slot.json",
+      "reading_sha256": "8f0b559841a9b1d168cd6d80336284083cb83fa9a498b5c28b2c35be7d7716b1",
+      "round": 124
     }
   ],
-  "rounds_total": 19,
+  "rounds_total": 20,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -642,7 +669,8 @@
     120,
     121,
     122,
-    123
+    123,
+    124
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

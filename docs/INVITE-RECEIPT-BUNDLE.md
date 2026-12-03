@@ -34,8 +34,11 @@ so in its README instead of implying coverage it does not have.
 Put your receipt in `docs/independent-runs/<your-name>-<case>.json` in a pull
 request, or mail it. The slot validator accepts a receipt only if it carries your
 runner name, declares `attestation: self-declared`, names a case we shipped, agrees
-with that case's `expected.json`, and names the bundle version it was made against
-(`bundle.manifest_sha256`). It refuses receipts produced by our own dry runs.
+with that case's `expected.json`, names the bundle version it was made against
+(`bundle.manifest_sha256`), and echoes the challenge that shipped with that bundle
+(`challenge.nonce`, one counted run per case). It refuses receipts produced by our
+own dry runs, copies typed out of the template, and second copies of a receipt
+already counted.
 
 Accepted means the shape is right and the verdict agrees. **It does not mean we
 verified who you are.** Everything in that directory is published as

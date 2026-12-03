@@ -2,7 +2,7 @@
 
 The standing page admitted two gaps: our receipt recorded the machine but never **who** ran it, and verifying us required our package. This bundle closes both mechanically.
 
-**16 files, 2 cases, zip sha256 `0ddd8f8fb92f6c83`.** The checker imports nothing from this repository: it reimplements canonicalisation, sha256 and Ed25519 verification from the standard library plus one declared dependency.
+**17 files, 2 cases, zip sha256 `05481fa74844e2d1`.** The checker imports nothing from this repository: it reimplements canonicalisation, sha256 and Ed25519 verification from the standard library plus one declared dependency.
 
 | case | expected | our dry-run verdict | agrees |
 |---|---|---|---|
@@ -14,6 +14,10 @@ The standing page admitted two gaps: our receipt recorded the machine but never 
 Every run writes these fields, and an undeclared runner is recorded as `unidentified` rather than left blank: `name, org, machine, os, python, run_at_utc, attestation`.
 
 A machine without `cryptography` gets `blocked_missing_dependency` and exit 3 - reports a missing dependency and exits 3 instead of calling the receipt invalid.
+
+## The receipt also echoes a challenge
+
+`CHALLENGE.json` ships beside the checker and is the same file the receiving slot reads (`sha256 791c4c636be15045`). The receipt echoes its digest and a nonce derived per case, so a receipt typed out of `TEMPLATE.json`, or made against an older bundle, has a value to put there that can be checked. The challenge is public: it narrows what a copy can look like, it does not prove execution
 
 ## What it does not check
 

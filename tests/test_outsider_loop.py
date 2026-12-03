@@ -51,9 +51,24 @@ def test_an_unnamed_run_is_refused():
 
 def test_the_fabrication_probe_is_recorded_honestly():
     probe = _doc()["fabrication_probe"]
-    assert probe["accepted"] is True          # the hole is real; we measure it, we do not hide it
+    assert probe["accepted"] is False
+    assert "does not echo the open challenge" in probe["why"]
     assert "not proof that a command executed" in probe["meaning"]
     assert "The hole we measured instead of asserting" in MD.read_text(encoding="utf-8")
+
+
+def test_a_fabricator_who_reads_the_bundle_is_still_accepted():
+    # the boundary that remains after the challenge: it is public, so reading it is enough
+    chal = _doc()["challenge_probe"]
+    assert chal["accepted"] is True
+    assert "boundary that remains" in chal["meaning"]
+    assert "boundary that remains" in MD.read_text(encoding="utf-8")
+
+
+def test_a_second_copy_of_a_counted_receipt_is_refused():
+    replay = _doc()["replay_probe"]
+    assert replay["receipts_accepted"] == 1
+    assert "already spent" in replay["refused"][0]
 
 
 def test_the_page_says_this_is_not_a_stranger():

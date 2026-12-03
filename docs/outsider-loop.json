@@ -1,14 +1,28 @@
 {
   "bundle": "docs/outsider-bundle.zip",
-  "fabrication_probe": {
+  "challenge_probe": {
     "accepted": true,
+    "attempted": "the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle and echoing the nonce it derives",
+    "meaning": "the challenge is public, so a fabricator who reads the bundle can still satisfy it. This is the boundary that remains, measured rather than argued away"
+  },
+  "fabrication_probe": {
+    "accepted": false,
     "attempted": "the receipt's fields copied out by hand, nothing run",
-    "meaning": "the slot cannot tell a run from a transcription; acceptance is a shape judgement, not proof that a command executed"
+    "meaning": "a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed",
+    "why": "the receipt does not echo the open challenge (challenge.sha256=None, open challenge='791c4c636be15045')"
   },
   "loop_closed": true,
   "our_own_dry_run": {
     "accepted": false,
     "why": "the receipt does not name who ran it (name='Loop Check (us)', attestation='same_operator_dry_run')"
+  },
+  "replay_probe": {
+    "attempted": "the same accepted receipt written into the slot twice",
+    "meaning": "one challenge buys one counted run per case; a second copy is refused instead of being stacked on the first",
+    "receipts_accepted": 1,
+    "refused": [
+      "the challenge for case '01-allow' was already spent by another receipt - this is a second copy of a run, not a second run"
+    ]
   },
   "runs": [
     {

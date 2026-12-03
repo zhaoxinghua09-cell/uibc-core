@@ -39,7 +39,8 @@ class TestLedgerRebuilds(unittest.TestCase):
         numbers = [r["round"] for r in doc["rounds"]]
         # 108 is the round that produced this ledger, so it has no reading of its own;
         # it is declared rather than silently skipped.
-        self.assertEqual(numbers, list(range(101, 108)) + [109, 110, 113, 114, 116, 117, 118, 119, 120, 121, 122, 123])
+        self.assertEqual(numbers, list(range(101, 108))
+                         + [109, 110, 113, 114, 116, 117, 118, 119, 120, 121, 122, 123, 124])
         # 111/112 extended the v1.4.0 reading rather than writing a new file; 113 is
         # the mutation round, which asks the opposite question on the same corpus,
         # and 116 asks the other half of it: repair the negative, then judge again.

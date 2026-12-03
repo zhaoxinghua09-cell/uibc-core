@@ -20,13 +20,18 @@ def _doc():
 
 
 def _write(dir_path: Path, name: str, runner: dict, case="01-allow", verdict="valid", agrees=True,
-           digest=None):
-    (dir_path / name).write_text(json.dumps({
+           digest=None, challenge="open"):
+    doc = {
         "schema": slot.SCHEMA, "case": case, "runner": runner,
         "expected": "valid", "agrees_with_expected": agrees,
         "bundle": {"manifest_sha256": slot._manifest_sha256() if digest is None else digest},
         "result": {"verdict": verdict},
-    }), encoding="utf-8")
+    }
+    if challenge == "open":
+        doc["challenge"] = {"sha256": slot.challenge_sha256(), "nonce": slot.expected_nonce(case)}
+    elif isinstance(challenge, dict):
+        doc["challenge"] = challenge
+    (dir_path / name).write_text(json.dumps(doc), encoding="utf-8")
 
 
 def test_the_slot_reproduces_byte_for_byte():
@@ -96,6 +101,36 @@ def test_a_wrong_verdict_or_unknown_case_is_refused():
 def test_the_template_is_never_counted():
     assert (slot.SLOT / "TEMPLATE.json").is_file()
     assert all(p.name != "TEMPLATE.json" for p in slot._receipts(slot.SLOT))
+    assert all(p.name != "CHALLENGE.json" for p in slot._receipts(slot.SLOT))
+
+
+def test_a_receipt_that_never_opened_the_bundle_is_refused():
+    # the 121 hole: a receipt typed out of TEMPLATE.json carried no challenge
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "copied.json", {"name": "A", "attestation": "self-declared"}, challenge=None)
+        _write(tmp, "wrong-nonce.json", {"name": "B", "attestation": "self-declared"},
+               challenge={"sha256": slot.challenge_sha256(), "nonce": "0" * 32})
+        built = slot.build(tmp)
+        assert built["receipts_accepted"] == 0
+        assert {r["file"] for r in built["receipts_refused"]} == {"copied.json", "wrong-nonce.json"}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_one_challenge_counts_one_run_per_case():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "a-first.json", {"name": "A", "attestation": "self-declared"})
+        _write(tmp, "b-copy.json", {"name": "A", "attestation": "self-declared"})
+        _write(tmp, "c-other-case.json", {"name": "C", "attestation": "self-declared"},
+               case="04-tampered", verdict="invalid")
+        built = slot.build(tmp)
+        assert built["receipts_accepted"] == 2
+        assert [r["file"] for r in built["receipts_refused"]] == ["b-copy.json"]
+        assert "was already spent" in built["receipts_refused"][0]["why"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def test_upkeep_schema_and_cases_are_declared():

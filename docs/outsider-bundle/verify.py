@@ -133,6 +133,25 @@ def _bundle_identity() -> dict:
     return {"manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest()}
 
 
+def _challenge_identity(case_name: str):
+    """Echo the challenge that was issued before this run.
+
+    `CHALLENGE.json` ships beside the checker. It is public, so echoing it does not
+    prove that anything executed; what it does prove is that the receipt came from
+    this bundle version and not from a blind copy of the template or from a bundle
+    built before the challenge existed.
+    """
+    path = Path("CHALLENGE.json")
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    return {
+        "file": "CHALLENGE.json",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "nonce": hashlib.sha256(data + b"|" + case_name.encode("utf-8")).hexdigest()[:32],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", required=True)
@@ -160,6 +179,7 @@ def main() -> int:
         "agrees_with_expected": (result.get("verdict") == expected.get("verdict")
                                  if expected else None),
         "bundle": _bundle_identity(),
+        "challenge": _challenge_identity(case_dir.name),
         "result": result,
     }
     Path(args.out).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")

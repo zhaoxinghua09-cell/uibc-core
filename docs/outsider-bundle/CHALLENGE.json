@@ -1,0 +1,9 @@
+{
+  "schema": "uibc-run-challenge/1",
+  "nonce": "uibc-20261203-independent-run",
+  "issued_utc": "2026-12-03T00:00:00Z",
+  "one_receipt_per_case": true,
+  "per_case_rule": "the nonce a receipt has to carry is sha256(these bytes + b'|' + the case name), first 32 hex characters",
+  "why": "before this file existed, a receipt copied out of TEMPLATE.json was accepted, because nothing in it had to have existed before the run. A challenge is issued once per bundle version, so a receipt made against an older bundle, a blind copy of the template, and a second copy of a receipt already spent are all distinguishable at the slot.",
+  "boundary": "a challenge is public, so a person who reads the checker can still derive it without running anything. What this closes is copies that never read the bundle; it does not close a fabricator who does."
+}

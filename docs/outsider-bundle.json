@@ -24,11 +24,18 @@
       ]
     }
   ],
+  "challenge": {
+    "boundary": "the challenge is public: it narrows what a copy can look like, it does not prove execution",
+    "file": "CHALLENGE.json",
+    "one_receipt_per_case": true,
+    "sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
+    "why": "a receipt has to echo a value that existed before the run and is not in the template, so a blind copy and a receipt from an older bundle are distinguishable at the slot"
+  },
   "dependencies": [
     "cryptography (declared in requirements.txt)",
     "python standard library"
   ],
-  "file_count": 16,
+  "file_count": 17,
   "imports_this_repository": false,
   "independent_runs": 0,
   "limit": "Our own run is `same_operator_dry_run`. The bundle makes an independent run possible and receipted; it does not produce one, and `independent_runs` stays 0 until a stranger runs it and sends the receipt back.",
@@ -45,6 +52,7 @@
     "cases": {
       "01-allow": {
         "agrees": true,
+        "challenge_nonce": "85a7691ea73c67a3aa804ebf95412d51",
         "exit_code": 0,
         "runner_attestation": "self-declared",
         "stderr": "",
@@ -53,6 +61,7 @@
       },
       "04-tampered": {
         "agrees": true,
+        "challenge_nonce": "83693c73bffe357f8940b360fc920b1b",
         "exit_code": 0,
         "runner_attestation": "self-declared",
         "stderr": "",
@@ -71,5 +80,5 @@
     "run_by": "same_operator_dry_run"
   },
   "zip": "docs/outsider-bundle.zip",
-  "zip_sha256": "0ddd8f8fb92f6c83df878148e48a3bdcd8a2b98164660a6d92733197eda3a875"
+  "zip_sha256": "05481fa74844e2d1da56ebb4fccf58228ca6a0fe806369be97616fac344a8c17"
 }

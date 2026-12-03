@@ -263,6 +263,18 @@ ROUNDS = (
             ("corrections_to_our_reading", ("corrections_to_our_earlier_reading",)),
         ),
     },
+    {
+        "round": 124,
+        "corpus": "the challenge the bundle ships and the slot that reads it",
+        "kind": "challenge_boundary",
+        "reading": "docs/independent-run-slot.json",
+        "claims": (
+            ("challenge_issued", ("challenge", "sha256")),
+            ("one_receipt_per_case", ("challenge", "one_receipt_per_case")),
+            ("receipts_accepted", ("receipts_accepted",)),
+            ("occupied", ("occupied",)),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

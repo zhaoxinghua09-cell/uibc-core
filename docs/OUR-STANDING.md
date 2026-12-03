@@ -44,12 +44,13 @@ Counts: ahead 3, behind 4, not ranked 1, tie 1, unmeasured 1.
 
 ## Ours, as numbers
 
-- test functions: 2910
+- test functions: 2914
 - verifier languages: python, javascript, go
 - vendored corpora: agent-receipts-v0.1 (25 files), ccs-canonicalization-v1 (20 files), ccs-detached-sig-v1 (9 files), ccs-mustfail-v1 (35 files), ccs-v140-conformance (516 files)
 - v1.4.0 slice: positives 6/6, negatives 60/60
 - mutation direction: 48/48 admitted, 0 false positives
 - independent third-party runs: **0** (self-run receipts: 1; board says: nothing on the board; the receipt names the machine and the environment but not the operator, so a stranger cannot read 'self-run' off it - the zero is our own rule, and this gap is real; receipt slot: open, 0 self-declared)
+- receipt challenge: open (`791c4c636be15045`), one counted run per case - a copy typed out of the template, or a second copy of a receipt already counted, is refused
 
 The rule this page is built on: an axis where the peer is ahead is listed first and never softened; 'unmeasured' is not a win; a ruler written here is labelled as one
 

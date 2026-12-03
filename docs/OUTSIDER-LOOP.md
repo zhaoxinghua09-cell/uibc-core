@@ -14,8 +14,13 @@ Unpack the shipped zip, run `verify.py` as the invite says, take the file that c
 
 ## The hole we measured instead of asserting
 
-- the receipt's fields copied out by hand, nothing run -> **accepted**.
-- the slot cannot tell a run from a transcription; acceptance is a shape judgement, not proof that a command executed.
+- the receipt's fields copied out by hand, nothing run -> **refused**.
+  - refused because: the receipt does not echo the open challenge (challenge.sha256=None, open challenge='791c4c636be15045').
+- a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed.
+
+- the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle and echoing the nonce it derives -> **accepted**. the challenge is public, so a fabricator who reads the bundle can still satisfy it. This is the boundary that remains, measured rather than argued away.
+
+- the same accepted receipt written into the slot twice -> **1 counted**, the second copy refused.
 
 ## What this does and does not establish
 

@@ -19,7 +19,7 @@ zip 里的 `verify.py` **不 import 本仓任何代码**：JCS 规范化、SHA-2
 
 ## 怎么寄回
 
-把回执放进 `docs/independent-runs/<你的名字>-<案例>.json` 提一个 PR，或直接邮件。槽位校验器只在五种情况收下：写了 runner 名字、`attestation` 为 `self-declared`、案例是我们发过的、判决与该案例的 `expected.json` 一致、且写明回执是对着哪一版包做的（`bundle.manifest_sha256`）；**我们自己干跑出来的回执会被拒收**。
+把回执放进 `docs/independent-runs/<你的名字>-<案例>.json` 提一个 PR，或直接邮件。槽位校验器只在六种情况收下：写了 runner 名字、`attestation` 为 `self-declared`、案例是我们发过的、判决与该案例的 `expected.json` 一致、写明回执是对着哪一版包做的（`bundle.manifest_sha256`）、并回显随包发出的挑战（`challenge.nonce`，每个案例只计一次）；**我们自己干跑出来的回执、照模板抄出来的、以及同一张回执的第二份拷贝，都会被拒收**。
 
 收下只代表「形状对、判决一致」，**不代表我们核实了你这个人**。这个目录里的东西一律发布为 `accepted_self_declared`；站位页上的 `independent_party_runs` 只在**真人**（而不是我们写的文件）把椅子填上时才变。
 

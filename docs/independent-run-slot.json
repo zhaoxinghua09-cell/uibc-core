@@ -1,12 +1,21 @@
 {
-  "acceptance_does_not_mean": "that we verified who ran it, or that a command actually ran - the manifest digest is public, so a receipt that copies our selfcheck output would also pass",
-  "acceptance_means": "the receipt has the shape we asked for, agrees with the case it names, and names the bundle version it was made against",
+  "acceptance_does_not_mean": "that we verified who ran it, or that a command actually ran - the manifest digest and the challenge are both public, so a receipt that reads the bundle without executing it can still pass. Copies that never read the bundle, and second copies of a receipt already counted, are refused",
+  "acceptance_means": "the receipt names the bundle version it was made against, echoes the challenge that was issued before the run, and agrees with the case it names",
   "accepted": [],
+  "challenge": {
+    "one_receipt_per_case": true,
+    "path": "docs/independent-runs/CHALLENGE.json",
+    "per_case_nonce": {
+      "01-allow": "85a7691ea73c67a3aa804ebf95412d51",
+      "04-tampered": "83693c73bffe357f8940b360fc920b1b"
+    },
+    "sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb"
+  },
   "invite": [
     "docs/INVITE-RECEIPT-BUNDLE.md",
     "docs/INVITE-RECEIPT-BUNDLE.zh-CN.md"
   ],
-  "limit": "A stranger who wants the chair filled has to send a file. Nothing in this repository can make that happen, and a receipt we wrote ourselves is refused by the rules above rather than counted.",
+  "limit": "A stranger who wants the chair filled has to send a file. Nothing in this repository can make that happen, and a receipt we wrote ourselves is refused by the rules above rather than counted. The challenge narrows what a copy can look like; it cannot make a person run the checker.",
   "occupied": false,
   "receipts_accepted": 0,
   "receipts_found": 0,

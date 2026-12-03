@@ -96,6 +96,7 @@ def _independent_receipts() -> dict:
             "receipts_accepted": slot_doc.get("receipts_accepted", 0),
             "occupied": slot_doc.get("occupied", False),
             "status": "accepted_self_declared" if slot_doc.get("occupied") else "open",
+            "challenge_sha256": (slot_doc.get("challenge") or {}).get("sha256", ""),
         },
         "board_labels_them": ("same_operator_dry_run" if board_says else
                               "nothing on the board; the receipt names the machine and the "
@@ -286,6 +287,10 @@ def render_md(doc: dict) -> str:
                      doc["ours"]["independent_data"]["self_run_receipts"],
                      doc["ours"]["independent_data"]["board_labels_them"],
                      slot["status"], slot["receipts_accepted"]))
+    if slot.get("challenge_sha256"):
+        lines.append("- receipt challenge: open (`%s`), one counted run per case - a copy typed out of "
+                     "the template, or a second copy of a receipt already counted, is refused" % (
+                         slot["challenge_sha256"][:16]))
     lines.append("")
     lines.append("The rule this page is built on: %s" % doc["rule"])
     lines.append("")

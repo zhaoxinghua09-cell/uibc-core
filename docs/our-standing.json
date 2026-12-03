@@ -101,6 +101,7 @@
       "board_labels_them": "nothing on the board; the receipt names the machine and the environment but not the operator, so a stranger cannot read 'self-run' off it - the zero is our own rule, and this gap is real",
       "independent_party_runs": 0,
       "independent_slot": {
+        "challenge_sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
         "occupied": false,
         "receipts_accepted": 0,
         "status": "open"
@@ -110,7 +111,7 @@
     "mutation_false_positives": 0,
     "mutation_neutral": "48/48",
     "ruler_score": 4,
-    "test_functions": 2910,
+    "test_functions": 2914,
     "v140_negatives": "60/60",
     "v140_positives": "6/6",
     "verifier_languages": [

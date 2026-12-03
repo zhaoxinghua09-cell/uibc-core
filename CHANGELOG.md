@@ -1,3 +1,22 @@
+## 未发布 — 2026-12-3（发一个挑战：手抄的回执被拒收，并把剩下那道边界量出来）
+
+- **上一轮量出的洞：一张照模板抄的回执能被收下**。根因不是校验不严，是回执里的每个字段都在公开处——抄一遍即可。这一轮给包**发一个挑战**：`docs/independent-runs/CHALLENGE.json` 随包发（同一份字节被槽位读取，靠 sha256 对齐），`verify.py` 回声它的摘要与按案例派生的 `nonce`。
+- **槽位加两条规则**：第五条要回执的 `challenge.sha256` 等于当前开放的挑战、`challenge.nonce` 等于该案例被发的那个；第六条一个挑战对一个案例只计一次，**同一张回执的第二份拷贝被拒**而不是叠加。
+- **三个探针都是真跑出来的**：照模板抄（没开包）→ **被拒**（`does not echo the open challenge`）；照抄但读了 `CHALLENGE.json` 并把 nonce 派生出来 → **仍被收下**，记为剩余边界 `challenge_probe`；同一张已计回执写两遍 → **只计 1 张**，第二张 `already spent`。
+- **不宣称闭合**：挑战是公开的，会读包的人照样能算出它。这一轮关掉的是「没读包就抄」和「重复提交」，关不掉「读了代码再编」，后者写进读数、页与站位页。
+- **包因此重发**：`file_count=16 → 17`（多 `CHALLENGE.json`），zip sha256 变为 `05481fa74844e2d1…`；`docs/outsider-bundle.json`、`docs/outsider-loop.json`、`docs/independent-run-slot.json` 与三张页重出。
+- **测试**：`tests/test_independent_run_slot.py` 补「没开包的回执被拒」「一挑战一案例只计一次」；`tests/test_outsider_loop.py` 改 `fabrication_probe.accepted=False`，并新增「读数包的人仍被收下」「第二份拷贝被拒」；三文件 29 条全过，`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（把「手抄回执也能过」那条洞收窄成一个可量出的边界）
+
+- **上一轮量出来的洞**：`fabrication_probe.accepted=true`——槽位收下了一张把字段抄一遍、什么都没跑的回执，因为回执里没有任何东西要求「跑之前就存在」。这一轮给槽位加一条前提：**回执必须回显一个跑之前就发出、且不在模板里的挑战**。
+- **挑战**：`docs/independent-runs/CHALLENGE.json`（`schema=uibc-run-challenge/1`，一枚 `nonce`），随包一起发——`tools/outsider_bundle.py` 在打包时把它复制进 `docs/outsider-bundle/`，槽位读的就是同一份字节。回执里的 `challenge.nonce` 由 `sha256(挑战字节 + "|" + 案例名)` 前 32 位得出，**每案例一枚、只计一次**。
+- **三条规则新增**：⑤ `challenge.sha256` 必须等于当前挑战；⑥ `challenge.nonce` 必须等于该案例的派生值；⑦ 同一案例的第二份拷贝按「挑战已花掉」拒收（`build()` 里按 slot 内容判，不是单文件判）。
+- **三个探针实测**（`docs/outsider-loop.json`）：抄模板、没读包 → **拒收**（`does not echo the open challenge`）；读了 `CHALLENGE.json` 再手打 → **仍被收下**（挑战是公开的，这是剩下的边界，照写不藏）；同一张已计回执写进槽位两次 → **只计 1，第二份拒收**。
+- **包重发**：`file_count=17`（多 `CHALLENGE.json`），zip sha256 `05481fa7…`，`selfcheck` 仍两案如约、且这次还检查「回执确实回显了挑战」。
+- **槽位与站位页**：`docs/independent-run-slot.json` 多了 `challenge` 块（路径、摘要、每案例派生 nonce）；`slots=1`、`receipts_found=0`、`receipts_accepted=0`、`occupied=false` 不变——**椅子还是空的**，`independent_party_runs` 仍是 0。
+- **说清收窄了什么、没说什么**：收窄的是「从没打开过这个包的回执」与「同一张回执的第二份拷贝」；**没有**因此获得识别伪造的能力——读代码的人仍能自己算出挑战并手打一张，这条写进 `challenge_probe.meaning` 与站位页。
+
 ## 未发布 — 2026-12-3（补推之后 CI 的 lint 红了：两个未用导入，真的修掉）
 
 - **推送成功后看 CI，`lint` 是失败（19 success / 2 failure / 1 skipped，另一失败是设计内的 `trusted-verify`）**。本地按 `ruff==0.17.6` 复现：`tools/independent_run_slot.py` 与随包 `docs/outsider-bundle/verify.py` 各有一个未用 `import sys`。

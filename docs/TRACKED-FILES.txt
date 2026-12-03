@@ -1994,11 +1994,13 @@ docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
 docs/independent-run-slot.json
+docs/independent-runs/CHALLENGE.json
 docs/independent-runs/README.md
 docs/independent-runs/TEMPLATE.json
 docs/our-standing.json
 docs/outsider-bundle.json
 docs/outsider-bundle.zip
+docs/outsider-bundle/CHALLENGE.json
 docs/outsider-bundle/MANIFEST.json
 docs/outsider-bundle/README.md
 docs/outsider-bundle/cases/01-allow/expected.json

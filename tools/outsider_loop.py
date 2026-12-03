@@ -21,6 +21,7 @@ Run: python tools/outsider_loop.py [--write|--check]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -86,6 +87,24 @@ def build() -> dict:
         }
         (work / "fabricated.json").write_text(json.dumps(fabricated), encoding="utf-8")
         fake = slot._validate(work / "fabricated.json")
+        # the same fabrication, this time reading the challenge out of the unpacked bundle
+        challenge = (work / "CHALLENGE.json").read_bytes()
+        challenged = dict(fabricated)
+        challenged["challenge"] = {
+            "file": "CHALLENGE.json",
+            "sha256": hashlib.sha256(challenge).hexdigest(),
+            "nonce": hashlib.sha256(challenge + b"|01-allow").hexdigest()[:32],
+        }
+        (work / "fabricated-with-challenge.json").write_text(json.dumps(challenged), encoding="utf-8")
+        fake2 = slot._validate(work / "fabricated-with-challenge.json")
+        # and a second copy of a receipt that was already counted
+        replay_dir = Path(tempfile.mkdtemp())
+        try:
+            shutil.copyfile(work / runs[0]["path"], replay_dir / "a-first.json")
+            shutil.copyfile(work / runs[0]["path"], replay_dir / "b-second-copy.json")
+            replayed = slot.build(replay_dir)
+        finally:
+            shutil.rmtree(replay_dir, ignore_errors=True)
         return {
             "bundle": "docs/outsider-bundle.zip",
             "runs": runs,
@@ -99,14 +118,33 @@ def build() -> dict:
             "fabrication_probe": {
                 "attempted": "the receipt's fields copied out by hand, nothing run",
                 "accepted": fake["accepted"],
-                "meaning": ("the slot cannot tell a run from a transcription; acceptance is a shape "
-                            "judgement, not proof that a command executed"),
+                "why": fake.get("why"),
+                "meaning": ("a copy that never opened the bundle has no challenge to echo, so it is "
+                            "refused; acceptance is still a shape judgement, not proof that a command "
+                            "executed"),
+            },
+            "challenge_probe": {
+                "attempted": ("the same hand-typed receipt, this time reading CHALLENGE.json out of the "
+                              "unpacked bundle and echoing the nonce it derives"),
+                "accepted": fake2["accepted"],
+                "meaning": ("the challenge is public, so a fabricator who reads the bundle can still "
+                            "satisfy it. This is the boundary that remains, measured rather than "
+                            "argued away"),
+            },
+            "replay_probe": {
+                "attempted": "the same accepted receipt written into the slot twice",
+                "receipts_accepted": replayed["receipts_accepted"],
+                "refused": [r["why"] for r in replayed["receipts_refused"]],
+                "meaning": ("one challenge buys one counted run per case; a second copy is refused "
+                            "instead of being stacked on the first"),
             },
             "loop_closed": (
                 all(r["agrees_with_expected"] for r in runs)
                 and all(j["accepted"] for j in judged)
                 and ours["accepted"] is False
                 and anon["accepted"] is False
+                and fake["accepted"] is False
+                and replayed["receipts_accepted"] == 1
             ),
             "what_this_is": (
                 "The bundle's own output fed to the slot, run by us. It shows the two halves fit "
@@ -144,7 +182,18 @@ def render_md(doc: dict) -> str:
     out.append("")
     probe = doc["fabrication_probe"]
     out.append("- %s -> **%s**." % (probe["attempted"], "accepted" if probe["accepted"] else "refused"))
+    if probe.get("why"):
+        out.append("  - refused because: %s." % probe["why"])
     out.append("- %s." % probe["meaning"])
+    out.append("")
+    chal = doc["challenge_probe"]
+    out.append("- %s -> **%s**. %s." % (
+        chal["attempted"], "accepted" if chal["accepted"] else "refused", chal["meaning"]))
+    out.append("")
+    replay = doc["replay_probe"]
+    out.append("- %s -> **%d counted**, %s." % (
+        replay["attempted"], replay["receipts_accepted"],
+        "the second copy refused" if replay["refused"] else "nothing refused"))
     out.append("")
     out.append("## What this does and does not establish")
     out.append("")

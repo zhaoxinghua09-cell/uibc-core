@@ -1,0 +1,1251 @@
+{
+  "agrees": false,
+  "base": "1be320c5e4fa4f2ab0b7752e52cca49423f2bba4",
+  "base_is": "origin/main at the merge base with this branch",
+  "base_verifier_versions": [
+    "0.5.8"
+  ],
+  "cases": [
+    {
+      "agrees": true,
+      "expected": "INCONCLUSIVE",
+      "id": "01",
+      "not_pass": [
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "INCONCLUSIVE",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "INCONCLUSIVE",
+      "id": "02",
+      "not_pass": [
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "INCONCLUSIVE",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "INCONCLUSIVE",
+      "id": "03",
+      "not_pass": [
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "INCONCLUSIVE",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": false,
+      "expected": "INCONCLUSIVE",
+      "id": "04",
+      "not_pass": [
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": false,
+      "expected": "INCONCLUSIVE",
+      "id": "05",
+      "not_pass": [
+        {
+          "check": "S1",
+          "detail": "structural members under evidence/: ['evidence/.lock'] (exempt by format); this package declares min_verifier_version='0.5.9'; verifier is 0",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:aba727301a47d..., actual sha256:ab8b706288e6e.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:7d55026989acd..., disk sha256:017504f4e6dc9...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": false,
+      "expected": "PASS",
+      "id": "06",
+      "not_pass": [
+        {
+          "check": "S1",
+          "detail": "this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor - fields it carries cannot be judged here",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b",
+          "result": "FAIL"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "07",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "08",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "09",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; missing file 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "10",
+      "not_pass": [
+        {
+          "check": "S5",
+          "detail": "computed=a9348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571f2e9287a, manifest=09348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "11",
+      "not_pass": [
+        {
+          "check": "S1",
+          "detail": "undeclared files at package root: ['extra-payload.json']",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "12",
+      "not_pass": [
+        {
+          "check": "S11",
+          "detail": "manifest.json: duplicate member name 'schema'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "13",
+      "not_pass": [
+        {
+          "check": "S3",
+          "detail": "L8 event 0 has no parsible ISO-8601 timestamp ('2026-02-30T00:00:00Z')",
+          "result": "FAIL"
+        },
+        {
+          "check": "S12",
+          "detail": "lifecycle.json: events[0]/timestamp: '2026-02-30T00:00:00Z' is not a real calendar date",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "14",
+      "not_pass": [
+        {
+          "check": "S2",
+          "detail": "identity.agent_id='fx-agent-001-other', manifest.agent_id='fx-agent-001'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "15",
+      "not_pass": [
+        {
+          "check": "S5",
+          "detail": "computed=2315fb975a5f94249a2f7a0ed32c00b6a6c8ade2a3c7cb1ea6260badcf1f6347, manifest=a9348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "16",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "manifest.json: evidence_count says 2, index holds 1",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "computed=2315fb975a5f94249a2f7a0ed32c00b6a6c8ade2a3c7cb1ea6260badcf1f6347, manifest=a9348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "17",
+      "not_pass": [
+        {
+          "check": "S6",
+          "detail": "seal.json is not readable JSON: JSONDecodeError",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "package unsigned: evidence chain is internally consistent but provenance is unattested",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "18",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "declared root does not match recomputed root",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "19",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "declared size 3 != 2 evidence leaves",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "20",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "inclusion proof for 'files/action-log.txt' does not verify",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "21",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "proof index for 'files/action-log.txt' is 1, recomputed 0",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "22",
+      "not_pass": [
+        {
+          "check": "S17",
+          "detail": "receipt 1: previous_receipt_hash is 154bf1c6ce09..., but the predecessor's digest is 39c13518f599...",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "23",
+      "not_pass": [
+        {
+          "check": "S17",
+          "detail": "receipt 0: previous_receipt_hash is 111111111111..., but the first receipt of a chain must carry 64 zeros",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "24",
+      "not_pass": [
+        {
+          "check": "S14",
+          "detail": "identity.json:note_b64 unpadded input (length mod 4 = 3); canonical base64 requires padding",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "25",
+      "not_pass": [
+        {
+          "check": "S14",
+          "detail": "identity.json:note_b64 character '*' is outside the base64 alphabet",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "26",
+      "not_pass": [
+        {
+          "check": "S15",
+          "detail": "anchor[0] anchor-001: inclusion proof does not verify against the declared root",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "27",
+      "not_pass": [
+        {
+          "check": "S15",
+          "detail": "anchor[0] anchor-001: leaf_hash is not 64 lowercase hex characters; leaf_hash does not match the evidence leaf at that index",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "28",
+      "not_pass": [
+        {
+          "check": "S15",
+          "detail": "anchor[0] anchor-001: anchored_at is not a real calendar date",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "29",
+      "not_pass": [
+        {
+          "check": "S15",
+          "detail": "anchor[0] anchor-001: declared root is not the root this package resolves to",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "30",
+      "not_pass": [
+        {
+          "check": "S18",
+          "detail": "policy 0: declared digest bd859a929204... but the artefact hashes to 7c155cb43751...",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "31",
+      "not_pass": [
+        {
+          "check": "S18",
+          "detail": "policy 0: declared digest ffffffffffff... but the artefact hashes to bd859a929204...",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "32",
+      "not_pass": [
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:ddc821405187c.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:e966c06cd1441...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "33",
+      "not_pass": [
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S10",
+          "detail": "closure is incomplete or malformed: engine_build",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "package unsigned: evidence chain is internally consistent but provenance is unattested",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "34",
+      "not_pass": [
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:768370e01d3b7...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "35",
+      "not_pass": [
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S10",
+          "detail": "closure is incomplete or malformed: model_weights",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "package unsigned: evidence chain is internally consistent but provenance is unattested",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "36",
+      "not_pass": [
+        {
+          "check": "S1",
+          "detail": "this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor - fields it carries cannot be judged here",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S7",
+          "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
+          "result": "FAIL"
+        },
+        {
+          "check": "S8",
+          "detail": "state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "Ed25519 signature invalid: identity/manifest/lifecycle do not match the seal",
+          "result": "FAIL"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "37",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'; hash mismatch on 'files/run-summary.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "38",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "39",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "duplicate evidence_id '9e0b42ae-444d-4fde-b693-2ee8d7420b79'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "40",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "evidence/index.json: entries[0]/created_at: '2026-11-31T00:00:00Z' is not a real calendar date",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "41",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "evidence/index.json: entries[1]/created_at: '2026-11-06T06:20:53' is not RFC 3339 (needs uppercase T, a timezone, full seconds)",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "42",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "3 entries checked; missing file 'files/never-written.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S12",
+          "detail": "manifest.json: evidence_count says 2, index holds 3",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "43",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; evidence file '../manifest.json' resolves outside the evidence root",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "44",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "manifest.json: evidence_count says 1, index holds 2",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "45",
+      "not_pass": [
+        {
+          "check": "S2",
+          "detail": "identity.agent_id='fx-agent-999', manifest.agent_id='fx-agent-001'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "46",
+      "not_pass": [
+        {
+          "check": "S3",
+          "detail": "L3 unknown event_type 'None' at position 0; L1 first event must be REGISTER; L3 unknown event_type 'None' at position 1; L5 duplicate event_",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "47",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "48",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/run-summary.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "49",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "manifest.json: evidence_count says 2, index holds 3",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "computed=3143b88c029eb10507a0e0d2053104f4b1f0c9cf45d726c2b55b3a57145ea8c2, manifest=a9348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "50",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/action-log.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "51",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/run-summary.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "52",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/run-summary.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "53",
+      "not_pass": [
+        {
+          "check": "S12",
+          "detail": "evidence/index.json: entries[1]/created_at: '2026-02-30T00:00:00Z' is not a real calendar date",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "54",
+      "not_pass": [
+        {
+          "check": "S4",
+          "detail": "2 entries checked; hash mismatch on 'files/run-summary.txt'",
+          "result": "FAIL"
+        },
+        {
+          "check": "S5",
+          "detail": "skipped: evidence missing or S4 failed",
+          "result": "INCONCLUSIVE"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "55",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "proof index for 'files/action-log.txt' is 1, recomputed 0; proof index for 'files/run-summary.txt' is 2, recomputed 1",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "56",
+      "not_pass": [
+        {
+          "check": "S13",
+          "detail": "inclusion proof for 'files/action-log.txt' does not verify",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "57",
+      "not_pass": [
+        {
+          "check": "S17",
+          "detail": "receipt 1: previous_receipt_hash is 000000000000..., but the predecessor's digest is 154bf1c6ce09...",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    },
+    {
+      "agrees": true,
+      "expected": "FAIL",
+      "id": "58",
+      "not_pass": [
+        {
+          "check": "S17",
+          "detail": "receipt 0: previous_receipt_hash is 154bf1c6ce09..., but the first receipt of a chain must carry 64 zeros; receipt 1: previous_receipt_hash ",
+          "result": "FAIL"
+        },
+        {
+          "check": "S6",
+          "detail": "HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can",
+          "result": "INCONCLUSIVE"
+        }
+      ],
+      "result": "FAIL",
+      "verifier_version": "0.5.8"
+    }
+  ],
+  "disagreeing": [
+    "04",
+    "05",
+    "06"
+  ],
+  "limit": "red here is a fact about this tree against that base; it is not a claim that the case is wrong. A case added by this branch is expected to disagree until the base carries it, which is what merging changes",
+  "schema": "uibc-trusted-verify/1",
+  "verdict": "3 of 58 cases disagree: 04, 05, 06",
+  "what_this_is": "the base tree's verify applied to this tree's conformance cases, the same shape as the trusted-verify job, run here"
+}

@@ -399,6 +399,17 @@ ROUNDS = (
             ("all_caught", ("all_caught",)),
         ),
     },
+    {
+        "round": 137,
+        "corpus": "the base oracle's red line, case by case",
+        "kind": "explained-red",
+        "reading": "docs/trusted-verify.json",
+        "claims": (
+            ("cases_total", ("cases",), "len"),
+            ("disagreeing", ("disagreeing",), "len"),
+            ("base_verifier", ("base_verifier_versions",)),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

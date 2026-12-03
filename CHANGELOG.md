@@ -1,3 +1,16 @@
+## 未发布 — 2026-12-3（把 `trusted-verify` 的红线写成逐例读数）
+
+- **一条红线只有名字，没有理由。** `trusted-verify` 的作业设计是对的：用**基线树**的判器判本分支的 58 个用例，分支改不了判自己的尺子。但它红了只印「有几个用例不一致」，理由只存在于 CI 日志里。
+- **新增** `tools/trusted_verify.py`：导出基线树（`git archive`），在一个工作目录就是基线树的独立解释器里跑它的 `verify`，逐例与本树 `conformance/manifest.json` 比对；`--write` 把读数与页面落下，`--check` 要求基线 sha 与页面都能重算。
+- **实测读数**：基线钉在 `1be320c5e4fa…`（与 `origin/main` 的 merge base），基线判器版本 **0.5.8**，58 例里 **3 例不一致**：
+  - `04`、`05` 基线判 `FAIL`、清单期望 `INCONCLUSIVE`；
+  - `06` 基线判 `FAIL`、清单期望 `PASS`；
+  - 共同原因是 `S7`/`S8` 摘要对不上 + `S1` 明确写着 `this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor`。
+- **这说明红线不是「用例错了」，而是「基线还停在 0.5.8」**：这三个用例是 0.5.9 才成立的，基线判器按旧版摘要规则算 `evidence_index_digest` 与 `checkpoint_head`，必然对不上。合并 PR 就是把基线挪到 0.5.9——这也解释了为什么只有合并能让它转绿。
+- **CI**：`trusted-verify.yml` 在使用例步之后加一步 `if: always()` + `continue-on-error: true`，用同一个基线 sha 跑本工具，把「哪例、哪条检查、判器版本」印进日志；这一步**不参与判定**，判定仍由上面那个 oracle 步做。
+- **测试**：新增 `tests/test_trusted_verify.py`（不一致必须点名、页面必须印出非 PASS 的检查、全一致时判词干净、基线 sha 必须进读数、限度不得把用途例说成错）。
+- **限度**：这是「本树对那个基线」的事实，不是「用例本身错」；基线一动读数就要重算。
+
 ## 未发布 — 2026-12-3（128–135 终于推上去了；CI 当场抓到两个真问题）
 
 - **推送成功**：`889a3ef..ccb8c05` 八个提交进 `fix/p0-02-index-digest-scope`，PR #636 head 从 `fbd9b39` 变成 `ccb8c05`，`mergeable=True`。跨机传输走 `git bundle`（`889a3ef..ccb8c05`，381,857 B）而不是补丁：公司机 `core.autocrlf=true`，在 LF 补丁上 `git apply` 全部 hunk 失败（实测 15 个文件）。bundle 传的是对象，字节不经工作树。

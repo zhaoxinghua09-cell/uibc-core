@@ -1291,6 +1291,7 @@ docs/TRUST-MATRIX.md
 docs/TRUST-NEGATIVE.md
 docs/TRUST-STATE-MACHINE.md
 docs/TRUST-STATE-TRANSITIONS.json
+docs/TRUSTED-VERIFY.md
 docs/TWO-CODES-DIFF.md
 docs/TWO-DOCUMENTS-ONE-CODE.md
 docs/UPSTREAM-PR-CHECKLIST.md
@@ -2077,6 +2078,7 @@ docs/trust-check.json
 docs/trust-matrix.json
 docs/trust-negative.json
 docs/trusted-oracle-gap.json
+docs/trusted-verify.json
 docs/unresolved-search-20261202.json
 docs/upstream-package/competitor-defects/HISTORY.json
 docs/upstream-package/competitor-defects/README.md
@@ -2940,6 +2942,7 @@ tests/test_trust_matrix.py
 tests/test_trust_negative.py
 tests/test_trust_state.py
 tests/test_trusted_oracle_gap.py
+tests/test_trusted_verify.py
 tests/test_uibc_core.py
 tests/test_unresolved_search.py
 tests/test_upstream_corpus_watch.py
@@ -3301,6 +3304,7 @@ tools/trust_check.py
 tools/trust_matrix.py
 tools/trust_negative.py
 tools/trusted_oracle_gap.py
+tools/trusted_verify.py
 tools/uibc_to_epaec.py
 tools/validate_case_records.py
 tools/verify-go/main.go

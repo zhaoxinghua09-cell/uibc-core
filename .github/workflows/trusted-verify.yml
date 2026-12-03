@@ -58,3 +58,10 @@ jobs:
               print("cases the base verifier does not accept:", fails)
               sys.exit(1)
           PY
+      # The step above fails with a case list and nothing else. This prints why, per
+      # case, using the same base tree: the checks that said FAIL and the version of
+      # the verifier that said them. It never decides the job - the oracle above does.
+      - name: why, case by case
+        if: always()
+        continue-on-error: true
+        run: python tools/trusted_verify.py --all --base "${{ github.event.pull_request.base.sha }}"

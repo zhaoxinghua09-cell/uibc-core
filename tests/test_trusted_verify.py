@@ -1,0 +1,66 @@
+"""The red trusted-verify has to name its cases, and keep its base."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import trusted_verify as tv  # noqa: E402
+
+
+def rows(*bad: str) -> list[dict]:
+    return [{"id": c["id"], "result": c["result"], "expected": c["expected"], "agrees": c["agrees"],
+             "verifier_version": "0.5.8",
+             "not_pass": [{"check": ch, "result": "FAIL", "detail": "detail of " + ch}
+                          for ch in c.get("checks", [])]}
+            for c in bad]
+
+
+CASES = [
+    {"id": "01", "result": "INCONCLUSIVE", "expected": "INCONCLUSIVE", "agrees": True},
+    {"id": "04", "result": "FAIL", "expected": "INCONCLUSIVE", "agrees": False, "checks": ["S7", "S8"]},
+    {"id": "06", "result": "FAIL", "expected": "PASS", "agrees": False, "checks": ["S1"]},
+]
+
+
+class TestTheBaseOracle(unittest.TestCase):
+    def build(self, rs: list[dict]) -> dict:
+        with mock.patch.object(tv, "resolve_base", return_value="1be320c5e4fa4f2ab0b7752e52cca49423f2bba4"), \
+                mock.patch.object(tv, "export_base", return_value=None), \
+                mock.patch.object(tv, "run_cases", return_value=rs):
+            return tv.build(None)
+
+    def test_disagreeing_cases_are_named(self) -> None:
+        doc = self.build(rows(*CASES))
+        self.assertEqual(doc["disagreeing"], ["04", "06"])
+        self.assertIn("04, 06", doc["verdict"])
+
+    def test_the_page_says_which_check_said_no(self) -> None:
+        page = tv.render_md(self.build(rows(*CASES)))
+        self.assertIn("`S7` FAIL", page)
+        self.assertIn("`04`", page)
+
+    def test_all_agree_is_a_clean_verdict(self) -> None:
+        doc = self.build(rows(CASES[0]))
+        self.assertTrue(doc["agrees"])
+        self.assertEqual(doc["verdict"], "all 1 cases agree with the base verifier")
+
+    def test_the_base_is_part_of_the_reading(self) -> None:
+        doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(doc["base"]), 40)
+        self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
+        self.assertEqual(doc["disagreeing"], ["04", "05", "06"])
+
+    def test_the_limit_does_not_call_the_cases_wrong(self) -> None:
+        doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
+        self.assertIn("not a claim that", doc["limit"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -44,8 +44,9 @@
 | 134 | the same chain on four interpreters | matrix | `docs/trust-matrix.json` | 否（只在 `tools/`） |
 | 135 | one planted inconsistency, caught per interpreter | negative-control | `docs/trust-negative.json` | 否（只在 `tools/`） |
 | 136 | the first CI run of the chain, and what it caught | ci-observation | `docs/trust-negative.json` | 否（只在 `tools/`） |
+| 137 | the base oracle's red line, case by case | explained-red | `docs/trusted-verify.json` | 否（只在 `tools/`） |
 
-合计：32 轮读数、22 份外来语料、**1 个产品模块**。
+合计：33 轮读数、23 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -81,6 +82,7 @@
 - 第 134 轮：versions_green=4、all_green=true、ci_observed=false
 - 第 135 轮：versions_caught=4、all_caught=true、planted_step="channels"
 - 第 136 轮：versions_caught=4、all_caught=true
+- 第 137 轮：cases_total=58、disagreeing=3、base_verifier=["0.5.8"]
 
 ## 唯一的产品入口，重跑结果
 

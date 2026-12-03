@@ -830,7 +830,7 @@
       "kind": "chain",
       "landed_in_product": false,
       "reading": "docs/trust-check.json",
-      "reading_sha256": "3a6fc77219069598556c75493def433ee4495c35d69c68afdf26835ba856e2bc",
+      "reading_sha256": "1e86a2d8fc69c801029a1b764e6466fe527c61cf82d9a76204a8156912e0e663",
       "round": 133
     },
     {

@@ -123,6 +123,23 @@ def red_team_coverage():
     return coverage, None
 
 
+VERIFY_DEPENDENCIES = ("cryptography", "asn1crypto", "securesystemslib", "nacl")
+
+
+def missing_dependencies() -> list:
+    """Which verification libraries this interpreter cannot import.
+
+    A missing import does not error here: the audit answers INCONCLUSIVE for the
+    rows that need it, so those rows simply record no attacker, and the column
+    reads as "no red-team attack reaches this check" — a gap we would be
+    publishing about ourselves that is really a hole in the measuring machine.
+    Measured 2026-12-04: without asn1crypto, S16 showed 0 here and 4 on CI.
+    """
+    import importlib.util
+    return [name for name in VERIFY_DEPENDENCIES
+            if importlib.util.find_spec(name) is None]
+
+
 def build():
     declared = checks_declared()
     reached, verdict = checks_reached()
@@ -209,6 +226,13 @@ def suite_size():
 
 
 def main():
+    missing = missing_dependencies()
+    # --json is a raw dump for tooling; every other mode is a published number.
+    if missing and "--json" not in sys.argv:
+        print("INDEX BLOCKED: cannot import %s; the red-team column would undercount "
+              "and say so in our own page. Nothing was written. "
+              "Run: pip install -e .[verify]" % ", ".join(missing))
+        return 3
     index = build()
     if "--json" in sys.argv:
         print(json.dumps(index, indent=2, ensure_ascii=False))

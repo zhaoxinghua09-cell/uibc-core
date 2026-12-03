@@ -2040,6 +2040,7 @@ tests/test_cose_min.py
 tests/test_coverage_feed.py
 tests/test_coverage_oracle.py
 tests/test_created_at_required.py
+tests/test_cross_lang_mutant_sweep.py
 tests/test_cross_sink.py
 tests/test_crosscheck_aac_history_frame.py
 tests/test_crosscheck_aac_json_nesting.py
@@ -2378,6 +2379,7 @@ tools/cose_sign1_interop.py
 tools/cose_stdlib_interop.py
 tools/coverage_latency.py
 tools/cross_impl_check.py
+tools/cross_lang_mutant_sweep.py
 tools/crosscheck_aac_history_frame.py
 tools/crosscheck_aac_json_nesting.py
 tools/crosscheck_competitor_inclusion_sigstore.py

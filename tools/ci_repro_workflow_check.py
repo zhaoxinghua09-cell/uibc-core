@@ -36,39 +36,60 @@ def load():
     return text, yaml.safe_load(text)
 
 
+# Every complaint is a fixed sentence chosen from this table, and check() returns
+# only the keys. The file being read is untrusted input; nothing that was read out
+# of it - a secret name, a command line - is ever handed back to a terminal. That is
+# the difference between a checker and a second copy of the leak.
+EXPLAIN = {
+    "no-file": "no workflow at .github/workflows/ci-fetch-repro.yml",
+    "no-dispatch": "the job cannot be run by hand",
+    "no-schedule": "the job is not scheduled",
+    "no-read-scope": "the job does not ask for read-only contents scope",
+    "no-secret": "the job does not read the single documented read-only secret",
+    "extra-secret": "the job reads some other secret besides the documented one",
+    "write-scope": "the job asks for write scope on the repository",
+    "write-back": "the job can write back (git push, git commit or gh pr)",
+    "no-gate": "no step is gated on the secret being configured",
+    "silent-unconfigured": "the unconfigured path says nothing",
+    "fetch-without-gate": "a step fetches without the gate",
+    "print-token": "a step may print the token",
+    "trace": "trace mode would print the token",
+}
+
+
 def check() -> list[str]:
     problems: list[str] = []
     if not WORKFLOW.is_file():
-        return ["no workflow at .github/workflows/ci-fetch-repro.yml"]
+        return ["no-file"]
     text, doc = load()
 
     if doc is None:
         if "workflow_dispatch:" not in text or "schedule:" not in text:
-            problems.append("missing dispatch or schedule")
+            problems.append("no-dispatch" if "workflow_dispatch:" not in text else "no-schedule")
     else:
         on = doc.get("on") or doc.get(True) or {}
         if "workflow_dispatch" not in on:
-            problems.append("the job cannot be run by hand")
+            problems.append("no-dispatch")
         if "schedule" not in on:
-            problems.append("the job is not scheduled")
-        perms = (doc.get("permissions") or {})
+            problems.append("no-schedule")
+        perms = doc.get("permissions") or {}
         if perms.get("contents") != "read":
-            problems.append("the job does not ask for read-only contents scope")
+            problems.append("no-read-scope")
 
     if SECRET not in text:
-        problems.append("the job does not read %s" % SECRET)
+        problems.append("no-secret")
     if text.count("secrets.") != text.count(SECRET):
-        problems.append("the job reads some other secret besides %s" % SECRET)
+        problems.append("extra-secret")
     if "contents: write" in text:
-        problems.append("the job asks for write scope on the repository")
+        problems.append("write-scope")
     for forbidden in ("git push", "git commit", "gh pr"):
         if forbidden in text:
-            problems.append("the job can write back (%r)" % forbidden)
+            problems.append("write-back")
 
     if GATE not in text:
-        problems.append("no step is gated on the secret being configured")
+        problems.append("no-gate")
     if "NOT CONFIGURED" not in text:
-        problems.append("the unconfigured path says nothing")
+        problems.append("silent-unconfigured")
 
     # Walk the steps as YAML and insist that any step invoking the fetch is gated.
     steps = []
@@ -81,22 +102,21 @@ def check() -> list[str]:
         body = st.get("run") or st.get("uses") or ""
         if isinstance(body, str) and ("ci_fetch_repro" in body or "ci_fetch.ps1" in body):
             if GATE not in str(st.get("if", "")):
-                problems.append("a step fetches without the gate")
+                problems.append("fetch-without-gate")
 
     # No step may print the token: naming the secret is fine, expanding its value in an
     # echo/cat/print is not.
     import re  # noqa: PLC0415
     printer = re.compile(r"(echo|cat|print)", re.I)
     value = re.compile(r"(\$TOKEN|\$GH_TOKEN|\${{ *secrets\.)", re.I)
-    for n, st in enumerate(steps):
+    for st in steps:
         body = str(st.get("run") or "")
-        for k, ln in enumerate(body.splitlines()):
+        for ln in body.splitlines():
             if printer.search(ln) and value.search(ln):
-                # Report where, never what: echoing the offending line is how a
-                # checker becomes a second copy of the leak it is looking for.
-                problems.append("a step may print the token: step %d, line %d" % (n, k + 1))
+                problems.append("print-token")
+                break
     if "set -x" in text:
-        problems.append("trace mode would print the token")
+        problems.append("trace")
     return problems
 
 
@@ -110,7 +130,7 @@ def main() -> int:
     problems = check()
     if problems:
         for p in problems:
-            print("  - " + p)
+            print("  - " + EXPLAIN.get(p, "a check failed"))
         print("CI-REPRO-WORKFLOW FAIL")
         return 1
     print("CI-REPRO-WORKFLOW OK (scheduled and gated; read-only; the token is not printed)")

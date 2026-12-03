@@ -33,6 +33,25 @@ class TestTheWorkflow(unittest.TestCase):
     def check(self) -> list:
         return w.check()
 
+    def says(self) -> str:
+        """The complaints as a terminal would show them, not just their keys."""
+        return " ".join(w.EXPLAIN.get(p, "") for p in w.check())
+
+    def codes(self) -> list:
+        return w.check()
+
+    def test_every_complaint_is_one_of_the_known_sentences(self) -> None:
+        self._edit("          pwsh -NoProfile",
+                   "          echo \"$GH_TOKEN\"\n          pwsh -NoProfile")
+        for code in self.codes():
+            self.assertIn(code, w.EXPLAIN, "an unexplained complaint code reached the caller")
+
+    def test_the_output_names_no_secret(self) -> None:
+        # Not just the value: the checker must not echo secret names either.
+        self._edit("          TOKEN: ${{ secrets.UIBC_READ_TOKEN }}",
+                   "          TOKEN: ${{ secrets.UIBC_READ_TOKEN }}\n          OTHER: ${{ secrets.SOMETHING_ELSE }}")
+        self.assertNotIn("secrets.", self.says())
+
     def test_the_shipped_workflow_holds_up(self) -> None:
         w.WORKFLOW = self.saved
         try:
@@ -43,12 +62,12 @@ class TestTheWorkflow(unittest.TestCase):
     def test_a_fetch_without_the_gate_is_refused(self) -> None:
         self._edit("        if: steps.gate.outputs.configured == 'true'\n        env:\n          GH_TOKEN",
                    "        env:\n          GH_TOKEN")
-        self.assertTrue(any("without the gate" in p for p in self.check()))
+        self.assertIn("without the gate", self.says())
 
     def test_a_job_that_can_write_back_is_refused(self) -> None:
         self._edit("    steps:\n",
                    "    steps:\n      - run: git push origin HEAD\n")
-        self.assertTrue(any("write back" in p for p in self.check()))
+        self.assertIn("write back", self.says())
 
     def test_printing_the_token_is_refused(self) -> None:
         self._edit("          pwsh -NoProfile",
@@ -58,20 +77,19 @@ class TestTheWorkflow(unittest.TestCase):
         # A checker that answers "you leaked X" by printing X has not helped.
         self._edit("          pwsh -NoProfile",
                    "          echo \"$GH_TOKEN\"\n          pwsh -NoProfile")
-        joined = " ".join(self.check())
+        joined = self.says()
         self.assertNotIn("$GH_TOKEN", joined)
         self.assertNotIn("GH_TOKEN=", joined)
-        self.assertTrue(any("print the token" in p for p in self.check()))
+        self.assertIn("print the token", joined)
 
     def test_a_second_secret_is_refused(self) -> None:
         self._edit("          TOKEN: ${{ secrets.UIBC_READ_TOKEN }}",
                    "          TOKEN: ${{ secrets.UIBC_READ_TOKEN }}\n          OTHER: ${{ secrets.SOMETHING_ELSE }}")
-        self.assertTrue(any("other secret" in p for p in self.check()))
+        self.assertIn("other secret", self.says())
 
     def test_an_absent_secret_must_say_so(self) -> None:
         self._edit('            echo "### NOT CONFIGURED" >> "$GITHUB_STEP_SUMMARY"\n', "")
-        problems = self.check()
-        self.assertTrue(problems, "removing the NOT CONFIGURED line should be caught")
+        self.assertIn("says nothing", self.says())
 
 
 if __name__ == "__main__":

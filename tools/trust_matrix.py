@@ -59,6 +59,25 @@ def run_one(exe: str) -> dict:
     return {"ok": bool(doc.get("pass")), "line": doc.get("verdict", ""), "steps": steps}
 
 
+def ci_matrix() -> dict:
+    """The same four versions, as GitHub reports them for the pushed commit.
+
+    This used to be hard-wired false with "the commits have not been pushed yet".
+    They have been, so the field is read from docs/ci-observed.json, which is
+    derived from the API's own answer by tools/ci_observed.py. When that reading
+    is absent the field says so instead of guessing green.
+    """
+    src = ROOT / "docs" / "ci-observed.json"
+    if not src.is_file():
+        return {"versions": list(VERSIONS), "observed": False,
+                "why": "no docs/ci-observed.json on this tree"}
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    return {"versions": list(VERSIONS), "observed": True, "sha": doc.get("sha"),
+            "green_on": doc.get("chain_green_on"), "red_on": doc.get("chain_red_on"),
+            "where": "docs/ci-observed.json, derived by tools/ci_observed.py from GitHub "
+                     "check-runs for the pushed commit"}
+
+
 def build(override: dict[str, str], run: bool = True) -> dict:
     envs = []
     for version in VERSIONS:
@@ -83,8 +102,7 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         "all_green": all_ok,
         "verdict": ("green on %d of %d versions here" % (len(ran), len(VERSIONS)) if all_ok
                     else "red on " + ", ".join(e["version"] for e in ran if not e["ok"])),
-        "ci_matrix": {"versions": list(VERSIONS), "observed": False,
-                      "why": "the workflow has not run: these commits are not pushed yet"},
+        "ci_matrix": ci_matrix(),
         "what_this_is": ("the chain run on each interpreter found on this host, one column per "
                          "version; a missing interpreter is printed as not run, never as green"),
         "limit": ("this is not four platforms. It is one host, four interpreters. No stranger has "
@@ -116,9 +134,17 @@ def render_md(doc: dict) -> str:
     lines.append("")
     lines.append(doc["what_this_is"] + ".")
     lines.append("")
-    lines.append("In CI (`.github/workflows/ci.yml`, job `trust-chain`) the same command runs on "
-                 "3.10, 3.11, 3.12 and 3.13. Those runs are **not observed yet**: `ci_matrix.observed` "
-                 "is false because the commits have not been pushed.")
+    ci = doc.get("ci_matrix") or {}
+    if ci.get("observed"):
+        lines.append("In CI (`.github/workflows/ci.yml`, job `trust-chain`) the same command runs on "
+                     "3.10, 3.11, 3.12 and 3.13, and GitHub reports it green on %s for commit `%s` "
+                     "(%s). That is one reading of one commit, not a platform claim." % (
+                         ", ".join(ci.get("green_on") or []) or "-", ci.get("sha", "-"),
+                         ci.get("where", "-")))
+    else:
+        lines.append("In CI (`.github/workflows/ci.yml`, job `trust-chain`) the same command runs on "
+                     "3.10, 3.11, 3.12 and 3.13. Those runs are not observed on this tree: %s." % (
+                         ci.get("why", "no reading")))
     lines.append("")
     lines.append(doc["limit"] + ".")
     lines.append("")

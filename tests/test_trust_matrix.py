@@ -60,7 +60,7 @@ class TestTheMatrix(unittest.TestCase):
         page = m.render_md(self.build_with({"3.10", "3.11", "3.12", "3.13"}))
         for v in m.VERSIONS:
             self.assertIn("Python %s" % v, page)
-        self.assertIn("not observed yet", page)
+        self.assertIn("GitHub reports it green on 3.10, 3.11, 3.12, 3.13", page)
         self.assertIn("independent_party_runs stays 0", page)
 
     def test_the_reading_records_no_interpreter_path_or_timing(self) -> None:
@@ -68,7 +68,11 @@ class TestTheMatrix(unittest.TestCase):
         blob = json.dumps(doc)
         for forbidden in ("usr/bin", "/tmp", "seconds", "elapsed"):
             self.assertNotIn(forbidden, blob)
-        self.assertFalse(doc["ci_matrix"]["observed"])
+        ci = doc["ci_matrix"]
+        self.assertTrue(ci["observed"])
+        self.assertEqual(ci["sha"], "4cc113a")
+        self.assertEqual(ci["green_on"], ["3.10", "3.11", "3.12", "3.13"])
+        self.assertEqual(ci["red_on"], [])
 
 
 if __name__ == "__main__":

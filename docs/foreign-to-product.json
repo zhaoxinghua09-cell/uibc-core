@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "4c5a03a7ee3acdc6483069d9da4f83f7e373baa6bde483d97b8384a3654a0f70",
+      "reading_sha256": "6eced89b1c0e206b47f34a010551ac0551858492396d176795fdb44ceeb4a293",
       "round": 132
     },
     {
@@ -845,14 +845,14 @@
         },
         {
           "claim": "ci_observed",
-          "value": false
+          "value": true
         }
       ],
       "corpus": "the same chain on four interpreters",
       "kind": "matrix",
       "landed_in_product": false,
       "reading": "docs/trust-matrix.json",
-      "reading_sha256": "76525ec22db9eb08afb0db3f815d0002317c8a57c64ab3fd900d26086065e3f9",
+      "reading_sha256": "07e8e3c86f8dd64db2dd80c6fd0f7fc6c0f198f20aca9769f756312719d14cad",
       "round": 134
     },
     {

@@ -1,14 +1,22 @@
 {
   "all_green": true,
   "ci_matrix": {
-    "observed": false,
+    "green_on": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "observed": true,
+    "red_on": [],
+    "sha": "4cc113a",
     "versions": [
       "3.10",
       "3.11",
       "3.12",
       "3.13"
     ],
-    "why": "the workflow has not run: these commits are not pushed yet"
+    "where": "docs/ci-observed.json, derived by tools/ci_observed.py from GitHub check-runs for the pushed commit"
   },
   "environments": [
     {

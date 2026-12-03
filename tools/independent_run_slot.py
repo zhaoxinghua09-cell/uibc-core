@@ -102,7 +102,7 @@ def _receipts(slot: Path) -> list[Path]:
     `CHALLENGE-*.json` files are shapes, not runs."""
     if not slot.is_dir():
         return []
-    shapes = {"TEMPLATE.json", "README.md", "ARRIVALS.json"}
+    shapes = {"TEMPLATE.json", "README.md", "ARRIVALS.json", "PROVIDER-EVENTS.json"}
     return sorted(p for p in slot.glob("*.json")
                   if p.name not in shapes and not p.name.startswith("CHALLENGE"))
 

@@ -12,9 +12,10 @@
     "the issue date on each challenge and the run time on each receipt",
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
-    "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one"
+    "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+    "the window GitHub assigned to the pull request that carried the file"
   ],
-  "corpora_total": 13,
+  "corpora_total": 14,
   "landed_in_product": [
     107
   ],
@@ -714,9 +715,27 @@
       "reading": "docs/outsider-loop.json",
       "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
       "round": 127
+    },
+    {
+      "claims": [
+        {
+          "claim": "arrivals_before_the_pull_request",
+          "value": 0
+        },
+        {
+          "claim": "arrivals_after_it_closed",
+          "value": 0
+        }
+      ],
+      "corpus": "the window GitHub assigned to the pull request that carried the file",
+      "kind": "arrival_bracket",
+      "landed_in_product": false,
+      "reading": "docs/arrival-third-clock.json",
+      "reading_sha256": "ca755a59a28da9a966254c9f14471ed5b73544c0943d07cd945d916fea8d78a3",
+      "round": 128
     }
   ],
-  "rounds_total": 23,
+  "rounds_total": 24,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -742,7 +761,8 @@
     124,
     125,
     126,
-    127
+    127,
+    128
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

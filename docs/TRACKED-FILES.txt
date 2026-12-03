@@ -1105,6 +1105,7 @@ docs/ANCHORING.md
 docs/ARCHIVE-BASELINE-0.4.2.json
 docs/ARCHIVE-BASELINE.json
 docs/ARCHIVE-GAP.md
+docs/ARRIVAL-THIRD-CLOCK.md
 docs/ARRIVALS.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
@@ -1311,6 +1312,7 @@ docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots
 docs/api-scope.md
 docs/appeals/README.md
+docs/arrival-third-clock.json
 docs/assurance/ADMISSION.md
 docs/assurance/CONFORMANCE-CLARIFICATIONS.md
 docs/assurance/CONVENTION-CROSSWALK.md
@@ -2009,6 +2011,7 @@ docs/independent-run-slot.json
 docs/independent-runs/ARRIVALS.json
 docs/independent-runs/CHALLENGE-invite-1.json
 docs/independent-runs/CHALLENGE.json
+docs/independent-runs/PROVIDER-EVENTS.json
 docs/independent-runs/README.md
 docs/independent-runs/TEMPLATE.json
 docs/our-standing.json
@@ -2661,6 +2664,7 @@ tests/test_anchors_json_paths.py
 tests/test_archive_carries_its_verifier.py
 tests/test_archive_carries_verifier.py
 tests/test_archive_scope.py
+tests/test_arrival_third_clock.py
 tests/test_atomic_replace.py
 tests/test_audit_sealed_release.py
 tests/test_auditor_trust.py
@@ -2991,6 +2995,7 @@ tools/anchor_ots.py
 tools/anchor_rekor.py
 tools/anchor_release_digests.py
 tools/anchor_tsa.py
+tools/arrival_third_clock.py
 tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py

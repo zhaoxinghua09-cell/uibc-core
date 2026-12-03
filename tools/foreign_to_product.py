@@ -307,6 +307,16 @@ ROUNDS = (
             ("loop_runs_judged_with_an_arrival", ("slot_verdicts",), "len"),
         ),
     },
+    {
+        "round": 128,
+        "corpus": "the window GitHub assigned to the pull request that carried the file",
+        "kind": "arrival_bracket",
+        "reading": "docs/arrival-third-clock.json",
+        "claims": (
+            ("arrivals_before_the_pull_request", ("counts", "before_the_pull_request")),
+            ("arrivals_after_it_closed", ("counts", "after_the_pull_request_closed")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

@@ -1,0 +1,52 @@
+{
+  "arrivals_checked": 0,
+  "counts": {
+    "after_the_pull_request_closed": 0,
+    "before_the_pull_request": 0,
+    "inside": 0,
+    "unbracketed": 0
+  },
+  "events": {
+    "captured_at": "2026-12-03T11:40:00Z",
+    "captured_via": "https://api.github.com/repos/zhaoxinghua09-cell/uibc-core/pulls/636",
+    "note": "fields copied verbatim from the API document, trimmed to the five that the arrival bracket uses; re-fetch with `--fetch 636` and diff against this file",
+    "pull_requests": {
+      "636": {
+        "created_at": "2026-12-02T15:26:40Z",
+        "head_sha": "889a3ef1e1cdc246df6c74d2289ac6bf4d79be4f",
+        "merged_at": null,
+        "state": "open",
+        "title": "fix(S7): bind evidence_id, media_type and created_at into the index digest (v1.2)",
+        "updated_at": "2026-12-03T11:26:00Z"
+      }
+    },
+    "schema": "uibc-provider-events/1",
+    "source": "https://api.github.com/repos/zhaoxinghua09-cell/uibc-core"
+  },
+  "limit": "This bounds the merger's clock, it does not replace it: a mail-borne receipt has no bracket, and the provider log is only as good as the last fetch",
+  "probes": [
+    {
+      "attempted": "inside the window (2026-12-05T00:00:00Z)",
+      "status": "inside",
+      "why": "the arrival falls inside the window the provider assigned to PR #9001"
+    },
+    {
+      "attempted": "before it was opened (2026-12-01T00:00:00Z)",
+      "status": "before_the_pull_request",
+      "why": "the arrival is dated before PR #9001 was opened, so it cannot have come in through it"
+    },
+    {
+      "attempted": "after it closed (2026-12-09T00:00:00Z)",
+      "status": "after_the_pull_request_closed",
+      "why": "the arrival is dated after PR #9001 closed, so the merge could not have recorded it then"
+    },
+    {
+      "attempted": "a receipt that arrived by mail, with no pull request",
+      "status": "unbracketed",
+      "why": "no pull request recorded, so nothing outside this repository bounds it"
+    }
+  ],
+  "rows": [],
+  "rule": "An arrival recorded as having come in through a pull request must fall between that pull request's opened and closed times, both assigned by the provider",
+  "schema": "uibc-arrival-third-clock/1"
+}

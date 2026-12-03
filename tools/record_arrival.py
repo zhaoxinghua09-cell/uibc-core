@@ -43,7 +43,7 @@ def load() -> dict:
     return json.loads(LOG.read_text(encoding="utf-8"))
 
 
-def record(file_path: Path, arrived: str, commit: str) -> dict:
+def record(file_path: Path, arrived: str, commit: str, pr: int | None = None) -> dict:
     doc = load()
     receipt = json.loads(file_path.read_text(encoding="utf-8"))
     ran = slot._parse_utc((receipt.get("runner") or {}).get("run_at_utc"))
@@ -65,6 +65,8 @@ def record(file_path: Path, arrived: str, commit: str) -> dict:
         "run_at_utc": receipt["runner"]["run_at_utc"],
         "commit": commit,
     }
+    if pr:
+        doc["arrivals"][key]["pr"] = pr
     return doc
 
 
@@ -120,13 +122,14 @@ def main() -> int:
     ap.add_argument("--file")
     ap.add_argument("--arrived")
     ap.add_argument("--commit", default="")
+    ap.add_argument("--pr", type=int, help="the pull request the file came in through, if any")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.file:
         if not args.arrived:
             raise SystemExit("--file needs --arrived (%s)" % slot.TIME_FORMAT)
-        doc = record(Path(args.file), args.arrived, args.commit)
+        doc = record(Path(args.file), args.arrived, args.commit, args.pr)
         write_lf(LOG, json.dumps(doc, indent=2, sort_keys=True) + "\n")
         print("recorded: %s arrived %s" % (Path(args.file).name, args.arrived))
     doc = build()

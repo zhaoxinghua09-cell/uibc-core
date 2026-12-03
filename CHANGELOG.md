@@ -1,3 +1,13 @@
+## 未发布 — 2026-12-3（给「到达」再加一只改不动的表：拉请求的开合窗口）
+
+- **上一轮让到达时刻进了读数，但那只表是我们自己写的。** `ARRIVALS.json` 说「文件何时落地」，写它的人可以写任何时刻。这一轮找一个它改不动的来源：**一个拉请求有 GitHub 给的开与合两个时刻**，凡是记成「从这个 PR 进来」的到达，必须落在这两个时刻之间。
+- **新增** `tools/arrival_third_clock.py` 与 `docs/independent-runs/PROVIDER-EVENTS.json`（`schema=uibc-provider-events/1`）：`--fetch N` 从 API 取一枚 PR 的 `created_at / updated_at / merged_at / head_sha`，`--write` 出 `docs/arrival-third-clock.json` 与 `docs/ARRIVAL-THIRD-CLOCK.md`，`--check` 离线复跑。`record_arrival.py` 加可选 `--pr`，让到达记录能说明「从哪个 PR 进来」。
+- **四类判定**：窗口内 → `inside`；早于开 → `before_the_pull_request`；晚于合（或最后更新）→ `after_the_pull_request_closed`；没有 PR 或 PR 没抓过 → `unbracketed`（点名，不放过）。`--check` 在 `before/after` 非零时**直接红**。
+- **四个不由我挑的探针**（页与读数里逐条列出）：窗口内 → inside；早三天 → 拒；晚三天 → 拒；邮寄无 PR → unbracketed。
+- **真实数据**：`#636` 的 `created_at=2026-12-02T15:26:40Z`、`updated_at=2026-12-03T11:26:00Z`、`merged_at=null`，原样抄自 API 文档并在文件里写明抓取来源与时刻；谁都可以 `--fetch 636` 再 diff 一次。
+- **限度照写**：这是**边界，不是证明**。邮寄进来的回执没有窗口；同时改 `ARRIVALS.json` 与 `PROVIDER-EVENTS.json` 的人仍能自洽地撒谎——改不动的只有 API 自己吐出来的那份。`independent_party_runs` 仍是 0。
+- **测试**：新增 `tests/test_arrival_third_clock.py`（提交读数与重算一致、页面与重绘一致、provider 值逐字保留、窗口内外三类判定、合并后用合并时刻、无 PR 记 unbracketed、未抓过的 PR 不被静默信任、四个探针落位）；`record_arrival` 的 `--pr` 与槽位排除 `PROVIDER-EVENTS.json`（当成回执会把台账自己算成缺口）。`ruff check .` 全绿。
+
 ## 未发布 — 2026-12-3（给「落地」也记上时刻：回执说的运行时间，不得晚于它被收下的时间）
 
 - **上一轮给回执记了「花掉时刻」，但那个时刻是回执自己写的。** 写的人可以把时间填成任何晚于挑战发出日的值——126 轮已经把这条边界量出来了（`challenge_probe` 仍被收下）。这一轮换一只表：**合并者记下文件何时到达**，回执改不了这只表。

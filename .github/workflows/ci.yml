@@ -652,3 +652,23 @@ jobs:
       - name: Fuzz the canonicaliser for 30 seconds
         run: python fuzz/fuzz_jcs.py -max_total_time=30 -print_final_stats=1
 
+  # 2026-12-4: 58 case directories sat in one flat list and nothing could say
+  # whether a new one was in the corpus or beside it. docs/FAMILIES.json puts
+  # them in 12 families; this job is the thing that keeps the map from drifting
+  # silently -- the first draft of the map left cases 16 and 35 out and looked
+  # complete to a human reader. Numbered directories only: no network, no token.
+  family-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: The checker can fail
+        run: python tools/check_families.py --self-test
+
+      - name: Every case in exactly one family
+        run: python tools/check_families.py

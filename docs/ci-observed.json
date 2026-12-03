@@ -36,6 +36,7 @@
   },
   "full_sha": "4cc113ab0fb451e8eadec56f3a0a1740ce320307",
   "how_it_got_here": "checked to disk on the host that holds the token and committed as docs/ci-check-runs-4cc113a.json; the file holds names, conclusions, statuses and job ids, no token and no times",
+  "how_to_refresh": "pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token, then python3 tools/ci_observed.py --write --at <sha>; the --at guard refuses a dump about any other commit",
   "limit": "this is one commit on GitHub's runners, not four platforms, and not a stranger reproducing it; independent_party_runs stays 0",
   "other_red": [
     "trusted-verify"

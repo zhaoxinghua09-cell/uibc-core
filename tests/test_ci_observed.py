@@ -51,6 +51,28 @@ class TestCICounts(unittest.TestCase):
         self.assertEqual(doc["chain_red_on"], ["3.10"])
         self.assertEqual(doc["pending"], ["trust-chain (3.10)"])
 
+    def test_a_stale_dump_is_refused_when_the_head_is_named(self) -> None:
+        # The reading must not silently stand in for a newer head. Measured as a problem
+        # when the first reading was left in place after the branch had moved on.
+        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "deadbee"]):
+            self.assertEqual(co.main(), 1)
+        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "4cc113a"]):
+            self.assertEqual(co.main(), 0)
+
+    def test_the_reading_tracks_the_dump_and_not_a_number_in_the_code(self) -> None:
+        with mock.patch.object(co, "READING", Path("/tmp/does-not-exist.json")):
+            a = co.build()
+            self.assertEqual(a["sha"], "4cc113a")
+            runs = [{"name": "trust-chain (3.12)", "id": "9", "status": "completed", "conclusion": "success"}]
+            raw = {"sha": "beef123", "full_sha": "beef123" * 6, "source": "s", "count": 1, "check_runs": runs}
+            f = Path("/tmp/ci-tracks-dump.json")
+            f.write_text(json.dumps(raw), encoding="utf-8")
+            self.addCleanup(f.unlink)
+            with mock.patch.object(co, "DUMP", f):
+                b = co.build()
+        self.assertEqual(b["sha"], "beef123")
+        self.assertEqual(b["chain_green_on"], ["3.12"])
+
     def test_all_prints_and_never_fails_on_a_green_reading(self) -> None:
         out = io.StringIO()
         with mock.patch.object(sys, "argv", ["ci_observed.py", "--all"]), \

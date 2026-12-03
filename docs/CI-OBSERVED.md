@@ -4,6 +4,8 @@ Commit `4cc113a` (`4cc113ab0fb4`), from `GET /repos/zhaoxinghua09-cell/uibc-core
 
 How the dump got here: checked to disk on the host that holds the token and committed as docs/ci-check-runs-4cc113a.json; the file holds names, conclusions, statuses and job ids, no token and no times.
 
+To refresh it: pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token, then python3 tools/ci_observed.py --write --at <sha>; the --at guard refuses a dump about any other commit.
+
 | conclusion | runs |
 |---|---|
 | `failure` | 1 |

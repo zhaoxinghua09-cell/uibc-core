@@ -65,6 +65,9 @@ def build() -> dict:
         "pending": pending,
         "verdict": ("green on %d of %d versions" % (len(green), len(chain)) if chain
                     else "no chain runs in the dump"),
+        "how_to_refresh": ("pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token, "
+                           "then python3 tools/ci_observed.py --write --at <sha>; the --at guard "
+                           "refuses a dump about any other commit"),
         "what_this_is": ("GitHub's own check-runs for this commit, counted; the chain versions "
                          "are the job names, nothing is inferred from a passing sibling"),
         "limit": ("this is one commit on GitHub's runners, not four platforms, and not a stranger "
@@ -77,6 +80,9 @@ def render_md(doc: dict) -> str:
     lines.append("Commit `%s` (`%s`), from `%s`." % (doc["sha"], doc["full_sha"][:12], doc["source"]))
     lines.append("")
     lines.append("How the dump got here: " + doc["how_it_got_here"] + ".")
+    if doc.get("how_to_refresh"):
+        lines.append("")
+        lines.append("To refresh it: " + doc["how_to_refresh"] + ".")
     lines.append("")
     lines.append("| conclusion | runs |")
     lines.append("|---|---|")
@@ -105,11 +111,18 @@ def main() -> int:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--at", metavar="SHA",
+                    help="fail unless the dump is about this commit; so a stale reading cannot "
+                         "silently stand in for a newer head")
     args = ap.parse_args()
     if not (args.all or args.write or args.check):
         print("usage: --all | --write | --check")
         return 2
     doc = build()
+    if args.at and not doc["full_sha"].startswith(args.at):
+        print("CI-OBSERVED STALE: the dump is about %s, not %s; fetch again" % (
+            doc["full_sha"][:12], args.at))
+        return 1
     if args.write:
         write_lf(READING, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         write_lf(PAGE, render_md(doc))

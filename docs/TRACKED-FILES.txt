@@ -21,6 +21,7 @@
 .github/workflows/codeql-sast.yml
 .github/workflows/differential-nightly.yml
 .github/workflows/docker-verify.yml
+.github/workflows/family-coverage.yml
 .github/workflows/lgd-ci.yml
 .github/workflows/manifest-verify-demo.yml
 .github/workflows/one-click.yml
@@ -1170,6 +1171,8 @@ docs/EXTERNAL-NODE-KIT.md
 docs/EXTERNAL-NODES.md
 docs/EXTERNAL-RUNS.json
 docs/FALSIFIABILITY.md
+docs/FAMILIES.json
+docs/FAMILIES.md
 docs/FIELD-COVERAGE.md
 docs/FIRST-ANCHOR.md
 docs/FORGERY-ENVELOPE.md

@@ -151,6 +151,29 @@ ROUNDS = (
             ("agreement", ("agreement",)),
         ),
     },
+    {
+        "round": 113,
+        "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their valid cases, mutated)",
+        "kind": "mutation",
+        "reading": "docs/ccs-v140-mutation.json",
+        "claims": (
+            ("positives_available", ("positives_available",)),
+            ("neutral_receipts_applied", ("signature_neutral", "receipts_applied")),
+            ("neutral_still_admitted", ("signature_neutral", "still_admitted")),
+            ("neutral_false_positives", ("signature_neutral", "false_positives")),
+        ),
+    },
+    {
+        "round": 114,
+        "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their reason sentences)",
+        "kind": "reason_parity",
+        "reading": "docs/ccs-v140-reason-parity.json",
+        "claims": (
+            ("negatives", ("negatives",)),
+            ("reason_agrees", ("reason_agrees",)),
+            ("ship_their_own_checks", ("cases_shipping_their_own_checks",)),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

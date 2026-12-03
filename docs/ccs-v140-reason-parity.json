@@ -1,0 +1,878 @@
+{
+  "cases_shipping_their_own_checks": 5,
+  "cases_whose_expectation_is_ambiguous": [
+    "05-cross-field-semantic/05a-invalid-timestamp-month13"
+  ],
+  "cases_with_several_our_families": [],
+  "limit": "Only 5 of 60 negatives ship a machine-checkable `checks` list; the rest ship a prose reason, so the expectation compared here is derived from that sentence by the declared table. A disagreement means our verdict names a different family than the table says their sentence means - it can be our rule's fault or the table's, and this tool does not decide which.",
+  "negatives": 60,
+  "reason_agrees": 60,
+  "reason_disagrees": [],
+  "rows": [
+    {
+      "accepted_families": [
+        "SIGNATURE_INVALID"
+      ],
+      "case": "04-tampered-negative",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "SIGNATURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [
+        "signature",
+        "structure"
+      ],
+      "their_reason": "signature mismatch"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT",
+        "STRUCTURE_INVALID"
+      ],
+      "case": "05-cross-field-semantic/05a-invalid-timestamp-month13",
+      "expectation_is_ambiguous": true,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [
+        "signature",
+        "structure",
+        "timestamp"
+      ],
+      "their_reason": "timestamp denotes impossible instant"
+    },
+    {
+      "accepted_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "case": "05-cross-field-semantic/05b-sandbox-flag-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [
+        "cross-field",
+        "signature",
+        "structure"
+      ],
+      "their_reason": "sandbox flag not bound to principal"
+    },
+    {
+      "accepted_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "case": "05-cross-field-semantic/05c-response-hash-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [
+        "hash",
+        "signature",
+        "structure"
+      ],
+      "their_reason": "response_hash does not match response body"
+    },
+    {
+      "accepted_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "case": "05-cross-field-semantic/05d-verdict-response-inconsistency",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [
+        "cross-field",
+        "signature",
+        "structure"
+      ],
+      "their_reason": "deny verdict carries response commitment"
+    },
+    {
+      "accepted_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "case": "06-l2-behavior/06d-behavior-wrong-l1-digest",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CROSS_FIELD_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "linked_l1_receipt_digest mismatch"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-action",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-args_digest",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-audience",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-config_hash",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-deployment_mode",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-expires_at",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-issued_at",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-issuer",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-latency_us",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-max_clock_skew",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-nonce",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-params_hash",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-public_key",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-public_key_fingerprint",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-receipt_version",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-request_hash",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-response_hash",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-rule_summary",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-rule_version",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-runtime_context_hash",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-sequence",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-signature",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-signing_algorithm",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-timestamp",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-tool",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-tool_call_id",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-trace_id",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-verdict",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-verified_at",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07a-missing-verifier_source_class",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "missing required field"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07b-unknown-field",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "unknown field in strict mode"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07c-latency-as-string",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "latency_us must be non-negative number"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07c-max-clock-skew-as-string",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "max_clock_skew must be non-negative number"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07c-sequence-as-string",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "sequence must be non-negative integer"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07c-timestamp-as-boolean",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "timestamp must not be boolean"
+    },
+    {
+      "accepted_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "case": "07-structure-negatives/07c-verdict-as-number",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "STRUCTURE_INVALID"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "verdict must be 'allow' or 'block'"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "case": "08-temporal-negatives/08a-expired",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "expires_at is before issued_at"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "case": "08-temporal-negatives/08b-future-timestamp",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "timestamp skew exceeds max_clock_skew"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "case": "08-temporal-negatives/08c-issued-after-timestamp",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "issued_at is after timestamp"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "case": "08-temporal-negatives/08d-clock-skew-boundary",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "timestamp skew exceeds max_clock_skew"
+    },
+    {
+      "accepted_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "case": "08-temporal-negatives/08e-verified-after-expiry",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "TEMPORAL_INCONSISTENT"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "verified_at is 2505600s after expires_at, beyond max_clock_skew"
+    },
+    {
+      "accepted_families": [
+        "RECEIPT_KEY_NOT_BOUND"
+      ],
+      "case": "09-identity-negatives/09a-fingerprint-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "RECEIPT_KEY_NOT_BOUND"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "fingerprint mismatch"
+    },
+    {
+      "accepted_families": [
+        "REFUSED_UNTRUSTED_ALGORITHM"
+      ],
+      "case": "09-identity-negatives/09b-wrong-algorithm",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "REFUSED_UNTRUSTED_ALGORITHM"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "signing_algorithm must be 'Ed25519'"
+    },
+    {
+      "accepted_families": [
+        "KEY_UNUSABLE",
+        "RECEIPT_KEY_NOT_BOUND"
+      ],
+      "case": "09-identity-negatives/09c-malformed-public-key",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "RECEIPT_KEY_NOT_BOUND"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "public key is not valid base64"
+    },
+    {
+      "accepted_families": [
+        "CHAIN_BROKEN"
+      ],
+      "case": "10-chain-negatives/10a-sequence-gap",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CHAIN_BROKEN"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "sequence gap"
+    },
+    {
+      "accepted_families": [
+        "CHAIN_BROKEN"
+      ],
+      "case": "10-chain-negatives/10b-prev-hash-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CHAIN_BROKEN"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "prev_hash mismatch"
+    },
+    {
+      "accepted_families": [
+        "CHAIN_BROKEN"
+      ],
+      "case": "10-chain-negatives/10c-trace-id-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CHAIN_BROKEN"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "trace_id differ"
+    },
+    {
+      "accepted_families": [
+        "CHAIN_BROKEN"
+      ],
+      "case": "10-chain-negatives/10d-empty-chain",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CHAIN_BROKEN"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "no predecessor receipt in chain"
+    },
+    {
+      "accepted_families": [
+        "CHAIN_BROKEN"
+      ],
+      "case": "10-chain-negatives/10e-prev-hash-unanchored",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "CHAIN_BROKEN"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "prev_hash mismatch"
+    },
+    {
+      "accepted_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "case": "11-integrity-negatives/11a-request-hash-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "request_hash mismatch"
+    },
+    {
+      "accepted_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "case": "11-integrity-negatives/11b-params-hash-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "params_hash mismatch"
+    },
+    {
+      "accepted_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "case": "11-integrity-negatives/11c-config-hash-mismatch",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "DECLARED_HASH_DISAGREES"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "config_hash mismatch"
+    },
+    {
+      "accepted_families": [
+        "MALFORMED_NONCE",
+        "DUPLICATE_NONCE"
+      ],
+      "case": "12-nonce-negatives/12a-nonce-replay",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "DUPLICATE_NONCE"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "duplicate nonce detected across chain"
+    },
+    {
+      "accepted_families": [
+        "MALFORMED_NONCE",
+        "DUPLICATE_NONCE"
+      ],
+      "case": "12-nonce-negatives/12b-empty-nonce",
+      "expectation_is_ambiguous": false,
+      "extra_families_we_also_raise": [],
+      "our_families": [
+        "MALFORMED_NONCE"
+      ],
+      "reason_agrees": true,
+      "their_declared_checks": [],
+      "their_reason": "nonce must be non-empty"
+    }
+  ],
+  "verdict_agreement_is_not_reason_agreement": "66/66 is the verdict number. This is the smaller one beside it, and the pair is the honest form of the same fact.",
+  "what": "their written reason versus the family our verdict names, case by case"
+}

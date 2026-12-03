@@ -1103,6 +1103,8 @@ docs/BINARY-PROTOCOL.md
 docs/BINDING.md
 docs/BUS_FACTOR.md
 docs/CCS-MUSTFAIL-COVERAGE.md
+docs/CCS-V140-MUTATION.md
+docs/CCS-V140-REASON-PARITY.md
 docs/CCS-V140-RECEIPTS.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
@@ -1198,6 +1200,7 @@ docs/ONE-CLICK.md
 docs/ONE-COMMAND-AUDIT.md
 docs/ONE-PAGER.html
 docs/ORACLE.md
+docs/OUR-STANDING.md
 docs/OUTSIDE-KIT.md
 docs/OUTSIDER-AUDIT.md
 docs/OUTSIDER-BOARD.html
@@ -1305,6 +1308,8 @@ docs/ccs-detached-sig-crossrun.json
 docs/ccs-detached-sig-entry.json
 docs/ccs-detached-sig-gate-order.json
 docs/ccs-mustfail-coverage.json
+docs/ccs-v140-mutation.json
+docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
 docs/citation-kit.md
 docs/cites.json
@@ -1314,6 +1319,7 @@ docs/competitor-evidence-lines.json
 docs/competitor-parity.json
 docs/competitor-readings/20261203-ietf-cluster.json
 docs/competitor-readings/20261203-scores.json
+docs/competitor-readings/aac-20261203.json
 docs/competitor-readings/agent-receipts-20261203.json
 docs/competitor-readings/attesthook.json
 docs/competitor-readings/ccs-vectors-20261203.json
@@ -1976,6 +1982,7 @@ docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
+docs/our-standing.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
@@ -2633,6 +2640,8 @@ tests/test_ccs_canonicalization_crossrun.py
 tests/test_ccs_detached_sig_crossrun.py
 tests/test_ccs_detached_sig_gate_order.py
 tests/test_ccs_mustfail_coverage.py
+tests/test_ccs_v140_mutation.py
+tests/test_ccs_v140_reason_parity.py
 tests/test_ccs_v140_receipts_crossrun.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
@@ -2763,6 +2772,7 @@ tests/test_oracle.py
 tests/test_oracle_reproducible.py
 tests/test_ots_container.py
 tests/test_ots_merkle.py
+tests/test_our_standing.py
 tests/test_ours_score.py
 tests/test_outside_kit.py
 tests/test_outsider_audit.py
@@ -2961,6 +2971,8 @@ tools/ccs_detached_sig_crossrun.py
 tools/ccs_detached_sig_entry.py
 tools/ccs_detached_sig_gate_order.py
 tools/ccs_mustfail_coverage.py
+tools/ccs_v140_mutation.py
+tools/ccs_v140_reason_parity.py
 tools/ccs_v140_receipts_crossrun.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
@@ -3076,6 +3088,7 @@ tools/open_pr.py
 tools/oracle_check.py
 tools/ots_container.py
 tools/ots_merkle.py
+tools/our_standing.py
 tools/out/aer1-corpus-matrix.json
 tools/out/aer1_corpus_index.json
 tools/out/aer1_crosswalk.json

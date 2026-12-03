@@ -134,6 +134,7 @@ def _signature_for(case_dir: Path, receipt_name: str) -> Path:
 
 
 TIME_FIELDS = ("issued_at", "verified_at", "expires_at", "timestamp")
+NUMERIC_CLASS = {"int": "number", "float": "number"}  # JCS writes 1 and 1.0 identically
 NON_NEGATIVE_FIELDS = ("sequence", "max_clock_skew", "latency_us", "issued_at", "expires_at",
                        "timestamp", "verified_at")
 
@@ -181,7 +182,18 @@ def _check_structure(receipt: dict, schema: dict) -> list:
         allowed = schema["allowed_types"].get(key)
         if key in TIME_FIELDS and isinstance(value, str) and _instant(value) is not None:
             allowed = None  # their corpus writes these both as epoch and as ISO-8601
-        if allowed and type(value).__name__ not in allowed:
+        # A JSON number's int/float spelling is not a form difference: JCS
+        # serialises `1` and `1.0` to the same bytes, so a receipt that writes a
+        # sequence as `0.0` still carries a valid signature over identical
+        # input. The type table is learned from the spellings their six
+        # positives happen to use, and treating that spelling as the rule
+        # rejected such a receipt as `sequence: float not in int` - a rejection
+        # of form, not of fault. Both spellings are therefore one `number`
+        # class. The precision gate that keeps `2**53 + 1` out lives in
+        # `uibc_core.canonical`, so this does not widen what counts as a number.
+        want_class = NUMERIC_CLASS.get(type(value).__name__, type(value).__name__)
+        allowed_classes = {NUMERIC_CLASS.get(a, a) for a in allowed} if allowed else set()
+        if allowed and want_class not in allowed_classes:
             violations.append("%s: %s not in %s" % (key, type(value).__name__, "/".join(allowed)))
         if key in NON_NEGATIVE_FIELDS and isinstance(value, (int, float)) and not isinstance(value, bool) and value < 0:
             violations.append("%s: negative (%r)" % (key, value))
@@ -531,6 +543,19 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
     if structure_violations:
         row["verdict"] = "STRUCTURE_INVALID"
         return row
+    # `public_key_fingerprint` sits inside the config envelope, so a false
+    # fingerprint shows up as `config_hash` disagreeing. Their case 09a calls
+    # that "fingerprint mismatch", and it is the more precise name: the hash
+    # disagreement is a consequence of the wrong claim, not a hash fault. Naming
+    # it RECEIPT_KEY_NOT_BOUND is the difference between a right verdict with a
+    # misleading reason and a right verdict with the right one.
+    if hash_check["mismatched"] == ["config_hash"] and key is not None:
+        claimed = receipt.get("public_key_fingerprint")
+        actual = hashlib.sha256(key).hexdigest()[:len(claimed)] if isinstance(claimed, str) else None
+        if claimed and actual and claimed != actual:
+            row["fingerprint_claim_mismatch"] = {"claimed": claimed, "actual": actual}
+            row["verdict"] = "RECEIPT_KEY_NOT_BOUND"
+            return row
     if hash_check["mismatched"]:
         row["verdict"] = "DECLARED_HASH_DISAGREES"
         return row

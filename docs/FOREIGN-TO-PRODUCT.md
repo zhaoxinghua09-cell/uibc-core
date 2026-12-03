@@ -21,8 +21,10 @@
 | 107 | ccs-conformance-vectors / detached-sig-v1 | product_entry | `docs/ccs-detached-sig-entry.json` | 是 |
 | 109 | ccs-conformance-vectors / mustfail-v1 | coverage | `docs/ccs-mustfail-coverage.json` | 否（只在 `tools/`） |
 | 110 | ccs-conformance-vectors / v1.4.0-conformance | signed_receipts | `docs/ccs-v140-receipts-crossrun.json` | 否（只在 `tools/`） |
+| 113 | ccs-conformance-vectors / v1.4.0-conformance (their valid cases, mutated) | mutation | `docs/ccs-v140-mutation.json` | 否（只在 `tools/`） |
+| 114 | ccs-conformance-vectors / v1.4.0-conformance (their reason sentences) | reason_parity | `docs/ccs-v140-reason-parity.json` | 否（只在 `tools/`） |
 
-合计：9 轮读数、3 份外来语料、**1 个产品模块**。
+合计：11 轮读数、3 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -35,6 +37,8 @@
 - 第 107 轮：shape_matches="4/4"、verdicts_total=4、distinct_verdicts=["INVALID_SIGNATURE", "MISSING_SIGNATURE", "PAYLOAD_UNPARSEABLE", "SELF_DECLARED_KEY_MATCHES"]、read_only=true、provenance_false_everywhere=true
 - 第 109 轮：vectors_total=15、must_fail_total=14、verdicts_we_issued=1、verdicts_refused=1、dimensions_out_of_our_layer=["Cost", "Latency", "Security", "Structure"]
 - 第 110 轮：cases_total=66、positives_verified="6/6"、negatives_caught=60、negatives_total=60、agreement="66/66"
+- 第 113 轮：positives_available=8、neutral_receipts_applied=48、neutral_still_admitted=48、neutral_false_positives=0
+- 第 114 轮：negatives=60、reason_agrees=60、ship_their_own_checks=5
 
 ## 唯一的产品入口，重跑结果
 

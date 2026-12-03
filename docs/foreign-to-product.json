@@ -326,11 +326,59 @@
       "kind": "signed_receipts",
       "landed_in_product": false,
       "reading": "docs/ccs-v140-receipts-crossrun.json",
-      "reading_sha256": "777980de7fa4947d0531e30d47a9dc88fb8e48f8c9c5c920992aabc59f549ff3",
+      "reading_sha256": "4e4088960d6d0cce2aaafdeb7fdd7590bc9a03720e464e198d6800a282b21815",
       "round": 110
+    },
+    {
+      "claims": [
+        {
+          "claim": "positives_available",
+          "value": 8
+        },
+        {
+          "claim": "neutral_receipts_applied",
+          "value": 48
+        },
+        {
+          "claim": "neutral_still_admitted",
+          "value": 48
+        },
+        {
+          "claim": "neutral_false_positives",
+          "value": 0
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their valid cases, mutated)",
+      "kind": "mutation",
+      "landed_in_product": false,
+      "reading": "docs/ccs-v140-mutation.json",
+      "reading_sha256": "4af2122b558cf84fa2d83116287109d7d59549d9312107ffc1cdbf66132778dd",
+      "round": 113
+    },
+    {
+      "claims": [
+        {
+          "claim": "negatives",
+          "value": 60
+        },
+        {
+          "claim": "reason_agrees",
+          "value": 60
+        },
+        {
+          "claim": "ship_their_own_checks",
+          "value": 5
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their reason sentences)",
+      "kind": "reason_parity",
+      "landed_in_product": false,
+      "reading": "docs/ccs-v140-reason-parity.json",
+      "reading_sha256": "8c607f048f795809e54c6ff6916632c0d448f8f965e05afc2ef770d179c3dff9",
+      "round": 114
     }
   ],
-  "rounds_total": 9,
+  "rounds_total": 11,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -342,7 +390,9 @@
     105,
     106,
     109,
-    110
+    110,
+    113,
+    114
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

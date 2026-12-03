@@ -2799,6 +2799,10 @@
         {
           "cross_field_violations": [],
           "declared_rule_violations": [],
+          "fingerprint_claim_mismatch": {
+            "actual": "26a02d86f5d0a10f",
+            "claimed": "0000000000000000"
+          },
           "hash_check": {
             "checked": [
               "args_digest",
@@ -2823,10 +2827,10 @@
           "signing_input": "signing-input.jcs",
           "structure_violations": [],
           "temporal_violations": [],
-          "verdict": "DECLARED_HASH_DISAGREES"
+          "verdict": "RECEIPT_KEY_NOT_BOUND"
         }
       ],
-      "our_reason_family": "hash",
+      "our_reason_family": "signature",
       "our_verdict": "invalid",
       "reason_family_agrees": null,
       "receipts_found": 1,
@@ -3595,10 +3599,10 @@
   "caught_by_link_verdict": {
     "CHAIN_BROKEN": 5,
     "CROSS_FIELD_INCONSISTENT": 3,
-    "DECLARED_HASH_DISAGREES": 5,
+    "DECLARED_HASH_DISAGREES": 4,
     "DUPLICATE_NONCE": 1,
     "MALFORMED_NONCE": 1,
-    "RECEIPT_KEY_NOT_BOUND": 1,
+    "RECEIPT_KEY_NOT_BOUND": 2,
     "REFUSED_UNTRUSTED_ALGORITHM": 1,
     "SIGNATURE_INVALID": 1,
     "STRUCTURE_INVALID": 37,

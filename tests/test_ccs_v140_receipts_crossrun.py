@@ -247,7 +247,12 @@ class TestDigestCoverageIsCountedNotClaimed(unittest.TestCase):
         doc = v140.build()
         self.assertEqual(doc["negatives_caught"], 60)
         self.assertEqual(doc["agreement"], "66/66")
-        self.assertEqual(doc["caught_by_link_verdict"]["DECLARED_HASH_DISAGREES"], 5)
+        # 09a moved from the hash family to the fingerprint family in round 113:
+        # its fault is a false `public_key_fingerprint`, and config_hash only
+        # disagrees because the fingerprint lives inside that envelope. The
+        # verdict is unchanged; the count moves by one and the reason gets right.
+        self.assertEqual(doc["caught_by_link_verdict"]["DECLARED_HASH_DISAGREES"], 4)
+        self.assertEqual(doc["caught_by_link_verdict"]["RECEIPT_KEY_NOT_BOUND"], 2)
         self.assertEqual(doc["caught_by_link_verdict"]["DUPLICATE_NONCE"], 1)
 
 

@@ -76,6 +76,21 @@ def test_a_machine_without_the_library_gets_a_message_not_a_verdict():
     assert "not installed" in run["message"]
 
 
+def test_a_blocked_case_refuses_to_write_a_reading(monkeypatch):
+    # Reproduce the machine this round actually met: no cryptography, so every case
+    # comes back blocked. The guard must name the cases and refuse, not write.
+    blocked = {"verdict": "blocked_missing_dependency", "checks": {}}
+    doc = {"selfcheck": {"cases": {"01-allow": dict(blocked), "04-tampered": dict(blocked)}}}
+    assert bundle.blocked_cases(doc) == ["01-allow", "04-tampered"]
+    monkeypatch.setattr(bundle, "build", lambda: doc)
+    monkeypatch.setattr(bundle.sys, "argv", ["outsider_bundle.py", "--write"])
+    assert bundle.main() == 3
+
+
+def test_a_clean_run_reports_no_blocked_cases():
+    assert bundle.blocked_cases(_doc()) == []
+
+
 def test_the_receipt_names_its_runner():
     fields = _doc()["runner_fields"]
     assert {"name", "org", "machine", "run_at_utc", "attestation"} <= set(fields)

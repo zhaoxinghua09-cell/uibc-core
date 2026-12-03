@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "e6ce8fff85a172a151cc37e21e815b0441bca684aafccf3f4795a6ab5db18c57",
+      "reading_sha256": "fa361fbb47d47a55bee932d333552caa2bab9eb4f5c7ca673da700f217f573c0",
       "round": 132
     },
     {
@@ -830,7 +830,7 @@
       "kind": "chain",
       "landed_in_product": false,
       "reading": "docs/trust-check.json",
-      "reading_sha256": "1e86a2d8fc69c801029a1b764e6466fe527c61cf82d9a76204a8156912e0e663",
+      "reading_sha256": "3a6fc77219069598556c75493def433ee4495c35d69c68afdf26835ba856e2bc",
       "round": 133
     },
     {

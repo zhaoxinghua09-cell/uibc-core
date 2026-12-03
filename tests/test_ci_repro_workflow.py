@@ -40,6 +40,15 @@ class TestTheWorkflow(unittest.TestCase):
     def codes(self) -> list:
         return w.check()
 
+    def test_the_verdict_is_the_same_without_a_yaml_parser(self) -> None:
+        # CI may not have PyYAML; the answer must not depend on that.
+        saved_load = w.load
+        try:
+            w.load = lambda: (w.WORKFLOW.read_text(encoding="utf-8"), None)
+            self.assertEqual(w.check(), [])
+        finally:
+            w.load = saved_load
+
     def test_every_complaint_is_one_of_the_known_sentences(self) -> None:
         self._edit("          pwsh -NoProfile",
                    "          echo \"$GH_TOKEN\"\n          pwsh -NoProfile")

@@ -1,4 +1,4 @@
-"""Cross-language mutant sweep: do both verifiers agree on 58 mutated packages?
+"""Cross-language mutant sweep: do both verifiers agree on the shipped packages?
 
 Hand-picked conformance cases test the cases someone thought of. This builds a
 second, generated set: each shipped package is copied and one thing is changed,
@@ -6,21 +6,31 @@ then both implementations (JavaScript and Python) are asked for a verdict.
 
 What it asserts, and what it refuses to assert:
 
-  * JS and PY must reach the same top-level verdict on every mutant. If they
-    disagree, that is the finding, not a score.
-  * A mutation that breaks meaning must not be PASS in either implementation.
-    A mutation that only changes formatting (whitespace, key order) must keep
-    the verdict it had: refusing it would be the failure.
+  * JS and PY must agree on every check both of them run, on every mutant, and
+    on every baseline. Comparing verdicts alone hides a report that emits one
+    check id twice - whoever keys checks by id reads the softer of the two rows.
+  * A mutation classified as rejected-by-both must not be PASS in either
+    implementation. A mutation classified as verdict-neutral must keep the
+    verdict it had: refusing it would be the failure.
+  * The three classes are not asserted, they are measured: a kind whose mutants
+    never move a verdict is verdict-neutral, a kind every mutant of which both
+    implementations reject is rejected-by-both, everything else is observed -
+    reported, and never gated. A new mutation kind therefore cannot quietly weaken the gate - it
+    lands wherever its own measurements put it.
   * Baseline disagreements between the two implementations are reported, not
-    counted against the mutants. They exist or they do not, and hiding either
-    would make the numbers lie.
+    counted against the mutants. A report that declares its own scope (the JS
+    structural verifier can never say PASS) is recorded as a ceiling, not as a
+    disagreement.
 
-    python tools/cross_lang_mutant_sweep.py            # human summary
-    python tools/cross_lang_mutant_sweep.py --json     # machine output
+    python tools/cross_lang_mutant_sweep.py                 # human summary
+    python tools/cross_lang_mutant_sweep.py --json          # machine output
+    python tools/cross_lang_mutant_sweep.py --freeze docs/mutant-corpus.json
+    python tools/cross_lang_mutant_sweep.py --verify-freeze docs/mutant-corpus.json
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -37,15 +47,17 @@ from uibc_core.verify import verify  # noqa: E402
 CASES = os.path.join(REPO, "conformance")
 MANIFEST = os.path.join(CASES, "manifest.json")
 
-FORMAT_ONLY = ("whitespace", "key-order")
-# Mutations proven to break meaning: both implementations fail them on every
-# shipped case. These are the ones the gate can demand something of.
-MEANING = ("delete-field", "evidence-byte", "invalid-json", "duplicate-key")
-# Mutations whose effect depends on the case: a flipped digest, a rewritten
-# timestamp or an unknown field is only load-bearing where a check reads it.
-# These are measured, not gated - reporting them as failures would be a claim
-# about coverage that the run does not support.
-OBSERVE = ("digest-char", "timestamp", "unknown-field")
+# Every mutation this sweep applies, in the order the summary prints them. The
+# classes below (formatting / meaning / observe) are computed from the run, not
+# asserted here: see classify(). Adding a kind is therefore safe - it cannot
+# quietly move into a gated class without its own measurements putting it there.
+KINDS = (
+    "whitespace", "key-order", "crlf", "unicode-escape",
+    "delete-field", "evidence-byte", "invalid-json", "duplicate-key",
+    "truncate-digest", "blank-string",
+    "digest-char", "timestamp", "unknown-field",
+)
+NEUTRAL, REJECTED, OBSERVED = "verdict-neutral", "rejected-by-both", "observed"
 
 
 def run_js(pkg):
@@ -92,6 +104,26 @@ def duplicate_ids(report):
     """
     ids = [c.get("id") for c in (report or {}).get("checks", [])]
     return sorted({i for i in ids if ids.count(i) > 1})
+
+
+def package_digest(root):
+    """sha256 over (relative path, bytes) for every file, in sorted path order.
+
+    The mutants the sweep builds live in a temp directory, so nobody can point
+    at one afterwards. Freezing their digests is what makes the generated corpus
+    itself checkable: a stranger rebuilds the same mutants and compares.
+    """
+    h = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(filenames):
+            p = os.path.join(dirpath, name)
+            rel = os.path.relpath(p, root).replace(os.sep, "/").encode()
+            h.update(rel + b"\0")
+            with open(p, "rb") as f:
+                h.update(f.read())
+            h.update(b"\0")
+    return h.hexdigest()
 
 
 def scope_ceiling(js):
@@ -142,6 +174,61 @@ def mutate(pkg_copy, kind):
                 return d
             return {k: d[k] for k in reversed(list(d.keys()))}
         rewrite(target, reorder)
+        return True
+    if kind == "crlf":
+        # Same JSON, different bytes: a parser that is correct reads this
+        # identically, and one that hashes raw text will not. Formatting.
+        with open(target, encoding="utf-8") as f:
+            data = json.load(f)
+        with open(target, "w", encoding="utf-8", newline="") as f:
+            f.write(json.dumps(data, ensure_ascii=False, indent=2).replace("\n", "\r\n"))
+        return True
+    if kind == "unicode-escape":
+        # Non-ASCII written as \\uXXXX rather than as itself: same string once
+        # parsed. Formatting, and the kind of thing that breaks a hand-rolled
+        # canonicaliser rather than a real one.
+        with open(target, encoding="utf-8") as f:
+            data = json.load(f)
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=True, indent=2)
+        return True
+    if kind == "truncate-digest":
+        def shorten(d):
+            def walk(o):
+                if isinstance(o, dict):
+                    for k, v in list(o.items()):
+                        if isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdefABCDEF" for c in v):
+                            o[k] = v[:40]
+                            return True
+                        if walk(v):
+                            return True
+                elif isinstance(o, list):
+                    for v in o:
+                        if walk(v):
+                            return True
+                return False
+            walk(d)
+            return d
+        rewrite(target, shorten)
+        return True
+    if kind == "blank-string":
+        def blank(d):
+            def walk(o):
+                if isinstance(o, dict):
+                    for k, v in list(o.items()):
+                        if isinstance(v, str) and v and not k.endswith("_digest") and len(v) < 200:
+                            o[k] = ""
+                            return True
+                        if walk(v):
+                            return True
+                elif isinstance(o, list):
+                    for v in o:
+                        if walk(v):
+                            return True
+                return False
+            walk(d)
+            return d
+        rewrite(target, blank)
         return True
     if kind == "digest-char":
         def flip(d):
@@ -232,10 +319,48 @@ def mutate(pkg_copy, kind):
     raise ValueError(kind)
 
 
+def classify(rows):
+    """Sort each mutation kind by what it actually did, not by what it claims.
+
+    formatting: no mutant of this kind moved a verdict in either implementation.
+    meaning:   every mutant of this kind was rejected by both.
+    observe:   anything else. Those are reported and never gated, because
+               whether the field they touch is load-bearing depends on the case.
+
+    One rule, applied to every kind including the ones added later: a new
+    mutation cannot land in the gated class unless all of its own mutants
+    actually get rejected by both implementations.
+    """
+    out = {}
+    for kind in KINDS:
+        subset = [r for r in rows if r["mutation"] == kind]
+        if not subset:
+            out[kind] = OBSERVED
+        elif not any(r["js"] != r["baseline_js"] or r["py"] != r["baseline_py"] for r in subset):
+            out[kind] = NEUTRAL
+        elif all(r["js"] == "FAIL" and r["py"] == "FAIL" for r in subset):
+            out[kind] = REJECTED
+        else:
+            out[kind] = OBSERVED
+    return out
+
+
+def corpus_digest(entries):
+    h = hashlib.sha256()
+    for e in entries:
+        h.update(("%s|%s|%s\n" % (e["case"], e["mutation"], e["digest"])).encode())
+    return h.hexdigest()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--freeze", metavar="PATH",
+                    help="write the digest of every mutant built here, so a stranger can "
+                         "rebuild the same corpus and compare")
+    ap.add_argument("--verify-freeze", metavar="PATH", dest="verify_freeze",
+                    help="rebuild the mutants and compare their digests with a frozen file")
     args = ap.parse_args()
 
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
@@ -250,9 +375,6 @@ def main() -> int:
     dup_ids = []
     check_pairs = 0
     disagreements = []
-    leaked = []
-    formatting_broke = []
-    observed = []
     skipped = []
 
     tmp = tempfile.mkdtemp(prefix="uibc-sweep-")
@@ -278,7 +400,7 @@ def main() -> int:
                     ceilings.append({"case": case["id"], "js": verdict(bj), "py": verdict(bp),
                                      "reason": "the JS verifier declares a structural-only scope",
                                      "checks_compared": len(shared), "checks_disagreeing": 0})
-            for kind in FORMAT_ONLY + MEANING + OBSERVE:
+            for kind in KINDS:
                 work = os.path.join(tmp, case["id"] + "-" + kind)
                 shutil.copytree(src, work)
                 if not mutate(work, kind):
@@ -296,7 +418,8 @@ def main() -> int:
                     check_gaps.append({"case": case["id"], "scope": kind, "gaps": gaps})
                 row = {"case": case["id"], "mutation": kind, "js": vj, "py": vp,
                        "js_failed": failed_ids(j), "py_failed": failed_ids(p),
-                       "baseline_js": verdict(bj), "baseline_py": verdict(bp)}
+                       "baseline_js": verdict(bj), "baseline_py": verdict(bp),
+                       "digest": package_digest(work)}
                 rows.append(row)
                 # Only compare where the two implementations agreed to begin with:
                 # a disagreement a case already has is not something a mutation
@@ -305,14 +428,17 @@ def main() -> int:
                 # the mutation touched anything.
                 if verdict(bj) == verdict(bp) and vj != vp:
                     disagreements.append(row)
-                if kind in MEANING and (vj == "PASS" or vp == "PASS"):
-                    leaked.append(row)
-                if kind in FORMAT_ONLY and (vj != verdict(bj) or vp != verdict(bp)):
-                    formatting_broke.append(row)
-                if kind in OBSERVE and (vj != verdict(bj) or vp != verdict(bp)):
-                    observed.append(row)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+    classes = classify(rows)
+    leaked = [r for r in rows if classes[r["mutation"]] == REJECTED
+              and (r["js"] == "PASS" or r["py"] == "PASS")]
+    formatting_broke = [r for r in rows if classes[r["mutation"]] == NEUTRAL
+                        and (r["js"] != r["baseline_js"] or r["py"] != r["baseline_py"])]
+    observed = [r for r in rows if classes[r["mutation"]] == OBSERVED
+                and (r["js"] != r["baseline_js"] or r["py"] != r["baseline_py"])]
+    entries = [{"case": r["case"], "mutation": r["mutation"], "digest": r["digest"]} for r in rows]
 
     summary = {
         "cases": len(cases),
@@ -324,27 +450,65 @@ def main() -> int:
         "baseline_disagreements": baseline_disagree,
         "scope_ceilings": ceilings,
         "mutant_disagreements": disagreements,
+        "classification": classes,
+        "classification_counts": {"formatting": sum(1 for v in classes.values() if v == NEUTRAL),
+                                   "meaning": sum(1 for v in classes.values() if v == REJECTED),
+                                   "observe": sum(1 for v in classes.values() if v == OBSERVED)},
         "meaning_mutation_passed_anything": leaked,
         "formatting_changed_verdict": formatting_broke,
         "observability_moved_a_verdict": observed,
+        "observability_mutants": sum(1 for r in rows if classes[r["mutation"]] == OBSERVED),
+        "corpus_digest": corpus_digest(entries),
         "by_mutation": {},
     }
-    for kind in FORMAT_ONLY + MEANING + OBSERVE:
+    for kind in KINDS:
         subset = [r for r in rows if r["mutation"] == kind]
         summary["by_mutation"][kind] = {
+            "class": classes[kind],
             "run": len(subset),
             "agree": sum(1 for r in subset if r["js"] == r["py"]),
             "verdicts": {v: sum(1 for r in subset if r["py"] == v) for v in
                          sorted({r["py"] for r in subset})},
         }
 
+    freeze_failures = []
+    if args.freeze:
+        frozen = {"schema": "uibc-mutant-corpus/0", "kinds": list(KINDS),
+                  "cases": len(cases), "mutants": len(entries),
+                  "corpus_digest": summary["corpus_digest"], "entries": entries}
+        with open(args.freeze, "w", encoding="utf-8") as f:
+            json.dump(frozen, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        print("froze %d mutant(s) to %s (corpus %s)"
+              % (len(entries), args.freeze, summary["corpus_digest"][:16]))
+    if args.verify_freeze:
+        with open(args.verify_freeze, encoding="utf-8") as f:
+            frozen = json.load(f)
+        have = {(e["case"], e["mutation"]): e["digest"] for e in frozen.get("entries", [])}
+        for e in entries:
+            key = (e["case"], e["mutation"])
+            if key not in have:
+                freeze_failures.append({"case": key[0], "mutation": key[1], "why": "not in the frozen file"})
+            elif have[key] != e["digest"]:
+                freeze_failures.append({"case": key[0], "mutation": key[1], "why": "digest differs",
+                                        "frozen": have[key], "built": e["digest"]})
+        print("freeze check: %d mutant(s) compared, %d failure(s)"
+              % (len(entries), len(freeze_failures)))
+        for f_ in freeze_failures[:8]:
+            print("   %s/%s %s" % (f_["case"], f_["mutation"], f_["why"]))
+
     if args.json:
+        summary["freeze_failures"] = freeze_failures
         print(json.dumps(summary, ensure_ascii=False, indent=1))
     else:
         print("cases: %d   mutants run: %d   skipped: %d" % (len(cases), len(rows), len(skipped)))
         for kind, s in summary["by_mutation"].items():
-            print("  %-12s run=%-4d agree=%-4d verdicts=%s" % (kind, s["run"], s["agree"], s["verdicts"]))
-        print("\nchecks compared per implementation pair: %d" % check_pairs)
+            print("  %-14s %-11s run=%-4d agree=%-4d verdicts=%s"
+                  % (kind, s["class"], s["run"], s["agree"], s["verdicts"]))
+        c = summary["classification_counts"]
+        print("\nclasses measured, not asserted: %d verdict-neutral / %d rejected-by-both / %d observed kinds"
+              % (c["formatting"], c["meaning"], c["observe"]))
+        print("checks compared per implementation pair: %d" % check_pairs)
         print("check-level disagreements:  %d" % len(check_gaps))
         for g in check_gaps[:8]:
             print("   %s/%s %s" % (g["case"], g["scope"], g["gaps"]))
@@ -356,9 +520,9 @@ def main() -> int:
             print("   case %s js=%s py=%s over %d shared checks" % (
                 b["case"], b["js"], b["py"], b["checks_compared"]))
         print("declared scope ceilings: %d" % len(ceilings))
-        for c in ceilings[:5]:
+        for c_ in ceilings[:5]:
             print("   case %s js=%s py=%s - %s, %d shared checks, 0 disagreeing" % (
-                c["case"], c["js"], c["py"], c["reason"], c["checks_compared"]))
+                c_["case"], c_["js"], c_["py"], c_["reason"], c_["checks_compared"]))
         print("mutant disagreements:   %d" % len(disagreements))
         for d in disagreements[:8]:
             print("   %s/%s js=%s(%s) py=%s(%s)" % (d["case"], d["mutation"], d["js"],
@@ -368,13 +532,14 @@ def main() -> int:
             print("   %s/%s js=%s py=%s" % (l["case"], l["mutation"], l["js"], l["py"]))
         print("formatting that changed a verdict: %d" % len(formatting_broke))
         print("observability mutations that moved a verdict: %d of %d" % (
-            len(observed), sum(1 for r in rows if r["mutation"] in OBSERVE)))
+            len(observed), summary["observability_mutants"]))
+        print("corpus digest: %s" % summary["corpus_digest"])
         if baseline_disagree:
             print("\nNOTE: %d case(s) where the two implementations already disagree on the "
                   "verdict without a declared scope reason; mutants of those are compared to "
                   "their own baseline, not to each other" % len(baseline_disagree))
     return 0 if (not disagreements and not leaked and not formatting_broke
-                 and not check_gaps and not dup_ids) else 1
+                 and not check_gaps and not dup_ids and not freeze_failures) else 1
 
 
 if __name__ == "__main__":

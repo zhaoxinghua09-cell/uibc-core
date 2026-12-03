@@ -97,7 +97,12 @@ def check() -> list[str]:
         for job in (doc.get("jobs") or {}).values():
             steps.extend(job.get("steps") or [])
     else:
-        steps = [{"run": b} for b in text.split("\n      - ")]
+        # No YAML parser here: split on step boundaries and remember, per chunk,
+        # whether the gate appears in it - the text form of the same question.
+        steps = [
+            {"run": b, "if": GATE if GATE in b else ""}
+            for b in text.split("\n      - ")
+        ]
     for st in steps:
         body = st.get("run") or st.get("uses") or ""
         if isinstance(body, str) and ("ci_fetch_repro" in body or "ci_fetch.ps1" in body):

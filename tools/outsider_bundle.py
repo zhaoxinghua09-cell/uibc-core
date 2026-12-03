@@ -528,12 +528,29 @@ def render_md(doc: dict) -> str:
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+def blocked_cases(doc: dict) -> list:
+    """Cases this machine could not check, because a library was missing.
+
+    A machine that cannot verify is not a machine that found a problem, and it is
+    certainly not a machine that can write the reading: an absent dependency must
+    never be recorded as closed or as a verdict.
+    """
+    cases = (doc.get("selfcheck") or {}).get("cases") or {}
+    return [name for name, run in sorted(cases.items())
+            if run.get("verdict") == "blocked_missing_dependency"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     doc = build()
+    blocked = blocked_cases(doc)
+    if blocked:
+        print("BUNDLE BLOCKED: %s could not be checked here (missing library); "
+              "nothing was written and no verdict is claimed" % ", ".join(blocked))
+        return 3
     if args.write:
         write_lf(JSON_OUT, json.dumps(doc, indent=2, sort_keys=True) + "\n")
         write_lf(MD_OUT, render_md(doc))

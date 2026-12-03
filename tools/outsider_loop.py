@@ -214,7 +214,7 @@ def build() -> dict:
             "bundle": "docs/outsider-bundle.zip",
             "runs": runs,
             "slot_verdicts": [
-                {"case": j["case"], "accepted": j["accepted"],
+                {"case": j.get("case"), "accepted": j["accepted"],
                  "status": j.get("status"), "verified_by_us": j.get("verified_by_us")}
                 for j in judged
             ],

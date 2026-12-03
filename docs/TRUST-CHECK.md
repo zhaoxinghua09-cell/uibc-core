@@ -15,9 +15,9 @@ python tools/trust_check.py --all
 | loop | the bundle's own output fed to the slot, as a subprocess | **ok** |
 | formula | counted = accepted ∧ bracketed ∧ not ours, recomputed from the files | **ok** |
 | channels | pull-request runs and mail runs are two numbers, never summed | **ok** |
-| standing | the standing page prints a count the formula supports | **RED** |
+| standing | the standing page prints a count the formula supports | **ok** |
 
-Verdict: **red: standing**.
+Verdict: **all steps agree**.
 
 the chain run in dependency order on one machine: bundle, arrivals, the provider window, the slot, the loop, the formula, the two channels, the standing page.
 

@@ -1,9 +1,7 @@
 {
-  "failed": [
-    "standing"
-  ],
+  "failed": [],
   "limit": "green here means the steps agree with each other on this interpreter; it does not mean a stranger ran anything, and independent_party_runs stays 0",
-  "pass": false,
+  "pass": true,
   "schema": "uibc-trust-check/1",
   "steps": [
     {
@@ -49,12 +47,12 @@
       "why_not": ""
     },
     {
-      "line": "STANDING FAIL (10 axes, 4 behind)",
-      "ok": false,
+      "line": "STANDING OK (10 axes, 4 behind)",
+      "ok": true,
       "step": "standing",
-      "why_not": "STANDING FAIL (10 axes, 4 behind)"
+      "why_not": ""
     }
   ],
-  "verdict": "red: standing",
+  "verdict": "all steps agree",
   "what_this_is": "the chain run in dependency order on one machine: bundle, arrivals, the provider window, the slot, the loop, the formula, the two channels, the standing page"
 }

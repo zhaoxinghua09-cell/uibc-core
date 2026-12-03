@@ -28,6 +28,8 @@ Unpack the shipped zip, run `verify.py` as the invite says, take the file that c
 
 - the same hand-typed receipt carrying a well-formed challenge whose digest was never issued -> **refused**. the value has to appear in the ledger of issued challenges; a shape that looks right is not enough.
 
+- the same accepted receipt, its arrival recorded once inside the pull request window and once with no pull request at all -> bracketed **True**, counted as independent **True**; without a window **False**. a run counts when something outside this repository places it in time; a receipt with no window is accepted as a claim and recorded as unbracketed rather than added to the count.
+
 - a correct receipt, recorded as having landed before the run it claims -> **refused**.
   - refused because: the receipt says it ran at <utc>, after it landed here at <utc> - a run cannot happen after the file about it arrived.
   - the merge is the second clock: a receipt cannot claim a run later than the date it was recorded as arriving, which is the one lie a runner cannot fix by editing their own file.

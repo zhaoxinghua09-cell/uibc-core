@@ -317,6 +317,16 @@ ROUNDS = (
             ("arrivals_after_it_closed", ("counts", "after_the_pull_request_closed")),
         ),
     },
+    {
+        "round": 129,
+        "corpus": "whether a receipt's arrival has a window outside this repository",
+        "kind": "arrival_count",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("bracketed_run_counts", ("bracket_probe", "bracketed")),
+            ("unbracketed_run_does_not_count", ("bracket_probe", "unbracketed")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

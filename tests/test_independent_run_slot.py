@@ -304,6 +304,35 @@ def test_the_arrival_log_rebuilds_and_refuses_a_backwards_entry():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_a_run_counts_only_when_a_pull_request_brackets_it():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "r.json", {"name": "A", "attestation": "self-declared",
+                               "run_at_utc": "2026-12-05T00:00:00Z"})
+        events = {"pull_requests": {"9101": {"created_at": "2026-12-04T00:00:00Z",
+                                             "updated_at": "2027-01-01T00:00:00Z",
+                                             "merged_at": None}}}
+        inside = {"r.json": {"arrived_utc": "2026-12-05T01:00:00Z",
+                             "run_at_utc": "2026-12-05T00:00:00Z", "commit": "t", "pr": 9101}}
+        mail = {"r.json": {"arrived_utc": "2026-12-05T01:00:00Z",
+                           "run_at_utc": "2026-12-05T00:00:00Z", "commit": "t"}}
+        bracketed = slot.build(tmp, inside, events)["accepted"][0]
+        unbracketed = slot.build(tmp, mail, events)["accepted"][0]
+        assert bracketed["bracketed"] is True and bracketed["counted_as_independent"] is True
+        # accepted as a claim, and named as one: mail has no window
+        assert unbracketed["bracketed"] is False and unbracketed["counted_as_independent"] is False
+        assert "no pull request" in unbracketed["bracket_why"]
+        counts = slot.build(tmp, inside, events)
+        assert counts["receipts_bracketed"] == 1 and counts["receipts_unbracketed"] == 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_slot_says_nine_rules_on_its_page():
+    page = (ROOT / "docs" / "INDEPENDENT-RUN-SLOT.md").read_text(encoding="utf-8")
+    assert "\n9. A pull request window" in page
+
+
 def test_upkeep_schema_and_cases_are_declared():
     assert slot.SCHEMA == "uibc-outsider-receipt/1"
     assert slot.KNOWN_CASES == {"01-allow": "valid", "04-tampered": "invalid"}

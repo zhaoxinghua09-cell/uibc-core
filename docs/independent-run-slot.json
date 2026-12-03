@@ -34,8 +34,10 @@
   "limit": "A stranger who wants the chair filled has to send a file. Nothing in this repository can make that happen, and a receipt we wrote ourselves is refused by the rules above rather than counted. The challenge narrows what a copy can look like; it cannot make a person run the checker.",
   "occupied": false,
   "receipts_accepted": 0,
+  "receipts_bracketed": 0,
   "receipts_found": 0,
   "receipts_refused": [],
+  "receipts_unbracketed": 0,
   "slot": "docs/independent-runs",
   "slots": 1,
   "template": "docs/independent-runs/TEMPLATE.json"

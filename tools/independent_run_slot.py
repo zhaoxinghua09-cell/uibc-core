@@ -42,6 +42,7 @@ SCHEMA = "uibc-outsider-receipt/1"
 MANIFEST = ROOT / "docs" / "outsider-bundle" / "MANIFEST.json"
 CHALLENGE = SLOT / "CHALLENGE.json"
 LEDGER = ROOT / "docs" / "independent-run-challenges.json"
+PROVIDER = SLOT / "PROVIDER-EVENTS.json"
 KNOWN_CASES = {"01-allow": "valid", "04-tampered": "invalid"}
 OUR_OWN_LABELS = {"same_operator_dry_run", "unidentified", ""}
 
@@ -120,6 +121,28 @@ def arrival_log() -> dict:
         return json.loads(path.read_text(encoding="utf-8")).get("arrivals", {})
     except ValueError:
         return {}
+
+
+
+def provider_events() -> dict:
+    """What the provider said about the pull requests our receipts came in through.
+
+    Empty until somebody fetches one. An empty log is not a licence to count: a
+    receipt with no window is recorded as `unbracketed`, not as a bracketed run.
+    """
+    if not PROVIDER.is_file():
+        return {"pull_requests": {}}
+    try:
+        return json.loads(PROVIDER.read_text(encoding="utf-8"))
+    except ValueError:
+        return {"pull_requests": {}}
+
+
+def bracket_status(arrival: dict | None, events: dict) -> dict:
+    """Where the arrival sits relative to the pull request that carried it."""
+    import arrival_third_clock  # noqa: PLC0415  (imports us back; defer until needed)
+
+    return arrival_third_clock.judge({"_": arrival or {}}, events, "_")
 
 
 def _validate(path: Path, arrivals: dict | None = None) -> dict:
@@ -211,9 +234,11 @@ def _validate(path: Path, arrivals: dict | None = None) -> dict:
     }
 
 
-def build(slot: Path | None = None, arrivals: dict | None = None) -> dict:
+def build(slot: Path | None = None, arrivals: dict | None = None,
+          events: dict | None = None) -> dict:
     slot = slot or SLOT
     arrivals = arrival_log() if arrivals is None else arrivals
+    events = provider_events() if events is None else events
     rows = [_validate(path, arrivals) for path in _receipts(slot)]
     # One challenge, one receipt per case. A second receipt echoing the same nonce for
     # the same case is a copy of a run already counted, so it is refused rather than
@@ -234,6 +259,15 @@ def build(slot: Path | None = None, arrivals: dict | None = None) -> dict:
         kept.append(row)
     rows = kept
     accepted = [r for r in rows if r["accepted"]]
+    # Ninth rule: a run counts only when something outside this repository brackets it.
+    # A receipt that arrived by mail is still accepted as a claim - and recorded as one.
+    for row in accepted:
+        key = row["file"]
+        b = bracket_status((arrivals or {}).get(key), events)
+        row["bracket_status"] = b["status"]
+        row["bracketed"] = b["status"] == "inside"
+        row["bracket_why"] = b["why"]
+        row["counted_as_independent"] = bool(row["bracketed"])
     entries = ledger_entries()
     consumed = sorted({r["challenge_id"] for r in accepted})
     return {
@@ -242,6 +276,8 @@ def build(slot: Path | None = None, arrivals: dict | None = None) -> dict:
         "template": "docs/independent-runs/TEMPLATE.json",
         "receipts_found": len(rows),
         "receipts_accepted": len(accepted),
+        "receipts_bracketed": sum(1 for r in accepted if r["bracketed"]),
+        "receipts_unbracketed": sum(1 for r in accepted if not r["bracketed"]),
         "receipts_refused": [r for r in rows if not r["accepted"]],
         "accepted": accepted,
         "occupied": bool(accepted),
@@ -330,6 +366,13 @@ def render_md(doc: dict) -> str:
                "counted, and a receipt claiming to have run after it landed is refused - nobody runs a "
                "checker after filing the paper about it. The reading keeps both numbers "
                "(`lag_seconds` from issue, `arrived_after_run_seconds` to arrival).")
+    out.append("9. A pull request window around the arrival: when the file came in through a pull "
+               "request, `docs/independent-runs/PROVIDER-EVENTS.json` has the opened and closed times "
+               "the provider assigned, and the arrival has to fall between them. A receipt that "
+               "arrived by mail has no window: it is **accepted as a claim and counted as "
+               "`unbracketed`**, not as a run anything outside this repository can place in time. "
+               "Right now: %d accepted, %d bracketed, %d unbracketed." % (
+                   doc["receipts_accepted"], doc["receipts_bracketed"], doc["receipts_unbracketed"]))
     out.append("")
     if doc["receipts_refused"]:
         out.append("## Refused on arrival")

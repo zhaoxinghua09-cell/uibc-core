@@ -182,6 +182,23 @@ def build() -> dict:
                 invite_replay = slot.build(inj_dir, _arrivals(one) | _arrivals(two))
             finally:
                 shutil.rmtree(inj_dir, ignore_errors=True)
+        # the same accepted receipt, once bracketed by a pull request window and once not
+        # still open, so the upper bound is "last updated" rather than a merge time
+        events = {"pull_requests": {"9101": {"created_at": "2026-12-02T00:00:00Z",
+                                             "updated_at": "2027-01-01T00:00:00Z",
+                                             "merged_at": None}}}
+        bracket_dir = Path(tempfile.mkdtemp())
+        try:
+            key = "bracketed.json"
+            shutil.copyfile(work / runs[0]["path"], bracket_dir / key)
+            receipt = json.loads((bracket_dir / key).read_text(encoding="utf-8"))
+            ran = receipt["runner"]["run_at_utc"]
+            inside = slot.build(bracket_dir, {key: {"arrived_utc": ran, "run_at_utc": ran,
+                                                    "commit": "probe", "pr": 9101}}, events)
+            outside = slot.build(bracket_dir, {key: {"arrived_utc": ran, "run_at_utc": ran,
+                                                     "commit": "probe"}}, events)
+        finally:
+            shutil.rmtree(bracket_dir, ignore_errors=True)
         # a receipt whose recorded arrival is earlier than the run it claims
         late_dir = Path(tempfile.mkdtemp())
         try:
@@ -244,6 +261,18 @@ def build() -> dict:
                 "meaning": ("the value has to appear in the ledger of issued challenges; a shape that "
                             "looks right is not enough"),
             },
+            "bracket_probe": {
+                "attempted": ("the same accepted receipt, its arrival recorded once inside the pull "
+                              "request window and once with no pull request at all"),
+                "bracketed": (inside["accepted"][0].get("bracketed") if inside["accepted"] else None),
+                "counted_as_independent": (inside["accepted"][0].get("counted_as_independent")
+                                           if inside["accepted"] else None),
+                "unbracketed": (outside["accepted"][0].get("bracketed")
+                                if outside["accepted"] else None),
+                "meaning": ("a run counts when something outside this repository places it in time; "
+                            "a receipt with no window is accepted as a claim and recorded as "
+                            "unbracketed rather than added to the count"),
+            },
             "arrival_probe": {
                 "attempted": ("a correct receipt, recorded as having landed before the run it claims"),
                 "accepted": bool(late_built["receipts_accepted"]),
@@ -285,6 +314,8 @@ def build() -> dict:
                 and replayed["receipts_accepted"] == 1
                 and unissued["accepted"] is False
                 and late_built["receipts_accepted"] == 0
+                and bool(inside["accepted"]) and inside["accepted"][0]["bracketed"] is True
+                and bool(outside["accepted"]) and outside["accepted"][0]["bracketed"] is False
                 and (invite is None or (invite["accepted"] is True
                                         and parallel["receipts_accepted"] == 2
                                         and invite_replay["receipts_accepted"] == 1))
@@ -348,6 +379,11 @@ def render_md(doc: dict) -> str:
     unissued = doc["unissued_challenge_probe"]
     out.append("- %s -> **%s**. %s." % (
         unissued["attempted"], "accepted" if unissued["accepted"] else "refused", unissued["meaning"]))
+    out.append("")
+    bracket = doc["bracket_probe"]
+    out.append("- %s -> bracketed **%s**, counted as independent **%s**; without a window **%s**. %s." % (
+        bracket["attempted"], bracket["bracketed"], bracket["counted_as_independent"],
+        bracket["unbracketed"], bracket["meaning"]))
     out.append("")
     arrival = doc["arrival_probe"]
     out.append("- %s -> **%s**." % (arrival["attempted"],

@@ -11,6 +11,13 @@
     "meaning": "a run cannot precede the value it echoes; a receipt that says it ran before the challenge existed is refused, which is the one thing a timestamp can settle by itself",
     "why": "the receipt says it ran at <utc>, before challenge 'bundle' was issued at <utc> - a run cannot precede the value it echoes"
   },
+  "bracket_probe": {
+    "attempted": "the same accepted receipt, its arrival recorded once inside the pull request window and once with no pull request at all",
+    "bracketed": true,
+    "counted_as_independent": true,
+    "meaning": "a run counts when something outside this repository places it in time; a receipt with no window is accepted as a claim and recorded as unbracketed rather than added to the count",
+    "unbracketed": false
+  },
   "bundle": "docs/outsider-bundle.zip",
   "challenge_ledger": {
     "issued": 2,

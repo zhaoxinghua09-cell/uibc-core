@@ -70,6 +70,13 @@ def test_a_receipt_dated_before_its_challenge_is_refused():
     assert "before challenge" in probe["why"]
 
 
+def test_a_run_counts_only_when_a_pull_request_brackets_it():
+    probe = _doc()["bracket_probe"]
+    assert probe["bracketed"] is True
+    assert probe["counted_as_independent"] is True
+    assert probe["unbracketed"] is False
+
+
 def test_a_receipt_that_claims_a_run_after_it_landed_is_refused():
     probe = _doc()["arrival_probe"]
     assert probe["accepted"] is False

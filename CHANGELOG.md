@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-3（槽位第九条：没有窗口的回执收下也被记成「无处可放」）
+
+- **上一轮给到达配了第三只表，但没有把它接到计数上。** `arrival-third-clock.json` 会判出 `inside / before / after / unbracketed`，槽位却照样把每张形状合格的回执记为一次运行——「窗口内」和「邮寄无窗口」在计数上一样重。
+- **槽位加第九条规则**：回执被收下时，拿它的到达记录去 `PROVIDER-EVENTS.json` 里对窗口；`bracketed=true` 才 `counted_as_independent=true`。邮寄进来的回执仍然**收下**（它是别人的一句话），但记成 `unbracketed`，并明写「没有任何本仓之外的东西能把它放进时间里」。输出多 `receipts_bracketed / receipts_unbracketed`，`accepted` 行多 `bracket_status / bracketed / bracket_why / counted_as_independent`。
+- **一个不由我挑的探针**（`docs/outsider-loop.json`）：同一张合格回执，到达记到 PR #9101 的窗口内 → `bracketed=true`、`counted_as_independent=true`；去掉 PR 号 → `bracketed=false`、`counted_as_independent=false`。闭环条件同时要求这两半都成立，任何一半反了 `loop_closed` 立刻变 False。
+- **规则的边界照写**：窗口来自 provider，抓取的人仍可同时改 `ARRIVALS.json` 与 `PROVIDER-EVENTS.json` 来自洽；改不动的只有 API。`independent_party_runs` 仍是 0，因为**没有人**寄过回执，不是因为判得松。
+- **测试**：槽位新增「窗口内计数、邮寄不计数且名字叫 unbracketed」「页面必须写出第 9 条」；闭环新增「窗口探针三态」。两文件 39 条全过，`ruff check .` 全绿。
+
 ## 未发布 — 2026-12-3（给「到达」再加一只改不动的表：拉请求的开合窗口）
 
 - **上一轮让到达时刻进了读数，但那只表是我们自己写的。** `ARRIVALS.json` 说「文件何时落地」，写它的人可以写任何时刻。这一轮找一个它改不动的来源：**一个拉请求有 GitHub 给的开与合两个时刻**，凡是记成「从这个 PR 进来」的到达，必须落在这两个时刻之间。

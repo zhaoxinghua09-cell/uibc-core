@@ -13,9 +13,10 @@
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
-    "the window GitHub assigned to the pull request that carried the file"
+    "the window GitHub assigned to the pull request that carried the file",
+    "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 14,
+  "corpora_total": 15,
   "landed_in_product": [
     107
   ],
@@ -504,7 +505,7 @@
       "kind": "outsider_receipt_slot",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "7c0735c88000820c6a91b2b1c57a20e5ffb80c11566df07c08c4a4a4d4653262",
+      "reading_sha256": "7cb336891940dc8ea113b2d4fb61a8c49f0f1b75c9f130d68d7cac2723cc4a74",
       "round": 119
     },
     {
@@ -545,7 +546,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
       "round": 120
     },
     {
@@ -563,7 +564,7 @@
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
       "round": 121
     },
     {
@@ -649,7 +650,7 @@
       "kind": "challenge_boundary",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "7c0735c88000820c6a91b2b1c57a20e5ffb80c11566df07c08c4a4a4d4653262",
+      "reading_sha256": "7cb336891940dc8ea113b2d4fb61a8c49f0f1b75c9f130d68d7cac2723cc4a74",
       "round": 124
     },
     {
@@ -677,7 +678,7 @@
       "kind": "challenge_ledger",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
       "round": 125
     },
     {
@@ -695,7 +696,7 @@
       "kind": "challenge_timing",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
       "round": 126
     },
     {
@@ -713,7 +714,7 @@
       "kind": "arrival",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
       "round": 127
     },
     {
@@ -733,9 +734,27 @@
       "reading": "docs/arrival-third-clock.json",
       "reading_sha256": "ca755a59a28da9a966254c9f14471ed5b73544c0943d07cd945d916fea8d78a3",
       "round": 128
+    },
+    {
+      "claims": [
+        {
+          "claim": "bracketed_run_counts",
+          "value": true
+        },
+        {
+          "claim": "unbracketed_run_does_not_count",
+          "value": false
+        }
+      ],
+      "corpus": "whether a receipt's arrival has a window outside this repository",
+      "kind": "arrival_count",
+      "landed_in_product": false,
+      "reading": "docs/outsider-loop.json",
+      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "round": 129
     }
   ],
-  "rounds_total": 24,
+  "rounds_total": 25,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -762,7 +781,8 @@
     125,
     126,
     127,
-    128
+    128,
+    129
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

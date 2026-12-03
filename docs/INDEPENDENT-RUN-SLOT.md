@@ -14,6 +14,7 @@ The bundle makes a stranger's run possible. This is where the receipt lands, and
 6. One counted run per challenge per case. A second copy of a receipt already counted is refused, and the ledger then says which challenges were spent: 2 issued, 0 spent, 2 never spent.
 7. `runner.run_at_utc` in `%Y-%m-%dT%H:%M:%SZ`, and not earlier than the date its challenge was issued. A receipt that cannot say when it ran, or that claims to have run before the value it echoes existed, is refused.
 8. An arrival in `docs/independent-runs/ARRIVALS.json`, written by whoever merged the file, and not earlier than the run it describes. A receipt with no arrival is not counted, and a receipt claiming to have run after it landed is refused - nobody runs a checker after filing the paper about it. The reading keeps both numbers (`lag_seconds` from issue, `arrived_after_run_seconds` to arrival).
+9. A pull request window around the arrival: when the file came in through a pull request, `docs/independent-runs/PROVIDER-EVENTS.json` has the opened and closed times the provider assigned, and the arrival has to fall between them. A receipt that arrived by mail has no window: it is **accepted as a claim and counted as `unbracketed`**, not as a run anything outside this repository can place in time. Right now: 0 accepted, 0 bracketed, 0 unbracketed.
 
 ## What acceptance means, and what it does not
 

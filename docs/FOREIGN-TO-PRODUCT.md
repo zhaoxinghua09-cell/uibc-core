@@ -36,8 +36,9 @@
 | 126 | the issue date on each challenge and the run time on each receipt | challenge_timing | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 | 127 | the date each receipt landed, recorded by the merge rather than by the runner | arrival | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 | 128 | the window GitHub assigned to the pull request that carried the file | arrival_bracket | `docs/arrival-third-clock.json` | 否（只在 `tools/`） |
+| 129 | whether a receipt's arrival has a window outside this repository | arrival_count | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 
-合计：24 轮读数、14 份外来语料、**1 个产品模块**。
+合计：25 轮读数、15 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -65,6 +66,7 @@
 - 第 126 轮：backdated_refused=false、fabricator_with_a_time_still_accepted=true
 - 第 127 轮：run_after_arrival_refused=false、loop_runs_judged_with_an_arrival=2
 - 第 128 轮：arrivals_before_the_pull_request=0、arrivals_after_it_closed=0
+- 第 129 轮：bracketed_run_counts=true、unbracketed_run_does_not_count=false
 
 ## 唯一的产品入口，重跑结果
 

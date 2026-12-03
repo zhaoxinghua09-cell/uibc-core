@@ -1153,6 +1153,7 @@ docs/CROSSWALK-NIST-SP800-53-AU.md
 docs/CROSSWALK-TOOL-CONTRACT.md
 docs/D3-BRACKET.md
 docs/DASHBOARD.svg
+docs/DECISION-KERNEL-SMT.md
 docs/DELEGATION.md
 docs/DIAGNOSTICS.md
 docs/DID-LANDSCAPE.md
@@ -1316,6 +1317,7 @@ docs/conformance/pixit.json
 docs/conformance/reports/aee-288-20261124.json
 docs/conformance/vectors.json
 docs/coverage-ledger.json
+docs/decision-kernel-smt-receipt.json
 docs/didcn-probe.json
 docs/didcn-uniqueness.json
 docs/ecosystem-map.html
@@ -2051,6 +2053,7 @@ tests/test_crosscheck_scitt_cose.py
 tests/test_crosscheck_sigstore.py
 tests/test_crosswalk_probe.py
 tests/test_dashboard.py
+tests/test_decision_kernel_smt.py
 tests/test_decision_receipt.py
 tests/test_decision_vectors.py
 tests/test_delegation.py
@@ -2388,6 +2391,7 @@ tools/crosscheck_scitt_cose_vectors.py
 tools/crosscheck_scitt_pymerkle.py
 tools/crosscheck_scitt_sigstore.py
 tools/crosswalk_probe.py
+tools/decision_kernel_smt.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py

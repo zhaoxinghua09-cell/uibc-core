@@ -113,6 +113,13 @@ def build(base: str | None = None, run: bool = True, base_dir: str | None = None
         "limit": ("red here is a fact about this tree against that base; it is not a claim that "
                   "the case is wrong. A case added by this branch is expected to disagree until "
                   "the base carries it, which is what merging changes"),
+        "how_it_runs_in_ci": (
+            "the trusted-verify job checks the pull request into pr-data/ and the base into trusted/, "
+            "with no checkout at the root, so the step calls pr-data/tools/trusted_verify.py "
+            "--base-dir trusted; the first version called tools/... and died on a path that did not "
+            "exist (run 47114958311). The pull request checkout is shallow, so the base cannot be "
+            "git-archived by sha there, and a git archive of the pinned commit and the already "
+            "checked-out tree of that commit produce the same reading, byte for byte"),
     }
 
 
@@ -152,6 +159,9 @@ def render_md(doc: dict) -> str:
     lines.append(doc["what_this_is"] + ".")
     lines.append("")
     lines.append(doc["limit"] + ".")
+    if doc.get("how_it_runs_in_ci"):
+        lines.append("")
+        lines.append("In CI: " + doc["how_it_runs_in_ci"] + ".")
     lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
 
@@ -185,6 +195,13 @@ def main() -> int:
         print("TRUSTED-VERIFY %s (%s)" % ("OK" if ok else "FAIL", doc["verdict"]))
         return 0 if ok else 1
     print("TRUSTED-VERIFY: %s" % doc["verdict"])
+    # On the command line the verdict alone is not a reason; name the checks that said
+    # otherwise, so the CI log carries the why and not just the count.
+    for r in doc["cases"]:
+        if r["agrees"]:
+            continue
+        why = ", ".join("%s %s" % (ch["check"], ch["result"]) for ch in r["not_pass"]) or "(none recorded)"
+        print("  %s: base %s, expected %s | %s" % (r["id"], r["result"], r["expected"], why))
     return 0 if doc["agrees"] else 1
 
 

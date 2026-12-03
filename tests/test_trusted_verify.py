@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import unittest
@@ -56,6 +57,23 @@ class TestTheBaseOracle(unittest.TestCase):
         self.assertEqual(len(doc["base"]), 40)
         self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
         self.assertEqual(doc["disagreeing"], ["04", "05", "06"])
+
+    def test_all_names_the_checks_behind_a_disagreement(self) -> None:
+        # A verdict alone is not a reason; the CI log is the only place a reader sees it.
+        doc = {"verdict": "1 of 2 cases disagree: 04", "agrees": False,
+               "cases": [{"id": "01", "agrees": True, "result": "PASS", "expected": "PASS", "not_pass": []},
+                         {"id": "04", "agrees": False, "result": "FAIL", "expected": "INCONCLUSIVE",
+                          "not_pass": [{"check": "S7", "result": "FAIL"},
+                                       {"check": "S6", "result": "INCONCLUSIVE"}]}]}
+        argv = ["trusted_verify.py", "--all"]
+        out = io.StringIO()
+        with mock.patch.object(tv, "build", return_value=doc), \
+                mock.patch.object(sys, "argv", argv), mock.patch.object(sys, "stdout", out):
+            rc = tv.main()
+        text = out.getvalue()
+        self.assertEqual(rc, 1)
+        self.assertIn("04: base FAIL, expected INCONCLUSIVE | S7 FAIL, S6 INCONCLUSIVE", text)
+        self.assertNotIn("01:", text)
 
     def test_a_presupplied_base_tree_is_used_as_given(self) -> None:
         # In CI the base is already checked out and the pull request is shallow, so

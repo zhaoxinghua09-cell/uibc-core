@@ -95,16 +95,4 @@ the base tree's verify applied to this tree's conformance cases, the same shape 
 
 red here is a fact about this tree against that base; it is not a claim that the case is wrong. A case added by this branch is expected to disagree until the base carries it, which is what merging changes.
 
-## The step now prints, and the reason it did not
-
-CI is the only place where this reading matters, and the first version of the step
-died before printing anything: the job checks the pull request into `pr-data/`
-and the base into `trusted/`, with no checkout at the repository root, so
-`python tools/trusted_verify.py` was opening a path that did not exist
-(`[Errno 2] ... tools/trusted_verify.py` in run 47114958311). Under it the pull
-request checkout is shallow, so the tool also could not `git archive` the base by
-sha. The step therefore calls `pr-data/tools/trusted_verify.py --base-dir trusted`
-now, and this tool accepts a base tree that is already on disk.
-
-The two paths are checked against each other: built from a `git archive` of `1be320c` and built
-from the exported tree of the same commit produce the same reading, byte for byte.
+In CI: the trusted-verify job checks the pull request into pr-data/ and the base into trusted/, with no checkout at the root, so the step calls pr-data/tools/trusted_verify.py --base-dir trusted; the first version called tools/... and died on a path that did not exist (run 47114958311). The pull request checkout is shallow, so the base cannot be git-archived by sha there, and a git archive of the pinned commit and the already checked-out tree of that commit produce the same reading, byte for byte.

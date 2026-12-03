@@ -1361,6 +1361,7 @@ docs/competitor-readings/agent-receipts-20261203.json
 docs/competitor-readings/attesthook.json
 docs/competitor-readings/ccs-vectors-20261203.json
 docs/competitor-readings/chirindo-20261203.json
+docs/competitor-readings/peers-20261204.json
 docs/competitor-realrun.json
 docs/conformance-regen-readings.json
 docs/conformance-regen-report.json

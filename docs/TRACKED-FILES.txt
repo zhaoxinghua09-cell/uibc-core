@@ -17,6 +17,7 @@
 .github/workflows/actions.lock
 .github/workflows/build-provenance.yml
 .github/workflows/case-record-schema.yml
+.github/workflows/ci-fetch-repro.yml
 .github/workflows/ci.yml
 .github/workflows/codeql-sast.yml
 .github/workflows/differential-nightly.yml
@@ -2729,6 +2730,7 @@ tests/test_checks_reference.py
 tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
+tests/test_ci_repro_workflow.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_stdout_encoding.py
@@ -3111,6 +3113,7 @@ tools/ci_fetch.ps1
 tools/ci_fetch_repro.ps1
 tools/ci_fetch_repro.py
 tools/ci_observed.py
+tools/ci_repro_workflow_check.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
 tools/compare_sut_results.py

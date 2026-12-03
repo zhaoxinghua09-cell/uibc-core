@@ -53,6 +53,14 @@ class TestTheWorkflow(unittest.TestCase):
     def test_printing_the_token_is_refused(self) -> None:
         self._edit("          pwsh -NoProfile",
                    "          echo \"$GH_TOKEN\"\n          pwsh -NoProfile")
+
+    def test_the_refusal_does_not_quote_the_leak(self) -> None:
+        # A checker that answers "you leaked X" by printing X has not helped.
+        self._edit("          pwsh -NoProfile",
+                   "          echo \"$GH_TOKEN\"\n          pwsh -NoProfile")
+        joined = " ".join(self.check())
+        self.assertNotIn("$GH_TOKEN", joined)
+        self.assertNotIn("GH_TOKEN=", joined)
         self.assertTrue(any("print the token" in p for p in self.check()))
 
     def test_a_second_secret_is_refused(self) -> None:

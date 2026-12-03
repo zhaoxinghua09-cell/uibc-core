@@ -88,11 +88,13 @@ def check() -> list[str]:
     import re  # noqa: PLC0415
     printer = re.compile(r"(echo|cat|print)", re.I)
     value = re.compile(r"(\$TOKEN|\$GH_TOKEN|\${{ *secrets\.)", re.I)
-    for st in steps:
+    for n, st in enumerate(steps):
         body = str(st.get("run") or "")
-        for ln in body.splitlines():
+        for k, ln in enumerate(body.splitlines()):
             if printer.search(ln) and value.search(ln):
-                problems.append("a step may print the token: %r" % ln.strip())
+                # Report where, never what: echoing the offending line is how a
+                # checker becomes a second copy of the leak it is looking for.
+                problems.append("a step may print the token: step %d, line %d" % (n, k + 1))
     if "set -x" in text:
         problems.append("trace mode would print the token")
     return problems

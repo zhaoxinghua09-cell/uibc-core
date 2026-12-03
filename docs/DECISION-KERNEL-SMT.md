@@ -46,10 +46,15 @@ is.
 ## Rebuilding it
 
 ```bash
-python -m pip install 'z3-solver==4.13.0.0'
+python -m pip install '.[smt]'        # pins z3-solver==4.13.0.0
 python tools/decision_kernel_smt.py --receipt docs/decision-kernel-smt-receipt.json --verify docs/decision-kernel-smt-receipt.json
 python tools/decision_kernel_smt.py --emit out/
 ```
+
+The extra is pinned exactly, and the `test-with-extras` job installs it: this
+repository refuses a skip that says "not installed", and the right answer to
+that gate is to install the solver in the job that claims to run everything,
+not to reword the skip.
 
 Each emitted `.smt2` file asserts the *negation* of one property, with its free
 constants declared, so a reader without Python runs `z3 file.smt2` and reads

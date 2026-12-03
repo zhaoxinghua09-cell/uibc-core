@@ -29,6 +29,11 @@ uibc-core = "uibc_core.mcp_server:main"
 # The verification path uses these two; the core needs neither. CI installs this extra
 # so a green run means the real path was exercised, not a path with the hard parts skipped.
 verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6"]
+# SMT solver for tools/decision_kernel_smt.py, which proves the age rule and the
+# aggregation rather than sampling them. Pinned exactly: the proof receipt carries
+# a digest over the emitted scripts, and a different solver version prints them
+# differently, so "reproduces" would stop meaning anything.
+smt = ["z3-solver==4.13.0.0"]
 # External conformance corpus (Sankalp Gilda's AEE predicate vectors). Not a runtime
 # dependency: CI installs this extra to run the corpus harness against the
 # uibc_core.aee rail; the rail itself is stdlib-only.

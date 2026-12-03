@@ -80,5 +80,5 @@
     "run_by": "same_operator_dry_run"
   },
   "zip": "docs/outsider-bundle.zip",
-  "zip_sha256": "2d5b6315eee42b97e6d3bf72fe5b2d103412714466f61ed0035060ca57ffb25d"
+  "zip_sha256": "557e4d87989ef50ea1236f589b75efbefe426c112121c905f71c102787928ebf"
 }

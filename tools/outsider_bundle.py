@@ -437,11 +437,16 @@ def build() -> dict:
 def _zip() -> str:
     if ZIP_OUT.exists():
         ZIP_OUT.unlink()
-    with zipfile.ZipFile(ZIP_OUT, "w", zipfile.ZIP_DEFLATED) as archive:
+    # Stored, not deflated. zlib's output is not promised to be identical across
+    # versions, so a deflated archive built here and rebuilt by CI has two different
+    # digests for the same files - which is what made the committed `zip_sha256`
+    # "stale" on Linux while it matched on Windows. Stored bytes depend only on the
+    # files and the entry metadata, so the digest means the same thing on both.
+    with zipfile.ZipFile(ZIP_OUT, "w", zipfile.ZIP_STORED) as archive:
         for path in sorted(BUNDLE_DIR.rglob("*")):
             if path.is_file():
                 info = zipfile.ZipInfo(path.relative_to(BUNDLE_DIR).as_posix(), (1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
+                info.compress_type = zipfile.ZIP_STORED
                 info.external_attr = 0o644 << 16
                 archive.writestr(info, path.read_bytes())
     return hashlib.sha256(ZIP_OUT.read_bytes()).hexdigest()

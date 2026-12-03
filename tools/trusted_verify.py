@@ -242,7 +242,11 @@ def main() -> int:
         except ValueError:
             same_base = False
         ok = same_base and stored == fresh and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc)
-        print("TRUSTED-VERIFY %s (%s)" % ("OK" if ok else "FAIL", doc["verdict"]))
+        # --check answers "is the stored reading this reading?", not "is it green". The
+        # verdict it echoes must be the same one the page carries, or "all 58 cases agree"
+        # would be read as a pass while three of them sit below the base's floor.
+        print("TRUSTED-VERIFY %s (%s)" % ("OK" if ok else "FAIL",
+                                          doc.get("verdict_with_reach", doc["verdict"])))
         return 0 if ok else 1
     print("TRUSTED-VERIFY: %s" % doc.get("verdict_with_reach", doc["verdict"]))
     # On the command line the verdict alone is not a reason; name the checks that said

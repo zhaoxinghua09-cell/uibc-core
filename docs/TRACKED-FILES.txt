@@ -1249,6 +1249,7 @@ docs/REGISTRY-CENSUS.json
 docs/REGISTRY-CENSUS.md
 docs/REKOR-INCLUSION-2026-11-21.md
 docs/RELEASE-0.4.0.md
+docs/RELEASE-0.5.9-DRY-RUN.md
 docs/RELEASE-DRY-RUN.md
 docs/RELEASE-NOTES-0.5.1.md
 docs/RELEASE-PARITY.md
@@ -2065,6 +2066,7 @@ docs/peer-snapshots/aac-20261203/PYPI.json
 docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
+docs/release-artifact-0.5.9.json
 docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json

@@ -49,7 +49,9 @@ $doc = [ordered]@{
 $json = $doc | ConvertTo-Json -Depth 6
 if (-not $Out) { $Out = "docs/ci-check-runs-$Sha.json" }
 # LF, not CRLF: these bytes are hashed into the tree and compared across hosts.
+$body = ($json -replace "`r`n", "`n")
+if (-not $body.EndsWith("`n")) { $body = $body + "`n" }
 [IO.File]::WriteAllText((Resolve-Path -LiteralPath (Split-Path -Parent $Out)).Path + "\" + (Split-Path -Leaf $Out),
-    ($json -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding($false)))
+    $body, (New-Object Text.UTF8Encoding($false)))
 "fetched {0} runs for {1} into {2}" -f $min.Count, $full.Substring(0, 12), $Out
 $ErrorActionPreference = $ErrorCopy

@@ -24,6 +24,10 @@ class TestCICounts(unittest.TestCase):
         self.assertEqual(doc["total"], 35)
         # The tip still carries one red job of its own, and it is the oracle by design.
         self.assertEqual(doc["other_red"], ["trusted-verify"])
+        # A cancelled job is not pending and not green: it is its own bucket, because
+        # "still running" and "will never conclude" are different facts.
+        self.assertEqual(doc["pending"], [])
+        self.assertEqual(doc["cancelled"], ["test-macos"])
 
     def test_a_red_chain_job_is_named_not_counted_green(self) -> None:
         runs = [{"name": "trust-chain (3.10)", "id": "1", "status": "completed", "conclusion": "success"},

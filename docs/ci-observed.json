@@ -1,4 +1,7 @@
 {
+  "cancelled": [
+    "test-macos"
+  ],
   "chain": [
     {
       "conclusion": "success",
@@ -29,8 +32,8 @@
   ],
   "chain_red_on": [],
   "conclusions": {
+    "cancelled": 1,
     "failure": 1,
-    "pending": 1,
     "skipped": 1,
     "success": 32
   },
@@ -41,9 +44,7 @@
   "other_red": [
     "trusted-verify"
   ],
-  "pending": [
-    "test-macos"
-  ],
+  "pending": [],
   "schema": "uibc-ci-observed/1",
   "sha": "c03643f",
   "source": "GET /repos/zhaoxinghua09-cell/uibc-core/commits/<sha>/check-runs?per_page=100&filter=all",

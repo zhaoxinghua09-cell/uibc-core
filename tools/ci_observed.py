@@ -47,7 +47,10 @@ def build() -> dict:
     red = [c["version"] for c in chain if c["conclusion"] not in ("success", "skipped")]
     other_red = [r["name"] for r in runs
                  if r.get("conclusion") == "failure" and not r["name"].startswith(CHAIN + " (")]
+    # A run with no conclusion is still going; a cancelled run will never conclude.
+    # Counting them together would let a cancelled job hide inside "pending".
     pending = [r["name"] for r in runs if not r.get("conclusion")]
+    cancelled = [r["name"] for r in runs if r.get("conclusion") == "cancelled"]
     return {
         "schema": "uibc-ci-observed/1",
         "sha": raw["sha"],
@@ -63,6 +66,7 @@ def build() -> dict:
         "chain_red_on": red,
         "other_red": other_red,
         "pending": pending,
+        "cancelled": cancelled,
         "verdict": ("green on %d of %d versions" % (len(green), len(chain)) if chain
                     else "no chain runs in the dump"),
         "how_to_refresh": ("pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token, "
@@ -96,6 +100,10 @@ def render_md(doc: dict) -> str:
     lines.append("")
     lines.append("Verdict: **%s**." % doc["verdict"])
     lines.append("")
+    if doc.get("cancelled"):
+        lines.append("Cancelled, will never conclude: "
+                     + ", ".join("`%s`" % n for n in doc["cancelled"]) + ".")
+        lines.append("")
     if doc["other_red"]:
         lines.append("Red outside the chain: " + ", ".join("`%s`" % n for n in doc["other_red"]) + ".")
         lines.append("")

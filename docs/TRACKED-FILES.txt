@@ -1343,6 +1343,7 @@ docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
 docs/ccs-v140-repair.json
 docs/ci-check-runs.json
+docs/ci-fetch-repro.json
 docs/ci-observed.json
 docs/citation-kit.md
 docs/cites.json
@@ -2725,6 +2726,7 @@ tests/test_channel.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
+tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ckpt_red_team.py
@@ -3106,6 +3108,8 @@ tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
 tools/ci_fetch.ps1
+tools/ci_fetch_repro.ps1
+tools/ci_fetch_repro.py
 tools/ci_observed.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py

@@ -126,8 +126,8 @@
     {
       "name": "test-macos",
       "id": "144357111721",
-      "status": "queued",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "app": "github-actions"
     },
     {

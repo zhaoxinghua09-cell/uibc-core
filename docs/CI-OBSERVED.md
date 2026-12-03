@@ -8,8 +8,8 @@ To refresh it: pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the tok
 
 | conclusion | runs |
 |---|---|
+| `cancelled` | 1 |
 | `failure` | 1 |
-| `pending` | 1 |
 | `skipped` | 1 |
 | `success` | 32 |
 
@@ -21,6 +21,8 @@ To refresh it: pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the tok
 | 3.13 | `success` | 144357112279 |
 
 Verdict: **green on 4 of 4 versions**.
+
+Cancelled, will never conclude: `test-macos`.
 
 Red outside the chain: `trusted-verify`.
 

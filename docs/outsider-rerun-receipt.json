@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-02T06:32:19Z",
- "tree_sha256": "9e9bdc7c7a0671ed1001e40825ea5eff97634e2d53d33b9b06751b39ebee994d",
- "files_hashed": 2631,
- "content_sha256": "578ab4573779ca8082cc4f2c801c34c1c0a45a83122297f9a986558bbff3c26f",
- "content_files": 2631,
- "content_lf_sha256": "250b79b0d38ea93923e29515cf82850756133f7078eb80c5341f2ef0ec1d4677",
- "delivery": "commit",
+ "generated_at": "2026-12-03T09:41:09Z",
+ "tree_sha256": "78813a78dd7140029b4e7adf4c01be20efbb83e97bb52d1d39e7080baebaa1c7",
+ "files_hashed": 2640,
+ "content_sha256": "195613a94311025911291afbee25b31532a7bfcdecf54d36143c9624921dee95",
+ "content_files": 2640,
+ "content_lf_sha256": "a954a5dd20a0c4c6f6394a8269e85a706a349f1307c8938ec9911440f8ec0cdc",
+ "delivery": "archive",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "87ccacdba1525099aedf0291c50a32204aa08f49b5ffd5c3c0bc72223364e5f7",
-  "entries": 2631
+  "sha256": "dc398674ac033652e5bf82b4ff8ef421a918e57ec222f7516e0f1bc7d1ed75e4",
+  "entries": 2640
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -57,6 +57,7 @@
    "absl-py==2.5.1",
    "accessible-pygments==0.0.5",
    "agent-client-protocol==1.1.0",
+   "agent-evidence-vectors==0.36.3",
    "agent-passport-system==4.3.0",
    "aiauditlog==0.2.0b1",
    "aiobotocore==3.10.0",
@@ -308,7 +309,7 @@
    "zipp==4.1.2",
    "zstandard==0.25.0"
   ],
-  "distributions_sha256": "92a252e965bdc5f20e8e593fc3c21020e7fb56cde72b14d3e16f2d52f36a4c2b",
+  "distributions_sha256": "74206955b8fa9335277e37452f149f181977f6b0a2745a59bad2a2d05c9db9cc",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -322,7 +323,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.4,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -351,7 +352,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -365,9 +366,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 4.2,
+   "seconds": 3.9,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.52s"
+   "tail": "41 passed in 3.26s"
   }
  ],
  "ok": true

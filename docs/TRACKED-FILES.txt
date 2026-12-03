@@ -1264,6 +1264,7 @@ docs/THESIS-CH5-TABLES.md
 docs/THIRD-PARTY-CROSSCHECK.md
 docs/THIRD-PARTY-DIVERGENCE.md
 docs/TIMESTAMP-IN-ANCHOR.md
+docs/TLOG-INCLUSION.md
 docs/TRACKED-FILES.txt
 docs/TRANSPARENCY_LOG.md
 docs/TREE-DIGEST-SECOND-IMPL.md
@@ -2220,6 +2221,7 @@ tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
 tests/test_thesis_tables.py
+tests/test_tlog_inclusion.py
 tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_state.py
@@ -2538,6 +2540,7 @@ tools/run_authority_age_vectors.py
 tools/run_authority_quorum.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/run_tlog_inclusion.py
 tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
@@ -2660,6 +2663,7 @@ vectors/authority-age-boundary/cases.json
 vectors/authority-age/cases.json
 vectors/authority-quorum/cases.json
 vectors/bid-resolution-v1.json
+vectors/tlog-inclusion/cases.json
 verify-node/README.md
 verify-node/verify_receipt.mjs
 verify.html

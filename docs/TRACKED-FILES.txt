@@ -2928,6 +2928,7 @@ tests/test_revocation_list_corpus.py
 tests/test_revocation_overlay.py
 tests/test_robustness.py
 tests/test_run_all_evidence.py
+tests/test_run_receipt_names_the_verifier_used.py
 tests/test_run_registry.py
 tests/test_run_script_preflight.py
 tests/test_runtime.py

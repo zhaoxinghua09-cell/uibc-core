@@ -20,6 +20,16 @@ def _doc():
     return json.loads(DOC.read_text(encoding="utf-8"))
 
 
+def test_the_zip_entries_are_in_byte_sorted_order():
+    """Windows sorts paths case-insensitively; an archive built there otherwise lists
+    `cases/...` before `CHALLENGE.json` and hashes differently from an LF build."""
+    with zipfile.ZipFile(ZIP) as archive:
+        names = archive.namelist()
+    assert names == sorted(names)
+    assert all(info.create_system == 3 for info in zipfile.ZipFile(ZIP).infolist())
+    assert all(info.compress_type == zipfile.ZIP_STORED for info in zipfile.ZipFile(ZIP).infolist())
+
+
 def test_the_bundle_carries_no_crlf_bytes():
     """Windows and Linux have to build the same archive, or the digest means nothing.
 

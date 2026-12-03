@@ -306,18 +306,28 @@ def _write_lf(path: Path, text: str) -> None:
     path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
 
 
+def _copy_text(src: Path, dst: Path) -> None:
+    """Copy a text case file with LF bytes, so a Windows checkout copies the same bytes
+    as an LF checkout. Without this, `core.autocrlf=true` quietly changed the manifest
+    and the archive digest for the same commit."""
+    dst.write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
+
+
 def _copy_case(name: str, receipt_rel: str, signing_rel: str, expected_valid: bool) -> dict:
     case_dir = BUNDLE_DIR / "cases" / name
     case_dir.mkdir(parents=True, exist_ok=True)
     src_dir = v140.CORPUS / Path(receipt_rel).parent
     for filename in (Path(receipt_rel).name, Path(signing_rel).name):
-        shutil.copyfile(src_dir / filename, case_dir / filename)
+        _copy_text(src_dir / filename, case_dir / filename)
     # Their tampered case keeps the key and the signature it was signed with in
     # `original/`: the tampering is in the receipt, not in the key material.
     for filename in ("public-key.b64", "signature.sig"):
         for base in (src_dir, src_dir / "original"):
             if (base / filename).exists():
-                shutil.copyfile(base / filename, case_dir / filename)
+                if filename.endswith(".sig"):
+                    shutil.copyfile(base / filename, case_dir / filename)
+                else:
+                    _copy_text(base / filename, case_dir / filename)
                 break
     _write_lf(case_dir / "expected.json",
               json.dumps({"verdict": "valid" if expected_valid else "invalid"}, indent=2) + "\n")
@@ -443,16 +453,21 @@ def _zip() -> str:
     # "stale" on Linux while it matched on Windows. Stored bytes depend only on the
     # files and the entry metadata, so the digest means the same thing on both.
     with zipfile.ZipFile(ZIP_OUT, "w", zipfile.ZIP_STORED) as archive:
-        for path in sorted(BUNDLE_DIR.rglob("*")):
-            if path.is_file():
-                info = zipfile.ZipInfo(path.relative_to(BUNDLE_DIR).as_posix(), (1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_STORED
-                # `ZipInfo` defaults create_system to the host OS (0 on Windows, 3 on
-                # POSIX), and that field is part of the header, so two builds of the same
-                # files differed by four bytes per entry. Pinned to POSIX on every host.
-                info.create_system = 3
-                info.external_attr = 0o644 << 16
-                archive.writestr(info, path.read_bytes())
+        # Sorted by the POSIX relative path as a plain string. `sorted()` over Path
+        # objects compares Windows paths case-insensitively, so a Windows build wrote
+        # `cases/...` before `CHALLENGE.json` and Linux wrote the opposite order - same
+        # files, same content, two different archive digests.
+        entries = sorted((p for p in BUNDLE_DIR.rglob("*") if p.is_file()),
+                         key=lambda p: p.relative_to(BUNDLE_DIR).as_posix())
+        for path in entries:
+            info = zipfile.ZipInfo(path.relative_to(BUNDLE_DIR).as_posix(), (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            # `ZipInfo` defaults create_system to the host OS (0 on Windows, 3 on POSIX),
+            # and that field is part of the header, so two builds of the same files
+            # differed by four bytes per entry. Pinned to POSIX on every host.
+            info.create_system = 3
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
     return hashlib.sha256(ZIP_OUT.read_bytes()).hexdigest()
 
 

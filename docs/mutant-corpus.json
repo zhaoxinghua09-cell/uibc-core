@@ -1,0 +1,3793 @@
+{
+ "schema": "uibc-mutant-corpus/0",
+ "kinds": [
+  "whitespace",
+  "key-order",
+  "crlf",
+  "unicode-escape",
+  "delete-field",
+  "evidence-byte",
+  "invalid-json",
+  "duplicate-key",
+  "truncate-digest",
+  "blank-string",
+  "digest-char",
+  "timestamp",
+  "unknown-field"
+ ],
+ "cases": 58,
+ "mutants": 754,
+ "corpus_digest": "c6b394088160d7b123d9059856e3bfc260d7ac700d0b5fd29d47634122e13516",
+ "entries": [
+  {
+   "case": "01",
+   "mutation": "whitespace",
+   "digest": "f4c627251baaa1150b8a47fd6c689170d6d1101d49ad2ccd1af1923442677cef"
+  },
+  {
+   "case": "01",
+   "mutation": "key-order",
+   "digest": "c4aacb6dbc7f16ad0b9a32211ecaf4aed2b3f3f99a47f25cd986244b30eb31ec"
+  },
+  {
+   "case": "01",
+   "mutation": "crlf",
+   "digest": "21ef1f54129cfc5c96e4869be7c5da1714018c64b18cfbfaf9af58be3008478d"
+  },
+  {
+   "case": "01",
+   "mutation": "unicode-escape",
+   "digest": "21ef1f54129cfc5c96e4869be7c5da1714018c64b18cfbfaf9af58be3008478d"
+  },
+  {
+   "case": "01",
+   "mutation": "delete-field",
+   "digest": "f28a200c8b76ac0542ce763f2bae6e8c14cbdbeb4faedac151813aab6b0ce8dd"
+  },
+  {
+   "case": "01",
+   "mutation": "evidence-byte",
+   "digest": "5229a734c40abfcccf0778db33d5222bcad07cc4d11bacc59eb17b2805016bb3"
+  },
+  {
+   "case": "01",
+   "mutation": "invalid-json",
+   "digest": "b6b0be8da0e2f4bd5653a1134ff08b858b2114a210a02c4947958c7f888451cf"
+  },
+  {
+   "case": "01",
+   "mutation": "duplicate-key",
+   "digest": "e9887bdf2cea8eeceafd9b349c16ddd2721b6c799cd7904e963620b66f97da6a"
+  },
+  {
+   "case": "01",
+   "mutation": "truncate-digest",
+   "digest": "c92bd57402e620bae521056d02477ec113b943069efc12a83d0636fdd8e75b98"
+  },
+  {
+   "case": "01",
+   "mutation": "blank-string",
+   "digest": "e6e6b33968c675c433cc789a800b0f05b2df8a71a2ad092ea1ced4d29ad25c15"
+  },
+  {
+   "case": "01",
+   "mutation": "digest-char",
+   "digest": "c92bd57402e620bae521056d02477ec113b943069efc12a83d0636fdd8e75b98"
+  },
+  {
+   "case": "01",
+   "mutation": "timestamp",
+   "digest": "be116b8f739542e94863fe304ec781f56375ccf5fa0a5e65ed5f3e18cd624a07"
+  },
+  {
+   "case": "01",
+   "mutation": "unknown-field",
+   "digest": "eb6541aa7f7bd3a10428cd8467604cbfd20c1ca8ec56a09a1c8ff79ea2855935"
+  },
+  {
+   "case": "02",
+   "mutation": "whitespace",
+   "digest": "1849108de772117aa1f3d02d824e1eb430b0b18497890fe5c1b5cc15bb2f8003"
+  },
+  {
+   "case": "02",
+   "mutation": "key-order",
+   "digest": "a53a8c374a08170630caeb9bd057d6e3bf59b94fa4c2ce3c5eae98b739d8ca27"
+  },
+  {
+   "case": "02",
+   "mutation": "crlf",
+   "digest": "e8611b63fbc0d1be47a83b38945f1b76a615a4f37aa8f65f566181ca6d5c2249"
+  },
+  {
+   "case": "02",
+   "mutation": "unicode-escape",
+   "digest": "e8611b63fbc0d1be47a83b38945f1b76a615a4f37aa8f65f566181ca6d5c2249"
+  },
+  {
+   "case": "02",
+   "mutation": "delete-field",
+   "digest": "557d9a455049a03b36ea21ce35bd6f2922b9e2bcc2b3a4b39ee753a3246b31f0"
+  },
+  {
+   "case": "02",
+   "mutation": "evidence-byte",
+   "digest": "2d3f1cc818d26828afeb75f6ab27f469cf4f91a48a3a5c525ef554376a2f024f"
+  },
+  {
+   "case": "02",
+   "mutation": "invalid-json",
+   "digest": "d8ff3b4d86164144a0aa760f38b42871037f3d2640f7672f874dee510559bad0"
+  },
+  {
+   "case": "02",
+   "mutation": "duplicate-key",
+   "digest": "06de10b92c6c81dca17aacb7ab33d3acd9f6184341fa593be3b918b05bb000a3"
+  },
+  {
+   "case": "02",
+   "mutation": "truncate-digest",
+   "digest": "0d4b2c6caa1fcfec0beef5b83d437a3362c99cf3d7724633bb65f0a9a78a876c"
+  },
+  {
+   "case": "02",
+   "mutation": "blank-string",
+   "digest": "9c7093baf470511f8018e2e2f9561c91c3ee54c48fc4258ed61461b4b800ad5d"
+  },
+  {
+   "case": "02",
+   "mutation": "digest-char",
+   "digest": "0d4b2c6caa1fcfec0beef5b83d437a3362c99cf3d7724633bb65f0a9a78a876c"
+  },
+  {
+   "case": "02",
+   "mutation": "timestamp",
+   "digest": "1a10ae0ba8afce596e7c30a86e3a07c5e869d79498439f4d738d476e9d4fc08c"
+  },
+  {
+   "case": "02",
+   "mutation": "unknown-field",
+   "digest": "7632c5cf14b87d579c626a2c5440bea900a1e068d9513acea14a51d2081447b0"
+  },
+  {
+   "case": "03",
+   "mutation": "whitespace",
+   "digest": "21fc27e0b58d402d5aeebf43bbb692fced123a77861faa8510027db256863cf6"
+  },
+  {
+   "case": "03",
+   "mutation": "key-order",
+   "digest": "e4948a605262e040bbf54ba725f8d9604519b968e7f0fbae9ec0ecdf910333ce"
+  },
+  {
+   "case": "03",
+   "mutation": "crlf",
+   "digest": "c1d1dc3689bad485c15c192fd18f6ff626445e5dbaedaa801a1666ae4d2c1e0e"
+  },
+  {
+   "case": "03",
+   "mutation": "unicode-escape",
+   "digest": "c1d1dc3689bad485c15c192fd18f6ff626445e5dbaedaa801a1666ae4d2c1e0e"
+  },
+  {
+   "case": "03",
+   "mutation": "delete-field",
+   "digest": "aafad8dbe1afd4c987b7c2afaaac01c1b5b591c9506f4d619d8fa24b3c1d7912"
+  },
+  {
+   "case": "03",
+   "mutation": "evidence-byte",
+   "digest": "4ae0f7dc545c88798563b3fb9ee2ff071fa5999e6ae69be003ab4d4cbcb580ab"
+  },
+  {
+   "case": "03",
+   "mutation": "invalid-json",
+   "digest": "27478dd750dc5f95caa09cf8217991c3b008ebc24c8a25400c0d18857463ee4f"
+  },
+  {
+   "case": "03",
+   "mutation": "duplicate-key",
+   "digest": "1b76234987f0c67e51f783e4b6f8bd362ff06c8a9c54c27f4fb9e1d5ebe9a31c"
+  },
+  {
+   "case": "03",
+   "mutation": "truncate-digest",
+   "digest": "de0a7bd14ea4f14d0557f18a71675493d1a3f750353c0878f307306fb384625e"
+  },
+  {
+   "case": "03",
+   "mutation": "blank-string",
+   "digest": "924e62c70b042a1f6ea5de0ea9ae79304d539ac418b4b30f0c7256900e09751b"
+  },
+  {
+   "case": "03",
+   "mutation": "digest-char",
+   "digest": "de0a7bd14ea4f14d0557f18a71675493d1a3f750353c0878f307306fb384625e"
+  },
+  {
+   "case": "03",
+   "mutation": "timestamp",
+   "digest": "5c968795cab907cd271cfbc0bda2536b9182dae2911b086edab1aa1972131f83"
+  },
+  {
+   "case": "03",
+   "mutation": "unknown-field",
+   "digest": "a9788592e2231eec40e777e10e6231f8349be291c96fdd47f7c2421035c66bcc"
+  },
+  {
+   "case": "04",
+   "mutation": "whitespace",
+   "digest": "ecb6bc31521bd6ee42cf61fcbc0f765cd587266564cbbdf01541290b6a5336b3"
+  },
+  {
+   "case": "04",
+   "mutation": "key-order",
+   "digest": "e576a1894eb47e8d484e34c6ae2a1c4fad04f21a4ced182fb4032d65ea622fdf"
+  },
+  {
+   "case": "04",
+   "mutation": "crlf",
+   "digest": "1537fca920c236c1efcbd8009cb0ead8add465ecc84fbd9be1feacbd75ee349a"
+  },
+  {
+   "case": "04",
+   "mutation": "unicode-escape",
+   "digest": "1537fca920c236c1efcbd8009cb0ead8add465ecc84fbd9be1feacbd75ee349a"
+  },
+  {
+   "case": "04",
+   "mutation": "delete-field",
+   "digest": "92cc4cf2ac8e6946f1902fb738bc99e7f1d66b92fcd6a34a32aff859b5997c35"
+  },
+  {
+   "case": "04",
+   "mutation": "evidence-byte",
+   "digest": "6c870fc7a0a13ed9bd0fc5e8750a4c855fa3e2e68e58200f504e2189b592bf93"
+  },
+  {
+   "case": "04",
+   "mutation": "invalid-json",
+   "digest": "abb718dfdf699ae50dbd3a1ac60c197a3f02f92ca46395220e6b00a4ed91c90f"
+  },
+  {
+   "case": "04",
+   "mutation": "duplicate-key",
+   "digest": "a9912e77d43b6ffd0d686d60a634b8f508d73c99d0aa7ae50bb5665937842cab"
+  },
+  {
+   "case": "04",
+   "mutation": "truncate-digest",
+   "digest": "d5b180cd25cbb50faaca69d5581f9a6f5d0f86461745294ca598c569864792b1"
+  },
+  {
+   "case": "04",
+   "mutation": "blank-string",
+   "digest": "57732f8818af9f95aa4068a56a8109cd5beda95ea0e647824e4bc468823046bd"
+  },
+  {
+   "case": "04",
+   "mutation": "digest-char",
+   "digest": "d5b180cd25cbb50faaca69d5581f9a6f5d0f86461745294ca598c569864792b1"
+  },
+  {
+   "case": "04",
+   "mutation": "timestamp",
+   "digest": "ee1a4076635ad42c3e2dd1f86c7b8e754c4ab5d3f4cdf0e4adb53ba6c6dbc9e9"
+  },
+  {
+   "case": "04",
+   "mutation": "unknown-field",
+   "digest": "2b6efbdad0c1deb23828c10958b2f3d8cd959916bb5abc5db8401549e6a49b89"
+  },
+  {
+   "case": "05",
+   "mutation": "whitespace",
+   "digest": "b7f2727fc5775dbb4d7f6aac41f4a2765e8914dbe82f05c059fee959d80d82f3"
+  },
+  {
+   "case": "05",
+   "mutation": "key-order",
+   "digest": "e1bdb3463923d3eab2ea478c56287bb726c767a959494cea581ca92717acc7c4"
+  },
+  {
+   "case": "05",
+   "mutation": "crlf",
+   "digest": "1483f2972329438e3d51edd81fb313a5002fc5d0c2f51641fdd0fa9aab9bacda"
+  },
+  {
+   "case": "05",
+   "mutation": "unicode-escape",
+   "digest": "1483f2972329438e3d51edd81fb313a5002fc5d0c2f51641fdd0fa9aab9bacda"
+  },
+  {
+   "case": "05",
+   "mutation": "delete-field",
+   "digest": "6baa8b1415b2c56ce0369ac1d9457abf7b3f47448fa1b3254082834b5a23a265"
+  },
+  {
+   "case": "05",
+   "mutation": "evidence-byte",
+   "digest": "922c28814b3231f49231549e04efd4901d47b13ca861a6811236d97faa037e6a"
+  },
+  {
+   "case": "05",
+   "mutation": "invalid-json",
+   "digest": "466e39cc77bad96b350a5f0bd3f80984d05fb2b22e2006bc2431d25f7bd87bde"
+  },
+  {
+   "case": "05",
+   "mutation": "duplicate-key",
+   "digest": "aa4e7c3d7ee5744e2a73d8e7a491e6fc14f2a7b2fa2117ea114f9319f3ab4d7f"
+  },
+  {
+   "case": "05",
+   "mutation": "truncate-digest",
+   "digest": "6a6ea4e415cf1fc154441b791dd21ea593106b22fd6c871f59664972a0ca689c"
+  },
+  {
+   "case": "05",
+   "mutation": "blank-string",
+   "digest": "a3dd66299e1a85550fcc401e517e5773172b3ea3a8e5282ab0ee93a6b7be8e05"
+  },
+  {
+   "case": "05",
+   "mutation": "digest-char",
+   "digest": "6a6ea4e415cf1fc154441b791dd21ea593106b22fd6c871f59664972a0ca689c"
+  },
+  {
+   "case": "05",
+   "mutation": "timestamp",
+   "digest": "509df078dc54996d3a207b294531d709f45f7e07d504652190f09c39cd623b4d"
+  },
+  {
+   "case": "05",
+   "mutation": "unknown-field",
+   "digest": "36258265a72fecc90dbf12481ef43e7a04da8c2aebfec3660865af7bd0fa3f6a"
+  },
+  {
+   "case": "06",
+   "mutation": "whitespace",
+   "digest": "86cae87dde6c7b4a0f2044cfe1d9f787f2d13f52a9d815ff326e48b78321e22d"
+  },
+  {
+   "case": "06",
+   "mutation": "key-order",
+   "digest": "0a16a8dc99f98c6b4dc72bb0e367fe50d31ec1f043ea0989f55df0c88035fd7a"
+  },
+  {
+   "case": "06",
+   "mutation": "crlf",
+   "digest": "1c13a0d983d4f3dffa635fe26cdd89a8e800b44ae39c4f5487ddb7a0153e6e9d"
+  },
+  {
+   "case": "06",
+   "mutation": "unicode-escape",
+   "digest": "1c13a0d983d4f3dffa635fe26cdd89a8e800b44ae39c4f5487ddb7a0153e6e9d"
+  },
+  {
+   "case": "06",
+   "mutation": "delete-field",
+   "digest": "5a6c01765467e1bebdb91d15f8256919d8df1b6761cb7194814e84f28c389b19"
+  },
+  {
+   "case": "06",
+   "mutation": "evidence-byte",
+   "digest": "3442ba07a691ceff00dc21d74a0c7a65eb15788acbbde791d7f685cc5d521c9a"
+  },
+  {
+   "case": "06",
+   "mutation": "invalid-json",
+   "digest": "b530d78167655c341ff5f11e5932683f233ce7c4d54167e46f761bebdcf4fc57"
+  },
+  {
+   "case": "06",
+   "mutation": "duplicate-key",
+   "digest": "b6b7512532df530ba9309c48273eab570289e8bf69b1af67e25e355ffac9540e"
+  },
+  {
+   "case": "06",
+   "mutation": "truncate-digest",
+   "digest": "7aa01df4ec09898822aee555a233136c50f03628ffe010b6b7976e743e0df5b0"
+  },
+  {
+   "case": "06",
+   "mutation": "blank-string",
+   "digest": "5d4ca6e35597184256c3b7a3f62d17a72c9da51012237397d5bcbf4f5356eb51"
+  },
+  {
+   "case": "06",
+   "mutation": "digest-char",
+   "digest": "7aa01df4ec09898822aee555a233136c50f03628ffe010b6b7976e743e0df5b0"
+  },
+  {
+   "case": "06",
+   "mutation": "timestamp",
+   "digest": "68e4f12b2e1367134322a0a65ce74fda56cfe1c223c8fab895328d0aa9e154f2"
+  },
+  {
+   "case": "06",
+   "mutation": "unknown-field",
+   "digest": "989e0df9d4aafef5d558e6a153dd99da9639dcc448aa8f9eaa1275b3fc78f30c"
+  },
+  {
+   "case": "07",
+   "mutation": "whitespace",
+   "digest": "753ab7782bac9a4c687dab12cac311a07861cad08485fea54ae7fdb34c720da2"
+  },
+  {
+   "case": "07",
+   "mutation": "key-order",
+   "digest": "15abd384ea8d0ece133c04540ae204a2921f932f748bbefc25d70f5413340338"
+  },
+  {
+   "case": "07",
+   "mutation": "crlf",
+   "digest": "dfd302d1c8227cfee492ba05fb9f1162b81ac4eb095c0890522bb779808f8931"
+  },
+  {
+   "case": "07",
+   "mutation": "unicode-escape",
+   "digest": "dfd302d1c8227cfee492ba05fb9f1162b81ac4eb095c0890522bb779808f8931"
+  },
+  {
+   "case": "07",
+   "mutation": "delete-field",
+   "digest": "5514263779c1d535d8011c148c7bb0a4d99785e402a967ab902ba3209d1e4e17"
+  },
+  {
+   "case": "07",
+   "mutation": "evidence-byte",
+   "digest": "4a342dec487e1c2b5ba9ebb3b57ac5f8172500dfd9c9aacca377becb0aac8dd2"
+  },
+  {
+   "case": "07",
+   "mutation": "invalid-json",
+   "digest": "5739ae525c7d54a3b4e10a4bf12feb269e62cf26336ba806add6fd12e9bb7bcf"
+  },
+  {
+   "case": "07",
+   "mutation": "duplicate-key",
+   "digest": "f36163c60b524e5366f7a985a9fd0088dfea3e3735d3246446a0dbfa4cfd7932"
+  },
+  {
+   "case": "07",
+   "mutation": "truncate-digest",
+   "digest": "7b6347c742048372bb1458ff2034713949b8b4a21b8cdbd7c48719f9fdd1400b"
+  },
+  {
+   "case": "07",
+   "mutation": "blank-string",
+   "digest": "caf7ea39d17ef1c5b5898db8e94616fb87dc568671d9c417604f6abe1d494b81"
+  },
+  {
+   "case": "07",
+   "mutation": "digest-char",
+   "digest": "7b6347c742048372bb1458ff2034713949b8b4a21b8cdbd7c48719f9fdd1400b"
+  },
+  {
+   "case": "07",
+   "mutation": "timestamp",
+   "digest": "f0a59d469a24d1b7770f3606cf0f4779b93078327021f073e01a49aa3648cb52"
+  },
+  {
+   "case": "07",
+   "mutation": "unknown-field",
+   "digest": "7fd10ee008445d03334d06e3088f94a9df548822092331df774076dbf502d3b2"
+  },
+  {
+   "case": "08",
+   "mutation": "whitespace",
+   "digest": "83a56444d214de2631d104f67066a7f213948d059de38bcbddf0b93ddbe1b0c5"
+  },
+  {
+   "case": "08",
+   "mutation": "key-order",
+   "digest": "00113d9745ed03067642534a961b48b54cdc7d64d21c6e4b3e9f82b48763dd77"
+  },
+  {
+   "case": "08",
+   "mutation": "crlf",
+   "digest": "632e21b1861a33b3302e86ce2e7f3e765bbc9717383a9600f4379cc47e8655ed"
+  },
+  {
+   "case": "08",
+   "mutation": "unicode-escape",
+   "digest": "632e21b1861a33b3302e86ce2e7f3e765bbc9717383a9600f4379cc47e8655ed"
+  },
+  {
+   "case": "08",
+   "mutation": "delete-field",
+   "digest": "46467196b537a1a04331001bb34fe42da6750a5d19d4d4bd533ebdb6db8458c2"
+  },
+  {
+   "case": "08",
+   "mutation": "evidence-byte",
+   "digest": "e4b54edd34cab244d1ffb98ac6c305bb0ec20e4b733c7b5ca5e0c4e6a5b4b5d8"
+  },
+  {
+   "case": "08",
+   "mutation": "invalid-json",
+   "digest": "6359b305918c4abe44a956df8ea2f65a63b5793c7731c7f1b49455bed6e12a74"
+  },
+  {
+   "case": "08",
+   "mutation": "duplicate-key",
+   "digest": "94d4d5c16fcd112021379713141b63b13a2987ab9f62d5cf7de3d0f72a2fec95"
+  },
+  {
+   "case": "08",
+   "mutation": "truncate-digest",
+   "digest": "4137ff1f260efce1b7590af12e1aeb0ba061e5a93159b0c277cf61400a1a3cb0"
+  },
+  {
+   "case": "08",
+   "mutation": "blank-string",
+   "digest": "613f15fe647fb7509bfbee854b5fde6476f3407ab7769a9d906b54600240b542"
+  },
+  {
+   "case": "08",
+   "mutation": "digest-char",
+   "digest": "4137ff1f260efce1b7590af12e1aeb0ba061e5a93159b0c277cf61400a1a3cb0"
+  },
+  {
+   "case": "08",
+   "mutation": "timestamp",
+   "digest": "f4463935653fe732b4d57e57e5fd675d212cc2559827903fe1aa283cfec87f30"
+  },
+  {
+   "case": "08",
+   "mutation": "unknown-field",
+   "digest": "9cb1c30f39e1eff927b503fee4fbf31213fb9e1815e63b5f1c8384a551733d47"
+  },
+  {
+   "case": "09",
+   "mutation": "whitespace",
+   "digest": "ce21f05527070f96072f9740c22b915e4ec57b25c154d35924c1789eccb560e6"
+  },
+  {
+   "case": "09",
+   "mutation": "key-order",
+   "digest": "c6effc09c6fd784fe2626ca090bf73bb5c1b7c8f30996483f09958acbc6a0ea3"
+  },
+  {
+   "case": "09",
+   "mutation": "crlf",
+   "digest": "36f30b665fef67a685d86b831357e0269a023e5082d539a42a7b6b0156defe0e"
+  },
+  {
+   "case": "09",
+   "mutation": "unicode-escape",
+   "digest": "36f30b665fef67a685d86b831357e0269a023e5082d539a42a7b6b0156defe0e"
+  },
+  {
+   "case": "09",
+   "mutation": "delete-field",
+   "digest": "4c134f397653d468f6db93719110abea770c036870ae06362e2732d078f227ea"
+  },
+  {
+   "case": "09",
+   "mutation": "evidence-byte",
+   "digest": "dc81d1cb1c21b25e623a1fdabd532d77398c379e99112e769e11b457cd17ac7f"
+  },
+  {
+   "case": "09",
+   "mutation": "invalid-json",
+   "digest": "9ee385f2146daf0b9df27a418e7d344b81cdcc294d7d0295d55e184de6138bcc"
+  },
+  {
+   "case": "09",
+   "mutation": "duplicate-key",
+   "digest": "47249bc957e7bb77c1066667b371bc3004d36eb5712d5b184356b2e4f9f1496c"
+  },
+  {
+   "case": "09",
+   "mutation": "truncate-digest",
+   "digest": "04e90ae7b4bab35cb0d5ab0fee5d40bf42fd9934e08246fbcc0f29b5b2a7c491"
+  },
+  {
+   "case": "09",
+   "mutation": "blank-string",
+   "digest": "7cf34be44ff26da4da700b202962d45249b39cac7e07d3b91456a25d9fd8365c"
+  },
+  {
+   "case": "09",
+   "mutation": "digest-char",
+   "digest": "04e90ae7b4bab35cb0d5ab0fee5d40bf42fd9934e08246fbcc0f29b5b2a7c491"
+  },
+  {
+   "case": "09",
+   "mutation": "timestamp",
+   "digest": "9f0bff7ec47fac58c9bcda33e3f8bbbd7ca5610adaaf4db52fac8db385c848f9"
+  },
+  {
+   "case": "09",
+   "mutation": "unknown-field",
+   "digest": "87121d0ab6ea79110ee2f9c47eb1ebef4f5ec7974908b562a6b91828d5fb1dc8"
+  },
+  {
+   "case": "10",
+   "mutation": "whitespace",
+   "digest": "3ce6dc4d8e074476b4465d56cceba8594dd7daa9e22a130c5eedba137c3917f6"
+  },
+  {
+   "case": "10",
+   "mutation": "key-order",
+   "digest": "44eec97bf0e399cfd8b6a4f879ed569e066519992c592e6c8648b2f1a581c646"
+  },
+  {
+   "case": "10",
+   "mutation": "crlf",
+   "digest": "4aaad615eb62d356bad3a4ec189882dd6a7b4c728e06f991911d0ce7ff08eead"
+  },
+  {
+   "case": "10",
+   "mutation": "unicode-escape",
+   "digest": "4aaad615eb62d356bad3a4ec189882dd6a7b4c728e06f991911d0ce7ff08eead"
+  },
+  {
+   "case": "10",
+   "mutation": "delete-field",
+   "digest": "088a7ec186ce7dc0019dd22fed82d7baeb9fa65233997499e3f79893ffb3b9f5"
+  },
+  {
+   "case": "10",
+   "mutation": "evidence-byte",
+   "digest": "177bd71fb926f2f8c6cb1261d06b64365d0d6bfc478546264de21ea548cffb36"
+  },
+  {
+   "case": "10",
+   "mutation": "invalid-json",
+   "digest": "0864760d01b08efd7c6a97b285813473f20f4a4b110bab0e5bcb8eed0d97b758"
+  },
+  {
+   "case": "10",
+   "mutation": "duplicate-key",
+   "digest": "a918b48cf51398e522ceb281b60bd22c5b1b39845b5742f21a99c289999c8f9b"
+  },
+  {
+   "case": "10",
+   "mutation": "truncate-digest",
+   "digest": "a7a04476d570bb9ceac00a13307a4c0a7351e847266a440aaa1006bf294bf034"
+  },
+  {
+   "case": "10",
+   "mutation": "blank-string",
+   "digest": "03ad12fb790c7f29d1f8f23bf123c657042bf48bfc41ef12b69afc03815612c0"
+  },
+  {
+   "case": "10",
+   "mutation": "digest-char",
+   "digest": "a7a04476d570bb9ceac00a13307a4c0a7351e847266a440aaa1006bf294bf034"
+  },
+  {
+   "case": "10",
+   "mutation": "timestamp",
+   "digest": "9b2c8d35437359944158edcdcb3db85b54fe8148dfcdae4328549ae67e0e6fcc"
+  },
+  {
+   "case": "10",
+   "mutation": "unknown-field",
+   "digest": "7d29e37d884c8d44b217f92c0d07846e035365dafd4f1cf84a76aa238d9d91c4"
+  },
+  {
+   "case": "11",
+   "mutation": "whitespace",
+   "digest": "a2d6937c9be5bc58b6dfde6b5103c16776d04b1ff95269d16e60c83728ede70d"
+  },
+  {
+   "case": "11",
+   "mutation": "key-order",
+   "digest": "83532b7852fbb044637674e74ae747011746673fc5aa060d4ab085d63f030a3d"
+  },
+  {
+   "case": "11",
+   "mutation": "crlf",
+   "digest": "83532b7852fbb044637674e74ae747011746673fc5aa060d4ab085d63f030a3d"
+  },
+  {
+   "case": "11",
+   "mutation": "unicode-escape",
+   "digest": "83532b7852fbb044637674e74ae747011746673fc5aa060d4ab085d63f030a3d"
+  },
+  {
+   "case": "11",
+   "mutation": "delete-field",
+   "digest": "8548fe3d4c51a8a9d3217e607033c6c1e49cbe5596c4196fae01e53295bde752"
+  },
+  {
+   "case": "11",
+   "mutation": "evidence-byte",
+   "digest": "885f8c4eb05742356c4f709399852c897fb81a398001ada2838fcbb47cfee76d"
+  },
+  {
+   "case": "11",
+   "mutation": "invalid-json",
+   "digest": "d00248a5bdcc26b1d96267458bbeaead22167f2d8f205921b39a6ede00873536"
+  },
+  {
+   "case": "11",
+   "mutation": "duplicate-key",
+   "digest": "630fbadf1153504892c4de0a457d6fecbb85e176872ea480a615e6a6084e9145"
+  },
+  {
+   "case": "11",
+   "mutation": "truncate-digest",
+   "digest": "84cf6d8ab15272450567753b97c4a42dc29cfb7e1feb099b71e9d1b2e72e850f"
+  },
+  {
+   "case": "11",
+   "mutation": "blank-string",
+   "digest": "84cf6d8ab15272450567753b97c4a42dc29cfb7e1feb099b71e9d1b2e72e850f"
+  },
+  {
+   "case": "11",
+   "mutation": "digest-char",
+   "digest": "84cf6d8ab15272450567753b97c4a42dc29cfb7e1feb099b71e9d1b2e72e850f"
+  },
+  {
+   "case": "11",
+   "mutation": "timestamp",
+   "digest": "84cf6d8ab15272450567753b97c4a42dc29cfb7e1feb099b71e9d1b2e72e850f"
+  },
+  {
+   "case": "11",
+   "mutation": "unknown-field",
+   "digest": "9a041f93950760a52d63834a23f5c14d945b70c991cab281aaa7ae051c4e7af9"
+  },
+  {
+   "case": "12",
+   "mutation": "whitespace",
+   "digest": "2ec2385ffbbd79e6a3f3da05226394bed2aa635fa5b8a64c98f9ad647cfdd7c2"
+  },
+  {
+   "case": "12",
+   "mutation": "key-order",
+   "digest": "b6cd25d54afd30d9c46673f58a0b6ef8d7550f13f928b38f63d049ce2580f940"
+  },
+  {
+   "case": "12",
+   "mutation": "crlf",
+   "digest": "b4005f52a7781aefe448088afd3b852ac2597c3772bed88e5b1df971f00c194b"
+  },
+  {
+   "case": "12",
+   "mutation": "unicode-escape",
+   "digest": "b4005f52a7781aefe448088afd3b852ac2597c3772bed88e5b1df971f00c194b"
+  },
+  {
+   "case": "12",
+   "mutation": "delete-field",
+   "digest": "477782facf5ee97146b7aa5a66148dce66c1c13f111e9b9e7cbf366af87f6b84"
+  },
+  {
+   "case": "12",
+   "mutation": "evidence-byte",
+   "digest": "3dc879c7eee4c06543787b0f790e30025921c841baef5323d89e6bfd0910d9e5"
+  },
+  {
+   "case": "12",
+   "mutation": "invalid-json",
+   "digest": "16d1d8a03621d750f3b9e39df5e212cec73488904d0fdd5af439c90e8e16c0e7"
+  },
+  {
+   "case": "12",
+   "mutation": "duplicate-key",
+   "digest": "10d3b23f5cc961c8b3d06d0dfa72321dcd565202e83e0f611e6faec6a216c64b"
+  },
+  {
+   "case": "12",
+   "mutation": "truncate-digest",
+   "digest": "8fb9cbc367b9a22ce719b57183b9152d01c25f5659ad091f38f44ddeca8d456e"
+  },
+  {
+   "case": "12",
+   "mutation": "blank-string",
+   "digest": "8a7ab584d5f42508b4cea61d61ce674944cdb257dc625991167fca21bcb3d0a3"
+  },
+  {
+   "case": "12",
+   "mutation": "digest-char",
+   "digest": "8fb9cbc367b9a22ce719b57183b9152d01c25f5659ad091f38f44ddeca8d456e"
+  },
+  {
+   "case": "12",
+   "mutation": "timestamp",
+   "digest": "d684903efc45ac1aa21b3102b065a288635ea0b921e92a416ecf129113d3f28b"
+  },
+  {
+   "case": "12",
+   "mutation": "unknown-field",
+   "digest": "c25d3f4eef67d26d8fb68ef2f34639d7901ce0cdc690afe753b78f83aa9ef1b9"
+  },
+  {
+   "case": "13",
+   "mutation": "whitespace",
+   "digest": "82b34cd73e66915d5d5ce5c65281140a141a5324dbf38f0fe4eb92ff8ba18df3"
+  },
+  {
+   "case": "13",
+   "mutation": "key-order",
+   "digest": "3451f5868e0932cf5a1eb0686ce1501d916cb528119a6eb8b86a59fd00e96cec"
+  },
+  {
+   "case": "13",
+   "mutation": "crlf",
+   "digest": "934a9fa87b6387b2d630edae1c1dc4bd918d89ab72b680478874e9f466296558"
+  },
+  {
+   "case": "13",
+   "mutation": "unicode-escape",
+   "digest": "934a9fa87b6387b2d630edae1c1dc4bd918d89ab72b680478874e9f466296558"
+  },
+  {
+   "case": "13",
+   "mutation": "delete-field",
+   "digest": "07c3eda8ea0b7facae782716e872f772999140bc8906ba00d018c2d60f1e80b2"
+  },
+  {
+   "case": "13",
+   "mutation": "evidence-byte",
+   "digest": "e7cf8c071ec155417ae5347663453c85026a5c1eb99638b34733daf5cb85f8be"
+  },
+  {
+   "case": "13",
+   "mutation": "invalid-json",
+   "digest": "44bf6c9ab3f25bf72d66d0dd07f7870809b8a8963e0ca46e06a6a3a263104752"
+  },
+  {
+   "case": "13",
+   "mutation": "duplicate-key",
+   "digest": "1d8da6ce38a93c49af8c70435896704e85b49621e9640ae59b09cd023a093f07"
+  },
+  {
+   "case": "13",
+   "mutation": "truncate-digest",
+   "digest": "79b423aee3b6b4e1b819b8b2395becd9ba5147783992a8800972448ff90cf444"
+  },
+  {
+   "case": "13",
+   "mutation": "blank-string",
+   "digest": "26646679415daa0f8d2d2d959aee0f7a2ada5b9b20d301094e445479337253b1"
+  },
+  {
+   "case": "13",
+   "mutation": "digest-char",
+   "digest": "79b423aee3b6b4e1b819b8b2395becd9ba5147783992a8800972448ff90cf444"
+  },
+  {
+   "case": "13",
+   "mutation": "timestamp",
+   "digest": "8d0f01200ac69ba64b8352dc9da65fbca03f7733cb1d6f60224b8a7ae585e17e"
+  },
+  {
+   "case": "13",
+   "mutation": "unknown-field",
+   "digest": "fd7a826204649b4596781a3b09cef28e5e6a3c84953fd1f27e9afe919211e519"
+  },
+  {
+   "case": "14",
+   "mutation": "whitespace",
+   "digest": "438023e5b1a898c4bdeeea7558b2adde17e4efebf252d66b80614ef769a76410"
+  },
+  {
+   "case": "14",
+   "mutation": "key-order",
+   "digest": "0781f61f1663ab1e591dc3fce337c714c3b01f98defede07f90a0bbfadecf653"
+  },
+  {
+   "case": "14",
+   "mutation": "crlf",
+   "digest": "323cef48e620b4d791fb3b3200c9c2f232d277880110920bb8aa09dd4b3d3b5a"
+  },
+  {
+   "case": "14",
+   "mutation": "unicode-escape",
+   "digest": "323cef48e620b4d791fb3b3200c9c2f232d277880110920bb8aa09dd4b3d3b5a"
+  },
+  {
+   "case": "14",
+   "mutation": "delete-field",
+   "digest": "f28a200c8b76ac0542ce763f2bae6e8c14cbdbeb4faedac151813aab6b0ce8dd"
+  },
+  {
+   "case": "14",
+   "mutation": "evidence-byte",
+   "digest": "68316565e0e729de04d3e67c7e6687ef6d97c2de280aaf392a8d7e3c492910c3"
+  },
+  {
+   "case": "14",
+   "mutation": "invalid-json",
+   "digest": "29f42a75897359f9a39de8b0ca20ccb1cacffcd86c1ddb6743fd054c15d74028"
+  },
+  {
+   "case": "14",
+   "mutation": "duplicate-key",
+   "digest": "37fb38158be1510bc624255082853cc7f2bd474af08dae51452bde85e0073fc3"
+  },
+  {
+   "case": "14",
+   "mutation": "truncate-digest",
+   "digest": "fd32d01f83ccf4e692b9bb52a33aedff65c2a1088fb36af4b7703ae644ade444"
+  },
+  {
+   "case": "14",
+   "mutation": "blank-string",
+   "digest": "cc8dfd8738712295f8a44de8dc63d582fd056887920f865c8c46576d56738fc8"
+  },
+  {
+   "case": "14",
+   "mutation": "digest-char",
+   "digest": "fd32d01f83ccf4e692b9bb52a33aedff65c2a1088fb36af4b7703ae644ade444"
+  },
+  {
+   "case": "14",
+   "mutation": "timestamp",
+   "digest": "7ab7fb780dd92452dc221e8a2d0771c882ddb342870d70538b1eaa7c4ebdbd5e"
+  },
+  {
+   "case": "14",
+   "mutation": "unknown-field",
+   "digest": "5ca319ded36b309033e6911bae33335aa35f65d41f6c079aa65c9f6e47662c23"
+  },
+  {
+   "case": "15",
+   "mutation": "whitespace",
+   "digest": "81318ece7f5a1a4bc7e69db9ecd37aff1e3538d8259283489be8c0c0110ba2f2"
+  },
+  {
+   "case": "15",
+   "mutation": "key-order",
+   "digest": "f55ffb66ec0ebc5d83539ab3326116d7e134a333e4ca003afb9aa3bce4d213d9"
+  },
+  {
+   "case": "15",
+   "mutation": "crlf",
+   "digest": "02e4d2ec43898193cc89d4c1f792d6ba03527cf62fda5347d664c9b81d2d37b2"
+  },
+  {
+   "case": "15",
+   "mutation": "unicode-escape",
+   "digest": "02e4d2ec43898193cc89d4c1f792d6ba03527cf62fda5347d664c9b81d2d37b2"
+  },
+  {
+   "case": "15",
+   "mutation": "delete-field",
+   "digest": "5f308a9bdf6380a08feb6d424adf28368b6ae8f4d1a96796348154607f0142e6"
+  },
+  {
+   "case": "15",
+   "mutation": "evidence-byte",
+   "digest": "5a6fc024dcddf3d714823772be9f51dcb7c406d733c91455872c7e4635d40294"
+  },
+  {
+   "case": "15",
+   "mutation": "invalid-json",
+   "digest": "400dec36b6e630dd31499fa9d716254d9ee40870f8531608465babcc4c16ffd2"
+  },
+  {
+   "case": "15",
+   "mutation": "duplicate-key",
+   "digest": "42f3e68dc2143155e7c0ff608c4f6df408979ca1054e4a90f3f5cecb98050649"
+  },
+  {
+   "case": "15",
+   "mutation": "truncate-digest",
+   "digest": "02f2a82310d2108850f6836956ed7fed694133a78ca01d7e5a94af18ecc121d7"
+  },
+  {
+   "case": "15",
+   "mutation": "blank-string",
+   "digest": "6ecef0b4536bdd314597c15032d22464c790824a9b0dd20d9aa36055cd781d0e"
+  },
+  {
+   "case": "15",
+   "mutation": "digest-char",
+   "digest": "02f2a82310d2108850f6836956ed7fed694133a78ca01d7e5a94af18ecc121d7"
+  },
+  {
+   "case": "15",
+   "mutation": "timestamp",
+   "digest": "8ba5f006a3cbac5f0f4f30d626affb1559c2e93441e5d1fdd5782bbdce50f03e"
+  },
+  {
+   "case": "15",
+   "mutation": "unknown-field",
+   "digest": "1a86625fc0e5f6cd15ea4ca07c0b315f1b7d0ce4811ff572f6f98dc2feddf602"
+  },
+  {
+   "case": "16",
+   "mutation": "whitespace",
+   "digest": "c7e997c3deb6b93203dbcb00867f23f798e16a3651154ebae61c0ee5b7afe712"
+  },
+  {
+   "case": "16",
+   "mutation": "key-order",
+   "digest": "4faf50cc905bc73864b85aca5f822350ac77c092e3a56ff3c7d61fef85fa8abb"
+  },
+  {
+   "case": "16",
+   "mutation": "crlf",
+   "digest": "5d511247cd86bcb8f9b2db865173cf7d59e94abe960e92346921e43a425b1aa6"
+  },
+  {
+   "case": "16",
+   "mutation": "unicode-escape",
+   "digest": "5d511247cd86bcb8f9b2db865173cf7d59e94abe960e92346921e43a425b1aa6"
+  },
+  {
+   "case": "16",
+   "mutation": "delete-field",
+   "digest": "93887f0bdbeb065ca89488326044397cc48432a6110630129408f5b52de39765"
+  },
+  {
+   "case": "16",
+   "mutation": "evidence-byte",
+   "digest": "82423d223bda69f23aa5e0d6b49ae9a26977ef9666062d8fbf8b4c9aafcdab7d"
+  },
+  {
+   "case": "16",
+   "mutation": "invalid-json",
+   "digest": "7b08fea7b4638fc93fd469ffa1a8f3496d84f822702ae270e8aa853749a863b1"
+  },
+  {
+   "case": "16",
+   "mutation": "duplicate-key",
+   "digest": "52575442b7dcba24ae9735531c58f22316b695345ec01e0c1ce0088188668ff5"
+  },
+  {
+   "case": "16",
+   "mutation": "truncate-digest",
+   "digest": "01d89fb5c58e2c3c329495ff8f0d2499e9cbcc2efc395f3d3f667b2966ea857d"
+  },
+  {
+   "case": "16",
+   "mutation": "blank-string",
+   "digest": "10c38a19eca3f19a10563e368a09f5758626166e1264840f7f3a5a4809328b62"
+  },
+  {
+   "case": "16",
+   "mutation": "digest-char",
+   "digest": "01d89fb5c58e2c3c329495ff8f0d2499e9cbcc2efc395f3d3f667b2966ea857d"
+  },
+  {
+   "case": "16",
+   "mutation": "timestamp",
+   "digest": "92e068d0c31b2b2c9b1b70b0d9177f625bfba69c3cf5d15ea3ffa2316c8f7303"
+  },
+  {
+   "case": "16",
+   "mutation": "unknown-field",
+   "digest": "85799a0bf00d1784215a702642312cf76b2066be9076935a5bed6433fbb56c13"
+  },
+  {
+   "case": "17",
+   "mutation": "whitespace",
+   "digest": "050e4cdaf8d656508e5401438c34ca38c533978e5703ae4a28558c623d7bc3cc"
+  },
+  {
+   "case": "17",
+   "mutation": "key-order",
+   "digest": "231a025018742c007ac873b401ffc50bb23345ee146966532e8a571d4125b302"
+  },
+  {
+   "case": "17",
+   "mutation": "crlf",
+   "digest": "b63ee7d3da05c0cc06affb0adb8927c2156cfb1ae542c3463e0e7af8bc96d43b"
+  },
+  {
+   "case": "17",
+   "mutation": "unicode-escape",
+   "digest": "b63ee7d3da05c0cc06affb0adb8927c2156cfb1ae542c3463e0e7af8bc96d43b"
+  },
+  {
+   "case": "17",
+   "mutation": "delete-field",
+   "digest": "716ed8ec6d4c2e186f146aff863f958ed55497674712df39f5f1b51412a6040f"
+  },
+  {
+   "case": "17",
+   "mutation": "evidence-byte",
+   "digest": "ff54d1c30a7ce847aae6cff57eafc24e648ceb49811c84a02659b22765591429"
+  },
+  {
+   "case": "17",
+   "mutation": "invalid-json",
+   "digest": "62dbede2cea3a104af64ecfa129b4e7e569f0810eee488f9f5904a0f29b87b21"
+  },
+  {
+   "case": "17",
+   "mutation": "duplicate-key",
+   "digest": "ecfa6b50435d020024e537dd769a29f4b6ebac17dfe0ad2a9b8b99107c7c5ac6"
+  },
+  {
+   "case": "17",
+   "mutation": "truncate-digest",
+   "digest": "b8a69bcfe09a437039f49edbe91c346d531c68bc26eaeb973c9543025d26fc0a"
+  },
+  {
+   "case": "17",
+   "mutation": "blank-string",
+   "digest": "b3f093a527f947c6f13b4e1822df44289634d834e4ce01d7e1fe1d1b28cbf0cf"
+  },
+  {
+   "case": "17",
+   "mutation": "digest-char",
+   "digest": "b8a69bcfe09a437039f49edbe91c346d531c68bc26eaeb973c9543025d26fc0a"
+  },
+  {
+   "case": "17",
+   "mutation": "timestamp",
+   "digest": "ad3493d40b7f458bec93f20e0b245a26f965ccd642132ff6301962f012e3dc89"
+  },
+  {
+   "case": "17",
+   "mutation": "unknown-field",
+   "digest": "b6320d49fca685ad7548be8b05fc252ad79e3cbfbcadb43f997f21335d8f8265"
+  },
+  {
+   "case": "18",
+   "mutation": "whitespace",
+   "digest": "efdf807d5ceab459a1035c9146ea950e91e99c74ca225901d0cf218b155907eb"
+  },
+  {
+   "case": "18",
+   "mutation": "key-order",
+   "digest": "ebbff1259d720eae2a87e2645038f7070cab93bcfba6e54cd47fcbd6b3b0a936"
+  },
+  {
+   "case": "18",
+   "mutation": "crlf",
+   "digest": "3b056d954be522a1acc5c3e96cf9e9024569b0494b9e10c2aedf2c13c7d423fa"
+  },
+  {
+   "case": "18",
+   "mutation": "unicode-escape",
+   "digest": "3b056d954be522a1acc5c3e96cf9e9024569b0494b9e10c2aedf2c13c7d423fa"
+  },
+  {
+   "case": "18",
+   "mutation": "delete-field",
+   "digest": "4b9ca37dd6aceaa2b2f31f8cabbee53d06366b901858876e4ba1287209d98e7a"
+  },
+  {
+   "case": "18",
+   "mutation": "evidence-byte",
+   "digest": "4b09c05478aabcd9e7d0b3f249738752e5fd32106504711dc456a45be683e943"
+  },
+  {
+   "case": "18",
+   "mutation": "invalid-json",
+   "digest": "3f39b3ac8865c1cf947133990ce9f39d3281e498b54326d5ea71543709ed4d7a"
+  },
+  {
+   "case": "18",
+   "mutation": "duplicate-key",
+   "digest": "690303256a6d88314741b9bfa23eec0bd1070bff36dc16e0d1232533bc491807"
+  },
+  {
+   "case": "18",
+   "mutation": "truncate-digest",
+   "digest": "26a5ce4d1af5ab20075b0b17d2be8413c838dae4ee2260e780bfb7f3f444cb4c"
+  },
+  {
+   "case": "18",
+   "mutation": "blank-string",
+   "digest": "a324200b3216bd3eff373075dda6d026562240af0bd9b07072fb9f472a284f10"
+  },
+  {
+   "case": "18",
+   "mutation": "digest-char",
+   "digest": "26a5ce4d1af5ab20075b0b17d2be8413c838dae4ee2260e780bfb7f3f444cb4c"
+  },
+  {
+   "case": "18",
+   "mutation": "timestamp",
+   "digest": "eaad445694bb5ac2a9bb236e03bcc5eed7455c9c9caa36690a8bfe899729081a"
+  },
+  {
+   "case": "18",
+   "mutation": "unknown-field",
+   "digest": "4f20a637dc1b8267f9b40a31411712ceb85c16497062abcbc5b957dd1c540020"
+  },
+  {
+   "case": "19",
+   "mutation": "whitespace",
+   "digest": "43400b3d9f30f00303e22126dba38d26c0a04cbd26b176e141571287af37af4c"
+  },
+  {
+   "case": "19",
+   "mutation": "key-order",
+   "digest": "f8c468bf8ca501e6c650d935b6becad96b584f6e89076935889eb8d1bac27033"
+  },
+  {
+   "case": "19",
+   "mutation": "crlf",
+   "digest": "3e82a48e947fbd6a55f6f38a4f192f94132632f91968e3ccf8cf47822c5a8777"
+  },
+  {
+   "case": "19",
+   "mutation": "unicode-escape",
+   "digest": "3e82a48e947fbd6a55f6f38a4f192f94132632f91968e3ccf8cf47822c5a8777"
+  },
+  {
+   "case": "19",
+   "mutation": "delete-field",
+   "digest": "a3b0307cca26e990bb663c43faa0080ac1467231a976201f9a3a19887649fca8"
+  },
+  {
+   "case": "19",
+   "mutation": "evidence-byte",
+   "digest": "eb4f93a6991bb4d45e259267367b8d62f8bfd2ffb7ce6ce2ddc3feb22c040bd4"
+  },
+  {
+   "case": "19",
+   "mutation": "invalid-json",
+   "digest": "35a736a8547ad14a034b56e3cdd56c2c0149cf51df36fc490de701e8f3107b0c"
+  },
+  {
+   "case": "19",
+   "mutation": "duplicate-key",
+   "digest": "a4755211b4e2ffd35baabfb5e611613327d63a83b24ad779ee99fe040728f02a"
+  },
+  {
+   "case": "19",
+   "mutation": "truncate-digest",
+   "digest": "5d119b5871f466c84e4ffa7ada0ee7323c0dcd712034cf6b758fbf2ee272c807"
+  },
+  {
+   "case": "19",
+   "mutation": "blank-string",
+   "digest": "4ff91de7c64ffe4f5702e1e8a60c3b418013fc5102368c8343d850a526b73871"
+  },
+  {
+   "case": "19",
+   "mutation": "digest-char",
+   "digest": "5d119b5871f466c84e4ffa7ada0ee7323c0dcd712034cf6b758fbf2ee272c807"
+  },
+  {
+   "case": "19",
+   "mutation": "timestamp",
+   "digest": "da04e6f72cc19f0d358222e828155707696a257cfda32c7277eb790ce7a4e31b"
+  },
+  {
+   "case": "19",
+   "mutation": "unknown-field",
+   "digest": "816942f59a8ee4200ce852c48d93ec318676679d5abd47bca6df23229db8e985"
+  },
+  {
+   "case": "20",
+   "mutation": "whitespace",
+   "digest": "9a86abbd3c1a01e78c414ee0151d2f242d82cec72b455110d4fd008996aa27c8"
+  },
+  {
+   "case": "20",
+   "mutation": "key-order",
+   "digest": "50dd7c24e70771db67dcad3307d69ff8974151a625cbee8961c1fd1bd39bd954"
+  },
+  {
+   "case": "20",
+   "mutation": "crlf",
+   "digest": "cce36b9644706f8d2ecb5114ed068b759cafa87cd5a275d0ad9fedb9c906f36a"
+  },
+  {
+   "case": "20",
+   "mutation": "unicode-escape",
+   "digest": "cce36b9644706f8d2ecb5114ed068b759cafa87cd5a275d0ad9fedb9c906f36a"
+  },
+  {
+   "case": "20",
+   "mutation": "delete-field",
+   "digest": "478e78ab8a9dde86530d4982b9b55094ae76bced8b07c222b7faf5876364c079"
+  },
+  {
+   "case": "20",
+   "mutation": "evidence-byte",
+   "digest": "afc357967a3598d744862ebfd8be8b0abbcdc1cd8a3a78eec4cf25380d2d5ee7"
+  },
+  {
+   "case": "20",
+   "mutation": "invalid-json",
+   "digest": "71b0a162024db9a263c883bfc975498823ad81224483d9be30d8ed9310e10aea"
+  },
+  {
+   "case": "20",
+   "mutation": "duplicate-key",
+   "digest": "7a70417044d645afc3fe7974efee81d002f5b907573c91fad6188a99dde413e1"
+  },
+  {
+   "case": "20",
+   "mutation": "truncate-digest",
+   "digest": "fb397858935eb877093df5832d8f0c4a4f0b715a1fc054420094db9cdbab5ef6"
+  },
+  {
+   "case": "20",
+   "mutation": "blank-string",
+   "digest": "ec2884e21cdb6156034b8bd3763b9bbe0935231f709867dc204794913fdbe173"
+  },
+  {
+   "case": "20",
+   "mutation": "digest-char",
+   "digest": "fb397858935eb877093df5832d8f0c4a4f0b715a1fc054420094db9cdbab5ef6"
+  },
+  {
+   "case": "20",
+   "mutation": "timestamp",
+   "digest": "dc9e2dd1dc6d8866717dc6747c3d9583e567fc74e34299cde8ea1b7d951dde56"
+  },
+  {
+   "case": "20",
+   "mutation": "unknown-field",
+   "digest": "06cd5f79a1c448bda130c15d3940079f96c706ee071822a869a3702b30b381b3"
+  },
+  {
+   "case": "21",
+   "mutation": "whitespace",
+   "digest": "0f59d36a4b6557fdcc9c8619361dc72584452563eb7895575eb561b2d5ad89ac"
+  },
+  {
+   "case": "21",
+   "mutation": "key-order",
+   "digest": "c43893be43b89f9ceebe4dd3aead214ee7376acdbd2565371e4befa9ba9a7c9c"
+  },
+  {
+   "case": "21",
+   "mutation": "crlf",
+   "digest": "60776a7fbe1153f814845481bcbd7045bf73ff7bf25f74173365b74b274c683c"
+  },
+  {
+   "case": "21",
+   "mutation": "unicode-escape",
+   "digest": "60776a7fbe1153f814845481bcbd7045bf73ff7bf25f74173365b74b274c683c"
+  },
+  {
+   "case": "21",
+   "mutation": "delete-field",
+   "digest": "fdf74b23550faaf182f8ae84a46d38751a7ec8c61f6258f45d3e4e4cadefbeee"
+  },
+  {
+   "case": "21",
+   "mutation": "evidence-byte",
+   "digest": "f42046ca4a8d820b05a92c5c131ae4c8169fd1e3b1b7cd803c84f7838d776eda"
+  },
+  {
+   "case": "21",
+   "mutation": "invalid-json",
+   "digest": "129509d26677808db74344ee74a46770fa6062f73392ef14c898ebc7646ba4b5"
+  },
+  {
+   "case": "21",
+   "mutation": "duplicate-key",
+   "digest": "cbb6139774afb503fa6cb86512b8d0a7c83fe96188c1d3ac61b5ab7e3afddec9"
+  },
+  {
+   "case": "21",
+   "mutation": "truncate-digest",
+   "digest": "445cdc10f94c8e92841fb11d2b0be2786b2f0ee43acd0a61d71709f853d742b0"
+  },
+  {
+   "case": "21",
+   "mutation": "blank-string",
+   "digest": "a7473c9b21474e84ce8e63f8c720f183cefa3ac891eafc931ed2a5a20ddd8b63"
+  },
+  {
+   "case": "21",
+   "mutation": "digest-char",
+   "digest": "445cdc10f94c8e92841fb11d2b0be2786b2f0ee43acd0a61d71709f853d742b0"
+  },
+  {
+   "case": "21",
+   "mutation": "timestamp",
+   "digest": "89efd27ae0e8d7aad5daf708c097de11936142114f1550542db19fe9b2ca5942"
+  },
+  {
+   "case": "21",
+   "mutation": "unknown-field",
+   "digest": "f3db611478ceb73173203175a43cd0c705d7e7a87cc671435b31dcba36b5e2de"
+  },
+  {
+   "case": "22",
+   "mutation": "whitespace",
+   "digest": "44829d1ba623b9ef04730e5601483af591137f3600aa7a0f8f1b3448228696ce"
+  },
+  {
+   "case": "22",
+   "mutation": "key-order",
+   "digest": "bfc29a95a3846e6625d8146ab5c7f319b32b8a76e29fa800e35be47cf6fb892e"
+  },
+  {
+   "case": "22",
+   "mutation": "crlf",
+   "digest": "5844aba9099ab02900e4e41ac154284433bb4f27a83fa7e68c4cfc10778dd0ec"
+  },
+  {
+   "case": "22",
+   "mutation": "unicode-escape",
+   "digest": "5844aba9099ab02900e4e41ac154284433bb4f27a83fa7e68c4cfc10778dd0ec"
+  },
+  {
+   "case": "22",
+   "mutation": "delete-field",
+   "digest": "852da63064e461551172354cc9e75373d79305cc10a32434dafb3ac36c1e9dc2"
+  },
+  {
+   "case": "22",
+   "mutation": "evidence-byte",
+   "digest": "a3cb9a1ea53a57ab22b35704fcad7da6f5484f6fe829163025235bc33b7ebe97"
+  },
+  {
+   "case": "22",
+   "mutation": "invalid-json",
+   "digest": "3c32dba8a81874d3d0e3a13cde6a712550af22bb29f9c9df647a67f610ce0458"
+  },
+  {
+   "case": "22",
+   "mutation": "duplicate-key",
+   "digest": "3b0f8c82d75626e8752641f69555ff0e9364caea77896d76f39638b00466333c"
+  },
+  {
+   "case": "22",
+   "mutation": "truncate-digest",
+   "digest": "4f3929c51a9e4c6d444386c8e2966f2f7a55a195d5085e59e13fdca11c46d02c"
+  },
+  {
+   "case": "22",
+   "mutation": "blank-string",
+   "digest": "092da1bb9fa4e3ba599211cc15073be5857fc6ee42d1be7d8b19a84c162ab1f4"
+  },
+  {
+   "case": "22",
+   "mutation": "digest-char",
+   "digest": "4f3929c51a9e4c6d444386c8e2966f2f7a55a195d5085e59e13fdca11c46d02c"
+  },
+  {
+   "case": "22",
+   "mutation": "timestamp",
+   "digest": "a6679d979bfb7499bc3a90f098da08dae111b09b1a5c52c5f73360250c4f53b8"
+  },
+  {
+   "case": "22",
+   "mutation": "unknown-field",
+   "digest": "a55a58e37ef5dd34492dfe4f41ac1ed8330468f721a5e1daa7a4662d98e03a8f"
+  },
+  {
+   "case": "23",
+   "mutation": "whitespace",
+   "digest": "348c6e6964d748f8e1a3b24f1ce69891c3d63769b14f8c6cc7c6f8c9b17a9a59"
+  },
+  {
+   "case": "23",
+   "mutation": "key-order",
+   "digest": "00c928a1ebb8d0e44cd11594fb0f3a2de87105e5ff839b179b825ea268d2e152"
+  },
+  {
+   "case": "23",
+   "mutation": "crlf",
+   "digest": "2c45950b5b4b5c8eb0c35e8b16ceef503c1ec7c2b7aeea0f5bb325135338cebd"
+  },
+  {
+   "case": "23",
+   "mutation": "unicode-escape",
+   "digest": "2c45950b5b4b5c8eb0c35e8b16ceef503c1ec7c2b7aeea0f5bb325135338cebd"
+  },
+  {
+   "case": "23",
+   "mutation": "delete-field",
+   "digest": "010a25f48eb87169975011726969c41bd68aede4542414edde00d400e55f9219"
+  },
+  {
+   "case": "23",
+   "mutation": "evidence-byte",
+   "digest": "5e1bab9f0bebc9fd704f8a86d168cf3109d8c1eecfb63cf110157eb96474569b"
+  },
+  {
+   "case": "23",
+   "mutation": "invalid-json",
+   "digest": "67b324f914cb83787433342cea21210298aad859c3b9790a046c791290615dd4"
+  },
+  {
+   "case": "23",
+   "mutation": "duplicate-key",
+   "digest": "eb48c3afa26f322c07a70a45f201049b5bc318e83997e1f099637e7b3c9b2f5d"
+  },
+  {
+   "case": "23",
+   "mutation": "truncate-digest",
+   "digest": "b0862047d2d1a41727d7e49ef6b42638ae99f6394b279f63e0e723f43b7cd88d"
+  },
+  {
+   "case": "23",
+   "mutation": "blank-string",
+   "digest": "ef6ca8cba6dac7a925a33667843a9b944668dda0371edef6168cae90c818dfb8"
+  },
+  {
+   "case": "23",
+   "mutation": "digest-char",
+   "digest": "b0862047d2d1a41727d7e49ef6b42638ae99f6394b279f63e0e723f43b7cd88d"
+  },
+  {
+   "case": "23",
+   "mutation": "timestamp",
+   "digest": "445f77e67d238a0414b40e137addd9e4780a776d50a99067aa84c91753022705"
+  },
+  {
+   "case": "23",
+   "mutation": "unknown-field",
+   "digest": "69d8e5d58a415cb065dc2ed13d7c18e14ce3c93dc126afab82ee74af1d17cd6a"
+  },
+  {
+   "case": "24",
+   "mutation": "whitespace",
+   "digest": "2c0599c19d402ed0b367b95ce1baf454fcd5580c4139257629ac686773aa4fbb"
+  },
+  {
+   "case": "24",
+   "mutation": "key-order",
+   "digest": "11af6aeaa88f266baaa49139fc91512f8d14b7edc89faad28627076b13b7a5c6"
+  },
+  {
+   "case": "24",
+   "mutation": "crlf",
+   "digest": "965d085133d8330a270a6874c847edec79ab73bd5e58b32c8da3d0a168dfca05"
+  },
+  {
+   "case": "24",
+   "mutation": "unicode-escape",
+   "digest": "965d085133d8330a270a6874c847edec79ab73bd5e58b32c8da3d0a168dfca05"
+  },
+  {
+   "case": "24",
+   "mutation": "delete-field",
+   "digest": "39e64f550fd4536d4088db5b2a548773df568c2f04d2da56b930efb6930e5f64"
+  },
+  {
+   "case": "24",
+   "mutation": "evidence-byte",
+   "digest": "f3b894c62e90dd07350dcbcd446ad8cb7dbcfbb5352c8ed9d3157ad4a9726dd0"
+  },
+  {
+   "case": "24",
+   "mutation": "invalid-json",
+   "digest": "e9872cee9c97a25bd22529a31de271a2c059bacd320448a9f32440809a06c344"
+  },
+  {
+   "case": "24",
+   "mutation": "duplicate-key",
+   "digest": "56248413ff3b99ee0e72cfa8facab47e3bc2ab470676e9eaf8f7f0d90a030b09"
+  },
+  {
+   "case": "24",
+   "mutation": "truncate-digest",
+   "digest": "8338aa6d39451716156a087ffe59fa015fc41c78fea463150be5bf5291e2fe4f"
+  },
+  {
+   "case": "24",
+   "mutation": "blank-string",
+   "digest": "7ab91b17a86b5819616559d8b87ed69bcf35160759eda80063315f9656e4f499"
+  },
+  {
+   "case": "24",
+   "mutation": "digest-char",
+   "digest": "8338aa6d39451716156a087ffe59fa015fc41c78fea463150be5bf5291e2fe4f"
+  },
+  {
+   "case": "24",
+   "mutation": "timestamp",
+   "digest": "df86d56eb0ac3a0d05e7f6e51bbf851cccf5e602b8f9bbc100965ec0d9797fab"
+  },
+  {
+   "case": "24",
+   "mutation": "unknown-field",
+   "digest": "eef4e89b5a69c3c4e30f09378d5d8a6c088a1e88ef223aed09e5a8a113ec5ad5"
+  },
+  {
+   "case": "25",
+   "mutation": "whitespace",
+   "digest": "94421a138b250fe7b4eb8ad2ae30c8f7d6fe548308c9edf0810fbcbe51618751"
+  },
+  {
+   "case": "25",
+   "mutation": "key-order",
+   "digest": "8861ab44b48cab8e84d9bf37c182db39ac11142d78f33efd74ad91d05723263d"
+  },
+  {
+   "case": "25",
+   "mutation": "crlf",
+   "digest": "287b0ba186bc7d2c775270593f88538cbeeb624ca5d7a756a2de0cdd4ccd5441"
+  },
+  {
+   "case": "25",
+   "mutation": "unicode-escape",
+   "digest": "287b0ba186bc7d2c775270593f88538cbeeb624ca5d7a756a2de0cdd4ccd5441"
+  },
+  {
+   "case": "25",
+   "mutation": "delete-field",
+   "digest": "98d49780d79c966b04f2ed7fd54bab19e7a697db517ba0195d718424ce86472d"
+  },
+  {
+   "case": "25",
+   "mutation": "evidence-byte",
+   "digest": "7ad917cbc24a9beba91727b83d107e233ec3db5342a1cefeefddabeea1a8ab01"
+  },
+  {
+   "case": "25",
+   "mutation": "invalid-json",
+   "digest": "27478dd750dc5f95caa09cf8217991c3b008ebc24c8a25400c0d18857463ee4f"
+  },
+  {
+   "case": "25",
+   "mutation": "duplicate-key",
+   "digest": "69f86bbb556d925de6ca341b47905cb5a74cc8abb1c8576006445a5d76d739ba"
+  },
+  {
+   "case": "25",
+   "mutation": "truncate-digest",
+   "digest": "127249358c52c8076fa129596be8ec110a2627b934121e6bab5fa26d13fa3214"
+  },
+  {
+   "case": "25",
+   "mutation": "blank-string",
+   "digest": "f7b9b2cfeaecf958fd1a1b0c10bb247c213357400ee4e1142d7cd80b8ed8b4cc"
+  },
+  {
+   "case": "25",
+   "mutation": "digest-char",
+   "digest": "127249358c52c8076fa129596be8ec110a2627b934121e6bab5fa26d13fa3214"
+  },
+  {
+   "case": "25",
+   "mutation": "timestamp",
+   "digest": "c27b5a57349a20c88f848a9b12b1216d4eca7576275223af987045a16bfb2e33"
+  },
+  {
+   "case": "25",
+   "mutation": "unknown-field",
+   "digest": "78d69700cd75fa143c1222fa9623ef653a750b6d4e371d52cd1d332a5ad3dbf7"
+  },
+  {
+   "case": "26",
+   "mutation": "whitespace",
+   "digest": "0124a08795e535d5fca44a22f3d9d7cb772819dd7f24efaea6d83235d3f3f72b"
+  },
+  {
+   "case": "26",
+   "mutation": "key-order",
+   "digest": "470f391c18666e88736a88ea947977978706190f0ff5114557be1e8ba18a5d6a"
+  },
+  {
+   "case": "26",
+   "mutation": "crlf",
+   "digest": "edd7f0de7e3d5ac6cacd38999c6373407cca0485f79dab0c2c0bbe6af7edc3f9"
+  },
+  {
+   "case": "26",
+   "mutation": "unicode-escape",
+   "digest": "edd7f0de7e3d5ac6cacd38999c6373407cca0485f79dab0c2c0bbe6af7edc3f9"
+  },
+  {
+   "case": "26",
+   "mutation": "delete-field",
+   "digest": "4e22c1150687d7fe5901ad8b609d9117e244f559e878d331bbc2c72a830785cb"
+  },
+  {
+   "case": "26",
+   "mutation": "evidence-byte",
+   "digest": "dac3518ad1c476875b0a6e17e50784b7911bb11351895ed14fc401162260c9da"
+  },
+  {
+   "case": "26",
+   "mutation": "invalid-json",
+   "digest": "2f8ae1753e538ad38ceb656b33cf121a29be1c1f0efc3692dd1aba13572b61a5"
+  },
+  {
+   "case": "26",
+   "mutation": "duplicate-key",
+   "digest": "38708b804a9eac0dbe48b2bbbd3ab3a6ab97f171090dc9fcbaa3b2a6692fbb8f"
+  },
+  {
+   "case": "26",
+   "mutation": "truncate-digest",
+   "digest": "271f3f4a049e00a1c781790d654fbc79ea76099eab49f99b1d1a0e7d7d5ab5ba"
+  },
+  {
+   "case": "26",
+   "mutation": "blank-string",
+   "digest": "bd1004af3b18197b151ed24cc5b6a4f3fc593520fe253820bb31542ff4593924"
+  },
+  {
+   "case": "26",
+   "mutation": "digest-char",
+   "digest": "271f3f4a049e00a1c781790d654fbc79ea76099eab49f99b1d1a0e7d7d5ab5ba"
+  },
+  {
+   "case": "26",
+   "mutation": "timestamp",
+   "digest": "d1bb2c7269450b5e65540a9ed7934e056957bb04d09e97f15a9278840171699e"
+  },
+  {
+   "case": "26",
+   "mutation": "unknown-field",
+   "digest": "77110fb11f11c53ac6333466b9baf1cf9277c97c3201027d832b174c16f0fac8"
+  },
+  {
+   "case": "27",
+   "mutation": "whitespace",
+   "digest": "4c7b2c72fe85afc5ac219de0429795bc2a6590a5e1986994833845544eee796d"
+  },
+  {
+   "case": "27",
+   "mutation": "key-order",
+   "digest": "3856b8198fbac26598cbd164b6883c51828f7205ba31885da16c7a648e3780f5"
+  },
+  {
+   "case": "27",
+   "mutation": "crlf",
+   "digest": "c2cbf73f08603f083c0270a2ad434dc41553040da79a03eebc4d3af7aaf9eb99"
+  },
+  {
+   "case": "27",
+   "mutation": "unicode-escape",
+   "digest": "c2cbf73f08603f083c0270a2ad434dc41553040da79a03eebc4d3af7aaf9eb99"
+  },
+  {
+   "case": "27",
+   "mutation": "delete-field",
+   "digest": "ab86798ec47791b7e2ec36baa3d8ddc2e5d40e6d82049dc9dd64396aa17e8db0"
+  },
+  {
+   "case": "27",
+   "mutation": "evidence-byte",
+   "digest": "5e7e91f37613e2cf491c4a213cdbd357583d827efc2826b8931e8e66de9d65b9"
+  },
+  {
+   "case": "27",
+   "mutation": "invalid-json",
+   "digest": "144a234691ed2fd4f27396b7feb9317f5fc0da9db3c9e88a229bf089daa029d3"
+  },
+  {
+   "case": "27",
+   "mutation": "duplicate-key",
+   "digest": "84cfcea0698d29202355d469d6ac5009994e5d02f8385ed86b3e8216f9ccdb4b"
+  },
+  {
+   "case": "27",
+   "mutation": "truncate-digest",
+   "digest": "0d63d4dc4ff14c2b78d014ebfefb0946e3c11cf5aa42bc8b4138103d4fd4f4c9"
+  },
+  {
+   "case": "27",
+   "mutation": "blank-string",
+   "digest": "07c921686f05629232947b30b96092526b6f44d997fb4a67259017a61dc78bc3"
+  },
+  {
+   "case": "27",
+   "mutation": "digest-char",
+   "digest": "0d63d4dc4ff14c2b78d014ebfefb0946e3c11cf5aa42bc8b4138103d4fd4f4c9"
+  },
+  {
+   "case": "27",
+   "mutation": "timestamp",
+   "digest": "1207f2066d3c06ef379fd81816356a52b36cd6e03d7a0bceb5cc8df25e9d5796"
+  },
+  {
+   "case": "27",
+   "mutation": "unknown-field",
+   "digest": "05cc7f63f838dd82621350bf433c9ba0cd33ecd9625b56ae4dec186c574a3401"
+  },
+  {
+   "case": "28",
+   "mutation": "whitespace",
+   "digest": "e9d846763abf3ff49071f51656d1e7c49edea2bea7433a1881f32a52049780ec"
+  },
+  {
+   "case": "28",
+   "mutation": "key-order",
+   "digest": "91123d3d157127925eadd74d20b8540f0118339a0898d95fb9c5dac2395831bd"
+  },
+  {
+   "case": "28",
+   "mutation": "crlf",
+   "digest": "41b1c54aa85c14a2f1ee31364140a2bd23f68456d701b7c6a8a42dbf278e4479"
+  },
+  {
+   "case": "28",
+   "mutation": "unicode-escape",
+   "digest": "41b1c54aa85c14a2f1ee31364140a2bd23f68456d701b7c6a8a42dbf278e4479"
+  },
+  {
+   "case": "28",
+   "mutation": "delete-field",
+   "digest": "63e057c3d5a97150c5723e115360cda0988f3d133397399e2d20056f631282e2"
+  },
+  {
+   "case": "28",
+   "mutation": "evidence-byte",
+   "digest": "6b87767d1220c21fcae42df951a367bba585febdb21d08245c78acc844e460b9"
+  },
+  {
+   "case": "28",
+   "mutation": "invalid-json",
+   "digest": "e6a6677cc99047551218add9820e25208d06ae56e2b9b3371fae36b78416368f"
+  },
+  {
+   "case": "28",
+   "mutation": "duplicate-key",
+   "digest": "529bc3832046ab2c36c806f6fb6fa7ff443efd335f5aa2624892a228fc89713a"
+  },
+  {
+   "case": "28",
+   "mutation": "truncate-digest",
+   "digest": "ef66b1b4226156b9922227a31d5b2c7bcffb22ee2d3ff27de39349f5b7ed02f0"
+  },
+  {
+   "case": "28",
+   "mutation": "blank-string",
+   "digest": "3c581d37ab6fb37052cd053694bc273fc79a0fb30cf5cd28e148c3e7f1a73367"
+  },
+  {
+   "case": "28",
+   "mutation": "digest-char",
+   "digest": "ef66b1b4226156b9922227a31d5b2c7bcffb22ee2d3ff27de39349f5b7ed02f0"
+  },
+  {
+   "case": "28",
+   "mutation": "timestamp",
+   "digest": "ec4cfae1a17948db5fecf644e8860ff8eeb5de181523deb5e0714a71715fd8df"
+  },
+  {
+   "case": "28",
+   "mutation": "unknown-field",
+   "digest": "44c962ff6b6b2c1a933c9c672974bd0121643807ad6df38f91f2548efef5267e"
+  },
+  {
+   "case": "29",
+   "mutation": "whitespace",
+   "digest": "4470831ba5c75d2fb3bbe4fe54189a3569dc839fb078b1c7e9842c84a9ab6f67"
+  },
+  {
+   "case": "29",
+   "mutation": "key-order",
+   "digest": "b9b0419423d175c760d49ea3464e05ef7856eafedd44053d19a3ca7ae2ec7a06"
+  },
+  {
+   "case": "29",
+   "mutation": "crlf",
+   "digest": "2f67dd716b6e57fdf8c4d8ad4a9572af2d9612391086920bbf3a0ca88083300a"
+  },
+  {
+   "case": "29",
+   "mutation": "unicode-escape",
+   "digest": "2f67dd716b6e57fdf8c4d8ad4a9572af2d9612391086920bbf3a0ca88083300a"
+  },
+  {
+   "case": "29",
+   "mutation": "delete-field",
+   "digest": "5a08dec1c1025fde0ba49d63fbca5093576297c8d5cbc306356bfa1d8300c2af"
+  },
+  {
+   "case": "29",
+   "mutation": "evidence-byte",
+   "digest": "db4b8165d7c6b1ce90d152072e1f05734fe46c527ce4370b6e73b98efb4cc14d"
+  },
+  {
+   "case": "29",
+   "mutation": "invalid-json",
+   "digest": "4bbf438e9138d47c45163939ff4a6867216cfc8dac167d260ec6f95a4373ffee"
+  },
+  {
+   "case": "29",
+   "mutation": "duplicate-key",
+   "digest": "b16d81c63a620248e12f7e466d0a9f39a9a783a832848143996493fdb7718498"
+  },
+  {
+   "case": "29",
+   "mutation": "truncate-digest",
+   "digest": "ada3a783e449854a4ebbeb13722483927206842adab71cdc178ee018a663b0f7"
+  },
+  {
+   "case": "29",
+   "mutation": "blank-string",
+   "digest": "a57c5a8ae85fd4022d21fb53470898d4267e6cec3f80ec8c759bd1706f834926"
+  },
+  {
+   "case": "29",
+   "mutation": "digest-char",
+   "digest": "ada3a783e449854a4ebbeb13722483927206842adab71cdc178ee018a663b0f7"
+  },
+  {
+   "case": "29",
+   "mutation": "timestamp",
+   "digest": "21ca3eb48829f4ef77154bae313229779c52e7d01b930b8daf32aa7fe3eb0241"
+  },
+  {
+   "case": "29",
+   "mutation": "unknown-field",
+   "digest": "70c2761e3fa5ce88202096e764c424ae963092745964cbf44ab901b7afecfe3b"
+  },
+  {
+   "case": "30",
+   "mutation": "whitespace",
+   "digest": "4260851672ed2462b658a3a1c053893e8b1ead4196524114f2a573b3c1e2b3c3"
+  },
+  {
+   "case": "30",
+   "mutation": "key-order",
+   "digest": "5b5aec5c26d38898244ae909256f0ef952673100ad69f80fea6fca46aacebab9"
+  },
+  {
+   "case": "30",
+   "mutation": "crlf",
+   "digest": "716173af0a52f10dff86d0adbc917d30c2530a912bdc9bc1446fa8e29ef6d09f"
+  },
+  {
+   "case": "30",
+   "mutation": "unicode-escape",
+   "digest": "716173af0a52f10dff86d0adbc917d30c2530a912bdc9bc1446fa8e29ef6d09f"
+  },
+  {
+   "case": "30",
+   "mutation": "delete-field",
+   "digest": "74ac13d033679c18aee9b155ad197f4ad2414e9a1e952bbfa1d825e4b0baa73f"
+  },
+  {
+   "case": "30",
+   "mutation": "evidence-byte",
+   "digest": "ccb83ed843e579886d5dd383aa539f66616e656127725b2c92450788088f25f5"
+  },
+  {
+   "case": "30",
+   "mutation": "invalid-json",
+   "digest": "e576070d12ed49d06f5cb1b1512930586ca478ba3e9e6e5cd505c95bff2c27e9"
+  },
+  {
+   "case": "30",
+   "mutation": "duplicate-key",
+   "digest": "2c508765294b98e7628540928f42cfc3db645b02b0210b58ff2d5321a21765c4"
+  },
+  {
+   "case": "30",
+   "mutation": "truncate-digest",
+   "digest": "8d87f4dd9dd1a456db568ce0c1d9f8b0c5ff9947c28451aa7e12b06d4c9ebaf5"
+  },
+  {
+   "case": "30",
+   "mutation": "blank-string",
+   "digest": "0deed379931ce4371b7ed18f8765901b570e58ea9a905bf090785c6e18115491"
+  },
+  {
+   "case": "30",
+   "mutation": "digest-char",
+   "digest": "8d87f4dd9dd1a456db568ce0c1d9f8b0c5ff9947c28451aa7e12b06d4c9ebaf5"
+  },
+  {
+   "case": "30",
+   "mutation": "timestamp",
+   "digest": "d30a1f77749d34fe22af80a46371de213ca46155953c88bbd2b6c3f6aff5a15c"
+  },
+  {
+   "case": "30",
+   "mutation": "unknown-field",
+   "digest": "05e8fe6ae2fab7db654018c29e83a843b86c0dd3dc5582ae1dcb808c3d77456b"
+  },
+  {
+   "case": "31",
+   "mutation": "whitespace",
+   "digest": "009812937d5abeecc1332468bf28954c8bc965d61a1e1d31b1f7eab4c6a4af3f"
+  },
+  {
+   "case": "31",
+   "mutation": "key-order",
+   "digest": "6fb4331e8eb3e0cb2d3c25981cd0291cd9f0671319d6a6f336aebc91c3205e25"
+  },
+  {
+   "case": "31",
+   "mutation": "crlf",
+   "digest": "540af001489abaa4c99fc9bbd7c3500f78a716bb2bc08d347d97067c44dabd1a"
+  },
+  {
+   "case": "31",
+   "mutation": "unicode-escape",
+   "digest": "540af001489abaa4c99fc9bbd7c3500f78a716bb2bc08d347d97067c44dabd1a"
+  },
+  {
+   "case": "31",
+   "mutation": "delete-field",
+   "digest": "6a3603f7a5c722b9db23622a559366f72677cfa285d1e65b6468293df9fdcef1"
+  },
+  {
+   "case": "31",
+   "mutation": "evidence-byte",
+   "digest": "6fe9967acfdc20ac06842527cd30ba062f6852c80c17cc8aae9fabf6ddea7aa8"
+  },
+  {
+   "case": "31",
+   "mutation": "invalid-json",
+   "digest": "aa435dfce8463dd6edb628afe06d21f1211a4cba9fd892fc27a9f01ef04c3be2"
+  },
+  {
+   "case": "31",
+   "mutation": "duplicate-key",
+   "digest": "8600c70616cdac69512f85ffc8ddf4868c18191c8931fd1f16bede7588cb2049"
+  },
+  {
+   "case": "31",
+   "mutation": "truncate-digest",
+   "digest": "a5f760a47e73cf72ca9fab883ec33328b05f93c5c7f747d382a065a9e1af40e5"
+  },
+  {
+   "case": "31",
+   "mutation": "blank-string",
+   "digest": "a70ebab76da844ec40ca377989879e4cad20f83c86b94bf7afa1ce2b9be852d7"
+  },
+  {
+   "case": "31",
+   "mutation": "digest-char",
+   "digest": "a5f760a47e73cf72ca9fab883ec33328b05f93c5c7f747d382a065a9e1af40e5"
+  },
+  {
+   "case": "31",
+   "mutation": "timestamp",
+   "digest": "b8889d3ad0951a6d5095f18be2e166f2785e126db2efbad8047c5336341c5149"
+  },
+  {
+   "case": "31",
+   "mutation": "unknown-field",
+   "digest": "dbed6662e6633a58b60565b40d06c119800c828d985fb9db52ae6055c5a88f32"
+  },
+  {
+   "case": "32",
+   "mutation": "whitespace",
+   "digest": "2ba15bc15cc335d7b6b3e480161d389f39e4fd16a1e9176d44a7a2b18fbbd114"
+  },
+  {
+   "case": "32",
+   "mutation": "key-order",
+   "digest": "f709c6cbe57c1b331c1a068b0dc8ef45d3a1ae1042a80efae57cfceb520dccbc"
+  },
+  {
+   "case": "32",
+   "mutation": "crlf",
+   "digest": "ccc8b4b89db4af35328fa98807d04a82453f6ecea3475d0c566d40e50a2bfbec"
+  },
+  {
+   "case": "32",
+   "mutation": "unicode-escape",
+   "digest": "ccc8b4b89db4af35328fa98807d04a82453f6ecea3475d0c566d40e50a2bfbec"
+  },
+  {
+   "case": "32",
+   "mutation": "delete-field",
+   "digest": "605465efaaebca5ec14cb64f9d08fafaaed65082381ff77d4a77c544755a23e4"
+  },
+  {
+   "case": "32",
+   "mutation": "evidence-byte",
+   "digest": "5bdb5591e83245c4cab151386584adaf2871c0cd6761bbbf3052476c8d06e88a"
+  },
+  {
+   "case": "32",
+   "mutation": "invalid-json",
+   "digest": "d37df9268d36af94824d2267bebded8b2a9db3744efa1daf8d5cd2f9f8c0f6d3"
+  },
+  {
+   "case": "32",
+   "mutation": "duplicate-key",
+   "digest": "f33eef260d96e3d597246b11ee6c61bf9545751e52abc08d1f74ac322359065b"
+  },
+  {
+   "case": "32",
+   "mutation": "truncate-digest",
+   "digest": "c6c8b0ced88bcff8e682a738e0026a68d9a1e62360474ba69be137684a8e2458"
+  },
+  {
+   "case": "32",
+   "mutation": "blank-string",
+   "digest": "7869d387cb62833628ef1357b547a677ff0e633bac3245c063328e7cbc89d205"
+  },
+  {
+   "case": "32",
+   "mutation": "digest-char",
+   "digest": "c6c8b0ced88bcff8e682a738e0026a68d9a1e62360474ba69be137684a8e2458"
+  },
+  {
+   "case": "32",
+   "mutation": "timestamp",
+   "digest": "4ce42ac00239c134517425ec34741b1a0413e64a0ad00a5f1821372da9b4225e"
+  },
+  {
+   "case": "32",
+   "mutation": "unknown-field",
+   "digest": "94a5f44d2f8e3251ca0975f0ab6d5962ba18c6288362dc209d8643e2e0501951"
+  },
+  {
+   "case": "33",
+   "mutation": "whitespace",
+   "digest": "9f0991668d5454ea1fd94e9081b45c93b91d762f733ed3ef9c685eaeb5fd4166"
+  },
+  {
+   "case": "33",
+   "mutation": "key-order",
+   "digest": "0947fea80b7d7ea0482a2b4dd6e4f530b77623473ce619045869eb63aa01f68c"
+  },
+  {
+   "case": "33",
+   "mutation": "crlf",
+   "digest": "84f5470f36b1fbf336ec80d5bedc11692e797a28a3c2b565f727050e3a464a1e"
+  },
+  {
+   "case": "33",
+   "mutation": "unicode-escape",
+   "digest": "84f5470f36b1fbf336ec80d5bedc11692e797a28a3c2b565f727050e3a464a1e"
+  },
+  {
+   "case": "33",
+   "mutation": "delete-field",
+   "digest": "9ca6b893c278cc7c7e5909e87c04d87b71fe7b11105b8246b90f7d127c7ffbff"
+  },
+  {
+   "case": "33",
+   "mutation": "evidence-byte",
+   "digest": "0d29f54140de6cf1a7616a37f0b7d43862f14f2a262c716dc26b8db848b84f42"
+  },
+  {
+   "case": "33",
+   "mutation": "invalid-json",
+   "digest": "c0008fe7c6af085539ce819b88b4b059e7011cc5c8a5f1aa1acf9102c47eadee"
+  },
+  {
+   "case": "33",
+   "mutation": "duplicate-key",
+   "digest": "d6337f90be68285272703ab26b8a68e268d93bf2b9159ba543673bf0d9d8065d"
+  },
+  {
+   "case": "33",
+   "mutation": "truncate-digest",
+   "digest": "c89961a51d16d8e76b8d2cb52123935440ca245856bbaeec30501e90fe24d55b"
+  },
+  {
+   "case": "33",
+   "mutation": "blank-string",
+   "digest": "a30512933ed3ad220c037f27b86f7aab614eb21a32ba65f2e5c907cd38193928"
+  },
+  {
+   "case": "33",
+   "mutation": "digest-char",
+   "digest": "c89961a51d16d8e76b8d2cb52123935440ca245856bbaeec30501e90fe24d55b"
+  },
+  {
+   "case": "33",
+   "mutation": "timestamp",
+   "digest": "906d6d507b8b25daa80b1b867aeeb7830eeda8e7014f4cbb0ce42d82d7d77799"
+  },
+  {
+   "case": "33",
+   "mutation": "unknown-field",
+   "digest": "195bf8ad5cbf37df938caac196b286aa5e6bf7bad50c446404647ba84d8fca7f"
+  },
+  {
+   "case": "34",
+   "mutation": "whitespace",
+   "digest": "356014effdf287af0b460346ff7bef0ad8654072fb0b79770727f88f4d56507a"
+  },
+  {
+   "case": "34",
+   "mutation": "key-order",
+   "digest": "6753a6e55d372d00bb19a1f25fa5fa2f1e45f5210b2407e02bbb466802a7dedc"
+  },
+  {
+   "case": "34",
+   "mutation": "crlf",
+   "digest": "3702690795a37831457eb698cc3d02dc1f9bdbaeec91aaba65618ffd7a3fbb4c"
+  },
+  {
+   "case": "34",
+   "mutation": "unicode-escape",
+   "digest": "3702690795a37831457eb698cc3d02dc1f9bdbaeec91aaba65618ffd7a3fbb4c"
+  },
+  {
+   "case": "34",
+   "mutation": "delete-field",
+   "digest": "a6357ab3284b6b31bde1cd19465ecdfec6301b29f11ae29119befe438342fc70"
+  },
+  {
+   "case": "34",
+   "mutation": "evidence-byte",
+   "digest": "21f9b17af44ff8b6294590f6ea1c52c94838274f5ab4b0c2e11941651b4c207c"
+  },
+  {
+   "case": "34",
+   "mutation": "invalid-json",
+   "digest": "98114869efaf253abb288f2005d75aba3fa95167ffdccad88f1c98cc5d58abfb"
+  },
+  {
+   "case": "34",
+   "mutation": "duplicate-key",
+   "digest": "a9cca8a74de3fee8c5653259532afa745ce1a36d8bcf152eb744c9fe32279154"
+  },
+  {
+   "case": "34",
+   "mutation": "truncate-digest",
+   "digest": "af0b6f9aaf45b5284eb8de5fd34f8d20c50814be90f3e095ab8c27b4d395a325"
+  },
+  {
+   "case": "34",
+   "mutation": "blank-string",
+   "digest": "30ec0168c4da1f727ce8725236c14a1d4c648e3504ffcb7078085b1090632019"
+  },
+  {
+   "case": "34",
+   "mutation": "digest-char",
+   "digest": "af0b6f9aaf45b5284eb8de5fd34f8d20c50814be90f3e095ab8c27b4d395a325"
+  },
+  {
+   "case": "34",
+   "mutation": "timestamp",
+   "digest": "c1a3ca504dd9e496e6d8e6a9c41db50bfc82ef27f9ea3dd78723132f16ee47ca"
+  },
+  {
+   "case": "34",
+   "mutation": "unknown-field",
+   "digest": "8719fa9523133944c5102ae973e1ff55b096839e47c8ef927f3984a56538b426"
+  },
+  {
+   "case": "35",
+   "mutation": "whitespace",
+   "digest": "b5410af0128af20f8c4b987f5567a36251f5d983a0c6c610026995830b17ae7c"
+  },
+  {
+   "case": "35",
+   "mutation": "key-order",
+   "digest": "5b43d0fcbf2fcf4516f5a4b01e8d963571d624fdfc930b5f42c1ae6f5ff28622"
+  },
+  {
+   "case": "35",
+   "mutation": "crlf",
+   "digest": "fc8fe41be58265a2398acf9dc8c4c7d8caf123c80a8db426703c9a9032c196be"
+  },
+  {
+   "case": "35",
+   "mutation": "unicode-escape",
+   "digest": "fc8fe41be58265a2398acf9dc8c4c7d8caf123c80a8db426703c9a9032c196be"
+  },
+  {
+   "case": "35",
+   "mutation": "delete-field",
+   "digest": "278cf78712192a33fb2752e38c6b7bc9095e74e9440e6b710a2044380349264e"
+  },
+  {
+   "case": "35",
+   "mutation": "evidence-byte",
+   "digest": "26e63cb2f6fde4046b195dce2f243c193e27670c691b6db2d6e7fe671cb0f8ea"
+  },
+  {
+   "case": "35",
+   "mutation": "invalid-json",
+   "digest": "12bd6ea1b5318e4b3b294b43dd7b9e1900bead1d3f55f7f7801bbd734b417e68"
+  },
+  {
+   "case": "35",
+   "mutation": "duplicate-key",
+   "digest": "1f4de35c5520a65ae5baaf10b1a084a338314ceb4915d0e34ae1057f2392c7d9"
+  },
+  {
+   "case": "35",
+   "mutation": "truncate-digest",
+   "digest": "8df718e281deb4a01ffea6dce6462a7c76dcc18695e54c60be6a6ee4efbc7224"
+  },
+  {
+   "case": "35",
+   "mutation": "blank-string",
+   "digest": "a37a7ccd001523c38986512ef3cbe858aea75edfcf38226880ba7262b0c038bf"
+  },
+  {
+   "case": "35",
+   "mutation": "digest-char",
+   "digest": "8df718e281deb4a01ffea6dce6462a7c76dcc18695e54c60be6a6ee4efbc7224"
+  },
+  {
+   "case": "35",
+   "mutation": "timestamp",
+   "digest": "7178092912a9532bcbd5b133a1e672059eca5f4f1301af94d53d1ec922c5f718"
+  },
+  {
+   "case": "35",
+   "mutation": "unknown-field",
+   "digest": "da998cb856dbd80e1947e6326d5f7da5459111414495bc315fcf2883e18a8bcb"
+  },
+  {
+   "case": "36",
+   "mutation": "whitespace",
+   "digest": "9b1883530e6b88b27210334356ba38f1d94ad7cbfa0afaf0e6f8474073226393"
+  },
+  {
+   "case": "36",
+   "mutation": "key-order",
+   "digest": "a86e0e88dfa415352fd0e54dd2b5586641ef4c2c3498793ed7fe224de474844e"
+  },
+  {
+   "case": "36",
+   "mutation": "crlf",
+   "digest": "e59cc1caa1642d357da836cae4f92018c01d2d92f1a2f410d1740d064788c03b"
+  },
+  {
+   "case": "36",
+   "mutation": "unicode-escape",
+   "digest": "e59cc1caa1642d357da836cae4f92018c01d2d92f1a2f410d1740d064788c03b"
+  },
+  {
+   "case": "36",
+   "mutation": "delete-field",
+   "digest": "b8199d789d290a94821024272d70a2a1e5d748c3e6671e969dee76825c9f13a4"
+  },
+  {
+   "case": "36",
+   "mutation": "evidence-byte",
+   "digest": "e2468277e50a4ea94e70258cba2e2f9ba2f351eb6df7bba991896e2cd50bf125"
+  },
+  {
+   "case": "36",
+   "mutation": "invalid-json",
+   "digest": "a99d7234487df93d9fa13778dee5e6537a71d144d4b25d89c0c2fe13cc2f0649"
+  },
+  {
+   "case": "36",
+   "mutation": "duplicate-key",
+   "digest": "9ad167d6d218c2bb48d094867ed4d67eb87225a2ff4aabaf5ca150fcad0c70de"
+  },
+  {
+   "case": "36",
+   "mutation": "truncate-digest",
+   "digest": "7ca7dbba7f6d0320b30485f341f495502efc7fd5a8e60a3f57aa569397edb897"
+  },
+  {
+   "case": "36",
+   "mutation": "blank-string",
+   "digest": "699c556e83954a2b37e83e4d1b75ccac01ad44b17b795745427714a5981a8407"
+  },
+  {
+   "case": "36",
+   "mutation": "digest-char",
+   "digest": "7ca7dbba7f6d0320b30485f341f495502efc7fd5a8e60a3f57aa569397edb897"
+  },
+  {
+   "case": "36",
+   "mutation": "timestamp",
+   "digest": "7d4f1f61da64fa27e08c09bda74d814499b932f3e2e9e499c9d31d8b7e63e200"
+  },
+  {
+   "case": "36",
+   "mutation": "unknown-field",
+   "digest": "2b09cff61e01653d11c58bfe1fafc9d65692979f5093be26cd3825d1d5f672c5"
+  },
+  {
+   "case": "37",
+   "mutation": "whitespace",
+   "digest": "c1935dce6352f05b42d04c6fd5ab7d8a6550487ccba056642d8aff81fe6a966e"
+  },
+  {
+   "case": "37",
+   "mutation": "key-order",
+   "digest": "802d5aca19b424def0534f1c111415deea930cff9b7a4d9fb64601759524307e"
+  },
+  {
+   "case": "37",
+   "mutation": "crlf",
+   "digest": "7cd82113c54d032ef6fa9652ab36199e5e5d80c790e1ee6e1578ac55d93eea6a"
+  },
+  {
+   "case": "37",
+   "mutation": "unicode-escape",
+   "digest": "7cd82113c54d032ef6fa9652ab36199e5e5d80c790e1ee6e1578ac55d93eea6a"
+  },
+  {
+   "case": "37",
+   "mutation": "delete-field",
+   "digest": "25339b4206b6aa40e9af8307aacbf5f9b0c781090f563c31b3df398ac5cd32e3"
+  },
+  {
+   "case": "37",
+   "mutation": "evidence-byte",
+   "digest": "321388f74cfc37a611965bf331b4e054ec5c0ab2530a780f4be9c488c47924bb"
+  },
+  {
+   "case": "37",
+   "mutation": "invalid-json",
+   "digest": "555dcd069ab08f6f9aa2919b6ad42237d9c55a80c393473ba182fe911a510d0c"
+  },
+  {
+   "case": "37",
+   "mutation": "duplicate-key",
+   "digest": "770b79ad05f466433ecde1b1a6901778ad8e0d087ff212e16aaf02442c3c6bb4"
+  },
+  {
+   "case": "37",
+   "mutation": "truncate-digest",
+   "digest": "ee9f332e9803293335a54304a148c01bfab9d25001e5427520cb53d2f833e7e7"
+  },
+  {
+   "case": "37",
+   "mutation": "blank-string",
+   "digest": "d5b6531527138f1b60380fe7369c82bca874095c8c173ef3d407f475153aa97d"
+  },
+  {
+   "case": "37",
+   "mutation": "digest-char",
+   "digest": "ee9f332e9803293335a54304a148c01bfab9d25001e5427520cb53d2f833e7e7"
+  },
+  {
+   "case": "37",
+   "mutation": "timestamp",
+   "digest": "ae17a0642c0936d7c7b74a53699d8a56b7ca7f649cc0721f3fc11143486d1e56"
+  },
+  {
+   "case": "37",
+   "mutation": "unknown-field",
+   "digest": "cc31c3bcbb81c0ddd34d6291b4c95e2ecd95f242a7cd65a4ad7fa9636d197933"
+  },
+  {
+   "case": "38",
+   "mutation": "whitespace",
+   "digest": "9e8ead44ed1d57de246161de5cd187f61577afa164579e4bff4ab594a7825207"
+  },
+  {
+   "case": "38",
+   "mutation": "key-order",
+   "digest": "83aaad07e02f5a49e6a03e14ae6e6b53b8bdca31f8dba4f2f5efc44cbd1d036d"
+  },
+  {
+   "case": "38",
+   "mutation": "crlf",
+   "digest": "c3b93d3086d85090611f6470e21928f877ad1c317dcf4dedd81656427b59b149"
+  },
+  {
+   "case": "38",
+   "mutation": "unicode-escape",
+   "digest": "c3b93d3086d85090611f6470e21928f877ad1c317dcf4dedd81656427b59b149"
+  },
+  {
+   "case": "38",
+   "mutation": "delete-field",
+   "digest": "10ca0e13132f9e886a1f3669e57daae7cb2f0a262640a245814540fc860cbcff"
+  },
+  {
+   "case": "38",
+   "mutation": "evidence-byte",
+   "digest": "d176edd8eccc7136a3a2e7adca5ae4a94220bd7acd8214088917bd37a6738579"
+  },
+  {
+   "case": "38",
+   "mutation": "invalid-json",
+   "digest": "edd4060db8ea4b541b890cf288af5e1927fe5df73d1cd768cf155c7521874b18"
+  },
+  {
+   "case": "38",
+   "mutation": "duplicate-key",
+   "digest": "3be78dfc57746626d71b544aee4c9472c314e057d8ce895f910431715ae1fbd8"
+  },
+  {
+   "case": "38",
+   "mutation": "truncate-digest",
+   "digest": "b6ff7c7d6de3162d703d204554b2e73e49654a3e56e14b7919d8e67ddd3dad80"
+  },
+  {
+   "case": "38",
+   "mutation": "blank-string",
+   "digest": "ea11161bdde496a9be71fd4acb627713be70ef03c902f8c3556fc4f9681b757d"
+  },
+  {
+   "case": "38",
+   "mutation": "digest-char",
+   "digest": "b6ff7c7d6de3162d703d204554b2e73e49654a3e56e14b7919d8e67ddd3dad80"
+  },
+  {
+   "case": "38",
+   "mutation": "timestamp",
+   "digest": "b843e25116128ef89485c6b511b24e57d35620ef765a3f5bab877941f3bc0bd5"
+  },
+  {
+   "case": "38",
+   "mutation": "unknown-field",
+   "digest": "de0c6ac7464091c4b8f8f9010a7f160c48f5ca0ecdd33e8ff68efe817a461b32"
+  },
+  {
+   "case": "39",
+   "mutation": "whitespace",
+   "digest": "61335b67644b815b00231f31358d9d62f98f8ec3e877aa7e40c93f744aa76f50"
+  },
+  {
+   "case": "39",
+   "mutation": "key-order",
+   "digest": "06758799bf1130e5d24a9dacbe677d0be9f00685aeca52197c4a39816a424ab5"
+  },
+  {
+   "case": "39",
+   "mutation": "crlf",
+   "digest": "bf1973fc3c2ec1660653d3077a9e293eff386206286c96add05d69bfb938d0cc"
+  },
+  {
+   "case": "39",
+   "mutation": "unicode-escape",
+   "digest": "bf1973fc3c2ec1660653d3077a9e293eff386206286c96add05d69bfb938d0cc"
+  },
+  {
+   "case": "39",
+   "mutation": "delete-field",
+   "digest": "0cc8053cb075253c304fb88365ec9329ea97a6d375b7cfbd4cb541f6cb6d6923"
+  },
+  {
+   "case": "39",
+   "mutation": "evidence-byte",
+   "digest": "7f34271340b690f5b2f20d2cdb7fd10a1fd78f93debec07f6477bda81e3e8108"
+  },
+  {
+   "case": "39",
+   "mutation": "invalid-json",
+   "digest": "3600c602c8655752676decfeeb47608aabc88c336a50c9cb2626ef6091e0f273"
+  },
+  {
+   "case": "39",
+   "mutation": "duplicate-key",
+   "digest": "a330384f6e8cfa456bac38d6015b120dea86ae94eb77580b000a9630cae93a3e"
+  },
+  {
+   "case": "39",
+   "mutation": "truncate-digest",
+   "digest": "9d22c755f59357510280c4395f4075785f483cddc5f3b68f461cddb348ccd618"
+  },
+  {
+   "case": "39",
+   "mutation": "blank-string",
+   "digest": "50d70a2504fee0d6de1676da093c2628c87d3ec2b4f70509de4f700a59878ef0"
+  },
+  {
+   "case": "39",
+   "mutation": "digest-char",
+   "digest": "9d22c755f59357510280c4395f4075785f483cddc5f3b68f461cddb348ccd618"
+  },
+  {
+   "case": "39",
+   "mutation": "timestamp",
+   "digest": "17d6042c9096bbb08b503bd40af77c256ed12ead7d5f5b041e289d078fda2403"
+  },
+  {
+   "case": "39",
+   "mutation": "unknown-field",
+   "digest": "8e33387d8a38def578d1b0edb084a48eb828818d736edca83f9170bd7912b12c"
+  },
+  {
+   "case": "40",
+   "mutation": "whitespace",
+   "digest": "65e56cc3e08e4ef82580d6520b050983a7d3b2cd80093afbd633914042f1faa6"
+  },
+  {
+   "case": "40",
+   "mutation": "key-order",
+   "digest": "515f90e35788223f224dc9b44bf9f71b17cd3dbedfbdb3041a561e6c00ccea85"
+  },
+  {
+   "case": "40",
+   "mutation": "crlf",
+   "digest": "2bd5115975cbedd1731c9cbdcbc21859693271417e555170c70984bf8b5a416e"
+  },
+  {
+   "case": "40",
+   "mutation": "unicode-escape",
+   "digest": "2bd5115975cbedd1731c9cbdcbc21859693271417e555170c70984bf8b5a416e"
+  },
+  {
+   "case": "40",
+   "mutation": "delete-field",
+   "digest": "9eca9b57380d3f09d29db3fee4d7e0fcaffd78460e037b3f06160ef2cc52c6fb"
+  },
+  {
+   "case": "40",
+   "mutation": "evidence-byte",
+   "digest": "b29f7165ad5a8b6ffa779be42a1a6e6e2b162f6f6c0f1721dfd13a86d82ec060"
+  },
+  {
+   "case": "40",
+   "mutation": "invalid-json",
+   "digest": "223bb1721207adb582806472fd9d322799ca2f89518dd277312f58c86bdd2740"
+  },
+  {
+   "case": "40",
+   "mutation": "duplicate-key",
+   "digest": "4d26288b81d7ac869a5ed4d34af87f9782296b9c9423d9a9317b24dfbc21b110"
+  },
+  {
+   "case": "40",
+   "mutation": "truncate-digest",
+   "digest": "748aa58a6e24fd75a87cf00501afd9e1fca523b99638acb0e62cbab587bbd6c6"
+  },
+  {
+   "case": "40",
+   "mutation": "blank-string",
+   "digest": "4461ca373c1923b4adeea641b1bf3ce41085372e10f26d64ca4ff6389985b3df"
+  },
+  {
+   "case": "40",
+   "mutation": "digest-char",
+   "digest": "748aa58a6e24fd75a87cf00501afd9e1fca523b99638acb0e62cbab587bbd6c6"
+  },
+  {
+   "case": "40",
+   "mutation": "timestamp",
+   "digest": "5c8ff98c4f4cd48f7298add2dbcab7f0ca9bf513e002ff5ec92f85b309adbdc5"
+  },
+  {
+   "case": "40",
+   "mutation": "unknown-field",
+   "digest": "242de311690164f7a7e5c6b1e46eb1128a177c81c9b4a5eb27582ebbc27006e5"
+  },
+  {
+   "case": "41",
+   "mutation": "whitespace",
+   "digest": "510653a85b14aca07fac629ab86e5ed071bb36b51ebb9e1c87e037ba3ec0512b"
+  },
+  {
+   "case": "41",
+   "mutation": "key-order",
+   "digest": "c34e15fc5e21b29999818055f6dd37019abd6fad483843749788d1905ca08da9"
+  },
+  {
+   "case": "41",
+   "mutation": "crlf",
+   "digest": "d0aaece3afea25f45344ff718696be77df45016200378ddd3b9e9aafdeb9aeeb"
+  },
+  {
+   "case": "41",
+   "mutation": "unicode-escape",
+   "digest": "d0aaece3afea25f45344ff718696be77df45016200378ddd3b9e9aafdeb9aeeb"
+  },
+  {
+   "case": "41",
+   "mutation": "delete-field",
+   "digest": "e23c74001ac551e1cce861fd2cf61d5a28ed35efd6e7f3564bfa1e6547384c3d"
+  },
+  {
+   "case": "41",
+   "mutation": "evidence-byte",
+   "digest": "35d97dbe59e2e8b661f333c1c7ce28e6fd14a351071781d02c6a9bf937030cd0"
+  },
+  {
+   "case": "41",
+   "mutation": "invalid-json",
+   "digest": "c6ca722ac6489220ece917551a599965e0b897ccd72e32cf8ff127f9f8ac3bcf"
+  },
+  {
+   "case": "41",
+   "mutation": "duplicate-key",
+   "digest": "0b6a3233205cb572410acbbe8509b4b5d36c41aace6156a21f632dcafa342106"
+  },
+  {
+   "case": "41",
+   "mutation": "truncate-digest",
+   "digest": "9b5a5bcec2bb3392f245167a01fce7e0416d560e3307169a272c94e36f75c70b"
+  },
+  {
+   "case": "41",
+   "mutation": "blank-string",
+   "digest": "51c4fe6f1969185dbec003055b203217559f1c9ffe3a6dc144ca0a903a5e5dc7"
+  },
+  {
+   "case": "41",
+   "mutation": "digest-char",
+   "digest": "9b5a5bcec2bb3392f245167a01fce7e0416d560e3307169a272c94e36f75c70b"
+  },
+  {
+   "case": "41",
+   "mutation": "timestamp",
+   "digest": "510943e225ee66f8dccd6fd6fe4758e888a6c54186c8095d34a534011b4ae548"
+  },
+  {
+   "case": "41",
+   "mutation": "unknown-field",
+   "digest": "27f13dd5478a7026299ccc7bd171cc426a097b8fa0468146e29385b2aef8c785"
+  },
+  {
+   "case": "42",
+   "mutation": "whitespace",
+   "digest": "ead052602bcb325df4c2626144d1ba4188119d0f22885d9b3ae85d3c5af4c366"
+  },
+  {
+   "case": "42",
+   "mutation": "key-order",
+   "digest": "eaa05ed8782bbbe9987c5c0eda4875273e03f712e30dd20abbd476a028646e8c"
+  },
+  {
+   "case": "42",
+   "mutation": "crlf",
+   "digest": "8e814aec49aadd1ef67d354114e2457e02a393f2503ebb47f70d2d50e10f3eb1"
+  },
+  {
+   "case": "42",
+   "mutation": "unicode-escape",
+   "digest": "8e814aec49aadd1ef67d354114e2457e02a393f2503ebb47f70d2d50e10f3eb1"
+  },
+  {
+   "case": "42",
+   "mutation": "delete-field",
+   "digest": "2f5af9d07af8e3d3ab78e2984af1859630f81adbde80a882ba2cefd1eb6d5064"
+  },
+  {
+   "case": "42",
+   "mutation": "evidence-byte",
+   "digest": "5b0fd83611b2e6c05bcb84c356ce91e1155f1a8240db4362c06aa114e7a362a2"
+  },
+  {
+   "case": "42",
+   "mutation": "invalid-json",
+   "digest": "0c1b334b619f4b12a739a18f8571eaf31838d7e4d2768a950ee6b8b815be2028"
+  },
+  {
+   "case": "42",
+   "mutation": "duplicate-key",
+   "digest": "e084b9d54395d11721dbbd91553e3ceaf257bd607019fe6cd55b9c402dc637ea"
+  },
+  {
+   "case": "42",
+   "mutation": "truncate-digest",
+   "digest": "501a1ccc5d14d1432ce2cdb49cbc200255d81389f85a2ece65956a3dfd53ce1b"
+  },
+  {
+   "case": "42",
+   "mutation": "blank-string",
+   "digest": "53b4ba6cb49401f6a4c254c436b32843e2fb2b5d6ddd9995115a5383ce6073fa"
+  },
+  {
+   "case": "42",
+   "mutation": "digest-char",
+   "digest": "501a1ccc5d14d1432ce2cdb49cbc200255d81389f85a2ece65956a3dfd53ce1b"
+  },
+  {
+   "case": "42",
+   "mutation": "timestamp",
+   "digest": "69f653bef256e73d48bc8a84f56c2a2e4e7592fc8da4e96b45d34b4e6a329902"
+  },
+  {
+   "case": "42",
+   "mutation": "unknown-field",
+   "digest": "3b98cdb2cd84428ad4a633540dd40cbca645e349a386ea5b2b72a3f527a0540d"
+  },
+  {
+   "case": "43",
+   "mutation": "whitespace",
+   "digest": "ce6b2316f8a109b84adc65c2c1c0968b225b5504e4959c9c46f6ad8aba5d184d"
+  },
+  {
+   "case": "43",
+   "mutation": "key-order",
+   "digest": "0f63cce714d33320b53481102ca75dcd1a78590391906c8d2b145e3d4f5afb55"
+  },
+  {
+   "case": "43",
+   "mutation": "crlf",
+   "digest": "76e5d8c1c8aaab400321a25c8ce299062b51079c9483786993dfb04cebf54746"
+  },
+  {
+   "case": "43",
+   "mutation": "unicode-escape",
+   "digest": "76e5d8c1c8aaab400321a25c8ce299062b51079c9483786993dfb04cebf54746"
+  },
+  {
+   "case": "43",
+   "mutation": "delete-field",
+   "digest": "86949ae0edade662539c88b3fe3cd36b4f05711ad9bbdbf4343c25a5e94f2e09"
+  },
+  {
+   "case": "43",
+   "mutation": "evidence-byte",
+   "digest": "2df4eab13114dc5df1c43f4b5fa934fbfe013257ecbfaf65deb950c92d2b5a63"
+  },
+  {
+   "case": "43",
+   "mutation": "invalid-json",
+   "digest": "dc01d64337893468786861b9dfa576fd76e7b3a61df287b9fbf01aaaf3b3df39"
+  },
+  {
+   "case": "43",
+   "mutation": "duplicate-key",
+   "digest": "adacf90b9ffcf138ad63a236e9398b2af58d3029784e6b9c898bf6df302b7f05"
+  },
+  {
+   "case": "43",
+   "mutation": "truncate-digest",
+   "digest": "e2fb3863569ada45791a07849459802978ea95fb4522be587f726c21b026d965"
+  },
+  {
+   "case": "43",
+   "mutation": "blank-string",
+   "digest": "76a691785c5b1b28a68743aa14eeb8dd9f8a10ee4b4dd2995d68dff6f1439c3b"
+  },
+  {
+   "case": "43",
+   "mutation": "digest-char",
+   "digest": "e2fb3863569ada45791a07849459802978ea95fb4522be587f726c21b026d965"
+  },
+  {
+   "case": "43",
+   "mutation": "timestamp",
+   "digest": "7243ae8b2fbba219a5dadfa448255ed995d5fa06c1d76d85ed7f7b26cedbb9e1"
+  },
+  {
+   "case": "43",
+   "mutation": "unknown-field",
+   "digest": "be9450924b39f45ba3b41b12e46c3a892384bce2606de5e4447e07473a45e67b"
+  },
+  {
+   "case": "44",
+   "mutation": "whitespace",
+   "digest": "7c48d58bf7b2e703458687b0e85d8be556f50d5f72de71fa16a1cbca7d26a900"
+  },
+  {
+   "case": "44",
+   "mutation": "key-order",
+   "digest": "acc9c21c1c196f4fc7a4227e3be5d7e71957596297deb22c5e9f0534d3fa4df0"
+  },
+  {
+   "case": "44",
+   "mutation": "crlf",
+   "digest": "b96bef5bc9ab300722ffbea275ab2ab467975802b53f00c56d2795b7743487d4"
+  },
+  {
+   "case": "44",
+   "mutation": "unicode-escape",
+   "digest": "b96bef5bc9ab300722ffbea275ab2ab467975802b53f00c56d2795b7743487d4"
+  },
+  {
+   "case": "44",
+   "mutation": "delete-field",
+   "digest": "5b55a00d3fedac358ad0ae5aa8828f52d5ed87fd2d8b6c06abc1eac67d070415"
+  },
+  {
+   "case": "44",
+   "mutation": "evidence-byte",
+   "digest": "473cd8b8bfb50164a1750b6b17f78daf0f7cd6f26207f365daaa138fcdcb8eb7"
+  },
+  {
+   "case": "44",
+   "mutation": "invalid-json",
+   "digest": "837992385e05a0ca89153a3969329bf66ee85a77c01518736733540db3d4df75"
+  },
+  {
+   "case": "44",
+   "mutation": "duplicate-key",
+   "digest": "aedab07ddaacbb13d3080bef85a87562820acc8263d24c6f3227bd7a83f262dc"
+  },
+  {
+   "case": "44",
+   "mutation": "truncate-digest",
+   "digest": "caa829e28e50516139a0826bbaa3b270b6a6bf3daacc8b097e2c890da37c3b8a"
+  },
+  {
+   "case": "44",
+   "mutation": "blank-string",
+   "digest": "7ce838fbaa432e9712743a9c504472ed3b4aacfb0f0a0624a1f46d6b0d611f8b"
+  },
+  {
+   "case": "44",
+   "mutation": "digest-char",
+   "digest": "caa829e28e50516139a0826bbaa3b270b6a6bf3daacc8b097e2c890da37c3b8a"
+  },
+  {
+   "case": "44",
+   "mutation": "timestamp",
+   "digest": "e4897f20d92131115f728a57f33128ea44bd75c667869c28e66956291b1f4882"
+  },
+  {
+   "case": "44",
+   "mutation": "unknown-field",
+   "digest": "492400f44a0d2b38a34cd01fc8f1f6ddab9762de3452f3043a8b948bd87cb9c5"
+  },
+  {
+   "case": "45",
+   "mutation": "whitespace",
+   "digest": "3a3950c0c79f2449fa22fad3ef106218dc409bfd1a0ea953e16b87f5a60691f2"
+  },
+  {
+   "case": "45",
+   "mutation": "key-order",
+   "digest": "066d796fdd0c5b2a46ae166f653056d23f49b99a1c690381734600f1901f3c88"
+  },
+  {
+   "case": "45",
+   "mutation": "crlf",
+   "digest": "9af05030dbe9ae78e4b1ffb2d2ae384ff6e6680176b7cc45857ffdcf688bcafc"
+  },
+  {
+   "case": "45",
+   "mutation": "unicode-escape",
+   "digest": "9af05030dbe9ae78e4b1ffb2d2ae384ff6e6680176b7cc45857ffdcf688bcafc"
+  },
+  {
+   "case": "45",
+   "mutation": "delete-field",
+   "digest": "f28a200c8b76ac0542ce763f2bae6e8c14cbdbeb4faedac151813aab6b0ce8dd"
+  },
+  {
+   "case": "45",
+   "mutation": "evidence-byte",
+   "digest": "56170683363986fb76112ac933f9dbceaf27d7775a21a7ee653621c3f8b8f655"
+  },
+  {
+   "case": "45",
+   "mutation": "invalid-json",
+   "digest": "cc4366813b545048d1dd5bc8de09a469f7e6f7fd9dd7bbf96a7e21045b9e69a1"
+  },
+  {
+   "case": "45",
+   "mutation": "duplicate-key",
+   "digest": "242a3450ea533fcfc6963c51a0473a8173f9ede3ad5fc82518e3b17d3648c99b"
+  },
+  {
+   "case": "45",
+   "mutation": "truncate-digest",
+   "digest": "6e9a639786da14c4317a0cfb4ebe71d6cf8b4f709fc7df7d5dfd9138ddcdf607"
+  },
+  {
+   "case": "45",
+   "mutation": "blank-string",
+   "digest": "f502a063609e23c25f4ca2019956ef8a13e46fa065e1a70b8b5abf0991cc3779"
+  },
+  {
+   "case": "45",
+   "mutation": "digest-char",
+   "digest": "6e9a639786da14c4317a0cfb4ebe71d6cf8b4f709fc7df7d5dfd9138ddcdf607"
+  },
+  {
+   "case": "45",
+   "mutation": "timestamp",
+   "digest": "c753f7dd9c6c089a1652137222d03a62d3dd412740baafa62b8c70afb54d5c3f"
+  },
+  {
+   "case": "45",
+   "mutation": "unknown-field",
+   "digest": "6d134b072a7272bbaad02bb74fc0f041c8294d48caee2bca7ac5b1b64063d110"
+  },
+  {
+   "case": "46",
+   "mutation": "whitespace",
+   "digest": "1c3642b5e28679c4da4a0b14d881e7ebe663b4739737349ee4ceadbd66f8b4a5"
+  },
+  {
+   "case": "46",
+   "mutation": "key-order",
+   "digest": "b6aab760ad006d17835244677b33665fbee3faa7341e71e45481257f0f97a6e6"
+  },
+  {
+   "case": "46",
+   "mutation": "crlf",
+   "digest": "3180f188b3a03fa0c761e50104b96b843f9ac201d62b60402047e460907f66cd"
+  },
+  {
+   "case": "46",
+   "mutation": "unicode-escape",
+   "digest": "3180f188b3a03fa0c761e50104b96b843f9ac201d62b60402047e460907f66cd"
+  },
+  {
+   "case": "46",
+   "mutation": "delete-field",
+   "digest": "0e768752fcf2029ab9b6e8d5d6eca733bfbfd26eaed9d56d22c698069482f04e"
+  },
+  {
+   "case": "46",
+   "mutation": "evidence-byte",
+   "digest": "e5db14da3cce696be9b1ba02866a3ea87f2ee9f3c6aaf33fc62962f839a0953e"
+  },
+  {
+   "case": "46",
+   "mutation": "invalid-json",
+   "digest": "5d60147907f2555f65b73bc6dbe82e696d5322fb48dcc1ec64ddddad74a5281d"
+  },
+  {
+   "case": "46",
+   "mutation": "duplicate-key",
+   "digest": "9e9dcaeefb5549fd22d57cb3321317e10cdb54173874ce2938b2cfee0cb7dfb4"
+  },
+  {
+   "case": "46",
+   "mutation": "truncate-digest",
+   "digest": "f87abc3de9c2e7e754ebd68d174da56b84bf6f82f5ea745c35f7c98b84c33ab8"
+  },
+  {
+   "case": "46",
+   "mutation": "blank-string",
+   "digest": "7f4e26be687846d885f6103ad17611292a82169560a310a1a16d46690893a916"
+  },
+  {
+   "case": "46",
+   "mutation": "digest-char",
+   "digest": "f87abc3de9c2e7e754ebd68d174da56b84bf6f82f5ea745c35f7c98b84c33ab8"
+  },
+  {
+   "case": "46",
+   "mutation": "timestamp",
+   "digest": "1d745210ee9684fe86699ea6e2de23651f74cc5bd8304991f6d2e248ffe1c69c"
+  },
+  {
+   "case": "46",
+   "mutation": "unknown-field",
+   "digest": "f238f7c50ee50730d7cbe07c7194929cb0e231f6620d58bedbdb798d465a8f2a"
+  },
+  {
+   "case": "47",
+   "mutation": "whitespace",
+   "digest": "49cfc6750e8e326cebe02eb3f84e9e57154679c1f53e9016c5fbb34e25caef2e"
+  },
+  {
+   "case": "47",
+   "mutation": "key-order",
+   "digest": "8a40ae5a5f01ab173949753f5f79bc174e3c4b6ef3cdeafb825e195ff5661a2f"
+  },
+  {
+   "case": "47",
+   "mutation": "crlf",
+   "digest": "916db9349e38a17f4e62984276e887d5d1f4e03405fe7867456024407d88c448"
+  },
+  {
+   "case": "47",
+   "mutation": "unicode-escape",
+   "digest": "916db9349e38a17f4e62984276e887d5d1f4e03405fe7867456024407d88c448"
+  },
+  {
+   "case": "47",
+   "mutation": "delete-field",
+   "digest": "c0df2ecd4964290ca31735753238fabf33ed9b75964bd7b4c858080c05601c97"
+  },
+  {
+   "case": "47",
+   "mutation": "evidence-byte",
+   "digest": "9201fd533300a186f27979adfc576ffa209161f0cf354a6c8f2d02a4cb4d9670"
+  },
+  {
+   "case": "47",
+   "mutation": "invalid-json",
+   "digest": "047b97366eaa99601626e54cfaf4447b96e72d0aca16debf15140886f32f6974"
+  },
+  {
+   "case": "47",
+   "mutation": "duplicate-key",
+   "digest": "2dca9dce3b0da527e4bde11ec4d6d07519bb6b1694a221ca4ef7770088986e8e"
+  },
+  {
+   "case": "47",
+   "mutation": "truncate-digest",
+   "digest": "9350013aa78f370bce7c444dd712a10d10e8c3285dd5d51eefde90f6ea0dde12"
+  },
+  {
+   "case": "47",
+   "mutation": "blank-string",
+   "digest": "bc99535bdd893c2233379d5da2d8e345891ac26987d8e99f3c603a17d0268dc9"
+  },
+  {
+   "case": "47",
+   "mutation": "digest-char",
+   "digest": "9350013aa78f370bce7c444dd712a10d10e8c3285dd5d51eefde90f6ea0dde12"
+  },
+  {
+   "case": "47",
+   "mutation": "timestamp",
+   "digest": "55265f143b815fa329498333a4981378b75556f9253e6f771ee06765cd61d23c"
+  },
+  {
+   "case": "47",
+   "mutation": "unknown-field",
+   "digest": "142a5a649beb99ead9ff96221465668cfbdb2959af864fdcf7f67b1b938f8502"
+  },
+  {
+   "case": "48",
+   "mutation": "whitespace",
+   "digest": "8e8f31d6fd9c4d69e325fdf6316688c14f504e80c1e48e0533ba7c978604960b"
+  },
+  {
+   "case": "48",
+   "mutation": "key-order",
+   "digest": "09b30cb7f9bf065027e32829c7041a3bf7a04de2f94bd3b20110a705eef581e3"
+  },
+  {
+   "case": "48",
+   "mutation": "crlf",
+   "digest": "a7c4ce89c394aaa1a630834b148ac4537ded999e6751a45b0a2eee7425d1ebed"
+  },
+  {
+   "case": "48",
+   "mutation": "unicode-escape",
+   "digest": "a7c4ce89c394aaa1a630834b148ac4537ded999e6751a45b0a2eee7425d1ebed"
+  },
+  {
+   "case": "48",
+   "mutation": "delete-field",
+   "digest": "1ff2d8cccd502aeb42ad10e889c4c017a12ef43b8c15f9ca1bfc232251db7331"
+  },
+  {
+   "case": "48",
+   "mutation": "evidence-byte",
+   "digest": "f4b026bbb5e7b21bae252c8ee5aeab7bb221b213691b82004045dcdfb89ede46"
+  },
+  {
+   "case": "48",
+   "mutation": "invalid-json",
+   "digest": "311e65c28bcca5493f4269c054a505783213dea4448fae6754d5426064530705"
+  },
+  {
+   "case": "48",
+   "mutation": "duplicate-key",
+   "digest": "2f588c0d8242aa7145a52b7eeccbfb4665f76ac43c5824a49faaf5922bdb78e3"
+  },
+  {
+   "case": "48",
+   "mutation": "truncate-digest",
+   "digest": "3f7c90c569266371329b69410fbc393cefce487629277db9903e9c61bdcdb4c1"
+  },
+  {
+   "case": "48",
+   "mutation": "blank-string",
+   "digest": "82c6992c2800671e2908b1b18df369ae096a3bebb5e6437369f6afbf3ffb0b6c"
+  },
+  {
+   "case": "48",
+   "mutation": "digest-char",
+   "digest": "3f7c90c569266371329b69410fbc393cefce487629277db9903e9c61bdcdb4c1"
+  },
+  {
+   "case": "48",
+   "mutation": "timestamp",
+   "digest": "473194946784cd0f68ac1764abd358cb17e2d32a13251a22930c496fd630de91"
+  },
+  {
+   "case": "48",
+   "mutation": "unknown-field",
+   "digest": "f88891fe74c1eba62527bd234c94aa65da052246a5dec4a00f22e74447d7c891"
+  },
+  {
+   "case": "49",
+   "mutation": "whitespace",
+   "digest": "7d104344033ea916097e0ca9bc73405538f446dec2c67d67149c4f0fc2cad4f1"
+  },
+  {
+   "case": "49",
+   "mutation": "key-order",
+   "digest": "fba881e4692a759bbc61af4d87434b00075be27201e956aa290c79c6b8eb1b1b"
+  },
+  {
+   "case": "49",
+   "mutation": "crlf",
+   "digest": "d3fb1f9ccfbe4d00ac4a28733f22ef898dc5f9c5bd86ff4d205aa7334a855158"
+  },
+  {
+   "case": "49",
+   "mutation": "unicode-escape",
+   "digest": "d3fb1f9ccfbe4d00ac4a28733f22ef898dc5f9c5bd86ff4d205aa7334a855158"
+  },
+  {
+   "case": "49",
+   "mutation": "delete-field",
+   "digest": "a7d362c8c2be099e03c55bd69d950a1e2a6a09162e05ae381e7f41b1d699b065"
+  },
+  {
+   "case": "49",
+   "mutation": "evidence-byte",
+   "digest": "1018993a7166403d01899cfba71d0160d39a1f4acdf007ae873ff2a85aad5561"
+  },
+  {
+   "case": "49",
+   "mutation": "invalid-json",
+   "digest": "9daec0091727c12fae32ad3365b2b7b722fc9d60aca4424c17bc293323585200"
+  },
+  {
+   "case": "49",
+   "mutation": "duplicate-key",
+   "digest": "a253d401b1737f89d3880cd79ae9df7e53180a3519451113194f228acceb45eb"
+  },
+  {
+   "case": "49",
+   "mutation": "truncate-digest",
+   "digest": "db8c6ebc4abd4bc2457f4d0a0c3443203065590684308de5ab5c41f44276a00f"
+  },
+  {
+   "case": "49",
+   "mutation": "blank-string",
+   "digest": "21ae4c9e6f848eb60d134c777041e429893ca2bde08c55be4a528925dc91501c"
+  },
+  {
+   "case": "49",
+   "mutation": "digest-char",
+   "digest": "db8c6ebc4abd4bc2457f4d0a0c3443203065590684308de5ab5c41f44276a00f"
+  },
+  {
+   "case": "49",
+   "mutation": "timestamp",
+   "digest": "616bcb97ef1c621be3e67de5dd84f86ba7d1e5450df77c7d0a9cb0fc2464f448"
+  },
+  {
+   "case": "49",
+   "mutation": "unknown-field",
+   "digest": "3c88240701bb18766db08325dae9aafc4c790858d522ffc5770515b2542f18ea"
+  },
+  {
+   "case": "50",
+   "mutation": "whitespace",
+   "digest": "60faed35973650d0503f34dad914baf847f8835f2012300d7a2bb0007e6e230a"
+  },
+  {
+   "case": "50",
+   "mutation": "key-order",
+   "digest": "6cf39de6d69c61d47dbb9796483b421a57140d3d7460baf1c33ef89058db7672"
+  },
+  {
+   "case": "50",
+   "mutation": "crlf",
+   "digest": "f22517e3fcb5e9ce7db9cfdb1e2ce01ed405e64eaf3e571c222e9140d2971c8e"
+  },
+  {
+   "case": "50",
+   "mutation": "unicode-escape",
+   "digest": "f22517e3fcb5e9ce7db9cfdb1e2ce01ed405e64eaf3e571c222e9140d2971c8e"
+  },
+  {
+   "case": "50",
+   "mutation": "delete-field",
+   "digest": "c3d1da562bf17a6005c2b5d8453e6727ee6a25cb378590c37b578736c593eba7"
+  },
+  {
+   "case": "50",
+   "mutation": "evidence-byte",
+   "digest": "b8d40235a13fd1c87c8d29dcaa668155e9d53c437e034061fb78d499a0d6b1e8"
+  },
+  {
+   "case": "50",
+   "mutation": "invalid-json",
+   "digest": "59be15229fa1439a949815ed68bd59465adf051b8e9dab2a4da2b73028b2cee8"
+  },
+  {
+   "case": "50",
+   "mutation": "duplicate-key",
+   "digest": "74a45c0f409911d914cc0f75a73784fde9641a0a3d9739a4e344c2672636247b"
+  },
+  {
+   "case": "50",
+   "mutation": "truncate-digest",
+   "digest": "bab42da33b2a69849c2b68c917f92764d35d0259d4e918973f72326ed6f7d71a"
+  },
+  {
+   "case": "50",
+   "mutation": "blank-string",
+   "digest": "f0b76a8733f484f3c6ad2f138852cfe8dd23006a2a3d39eea24f6e23ab65e076"
+  },
+  {
+   "case": "50",
+   "mutation": "digest-char",
+   "digest": "bab42da33b2a69849c2b68c917f92764d35d0259d4e918973f72326ed6f7d71a"
+  },
+  {
+   "case": "50",
+   "mutation": "timestamp",
+   "digest": "2f05e31ecb50d62db9bd2d3318b26adf548d22e432e1a2bbbf811d61f041f388"
+  },
+  {
+   "case": "50",
+   "mutation": "unknown-field",
+   "digest": "23faf1323025d97e96486bee43d364f983ce4fd444ecaee2fcf638ee42ee4e76"
+  },
+  {
+   "case": "51",
+   "mutation": "whitespace",
+   "digest": "7f5d78b40e8c256ceb2219931b31575e1a5ad014b77a7c517aaf08de1318e8da"
+  },
+  {
+   "case": "51",
+   "mutation": "key-order",
+   "digest": "492969e23ec7c4401874de3e83b277449a605a4543286a54d504a9179ddc70f0"
+  },
+  {
+   "case": "51",
+   "mutation": "crlf",
+   "digest": "dca2a82d0cb41220b045fa74ede4431ec51a97f3b424d3b6187c8c48682e1238"
+  },
+  {
+   "case": "51",
+   "mutation": "unicode-escape",
+   "digest": "dca2a82d0cb41220b045fa74ede4431ec51a97f3b424d3b6187c8c48682e1238"
+  },
+  {
+   "case": "51",
+   "mutation": "delete-field",
+   "digest": "5cc4f0e51d303107384b56d281fa4062d629c893ae9e2894c4d61dc42d477a96"
+  },
+  {
+   "case": "51",
+   "mutation": "evidence-byte",
+   "digest": "36bdcf89fdd49762cc951802bcdfb2ed69182ada313a58fb4603006847595aef"
+  },
+  {
+   "case": "51",
+   "mutation": "invalid-json",
+   "digest": "a50fea6f32eddfb99c4644224c6248558c3699599de8fadea6f7815c64acd7ed"
+  },
+  {
+   "case": "51",
+   "mutation": "duplicate-key",
+   "digest": "b3bc26b19b6b85753bb77f769c40363c2b988a325fc27c5fb17597dd10e7a31e"
+  },
+  {
+   "case": "51",
+   "mutation": "truncate-digest",
+   "digest": "3004c9635466c07d833fd0afe08dee594fa02ed277727ea93e0642570db9b8c1"
+  },
+  {
+   "case": "51",
+   "mutation": "blank-string",
+   "digest": "ecf59b73a48ca55c827e4c7a185b96f9ea87fe206dd6b7b17ffe1accca1bc30a"
+  },
+  {
+   "case": "51",
+   "mutation": "digest-char",
+   "digest": "3004c9635466c07d833fd0afe08dee594fa02ed277727ea93e0642570db9b8c1"
+  },
+  {
+   "case": "51",
+   "mutation": "timestamp",
+   "digest": "e7bc5c5fa2c6c72bec9139232f5c4b96823102ccb8f953a081ab72f6daeaea99"
+  },
+  {
+   "case": "51",
+   "mutation": "unknown-field",
+   "digest": "e9182e12b9569947432679f8d4bafb7f67a071973b62f464807e81bbb2cc9953"
+  },
+  {
+   "case": "52",
+   "mutation": "whitespace",
+   "digest": "6d7d1567737fee1b609dc8afdb9246b81d4723e359c276c3fd1e459f53103f5e"
+  },
+  {
+   "case": "52",
+   "mutation": "key-order",
+   "digest": "5bbb24b310e146a4c15de82fa0a0a6bcd95b9a690c95152a44c8dacc674b198e"
+  },
+  {
+   "case": "52",
+   "mutation": "crlf",
+   "digest": "d111498c3ae448e6e5c662dc659434ddd84805c0ad06c91a390c154178ff0a8a"
+  },
+  {
+   "case": "52",
+   "mutation": "unicode-escape",
+   "digest": "d111498c3ae448e6e5c662dc659434ddd84805c0ad06c91a390c154178ff0a8a"
+  },
+  {
+   "case": "52",
+   "mutation": "delete-field",
+   "digest": "20835d68f784f56e1ea93aa4099c279fe44cb191825f365043e19c43de66af10"
+  },
+  {
+   "case": "52",
+   "mutation": "evidence-byte",
+   "digest": "ea5a7c7da6e9c5b1e51fb839248997d3c469db850bf55ced9564b71cc5747a6c"
+  },
+  {
+   "case": "52",
+   "mutation": "invalid-json",
+   "digest": "ead3af95efef2e1dd07d6e3db8b48567886b49cd0c4d947ca85e2088f447e4ac"
+  },
+  {
+   "case": "52",
+   "mutation": "duplicate-key",
+   "digest": "388c34ed8efa8a20c12f9986184e2ac8ba9194288b70433219dbd03cc81b7ef4"
+  },
+  {
+   "case": "52",
+   "mutation": "truncate-digest",
+   "digest": "16fed16fe4ccc47e4a4c8d94b05f34f0fefc70d4fc06f57e774f6fdd33633255"
+  },
+  {
+   "case": "52",
+   "mutation": "blank-string",
+   "digest": "f3eb0a1d384c89f7d6101514729ebcb46f7934038d50e2a93cc4c385ea1bd676"
+  },
+  {
+   "case": "52",
+   "mutation": "digest-char",
+   "digest": "16fed16fe4ccc47e4a4c8d94b05f34f0fefc70d4fc06f57e774f6fdd33633255"
+  },
+  {
+   "case": "52",
+   "mutation": "timestamp",
+   "digest": "36929af89ba43bfd711c6faf8f4c8d3857a816018381d1f6c86848c839997dde"
+  },
+  {
+   "case": "52",
+   "mutation": "unknown-field",
+   "digest": "5c47e9806c5a348d4fe0c976cd46cbae9a95926f7e514f1e83f08bec108ac2ce"
+  },
+  {
+   "case": "53",
+   "mutation": "whitespace",
+   "digest": "b0b4de3e1150f2d0f08a8f73299b482bf4963d850c17483aa0ee4323c7cd4780"
+  },
+  {
+   "case": "53",
+   "mutation": "key-order",
+   "digest": "cfd3d4670983ed743f1ff59cbf80eb9176cf3edd7a82476568d26f077a4a80ad"
+  },
+  {
+   "case": "53",
+   "mutation": "crlf",
+   "digest": "66c0d251a99b0fb527cbab59ab9bb2fea38ec624b73ce4d19844e0ee4ec51bb2"
+  },
+  {
+   "case": "53",
+   "mutation": "unicode-escape",
+   "digest": "66c0d251a99b0fb527cbab59ab9bb2fea38ec624b73ce4d19844e0ee4ec51bb2"
+  },
+  {
+   "case": "53",
+   "mutation": "delete-field",
+   "digest": "73a2b13ceef89d842a0fa1b6441910f01601242fa1ed742d683c35bbaf1fdfc6"
+  },
+  {
+   "case": "53",
+   "mutation": "evidence-byte",
+   "digest": "4a25a19ddcd4b4d13c443628bc034fd9a16b2a4cc11feb845f3a7f8b22102731"
+  },
+  {
+   "case": "53",
+   "mutation": "invalid-json",
+   "digest": "42d2027b6ead9a52b7e98244b9826aa735e404338fdbde8919eeb0a3b018f852"
+  },
+  {
+   "case": "53",
+   "mutation": "duplicate-key",
+   "digest": "c711de50339822d0cfa0416d20aa5c0da6add011a12f29e7285e8a23ac7ab70a"
+  },
+  {
+   "case": "53",
+   "mutation": "truncate-digest",
+   "digest": "bf7fe1bacd91e5bce72f48f623424ae9afe798efa0b89cb2b86e061f52b78d00"
+  },
+  {
+   "case": "53",
+   "mutation": "blank-string",
+   "digest": "b668db2d6b0cb8f7be9f35aa17f4dc837a233404ee602fbbbac3e3b986158a1f"
+  },
+  {
+   "case": "53",
+   "mutation": "digest-char",
+   "digest": "bf7fe1bacd91e5bce72f48f623424ae9afe798efa0b89cb2b86e061f52b78d00"
+  },
+  {
+   "case": "53",
+   "mutation": "timestamp",
+   "digest": "16cb94b8455fec52f7f81db026d7f164bca7d98c128fdf8d958d66be7d69de01"
+  },
+  {
+   "case": "53",
+   "mutation": "unknown-field",
+   "digest": "5dd48b1f666c603051a1a7debb6aaf186c7c9050e2ccb90f9056be47be080c4d"
+  },
+  {
+   "case": "54",
+   "mutation": "whitespace",
+   "digest": "3130a77332dd489a9335a563f7d6d53d7d8c81d6d6e4aa7c915d115a817f61ef"
+  },
+  {
+   "case": "54",
+   "mutation": "key-order",
+   "digest": "d7e0f95505b434efe86196566d8f77c8bbfe232abd863fd1fbba2e890e5ed2ab"
+  },
+  {
+   "case": "54",
+   "mutation": "crlf",
+   "digest": "f095fe42e264f75fd05e2b9a00cf1c82da3d7bb0be696601549a78bec32e5afc"
+  },
+  {
+   "case": "54",
+   "mutation": "unicode-escape",
+   "digest": "f095fe42e264f75fd05e2b9a00cf1c82da3d7bb0be696601549a78bec32e5afc"
+  },
+  {
+   "case": "54",
+   "mutation": "delete-field",
+   "digest": "e1c545219ce1a6178b95544eff40d57e151bf85b1fdd358ef016b7f2fab92cb9"
+  },
+  {
+   "case": "54",
+   "mutation": "evidence-byte",
+   "digest": "f2f169e8117fb4a0a2f0a393f114a1e3e679841bfc224caf80e0c886f4bd782c"
+  },
+  {
+   "case": "54",
+   "mutation": "invalid-json",
+   "digest": "38eb7756d2d57b13a1031d750ec9e5225b00f71789a5e163dd50196c7176048c"
+  },
+  {
+   "case": "54",
+   "mutation": "duplicate-key",
+   "digest": "febb3959c063f628990e3e9e712c3298bcbf1017f8fdb37fd6b7fce8868b0406"
+  },
+  {
+   "case": "54",
+   "mutation": "truncate-digest",
+   "digest": "0a845f523e24e9811c3bef71da8332868135ba5fa0285b9754e981fdfe31b3d5"
+  },
+  {
+   "case": "54",
+   "mutation": "blank-string",
+   "digest": "270646f2ebc3cf931739e89094403691eb431b7cf39d2de928e4ea3f211ddf3a"
+  },
+  {
+   "case": "54",
+   "mutation": "digest-char",
+   "digest": "0a845f523e24e9811c3bef71da8332868135ba5fa0285b9754e981fdfe31b3d5"
+  },
+  {
+   "case": "54",
+   "mutation": "timestamp",
+   "digest": "962bbd8e5ecdcc9a3a47590b6a3eb06019caeff94b03df917586f68e42a835a5"
+  },
+  {
+   "case": "54",
+   "mutation": "unknown-field",
+   "digest": "092b83e2cd68e076910b6f7e4ff1464b9feb2c2e1002eaf76795981229ee8b62"
+  },
+  {
+   "case": "55",
+   "mutation": "whitespace",
+   "digest": "c63bf259b8f318fc41899df9a94c0ac6ed6161336da138057269ddd8d5b2826d"
+  },
+  {
+   "case": "55",
+   "mutation": "key-order",
+   "digest": "6e7cfacc740f838b7b293de077aab1a34fb5963fd095d6a8c555e4deea7d20bd"
+  },
+  {
+   "case": "55",
+   "mutation": "crlf",
+   "digest": "b40d9f5862edc05f4e8f876768f5da37496f5d8088a19f313e410ea893e1b8ea"
+  },
+  {
+   "case": "55",
+   "mutation": "unicode-escape",
+   "digest": "b40d9f5862edc05f4e8f876768f5da37496f5d8088a19f313e410ea893e1b8ea"
+  },
+  {
+   "case": "55",
+   "mutation": "delete-field",
+   "digest": "531e7bbfc98b9a2c31f47b3bc5b6352989d2394e6ac55e0b26e9cc23a3ed911f"
+  },
+  {
+   "case": "55",
+   "mutation": "evidence-byte",
+   "digest": "65da31d8547a76759c61228ea10e55030751e84c07cf23a78ae8056649e0573c"
+  },
+  {
+   "case": "55",
+   "mutation": "invalid-json",
+   "digest": "176424b10d341981fbc984ddc21f56ef1b87852d9be829edff7e4b8eba6e9b2b"
+  },
+  {
+   "case": "55",
+   "mutation": "duplicate-key",
+   "digest": "b3a531000aae0aaedb33550410340f7c074c5463f5dd72faa0d4989196cc8d5e"
+  },
+  {
+   "case": "55",
+   "mutation": "truncate-digest",
+   "digest": "826d6aaec9bbaca802c69778ff7bcaac70ccf63aac31f261bb64f95d877756d5"
+  },
+  {
+   "case": "55",
+   "mutation": "blank-string",
+   "digest": "3b83c4f8bf0ac5a9b61fc10bcce7d08ce842c7e02752d304ee80214c0567bdc1"
+  },
+  {
+   "case": "55",
+   "mutation": "digest-char",
+   "digest": "826d6aaec9bbaca802c69778ff7bcaac70ccf63aac31f261bb64f95d877756d5"
+  },
+  {
+   "case": "55",
+   "mutation": "timestamp",
+   "digest": "fa89257d05b58437e55802d05d8f606b35df0a390300d7b9955431dd61ba7ba2"
+  },
+  {
+   "case": "55",
+   "mutation": "unknown-field",
+   "digest": "2ea3c3c87a0135e1d12bb3593378f0e9588b9117839dad395e12c53cd60ae523"
+  },
+  {
+   "case": "56",
+   "mutation": "whitespace",
+   "digest": "1817e4cc2a06a25dcf011c2b127bd297840c1d018d835af2d43f68d5659a59dc"
+  },
+  {
+   "case": "56",
+   "mutation": "key-order",
+   "digest": "36f181eb67480ee2067a30883e88df2ea0af50e372c39cf6a8e51910ffe61e62"
+  },
+  {
+   "case": "56",
+   "mutation": "crlf",
+   "digest": "2ca12c29183c49a5ad3e926225383af089b52b176099c910819af724e1b891d3"
+  },
+  {
+   "case": "56",
+   "mutation": "unicode-escape",
+   "digest": "2ca12c29183c49a5ad3e926225383af089b52b176099c910819af724e1b891d3"
+  },
+  {
+   "case": "56",
+   "mutation": "delete-field",
+   "digest": "264adb366bd9511be0d7be8d36bb7718383a69da37abb252af3da37930d433d7"
+  },
+  {
+   "case": "56",
+   "mutation": "evidence-byte",
+   "digest": "30a421540b578a64b4f10f28b98c737e32dc09fafaefad0fe276458d3d712942"
+  },
+  {
+   "case": "56",
+   "mutation": "invalid-json",
+   "digest": "deb489af27ec453114161c5cd73f66e298f47ab3600bd5e503acaf2733c3d7a4"
+  },
+  {
+   "case": "56",
+   "mutation": "duplicate-key",
+   "digest": "661e724935921e64bdc5f5336d252918f22f70ea0e0c97b7e7ffcdd94ce6a395"
+  },
+  {
+   "case": "56",
+   "mutation": "truncate-digest",
+   "digest": "e7fef46b922e5cfdc11a8f2b6ca1022143c0d8d1aeed7d689061620b6e42fc02"
+  },
+  {
+   "case": "56",
+   "mutation": "blank-string",
+   "digest": "b557127cfca447cf535661994e262f456d1d40e90cbb316f8fb542d83c15ed0a"
+  },
+  {
+   "case": "56",
+   "mutation": "digest-char",
+   "digest": "e7fef46b922e5cfdc11a8f2b6ca1022143c0d8d1aeed7d689061620b6e42fc02"
+  },
+  {
+   "case": "56",
+   "mutation": "timestamp",
+   "digest": "b32fc5a1820864bd0f099d605242f87bb21e5ff571cbd570092039032a1fed6f"
+  },
+  {
+   "case": "56",
+   "mutation": "unknown-field",
+   "digest": "6b349e29be92f29ed6c18be16d6cfb4dd805beda09c189afdd697e861a1de602"
+  },
+  {
+   "case": "57",
+   "mutation": "whitespace",
+   "digest": "af7392d2346faa3e711188691555ce514317a566d561dcc046b0d973789391fc"
+  },
+  {
+   "case": "57",
+   "mutation": "key-order",
+   "digest": "45d283a92969e10dffaa8e52b61577631970d171739b2b3e0f66fc6f63939f22"
+  },
+  {
+   "case": "57",
+   "mutation": "crlf",
+   "digest": "749d4122be2154c8db711701262bc0e9d6f55ec709cb163b38dc9395f4bb538a"
+  },
+  {
+   "case": "57",
+   "mutation": "unicode-escape",
+   "digest": "749d4122be2154c8db711701262bc0e9d6f55ec709cb163b38dc9395f4bb538a"
+  },
+  {
+   "case": "57",
+   "mutation": "delete-field",
+   "digest": "4280701c8f7c605ff741d403168002c26d0c38b6abacd21958fb9cd97a081060"
+  },
+  {
+   "case": "57",
+   "mutation": "evidence-byte",
+   "digest": "e9615661779c27b25ce296f27d7f18f0b853bf4210ba6a8fb35afb70ab83336e"
+  },
+  {
+   "case": "57",
+   "mutation": "invalid-json",
+   "digest": "8379435f8d892eb6ea7e3608bb54dd5bacc77b97f95aa63d08ede075eaec585a"
+  },
+  {
+   "case": "57",
+   "mutation": "duplicate-key",
+   "digest": "59f16232b69657c2c3be8617ba1c802b452de7df44d43a7b357e035cd9e969cb"
+  },
+  {
+   "case": "57",
+   "mutation": "truncate-digest",
+   "digest": "a7c25e5f62f9924cb118ee0220afed4ec0d460113a16af1388f2925757dc1dd8"
+  },
+  {
+   "case": "57",
+   "mutation": "blank-string",
+   "digest": "e08ecee92c5a92b7b6a0b2fd81f8249c56ec8ef53d746377b432216963242e02"
+  },
+  {
+   "case": "57",
+   "mutation": "digest-char",
+   "digest": "a7c25e5f62f9924cb118ee0220afed4ec0d460113a16af1388f2925757dc1dd8"
+  },
+  {
+   "case": "57",
+   "mutation": "timestamp",
+   "digest": "6958b3a5c16b5b647bb47ffabfe50add82c0c70d80c0d523c150a137f8b10182"
+  },
+  {
+   "case": "57",
+   "mutation": "unknown-field",
+   "digest": "d1cacfc40ff031558aec6c625237fb657f92340e0f70dc32b4d84bd28bf62a98"
+  },
+  {
+   "case": "58",
+   "mutation": "whitespace",
+   "digest": "f95eb734f1b0f34355ae53fcd9249bf3a4ed3c05278defe8260a146d34b8dced"
+  },
+  {
+   "case": "58",
+   "mutation": "key-order",
+   "digest": "3d72ff1ee182ca7ed387deb7da4774ee6269dccb6cbe49da2bf5cb813d52f19f"
+  },
+  {
+   "case": "58",
+   "mutation": "crlf",
+   "digest": "b9de41bc0a0102b011f46ad9e53597f2fdbc8599e0d96a6752aaaafcc8a612aa"
+  },
+  {
+   "case": "58",
+   "mutation": "unicode-escape",
+   "digest": "b9de41bc0a0102b011f46ad9e53597f2fdbc8599e0d96a6752aaaafcc8a612aa"
+  },
+  {
+   "case": "58",
+   "mutation": "delete-field",
+   "digest": "d5c012db501ce219c0a58f877f98de6ecad1a9025ec05ea7321528faa2e03ff9"
+  },
+  {
+   "case": "58",
+   "mutation": "evidence-byte",
+   "digest": "44d7e88c0da856dc81cf7bfebf242c272edb47fc2bd5c48675e70d78c9384ff6"
+  },
+  {
+   "case": "58",
+   "mutation": "invalid-json",
+   "digest": "f70553ad6fc74d8dfabccf94fe84747092d3302dcac11fb6bec694a3d767f347"
+  },
+  {
+   "case": "58",
+   "mutation": "duplicate-key",
+   "digest": "2287f87f8c3f4b11df8fd208b87fb5a03e0c2eac9c93afcf68f1b50e68f78cf0"
+  },
+  {
+   "case": "58",
+   "mutation": "truncate-digest",
+   "digest": "be959a05486359a1189ae8327b2265b0996f709414d3f13bdcbe099ddc81a2fc"
+  },
+  {
+   "case": "58",
+   "mutation": "blank-string",
+   "digest": "1c7f02b42cbebc0ed298f7b7c11bfea68dbad5f003fd06890cedb59791a15187"
+  },
+  {
+   "case": "58",
+   "mutation": "digest-char",
+   "digest": "be959a05486359a1189ae8327b2265b0996f709414d3f13bdcbe099ddc81a2fc"
+  },
+  {
+   "case": "58",
+   "mutation": "timestamp",
+   "digest": "8216bc17ecf0fbc1e619b46e58c2084fbc49ae70cb54df1645d8fba1251de01a"
+  },
+  {
+   "case": "58",
+   "mutation": "unknown-field",
+   "digest": "1842ddb014e1679eb4bf10c04f7a9ec45ed3b9c54153aa0114b0c60d5f43c99c"
+  }
+ ]
+}

@@ -1354,6 +1354,7 @@ docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
+docs/mutant-corpus.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html

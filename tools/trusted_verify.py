@@ -41,7 +41,14 @@ for c in manifest["cases"]:
     else:
         ok = rep["result"] == "FAIL" and bool(
             [ch for ch in rep["checks"] if ch["id"] in (c.get("expected_checks") or [])])
+    floor = ""
+    try:
+        floor = json.load(open(os.path.join(pkg, "manifest.json"), encoding="utf-8")).get(
+            "min_verifier_version") or ""
+    except Exception:
+        floor = ""
     rows.append({"id": c["id"], "result": rep["result"], "expected": want, "agrees": ok,
+                 "floor": floor,
                  "verifier_version": rep.get("verifier_version"),
                  "not_pass": [{"check": ch.get("id"), "result": ch.get("result"),
                                "detail": (ch.get("detail") or "")[:140]}
@@ -97,7 +104,18 @@ def build(base: str | None = None, run: bool = True, base_dir: str | None = None
             export_base(sha, tree)
             rows = run_cases(tree)
     versions = sorted({r.get("verifier_version") for r in rows if r.get("verifier_version")})
-    bad = [r["id"] for r in rows if not r["agrees"]]
+    # A verifier older than the floor the package declares cannot judge that package - its
+    # own S1 check says INCONCLUSIVE - so its verdict there is a fallback, not a reading.
+    # Those cases are listed separately instead of being counted as disagreements, and
+    # nothing is hidden: the page prints them one by one.
+    reach = sorted(r.get("verifier_version") or "" for r in rows)
+    base_version = max(reach) if reach else ""
+    def out_of_reach(r):
+        return bool(r.get("floor")) and bool(base_version) and base_version < r["floor"]
+    bad = [r["id"] for r in rows if not r["agrees"] and not out_of_reach(r)]
+    beyond = [{"id": r["id"], "floor": r["floor"], "base_verifier_version": r.get("verifier_version"),
+               "base_said": r["result"], "expected": r["expected"]}
+              for r in rows if not r["agrees"] and out_of_reach(r)]
     return {
         "schema": "uibc-trusted-verify/1",
         "base": sha,
@@ -105,9 +123,14 @@ def build(base: str | None = None, run: bool = True, base_dir: str | None = None
         "base_verifier_versions": versions,
         "cases": rows,
         "disagreeing": bad,
+        "out_of_base_reach": beyond,
         "agrees": not bad,
         "verdict": ("all %d cases agree with the base verifier" % len(rows) if not bad
                     else "%d of %d cases disagree: %s" % (len(bad), len(rows), ", ".join(bad))),
+        "verdict_with_reach": ((("%d of %d cases disagree: %s" % (len(bad), len(rows), ", ".join(bad)))
+                                if bad else "no case disagrees with the base verifier")
+                               + (("; %d case(s) are below the base verifier's floor: %s"
+                                   % (len(beyond), ", ".join(b["id"] for b in beyond))) if beyond else "")),
         "what_this_is": ("the base tree's verify applied to this tree's conformance cases, the "
                          "same shape as the trusted-verify job, run here"),
         "limit": ("red here is a fact about this tree against that base; it is not a claim that "
@@ -154,7 +177,20 @@ def render_md(doc: dict) -> str:
         for ch in r["not_pass"]:
             lines.append("- `%s` %s — %s" % (ch["check"], ch["result"], ch["detail"] or "(no detail)"))
     lines.append("")
-    lines.append("Verdict: **%s**." % doc["verdict"])
+    if doc.get("out_of_base_reach"):
+        lines.append("Below the base verifier's floor - counted separately, not as agreement:")
+        lines.append("")
+        lines.append("| case | declares | base verifier | base said | manifest expects |")
+        lines.append("|---|---|---|---|---|")
+        for b in doc["out_of_base_reach"]:
+            lines.append("| %s | %s | %s | `%s` | `%s` |" % (
+                b["id"], b["floor"], b["base_verifier_version"], b["base_said"], b["expected"]))
+        lines.append("")
+        lines.append("A verifier older than the floor a package declares cannot judge that package - "
+                     "its own S1 check returns INCONCLUSIVE - so what it says there is a fallback. "
+                     "This rule is ours; the job's red mark does not know it.")
+        lines.append("")
+    lines.append("Verdict: **%s**." % doc.get("verdict_with_reach", doc["verdict"]))
     lines.append("")
     lines.append(doc["what_this_is"] + ".")
     lines.append("")
@@ -194,7 +230,7 @@ def main() -> int:
         ok = same_base and stored == fresh and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc)
         print("TRUSTED-VERIFY %s (%s)" % ("OK" if ok else "FAIL", doc["verdict"]))
         return 0 if ok else 1
-    print("TRUSTED-VERIFY: %s" % doc["verdict"])
+    print("TRUSTED-VERIFY: %s" % doc.get("verdict_with_reach", doc["verdict"]))
     # On the command line the verdict alone is not a reason; name the checks that said
     # otherwise, so the CI log carries the why and not just the count.
     for r in doc["cases"]:

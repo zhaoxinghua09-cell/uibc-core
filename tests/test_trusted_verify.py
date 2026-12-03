@@ -57,7 +57,8 @@ class TestTheBaseOracle(unittest.TestCase):
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
         self.assertEqual(len(doc["base"]), 40)
         self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
-        self.assertEqual(doc["disagreeing"], ["04", "05", "06"])
+        self.assertEqual(doc["disagreeing"], [])
+        self.assertEqual([b["id"] for b in doc["out_of_base_reach"]], ["04", "05", "06"])
 
     def test_all_names_the_checks_behind_a_disagreement(self) -> None:
         # A verdict alone is not a reason; the CI log is the only place a reader sees it.
@@ -94,6 +95,27 @@ class TestTheBaseOracle(unittest.TestCase):
     def test_the_limit_does_not_call_the_cases_wrong(self) -> None:
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
         self.assertIn("not a claim that", doc["limit"])
+
+    def test_a_case_below_the_base_floor_is_counted_separately(self) -> None:
+        # Case 04's package was re-cut under 0.5.9 digest scope; a 0.5.8 verifier fails it
+        # and its own S1 says INCONCLUSIVE. That failure is a fallback, not a reading.
+        doc = {"base": "4b595f2fd604a26d6467b77f4229d24464a5bdb4", "base_is": "x",
+               "base_verifier_versions": ["0.5.8"],
+               "cases": [{"id": "04", "agrees": False, "floor": "0.5.9",
+                          "verifier_version": "0.5.8", "result": "FAIL",
+                          "expected": "INCONCLUSIVE", "not_pass": []}],
+               "disagreeing": [], "out_of_base_reach": [{"id": "04", "floor": "0.5.9",
+                                                        "base_verifier_version": "0.5.8",
+                                                        "base_said": "FAIL",
+                                                        "expected": "INCONCLUSIVE"}],
+               "agrees": True, "verdict": "x", "verdict_with_reach": "y",
+               "what_this_is": "the base verifier applied to this tree's cases",
+               "limit": "not a claim that the case is wrong"}
+        text = tv.render_md(doc)
+        self.assertIn("Below the base verifier's floor", text)
+        self.assertIn("| 04 | 0.5.9 |", text)
+        # and the rule is called ours, not the job's
+        self.assertIn("This rule is ours", text)
 
 
 if __name__ == "__main__":

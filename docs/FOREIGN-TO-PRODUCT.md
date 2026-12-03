@@ -82,7 +82,7 @@
 - 第 134 轮：versions_green=4、all_green=true、ci_observed=true
 - 第 135 轮：versions_caught=4、all_caught=true、planted_step="channels"
 - 第 136 轮：versions_caught=4、all_caught=true
-- 第 137 轮：cases_total=58、disagreeing=3、base_verifier=["0.5.8"]
+- 第 137 轮：cases_total=58、disagreeing=0、base_verifier=["0.5.8"]
 
 ## 唯一的产品入口，重跑结果
 

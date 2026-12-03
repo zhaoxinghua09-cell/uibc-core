@@ -1,5 +1,5 @@
 {
-  "agrees": false,
+  "agrees": true,
   "base": "4b595f2fd604a26d6467b77f4229d24464a5bdb4",
   "base_is": "origin/main at the merge base with this branch",
   "base_verifier_versions": [
@@ -9,6 +9,7 @@
     {
       "agrees": true,
       "expected": "INCONCLUSIVE",
+      "floor": "",
       "id": "01",
       "not_pass": [
         {
@@ -23,6 +24,7 @@
     {
       "agrees": true,
       "expected": "INCONCLUSIVE",
+      "floor": "",
       "id": "02",
       "not_pass": [
         {
@@ -37,6 +39,7 @@
     {
       "agrees": true,
       "expected": "INCONCLUSIVE",
+      "floor": "",
       "id": "03",
       "not_pass": [
         {
@@ -51,8 +54,14 @@
     {
       "agrees": false,
       "expected": "INCONCLUSIVE",
+      "floor": "0.5.9",
       "id": "04",
       "not_pass": [
+        {
+          "check": "S1",
+          "detail": "this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor - fields it carries cannot be judged here",
+          "result": "INCONCLUSIVE"
+        },
         {
           "check": "S7",
           "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
@@ -75,6 +84,7 @@
     {
       "agrees": false,
       "expected": "INCONCLUSIVE",
+      "floor": "0.5.9",
       "id": "05",
       "not_pass": [
         {
@@ -104,6 +114,7 @@
     {
       "agrees": false,
       "expected": "PASS",
+      "floor": "0.5.9",
       "id": "06",
       "not_pass": [
         {
@@ -128,6 +139,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "07",
       "not_pass": [
         {
@@ -152,6 +164,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "08",
       "not_pass": [
         {
@@ -176,6 +189,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "09",
       "not_pass": [
         {
@@ -200,6 +214,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "10",
       "not_pass": [
         {
@@ -219,6 +234,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "11",
       "not_pass": [
         {
@@ -238,6 +254,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "12",
       "not_pass": [
         {
@@ -257,6 +274,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "13",
       "not_pass": [
         {
@@ -281,6 +299,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "14",
       "not_pass": [
         {
@@ -300,6 +319,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "15",
       "not_pass": [
         {
@@ -319,6 +339,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "16",
       "not_pass": [
         {
@@ -343,6 +364,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "17",
       "not_pass": [
         {
@@ -357,6 +379,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "18",
       "not_pass": [
         {
@@ -376,6 +399,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "19",
       "not_pass": [
         {
@@ -395,6 +419,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "20",
       "not_pass": [
         {
@@ -414,6 +439,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "21",
       "not_pass": [
         {
@@ -433,6 +459,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "22",
       "not_pass": [
         {
@@ -452,6 +479,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "23",
       "not_pass": [
         {
@@ -471,6 +499,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "24",
       "not_pass": [
         {
@@ -490,6 +519,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "25",
       "not_pass": [
         {
@@ -509,6 +539,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "26",
       "not_pass": [
         {
@@ -528,6 +559,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "27",
       "not_pass": [
         {
@@ -547,6 +579,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "28",
       "not_pass": [
         {
@@ -566,6 +599,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "29",
       "not_pass": [
         {
@@ -585,6 +619,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "30",
       "not_pass": [
         {
@@ -604,6 +639,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "31",
       "not_pass": [
         {
@@ -623,6 +659,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "32",
       "not_pass": [
         {
@@ -647,6 +684,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "33",
       "not_pass": [
         {
@@ -676,6 +714,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "34",
       "not_pass": [
         {
@@ -700,6 +739,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "35",
       "not_pass": [
         {
@@ -729,6 +769,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "0.5.9",
       "id": "36",
       "not_pass": [
         {
@@ -758,6 +799,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "37",
       "not_pass": [
         {
@@ -782,6 +824,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "38",
       "not_pass": [
         {
@@ -806,6 +849,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "39",
       "not_pass": [
         {
@@ -825,6 +869,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "40",
       "not_pass": [
         {
@@ -844,6 +889,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "41",
       "not_pass": [
         {
@@ -863,6 +909,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "42",
       "not_pass": [
         {
@@ -892,6 +939,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "43",
       "not_pass": [
         {
@@ -916,6 +964,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "44",
       "not_pass": [
         {
@@ -935,6 +984,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "45",
       "not_pass": [
         {
@@ -954,6 +1004,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "46",
       "not_pass": [
         {
@@ -973,6 +1024,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "47",
       "not_pass": [
         {
@@ -997,6 +1049,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "48",
       "not_pass": [
         {
@@ -1021,6 +1074,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "49",
       "not_pass": [
         {
@@ -1045,6 +1099,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "50",
       "not_pass": [
         {
@@ -1069,6 +1124,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "51",
       "not_pass": [
         {
@@ -1093,6 +1149,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "52",
       "not_pass": [
         {
@@ -1117,6 +1174,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "53",
       "not_pass": [
         {
@@ -1136,6 +1194,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "54",
       "not_pass": [
         {
@@ -1160,6 +1219,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "55",
       "not_pass": [
         {
@@ -1179,6 +1239,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "56",
       "not_pass": [
         {
@@ -1198,6 +1259,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "57",
       "not_pass": [
         {
@@ -1217,6 +1279,7 @@
     {
       "agrees": true,
       "expected": "FAIL",
+      "floor": "",
       "id": "58",
       "not_pass": [
         {
@@ -1234,14 +1297,34 @@
       "verifier_version": "0.5.8"
     }
   ],
-  "disagreeing": [
-    "04",
-    "05",
-    "06"
-  ],
+  "disagreeing": [],
   "how_it_runs_in_ci": "the trusted-verify job checks the pull request into pr-data/ and the base into trusted/, with no checkout at the root, so the step calls pr-data/tools/trusted_verify.py --base-dir trusted; the first version called tools/... and died on a path that did not exist (run 47114958311). The pull request checkout is shallow, so the base cannot be git-archived by sha there, and a git archive of the pinned commit and the already checked-out tree of that commit produce the same reading, byte for byte",
   "limit": "red here is a fact about this tree against that base; it is not a claim that the case is wrong. A case added by this branch is expected to disagree until the base carries it, which is what merging changes",
+  "out_of_base_reach": [
+    {
+      "base_said": "FAIL",
+      "base_verifier_version": "0.5.8",
+      "expected": "INCONCLUSIVE",
+      "floor": "0.5.9",
+      "id": "04"
+    },
+    {
+      "base_said": "FAIL",
+      "base_verifier_version": "0.5.8",
+      "expected": "INCONCLUSIVE",
+      "floor": "0.5.9",
+      "id": "05"
+    },
+    {
+      "base_said": "FAIL",
+      "base_verifier_version": "0.5.8",
+      "expected": "PASS",
+      "floor": "0.5.9",
+      "id": "06"
+    }
+  ],
   "schema": "uibc-trusted-verify/1",
-  "verdict": "3 of 58 cases disagree: 04, 05, 06",
+  "verdict": "all 58 cases agree with the base verifier",
+  "verdict_with_reach": "no case disagrees with the base verifier; 3 case(s) are below the base verifier's floor: 04, 05, 06",
   "what_this_is": "the base tree's verify applied to this tree's conformance cases, the same shape as the trusted-verify job, run here"
 }

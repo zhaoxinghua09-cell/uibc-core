@@ -65,6 +65,51 @@ def _split(command):
     return out
 
 
+def _names_our_verifier(toks):
+    """True when one of the argv words is the reference verifier by name.
+
+    A word is what will actually be run; the whole command string is what a shell
+    would see. `uibc.exe`, `uibc-core`, `uibc_core.pyz` and `-m uibc_core.cli` all
+    show up in the first sense and read differently in the second.
+    """
+    for t in toks:
+        b = os.path.basename(t.replace("\\", "/")).lower()
+        if b in ("uibc", "uibc.exe", "uibc-core", "uibc-core.exe"):
+            return True
+        for prefix in ("uibc_core", "uibc-core", "uibc."):
+            if b.startswith(prefix):
+                return True
+    return False
+
+
+def names_the_archive(command, default_verify, bundled):
+    """True only when the command that will judge the cases is this archive's own.
+
+    Measured 2026-12-04 on Windows: the archive carries `uibc_core.pyz`, and
+    `--verify` was pointed at a wheel installed in a clean venv. The receipt then
+    said `verifier_source: bundled with the archive` and `verifier_kind: bundled`
+    while `command` recorded the installed exe - the record claimed a provenance
+    the run did not use. Carrying a verifier is not the same as having used it.
+    """
+    if not bundled:
+        return False
+    if command.strip() == default_verify.strip():
+        return True
+    for t in _split(command.replace("{pkg}", "")):
+        if os.path.basename(t.replace("\\", "/")) == "uibc_core.pyz":
+            return True
+    return False
+
+
+def verifier_source(command, default_verify, bundled):
+    """What the receipt may claim about where the judging verifier came from."""
+    if names_the_archive(command, default_verify, bundled):
+        return "bundled with the archive"
+    if command.strip() == default_verify.strip():
+        return "installed in the Python that ran this"
+    return "the command this run was pointed at"
+
+
 def verifier_version(command):
     """Version of the reference implementation, only when it is what was run.
 
@@ -72,18 +117,30 @@ def verifier_version(command):
     else's verifier with our version number, which is the kind of receipt
     detail that turns into a false claim later.
     """
-    if "uibc_core" not in command and "uibc " not in command:
+    toks = _split(command.replace("{pkg}", ""))
+    if not (_names_our_verifier(toks) or "uibc_core" in command):
         return "not the reference verifier (version not probed)"
     try:
         # a bundled .pyz reports its own version via --version; an installed
         # package reports through import. Neither is assumed.
-        pyz = [t for t in _split(command.replace("{pkg}", "")) if t.endswith(".pyz")]
+        pyz = [t for t in toks if t.endswith(".pyz")]
         if pyz:
             out = subprocess.run([sys.executable, pyz[0], "--version"],
                                  capture_output=True, text=True, timeout=30)
             if out.returncode == 0 and out.stdout.strip():
                 return out.stdout.strip()
             return "unknown"
+        # A command pointed at an installed console script is asked directly; only
+        # when it names neither do we fall back to the interpreter's import. Measured
+        # 2026-12-04: `--verify "uibc.exe verify {pkg}"` returned "not the reference
+        # verifier" because the old guard looked for a space after `uibc`.
+        if "verify" in toks:
+            head = toks[:toks.index("verify")]
+            if head:
+                out = subprocess.run(head + ["--version"],
+                                     capture_output=True, text=True, timeout=30)
+                if out.returncode == 0 and out.stdout.strip():
+                    return out.stdout.strip().splitlines()[0]
         out = subprocess.run([sys.executable, "-c",
                               "import uibc_core;print(uibc_core.__version__)"],
                              capture_output=True, text=True, timeout=30)
@@ -359,14 +416,15 @@ def main():
             # Whether the thing that judged the cases came out of this archive or out
             # of the machine's site-packages. A reader who cares about "no install
             # needed" needs to see which it was.
-            "verifier_kind": "bundled" if bundled else "installed",
+            "verifier_kind": ("bundled"
+                              if names_the_archive(a.verify, default_verify, bundled)
+                              else "installed"),
             "python": sys.version.split()[0],
             "platform": platform.platform(),
             "verifier_version": verifier_version(a.verify),
             # Which verifier answered: the one inside this archive, or one this
             # machine happened to have. The two are not the same evidence.
-            "verifier_source": ("bundled with the archive" if bundled
-                                else "installed in the Python that ran this"),
+            "verifier_source": verifier_source(a.verify, default_verify, bundled),
             "manifest_sha256": sha256(MANIFEST) if os.path.isfile(MANIFEST) else None,
             "scoring": ("strict-verdict" if a.strict_verdict else "refusal-only") + ("+all-checks" if a.require_all_checks else ""),
             "cases": len(public_rows), "passed": passed,

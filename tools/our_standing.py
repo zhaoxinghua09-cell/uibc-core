@@ -100,6 +100,8 @@ def _independent_receipts() -> dict:
         "independent_party_runs": 0,
         "independent_slot": {
             "receipts_accepted": slot_doc.get("receipts_accepted", 0),
+            "runs_bracketed": slot_doc.get("receipts_bracketed", 0),
+            "runs_unbracketed": slot_doc.get("receipts_unbracketed", 0),
             "occupied": slot_doc.get("occupied", False),
             "status": "accepted_self_declared" if slot_doc.get("occupied") else "open",
             "challenge_sha256": bundle_chal.get("sha256", ""),
@@ -289,6 +291,9 @@ def render_md(doc: dict) -> str:
     lines.append("- mutation direction: %s admitted, %d false positives" % (
         doc["ours"]["mutation_neutral"], doc["ours"]["mutation_false_positives"]))
     slot = doc["ours"]["independent_data"]["independent_slot"]
+    lines.append("- two doors, two numbers: pull request **%d**, mail **%d**. They are never added; "
+                 "the mail number is a claim that nothing outside us places in time." % (
+                     slot.get("runs_bracketed", 0), slot.get("runs_unbracketed", 0)))
     lines.append("- independent third-party runs: **%d** (self-run receipts: %d; board says: %s; "
                  "receipt slot: %s, %d self-declared)" % (
                      doc["ours"]["independent_data"]["independent_party_runs"],

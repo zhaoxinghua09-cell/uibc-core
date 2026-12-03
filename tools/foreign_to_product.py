@@ -327,6 +327,16 @@ ROUNDS = (
             ("unbracketed_run_does_not_count", ("bracket_probe", "unbracketed")),
         ),
     },
+    {
+        "round": 130,
+        "corpus": "the two doors a receipt can come in by, kept as two numbers",
+        "kind": "channel_split",
+        "reading": "docs/mail-channel.json",
+        "claims": (
+            ("bracketed_runs", ("totals", "bracketed")),
+            ("mail_runs", ("totals", "unbracketed")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

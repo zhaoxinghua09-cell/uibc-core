@@ -1203,6 +1203,7 @@ docs/LANDSCAPE-2026-11.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
+docs/MAIL-CHANNEL.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
 docs/MUTATION-CORPUS.md
@@ -2014,6 +2015,7 @@ docs/independent-runs/CHALLENGE.json
 docs/independent-runs/PROVIDER-EVENTS.json
 docs/independent-runs/README.md
 docs/independent-runs/TEMPLATE.json
+docs/mail-channel.json
 docs/our-standing.json
 docs/outsider-bundle.json
 docs/outsider-bundle.zip
@@ -2817,6 +2819,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_mail_channel.py
 tests/test_mcp_authz.py
 tests/test_mcp_packaged.py
 tests/test_mcp_server.py
@@ -3144,6 +3147,7 @@ tools/latency_probe.py
 tools/lens_review.py
 tools/lfwrite.py
 tools/lgd_eval.py
+tools/mail_channel.py
 tools/make_bid_fixture.py
 tools/make_release_bundle.py
 tools/make_release_pin.py

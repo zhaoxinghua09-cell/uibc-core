@@ -31,6 +31,12 @@ PAGE = ROOT / "docs" / "TRUST-NEGATIVE.md"
 VERSIONS = ("3.10", "3.11", "3.12", "3.13")
 SKIP = (".git", "__pycache__", ".ci-wheels", "build", ".pytest_cache")
 
+# A machine that cannot run the steps at all is not a machine that ran them and saw
+# them stay green. macOS measured this: 3.11 and 3.12 existed on PATH but the chain
+# went red there for missing libraries, which was recorded as "caught but other steps
+# also red" - the same shape as a real hole. Check the imports first and say "not run".
+# (The preflight is a control run of the unbroken chain, below - not an import list.)
+
 PLANT = {
     "what": "docs/mail-channel.json: channels.pull_request.runs set to 1 while totals.accepted stays 0",
     "must_be_caught_by": "channels",
@@ -52,6 +58,21 @@ def find_python(version: str, override: dict[str, str]) -> str | None:
     if me == version and sys.executable:
         return sys.executable
     return None
+
+
+def control_run(exe: str) -> list[str]:
+    """Run the unbroken chain first: a host where it is already red proves nothing."""
+    with tempfile.TemporaryDirectory(prefix="trustctl-") as tmp:
+        tree = Path(tmp) / "tree"
+        copy_tree(tree)
+        proc = subprocess.run([exe, "tools/trust_check.py", "--all", "--json"], cwd=tree,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        line = (proc.stdout.strip().splitlines() or [""])[-1]
+        try:
+            doc = json.loads(line)
+        except ValueError:
+            return ["the chain could not read a verdict"]
+        return list(doc.get("failed", []))
 
 
 def copy_tree(dst: Path) -> None:
@@ -116,6 +137,12 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         if not run:
             rows.append({"version": version, "ran": True, "caught": None,
                          "why_not": "not re-run"})
+            continue
+        already = control_run(exe)
+        if already:
+            rows.append({"version": version, "ran": False, "control_failed": already,
+                         "why_not": "the chain was already red before the plant: "
+                                    + ", ".join(already)})
             continue
         r = run_one(exe)
         rows.append({"version": version, "ran": True, "caught": r["caught"],

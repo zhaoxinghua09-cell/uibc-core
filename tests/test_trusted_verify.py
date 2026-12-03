@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import io
 import json
 import sys
@@ -87,7 +88,8 @@ class TestTheBaseOracle(unittest.TestCase):
         with mock.patch.object(tv, "resolve_base", return_value="1be320c"), \
                 mock.patch.object(tv, "run_cases", side_effect=fake_run):
             tv.build(None, base_dir="/tmp/base-x")
-        self.assertEqual(seen["path"], "/tmp/base-x")
+        # macOS resolves /tmp to /private/tmp; the path is used as given, not as written.
+        self.assertEqual(os.path.realpath(seen["path"]), os.path.realpath("/tmp/base-x"))
 
     def test_the_limit_does_not_call_the_cases_wrong(self) -> None:
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))

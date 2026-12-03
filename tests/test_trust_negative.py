@@ -30,6 +30,7 @@ class TestThePlantedFailure(unittest.TestCase):
             return "/usr/bin/python3." + version if version in mapping else None
 
         with mock.patch.object(n, "find_python", side_effect=fake_find), \
+                mock.patch.object(n, "control_run", return_value=[]), \
                 mock.patch.object(n, "run_one", side_effect=lambda exe: {
                     "caught": mapping[exe.split("python3.")[-1]]["caught"],
                     "failed": mapping[exe.split("python3.")[-1]]["failed"],
@@ -78,6 +79,20 @@ class TestThePlantedFailure(unittest.TestCase):
         doc = json.loads((ROOT / "docs" / "trust-negative.json").read_text(encoding="utf-8"))
         self.assertIn("broken *claim*", doc["limit"])
         self.assertNotIn("seconds", json.dumps(doc))
+
+    def test_a_host_that_is_already_red_is_not_counted_as_a_version(self) -> None:
+        # macOS: 3.11 and 3.12 sat on PATH but the unbroken chain was red there for
+        # missing libraries, which read as "caught but other steps also red" - a hole.
+        with mock.patch.object(n, "control_run", return_value=["channels", "trusted"]), \
+                mock.patch.object(n, "run_one", return_value={"caught": True,
+                                                              "failed": ["channels"]}):
+            doc = n.build({"3.13": sys.executable})
+        row = [r for r in doc["environments"] if r["version"] == "3.13"][0]
+        self.assertFalse(row["ran"])
+        self.assertEqual(row["control_failed"], ["channels", "trusted"])
+        self.assertIn("already red before the plant", row["why_not"])
+        self.assertEqual(doc["ran_count"], 0)
+        self.assertFalse(doc["all_caught"])
 
 
 if __name__ == "__main__":

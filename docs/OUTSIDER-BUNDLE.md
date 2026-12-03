@@ -2,7 +2,7 @@
 
 The standing page admitted two gaps: our receipt recorded the machine but never **who** ran it, and verifying us required our package. This bundle closes both mechanically.
 
-**16 files, 2 cases, zip sha256 `5fc388aa67aa726c`.** The checker imports nothing from this repository: it reimplements canonicalisation, sha256 and Ed25519 verification from the standard library plus one declared dependency.
+**16 files, 2 cases, zip sha256 `0ddd8f8fb92f6c83`.** The checker imports nothing from this repository: it reimplements canonicalisation, sha256 and Ed25519 verification from the standard library plus one declared dependency.
 
 | case | expected | our dry-run verdict | agrees |
 |---|---|---|---|

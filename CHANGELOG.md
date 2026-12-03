@@ -1,3 +1,9 @@
+## 未发布 — 2026-12-3（补推之后 CI 的 lint 红了：两个未用导入，真的修掉）
+
+- **推送成功后看 CI，`lint` 是失败（19 success / 2 failure / 1 skipped，另一失败是设计内的 `trusted-verify`）**。本地按 `ruff==0.17.6` 复现：`tools/independent_run_slot.py` 与随包 `docs/outsider-bundle/verify.py` 各有一个未用 `import sys`。
+- **修在生成器上，不在生成物上**：包里的 `verify.py` 由 `tools/outsider_bundle.py` 的模板生成，只改生成物下次重建就会被覆盖；所以改模板、重打包（`file_count=16` 不变，**zip sha256 变为 `0ddd8f8f…`**），并重出 `docs/outsider-bundle.json`、`docs/outsider-loop.json`、`docs/independent-run-slot.json`。
+- **本地 `ruff check .` 全绿**（0 errors）；相关测试 31 条全过。
+
 ## 未发布 — 2026-12-3（对手的读数改成从它自己的字节里数，并更正我们自己算错的一处）
 
 - **此前对手的数字是「读一遍、记在散文里」**。这一轮把它的三个源文件逐字节存进 `docs/peer-snapshots/aac-20261203/`（`INTEROP.md`、`IMPLEMENTATIONS.md`、`PYPI.json`），读数从快照里数出来，`--check` 离线可复跑；快照被改动而读数没重建，检查就红。

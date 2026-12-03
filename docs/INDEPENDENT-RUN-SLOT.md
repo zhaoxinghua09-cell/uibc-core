@@ -9,7 +9,7 @@ The bundle makes a stranger's run possible. This is where the receipt lands, and
 1. `schema` = `uibc-outsider-receipt/1`.
 2. A runner: `runner.name` set, `runner.attestation` = `self-declared`. An `unidentified` runner or one of our own dry-run labels is refused.
 3. A case we shipped (`01-allow` or `04-tampered`) and a verdict that agrees with that case's `expected.json`.
-4. `bundle.manifest_sha256` equal to the manifest of this bundle version (628e3708a9d77c84). `verify.py` writes it; a receipt made against an older or edited bundle is refused.
+4. `bundle.manifest_sha256` equal to the manifest of this bundle version (7af8e6ea52efea4f). `verify.py` writes it; a receipt made against an older or edited bundle is refused.
 
 ## What acceptance means, and what it does not
 

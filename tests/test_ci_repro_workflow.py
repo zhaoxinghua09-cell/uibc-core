@@ -46,8 +46,8 @@ class TestTheWorkflow(unittest.TestCase):
         self.assertTrue(any("without the gate" in p for p in self.check()))
 
     def test_a_job_that_can_write_back_is_refused(self) -> None:
-        self._edit("      - uses: actions/checkout@v4",
-                   "      - uses: actions/checkout@v4\n      - run: git push origin HEAD")
+        self._edit("    steps:\n",
+                   "    steps:\n      - run: git push origin HEAD\n")
         self.assertTrue(any("write back" in p for p in self.check()))
 
     def test_printing_the_token_is_refused(self) -> None:

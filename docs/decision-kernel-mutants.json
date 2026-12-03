@@ -1,6 +1,6 @@
 {
  "schema": "uibc-decision-kernel-mutants/1",
- "measured_at": "2026-12-03T19:58:32Z",
+ "measured_at": "2026-12-03T20:30:52Z",
  "baseline_properties_proved": 17,
  "baseline_controls_refuted": 1,
  "baseline_vector_disagreements": [],

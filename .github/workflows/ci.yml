@@ -588,6 +588,39 @@ jobs:
       - name: The evidence index matches its sources
         run: python tools/build_evidence_index.py --check
 
+  # The eight rules added between 124 and 132 each have a `--check`, and until this
+  # job existed nothing in CI ran them: they were green on one machine, in one shell,
+  # and a reader had to know the order to reproduce that. One command now runs the
+  # chain the way the page says to, and a red step fails the job.
+  trust-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install test deps
+        # `verify` extra on purpose: the bundle and the loop run the shipped `verify.py`,
+        # which needs cryptography. Without it those two steps report RED for a missing
+        # dependency, which is the failure this job exists to make visible.
+        run: |
+          python -m pip wheel --wheel-dir .ci-wheels pytest ".[verify]"
+          python -m pip install --no-deps .ci-wheels/*.whl
+
+      - name: Install the package
+        run: |
+          python -m pip wheel --wheel-dir .ci-wheels .
+          python -m pip install --no-deps .ci-wheels/*.whl
+
+      - name: The whole chain, in order
+        run: python tools/trust_check.py --all
+
+      - name: The recorded run matches what this checkout does
+        run: python tools/trust_check.py --check
+
   # TC-4 says probe strings are handed to the platform shell, so quoting and path
   # rules differ between POSIX sh and cmd.exe. `crosswalk-gate` above runs the
   # probes under bash; until this job existed, nothing in CI had ever executed a

@@ -5,6 +5,7 @@
     "docs/outsider-bundle (their 01-allow and 04-tampered, checked without our package)",
     "docs/outsider-bundle cases, judged by a Go checker",
     "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
+    "every rule run in order, as one verdict",
     "foreign-vectors (@zambodotdev)",
     "the bundle's own output (a stranger's receipt, before one exists)",
     "the challenge the bundle ships and the slot that reads it",
@@ -19,7 +20,7 @@
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 18,
+  "corpora_total": 19,
   "landed_in_product": [
     107
   ],
@@ -809,9 +810,27 @@
       "reading": "docs/our-standing.json",
       "reading_sha256": "a48f550f515f97c7ae21937d9132ad159744ffd0de847a0eda384fd5011d6904",
       "round": 132
+    },
+    {
+      "claims": [
+        {
+          "claim": "all_steps_agree",
+          "value": true
+        },
+        {
+          "claim": "failed_steps",
+          "value": 0
+        }
+      ],
+      "corpus": "every rule run in order, as one verdict",
+      "kind": "chain",
+      "landed_in_product": false,
+      "reading": "docs/trust-check.json",
+      "reading_sha256": "e72870dd4e936fcabff8385470059c34ab06a772c2b56995857f84cca0288c3e",
+      "round": 133
     }
   ],
-  "rounds_total": 28,
+  "rounds_total": 29,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -842,7 +861,8 @@
     129,
     130,
     131,
-    132
+    132,
+    133
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

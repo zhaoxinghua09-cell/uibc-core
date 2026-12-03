@@ -357,6 +357,16 @@ ROUNDS = (
             ("independent_party_runs", ("ours", "independent_data", "independent_party_runs")),
         ),
     },
+    {
+        "round": 133,
+        "corpus": "every rule run in order, as one verdict",
+        "kind": "chain",
+        "reading": "docs/trust-check.json",
+        "claims": (
+            ("all_steps_agree", ("pass",)),
+            ("failed_steps", ("failed",), "len"),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

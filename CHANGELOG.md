@@ -1,3 +1,12 @@
+## 未发布 — 2026-12-3（一条命令跑完整链，并把它放进 CI）
+
+- **规则越加越多，能一起变红的地方却没人跑过。** 124–132 轮各加了一条 `--check`，它们只在我这一台机器、一个 shell 里绿过；外人要复跑得先知道顺序（bundle → arrivals → 第三只表 → 槽位 → 闭环 → 公式 → 两道门 → 站位）。
+- **新增** `tools/trust_check.py`：`--all` 按依赖顺序跑八步，任何一步非零即整体 `pass=false`，只输出一行总判词（`all steps agree` 或 `red: …`）；`--write` 记下这台机器看到的八行与解释器版本，`--check` 与该提交比对。
+- **读数里不放时钟**：只存每步的名字、通过与否、最后一行输出、以及 Python 版本——存计时会让同一条读数每跑一次都不一样，跨机就没法比。
+- **CI 新增作业 `trust-chain`**（ubuntu，装 `verify` extra，因为它要跑随包 `verify.py`）：`python tools/trust_check.py --all` 与 `--check` 两步。此前八条规则没有任何一条进过 CI。
+- **限度照写**：全绿只代表「八步在这一台机器上互相自洽」，不代表任何外人跑过；`independent_party_runs` 仍是 0。缺依赖（如没装 cryptography）会让 bundle 与 loop 变红——这正是这一步要暴露的，而不是被吞掉。
+- **测试**：新增 `tests/test_trust_check.py`（步骤顺序固定、任一步红则总判红、全绿才写 all steps agree、读数不许出现计时字样、页面必须列出八步与一条判词）。`ruff check .` 全绿。
+
 ## 未发布 — 2026-12-3（站位页自己说明数字的出处，并在公式对不上时变红）
 
 - **同一件事写了两处。** 公式在 `standing-formula.json` 里算、站位页在 `our_standing` 里另印一遍，两处各自表述早晚会漂——一个改了、另一个没改，页面看上去仍然理直气壮。

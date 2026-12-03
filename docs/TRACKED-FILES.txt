@@ -1109,6 +1109,7 @@ docs/AUTHORITY-QUORUM.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
 docs/BINDING.md
+docs/BOUND-PACKET.md
 docs/BUS_FACTOR.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
@@ -2010,6 +2011,7 @@ tests/test_bid_protocol.py
 tests/test_bid_trusted.py
 tests/test_bid_vectors.py
 tests/test_binding_note.py
+tests/test_bound_packet.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_candidate_score.py
@@ -2538,6 +2540,7 @@ tools/run_all_evidence.py
 tools/run_authority_age_boundary.py
 tools/run_authority_age_vectors.py
 tools/run_authority_quorum.py
+tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
 tools/run_tlog_inclusion.py
@@ -2613,6 +2616,7 @@ uibc_core/basis.py
 uibc_core/bid_address.py
 uibc_core/bid_binary.py
 uibc_core/bid_protocol.py
+uibc_core/bound_packet.py
 uibc_core/canonical.py
 uibc_core/certificate.py
 uibc_core/chain.py

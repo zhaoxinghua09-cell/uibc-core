@@ -70,7 +70,15 @@ class TestTheMatrix(unittest.TestCase):
             self.assertNotIn(forbidden, blob)
         ci = doc["ci_matrix"]
         self.assertTrue(ci["observed"])
-        self.assertEqual(ci["sha"], "4cc113a")
+        # The matrix must name the commit the reading was taken from, not a
+        # constant typed here: follow docs/ci-observed.json, whichever dump it holds.
+        reading = json.loads(
+            (ROOT / "docs" / "ci-observed.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(ci["sha"], reading["sha"])
+        self.assertEqual(
+            ci["green_on"], sorted(reading["chain_green_on"], key=lambda v: int(v.split(".")[1]))
+        )
         self.assertEqual(ci["green_on"], ["3.10", "3.11", "3.12", "3.13"])
         self.assertEqual(ci["red_on"], [])
 

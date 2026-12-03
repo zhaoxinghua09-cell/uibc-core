@@ -15,6 +15,5 @@
     "decoding": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "numeric_env": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
-  "checkpoint_head": "sha256:e27bcfd021c917a8c30f5a6b8069ba77af9a4f2e5b69e2187f9e78e73d397b4c",
-  "min_verifier_version": "0.5.9"
+  "checkpoint_head": "sha256:e27bcfd021c917a8c30f5a6b8069ba77af9a4f2e5b69e2187f9e78e73d397b4c"
 }

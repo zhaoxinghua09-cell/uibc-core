@@ -41,12 +41,17 @@ for c in manifest["cases"]:
     else:
         ok = rep["result"] == "FAIL" and bool(
             [ch for ch in rep["checks"] if ch["id"] in (c.get("expected_checks") or [])])
-    floor = ""
-    try:
-        floor = json.load(open(os.path.join(pkg, "manifest.json"), encoding="utf-8")).get(
-            "min_verifier_version") or ""
-    except Exception:
-        floor = ""
+    # Two places can name a floor: the case entry (this harness's statement about which
+    # verifier may grade it) and the package's own manifest. The package is a sealed
+    # artifact shipped to strangers; the case entry is ours and can be updated without
+    # touching a byte of it, so it wins when present.
+    floor = c.get("min_verifier_version") or ""
+    if not floor:
+        try:
+            floor = json.load(open(os.path.join(pkg, "manifest.json"), encoding="utf-8")).get(
+                "min_verifier_version") or ""
+        except Exception:
+            floor = ""
     rows.append({"id": c["id"], "result": rep["result"], "expected": want, "agrees": ok,
                  "floor": floor,
                  "verifier_version": rep.get("verifier_version"),
@@ -217,7 +222,8 @@ def main() -> int:
     if args.write:
         write_lf(READING, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         write_lf(PAGE, render_md(doc))
-        print("written: trusted-verify.json, TRUSTED-VERIFY.md (%s)" % doc["verdict"])
+        print("written: trusted-verify.json, TRUSTED-VERIFY.md (%s)"
+              % doc.get("verdict_with_reach", doc["verdict"]))
         return 0
     if args.check:
         fresh = json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n"

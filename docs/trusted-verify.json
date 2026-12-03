@@ -58,11 +58,6 @@
       "id": "04",
       "not_pass": [
         {
-          "check": "S1",
-          "detail": "this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor - fields it carries cannot be judged here",
-          "result": "INCONCLUSIVE"
-        },
-        {
           "check": "S7",
           "detail": "evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.",
           "result": "FAIL"

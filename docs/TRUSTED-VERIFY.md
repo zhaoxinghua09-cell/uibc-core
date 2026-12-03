@@ -72,7 +72,6 @@ Base pinned: `4b595f2fd604` (origin/main at the merge base with this branch), ba
 
 `04` — base says `FAIL`, manifest expects `INCONCLUSIVE`; checks not PASS in the base:
 
-- `S1` INCONCLUSIVE — this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor - fields it carries cannot be judged here
 - `S7` FAIL — evidence/index.json metadata does not match the sealed evidence_index_digest (expected sha256:e193054ce2dbf..., actual sha256:d5bf0178993c5.
 - `S8` FAIL — state does not match the sealed checkpoint_head (manifest sha256:e27bcfd021c91..., disk sha256:2935c3f497b00...) - state truncated, rolled b
 - `S6` INCONCLUSIVE — HMAC seal present but no verification key provided (--key); symmetric seals cannot be checked publicly - an Ed25519 seal can

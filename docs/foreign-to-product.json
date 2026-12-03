@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "ce881e23057794c4138bb79265375a936cc73425f79ccf33b40dd30715b432b7",
+      "reading_sha256": "4597bcc535a28b5be43a91b0e3e6a0ee5ec52e2a00c1e89fc89245417f78bc0c",
       "round": 132
     },
     {
@@ -903,7 +903,7 @@
         },
         {
           "claim": "disagreeing",
-          "value": 1
+          "value": 0
         },
         {
           "claim": "base_verifier",
@@ -916,7 +916,7 @@
       "kind": "explained-red",
       "landed_in_product": false,
       "reading": "docs/trusted-verify.json",
-      "reading_sha256": "9032321677932779cb12e6a0362b3bdf7588601823b91a38c8f092d8416591ad",
+      "reading_sha256": "80c6a19affad5e8f56cc839780618393ac18332ec1295a95bd016c5f34c3a1dc",
       "round": 137
     }
   ],

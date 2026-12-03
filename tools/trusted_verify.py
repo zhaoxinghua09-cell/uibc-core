@@ -140,7 +140,14 @@ def build(base: str | None = None, run: bool = True, base_dir: str | None = None
                          "same shape as the trusted-verify job, run here"),
         "limit": ("red here is a fact about this tree against that base; it is not a claim that "
                   "the case is wrong. A case added by this branch is expected to disagree until "
-                  "the base carries it, which is what merging changes"),
+                  "the base carries it, which is what merging changes"
+                  + ("" if not beyond else
+                     ". A declared floor explains the red; it does not clear it. The CI job's "
+                     "gate is still 'the base verifier accepts every case', and %s %s exactly "
+                     "the ones it refuses - so the job goes on exiting non-zero until the base "
+                     "reaches %s" % (", ".join(b["id"] for b in beyond),
+                                     "are" if len(beyond) > 1 else "is",
+                                     max(b["floor"] for b in beyond)))),
         "how_it_runs_in_ci": (
             "the trusted-verify job checks the pull request into pr-data/ and the base into trusted/, "
             "with no checkout at the root, so the step calls pr-data/tools/trusted_verify.py "
@@ -168,9 +175,10 @@ def render_md(doc: dict) -> str:
         return "\n".join(lines).rstrip("\n") + "\n"
     lines.append("| case | base verifier says | manifest expects | agrees |")
     lines.append("|---|---|---|---|")
+    reach = {b["id"] for b in (doc.get("out_of_base_reach") or [])}
     for r in doc["cases"]:
-        lines.append("| %s | `%s` | `%s` | %s |" % (r["id"], r["result"], r["expected"],
-                                                    "yes" if r["agrees"] else "NO"))
+        mark = "yes" if r["agrees"] else ("NO (below floor)" if r["id"] in reach else "NO")
+        lines.append("| %s | `%s` | `%s` | %s |" % (r["id"], r["result"], r["expected"], mark))
     lines.append("")
     for r in doc["cases"]:
         if r["agrees"] or not r.get("not_pass"):

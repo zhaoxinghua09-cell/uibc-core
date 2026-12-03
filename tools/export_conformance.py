@@ -85,6 +85,21 @@ POSITIVE = (
 )
 
 
+# Which verifier may grade which case, when the package itself cannot say.
+# Cases 05, 06 and 36 carry `min_verifier_version` inside their own package manifest.
+# Case 04 is a 0.2.2-schema package: growing a field in it breaks MANIFEST.sha256, and
+# the package is a sealed artifact shipped to strangers, so its bytes must not move.
+# Its bytes were re-cut under the v1.2 seal (cc5ce3a), so a 0.5.8 verifier applies the
+# old evidence-index scope to it and reads S7/S8 as FAIL. That is measured, not assumed:
+# on 9c2bfe8 (run 47210647615) the base oracle printed
+#   "04: base FAIL, expected INCONCLUSIVE | S7 FAIL, S8 FAIL, S6 INCONCLUSIVE".
+# The floor is therefore a fact about who produced these bytes - it is emitted here, by
+# the generator, so that the harness manifest stays a rebuildable artifact and the page
+# stops calling a version boundary a disagreement.
+FLOOR = {
+    "a package with a checkpoint appended": "0.5.9",
+}
+
 GROUPS = (
     ("core", oa.RED_TEAM),
     ("tree-and-chain", oa.V11_RED_TEAM),
@@ -141,11 +156,14 @@ def build_positive(name, fn, why, index):
         if os.path.isdir(dest):
             shutil.rmtree(dest)
         shutil.copytree(pkg, dest)
-        return {"id": "%02d" % index, "group": "positive", "attack": name,
-                "why": why, "expectation": "must be accepted", "expect": "accept",
-                "expected_result": rep["result"], "expected_checks": [],
-                "path": "cases/%02d-%s" % (index, slug(name)),
-                "sha256": digest(dest)}, None
+        rec = {"id": "%02d" % index, "group": "positive", "attack": name,
+               "why": why, "expectation": "must be accepted", "expect": "accept",
+               "expected_result": rep["result"], "expected_checks": [],
+               "path": "cases/%02d-%s" % (index, slug(name)),
+               "sha256": digest(dest)}
+        if FLOOR.get(name):
+            rec["min_verifier_version"] = FLOOR[name]
+        return rec, None
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

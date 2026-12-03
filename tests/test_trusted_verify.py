@@ -57,8 +57,12 @@ class TestTheBaseOracle(unittest.TestCase):
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
         self.assertEqual(len(doc["base"]), 40)
         self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
-        self.assertEqual(doc["disagreeing"], ["04"])
-        self.assertEqual([b["id"] for b in doc["out_of_base_reach"]], ["05", "06"])
+        # 04 used to be counted here as a disagreement. Its bytes were re-cut under the
+        # v1.2 seal and the sealed package cannot declare a floor without breaking
+        # MANIFEST.sha256, so the harness manifest declares it and 04 joins 05/06 on the
+        # far side. The job's gate has not moved: it still refuses those three.
+        self.assertEqual(doc["disagreeing"], [])
+        self.assertEqual([b["id"] for b in doc["out_of_base_reach"]], ["04", "05", "06"])
 
     def test_all_names_the_checks_behind_a_disagreement(self) -> None:
         # A verdict alone is not a reason; the CI log is the only place a reader sees it.
@@ -116,6 +120,32 @@ class TestTheBaseOracle(unittest.TestCase):
         self.assertIn("| 04 | 0.5.9 |", text)
         # and the rule is called ours, not the job's
         self.assertIn("This rule is ours", text)
+
+    def test_the_floor_is_emitted_by_the_generator_not_hand_written(self) -> None:
+        """A hand edit to conformance/manifest.json does not survive a rebuild - this does.
+
+        Case 04 cannot declare its own floor (growing a field in the sealed package breaks
+        MANIFEST.sha256), so the harness manifest carries it. Were that field pasted in by
+        hand, the regen test would flag it as drift; were it dropped, a version boundary
+        would be read as a disagreement again.
+        """
+        import export_conformance as ec
+
+        doc = json.loads((ROOT / "conformance" / "manifest.json").read_text(encoding="utf-8"))
+        case = next(c for c in doc["cases"] if c["id"] == "04")
+        self.assertEqual(case.get("min_verifier_version"),
+                         ec.FLOOR["a package with a checkpoint appended"])
+        self.assertTrue(case["sha256"], "the digest travels with the entry")
+
+    def test_the_declared_floor_is_the_measured_one(self) -> None:
+        """04 is on the base's far side, and the reading says so - not a preference."""
+        doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
+        reach = {b["id"]: b for b in doc["out_of_base_reach"]}
+        self.assertIn("04", reach, "04 must be counted as below the floor, not as agreement")
+        self.assertEqual(reach["04"]["base_said"], "FAIL")
+        self.assertIn("below the base verifier's floor", doc["verdict_with_reach"])
+        self.assertIn("does not clear it", doc["limit"],
+                      "the page must say the job is still red, or 'no case disagrees' reads as green")
 
 
 if __name__ == "__main__":

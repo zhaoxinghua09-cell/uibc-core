@@ -59,7 +59,8 @@
       "expected_result": "INCONCLUSIVE",
       "expected_checks": [],
       "path": "cases/04-a-package-with-a-checkpoint-appended",
-      "sha256": "1677fa6b71ec19e1a8206db82e697049b529a1062d0134729750bbd91a5d4b97"
+      "sha256": "1677fa6b71ec19e1a8206db82e697049b529a1062d0134729750bbd91a5d4b97",
+      "min_verifier_version": "0.5.9"
     },
     {
       "id": "05",

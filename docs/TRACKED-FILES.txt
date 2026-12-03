@@ -1105,6 +1105,7 @@ docs/ARCHIVE-BASELINE.json
 docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
+docs/AUTHORITY-QUORUM.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
 docs/BINDING.md
@@ -1988,6 +1989,7 @@ tests/test_authority_age.py
 tests/test_authority_age_boundary.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_authority_quorum.py
 tests/test_axis_provenance.py
 tests/test_axis_registry.py
 tests/test_axis_rule.py
@@ -2510,6 +2512,7 @@ tools/probe_record_binding.py
 tools/probe_reference_repos.py
 tools/probe_retention.py
 tools/prove_kernel_mutants.py
+tools/prove_quorum_mutants.py
 tools/publish_gate.py
 tools/push_safe.py
 tools/quote_audit.py
@@ -2532,6 +2535,7 @@ tools/reverify.ps1
 tools/run_all_evidence.py
 tools/run_authority_age_boundary.py
 tools/run_authority_age_vectors.py
+tools/run_authority_quorum.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
 tools/score_candidate.py
@@ -2601,6 +2605,7 @@ uibc_core/agent_identity_code.py
 uibc_core/anchor.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
+uibc_core/authority_quorum.py
 uibc_core/basis.py
 uibc_core/bid_address.py
 uibc_core/bid_binary.py
@@ -2653,6 +2658,7 @@ uibc_core/witness.py
 uibc_core/witness_registry.py
 vectors/authority-age-boundary/cases.json
 vectors/authority-age/cases.json
+vectors/authority-quorum/cases.json
 vectors/bid-resolution-v1.json
 verify-node/README.md
 verify-node/verify_receipt.mjs

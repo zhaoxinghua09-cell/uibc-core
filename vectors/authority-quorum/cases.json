@@ -1,0 +1,325 @@
+{
+  "schema": "uibc-authority-quorum-cases/1",
+  "decision_at": "2026-12-04T00:00:00Z",
+  "note": "Every expected verdict is computed by uibc_core.authority_quorum; this file is the data, tools/run_authority_quorum.py is the comparison. Ages are relative to decision_at: 23:55:00 is 300s (at the bound), 23:54:59 is 301s (one second past it).",
+  "cases": [
+    {
+      "id": "q01-one-of-one-fresh",
+      "expect": "PASS",
+      "expect_rows": {"uefi": "PASS"},
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"}]
+      }
+    },
+    {
+      "id": "q02-two-of-two-fresh",
+      "expect": "PASS",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"*": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:57:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q03-two-required-one-answered",
+      "expect": "INCONCLUSIVE",
+      "why": "one party is not a two-party quorum; this is the case that must not be read as one-third fresh",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"}]
+      }
+    },
+    {
+      "id": "q04-two-required-two-stale",
+      "expect": "FAIL",
+      "why": "two parties answered and both aged out: a finding, not a gap",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:40:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:41:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q05-two-required-one-fresh-one-stale",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:40:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q06-same-party-twice-is-one-opinion",
+      "expect": "INCONCLUSIVE",
+      "why": "the mutation this module exists to refuse: two documents from one attester do not make two parties",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:20:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q07-refresh-replaces-earlier-answer",
+      "expect": "PASS",
+      "why": "a second answer from one party is a refresh; the newest one is used, so the stale copy does not count against it",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:20:00Z"},
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q08-three-required-two-fresh-one-missing",
+      "expect": "INCONCLUSIVE",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 3},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:57:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q09-two-of-three-fresh",
+      "expect": "PASS",
+      "why": "a quorum is a floor: more than required is still a pass",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:57:00Z"},
+          {"link": "uefi", "attester": "c", "iat": "2026-12-03T23:30:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q10-exactly-at-the-bound",
+      "expect": "PASS",
+      "profile": {
+        "bounds": {"uefi": 300},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:55:00Z"}]
+      }
+    },
+    {
+      "id": "q11-one-second-past-the-bound",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"uefi": 300},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:54:59Z"}]
+      }
+    },
+    {
+      "id": "q12-answer-dated-after-the-decision",
+      "expect": "INCONCLUSIVE",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-04T00:00:30Z"}]
+      }
+    },
+    {
+      "id": "q13-skew-overrides-a-met-quorum",
+      "expect": "INCONCLUSIVE",
+      "why": "a clock disagreement is not freshness even when enough parties are counted",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:59:00Z"},
+          {"link": "uefi", "attester": "c", "iat": "2026-12-04T00:00:10Z"}
+        ]
+      }
+    },
+    {
+      "id": "q14-declared-link-with-no-answer",
+      "expect": "INCONCLUSIVE",
+      "why": "the link is named in bounds; dropping it from the record would make 'we did not ask' look like 'nothing to ask'",
+      "profile": {
+        "bounds": {"*": 300, "uefi": 300, "tpm": 300},
+        "quorum": {"*": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"}]
+      },
+      "expect_rows": {"tpm": "INCONCLUSIVE", "uefi": "PASS"}
+    },
+    {
+      "id": "q15-fail-beats-inconclusive",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"*": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:40:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:41:00Z"},
+          {"link": "tpm", "attester": "c", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      },
+      "expect_rows": {"tpm": "INCONCLUSIVE", "uefi": "FAIL"}
+    },
+    {
+      "id": "q16-per-link-bounds",
+      "expect": "PASS",
+      "why": "a bound of ten seconds and one of ten hours do not share a verdict; each link is measured against its own",
+      "profile": {
+        "bounds": {"uefi": 10, "tpm": 36000},
+        "quorum": {"*": 1},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:55Z"},
+          {"link": "tpm", "attester": "b", "iat": "2026-12-03T23:00:00Z"}
+        ]
+      },
+      "expect_rows": {"tpm": "PASS", "uefi": "PASS"}
+    },
+    {
+      "id": "q17-copy-of-one-answer-does-not-reach-two",
+      "expect": "INCONCLUSIVE",
+      "why": "the same bytes forwarded under two identifiers is still one party; here both identifiers are the same, so the record cannot tell them apart and must not assume they differ",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"*": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:00Z"},
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q18-quorum-of-one-with-two-fresh",
+      "expect": "PASS",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 1},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q19-empty-profile",
+      "expect": "INCONCLUSIVE",
+      "why": "a declared link and nothing else is unresolved, not vacuous: the profile named the link, so the record must carry it",
+      "profile": {"bounds": {"uefi": 300}, "quorum": {}, "answers": []}
+    },
+    {
+      "id": "q20-all-links-stale",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"*": 60},
+        "quorum": {"*": 1},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:00:00Z"},
+          {"link": "tpm", "attester": "b", "iat": "2026-12-03T23:00:00Z"}
+        ]
+      },
+      "expect_rows": {"tpm": "FAIL", "uefi": "FAIL"}
+    },
+    {
+      "id": "q21-three-parties-one-answer-each-two-stale",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"*": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:10:00Z"},
+          {"link": "uefi", "attester": "c", "iat": "2026-12-03T23:11:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q22-bound-of-one-second",
+      "expect": "FAIL",
+      "profile": {
+        "bounds": {"uefi": 1},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:59:58Z"}]
+      }
+    },
+    {
+      "id": "q23-four-required-never-reached",
+      "expect": "INCONCLUSIVE",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 4},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "c", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "q24-two-links-met",
+      "expect": "PASS",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"*": 2},
+        "answers": [
+          {"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "attester": "b", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "tpm", "attester": "c", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "tpm", "attester": "d", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "r01-answer-without-attester",
+      "why": "merging two anonymous answers into one identity would overstate the quorum exactly where the record is thinnest",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 2},
+        "answers": [
+          {"link": "uefi", "iat": "2026-12-03T23:58:00Z"},
+          {"link": "uefi", "iat": "2026-12-03T23:58:00Z"}
+        ]
+      }
+    },
+    {
+      "id": "r02-bound-of-zero",
+      "profile": {"bounds": {"uefi": 0}, "quorum": {"uefi": 1}, "answers": []}
+    },
+    {
+      "id": "r03-quorum-of-zero",
+      "profile": {"bounds": {"uefi": 300}, "quorum": {"uefi": 0}, "answers": []}
+    },
+    {
+      "id": "r04-quorum-for-a-link-with-no-bound",
+      "why": "a quorum for a link the profile never bounded is a configuration error, not a verdict",
+      "profile": {"bounds": {"uefi": 300}, "quorum": {"tpm": 2}, "answers": []}
+    },
+    {
+      "id": "r05-iat-without-timezone",
+      "profile": {
+        "bounds": {"*": 300},
+        "quorum": {"uefi": 1},
+        "answers": [{"link": "uefi", "attester": "a", "iat": "2026-12-03T23:58:00"}]
+      }
+    }
+  ]
+}

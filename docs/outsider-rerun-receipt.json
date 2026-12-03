@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-03T10:23:48Z",
- "tree_sha256": "481238f2b224ee498d093b2fdc102cd7b4425776d7c7e7d4cffcb24b1f6fd775",
- "files_hashed": 3363,
- "content_sha256": "97bc6385b78a25852dc0ad6eed837074a44531f153f66041fcfff4c41b353bea",
- "content_files": 3363,
- "content_lf_sha256": "bf897a95bc0f130c698bb7f3580924c1f9c0ffe9eabb18d22ef4eac0434294fd",
+ "generated_at": "2026-12-03T10:54:23Z",
+ "tree_sha256": "3ac51bef5bd666eb15cf10320904cc2a27fced964a115ed7df9187ff9aeac3c5",
+ "files_hashed": 3375,
+ "content_sha256": "9d526d59b60dcd5429bbf0fa169088327e956f272f7f2d9965f2f1f232347416",
+ "content_files": 3375,
+ "content_lf_sha256": "1bef48471a8808b5e168147ff03008bd2d41c8c0ae6e04b89d5de4fcd401d7a0",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "8b73ed1dcd77bd059a98a423b3000a78346d3a34353c369a736ecbb0177ab01e",
-  "entries": 3363
+  "sha256": "e98426bb9470736c71ef7b8a30137172543afe12accbfdc436954020ddd3ef58",
+  "entries": 3375
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -324,7 +324,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.5,
+   "seconds": 0.4,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -340,7 +340,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -355,7 +355,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -370,9 +370,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 4.2,
+   "seconds": 4.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.26s"
+   "tail": "41 passed in 3.29s"
   }
  ],
  "ok": true

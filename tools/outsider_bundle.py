@@ -447,6 +447,10 @@ def _zip() -> str:
             if path.is_file():
                 info = zipfile.ZipInfo(path.relative_to(BUNDLE_DIR).as_posix(), (1980, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_STORED
+                # `ZipInfo` defaults create_system to the host OS (0 on Windows, 3 on
+                # POSIX), and that field is part of the header, so two builds of the same
+                # files differed by four bytes per entry. Pinned to POSIX on every host.
+                info.create_system = 3
                 info.external_attr = 0o644 << 16
                 archive.writestr(info, path.read_bytes())
     return hashlib.sha256(ZIP_OUT.read_bytes()).hexdigest()

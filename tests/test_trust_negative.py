@@ -52,6 +52,18 @@ class TestThePlantedFailure(unittest.TestCase):
         page = n.render_md(doc)
         self.assertIn("| no |", page)
 
+    def test_collateral_reds_are_named_in_the_verdict(self) -> None:
+        doc = self.build_with({"3.12": ["bundle", "channels"]})
+        self.assertFalse(doc["all_caught"])
+        self.assertIn("other steps also red on 3.12", doc["verdict"])
+
+    def test_the_ci_interpreter_is_found_by_its_own_version(self) -> None:
+        # setup-python puts `python` on PATH, not `python3.<x>`; run 47114958311
+        # printed "not caught on " with an empty list because of exactly that.
+        here = "%d.%d" % (sys.version_info[0], sys.version_info[1])
+        with mock.patch.object(n.shutil, "which", return_value=None):
+            self.assertEqual(n.find_python(here, {}), sys.executable)
+
     def test_a_missing_interpreter_is_not_run(self) -> None:
         doc = self.build_with({"3.12": ["channels"]})
         e = next(x for x in doc["environments"] if x["version"] == "3.13")

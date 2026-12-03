@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-3（128–135 终于推上去了；CI 当场抓到两个真问题）
+
+- **推送成功**：`889a3ef..ccb8c05` 八个提交进 `fix/p0-02-index-digest-scope`，PR #636 head 从 `fbd9b39` 变成 `ccb8c05`，`mergeable=True`。跨机传输走 `git bundle`（`889a3ef..ccb8c05`，381,857 B）而不是补丁：公司机 `core.autocrlf=true`，在 LF 补丁上 `git apply` 全部 hunk 失败（实测 15 个文件）。bundle 传的是对象，字节不经工作树。
+- **CI 35 项里 4 项 `trust-chain` 全红**（3.10/3.11/3.12/3.13），日志一行 `NEGATIVE FAIL (not caught on )`：结论是空的。原因不是判据错，是**找解释器的方法错**——`setup-python` 把解释器装成 `python`，`shutil.which("python3.12")` 找不到，四个版本一个都没跑，`ran_count=0`。修法：`find_python` 先试 `python3.X`/`pythonX.Y`，再允许「运行本工具的这个解释器」在版本相符时算命中。
+- **同一次修复暴露第二处**：判词在「抓住了但有连带红」时输出 `not caught on `（空列表），把 `caught but other steps also red on …` 的真实情况印成看起来像没抓住。现在三种情况分开印：全干净 / 漏抓（列版本）/ 抓住但有连带红（列版本）。在没装 `verify` 依赖的裸解释器上实测得到 `caught but other steps also red on 3.11, 3.13`——bundle 与 loop 因缺 cryptography 变红，这正是 CI 作业要装 `verify` extra 的原因。
+- **测试**：`tests/test_trust_negative.py` 补两条——连带红必须在判词里点名；CI 那种「只有 `python` 在 PATH」的情形必须能认到自己的版本。
+- **限度**：`trusted-verify` 仍红（按设计，要合并 PR 才转绿）；`independent_party_runs` 仍 0。
+
 ## 未发布 — 2026-12-3（每个解释器上各插一个已知失败，看链能不能抓住）
 
 - **四列全绿只证明链不崩。** 一个解释器上「每步都返回 0」和一列真绿长得一模一样；上一轮的矩阵对此没有任何分辨力。

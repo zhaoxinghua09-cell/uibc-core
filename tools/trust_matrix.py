@@ -32,7 +32,18 @@ STEP_NAMES = ("bundle", "arrivals", "third_clock", "slot", "loop", "formula",
 def find_python(version: str, override: dict[str, str]) -> str | None:
     if version in override:
         return override[version]
-    return shutil.which("python3." + version)
+    for name in ("python3." + version, "python" + version):
+        exe = shutil.which(name)
+        if exe:
+            return exe
+    # setup-python puts an interpreter on PATH as `python`, not as `python3.12`,
+    # so a CI job found nothing and reported "not caught on " with an empty list -
+    # measured in run 47114958311. The interpreter running this tool is a valid
+    # answer when its version matches.
+    me = "%d.%d" % (sys.version_info[0], sys.version_info[1])
+    if me == version and sys.executable:
+        return sys.executable
+    return None
 
 
 def run_one(exe: str) -> dict:

@@ -11,6 +11,7 @@
     "the bundle's own output (a stranger's receipt, before one exists)",
     "the challenge the bundle ships and the slot that reads it",
     "the date each receipt landed, recorded by the merge rather than by the runner",
+    "the first CI run of the chain, and what it caught",
     "the issue date on each challenge and the run time on each receipt",
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
@@ -22,7 +23,7 @@
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 21,
+  "corpora_total": 22,
   "landed_in_product": [
     107
   ],
@@ -810,7 +811,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "e614520cb7c3a2185f1de6a21f80bd6d6ccd2710700a2d5bce1634dfc5e8a574",
+      "reading_sha256": "bc89cb63cd75855aabf7199052c257e17f81c40a14b4c881370720b80748f037",
       "round": 132
     },
     {
@@ -862,6 +863,24 @@
         {
           "claim": "all_caught",
           "value": true
+        }
+      ],
+      "corpus": "the first CI run of the chain, and what it caught",
+      "kind": "ci-observation",
+      "landed_in_product": false,
+      "reading": "docs/trust-negative.json",
+      "reading_sha256": "db16e98bac41ad003697e8e3d3c8a07f719fd1f328b9d6d0ffdb6fe9be82d746",
+      "round": 136
+    },
+    {
+      "claims": [
+        {
+          "claim": "versions_caught",
+          "value": 4
+        },
+        {
+          "claim": "all_caught",
+          "value": true
         },
         {
           "claim": "planted_step",
@@ -876,7 +895,7 @@
       "round": 135
     }
   ],
-  "rounds_total": 31,
+  "rounds_total": 32,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -910,6 +929,7 @@
     132,
     133,
     134,
+    136,
     135
   ],
   "what": "which foreign reading changed code that ships, and which did not"

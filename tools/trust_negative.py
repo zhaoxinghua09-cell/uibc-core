@@ -40,7 +40,18 @@ PLANT = {
 def find_python(version: str, override: dict[str, str]) -> str | None:
     if version in override:
         return override[version]
-    return shutil.which("python3." + version)
+    for name in ("python3." + version, "python" + version):
+        exe = shutil.which(name)
+        if exe:
+            return exe
+    # setup-python puts an interpreter on PATH as `python`, not as `python3.12`,
+    # so a CI job found nothing and reported "not caught on " with an empty list -
+    # measured in run 47114958311. The interpreter running this tool is a valid
+    # answer when its version matches.
+    me = "%d.%d" % (sys.version_info[0], sys.version_info[1])
+    if me == version and sys.executable:
+        return sys.executable
+    return None
 
 
 def copy_tree(dst: Path) -> None:
@@ -83,6 +94,18 @@ def run_one(exe: str) -> dict:
                 "pass_after_break": bool(doc.get("pass"))}
 
 
+def verdict(ran_count: int, missed: list, collateral: list) -> str:
+    if ran_count and not missed and not collateral:
+        return "caught on %d of %d versions here" % (ran_count, len(VERSIONS))
+    parts = []
+    if missed:
+        parts.append("missed on " + ", ".join(r["version"] for r in missed))
+    if collateral:
+        parts.append("caught but other steps also red on "
+                     + ", ".join(r["version"] for r in collateral))
+    return "; ".join(parts) if parts else "nothing ran"
+
+
 def build(override: dict[str, str], run: bool = True) -> dict:
     rows = []
     for version in VERSIONS:
@@ -109,9 +132,8 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         "environments": rows,
         "ran_count": len(ran),
         "all_caught": all_caught,
-        "verdict": ("caught on %d of %d versions here" % (len(ran), len(VERSIONS)) if all_caught
-                    else "not caught on " + ", ".join(r["version"] for r in ran
-                                                      if not r["caught_the_planted_step"])),
+        "verdict": verdict(len(ran), [r for r in ran if not r["caught_the_planted_step"]],
+                           [r for r in ran if r["caught_the_planted_step"] and not r["only_the_planted_step"]]),
         "what_this_is": ("one planted number, one throw-away hard-linked copy of the tree per "
                          "interpreter, and the step that must go red"),
         "limit": ("this shows the chain fails on a broken tree here. It does not show the chain "

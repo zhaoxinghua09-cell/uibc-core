@@ -1271,6 +1271,7 @@ docs/SETTLEMENT-BOUNDARY.md
 docs/SKIPPED.md
 docs/SPEC-MUST-INDEX.md
 docs/SPEC-PROPOSAL-v0.1.md
+docs/STANDING-FORMULA.md
 docs/STRANGER-TRIAL.md
 docs/STRATEGIC-EXPANSION-BOARD.md
 docs/STRICT-MODE.md
@@ -2059,6 +2060,7 @@ docs/spec-sources/draft-marques-asqav-compliance-receipts-01.txt
 docs/spec-sources/draft-noa-scitt-ai-agent-receipt-00.txt
 docs/spec-sources/draft-sharif-agent-audit-trail-03.txt
 docs/spec-sources/rfc3161.txt
+docs/standing-formula.json
 docs/supply-chain-pinning.md
 docs/sweep-receipt-512.json
 docs/thesis/00-topic-and-abstract.md
@@ -2914,6 +2916,7 @@ tests/test_serve_verify.py
 tests/test_settlement_boundary.py
 tests/test_sm2.py
 tests/test_sources.py
+tests/test_standing_formula.py
 tests/test_state_collapse.py
 tests/test_status_page.py
 tests/test_stranger_competitor_check.py
@@ -3268,6 +3271,7 @@ tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py
+tools/standing_formula.py
 tools/state_collapse.py
 tools/status_page.py
 tools/stranger_competitor_check.py

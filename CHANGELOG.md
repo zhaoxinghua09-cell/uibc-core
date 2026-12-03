@@ -1,3 +1,15 @@
+## 未发布 — 2026-12-3（把计数锁成一条公式，并让改一个布尔就变红）
+
+- **上一轮只把两个数分开放，没把「什么才算数」写死。** 槽位里 `counted_as_independent` 是一个存下来的布尔值——它是最容易被手改的东西。这一轮把它写成公式并从文件重算：
+
+      counted = accepted ∧ bracketed ∧ not one of our own dry runs
+
+- **新增** `tools/standing_formula.py` 与 `docs/standing-formula.json` + `docs/STANDING-FORMULA.md`：从回执字节、`ARRIVALS.json`、`PROVIDER-EVENTS.json` 重算每一张，再和 `independent-run-slot.json` 里存的值逐行比对；不一致逐条点名。
+- **负例是这一轮的重点**：一张邮寄回执（无窗口）被人把 `counted_as_independent` 手改成 true → 重算为 false → 页面与 `--check` 直接红（`probe.caught=True`）。改一个布尔不再能让数字变大，只会让树变红。
+- **`--check` 三条同时成立才绿**：页面/读数可重算、`mismatches` 为空、`claimed_counted == counted`。
+- **限度照写**：它只把「读某个布尔」换成「跑一遍公式」，不让人变独立——名字仍是自述，窗口只把文件放进时间，不证明命令跑过。`independent_party_runs` 仍是 0。
+- **测试**：新增 `tests/test_standing_formula.py`（邮寄回执不计数、手改布尔被点名、探针必须 caught、读数与重算一致、页面与重绘一致、页面必须写出公式）。`ruff check .` 全绿。
+
 ## 未发布 — 2026-12-3（两道门两个数：邮寄回执单独成一条读数，站位页分开印）
 
 - **上一轮把窗口接到计数上，但只有总数为 0 时才看得清。** 一旦真有人寄回执，`receipts_accepted` 会把「走 PR、有时间窗」和「邮寄、无时间窗」加成一个数，后面任何人做汇总都能顺手把弱的那道门说成强的。这一轮把两个数分开印。

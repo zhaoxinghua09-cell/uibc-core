@@ -337,6 +337,16 @@ ROUNDS = (
             ("mail_runs", ("totals", "unbracketed")),
         ),
     },
+    {
+        "round": 131,
+        "corpus": "the stored count against a formula recomputed from the receipts and the two logs",
+        "kind": "standing_formula",
+        "reading": "docs/standing-formula.json",
+        "claims": (
+            ("counted", ("counted",)),
+            ("disagreements_with_the_reading", ("mismatches",), "len"),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

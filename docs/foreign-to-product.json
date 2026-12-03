@@ -13,11 +13,12 @@
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+    "the stored count against a formula recomputed from the receipts and the two logs",
     "the two doors a receipt can come in by, kept as two numbers",
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 16,
+  "corpora_total": 17,
   "landed_in_product": [
     107
   ],
@@ -771,9 +772,27 @@
       "reading": "docs/mail-channel.json",
       "reading_sha256": "455d32048e806380c4467dbb6f8f0a3d561f9b92e0adec3e447b902f12c1e76c",
       "round": 130
+    },
+    {
+      "claims": [
+        {
+          "claim": "counted",
+          "value": 0
+        },
+        {
+          "claim": "disagreements_with_the_reading",
+          "value": 0
+        }
+      ],
+      "corpus": "the stored count against a formula recomputed from the receipts and the two logs",
+      "kind": "standing_formula",
+      "landed_in_product": false,
+      "reading": "docs/standing-formula.json",
+      "reading_sha256": "1985b065de8003ed0395c59afffa6cf1e4f659dca961bf6dc4f4f5327934de12",
+      "round": 131
     }
   ],
-  "rounds_total": 26,
+  "rounds_total": 27,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -802,7 +821,8 @@
     127,
     128,
     129,
-    130
+    130,
+    131
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

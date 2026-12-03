@@ -78,7 +78,7 @@ class TestNegativesAreSplitNotAveraged(unittest.TestCase):
         self.assertNotIn("（未命名）", doc["gap_counts"])
         self.assertTrue(set(doc["gap_counts"]) <= {"structure", "timestamp", "hash",
                                                    "cross-field", "chain", "nonce"})
-        self.assertEqual(sum(doc["gap_counts"].values()), 15)
+        self.assertEqual(sum(doc["gap_counts"].values()), 10)
         for case in doc["negatives_would_be_admitted"]:
             self.assertTrue(case, "an admitted negative carries a named group")
             self.assertGreaterEqual(len(json.dumps(case)), 8)
@@ -162,12 +162,12 @@ class TestTheCatchIsDecomposed(unittest.TestCase):
 
     def test_caught_number_is_pinned(self) -> None:
         doc = v140.build()
-        self.assertEqual(doc["negatives_caught"], 49)
-        self.assertEqual(doc["agreement"], "55/66")
+        self.assertEqual(doc["negatives_caught"], 52)
+        self.assertEqual(doc["agreement"], "58/66")
 
-    def test_the_fifty_six_are_now_eleven_and_named(self) -> None:
+    def test_the_fifty_six_are_now_eight_and_named(self) -> None:
         doc = v140.build()
-        self.assertEqual(len(doc["negatives_would_be_admitted"]), 11)
+        self.assertEqual(len(doc["negatives_would_be_admitted"]), 8)
         for case in doc["negatives_would_be_admitted"]:
             self.assertTrue(case, "an admitted negative must be named")
 
@@ -243,9 +243,10 @@ class TestDigestCoverageIsCountedNotClaimed(unittest.TestCase):
 
     def test_caught_number_and_agreement_are_pinned(self) -> None:
         doc = v140.build()
-        self.assertEqual(doc["negatives_caught"], 49)
-        self.assertEqual(doc["agreement"], "55/66")
+        self.assertEqual(doc["negatives_caught"], 52)
+        self.assertEqual(doc["agreement"], "58/66")
         self.assertEqual(doc["caught_by_link_verdict"]["DECLARED_HASH_DISAGREES"], 5)
+        self.assertEqual(doc["caught_by_link_verdict"]["DUPLICATE_NONCE"], 1)
 
 
 class TestNumberedSideFilesFollowTheirReceipt(unittest.TestCase):
@@ -299,6 +300,35 @@ class TestTemporalRelationsAreArithmeticNotClockReads(unittest.TestCase):
         receipt = json.loads((v140.CORPUS / "01-allow" / "receipt.json").read_text(encoding="utf-8"))
         receipt["issued_at"] = "2025-06-15T12:00:00Z"
         self.assertEqual(v140._check_structure(receipt, v140._learn_schema()), [])
+
+class TestThreeStringRulesTheyStateInOneSentence(unittest.TestCase):
+    def test_es256_declared_over_an_ed25519_signature_is_refused(self) -> None:
+        row = v140._judge_link(v140.CORPUS / "09-identity-negatives" / "09b-wrong-algorithm", "receipt.json")
+        self.assertEqual(row["verdict"], "REFUSED_UNTRUSTED_ALGORITHM")
+        self.assertTrue(row["signature_valid"], "the bytes are still a valid Ed25519 signature")
+
+    def test_an_empty_nonce_is_malformed(self) -> None:
+        row = v140._judge_link(v140.CORPUS / "12-nonce-negatives" / "12b-empty-nonce", "receipt.json")
+        self.assertEqual(row["verdict"], "MALFORMED_NONCE")
+
+    def test_one_nonce_twice_in_a_case_is_a_replay(self) -> None:
+        doc = v140.build()
+        case = next(c for c in doc["cases"] if c["case"] == "12-nonce-negatives/12a-nonce-replay")
+        self.assertEqual(case["our_verdict"], "invalid")
+        self.assertEqual(case["links"][0]["duplicate_nonce_of"], "receipt-1.json")
+
+    def test_the_allowlist_is_one_word_and_is_named_as_a_limit(self) -> None:
+        self.assertEqual(v140.ALGORITHM_ALLOWLIST, ("Ed25519",))
+        receipt = json.loads((v140.CORPUS / "01-allow" / "receipt.json").read_text(encoding="utf-8"))
+        receipt["signing_algorithm"] = "Ed448"
+        self.assertEqual(v140._check_declared_rules(receipt)[1], "REFUSED_UNTRUSTED_ALGORITHM")
+
+    def test_no_valid_case_carries_two_equal_nonces(self) -> None:
+        doc = v140.build()
+        for case in doc["cases"]:
+            if case["expected_verdict"] == "valid":
+                nonces = [link["nonce"] for link in case["links"]]
+                self.assertEqual(len(nonces), len(set(nonces)), case["case"])
 
 
 class TestCommittedArtifactsAreRebuilds(unittest.TestCase):

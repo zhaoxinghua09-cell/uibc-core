@@ -299,6 +299,62 @@ def _check_temporal(receipt: dict) -> list:
     return violations
 
 
+ALGORITHM_ALLOWLIST = ("Ed25519",)  # their corpus ships only this one, and the reason says "must be 'Ed25519'"
+
+
+def _check_declared_rules(receipt: dict):
+    """Two string rules their corpus states in one sentence each.
+
+    The allowlist is the single algorithm they ship. Stated as a limit rather than
+    hidden: if they later ship Ed448 this rejects it until the list is widened.
+    """
+    algorithm = receipt.get("signing_algorithm")
+    if algorithm is not None and algorithm not in ALGORITHM_ALLOWLIST:
+        return (["signing_algorithm: %r not in %s" % (algorithm, list(ALGORITHM_ALLOWLIST))],
+                "REFUSED_UNTRUSTED_ALGORITHM")
+    nonce = receipt.get("nonce")
+    if isinstance(nonce, str) and not nonce.strip():
+        return (["nonce: empty string"], "MALFORMED_NONCE")
+    return ([], None)
+
+
+def _check_duplicate_nonce(links: list):
+    """One nonce used by two receipts of the same case is a replay."""
+    seen = {}
+    for link in links:
+        nonce = link.get("nonce")
+        if not isinstance(nonce, str):
+            continue
+        if nonce in seen:
+            return seen[nonce]
+        seen[nonce] = link["receipt"]
+    return None
+
+
+
+def _sig_evidence(row: dict, receipt: dict, signing_path, key, key_bound, sig, rebuilt) -> None:
+    """Fill what can be known about the signature, whatever the verdict will be.
+
+    Refusing on a declaration (say a wrong `signing_algorithm`) without checking
+    the bytes leaves us unable to say "the signature was still valid" — and that
+    is exactly the fact worth stating in that case.
+    """
+    if signing_path is not None:
+        shipped = _raw(signing_path)
+        row["sha256_shipped_signing_input"] = hashlib.sha256(shipped).hexdigest()
+        row["jcs_matches_shipped_signing_input"] = rebuilt == shipped
+    else:
+        return
+    if key is None or key_bound is not True or sig is None or not row["jcs_matches_shipped_signing_input"]:
+        return
+    try:
+        row["signature_valid"] = bool(ed25519.verify(key, shipped, sig))
+    except Exception as exc:  # noqa: BLE001 - a throwing verifier is a refusal
+        row["signature_error"] = "%s: %s" % (type(exc).__name__, exc)
+        row["signature_valid"] = False
+
+
+
 def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -> dict:
     receipt = json.loads((case_dir / receipt_name).read_text(encoding="utf-8"))
     signing_path = _signing_input_for(case_dir, receipt_name)
@@ -319,12 +375,15 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
     suffix = re.sub(r"^receipt", "", receipt_name).replace(".json", "")
     hash_check = _check_hashes(case_dir, receipt, suffix)
     temporal_violations = _check_temporal(receipt)
+    declared_violations, declared_verdict = _check_declared_rules(receipt)
 
     row = {
         "receipt": receipt_name,
         "structure_violations": structure_violations,
         "hash_check": hash_check,
         "temporal_violations": temporal_violations,
+        "nonce": receipt.get("nonce"),
+        "declared_rule_violations": declared_violations,
         "signing_input": signing_path.name if signing_path else None,
         "key_source": key_source,
         "signature_source": sig_source,
@@ -333,6 +392,7 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
         "signature_valid": None,
         "verdict": None,
     }
+    _sig_evidence(row, receipt, signing_path, key, key_bound, sig, rebuilt)
     if structure_violations:
         row["verdict"] = "STRUCTURE_INVALID"
         return row
@@ -342,12 +402,12 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
     if temporal_violations:
         row["verdict"] = "TEMPORAL_INCONSISTENT"
         return row
+    if declared_violations:
+        row["verdict"] = declared_verdict
+        return row
     if not signing_path:
         row["verdict"] = "MISSING_SIGNING_INPUT"
         return row
-    shipped = _raw(signing_path)
-    row["jcs_matches_shipped_signing_input"] = rebuilt == shipped
-    row["sha256_shipped_signing_input"] = hashlib.sha256(shipped).hexdigest()
     if not row["jcs_matches_shipped_signing_input"]:
         row["verdict"] = "JCS_MISMATCH"
         return row
@@ -360,13 +420,7 @@ def _judge_link(case_dir: Path, receipt_name: str, schema: dict | None = None) -
     if sig is None:
         row["verdict"] = "MISSING_SIGNATURE"
         return row
-    try:
-        ok = ed25519.verify(key, shipped, sig)
-    except Exception as exc:  # noqa: BLE001 - a throwing verifier is a refusal
-        row["signature_error"] = "%s: %s" % (type(exc).__name__, exc)
-        ok = False
-    row["signature_valid"] = bool(ok)
-    row["verdict"] = "SIGNED_AND_CANONICAL" if ok else "SIGNATURE_INVALID"
+    row["verdict"] = "SIGNED_AND_CANONICAL" if row["signature_valid"] else "SIGNATURE_INVALID"
     return row
 
 
@@ -440,6 +494,10 @@ def build() -> dict:
         our_verdict = None
         if links:
             our_verdict = "valid" if all(link["verdict"] == "SIGNED_AND_CANONICAL" for link in links) else "invalid"
+            replay_of = _check_duplicate_nonce(links) if our_verdict == "valid" else None
+            if replay_of is not None:
+                our_verdict = "invalid"
+                links[0]["duplicate_nonce_of"] = replay_of
         named = sorted(
             {c.split(":")[0] for c in (expected.get("checks") or []) if ":" in c}
         )
@@ -480,6 +538,8 @@ def build() -> dict:
             for link in c["links"]:
                 if link["verdict"] != "SIGNED_AND_CANONICAL":
                     caught_breakdown[link["verdict"]] = caught_breakdown.get(link["verdict"], 0) + 1
+            if not any(l["verdict"] != "SIGNED_AND_CANONICAL" for l in c["links"]):
+                caught_breakdown["DUPLICATE_NONCE"] = caught_breakdown.get("DUPLICATE_NONCE", 0) + 1
     gap_counts: dict = {}
     for c in [n for n in negatives if not n["agrees"]]:
         for g in c["decisive_gap"] or ["（未命名）"]:
@@ -561,8 +621,9 @@ def render_md(doc: dict) -> str:
         "结构表不是抄他们散文，而是**从他们自己的 6 个正例里学出来的**：字段集合、每字段允许的类型、",
         "非负数值字段。学出来的表不可能错杀他们的正例（6/6 仍全过），它只能去拦那些键与类型离开这两种形状的负例。",
         "",
-        "但要说清代价：密码学正确 ≠ 一致性。剩下 %d 个负向已经不靠键集与哈希，而靠时间语义、跨字段、链、"
-        "重放，以及 4 个残留结构类——这些我们仍然没实现，仍会把它们放行。把「全面超越」从句号改成一张能数的缺口表，是这个用法唯一诚实的地方。"
+        "但要说清代价：密码学正确 ≠ 一致性。剩下 %d 个负向只剩两族：链（前序收据、序列、trace_id）与"
+        "跨字段语义（sandbox 标志是否绑定主体、deny 判决是否带响应承诺、L1 摘要是否就是前一条）——"
+        "这些我们仍然没实现，仍会把它们放行。把「全面超越」从句号改成一张能数的缺口表，是这个用法唯一诚实的地方。"
         % len(doc["negatives_would_be_admitted"]),
         "",
         "## 五个声明哈希：能重算几个、算到了几条链",
@@ -585,7 +646,7 @@ def render_md(doc: dict) -> str:
         "我起初按无编号的 `tool-args.json` 取，结果 44 条链「只算得出一处」，看着像覆盖不足、其实是取错了文件——",
         "取错文件还会给出错误的通过。按收据后缀取之后，满算的链从 0 条变成 32 条；这条写进测试（`suffix` 用例）。",
         "",
-        "## 时间语义：三个关系，和一个类型教训",
+        "## 时间语义：四条关系，和一个类型教训",
         "",
         "`expires_at ≥ issued_at`、`issued_at ≤ timestamp`、`|timestamp − verified_at| ≤ max_clock_skew`、",
         "`verified_at ≤ expires_at + max_clock_skew`。偏移量取自收据自己的 `max_clock_skew`，",
@@ -597,6 +658,15 @@ def render_md(doc: dict) -> str:
         "结构表只见过浮点，起初把这两条判成「类型不符」——判决碰巧同为 invalid，但**理由不是他们的理由**，",
         "而且如果将来出现一条用 ISO 的 valid，我们会错杀。改法是：四个时间字段只要有任何一个可解析的时间值就认，",
         "不再限类型。改完结构从 39 降到 37、时间语义 5 条，归因才对得上。",
+        "",
+        "## 三条字符串规则：算法白名单、空 nonce、重放 nonce",
+        "",
+        "他们用一句话给出一条规则，这三条都能直接判：`signing_algorithm` 只认 `Ed25519`（他们的语料只发这一种，"
+        "白名单因此只有一项——这是限制而不是宣称：若他们将来发 Ed448，我们会拒到名单放宽为止）；`nonce` 不得为空；"
+        "同一案例里两条收据用同一个 nonce 即重放。三条各拦住一个：`09b`（`ES256`）、`12b`（空串）、`12a`（同 nonce 两次）。"
+        "",
+        "注意 `09b` 的签名本身是真的——收据上写着 `ES256`，底下却是有效的 Ed25519 签名。也就是说，"
+        "验签通过不等于他们说的是真的算法；这是我们第一次必须按声明而不是按结果拒绝。",
         "",
         "## 缺口：他们靠哪一组拦住的那 %d 个" % len(doc["negatives_would_be_admitted"]),
         "",

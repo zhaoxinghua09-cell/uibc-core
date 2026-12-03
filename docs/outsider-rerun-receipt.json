@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-03T12:02:27Z",
- "tree_sha256": "a9fcd8183e04004ae18d780b2ab1bebc3487b40762e28923dcc5c9cec49fcdd5",
+ "generated_at": "2026-12-03T12:16:38Z",
+ "tree_sha256": "8f001a1c0556d4f6a8cd6305317bd814a422ec2f0a3caf37be368e6fa45e9748",
  "files_hashed": 3385,
- "content_sha256": "f34a5d9643dc5468cd37e64be118080d8796b3e5f99aabea1cc29281ba1fd67e",
+ "content_sha256": "8f80a1f331f6b0caa1ba49aceb7dae67ead46133939e2538bd916acbfa3203f4",
  "content_files": 3385,
- "content_lf_sha256": "435eb7248d8b7cc9f9063a60febf75dca02f1f4fec83ef0f2e84eee4844be128",
+ "content_lf_sha256": "25b6e4bce30afa7b5bc3aee5a9987d0860b93b459d4de27a96533e8c4be3ba0d",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "0b98719c743fdc28f52e77c34d7b0a6c0787a2b95c899bf1ebbc9454b417af1b",
+  "sha256": "2967db9ddabc0d2e48054566e12584dc8473afe4379a08790e36b7ebcfa0abef",
   "entries": 3385
  },
  "digest_excludes": [
@@ -43,13 +43,22 @@
   "user_site": "off",
   "pythonpath": "",
   "distributions": [
+   "GitPython==3.2.1",
+   "PySocks==1.7.1",
    "Pygments==2.21.0",
+   "gitdb==4.0.12",
    "iniconfig==2.3.1",
+   "opentimestamps-client==0.8.0",
+   "opentimestamps==0.5.0",
    "packaging==26.4",
+   "platformdirs==4.14.9",
    "pluggy==1.7.0",
-   "pytest==9.2.0"
+   "pycryptodomex==3.24.2",
+   "pytest==9.2.0",
+   "python-bitcoinlib==0.12.2",
+   "smmap==5.0.3"
   ],
-  "distributions_sha256": "834ec912a01c6a3029930003dbf015dac5ca3927b02a84407f1ab2c848283d1c",
+  "distributions_sha256": "178788f6103b387a8b71df9bf956a7c1356a1701f90d707deadbbeb06ddfcaba",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -112,7 +121,7 @@
    "failure_class": null,
    "seconds": 2.1,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.70s"
+   "tail": "41 passed in 1.73s"
   }
  ],
  "ok": true

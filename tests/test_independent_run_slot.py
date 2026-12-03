@@ -23,7 +23,8 @@ def _doc():
 def _write(dir_path: Path, name: str, runner: dict, case="01-allow", verdict="valid", agrees=True,
            digest=None, challenge="open"):
     doc = {
-        "schema": slot.SCHEMA, "case": case, "runner": runner,
+        "schema": slot.SCHEMA, "case": case,
+        "runner": {"run_at_utc": "2026-12-03T02:00:00Z", **runner},
         "expected": "valid", "agrees_with_expected": agrees,
         "bundle": {"manifest_sha256": slot._manifest_sha256() if digest is None else digest},
         "result": {"verdict": verdict},
@@ -195,6 +196,37 @@ def test_the_bundle_ships_the_bundle_challenge_and_no_invitation():
     bundle = ROOT / "docs" / "outsider-bundle"
     assert (bundle / "CHALLENGE.json").is_file()
     assert not list(bundle.glob("CHALLENGE-*.json"))
+
+
+def test_a_receipt_backdated_before_the_challenge_is_refused():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "backdated.json", {"name": "A", "attestation": "self-declared",
+                                       "run_at_utc": "2020-01-01T00:00:00Z"})
+        _write(tmp, "no-time.json", {"name": "B", "attestation": "self-declared", "run_at_utc": ""})
+        built = slot.build(tmp)
+        assert built["receipts_accepted"] == 0
+        refused = {r["file"]: r["why"] for r in built["receipts_refused"]}
+        assert "before challenge" in refused["backdated.json"]
+        assert "does not say when it ran" in refused["no-time.json"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_slot_records_how_long_after_the_issue_a_run_came():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "later.json", {"name": "A", "attestation": "self-declared",
+                                   "run_at_utc": "2026-12-04T00:00:00Z"})
+        built = slot.build(tmp)
+        row = built["accepted"][0]
+        assert row["challenge_id"] == "bundle"
+        assert row["challenge_issued_utc"] == "2026-12-03T00:00:00Z"
+        assert row["spent_at_utc"] == "2026-12-04T00:00:00Z"
+        assert row["lag_seconds"] == 86400
+        assert built["challenge"]["spent"][0]["lag_seconds"] == 86400
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def test_upkeep_schema_and_cases_are_declared():

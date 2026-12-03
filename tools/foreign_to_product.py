@@ -287,6 +287,16 @@ ROUNDS = (
             ("two_challenges_two_runs", ("challenge_ledger", "two_challenges_two_runs")),
         ),
     },
+    {
+        "round": 126,
+        "corpus": "the issue date on each challenge and the run time on each receipt",
+        "kind": "challenge_timing",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("backdated_refused", ("backdating_probe", "accepted")),
+            ("fabricator_with_a_time_still_accepted", ("challenge_probe", "accepted")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

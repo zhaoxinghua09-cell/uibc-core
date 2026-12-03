@@ -33,8 +33,9 @@
 | 123 | the peer's own repository files and PyPI metadata, snapshotted | peer_snapshot | `docs/peer-reading-20261203.json` | 否（只在 `tools/`） |
 | 124 | the challenge the bundle ships and the slot that reads it | challenge_boundary | `docs/independent-run-slot.json` | 否（只在 `tools/`） |
 | 125 | the ledger of issued challenges and the invitation that carries one | challenge_ledger | `docs/outsider-loop.json` | 否（只在 `tools/`） |
+| 126 | the issue date on each challenge and the run time on each receipt | challenge_timing | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 
-合计：21 轮读数、11 份外来语料、**1 个产品模块**。
+合计：22 轮读数、12 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -59,6 +60,7 @@
 - 第 123 轮：peer_rows_with_public_record=8、peer_own_languages=["Go", "Python", "Rust", "TypeScript"]、corrections_to_our_reading=[{"field": "interop_registry.rows_with_public_record", "now": 8, "previous": 9, "why": "the legend row '| `ran & verified` | result is on the public record…' was counted as an entry; recounting the table gives 8"}]
 - 第 124 轮：challenge_issued="791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb"、one_receipt_per_case=true、receipts_accepted=0、occupied=false
 - 第 125 轮：issued=2、spent_by_this_run=["bundle"]、unissued_challenge_refused=true、two_challenges_two_runs=true
+- 第 126 轮：backdated_refused=false、fabricator_with_a_time_still_accepted=true
 
 ## 唯一的产品入口，重跑结果
 

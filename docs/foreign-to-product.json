@@ -8,11 +8,12 @@
     "foreign-vectors (@zambodotdev)",
     "the bundle's own output (a stranger's receipt, before one exists)",
     "the challenge the bundle ships and the slot that reads it",
+    "the issue date on each challenge and the run time on each receipt",
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one"
   ],
-  "corpora_total": 11,
+  "corpora_total": 12,
   "landed_in_product": [
     107
   ],
@@ -501,7 +502,7 @@
       "kind": "outsider_receipt_slot",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "343bb7c8d1ddcbf3759f96b6727dba3bfb314b139365bf315a0d1a232bed3d6c",
+      "reading_sha256": "c74a8f70c787bab593f21e8e86eb61e6401f296ffa36a030da1d69811b00082a",
       "round": 119
     },
     {
@@ -542,7 +543,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "d866adf9a819af44b69a52b27a1c3e1ec06f2b85bde363704bbb6d87eb79f180",
+      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
       "round": 120
     },
     {
@@ -560,7 +561,7 @@
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "d866adf9a819af44b69a52b27a1c3e1ec06f2b85bde363704bbb6d87eb79f180",
+      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
       "round": 121
     },
     {
@@ -646,7 +647,7 @@
       "kind": "challenge_boundary",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "343bb7c8d1ddcbf3759f96b6727dba3bfb314b139365bf315a0d1a232bed3d6c",
+      "reading_sha256": "c74a8f70c787bab593f21e8e86eb61e6401f296ffa36a030da1d69811b00082a",
       "round": 124
     },
     {
@@ -674,11 +675,29 @@
       "kind": "challenge_ledger",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "d866adf9a819af44b69a52b27a1c3e1ec06f2b85bde363704bbb6d87eb79f180",
+      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
       "round": 125
+    },
+    {
+      "claims": [
+        {
+          "claim": "backdated_refused",
+          "value": false
+        },
+        {
+          "claim": "fabricator_with_a_time_still_accepted",
+          "value": true
+        }
+      ],
+      "corpus": "the issue date on each challenge and the run time on each receipt",
+      "kind": "challenge_timing",
+      "landed_in_product": false,
+      "reading": "docs/outsider-loop.json",
+      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
+      "round": 126
     }
   ],
-  "rounds_total": 21,
+  "rounds_total": 22,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -702,7 +721,8 @@
     122,
     123,
     124,
-    125
+    125,
+    126
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

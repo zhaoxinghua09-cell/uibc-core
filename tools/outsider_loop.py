@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -41,6 +42,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from lfwrite import write_lf  # noqa: E402
 import independent_run_slot as slot  # noqa: E402
+
+UTF8_STAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+
+
+def _redact(text) -> str:
+    """The reading records the refusal, not the clock. Times live in the ledger; a message
+    copied here would put a wall clock into a file whose whole point is `--check`."""
+    return UTF8_STAMP.sub("<utc>", text) if isinstance(text, str) else text
 
 
 def _run_verify(work: Path, case: str, out: str, name: str, challenge: str | None = None) -> dict:
@@ -97,6 +106,7 @@ def build() -> dict:
         # the same fabrication, this time reading the challenge out of the unpacked bundle
         challenge = (work / "CHALLENGE.json").read_bytes()
         challenged = dict(fabricated)
+        challenged["runner"] = dict(fabricated["runner"], run_at_utc="2026-12-03T00:00:01Z")
         challenged["challenge"] = {
             "file": "CHALLENGE.json",
             "sha256": hashlib.sha256(challenge).hexdigest(),
@@ -104,6 +114,11 @@ def build() -> dict:
         }
         (work / "fabricated-with-challenge.json").write_text(json.dumps(challenged), encoding="utf-8")
         fake2 = slot._validate(work / "fabricated-with-challenge.json")
+        # a real receipt, backdated to before the challenge existed
+        backdated = json.loads((work / runs[0]["path"]).read_text(encoding="utf-8"))
+        backdated["runner"]["run_at_utc"] = "2020-01-01T00:00:00Z"
+        (work / "backdated.json").write_text(json.dumps(backdated), encoding="utf-8")
+        back = slot._validate(work / "backdated.json")
         # and a second copy of a receipt that was already counted
         replay_dir = Path(tempfile.mkdtemp())
         try:
@@ -168,11 +183,21 @@ def build() -> dict:
             },
             "challenge_probe": {
                 "attempted": ("the same hand-typed receipt, this time reading CHALLENGE.json out of the "
-                              "unpacked bundle and echoing the nonce it derives"),
+                              "unpacked bundle, echoing the nonce it derives, and claiming a time one "
+                              "second after the issue"),
                 "accepted": fake2["accepted"],
-                "meaning": ("the challenge is public, so a fabricator who reads the bundle can still "
-                            "satisfy it. This is the boundary that remains, measured rather than "
-                            "argued away"),
+                "meaning": ("the challenge and its date are public, so a fabricator who reads the bundle "
+                            "can satisfy both. This is the boundary that remains, measured rather than "
+                            "argued away: the time rule stops a receipt dated before the issue, not one "
+                            "dated right after it"),
+            },
+            "backdating_probe": {
+                "attempted": "the bundle's own accepted receipt, with its run time moved to before the issue",
+                "accepted": back["accepted"],
+                "why": _redact(back.get("why")),
+                "meaning": ("a run cannot precede the value it echoes; a receipt that says it ran before "
+                            "the challenge existed is refused, which is the one thing a timestamp can "
+                            "settle by itself"),
             },
             "replay_probe": {
                 "attempted": "the same accepted receipt written into the slot twice",
@@ -218,6 +243,7 @@ def build() -> dict:
                 and anon["accepted"] is False
                 and fake["accepted"] is False
                 and fake2["accepted"] is True
+                and back["accepted"] is False
                 and replayed["receipts_accepted"] == 1
                 and unissued["accepted"] is False
                 and (invite is None or (invite["accepted"] is True
@@ -267,6 +293,13 @@ def render_md(doc: dict) -> str:
     chal = doc["challenge_probe"]
     out.append("- %s -> **%s**. %s." % (
         chal["attempted"], "accepted" if chal["accepted"] else "refused", chal["meaning"]))
+    out.append("")
+    back = doc["backdating_probe"]
+    out.append("- %s -> **%s**." % (back["attempted"],
+                                    "accepted" if back["accepted"] else "refused"))
+    if back.get("why"):
+        out.append("  - refused because: %s." % back["why"])
+    out.append("  - %s." % back["meaning"])
     out.append("")
     replay = doc["replay_probe"]
     out.append("- %s -> **%d counted**, %s." % (

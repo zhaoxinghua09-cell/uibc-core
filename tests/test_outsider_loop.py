@@ -64,6 +64,12 @@ def test_a_challenge_nobody_issued_is_refused():
     assert _doc()["challenge_ledger"]["unissued_challenge_refused"] is True
 
 
+def test_a_receipt_dated_before_its_challenge_is_refused():
+    probe = _doc()["backdating_probe"]
+    assert probe["accepted"] is False
+    assert "before challenge" in probe["why"]
+
+
 def test_two_invitations_are_two_runs():
     probe = _doc()["invitation_probe"]
     assert probe["invite_accepted"] is True

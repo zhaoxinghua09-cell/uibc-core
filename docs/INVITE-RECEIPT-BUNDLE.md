@@ -48,9 +48,14 @@ runner name, declares `attestation: self-declared`, names a case we shipped, agr
 within that case's `expected.json`, names the bundle version it was made against
 (`bundle.manifest_sha256`), and echoes a challenge that appears in
 `docs/independent-run-challenges.json` (`challenge.sha256` with the nonce derived for
-that case; one counted run per challenge per case). It refuses receipts produced by
-our own dry runs, values nobody issued, copies typed out of the template, and second
-copies of a receipt already counted.
+that case; one counted run per challenge per case), says when it ran
+(`runner.run_at_utc`, written by `verify.py`, and not earlier than the date the
+challenge was issued), and agrees with the case's verdict. It refuses receipts
+produced by our own dry runs, values nobody issued, copies typed out of the template,
+receipts dated before their challenge existed, and second copies of a receipt already
+counted. When a receipt is counted, the slot also records how long after the issue it
+arrived, so a run seconds after an issue and a run a week later are two different
+readings rather than one assertion.
 
 Accepted means the shape is right and the verdict agrees. **It does not mean we
 verified who you are.** Everything in that directory is published as

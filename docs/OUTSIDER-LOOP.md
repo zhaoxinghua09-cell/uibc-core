@@ -18,7 +18,11 @@ Unpack the shipped zip, run `verify.py` as the invite says, take the file that c
   - refused because: the receipt echoes a challenge that was never issued (challenge.sha256=None) - the ledger at docs/independent-run-challenges.json has no such digest.
 - a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed.
 
-- the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle and echoing the nonce it derives -> **accepted**. the challenge is public, so a fabricator who reads the bundle can still satisfy it. This is the boundary that remains, measured rather than argued away.
+- the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle, echoing the nonce it derives, and claiming a time one second after the issue -> **accepted**. the challenge and its date are public, so a fabricator who reads the bundle can satisfy both. This is the boundary that remains, measured rather than argued away: the time rule stops a receipt dated before the issue, not one dated right after it.
+
+- the bundle's own accepted receipt, with its run time moved to before the issue -> **refused**.
+  - refused because: the receipt says it ran at <utc>, before challenge 'bundle' was issued at <utc> - a run cannot precede the value it echoes.
+  - a run cannot precede the value it echoes; a receipt that says it ran before the challenge existed is refused, which is the one thing a timestamp can settle by itself.
 
 - the same accepted receipt written into the slot twice -> **1 counted**, the second copy refused.
 

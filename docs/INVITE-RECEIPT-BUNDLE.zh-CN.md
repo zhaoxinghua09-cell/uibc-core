@@ -25,7 +25,7 @@ zip 里的 `verify.py` **不 import 本仓任何代码**：JCS 规范化、SHA-2
 
 ## 怎么寄回
 
-把回执放进 `docs/independent-runs/<你的名字>-<案例>.json` 提一个 PR，或直接邮件。槽位校验器只在六种情况收下：写了 runner 名字、`attestation` 为 `self-declared`、案例是我们发过的、判决与该案例的 `expected.json` 一致、写明回执是对着哪一版包做的（`bundle.manifest_sha256`）、并回显一枚出现在 `docs/independent-run-challenges.json` 里的挑战（`challenge.sha256` 加该案例派生的 nonce，每枚挑战每案例只计一次）；**我们自己干跑出来的回执、没人发出过的值、照模板抄出来的、以及同一张回执的第二份拷贝，都会被拒收**。
+把回执放进 `docs/independent-runs/<你的名字>-<案例>.json` 提一个 PR，或直接邮件。槽位校验器只在六种情况收下：写了 runner 名字、`attestation` 为 `self-declared`、案例是我们发过的、判决与该案例的 `expected.json` 一致、写明回执是对着哪一版包做的（`bundle.manifest_sha256`）、并回显一枚出现在 `docs/independent-run-challenges.json` 里的挑战（`challenge.sha256` 加该案例派生的 nonce，每枚挑战每案例只计一次）、写清自己什么时候跑的（`runner.run_at_utc`，由 `verify.py` 写入，且不早于挑战的发出日期）；**我们自己干跑出来的回执、没人发出过的值、照模板抄出来的、日期早于挑战存在的、以及同一张回执的第二份拷贝，都会被拒收**。回执被计下时，槽位还会记下它比发出晚了多久——发出后几秒就跑完，和发出后一周才寄回，是两种不同的读数，而不是一句断言。
 
 收下只代表「形状对、判决一致」，**不代表我们核实了你这个人**。这个目录里的东西一律发布为 `accepted_self_declared`；站位页上的 `independent_party_runs` 只在**真人**（而不是我们写的文件）把椅子填上时才变。
 

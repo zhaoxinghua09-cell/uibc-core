@@ -24,6 +24,7 @@ Run: python tools/independent_run_slot.py [--write|--check]
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import sys
@@ -81,6 +82,21 @@ def expected_nonce(case: str) -> str:
     return hashlib.sha256(data + b"|" + case.encode("utf-8")).hexdigest()[:32]
 
 
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def _parse_utc(text) -> datetime.datetime | None:
+    """One accepted spelling of a time. A receipt that says `2026-12-03` or nothing at all
+    is not a time we can compare, and a comparison we cannot make is not a tick."""
+    if not isinstance(text, str):
+        return None
+    try:
+        return datetime.datetime.strptime(text.strip(), TIME_FORMAT).replace(
+            tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
 def _receipts(slot: Path) -> list[Path]:
     """Receipts only. `TEMPLATE.json`, the bundle's `CHALLENGE.json` and the issued
     `CHALLENGE-*.json` files are shapes, not runs."""
@@ -128,6 +144,22 @@ def _validate(path: Path) -> dict:
         return {"file": path.name, "accepted": False,
                 "why": "challenge.nonce %r is not the one derived for case %r under challenge %r (%r)"
                        % (chal.get("nonce"), case, entry.get("id"), entry["nonces"][case])}
+    # When the run says it happened, and whether that could have followed the issuance.
+    ran = _parse_utc(runner.get("run_at_utc"))
+    if ran is None:
+        return {"file": path.name, "accepted": False,
+                "why": "the receipt does not say when it ran in a form we can compare "
+                       "(runner.run_at_utc=%r, wanted %s)" % (runner.get("run_at_utc"), TIME_FORMAT)}
+    issued = _parse_utc(entry.get("issued_utc"))
+    if issued is None:
+        return {"file": path.name, "accepted": False,
+                "why": "challenge %r does not record when it was issued (%r), so the receipt's "
+                       "time cannot be placed after it" % (entry.get("id"), entry.get("issued_utc"))}
+    if ran < issued:
+        return {"file": path.name, "accepted": False,
+                "why": "the receipt says it ran at %s, before challenge %r was issued at %s - a run "
+                       "cannot precede the value it echoes"
+                       % (runner.get("run_at_utc"), entry.get("id"), entry.get("issued_utc"))}
     if verdict != KNOWN_CASES[case] or doc.get("agrees_with_expected") is not True:
         return {"file": path.name, "accepted": False,
                 "why": "verdict %r does not agree with the case's expected %r" % (verdict, KNOWN_CASES[case])}
@@ -141,6 +173,9 @@ def _validate(path: Path) -> dict:
         "verdict": verdict,
         "challenge_id": entry.get("id"),
         "challenge_nonce": chal.get("nonce"),
+        "challenge_issued_utc": entry.get("issued_utc"),
+        "spent_at_utc": runner.get("run_at_utc"),
+        "lag_seconds": int((ran - issued).total_seconds()),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "verified_by_us": False,
     }
@@ -184,17 +219,22 @@ def build(slot: Path | None = None) -> dict:
             "issued": len(entries),
             "consumed": consumed,
             "open": [e.get("id") for e in entries if e.get("id") not in consumed],
+            "spent": [{"challenge_id": r["challenge_id"], "case": r["case"],
+                       "issued_utc": r["challenge_issued_utc"], "spent_at_utc": r["spent_at_utc"],
+                       "lag_seconds": r["lag_seconds"]} for r in accepted],
             "bundle_challenge": {
                 "path": "docs/independent-runs/CHALLENGE.json",
                 "sha256": challenge_sha256(),
                 "per_case_nonce": {case: expected_nonce(case) for case in sorted(KNOWN_CASES)},
             },
             "one_receipt_per_case": True,
+            "time_rule": ("a receipt must say when it ran, in %s, and that time must not be earlier "
+                          "than the date its challenge was issued" % TIME_FORMAT),
         },
         "acceptance_means": (
             "the receipt names the bundle version it was made against, echoes a challenge that appears in "
-            "the ledger (issued before the run, and not already spent on that case), and agrees with the "
-            "case it names"
+            "the ledger (issued before the run, and not already spent on that case), says when it ran "
+            "and that time is not earlier than the issuance, and agrees with the case it names"
         ),
         "acceptance_does_not_mean": (
             "that we verified who ran it, or that a command actually ran - the manifest digest and every "
@@ -243,6 +283,11 @@ def render_md(doc: dict) -> str:
                "%d never spent." % (
                    doc["challenge"]["issued"], len(doc["challenge"]["consumed"]),
                    doc["challenge"]["issued"] - len(doc["challenge"]["consumed"])))
+    out.append("7. `runner.run_at_utc` in `%s`, and not earlier than the date its challenge was issued. "
+               "A receipt that cannot say when it ran, or that claims to have run before the value it "
+               "echoes existed, is refused. When a real receipt arrives the slot also records how long "
+               "after issuance it came - a run three seconds after an issue and a run a week after it "
+               "read differently, and the reading keeps both numbers." % TIME_FORMAT)
     out.append("")
     if doc["receipts_refused"]:
         out.append("## Refused on arrival")

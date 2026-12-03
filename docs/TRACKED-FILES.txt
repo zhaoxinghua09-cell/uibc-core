@@ -1111,6 +1111,7 @@ docs/BINARY-PROTOCOL.md
 docs/BINDING.md
 docs/BOUND-PACKET.md
 docs/BUS_FACTOR.md
+docs/CAL-DATE.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
@@ -2014,6 +2015,7 @@ tests/test_binding_note.py
 tests/test_bound_packet.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
+tests/test_cal_date.py
 tests/test_candidate_score.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
@@ -2509,6 +2511,7 @@ tools/pre_push_gate.py
 tools/preflight_release.py
 tools/prepush_sdist_sim.py
 tools/probe_address_binding.py
+tools/probe_cal_dates.py
 tools/probe_didcn_platform.py
 tools/probe_evidence_identity.py
 tools/probe_platform_matrix.py
@@ -2617,6 +2620,7 @@ uibc_core/bid_address.py
 uibc_core/bid_binary.py
 uibc_core/bid_protocol.py
 uibc_core/bound_packet.py
+uibc_core/cal_date.py
 uibc_core/canonical.py
 uibc_core/certificate.py
 uibc_core/chain.py

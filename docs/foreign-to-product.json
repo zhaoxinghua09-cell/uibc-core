@@ -13,12 +13,13 @@
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+    "the standing page printing a count the formula supports",
     "the stored count against a formula recomputed from the receipts and the two logs",
     "the two doors a receipt can come in by, kept as two numbers",
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 17,
+  "corpora_total": 18,
   "landed_in_product": [
     107
   ],
@@ -790,9 +791,27 @@
       "reading": "docs/standing-formula.json",
       "reading_sha256": "1985b065de8003ed0395c59afffa6cf1e4f659dca961bf6dc4f4f5327934de12",
       "round": 131
+    },
+    {
+      "claims": [
+        {
+          "claim": "formula_agrees",
+          "value": true
+        },
+        {
+          "claim": "independent_party_runs",
+          "value": 0
+        }
+      ],
+      "corpus": "the standing page printing a count the formula supports",
+      "kind": "count_source",
+      "landed_in_product": false,
+      "reading": "docs/our-standing.json",
+      "reading_sha256": "a48f550f515f97c7ae21937d9132ad159744ffd0de847a0eda384fd5011d6904",
+      "round": 132
     }
   ],
-  "rounds_total": 27,
+  "rounds_total": 28,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -822,7 +841,8 @@
     128,
     129,
     130,
-    131
+    131,
+    132
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

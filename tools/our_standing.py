@@ -95,6 +95,8 @@ def _independent_receipts() -> dict:
     slot_doc = json.loads(slot.read_text(encoding="utf-8")) if slot.is_file() else {}
     chal = slot_doc.get("challenge") or {}
     bundle_chal = chal.get("bundle_challenge") or {}
+    formula_path = ROOT / "docs" / "standing-formula.json"
+    formula_doc = json.loads(formula_path.read_text(encoding="utf-8")) if formula_path.is_file() else {}
     return {
         "self_run_receipts": len(receipts),
         "independent_party_runs": 0,
@@ -107,6 +109,20 @@ def _independent_receipts() -> dict:
             "challenge_sha256": bundle_chal.get("sha256", ""),
             "challenges_issued": chal.get("issued", 0),
             "challenges_consumed": chal.get("consumed", []),
+        },
+        "count_formula": {
+            "source": "docs/standing-formula.json",
+            "formula": formula_doc.get("formula", ""),
+            "counted": formula_doc.get("counted"),
+            "claimed_counted": formula_doc.get("claimed_counted"),
+            "mismatches": len(formula_doc.get("mismatches") or []),
+            "agrees": (formula_doc.get("counted") == formula_doc.get("claimed_counted")
+                       and not (formula_doc.get("mismatches") or [])
+                       and bool(formula_doc)),
+            "status": ("agrees_with_the_formula" if formula_doc.get("counted") ==
+                       formula_doc.get("claimed_counted") and not
+                       (formula_doc.get("mismatches") or []) and bool(formula_doc)
+                       else "drift_from_the_formula"),
         },
         "board_labels_them": ("same_operator_dry_run" if board_says else
                               "nothing on the board; the receipt names the machine and the "
@@ -291,6 +307,11 @@ def render_md(doc: dict) -> str:
     lines.append("- mutation direction: %s admitted, %d false positives" % (
         doc["ours"]["mutation_neutral"], doc["ours"]["mutation_false_positives"]))
     slot = doc["ours"]["independent_data"]["independent_slot"]
+    cf = doc["ours"]["independent_data"].get("count_formula") or {}
+    lines.append("- counted by the formula, recomputed from the receipts and the two logs: **%s** "
+                 "(reading claims %s, disagreements %s) - %s" % (
+                     cf.get("counted"), cf.get("claimed_counted"), cf.get("mismatches"),
+                     cf.get("status")))
     lines.append("- two doors, two numbers: pull request **%d**, mail **%d**. They are never added; "
                  "the mail number is a claim that nothing outside us places in time." % (
                      slot.get("runs_bracketed", 0), slot.get("runs_unbracketed", 0)))
@@ -328,6 +349,10 @@ def main() -> int:
     if args.check:
         ok = json.loads(JSON_OUT.read_text(encoding="utf-8")) == doc
         ok = ok and MD_OUT.read_text(encoding="utf-8") == render_md(doc)
+        cf = doc["ours"]["independent_data"].get("count_formula") or {}
+        ok = ok and cf.get("agrees") is True
+        if cf.get("agrees") is not True:
+            print("STANDING DRIFT: the page would print a count the formula does not support")
         print("STANDING %s (%d axes, %d behind)" % (
             "OK" if ok else "FAIL", len(doc["axes"]), doc["counts"].get("behind", 0)))
         return 0 if ok else 1

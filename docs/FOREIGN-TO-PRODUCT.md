@@ -39,8 +39,9 @@
 | 129 | whether a receipt's arrival has a window outside this repository | arrival_count | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 | 130 | the two doors a receipt can come in by, kept as two numbers | channel_split | `docs/mail-channel.json` | 否（只在 `tools/`） |
 | 131 | the stored count against a formula recomputed from the receipts and the two logs | standing_formula | `docs/standing-formula.json` | 否（只在 `tools/`） |
+| 132 | the standing page printing a count the formula supports | count_source | `docs/our-standing.json` | 否（只在 `tools/`） |
 
-合计：27 轮读数、17 份外来语料、**1 个产品模块**。
+合计：28 轮读数、18 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -71,6 +72,7 @@
 - 第 129 轮：bracketed_run_counts=true、unbracketed_run_does_not_count=false
 - 第 130 轮：bracketed_runs=0、mail_runs=0
 - 第 131 轮：counted=0、disagreements_with_the_reading=0
+- 第 132 轮：formula_agrees=true、independent_party_runs=0
 
 ## 唯一的产品入口，重跑结果
 

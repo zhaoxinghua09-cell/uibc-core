@@ -19,6 +19,18 @@ import our_standing as st  # noqa: E402
 
 
 class TestTheAnswer(unittest.TestCase):
+    def test_the_page_says_where_its_count_came_from(self) -> None:
+        page = (ROOT / "docs" / "OUR-STANDING.md").read_text(encoding="utf-8")
+        self.assertIn("counted by the formula, recomputed from the receipts and the two logs", page)
+        self.assertIn("agrees_with_the_formula", page)
+
+    def test_the_json_carries_the_formula_verdict(self) -> None:
+        doc = json.loads((ROOT / "docs" / "our-standing.json").read_text(encoding="utf-8"))
+        cf = doc["ours"]["independent_data"]["count_formula"]
+        self.assertIs(cf["agrees"], True)
+        self.assertEqual(cf["status"], "agrees_with_the_formula")
+        self.assertEqual(cf["counted"], cf["claimed_counted"])
+
     def test_the_answer_is_no(self) -> None:
         doc = st.build()
         self.assertTrue(doc["answer"].startswith("no"), doc["answer"])
@@ -58,6 +70,22 @@ class TestTheAnswer(unittest.TestCase):
         doc = st.build()
         self.assertEqual(json.loads(st.JSON_OUT.read_text(encoding="utf-8")), doc)
         self.assertEqual(st.MD_OUT.read_text(encoding="utf-8"), st.render_md(doc))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+    def test_the_page_says_where_its_count_came_from(self) -> None:
+        page = (ROOT / "docs" / "OUR-STANDING.md").read_text(encoding="utf-8")
+        self.assertIn("counted by the formula, recomputed from the receipts and the two logs", page)
+        self.assertIn("agrees_with_the_formula", page)
+
+    def test_the_json_carries_the_formula_verdict(self) -> None:
+        doc = json.loads((ROOT / "docs" / "our-standing.json").read_text(encoding="utf-8"))
+        cf = doc["ours"]["independent_data"]["count_formula"]
+        self.assertIs(cf["agrees"], True)
+        self.assertEqual(cf["status"], "agrees_with_the_formula")
+        self.assertEqual(cf["counted"], cf["claimed_counted"])
 
 
 if __name__ == "__main__":

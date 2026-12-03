@@ -347,6 +347,16 @@ ROUNDS = (
             ("disagreements_with_the_reading", ("mismatches",), "len"),
         ),
     },
+    {
+        "round": 132,
+        "corpus": "the standing page printing a count the formula supports",
+        "kind": "count_source",
+        "reading": "docs/our-standing.json",
+        "claims": (
+            ("formula_agrees", ("ours", "independent_data", "count_formula", "agrees")),
+            ("independent_party_runs", ("ours", "independent_data", "independent_party_runs")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

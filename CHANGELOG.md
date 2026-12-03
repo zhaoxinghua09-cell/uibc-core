@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-3（站位页自己说明数字的出处，并在公式对不上时变红）
+
+- **同一件事写了两处。** 公式在 `standing-formula.json` 里算、站位页在 `our_standing` 里另印一遍，两处各自表述早晚会漂——一个改了、另一个没改，页面看上去仍然理直气壮。
+- **站位页加一行来源**：`counted by the formula, recomputed from the receipts and the two logs: N（读数自称 M，不一致 K）- agrees_with_the_formula`。数字取自公式读数，不在站位里另算。
+- **`our_standing --check` 加一条判据**：公式 `agrees` 不为真时直接红，并打印 `STANDING DRIFT: the page would print a count the formula does not support`。也就是说：页面印的数必须能被公式复算出来，否则不许绿。
+- **限度照写**：这条只保证「页面上的数 = 公式算的数」，两条都仍然只说明「零是空椅」，不说明任何人独立过。`independent_party_runs` 仍是 0。
+- **测试**：站位测试新增「页面必须写出数字来源」「json 必须带 formula 判据（agrees/status/counted 与 claimed 相等）」。
+
 ## 未发布 — 2026-12-3（把计数锁成一条公式，并让改一个布尔就变红）
 
 - **上一轮只把两个数分开放，没把「什么才算数」写死。** 槽位里 `counted_as_independent` 是一个存下来的布尔值——它是最容易被手改的东西。这一轮把它写成公式并从文件重算：

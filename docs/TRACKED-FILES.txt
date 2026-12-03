@@ -1103,6 +1103,7 @@ docs/BINARY-PROTOCOL.md
 docs/BINDING.md
 docs/BUS_FACTOR.md
 docs/CCS-MUSTFAIL-COVERAGE.md
+docs/CCS-V140-CHAIN-BLOCKED.md
 docs/CCS-V140-MUTATION.md
 docs/CCS-V140-REASON-PARITY.md
 docs/CCS-V140-RECEIPTS.md
@@ -1309,6 +1310,7 @@ docs/ccs-detached-sig-crossrun.json
 docs/ccs-detached-sig-entry.json
 docs/ccs-detached-sig-gate-order.json
 docs/ccs-mustfail-coverage.json
+docs/ccs-v140-chain-blocked.json
 docs/ccs-v140-mutation.json
 docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
@@ -2642,6 +2644,7 @@ tests/test_ccs_canonicalization_crossrun.py
 tests/test_ccs_detached_sig_crossrun.py
 tests/test_ccs_detached_sig_gate_order.py
 tests/test_ccs_mustfail_coverage.py
+tests/test_ccs_v140_chain_blocked.py
 tests/test_ccs_v140_mutation.py
 tests/test_ccs_v140_reason_parity.py
 tests/test_ccs_v140_receipts_crossrun.py
@@ -2974,6 +2977,7 @@ tools/ccs_detached_sig_crossrun.py
 tools/ccs_detached_sig_entry.py
 tools/ccs_detached_sig_gate_order.py
 tools/ccs_mustfail_coverage.py
+tools/ccs_v140_chain_blocked.py
 tools/ccs_v140_mutation.py
 tools/ccs_v140_reason_parity.py
 tools/ccs_v140_receipts_crossrun.py

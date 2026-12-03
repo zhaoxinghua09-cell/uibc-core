@@ -185,6 +185,17 @@ ROUNDS = (
             ("admitted_after_repair", ("admitted_after_repair",)),
         ),
     },
+    {
+        "round": 117,
+        "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their chain cases, re-signed here)",
+        "kind": "chain_blocked",
+        "reading": "docs/ccs-v140-chain-blocked.json",
+        "claims": (
+            ("cases_with_a_chain_json", ("cases_with_a_chain_json",)),
+            ("cases_blocked_to_outsiders", ("cases_blocked_to_outsiders",)),
+            ("private_key_files", ("private_key_scan", "private_key_files")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-03T22:27:51Z",
- "tree_sha256": "b5758acb71dd28438252df1e3c0b5dfd9271e0a904de27ed68ecaf4acdf06dd0",
- "files_hashed": 3432,
- "content_sha256": "9d3bc97415190cd64d8e0c2f30c9bc852244c9146866a991aef28364ae04add3",
- "content_files": 3432,
- "content_lf_sha256": "0cdb5053690aa8b2d042f8311fbf2cf4c10bade0d645a8460f1d1f6db07be014",
+ "generated_at": "2026-12-03T22:47:18Z",
+ "tree_sha256": "7de04000e3d6d602b8a35ed040b082c7117752f8a659d683a3fd0b0e3a8b0044",
+ "files_hashed": 3434,
+ "content_sha256": "7fda22311b0248c71f91056257a4d7df530cd7ca5190ba50681149215b51808a",
+ "content_files": 3434,
+ "content_lf_sha256": "65adb6dc322f190c9d023a4222b5f6ee05ff787e86b86a0d0f3cde1abc7c83c0",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "fea5effb5bd34d65dda96f8f840c7c046682498c178b451b4c8f41ef92619400",
-  "entries": 3432
+  "sha256": "0c25da0fa2c5bc23a9660149a24857c6418b58fa031672817fe80cdea79c033b",
+  "entries": 3434
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -47,11 +47,27 @@
    "PyNaCl==1.6.2",
    "PySocks==1.7.1",
    "Pygments==2.21.0",
+   "SecretStorage==3.5.0",
    "asn1crypto==1.5.1",
+   "build==1.6.1",
+   "certifi==2026.11.20",
    "cffi==2.1.1",
+   "charset-normalizer==3.5.3",
    "cryptography==51.0.0",
+   "docutils==0.23.1",
    "gitdb==4.0.12",
+   "id==1.6.1",
+   "idna==3.20",
    "iniconfig==2.3.1",
+   "jaraco.classes==3.4.0",
+   "jaraco.context==6.1.2",
+   "jaraco.functools==4.6.0",
+   "jeepney==0.9.0",
+   "keyring==25.7.0",
+   "markdown-it-py==4.3.0",
+   "mdurl==0.1.2",
+   "more-itertools==11.2.1",
+   "nh3==0.3.8",
    "opentimestamps-client==0.8.0",
    "opentimestamps==0.5.0",
    "packaging==26.4",
@@ -59,12 +75,20 @@
    "pluggy==1.7.0",
    "pycparser==3.12",
    "pycryptodomex==3.24.2",
+   "pyproject_hooks==1.3.3",
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
+   "readme_renderer==46.0",
+   "requests-toolbelt==1.0.0",
+   "requests==2.34.2",
+   "rfc3986==2.0.0",
+   "rich==15.0.0",
    "securesystemslib==1.6.0",
-   "smmap==5.0.3"
+   "smmap==5.0.3",
+   "twine==7.0.0",
+   "urllib3==2.8.0"
   ],
-  "distributions_sha256": "4d8f60aa4c0458029692ec81b9b348d43232849e0a5c49be50abc55d8c7cadba",
+  "distributions_sha256": "e5d8ffa5ef8cf47353618a2d079d685a7ef3ef5b697a056c70d92fc38fe14fee",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -79,7 +103,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -127,7 +151,7 @@
    "failure_class": null,
    "seconds": 2.1,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.73s"
+   "tail": "41 passed in 1.74s"
   }
  ],
  "ok": true

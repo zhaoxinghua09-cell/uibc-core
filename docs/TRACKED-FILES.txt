@@ -1288,6 +1288,7 @@ docs/TRANSPARENCY_LOG.md
 docs/TREE-DIGEST-SECOND-IMPL.md
 docs/TRUST-CHECK.md
 docs/TRUST-MATRIX.md
+docs/TRUST-NEGATIVE.md
 docs/TRUST-STATE-MACHINE.md
 docs/TRUST-STATE-TRANSITIONS.json
 docs/TWO-CODES-DIFF.md
@@ -2074,6 +2075,7 @@ docs/thesis/06-conclusion.md
 docs/thesis/README.md
 docs/trust-check.json
 docs/trust-matrix.json
+docs/trust-negative.json
 docs/trusted-oracle-gap.json
 docs/unresolved-search-20261202.json
 docs/upstream-package/competitor-defects/HISTORY.json
@@ -2935,6 +2937,7 @@ tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_check.py
 tests/test_trust_matrix.py
+tests/test_trust_negative.py
 tests/test_trust_state.py
 tests/test_trusted_oracle_gap.py
 tests/test_uibc_core.py
@@ -3296,6 +3299,7 @@ tools/translog.py
 tools/tree_digest_second_impl.py
 tools/trust_check.py
 tools/trust_matrix.py
+tools/trust_negative.py
 tools/trusted_oracle_gap.py
 tools/uibc_to_epaec.py
 tools/validate_case_records.py

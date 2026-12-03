@@ -378,6 +378,17 @@ ROUNDS = (
             ("ci_observed", ("ci_matrix", "observed")),
         ),
     },
+    {
+        "round": 135,
+        "corpus": "one planted inconsistency, caught per interpreter",
+        "kind": "negative-control",
+        "reading": "docs/trust-negative.json",
+        "claims": (
+            ("versions_caught", ("ran_count",)),
+            ("all_caught", ("all_caught",)),
+            ("planted_step", ("plant", "must_be_caught_by")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

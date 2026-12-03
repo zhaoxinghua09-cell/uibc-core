@@ -628,6 +628,12 @@ jobs:
       - name: The recorded run matches what this checkout does
         run: python tools/trust_check.py --check
 
+      - name: A planted failure is still caught on this interpreter
+        # The grid above says the chain does not crash here. This breaks one number
+        # in a throw-away copy and requires exactly `channels` to go red - a version
+        # where every step returns 0 for its own reasons would otherwise look green.
+        run: python tools/trust_negative.py --all
+
   # TC-4 says probe strings are handed to the platform shell, so quoting and path
   # rules differ between POSIX sh and cmd.exe. `crosswalk-gate` above runs the
   # probes under bash; until this job existed, nothing in CI had ever executed a

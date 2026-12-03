@@ -7,6 +7,7 @@
     "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
     "every rule run in order, as one verdict",
     "foreign-vectors (@zambodotdev)",
+    "one planted inconsistency, caught per interpreter",
     "the bundle's own output (a stranger's receipt, before one exists)",
     "the challenge the bundle ships and the slot that reads it",
     "the date each receipt landed, recorded by the merge rather than by the runner",
@@ -21,7 +22,7 @@
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 20,
+  "corpora_total": 21,
   "landed_in_product": [
     107
   ],
@@ -809,7 +810,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "fbb03bf708903eecbeaad438790801cc9ab4998141a065a97462fbf685b033cc",
+      "reading_sha256": "e614520cb7c3a2185f1de6a21f80bd6d6ccd2710700a2d5bce1634dfc5e8a574",
       "round": 132
     },
     {
@@ -851,9 +852,31 @@
       "reading": "docs/trust-matrix.json",
       "reading_sha256": "76525ec22db9eb08afb0db3f815d0002317c8a57c64ab3fd900d26086065e3f9",
       "round": 134
+    },
+    {
+      "claims": [
+        {
+          "claim": "versions_caught",
+          "value": 4
+        },
+        {
+          "claim": "all_caught",
+          "value": true
+        },
+        {
+          "claim": "planted_step",
+          "value": "channels"
+        }
+      ],
+      "corpus": "one planted inconsistency, caught per interpreter",
+      "kind": "negative-control",
+      "landed_in_product": false,
+      "reading": "docs/trust-negative.json",
+      "reading_sha256": "db16e98bac41ad003697e8e3d3c8a07f719fd1f328b9d6d0ffdb6fe9be82d746",
+      "round": 135
     }
   ],
-  "rounds_total": 30,
+  "rounds_total": 31,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -886,7 +909,8 @@
     131,
     132,
     133,
-    134
+    134,
+    135
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

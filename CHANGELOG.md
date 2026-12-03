@@ -1,3 +1,58 @@
+## 未发布 — 2026-12-3（对手的读数改成从它自己的字节里数，并更正我们自己算错的一处）
+
+- **此前对手的数字是「读一遍、记在散文里」**。这一轮把它的三个源文件逐字节存进 `docs/peer-snapshots/aac-20261203/`（`INTEROP.md`、`IMPLEMENTATIONS.md`、`PYPI.json`），读数从快照里数出来，`--check` 离线可复跑；快照被改动而读数没重建，检查就红。
+- **更正我们自己的一处错**：2026-12-03 那份读数写「9 行带公开记录」，按表逐行重数是 **8**——多出来那行是表头的图例（`| ran & verified | result is on the public record…`），是定义不是条目。更正写进 `docs/competitor-readings/aac-20261203.json` 的 `corrected` 块与新读数，**没有悄悄改数**。
+- **读到的对手现状**：PyPI `0.19.0`／25 个发布／最新上传 `2026-11-22T03:43:32Z`；元数据里自带 `draft-mih-scitt-agent-action-capsule`；**4 种语言都已发布**（Go 0.26.0、Python 0.19.0、Rust 0.15.0、TypeScript 0.17.1）；第三方实现表 12 行，其中 4 行有自己的向量集。
+- **站位页跟着换成快照数**：独立第三方跑 8（我们 0）、语言 4（我们 3）——**判决不变，两轴仍是 behind**。
+- **读数/页**：`docs/peer-reading-20261203.json`、`docs/PEER-READING-20261203.md`；工具 `tools/peer_snapshot.py`（`--fetch` 取快照、`--write` 出读数、`--check` 复跑）；测试 `tests/test_peer_snapshot.py` 6 条（离线逐字节复跑、快照在仓里、图例行不计数、9→8 更正被记录、四语言版本号、改快照会改读数）。
+- **不读的照旧写清**：它的 `vectors/` 目录（GitHub API 从本机 403）、测试数与嵌套上限（仍用 2026-11-18 的旧测值，不重测）。
+
+## 未发布 — 2026-12-3（第三种语言真的跑起来：Go 独立判那两个案例）
+
+- **站位页上「验器语言」这一行原本写 2（Python、JavaScript）**。这一轮把第三种语言做成能跑的：`tools/verify-go/` 的 Go 检查器读同样四个文件，自己重算规范化、sha256、Ed25519 验签。
+- **它撞上了我们自己第 113 轮记下的那个坑**：收据把整数值写成浮点（`1750089600.0`），而规范输入是 `1750089600`。Go 里按「整数与浮点同一数」处理才对齐；遇到真·非整数（`842.5`）它**拒判并报错**，不四舍五入——这条有测试。
+- **两案结论**：`01-allow` → `valid`、`04-tampered` → `invalid`，与 Python 检查器逐案一致，也与 `expected.json` 一致。
+- **读数**：`docs/verifier-languages.json`（`status=ran`、`cross_check.agree_with_python=true`）、`docs/VERIFIER-LANGUAGES.md`。工具 `tools/third_language.py`；Go 源码 `tools/verify-go/main.go`；测试 `tests/test_third_language.py` 6 条（逐字节复跑、`skipped` 不许当 `ran`、两案一致、非整数拒判而非取整、页里写明三种语言买不到什么）。
+- **站位页跟着改**：`verifier_languages` 变成 `[python, javascript, go]`（只认「真跑过」的，不认目录存在），该轴文本改为「3 种，第三种只在两个随包案例上跑过」；**仍是 `behind`**——对手是 4。
+- **限度照写**：「三种语言在同一个两个案例上一致，是一个测量在三种语言里重复，不是三种独立确认」，写进读数与页。
+
+## 未发布 — 2026-12-3（回执得说清是对着哪一版包做的；顺手把自己那条「假回执也能过」量出来）
+
+- **上一轮证明通道通了，但漏了一件事**：槽位只看形状与判决，**一张手抄的回执也能过**，而且它不关心回执是对着哪一版包做的。这一轮两条一起补。
+- **回执绑版本**：`verify.py` 自己算 `bundle.manifest_sha256` 并写进回执；槽位要求它与**当前这一版包**的 `MANIFEST.json` 摘要逐字节相等，对不上（含没有这个字段）一律拒收。旧版包或改过字段的包做出来的回执进不来。
+- **包因此重发**：`docs/outsider-bundle.zip` 重打，`file_count=16` 不变，zip sha256 变为 `5fc388aa…`，读数里记全。
+- **把自己那条洞当实验量出来**：造一张「把字段抄一遍、什么都没跑」的回执，交给槽位 → **被收下**。读数写 `fabrication_probe.accepted=true` 并解释「槽位分不清跑过与抄过；收下是形状判断，不是执行证明」。**不藏这条洞，也不因此说能够识别伪造。**
+- **读数/页**：`docs/outsider-bundle.json`、`docs/OUTSIDER-BUNDLE.md`、`docs/outsider-loop.json`、`docs/OUTSIDER-LOOP.md`、`docs/independent-run-slot.json`、`docs/INDEPENDENT-RUN-SLOT.md`；测试 `tests/test_outsider_bundle.py`、`tests/test_independent_run_slot.py`（8 条，新增「绑旧版本/没绑版本都拒」）、`tests/test_outsider_loop.py`（9 条，新增探针诚实性）。
+
+## 未发布 — 2026-12-3（包里出来的那张回执，得能真的走进椅子）
+
+- **上一轮两半各测各的**：复核包产出回执（测过），槽位判回执（测过），**没人测过第二半会不会收下第一半写出来的文件**。这一轮把两半接起来跑：把已发的 zip 解到临时目录、按邀请页的命令原样跑 `verify.py`（子进程、清空 `PYTHONPATH`）、把落盘回执交给槽位校验器。
+- **结果**：`01-allow` 退出码 0、判决 `valid`、与 `expected` 一致；`04-tampered` 退出码 0、判决 `invalid`、一致；两张开箱回执照槽位规则**都被收下**，记 `accepted_self_declared`、`verified_by_us: false`。闭环成立。
+- **同一张有效回执改一个字符串就被拒**：`attestation` 改成 `same_operator_dry_run` → 拒（理由「回执没说谁跑的」）；`runner.name` 改成 `unidentified` → 拒。**这两条要是哪天变成「收下」，我们一台机器就能靠改字符串占掉椅子，站位页那个 0 就不再是 0。**
+- **读数不带任何时钟**：只记退出码、判决、槽位结论与拒收理由，不记 `run_at_utc`、机器名，`--check` 逐字节可复现。
+- **读数里写明这不是陌生人的一次跑**：`what_this_is` 一句「run by us … not a stranger's run and does not move independent_party_runs」。
+- **读数/页**：`docs/outsider-loop.json`、`docs/OUTSIDER-LOOP.md`；工具 `tools/outsider_loop.py`；测试 `tests/test_outsider_loop.py` 8 条（逐字节复跑、闭环为真、开箱回执被收下且只记 self-declared、两个案例判决如约、改标签拒、无名字拒、页里写明不是陌生人、读数不含时钟）。
+
+## 未发布 — 2026-12-3（给独立复跑留一把空椅子，并让它不许被我们自己坐）
+
+- **上一轮把「陌生人能跑」做到了，但回执落到哪里没说。这一轮补的是接收端**：`docs/independent-runs/` 是回执落点，`tools/independent_run_slot.py` 是到货校验器，`docs/independent-run-slot.json` 是读数。
+- **四条拒收规则**：`schema` 必须是 `uibc-outsider-receipt/1`；`runner.name` 必须有值且 `attestation` 为 `self-declared`——`unidentified` 与我们自己的 `same_operator_dry_run` 一律拒收；案例必须是包里发过的那两个（`01-allow` / `04-tampered`）；判决必须与该案例 `expected.json` 一致。**我们自己写的回执进不了这把椅子**，这是规则而不是自律。
+- **收下不等于核实身份**：每张进来的收据记 `accepted_self_declared`、`verified_by_us: false`；站位页的 `independent_party_runs` 仍写 0，只多一行「receipt slot: open, 0 self-declared」。把陌生人的一句话当成已核实的独立复核，正是本仓存在要防的那件事。
+- **邀请页两版**（英文 `docs/INVITE-RECEIPT-BUNDLE.md`、中文 `docs/INVITE-RECEIPT-BUNDLE.zh-CN.md`）：一条命令、二十分钟、不需要相信我们；明写「要的是一条命令的输出和一张写着你名字的回执」，不要背书、不要合规声明。与既有的 RFC 9162 向量集邀请页（`docs/INVITE-ONE-PAGE.md`）分开，是两件事。
+- **模板永不计数**：`docs/independent-runs/TEMPLATE.json` 字段留空、名字占位为空，校验器按文件名排除它。
+- **动手前的状态是真的空**：`receipts_found=0`、`receipts_accepted=0`、`occupied=false`。这一轮的增量是「椅子、规则和拒收证据」，不是「有人坐下了」。
+- **读数/页**：`docs/independent-run-slot.json`、`docs/INDEPENDENT-RUN-SLOT.md`；工具 `tools/independent_run_slot.py`；测试 `tests/test_independent_run_slot.py` 7 条（逐字节复跑、椅子空且页里说空、干跑拒收、具名回执只记 self-declared、错判决/未发案例拒收、模板不计数、案例表必须与复核包发过的一致）。
+
+## 未发布 — 2026-12-3（让陌生人自己跑一遍：不带我们包的复核包，回执第一格写「谁跑的」）
+
+- **站位页点过两个缺口**：验我们得装我们的包；我们的回执记了机器、从不记「谁跑的」。这一轮把两个缺口都做成机械件：一个**不 import 本仓**的复核包，和一份**每个字段都由跑的人填**的回执。
+- **包里是什么**：`verify.py` 用标准库 + 一个声明依赖（`cryptography`）重实现 JCS 规范化、sha256、Ed25519 验签；两个案例（`01-allow` 应过、`04-tampered` 应不过）连同收据、签名输入、公钥、签名一起打进去；`run.sh` / `run.ps1` 一条命令跑完两个；`MANIFEST.json` 每个文件 sha256，zip 逐字节可复现。
+- **回执长度不是问题，「谁」才是**：`runner.name/org/machine/os/python/run_at_utc/attestation` 全写进回执，未填名字记 `unidentified` 并标 `attestation: unidentified`——**空着等于没跑**。
+- **没有依赖时不许诬告收据**：拿掉 `cryptography`（`python -S` 跑）时输出 `blocked_missing_dependency`、退出码 3，而不是判 `invalid`。把「库没装」说成「收据是假的」比不跑更坏。
+- **我们自己跑的那次仍然只是 `same_operator_dry_run`**：读数里 `independent_runs` 恒为 0，页里写明「包只让独立复核**可能且留痕**，不制造一次独立复核」。
+- **不检查什么也写清**：包里只有收据/签名输入/公钥/签名，没有 request/response 侧文件，所以收据自己声明的摘要不在这一包里重算——这是划的边界，不是漏的。
+- **读数/页**：`docs/outsider-bundle.json`、`docs/OUTSIDER-BUNDLE.md`、`docs/outsider-bundle/`、`docs/outsider-bundle.zip`（zip sha256 记在读数里）；工具 `tools/outsider_bundle.py`；测试 `tests/test_outsider_bundle.py` 8 条（逐字节复跑、验签器不 import 本仓、两个案例一过一不过、缺依赖退 3、回执必带 runner、独立次数恒 0、zip 与读数同一哈希、每案都带 expected）。
+
 ## 未发布 — 2026-12-3（链负例外人修不了：把一句断言做成可复跑的两次实验）
 
 - **上一轮把「链上负例没有私钥就修不了」写成了散文。这一轮把它做成实验**：凡随案例带 `chain.json` 的，一律跑两次机械尝试，读数里记下谁没被碰、它的判决变成什么、`chain.json` 钉的摘要说什么。

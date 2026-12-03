@@ -196,6 +196,73 @@ ROUNDS = (
             ("private_key_files", ("private_key_scan", "private_key_files")),
         ),
     },
+    {
+        "round": 118,
+        "corpus": "docs/outsider-bundle (their 01-allow and 04-tampered, checked without our package)",
+        "kind": "outsider_bundle",
+        "reading": "docs/outsider-bundle.json",
+        "claims": (
+            ("files", ("file_count",)),
+            ("cases", ("cases",)),
+            ("independent_runs", ("independent_runs",)),
+            ("selfcheck_ok", ("selfcheck", "ok")),
+        ),
+    },
+    {
+        "round": 119,
+        "corpus": "the bundle's own output (a stranger's receipt, before one exists)",
+        "kind": "outsider_receipt_slot",
+        "reading": "docs/independent-run-slot.json",
+        "claims": (
+            ("slots", ("slots",)),
+            ("receipts_found", ("receipts_found",)),
+            ("receipts_accepted", ("receipts_accepted",)),
+            ("occupied", ("occupied",)),
+        ),
+    },
+    {
+        "round": 120,
+        "corpus": "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
+        "kind": "outsider_loop",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("loop_closed", ("loop_closed",)),
+            ("runs", ("runs",)),
+            ("our_own_dry_run_refused", ("our_own_dry_run", "accepted")),
+        ),
+    },
+    {
+        "round": 121,
+        "corpus": "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+        "kind": "bundle_binding",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("loop_closed", ("loop_closed",)),
+            ("fabrication_accepted", ("fabrication_probe", "accepted")),
+        ),
+    },
+    {
+        "round": 122,
+        "corpus": "docs/outsider-bundle cases, judged by a Go checker",
+        "kind": "third_language",
+        "reading": "docs/verifier-languages.json",
+        "claims": (
+            ("status", ("status",)),
+            ("agree_with_python", ("cross_check", "agree_with_python")),
+            ("languages", ("languages",)),
+        ),
+    },
+    {
+        "round": 123,
+        "corpus": "the peer's own repository files and PyPI metadata, snapshotted",
+        "kind": "peer_snapshot",
+        "reading": "docs/peer-reading-20261203.json",
+        "claims": (
+            ("peer_rows_with_public_record", ("interop", "with_public_record")),
+            ("peer_own_languages", ("implementations", "own_languages")),
+            ("corrections_to_our_reading", ("corrections_to_our_earlier_reading",)),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

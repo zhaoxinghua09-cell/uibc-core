@@ -61,6 +61,21 @@ def _corpora() -> dict:
     return found
 
 
+def _languages() -> list[str]:
+    """Languages that actually ran on the shipped bundle, not directories that exist."""
+    langs = ["python"]
+    if (ROOT / "tools" / "verify-js" / "verify.mjs").is_file():
+        langs.append("javascript")
+    read = ROOT / "docs" / "verifier-languages.json"
+    if read.is_file():
+        doc = json.loads(read.read_text(encoding="utf-8"))
+        if doc.get("status") == "ran":
+            for lang in doc.get("languages", []):
+                if lang not in langs:
+                    langs.append(lang)
+    return langs
+
+
 def _independent_receipts() -> dict:
     """Count the receipts, then say plainly that none of them is a third party.
 
@@ -72,9 +87,16 @@ def _independent_receipts() -> dict:
     receipts = sorted((ROOT / "docs").glob("outsider-rerun-receipt*.json"))
     board = ROOT / "docs" / "OUTSIDER-BOARD.html"
     board_says = "same_operator_dry_run" in board.read_text(encoding="utf-8", errors="ignore") if board.is_file() else False
+    slot = ROOT / "docs" / "independent-run-slot.json"
+    slot_doc = json.loads(slot.read_text(encoding="utf-8")) if slot.is_file() else {}
     return {
         "self_run_receipts": len(receipts),
         "independent_party_runs": 0,
+        "independent_slot": {
+            "receipts_accepted": slot_doc.get("receipts_accepted", 0),
+            "occupied": slot_doc.get("occupied", False),
+            "status": "accepted_self_declared" if slot_doc.get("occupied") else "open",
+        },
         "board_labels_them": ("same_operator_dry_run" if board_says else
                               "nothing on the board; the receipt names the machine and the "
                               "environment but not the operator, so a stranger cannot read "
@@ -91,7 +113,7 @@ def build() -> dict:
 
     ours = {
         "test_functions": _count_test_functions(),
-        "verifier_languages": ["python", "javascript"] if (ROOT / "tools" / "verify-js" / "verify.mjs").is_file() else ["python"],
+        "verifier_languages": _languages(),
         "corpora": _corpora(),
         "v140_positives": v140["positives_verified"],  # its own reading already writes "6/6"
         "v140_negatives": "%d/%d" % (v140["negatives_caught"], v140["negatives_total"]),
@@ -114,7 +136,7 @@ def build() -> dict:
         {
             "axis": "independent third-party runs",
             "ours": "0 - every receipt in docs/ is same_operator_dry_run",
-            "peer": "%d rows carrying a public record (%s)" % (
+            "peer": "%d rows carrying a public record (%s; counted from the snapshot in docs/peer-snapshots)" % (
                 aac["interop_registry"]["rows_with_public_record"],
                 aac["interop_registry"]["strongest_row"]),
             "verdict": "behind",
@@ -131,11 +153,12 @@ def build() -> dict:
         },
         {
             "axis": "verifier languages",
-            "ours": "2 (Python, JavaScript), both independent",
-            "peer": "4 (Python, TypeScript, Go, Rust) driven by one vector corpus",
+            "ours": "%d (%s) - the third one ran on the two shipped bundle cases only" % (
+                len(_languages()), ", ".join({"python": "Python", "javascript": "JavaScript", "go": "Go"}.get(name, name) for name in _languages())),
+            "peer": "4 released (Go 0.26.0, Python 0.19.0, Rust 0.15.0, TypeScript 0.17.1), one vector corpus",
             "verdict": "behind",
             "why_it_matters": "a second language that disagrees with the first is the cheapest proof that the spec rather than the code carries the decision; four is more coverage, not more proof",
-            "evidence": "docs/COMPETITORS.md",
+            "evidence": "docs/verifier-languages.json + docs/COMPETITORS.md",
         },
         {
             "axis": "conformance material shipped with the artifact",
@@ -256,10 +279,13 @@ def render_md(doc: dict) -> str:
         doc["ours"]["v140_positives"], doc["ours"]["v140_negatives"]))
     lines.append("- mutation direction: %s admitted, %d false positives" % (
         doc["ours"]["mutation_neutral"], doc["ours"]["mutation_false_positives"]))
-    lines.append("- independent third-party runs: **%d** (self-run receipts: %d; board says: %s)" % (
-        doc["ours"]["independent_data"]["independent_party_runs"],
-        doc["ours"]["independent_data"]["self_run_receipts"],
-        doc["ours"]["independent_data"]["board_labels_them"]))
+    slot = doc["ours"]["independent_data"]["independent_slot"]
+    lines.append("- independent third-party runs: **%d** (self-run receipts: %d; board says: %s; "
+                 "receipt slot: %s, %d self-declared)" % (
+                     doc["ours"]["independent_data"]["independent_party_runs"],
+                     doc["ours"]["independent_data"]["self_run_receipts"],
+                     doc["ours"]["independent_data"]["board_labels_them"],
+                     slot["status"], slot["receipts_accepted"]))
     lines.append("")
     lines.append("The rule this page is built on: %s" % doc["rule"])
     lines.append("")

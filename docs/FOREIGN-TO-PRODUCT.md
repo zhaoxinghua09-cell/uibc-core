@@ -25,8 +25,14 @@
 | 114 | ccs-conformance-vectors / v1.4.0-conformance (their reason sentences) | reason_parity | `docs/ccs-v140-reason-parity.json` | 否（只在 `tools/`） |
 | 116 | ccs-conformance-vectors / v1.4.0-conformance (their negatives, repaired) | repair | `docs/ccs-v140-repair.json` | 否（只在 `tools/`） |
 | 117 | ccs-conformance-vectors / v1.4.0-conformance (their chain cases, re-signed here) | chain_blocked | `docs/ccs-v140-chain-blocked.json` | 否（只在 `tools/`） |
+| 118 | docs/outsider-bundle (their 01-allow and 04-tampered, checked without our package) | outsider_bundle | `docs/outsider-bundle.json` | 否（只在 `tools/`） |
+| 119 | the bundle's own output (a stranger's receipt, before one exists) | outsider_receipt_slot | `docs/independent-run-slot.json` | 否（只在 `tools/`） |
+| 120 | docs/outsider-bundle.zip, run as a subprocess and fed to the slot | outsider_loop | `docs/outsider-loop.json` | 否（只在 `tools/`） |
+| 121 | the re-issued bundle: receipts pinned to a bundle version, and a hand-written one | bundle_binding | `docs/outsider-loop.json` | 否（只在 `tools/`） |
+| 122 | docs/outsider-bundle cases, judged by a Go checker | third_language | `docs/verifier-languages.json` | 否（只在 `tools/`） |
+| 123 | the peer's own repository files and PyPI metadata, snapshotted | peer_snapshot | `docs/peer-reading-20261203.json` | 否（只在 `tools/`） |
 
-合计：13 轮读数、3 份外来语料、**1 个产品模块**。
+合计：19 轮读数、9 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -43,6 +49,12 @@
 - 第 114 轮：negatives=60、reason_agrees=60、ship_their_own_checks=5
 - 第 116 轮：negatives=60、repair_attempted=21、admitted_after_repair=21
 - 第 117 轮：cases_with_a_chain_json=6、cases_blocked_to_outsiders=6、private_key_files=[]
+- 第 118 轮：files=16、cases=[{"case": "01-allow", "expected_verdict": "valid", "files": ["expected.json", "public-key.b64", "receipt.json", "signature.sig", "signing-input.jcs"]}, {"case": "04-tampered", "expected_verdict": "invalid", "files": ["expected.json", "public-key.b64", "receipt-tampered.json", "signature.sig", "signing-input-tampered.jcs"]}]、independent_runs=0、selfcheck_ok=true
+- 第 119 轮：slots=1、receipts_found=0、receipts_accepted=0、occupied=false
+- 第 120 轮：loop_closed=true、runs=[{"agrees_with_expected": true, "case": "01-allow", "exit_code": 0, "path": "allow-receipt.json", "stdout_tail": "01-allow -> valid (expected valid, agrees True)", "verdict": "valid"}, {"agrees_with_expected": true, "case": "04-tampered", "exit_code": 0, "path": "tampered-receipt.json", "stdout_tail": "04-tampered -> invalid (expected invalid, agrees True)", "verdict": "invalid"}]、our_own_dry_run_refused=false
+- 第 121 轮：loop_closed=true、fabrication_accepted=true
+- 第 122 轮：status="ran"、agree_with_python=true、languages=["python", "javascript", "go"]
+- 第 123 轮：peer_rows_with_public_record=8、peer_own_languages=["Go", "Python", "Rust", "TypeScript"]、corrections_to_our_reading=[{"field": "interop_registry.rows_with_public_record", "now": 8, "previous": 9, "why": "the legend row '| `ran & verified` | result is on the public record…' was counted as an entry; recounting the table gives 8"}]
 
 ## 唯一的产品入口，重跑结果
 

@@ -1,0 +1,22 @@
+{
+  "file_count": 16,
+  "files": {
+    "MANIFEST.json": "2520dac10340c8537c9c94955c7393cbd219312241376ebabe3298a087724954",
+    "README.md": "2ca521ed097b4b4f30b9f6de98a9344d4aa80ca832fd987fc8a128226255c461",
+    "cases/01-allow/expected.json": "e6a1d7f1a7d939884c446368e6af4ed71925540d95bc71441c22585b13ef7265",
+    "cases/01-allow/public-key.b64": "d64109d13d11f32488ee8ad83dbfd3c604d1c5a881863f37d84902411d8497cc",
+    "cases/01-allow/receipt.json": "889855dc9fcebdb642bd7e0f369651015781b4c004227aef510feb1fb7cb4361",
+    "cases/01-allow/signature.sig": "cb21624f803ee7f3d4028b35d6b026eef3619e8200f00dba369efcce16504a7c",
+    "cases/01-allow/signing-input.jcs": "fa06da852906f6c6b9500813e0c23ae21fc321e66795b453bc7b6a082ca06ad1",
+    "cases/04-tampered/expected.json": "126fca9b0d74084ef4a6c1e80df8e7f0a6bd09a09f1be64919d65d8caf09f458",
+    "cases/04-tampered/public-key.b64": "d64109d13d11f32488ee8ad83dbfd3c604d1c5a881863f37d84902411d8497cc",
+    "cases/04-tampered/receipt-tampered.json": "46978ad500082ddf00987b66e83ac1847c473c6887e4be7b698b6dc28a7dbde2",
+    "cases/04-tampered/signature.sig": "a7b44fc520a7b2ea6608e88523afb2fc409795463c1789bb882c43de4b788f3b",
+    "cases/04-tampered/signing-input-tampered.jcs": "b4d7112f0c0a336675fadab13f56b7366716b4c32803004431e5d8da32e03f41",
+    "requirements.txt": "e694c9f1e9be3eab5524d866c26eb518df953b371ea708a174e200f22e623c07",
+    "run.ps1": "102b723422122f7f478a6c376fd370f75587d232ad55f09f0db223605632be0a",
+    "run.sh": "9796861dac12e750b48b46279029b4ac6b266e2c1b65f4526e9833b64a592f4d",
+    "verify.py": "4535fa24470aa2ca6af5fa1ef5ab28eec176c40704292995f1da5854e95b82d5"
+  },
+  "manifest_self_excluded": true
+}

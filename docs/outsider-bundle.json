@@ -1,0 +1,75 @@
+{
+  "bundle": "docs/outsider-bundle",
+  "cases": [
+    {
+      "case": "01-allow",
+      "expected_verdict": "valid",
+      "files": [
+        "expected.json",
+        "public-key.b64",
+        "receipt.json",
+        "signature.sig",
+        "signing-input.jcs"
+      ]
+    },
+    {
+      "case": "04-tampered",
+      "expected_verdict": "invalid",
+      "files": [
+        "expected.json",
+        "public-key.b64",
+        "receipt-tampered.json",
+        "signature.sig",
+        "signing-input-tampered.jcs"
+      ]
+    }
+  ],
+  "dependencies": [
+    "cryptography (declared in requirements.txt)",
+    "python standard library"
+  ],
+  "file_count": 16,
+  "imports_this_repository": false,
+  "independent_runs": 0,
+  "limit": "Our own run is `same_operator_dry_run`. The bundle makes an independent run possible and receipted; it does not produce one, and `independent_runs` stays 0 until a stranger runs it and sends the receipt back.",
+  "runner_fields": [
+    "name",
+    "org",
+    "machine",
+    "os",
+    "python",
+    "run_at_utc",
+    "attestation"
+  ],
+  "selfcheck": {
+    "cases": {
+      "01-allow": {
+        "agrees": true,
+        "exit_code": 0,
+        "runner_attestation": "self-declared",
+        "stderr": "",
+        "stdout": "01-allow -> valid (expected valid, agrees True)",
+        "verdict": "valid"
+      },
+      "04-tampered": {
+        "agrees": true,
+        "exit_code": 0,
+        "runner_attestation": "self-declared",
+        "stderr": "",
+        "stdout": "04-tampered -> invalid (expected invalid, agrees True)",
+        "verdict": "invalid"
+      }
+    },
+    "missing_dependency_run": {
+      "behaviour": "reports a missing dependency and exits 3 instead of calling the receipt invalid",
+      "exit_code": 3,
+      "message": "cryptography is not installed; pip install -r requirements.txt",
+      "verdict": "blocked_missing_dependency"
+    },
+    "note": "this is our own run of the bundle, not an independent party's",
+    "ok": true,
+    "run_by": "same_operator_dry_run"
+  },
+  "zip": "docs/outsider-bundle.zip",
+  "zip_sha256": "5fc388aa67aa726c95fb224b99695019f315ca235ca31ddb2d1be7b5a83a90e8"
+}

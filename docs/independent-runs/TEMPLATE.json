@@ -1,0 +1,22 @@
+{
+  "_template": "copy this, fill in your own runner, and save it under your name",
+  "agrees_with_expected": true,
+  "bundle": {
+    "manifest_sha256": "",
+    "note": "filled in by verify.py; copy it verbatim"
+  },
+  "case": "01-allow",
+  "expected": "valid",
+  "result": {
+    "checks": {},
+    "verdict": ""
+  },
+  "runner": {
+    "attestation": "self-declared",
+    "machine": "",
+    "name": "",
+    "org": "",
+    "run_at_utc": ""
+  },
+  "schema": "uibc-outsider-receipt/1"
+}

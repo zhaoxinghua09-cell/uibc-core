@@ -1,0 +1,50 @@
+{
+  "bundle": "docs/outsider-bundle.zip",
+  "fabrication_probe": {
+    "accepted": true,
+    "attempted": "the receipt's fields copied out by hand, nothing run",
+    "meaning": "the slot cannot tell a run from a transcription; acceptance is a shape judgement, not proof that a command executed"
+  },
+  "loop_closed": true,
+  "our_own_dry_run": {
+    "accepted": false,
+    "why": "the receipt does not name who ran it (name='Loop Check (us)', attestation='same_operator_dry_run')"
+  },
+  "runs": [
+    {
+      "agrees_with_expected": true,
+      "case": "01-allow",
+      "exit_code": 0,
+      "path": "allow-receipt.json",
+      "stdout_tail": "01-allow -> valid (expected valid, agrees True)",
+      "verdict": "valid"
+    },
+    {
+      "agrees_with_expected": true,
+      "case": "04-tampered",
+      "exit_code": 0,
+      "path": "tampered-receipt.json",
+      "stdout_tail": "04-tampered -> invalid (expected invalid, agrees True)",
+      "verdict": "invalid"
+    }
+  ],
+  "slot_verdicts": [
+    {
+      "accepted": true,
+      "case": "01-allow",
+      "status": "accepted_self_declared",
+      "verified_by_us": false
+    },
+    {
+      "accepted": true,
+      "case": "04-tampered",
+      "status": "accepted_self_declared",
+      "verified_by_us": false
+    }
+  ],
+  "unnamed_run": {
+    "accepted": false,
+    "why": "the receipt does not name who ran it (name='unidentified', attestation='unidentified')"
+  },
+  "what_this_is": "The bundle's own output fed to the slot, run by us. It shows the two halves fit together; it is not a stranger's run and does not move independent_party_runs."
+}

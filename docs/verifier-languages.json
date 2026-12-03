@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "case": "01-allow",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "verdict": "valid"
+    },
+    {
+      "case": "04-tampered",
+      "exit_code": 1,
+      "stderr_tail": "exit status 1",
+      "verdict": "invalid"
+    }
+  ],
+  "cross_check": {
+    "agree_with_expected": true,
+    "agree_with_python": true,
+    "python_verdicts": {
+      "01-allow": "valid",
+      "04-tampered": "invalid"
+    }
+  },
+  "does_not_prove": "three checkers that agree on two cases are one measurement repeated in three languages, not three independent confirmations of the format's behaviour on the whole corpus",
+  "go_toolchain": "present",
+  "languages": [
+    "python",
+    "javascript",
+    "go"
+  ],
+  "limit": "the Go checker handles integers only; anything else it refuses rather than guesses",
+  "scope": "the two cases in docs/outsider-bundle, canonicalisation + sha256 + Ed25519",
+  "status": "ran"
+}

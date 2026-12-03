@@ -7,9 +7,9 @@ Peer probed today: **agent-action-capsule (AAC), Action State Group** 0.19.0 (re
 | axis | ours | nearest peer | verdict |
 |---|---|---|---|
 | spec standing | drafts/draft-zhao-uibc-evidence-chain-00.md in this repo, not submitted | draft-mih-scitt-agent-action-capsule, linked from its PyPI metadata | **behind** |
-| independent third-party runs | 0 - every receipt in docs/ is same_operator_dry_run | 9 rows carrying a public record (ietf-wg-scitt/examples PR #3 merged 2026-06-26 into the IETF SCITT working group's own examples repo) | **behind** |
+| independent third-party runs | 0 - every receipt in docs/ is same_operator_dry_run | 8 rows carrying a public record (ietf-wg-scitt/examples PR #3 merged 2026-06-26 into the IETF SCITT working group's own examples repo; counted from the snapshot in docs/peer-snapshots) | **behind** |
 | public verifier a stranger can use | none - verification requires cloning this repo | https://verify.actionstate.ai | **behind** |
-| verifier languages | 2 (Python, JavaScript), both independent | 4 (Python, TypeScript, Go, Rust) driven by one vector corpus | **behind** |
+| verifier languages | 3 (Python, JavaScript, Go) - the third one ran on the two shipped bundle cases only | 4 released (Go 0.26.0, Python 0.19.0, Rust 0.15.0, TypeScript 0.17.1), one vector corpus | **behind** |
 | the 4-item file-name ruler (CI / corpus / entry / sums) | 4/4 | ccs-vectors 4/4, the closest neighbours 1-3/4 | **tie** |
 | conformance material shipped with the artifact | 5 vendored corpora, 6/6 positives + 60 negatives on the v1.4.0 slice, manifest-pinned | 1,952 cases in 55 sets, in neither the sdist nor the wheel | **ahead** |
 | second implementation as a CI gate | yes - second-implementation job, 36/36 identical FAIL sets | no | **ahead** |
@@ -24,7 +24,7 @@ Counts: ahead 3, behind 4, not ranked 1, tie 1, unmeasured 1.
 - **spec standing** - a draft inside a repository is a proposal to whoever reads the repo; a datatracker draft is a proposal to a working group, and it is the one that can be cited by strangers _(evidence: `docs/competitor-readings/aac-20261203.json`)_
 - **independent third-party runs** - this is the axis our own evidence rules say cannot be self-issued; the peer has nine and we have none _(evidence: `docs/competitor-readings/aac-20261203.json + docs/OUTSIDER-BOARD.html`)_
 - **public verifier a stranger can use** - a URL is a smaller request than a clone; the absence is a friction we chose and never named _(evidence: `docs/COMPETITOR-FACTS.json`)_
-- **verifier languages** - a second language that disagrees with the first is the cheapest proof that the spec rather than the code carries the decision; four is more coverage, not more proof _(evidence: `docs/COMPETITORS.md`)_
+- **verifier languages** - a second language that disagrees with the first is the cheapest proof that the spec rather than the code carries the decision; four is more coverage, not more proof _(evidence: `docs/verifier-languages.json + docs/COMPETITORS.md`)_
 - **conformance material shipped with the artifact** - more cases they cannot ship is a different thing from fewer cases a stranger can rebuild; the row compares what lands on the reader's disk _(evidence: `docs/ccs-v140-receipts-crossrun.json`)_
 - **second implementation as a CI gate** - a gate that fails when two implementations disagree is a claim that survives contact with a stranger's build _(evidence: `docs/COMPETITOR-GATE-PARITY.md`)_
 - **mutation of admitted input (false-positive direction)** - saying 'ahead' here would be scoring an empty field; nobody in the 41-repo sweep ships this direction _(evidence: `docs/ccs-v140-mutation.json`)_
@@ -44,12 +44,12 @@ Counts: ahead 3, behind 4, not ranked 1, tie 1, unmeasured 1.
 
 ## Ours, as numbers
 
-- test functions: 2873
-- verifier languages: python, javascript
+- test functions: 2910
+- verifier languages: python, javascript, go
 - vendored corpora: agent-receipts-v0.1 (25 files), ccs-canonicalization-v1 (20 files), ccs-detached-sig-v1 (9 files), ccs-mustfail-v1 (35 files), ccs-v140-conformance (516 files)
 - v1.4.0 slice: positives 6/6, negatives 60/60
 - mutation direction: 48/48 admitted, 0 false positives
-- independent third-party runs: **0** (self-run receipts: 1; board says: nothing on the board; the receipt names the machine and the environment but not the operator, so a stranger cannot read 'self-run' off it - the zero is our own rule, and this gap is real)
+- independent third-party runs: **0** (self-run receipts: 1; board says: nothing on the board; the receipt names the machine and the environment but not the operator, so a stranger cannot read 'self-run' off it - the zero is our own rule, and this gap is real; receipt slot: open, 0 self-declared)
 
 The rule this page is built on: an axis where the peer is ahead is listed first and never softened; 'unmeasured' is not a win; a ruler written here is labelled as one
 

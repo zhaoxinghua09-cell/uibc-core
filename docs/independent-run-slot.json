@@ -1,0 +1,17 @@
+{
+  "acceptance_does_not_mean": "that we verified who ran it, or that a command actually ran - the manifest digest is public, so a receipt that copies our selfcheck output would also pass",
+  "acceptance_means": "the receipt has the shape we asked for, agrees with the case it names, and names the bundle version it was made against",
+  "accepted": [],
+  "invite": [
+    "docs/INVITE-RECEIPT-BUNDLE.md",
+    "docs/INVITE-RECEIPT-BUNDLE.zh-CN.md"
+  ],
+  "limit": "A stranger who wants the chair filled has to send a file. Nothing in this repository can make that happen, and a receipt we wrote ourselves is refused by the rules above rather than counted.",
+  "occupied": false,
+  "receipts_accepted": 0,
+  "receipts_found": 0,
+  "receipts_refused": [],
+  "slot": "docs/independent-runs",
+  "slots": 1,
+  "template": "docs/independent-runs/TEMPLATE.json"
+}

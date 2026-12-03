@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# One command, twenty minutes, no trust in us required
+
+**Who this is for.** Anyone willing to run a checker they can read, on a receipt
+they did not write, and say what it printed.
+
+**What we ask.** Take `docs/outsider-bundle.zip`, unpack it, run:
+
+    python -m pip install -r requirements.txt
+    python verify.py --case cases/01-allow  --out allow-receipt.json \
+        --runner-name "Your Name" --runner-org "Your Org"
+    python verify.py --case cases/04-tampered --out tampered-receipt.json \
+        --runner-name "Your Name" --runner-org "Your Org"
+
+You should see `valid` then `invalid`. If you see anything else, that mismatch is
+worth more to us than agreement - send it either way.
+
+**What we ask you not to do.** Do not endorse us, do not sign a statement about
+compliance, do not adopt the format. One command's output and the receipt naming
+you as its runner is the whole ask.
+
+## Why the bundle can be checked without our package
+
+`verify.py` inside the zip imports nothing from this repository. It reimplements
+JCS canonicalisation, SHA-256 and Ed25519 verification from the Python standard
+library plus one declared dependency (`cryptography`). What it checks is the
+receipt's canonical form against the shipped signing input, the digest of those
+bytes, and the signature over them. What it does not check - the declared digests
+over request and response side files - needs the full corpus, and the bundle says
+so in its README instead of implying coverage it does not have.
+
+## How to send it back
+
+Put your receipt in `docs/independent-runs/<your-name>-<case>.json` in a pull
+request, or mail it. The slot validator accepts a receipt only if it carries your
+runner name, declares `attestation: self-declared`, names a case we shipped, agrees
+with that case's `expected.json`, and names the bundle version it was made against
+(`bundle.manifest_sha256`). It refuses receipts produced by our own dry runs.
+
+Accepted means the shape is right and the verdict agrees. **It does not mean we
+verified who you are.** Everything in that directory is published as
+`accepted_self_declared`, and the standing page keeps saying
+`independent_party_runs` only once a person - not a file we wrote - fills the chair.
+
+## What you get for the twenty minutes
+
+Nothing to buy, nothing to adopt: your name attached to a verdict about a receipt
+you checked yourself, and a line in our standing page that used to read zero.

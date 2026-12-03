@@ -2,9 +2,15 @@
   "corpora": [
     "agent-receipts@0.1.0",
     "ccs-conformance-vectors",
-    "foreign-vectors (@zambodotdev)"
+    "docs/outsider-bundle (their 01-allow and 04-tampered, checked without our package)",
+    "docs/outsider-bundle cases, judged by a Go checker",
+    "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
+    "foreign-vectors (@zambodotdev)",
+    "the bundle's own output (a stranger's receipt, before one exists)",
+    "the peer's own repository files and PyPI metadata, snapshotted",
+    "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one"
   ],
-  "corpora_total": 3,
+  "corpora_total": 9,
   "landed_in_product": [
     107
   ],
@@ -420,9 +426,201 @@
       "reading": "docs/ccs-v140-chain-blocked.json",
       "reading_sha256": "d6c1914f53064859c39c6ffe511f72204ccf8f95b044f0f27315cbec3ad21080",
       "round": 117
+    },
+    {
+      "claims": [
+        {
+          "claim": "files",
+          "value": 16
+        },
+        {
+          "claim": "cases",
+          "value": [
+            {
+              "case": "01-allow",
+              "expected_verdict": "valid",
+              "files": [
+                "expected.json",
+                "public-key.b64",
+                "receipt.json",
+                "signature.sig",
+                "signing-input.jcs"
+              ]
+            },
+            {
+              "case": "04-tampered",
+              "expected_verdict": "invalid",
+              "files": [
+                "expected.json",
+                "public-key.b64",
+                "receipt-tampered.json",
+                "signature.sig",
+                "signing-input-tampered.jcs"
+              ]
+            }
+          ]
+        },
+        {
+          "claim": "independent_runs",
+          "value": 0
+        },
+        {
+          "claim": "selfcheck_ok",
+          "value": true
+        }
+      ],
+      "corpus": "docs/outsider-bundle (their 01-allow and 04-tampered, checked without our package)",
+      "kind": "outsider_bundle",
+      "landed_in_product": false,
+      "reading": "docs/outsider-bundle.json",
+      "reading_sha256": "9f02bb78c88add7d64001e27220fa0410e88fb08c0c7f4063bf04aa731483839",
+      "round": 118
+    },
+    {
+      "claims": [
+        {
+          "claim": "slots",
+          "value": 1
+        },
+        {
+          "claim": "receipts_found",
+          "value": 0
+        },
+        {
+          "claim": "receipts_accepted",
+          "value": 0
+        },
+        {
+          "claim": "occupied",
+          "value": false
+        }
+      ],
+      "corpus": "the bundle's own output (a stranger's receipt, before one exists)",
+      "kind": "outsider_receipt_slot",
+      "landed_in_product": false,
+      "reading": "docs/independent-run-slot.json",
+      "reading_sha256": "8927bcb9da320dbcab50b985275b42c63c8603998f2e3610c33d5a04fee75e06",
+      "round": 119
+    },
+    {
+      "claims": [
+        {
+          "claim": "loop_closed",
+          "value": true
+        },
+        {
+          "claim": "runs",
+          "value": [
+            {
+              "agrees_with_expected": true,
+              "case": "01-allow",
+              "exit_code": 0,
+              "path": "allow-receipt.json",
+              "stdout_tail": "01-allow -> valid (expected valid, agrees True)",
+              "verdict": "valid"
+            },
+            {
+              "agrees_with_expected": true,
+              "case": "04-tampered",
+              "exit_code": 0,
+              "path": "tampered-receipt.json",
+              "stdout_tail": "04-tampered -> invalid (expected invalid, agrees True)",
+              "verdict": "invalid"
+            }
+          ]
+        },
+        {
+          "claim": "our_own_dry_run_refused",
+          "value": false
+        }
+      ],
+      "corpus": "docs/outsider-bundle.zip, run as a subprocess and fed to the slot",
+      "kind": "outsider_loop",
+      "landed_in_product": false,
+      "reading": "docs/outsider-loop.json",
+      "reading_sha256": "138f4fb05171c618def8f2bec532290d13650bbaa082ce45046c2cdc376f21a7",
+      "round": 120
+    },
+    {
+      "claims": [
+        {
+          "claim": "loop_closed",
+          "value": true
+        },
+        {
+          "claim": "fabrication_accepted",
+          "value": true
+        }
+      ],
+      "corpus": "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+      "kind": "bundle_binding",
+      "landed_in_product": false,
+      "reading": "docs/outsider-loop.json",
+      "reading_sha256": "138f4fb05171c618def8f2bec532290d13650bbaa082ce45046c2cdc376f21a7",
+      "round": 121
+    },
+    {
+      "claims": [
+        {
+          "claim": "status",
+          "value": "ran"
+        },
+        {
+          "claim": "agree_with_python",
+          "value": true
+        },
+        {
+          "claim": "languages",
+          "value": [
+            "python",
+            "javascript",
+            "go"
+          ]
+        }
+      ],
+      "corpus": "docs/outsider-bundle cases, judged by a Go checker",
+      "kind": "third_language",
+      "landed_in_product": false,
+      "reading": "docs/verifier-languages.json",
+      "reading_sha256": "35f7c86499f1aa747a48d0c14676d1e5953248420e73f557b774f8e2f6e2c44f",
+      "round": 122
+    },
+    {
+      "claims": [
+        {
+          "claim": "peer_rows_with_public_record",
+          "value": 8
+        },
+        {
+          "claim": "peer_own_languages",
+          "value": [
+            "Go",
+            "Python",
+            "Rust",
+            "TypeScript"
+          ]
+        },
+        {
+          "claim": "corrections_to_our_reading",
+          "value": [
+            {
+              "field": "interop_registry.rows_with_public_record",
+              "now": 8,
+              "previous": 9,
+              "why": "the legend row '| `ran & verified` | result is on the public record…' was counted as an entry; recounting the table gives 8"
+            }
+          ]
+        }
+      ],
+      "corpus": "the peer's own repository files and PyPI metadata, snapshotted",
+      "kind": "peer_snapshot",
+      "landed_in_product": false,
+      "reading": "docs/peer-reading-20261203.json",
+      "reading_sha256": "97b4b34885aa0a5f563db45856361e5a2f609374b1ca70d518ecfa96bea51131",
+      "round": 123
     }
   ],
-  "rounds_total": 13,
+  "rounds_total": 19,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -438,7 +636,13 @@
     113,
     114,
     116,
-    117
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

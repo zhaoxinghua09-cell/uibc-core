@@ -13,7 +13,7 @@
       "axis": "independent third-party runs",
       "evidence": "docs/competitor-readings/aac-20261203.json + docs/OUTSIDER-BOARD.html",
       "ours": "0 - every receipt in docs/ is same_operator_dry_run",
-      "peer": "9 rows carrying a public record (ietf-wg-scitt/examples PR #3 merged 2026-06-26 into the IETF SCITT working group's own examples repo)",
+      "peer": "8 rows carrying a public record (ietf-wg-scitt/examples PR #3 merged 2026-06-26 into the IETF SCITT working group's own examples repo; counted from the snapshot in docs/peer-snapshots)",
       "verdict": "behind",
       "why_it_matters": "this is the axis our own evidence rules say cannot be self-issued; the peer has nine and we have none"
     },
@@ -27,9 +27,9 @@
     },
     {
       "axis": "verifier languages",
-      "evidence": "docs/COMPETITORS.md",
-      "ours": "2 (Python, JavaScript), both independent",
-      "peer": "4 (Python, TypeScript, Go, Rust) driven by one vector corpus",
+      "evidence": "docs/verifier-languages.json + docs/COMPETITORS.md",
+      "ours": "3 (Python, JavaScript, Go) - the third one ran on the two shipped bundle cases only",
+      "peer": "4 released (Go 0.26.0, Python 0.19.0, Rust 0.15.0, TypeScript 0.17.1), one vector corpus",
       "verdict": "behind",
       "why_it_matters": "a second language that disagrees with the first is the cheapest proof that the spec rather than the code carries the decision; four is more coverage, not more proof"
     },
@@ -100,17 +100,23 @@
     "independent_data": {
       "board_labels_them": "nothing on the board; the receipt names the machine and the environment but not the operator, so a stranger cannot read 'self-run' off it - the zero is our own rule, and this gap is real",
       "independent_party_runs": 0,
+      "independent_slot": {
+        "occupied": false,
+        "receipts_accepted": 0,
+        "status": "open"
+      },
       "self_run_receipts": 1
     },
     "mutation_false_positives": 0,
     "mutation_neutral": "48/48",
     "ruler_score": 4,
-    "test_functions": 2873,
+    "test_functions": 2910,
     "v140_negatives": "60/60",
     "v140_positives": "6/6",
     "verifier_languages": [
       "python",
-      "javascript"
+      "javascript",
+      "go"
     ]
   },
   "peer_probe": {

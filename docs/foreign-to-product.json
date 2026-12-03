@@ -1,0 +1,348 @@
+{
+  "corpora": [
+    "agent-receipts@0.1.0",
+    "ccs-conformance-vectors",
+    "foreign-vectors (@zambodotdev)"
+  ],
+  "corpora_total": 3,
+  "landed_in_product": [
+    107
+  ],
+  "limit": "七轮读数，一个产品模块。这不是广度声明，而是“形状上是调用方必须能调用的规则”的发现计数。landed_in_product 只表示它从 uibc_core 可调用，不表示它对；每份读数各自带着自己的 limit，这份台账不把其中任何一条复述成保证。",
+  "product_entry": {
+    "callable": "verify_detached_receipt",
+    "module": "uibc_core.receipt_only",
+    "replay": {
+      "all_verdicts_agree_with_reading": true,
+      "cases_replayed": 4,
+      "distinct_verdicts_now": 4,
+      "module_importable": true,
+      "provenance_false_on_every_row": true,
+      "rows": [
+        {
+          "agrees": true,
+          "case": "detached-allow.json",
+          "not_judged_now": false,
+          "provenance": false,
+          "their_label": "PASS",
+          "verdict_in_reading": "SELF_DECLARED_KEY_MATCHES",
+          "verdict_now": "SELF_DECLARED_KEY_MATCHES"
+        },
+        {
+          "agrees": true,
+          "case": "detached-payload-tamper.json",
+          "not_judged_now": false,
+          "provenance": false,
+          "their_label": "FAIL",
+          "verdict_in_reading": "PAYLOAD_UNPARSEABLE",
+          "verdict_now": "PAYLOAD_UNPARSEABLE"
+        },
+        {
+          "agrees": true,
+          "case": "detached-sig-tamper.json",
+          "not_judged_now": false,
+          "provenance": false,
+          "their_label": "FAIL",
+          "verdict_in_reading": "INVALID_SIGNATURE",
+          "verdict_now": "INVALID_SIGNATURE"
+        },
+        {
+          "agrees": true,
+          "case": "detached-missing-sig.json",
+          "not_judged_now": true,
+          "provenance": false,
+          "their_label": "ERROR",
+          "verdict_in_reading": "MISSING_SIGNATURE",
+          "verdict_now": "MISSING_SIGNATURE"
+        }
+      ],
+      "verdicts": [
+        "INVALID_SIGNATURE",
+        "MISSING_SIGNATURE",
+        "PAYLOAD_UNPARSEABLE",
+        "SELF_DECLARED_KEY_MATCHES"
+      ]
+    },
+    "round": 107,
+    "why_only_this_one": "第 101–106 轮量的是别人发布的东西，测量留在 tools/ 里就够了。第 107 轮的发现是一个调用方必须能调用的规则，所以只有它挣到一个产品模块。为了让东西看着齐全而多加模块，是让产品变宽，不是变真。"
+  },
+  "reading_digests_match": true,
+  "rounds": [
+    {
+      "claims": [
+        {
+          "claim": "vectors_total",
+          "value": 12
+        },
+        {
+          "claim": "legs_matching",
+          "value": 9
+        },
+        {
+          "claim": "key_binding_match",
+          "value": true
+        },
+        {
+          "claim": "receipt_chain_all_match",
+          "value": {
+            "all_true": true,
+            "count": 3
+          }
+        }
+      ],
+      "corpus": "foreign-vectors (@zambodotdev)",
+      "kind": "vectors",
+      "landed_in_product": false,
+      "reading": "docs/foreign-vectors-crossrun.json",
+      "reading_sha256": "de3cdc6a18759ecaddd68c6fb08610aadcf428b09b5299e9c44c8c832615180b",
+      "round": 101
+    },
+    {
+      "claims": [
+        {
+          "claim": "all_refusals_landed",
+          "value": true
+        },
+        {
+          "claim": "cases_from_their_bytes",
+          "value": [
+            "N1_tampered_decision",
+            "N2_high_S_malleability"
+          ]
+        },
+        {
+          "claim": "cases_constructed",
+          "value": [
+            "C0_constructive_control",
+            "N3_seq_gap",
+            "N4_thumbprint_mismatch",
+            "N4_ordering_discriminator"
+          ]
+        }
+      ],
+      "corpus": "foreign-vectors (@zambodotdev) / negative fixtures",
+      "kind": "negative",
+      "landed_in_product": false,
+      "reading": "docs/foreign-negative-receipts.json",
+      "reading_sha256": "6ef77e452fe49aefa014895a6e3031d248edd5bad42c8d57909e41d2a600f5f3",
+      "round": 102
+    },
+    {
+      "claims": [
+        {
+          "claim": "cases",
+          "value": 8
+        },
+        {
+          "claim": "payload_hash_match",
+          "value": 8
+        },
+        {
+          "claim": "signature_verdict_match",
+          "value": 8
+        },
+        {
+          "claim": "errors_match",
+          "value": 8
+        }
+      ],
+      "corpus": "agent-receipts@0.1.0",
+      "kind": "vectors",
+      "landed_in_product": false,
+      "reading": "docs/agent-receipts-crossrun.json",
+      "reading_sha256": "377c37e49bfbae47a3b8d0ecb2826923b0a014f4f14469e85822286b3a876e37",
+      "round": 103
+    },
+    {
+      "claims": [
+        {
+          "claim": "assertions_passed",
+          "value": 20
+        },
+        {
+          "claim": "assertions",
+          "value": 20
+        },
+        {
+          "claim": "manifest_pinned",
+          "value": 16
+        },
+        {
+          "claim": "manifest_ok",
+          "value": true
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / canonicalization-v1",
+      "kind": "adversarial",
+      "landed_in_product": false,
+      "reading": "docs/ccs-canonicalization-crossrun.json",
+      "reading_sha256": "9bd409f93a191672bd954e6ffb2f7baf2fe6c17bb8db8217a019997afad83872",
+      "round": 104
+    },
+    {
+      "claims": [
+        {
+          "claim": "cases_match_expected",
+          "value": "4/4"
+        },
+        {
+          "claim": "manifest_pinned_ok",
+          "value": 7
+        },
+        {
+          "claim": "manifest_pinned_total",
+          "value": 7
+        },
+        {
+          "claim": "cross_case_ok",
+          "value": true
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / detached-sig-v1",
+      "kind": "adversarial",
+      "landed_in_product": false,
+      "reading": "docs/ccs-detached-sig-crossrun.json",
+      "reading_sha256": "4174ef1037ec223ff2d634ba77d5000535b606e76ee23e37d2f4d18312d29749",
+      "round": 105
+    },
+    {
+      "claims": [
+        {
+          "claim": "labels_agree",
+          "value": 4
+        },
+        {
+          "claim": "labels_total",
+          "value": 4
+        },
+        {
+          "claim": "false_negatives_if_envelope_canonical_required",
+          "value": [
+            "detached-allow.json"
+          ]
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / detached-sig-v1",
+      "kind": "attribution",
+      "landed_in_product": false,
+      "reading": "docs/ccs-detached-sig-gate-order.json",
+      "reading_sha256": "8b3bb182f58beb5c75b14d512dee73b8878426cb557d6cdcc7c6b784778f44da",
+      "round": 106
+    },
+    {
+      "claims": [
+        {
+          "claim": "shape_matches",
+          "value": "4/4"
+        },
+        {
+          "claim": "verdicts_total",
+          "value": 4
+        },
+        {
+          "claim": "distinct_verdicts",
+          "value": [
+            "INVALID_SIGNATURE",
+            "MISSING_SIGNATURE",
+            "PAYLOAD_UNPARSEABLE",
+            "SELF_DECLARED_KEY_MATCHES"
+          ]
+        },
+        {
+          "claim": "read_only",
+          "value": true
+        },
+        {
+          "claim": "provenance_false_everywhere",
+          "value": true
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / detached-sig-v1",
+      "kind": "product_entry",
+      "landed_in_product": true,
+      "reading": "docs/ccs-detached-sig-entry.json",
+      "reading_sha256": "5c006c6f7f3f0c893cc463ff1f37cd44f00cad13407791ab61758a34c09141fa",
+      "round": 107
+    },
+    {
+      "claims": [
+        {
+          "claim": "vectors_total",
+          "value": 15
+        },
+        {
+          "claim": "must_fail_total",
+          "value": 14
+        },
+        {
+          "claim": "verdicts_we_issued",
+          "value": 1
+        },
+        {
+          "claim": "verdicts_refused",
+          "value": 1
+        },
+        {
+          "claim": "dimensions_out_of_our_layer",
+          "value": [
+            "Cost",
+            "Latency",
+            "Security",
+            "Structure"
+          ]
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / mustfail-v1",
+      "kind": "coverage",
+      "landed_in_product": false,
+      "reading": "docs/ccs-mustfail-coverage.json",
+      "reading_sha256": "b38d932b7fd6cb65bba63ede2e280c68eebd43fd10f1e686845b3b1ef71ce3f5",
+      "round": 109
+    },
+    {
+      "claims": [
+        {
+          "claim": "cases_total",
+          "value": 66
+        },
+        {
+          "claim": "positives_verified",
+          "value": "6/6"
+        },
+        {
+          "claim": "negatives_caught",
+          "value": 49
+        },
+        {
+          "claim": "negatives_total",
+          "value": 60
+        },
+        {
+          "claim": "agreement",
+          "value": "55/66"
+        }
+      ],
+      "corpus": "ccs-conformance-vectors / v1.4.0-conformance",
+      "kind": "signed_receipts",
+      "landed_in_product": false,
+      "reading": "docs/ccs-v140-receipts-crossrun.json",
+      "reading_sha256": "31e40fe03344c9918a79d3c8ba0415d89040a9c86de299431f7fa7f9fa21f497",
+      "round": 110
+    }
+  ],
+  "rounds_total": 9,
+  "rounds_without_reading": {
+    "108": "the ledger itself — it produced this file, not a reading"
+  },
+  "tools_only": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    109,
+    110
+  ],
+  "what": "which foreign reading changed code that ships, and which did not"
+}

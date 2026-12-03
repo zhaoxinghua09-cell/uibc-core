@@ -1,0 +1,50 @@
+# 外来证据到哪里去了：七轮读数，一个产品模块
+
+这份台账不是手写的。`tools/foreign_to_product.py` 每次重新读七份读数、重算摘要、
+并按字段路径把数字抠出来；唯一那条进了产品代码的判定还会被**重跑一遍**：
+四份外来夹具重新走 `uibc_core.receipt_only.verify_detached_receipt`，判决必须与读数里
+记的一致。模块漂了，台账就报错，而不是继续复述一句旧话。
+
+`tests/test_foreign_to_product.py` 断言已提交的两份产物与重新生成的结果逐字节相同，
+所以这份表没法被手改成“看起来一致”。
+
+## 七轮
+
+| 轮 | 语料 | 类型 | 读数 | 进产品代码 |
+|---|---|---|---|---|
+| 101 | foreign-vectors (@zambodotdev) | vectors | `docs/foreign-vectors-crossrun.json` | 否（只在 `tools/`） |
+| 102 | foreign-vectors (@zambodotdev) / negative fixtures | negative | `docs/foreign-negative-receipts.json` | 否（只在 `tools/`） |
+| 103 | agent-receipts@0.1.0 | vectors | `docs/agent-receipts-crossrun.json` | 否（只在 `tools/`） |
+| 104 | ccs-conformance-vectors / canonicalization-v1 | adversarial | `docs/ccs-canonicalization-crossrun.json` | 否（只在 `tools/`） |
+| 105 | ccs-conformance-vectors / detached-sig-v1 | adversarial | `docs/ccs-detached-sig-crossrun.json` | 否（只在 `tools/`） |
+| 106 | ccs-conformance-vectors / detached-sig-v1 | attribution | `docs/ccs-detached-sig-gate-order.json` | 否（只在 `tools/`） |
+| 107 | ccs-conformance-vectors / detached-sig-v1 | product_entry | `docs/ccs-detached-sig-entry.json` | 是 |
+| 109 | ccs-conformance-vectors / mustfail-v1 | coverage | `docs/ccs-mustfail-coverage.json` | 否（只在 `tools/`） |
+| 110 | ccs-conformance-vectors / v1.4.0-conformance | signed_receipts | `docs/ccs-v140-receipts-crossrun.json` | 否（只在 `tools/`） |
+
+合计：9 轮读数、3 份外来语料、**1 个产品模块**。
+
+## 读数原文里的数字（每次重建都重新抠一遍）
+
+- 第 101 轮：vectors_total=12、legs_matching=9、key_binding_match=true、receipt_chain_all_match={"count": 3, "all_true": true}
+- 第 102 轮：all_refusals_landed=true、cases_from_their_bytes=["N1_tampered_decision", "N2_high_S_malleability"]、cases_constructed=["C0_constructive_control", "N3_seq_gap", "N4_thumbprint_mismatch", "N4_ordering_discriminator"]
+- 第 103 轮：cases=8、payload_hash_match=8、signature_verdict_match=8、errors_match=8
+- 第 104 轮：assertions_passed=20、assertions=20、manifest_pinned=16、manifest_ok=true
+- 第 105 轮：cases_match_expected="4/4"、manifest_pinned_ok=7、manifest_pinned_total=7、cross_case_ok=true
+- 第 106 轮：labels_agree=4、labels_total=4、false_negatives_if_envelope_canonical_required=["detached-allow.json"]
+- 第 107 轮：shape_matches="4/4"、verdicts_total=4、distinct_verdicts=["INVALID_SIGNATURE", "MISSING_SIGNATURE", "PAYLOAD_UNPARSEABLE", "SELF_DECLARED_KEY_MATCHES"]、read_only=true、provenance_false_everywhere=true
+- 第 109 轮：vectors_total=15、must_fail_total=14、verdicts_we_issued=1、verdicts_refused=1、dimensions_out_of_our_layer=["Cost", "Latency", "Security", "Structure"]
+- 第 110 轮：cases_total=66、positives_verified="6/6"、negatives_caught=49、negatives_total=60、agreement="55/66"
+
+## 唯一的产品入口，重跑结果
+
+- 模块 `uibc_core.receipt_only`，函数 `verify_detached_receipt`
+- 重放夹具 4 份，判决与读数一致：是
+- 当前判决词：`INVALID_SIGNATURE`、`MISSING_SIGNATURE`、`PAYLOAD_UNPARSEABLE`、`SELF_DECLARED_KEY_MATCHES`
+- 每行 `provenance: false`：是
+
+为什么只有一个是产品模块：第 101–106 轮量的是别人发布的东西，测量留在 tools/ 里就够了。第 107 轮的发现是一个调用方必须能调用的规则，所以只有它挣到一个产品模块。为了让东西看着齐全而多加模块，是让产品变宽，不是变真。
+
+## 口径
+
+七轮读数，一个产品模块。这不是广度声明，而是“形状上是调用方必须能调用的规则”的发现计数。landed_in_product 只表示它从 uibc_core 可调用，不表示它对；每份读数各自带着自己的 limit，这份台账不把其中任何一条复述成保证。

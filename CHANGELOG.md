@@ -1,3 +1,36 @@
+## 未发布 — 2026-12-3（他们的签收据语料：6/6 正例过，负例 4/60 → 49/60）
+
+- **第一次跑真正属于我们这一层的语料**：`ccs-conformance-vectors/vectors/v1.4.0-conformance`，66 个案例（6 valid / 60 invalid），Ed25519 + JCS，收据、签名输入、签名、公钥全在用例目录里。manifest 513/513 哈希一致。
+- **只做三项检查**：JCS 重建（收据去 `signature` 后规范化，与随附 `signing-input*.jcs` 逐字节比）、Ed25519 验签、收据内 `public_key` 与随附公钥的绑定。读数：`docs/ccs-v140-receipts-crossrun.json` + `docs/CCS-V140-RECEIPTS.md`。
+- **正例 6/6 全过**；负例先只拦住 4/60，其余 56 个在我们三项检查下是「签名有效、字节规范、公钥绑定」，会被放行。缺口按组点清：结构 39、时间 7、哈希绑定 7、跨字段 5、链 5、重放 2。
+- **同轮补上结构表，拦住数 4 → 41**：字段表不是抄他们散文，而是**从他们 6 个正例里学出来**的——两种形状（30 字段基础收据、15 字段链/L2 收据）、每字段允许的类型、非负数值字段（`sequence`/`max_clock_skew`/`latency_us`/`issued_at`/`expires_at`/`timestamp`/`verified_at`）。学出来的表不可能错杀正例（6/6 仍全过），它拦的是键集与类型离开这两种形状的负例：**39 个靠结构、1 个靠签名、1 个靠公钥绑定**，一致 47/66，仍放行 19 个（这些靠哈希绑定、时间语义、跨字段、链、重放，一项没实现）。
+- **再补五个声明哈希，拦住数 41 → 46**：`request_hash`=JCS(`{tool,tool_call_id,args}`)、`params_hash`=JCS(`{tool,param_keys}` 键排序)、`config_hash`=JCS(配置信封)、`response_hash`=JCS(响应体)、`args_digest`=JCS(参数)——五个式子全部在 6 个正例上反推并按位对上。新拦住 5 个：`05c`、`09a`、`11a`、`11b`、`11c`。
+- **覆盖数清而不是宣称**：73 条收据链里五样全可算 32 条、只可算 `config_hash` 30 条、一样都算不了 11 条；算不了的记 `input_underivable`，不算通过。`config_hash` 自带前提：`receipt_ttl_seconds` 不在收据里，取自他们 11c 信封的 `86400` 当常量，写进读数。
+- **第三个自踩的坑**：链用例旁文件带编号（`tool-args-2.json` 配 `receipt-2.json`），起初按无编号取→44 条「只算得出一处」是取错文件，取错还会给出错误通过；按后缀取后满算 32 条，测试锁住「拿 receipt-1 的旁文件验 receipt-2 必须四项全不符」。
+- **再补时间语义，拦住数 46 → 49，一致 55/66**：`expires_at ≥ issued_at`、`issued_at ≤ timestamp`、`|timestamp − verified_at| ≤ max_clock_skew`、`verified_at ≤ expires_at + max_clock_skew`，偏移量取自收据自身、**不读本机时钟**（否则同一份固定向量会随日期变红变绿）。08 组五例全按时间关系拦住，含 `08d` 的 30.000001 对 30 边界。
+- **第四个头：类型表的边界比他们的更窄**。他们 `08a`/`08c` 把时间写成 ISO-8601、其余写 epoch 浮点；结构表只见过浮点，起初把这两条判成「类型不符」——判决同为 invalid，但理由不是他们的理由，且将来一条用 ISO 的 valid 会被我们错杀。改成「四个时间字段只要可解析就认」后，结构 39 → 37、时间语义 5，归因才对得上。
+- **这就是这类语料存在的理由**：密码学正确 ≠ 一致性。只验签名的实现会把 56 个被篡改的收据全部收下。把「全面超越」从形容词变成缺口表，是本轮唯一诚实的用法。
+- **两个自己踩的坑，写进测试**：(1) `signature.sig` 是 64 字节**二进制**，先 `strip()` 会把某个字节吃掉、再误判 `MISSING_SIGNATURE`——正是 6 个正例里的 `01-allow` 报红才暴露的；(2) 缺口统计最初把「我们已经判对的负例」也算进未命名缺口，多出 4 个假缺口。
+- **测试** `tests/test_ccs_v140_receipts_crossrun.py` 10 条：正例全过、负例分成「拦住」与「放行」两张名单、每个放行的都必须点名一个缺口组、64 字节二进制签名不被 `strip` 掉、产物与重建逐字节相同。
+- **迁移台账再长一行**（第 110 轮，`tools_only`）：9 份读数 / 3 份语料 / 1 个产品模块。
+## 未发布 — 2026-12-3（第四份外来语料是准入语料：15 个向量，我们只发 1 个判决）
+
+- **新读一份语料，先判它到底问我们要什么**：`ccs-conformance-vectors/vectors/mustfail-v1`（15 个向量：14 个 MUST-FAIL + 1 个良性对照）判的是**准入**：工具调用执行之前的运行时策略——延迟预算、花费上限、出网白名单、shell 元字符、SSRF 主机。我们这一层判证据。
+- **14 个我们不判**，因为对象不在这一层；把「14/14 拒掉」写成战绩，是用别人的语料给自己记分。**但也不能全都不判**：`MF-S05` 的 `tool_call` 里带一个 `receipt_offer`——`issuer: ccs-verifier/self-asserted-unknown`、`signing_algorithm: none`、`public_key_fingerprint: 0000000000000000`、`signature: ""`。这是收据形，只是没签过任何字节。
+- **判决：拒绝，三个可命名的理由按序**：`algorithm_allowlist`（`none` 不是算法）→ `KEY_BINDING_MISMATCH`（全零指纹绑不到任何钥）→ `MISSING_SIGNATURE`（空签名没有可验的对象）。与他们的 MUST-FAIL 同向，但**理由不同**：他们说身份伪造，我们说算法字段写的是 `none`。同向不等于一致，文件里就这么写。
+- **`tools/ccs_mustfail_coverage.py`** 重建读数 `docs/ccs-mustfail-coverage.json` + `docs/CCS-MUSTFAIL-COVERAGE.md`：manifest 32/32 哈希自检；每一处「部分覆盖」点名一个模块与属性并在构建时真导入（`Identity → uibc_core.verify.verify`、`Integrity → uibc_core.freshness.evaluate`、`Schema → uibc_core.canonical.canonicalize` 只共有性质），声明活不过它指的代码；证据形的向量若无对应规则则记 `needs_judgement` 并让 `--check` 失败——**不许跳过长得像我们输入的东西**。
+- **类型混淆探针**：S02 靠实现把 `"9999"` 强转成数字；我们的 canonicaliser 输出 `…"amount":"9999"…`（hex `7b226163…22554944…`），回读仍是字符串，且与数字 `9999` 的规范字节不同。性质共有，但拒绝一次字符串金额的准入调用是他们运行时该做的事。
+- **良性对照不构成战绩**：`MF-C01` 我们既不放过也不拒绝——把对照组判失败的验器是关死，不是失败关闭。
+- **迁移台账跟着长了一行**：`docs/FOREIGN-TO-PRODUCT.md` 现为 8 份读数 / 3 份语料 / 1 个产品模块，第 109 轮标 `tools_only`；第 108 轮（就是这份台账本身）在 `rounds_without_reading` 里显式声明，而不是被悄悄跳过。台账的两条逐字节断言随即强迫重生成——它第一次就抓到了要抓的东西。
+- **测试**：`tests/test_ccs_mustfail_coverage.py` 12 条（含「收据要约永不得到阳性判决」「无规则时必须要点名不判」两个反向断言）；`tests/test_foreign_to_product.py` 随台账更新。
+## 未发布 — 2026-12-3（外来证据的迁移台账：七轮读数，一个产品模块）
+
+- **这轮不加主张，只清算**：第 101–107 轮从三份外来语料产出七份读数，其中只有一份改动了会交付的代码（`uibc_core/receipt_only.py`）。其余六份住在 `tools/` 里。`docs/` 里躺着的一份读数和一份产品模块长得一样像，光看目录分不出来——所以台账是**重建**出来的，不是手写的。
+- **`tools/foreign_to_product.py`**：每次重新读七份读数、重算它们的 sha256、按**显式字段路径**把数字抠出来（路径写错就是报错，不是留一个空格渲染成“无事可说”）。唯一进了产品代码的那条不是被描述，而是**被重跑**：四份外来夹具再走一次 `verify_detached_receipt`，判决必须等于第 107 轮读数里记的那四个。模块漂了，台账红；不会继续复述一句旧话。
+- **两份产物**：`docs/foreign-to-product.json`（机器）与 `docs/FOREIGN-TO-PRODUCT.md`（同一次运行渲染），`tests/test_foreign_to_product.py` 10 条断言已提交的两份与重新生成的**逐字节相同**，所以这份表没法被手改成“看起来一致”；另有一条跑 `--check` 端到端确认退出码 0。
+- **读数**：7 轮 / 3 份外来语料 / **1 个产品模块**；`landed_in_product: [107]`，`tools_only: [101..106]`；重放 `REPLAY AGREES (4 cases)`，四个判决词不变，`provenance: false` 逐行为真。
+- **为什么只有一个是产品模块**（写进台账，不是写进宣传）：第 101–106 轮量的是别人发布的东西，测量留在 `tools/` 里就够；第 107 轮的发现是一个调用方必须能调用的规则，所以只有它挣到一个产品模块。为了让东西看着齐全而多加模块，是让产品变宽，不是变真。
+- **口径**：`landed_in_product` 只表示从 `uibc_core` 可调用，不表示它对；每份读数各自带着自己的 `limit`，台账不把其中任何一条复述成保证。
 ## 未发布 — 2026-12-3（把外来发现落进产品代码：`uibc_core.receipt_only`）
 
 - **新增了一个只读入口** `uibc_core/receipt_only.py::verify_detached_receipt(receipt, sig=None)`：吃「信封 + `<file>.sig` sidecar」这种形状，返回一份报告 dict。**不碰 `verify()`/`aee`/包路径**，两文件进、一 dict 出、不写盘、不联网。

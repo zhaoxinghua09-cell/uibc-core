@@ -79,3 +79,9 @@
 | 自造六个门 | 谎报指纹 / 签后改本体 / 加空格载荷 / 重复成员 / 短签名 / 任意密钥铸造，14 条测试全绿 |
 
 读数：`docs/ccs-detached-sig-entry.json`；说明：`docs/RECEIPT-ONLY.md`。
+
+迁移台账：哪些外来读数进了产品代码、哪些只在 `tools/`，见 `docs/FOREIGN-TO-PRODUCT.md`（由 `tools/foreign_to_product.py` 重建，测试锁逐字节）。
+
+| mustfail-v1（准入） | 15 向量 / 14 MUST-FAIL + 1 对照；我们只对 `MF-S05` 的 `receipt_offer` 发判决（拒绝，`algorithm_allowlist` → `KEY_BINDING_MISMATCH` → `MISSING_SIGNATURE`），其余 14 个不判——对象是工具调用 | `docs/CCS-MUSTFAIL-COVERAGE.md`、`docs/ccs-mustfail-coverage.json` |
+
+| v1.4.0-conformance（签收据） | 66 案例（6 valid / 60 invalid）；我们跑 JCS+验签+公钥绑定三项：正例 6/6 过，负例只拦 4/60，56 个缺口按组点名（结构 39/时间 7/哈希 7/跨字段 5/链 5/重放 2） | `docs/CCS-V140-RECEIPTS.md`、`docs/ccs-v140-receipts-crossrun.json` |

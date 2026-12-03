@@ -1,0 +1,3188 @@
+{
+  "agreement": "55/66",
+  "agrees": [
+    "01-allow",
+    "02-deny-pre-admission",
+    "03-chain-of-3",
+    "04-tampered-negative",
+    "05-cross-field-semantic/05a-invalid-timestamp-month13",
+    "05-cross-field-semantic/05c-response-hash-mismatch",
+    "06-l2-behavior/06a-behavior-not-observed",
+    "06-l2-behavior/06b-behavior-observed-allowed",
+    "06-l2-behavior/06c-behavior-observed-rejected",
+    "07-structure-negatives/07a-missing-action",
+    "07-structure-negatives/07a-missing-args_digest",
+    "07-structure-negatives/07a-missing-audience",
+    "07-structure-negatives/07a-missing-config_hash",
+    "07-structure-negatives/07a-missing-deployment_mode",
+    "07-structure-negatives/07a-missing-expires_at",
+    "07-structure-negatives/07a-missing-issued_at",
+    "07-structure-negatives/07a-missing-issuer",
+    "07-structure-negatives/07a-missing-latency_us",
+    "07-structure-negatives/07a-missing-max_clock_skew",
+    "07-structure-negatives/07a-missing-nonce",
+    "07-structure-negatives/07a-missing-params_hash",
+    "07-structure-negatives/07a-missing-public_key",
+    "07-structure-negatives/07a-missing-public_key_fingerprint",
+    "07-structure-negatives/07a-missing-receipt_version",
+    "07-structure-negatives/07a-missing-request_hash",
+    "07-structure-negatives/07a-missing-response_hash",
+    "07-structure-negatives/07a-missing-rule_summary",
+    "07-structure-negatives/07a-missing-rule_version",
+    "07-structure-negatives/07a-missing-runtime_context_hash",
+    "07-structure-negatives/07a-missing-sequence",
+    "07-structure-negatives/07a-missing-signature",
+    "07-structure-negatives/07a-missing-signing_algorithm",
+    "07-structure-negatives/07a-missing-timestamp",
+    "07-structure-negatives/07a-missing-tool",
+    "07-structure-negatives/07a-missing-tool_call_id",
+    "07-structure-negatives/07a-missing-trace_id",
+    "07-structure-negatives/07a-missing-verdict",
+    "07-structure-negatives/07a-missing-verified_at",
+    "07-structure-negatives/07a-missing-verifier_source_class",
+    "07-structure-negatives/07b-unknown-field",
+    "07-structure-negatives/07c-latency-as-string",
+    "07-structure-negatives/07c-max-clock-skew-as-string",
+    "07-structure-negatives/07c-sequence-as-string",
+    "07-structure-negatives/07c-timestamp-as-boolean",
+    "07-structure-negatives/07c-verdict-as-number",
+    "08-temporal-negatives/08a-expired",
+    "08-temporal-negatives/08b-future-timestamp",
+    "08-temporal-negatives/08c-issued-after-timestamp",
+    "08-temporal-negatives/08d-clock-skew-boundary",
+    "08-temporal-negatives/08e-verified-after-expiry",
+    "09-identity-negatives/09a-fingerprint-mismatch",
+    "09-identity-negatives/09c-malformed-public-key",
+    "11-integrity-negatives/11a-request-hash-mismatch",
+    "11-integrity-negatives/11b-params-hash-mismatch",
+    "11-integrity-negatives/11c-config-hash-mismatch"
+  ],
+  "cases": [
+    {
+      "agrees": true,
+      "case": "01-allow",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [
+        "cross-field",
+        "hash",
+        "structure",
+        "timestamp"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "fa06da852906f6c6b9500813e0c23ae21fc321e66795b453bc7b6a082ca06ad1",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "cross-field",
+        "hash",
+        "signature",
+        "structure",
+        "timestamp"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "02-deny-pre-admission",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [
+        "cross-field",
+        "hash",
+        "structure",
+        "timestamp"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "04a206b43a19d0898a0809908eba420cea4eeb1543b987cc8e6ffb809e592f11",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "cross-field",
+        "hash",
+        "signature",
+        "structure",
+        "timestamp"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "03-chain-of-3",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [
+        "chain",
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "f88425a653cb151df5aebb0a30abede1f978c57380e6de325b64048ec428b032",
+          "signature_source": "signature taken from the receipt field",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "3a3aa7fe4dfac79c59ee644efc840bf8e3ab87a3b191ca1f76f30132a31a64e1",
+          "signature_source": "signature taken from the receipt field",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-3.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "d0ef378dd22fcac5c39a5410f95ae5d65a23aaa1bc101cd676a9b55d1e728a29",
+          "signature_source": "signature taken from the receipt field",
+          "signature_valid": true,
+          "signing_input": "signing-input-3.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 3,
+      "their_named_check_groups": [
+        "chain",
+        "structure"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "04-tampered-negative",
+      "decisive_gap": [],
+      "expected_reason": "signature mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "receipt.public_key",
+          "receipt": "receipt-tampered.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "b4d7112f0c0a336675fadab13f56b7366716b4c32803004431e5d8da32e03f41",
+          "signature_source": "signature taken from the receipt field",
+          "signature_valid": false,
+          "signing_input": "signing-input-tampered.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNATURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "signature",
+        "structure"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "05-cross-field-semantic/05a-invalid-timestamp-month13",
+      "decisive_gap": [],
+      "expected_reason": "timestamp denotes impossible instant",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [
+        "structure",
+        "timestamp"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "expires_at: str not in float"
+          ],
+          "temporal_violations": [
+            "not a valid instant: issued_at,expires_at"
+          ],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "signature",
+        "structure",
+        "timestamp"
+      ]
+    },
+    {
+      "agrees": false,
+      "case": "05-cross-field-semantic/05b-sandbox-flag-mismatch",
+      "decisive_gap": [
+        "cross-field",
+        "structure"
+      ],
+      "expected_reason": "sandbox flag not bound to principal",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [
+        "cross-field",
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "a868a51a7b9508c0d08464d5e438dc33ffaaf419028c0b51ce84e0719aab12ee",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "cross-field",
+        "signature",
+        "structure"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "05-cross-field-semantic/05c-response-hash-mismatch",
+      "decisive_gap": [],
+      "expected_reason": "response_hash does not match response body",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [
+        "hash",
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": [
+              "response_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "DECLARED_HASH_DISAGREES"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "hash",
+        "signature",
+        "structure"
+      ]
+    },
+    {
+      "agrees": false,
+      "case": "05-cross-field-semantic/05d-verdict-response-inconsistency",
+      "decisive_gap": [
+        "cross-field",
+        "structure"
+      ],
+      "expected_reason": "deny verdict carries response commitment",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [
+        "cross-field",
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "4dde4c71dcadd9683eef6d092e0cc62745c70a98624729d0763aa4b22721353c",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "cross-field",
+        "signature",
+        "structure"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "06-l2-behavior/06a-behavior-not-observed",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [
+        "l2",
+        "structure"
+      ],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "21f438f90b418091ae3d94af4fa9e813747489358afa1683afe0adf571e7d10e",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": [
+        "l2",
+        "signature",
+        "structure"
+      ]
+    },
+    {
+      "agrees": true,
+      "case": "06-l2-behavior/06b-behavior-observed-allowed",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "102f4ef20c48c55bbbd9f6ab01277b19a8f248dc532c4feb5470e0c0915bfb4e",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "06-l2-behavior/06c-behavior-observed-rejected",
+      "decisive_gap": [],
+      "expected_reason": null,
+      "expected_verdict": "valid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "313d36c6f270572f4d431a64496655ad50720a78f7f0ca26b08f4f222d580c77",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "06-l2-behavior/06d-behavior-wrong-l1-digest",
+      "decisive_gap": [
+        "hash"
+      ],
+      "expected_reason": "linked_l1_receipt_digest mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "33f81f682454e6dc5672da97b13489a8e00de4eb5bc56415973bb61b694bca10",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-action",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: action"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-args_digest",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: args_digest"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-audience",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: audience"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-config_hash",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: config_hash"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-deployment_mode",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: deployment_mode"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-expires_at",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: expires_at"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-issued_at",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: issued_at"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-issuer",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: issuer"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-latency_us",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: latency_us"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-max_clock_skew",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: max_clock_skew"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-nonce",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: nonce"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-params_hash",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: params_hash"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-public_key",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": null,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: public_key"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-public_key_fingerprint",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: public_key_fingerprint"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-receipt_version",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: receipt_version"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-request_hash",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: request_hash"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-response_hash",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: response_hash"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-rule_summary",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: rule_summary"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-rule_version",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: rule_version"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-runtime_context_hash",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: runtime_context_hash"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-sequence",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: sequence"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-signature",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file is not 64 bytes after decoding",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: signature"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-signing_algorithm",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: signing_algorithm"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-timestamp",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: timestamp"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-tool",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: tool"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-tool_call_id",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: tool_call_id"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-trace_id",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: trace_id"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-verdict",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: verdict"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-verified_at",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: verified_at"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07a-missing-verifier_source_class",
+      "decisive_gap": [],
+      "expected_reason": "missing required field",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "config_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: missing: verifier_source_class"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07b-unknown-field",
+      "decisive_gap": [],
+      "expected_reason": "unknown field in strict mode",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "field_set: unknown: extension_field"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07c-latency-as-string",
+      "decisive_gap": [],
+      "expected_reason": "latency_us must be non-negative number",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "latency_us: str not in float"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07c-max-clock-skew-as-string",
+      "decisive_gap": [],
+      "expected_reason": "max_clock_skew must be non-negative number",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": [
+              "config_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "max_clock_skew: str not in int"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07c-sequence-as-string",
+      "decisive_gap": [],
+      "expected_reason": "sequence must be non-negative integer",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "sequence: str not in int"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07c-timestamp-as-boolean",
+      "decisive_gap": [],
+      "expected_reason": "timestamp must not be boolean",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "timestamp: bool not in float"
+          ],
+          "temporal_violations": [
+            "not a valid instant: timestamp"
+          ],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "07-structure-negatives/07c-verdict-as-number",
+      "decisive_gap": [],
+      "expected_reason": "verdict must be 'allow' or 'block'",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "config_hash"
+            ],
+            "input_underivable": [
+              "request_hash",
+              "params_hash",
+              "response_hash",
+              "args_digest"
+            ],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [
+            "verdict: int not in str"
+          ],
+          "temporal_violations": [],
+          "verdict": "STRUCTURE_INVALID"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "08-temporal-negatives/08a-expired",
+      "decisive_gap": [],
+      "expected_reason": "expires_at is before issued_at",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [
+            "expires_at is before issued_at",
+            "verified_at is 86400.000000s after expires_at, beyond max_clock_skew"
+          ],
+          "verdict": "TEMPORAL_INCONSISTENT"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "08-temporal-negatives/08b-future-timestamp",
+      "decisive_gap": [],
+      "expected_reason": "timestamp skew exceeds max_clock_skew",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [
+            "timestamp skew exceeds max_clock_skew (3600.000000s > 30s)"
+          ],
+          "verdict": "TEMPORAL_INCONSISTENT"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "08-temporal-negatives/08c-issued-after-timestamp",
+      "decisive_gap": [],
+      "expected_reason": "issued_at is after timestamp",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [
+            "issued_at is after timestamp"
+          ],
+          "verdict": "TEMPORAL_INCONSISTENT"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "08-temporal-negatives/08d-clock-skew-boundary",
+      "decisive_gap": [],
+      "expected_reason": "timestamp skew exceeds max_clock_skew",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [
+            "timestamp skew exceeds max_clock_skew (30.000001s > 30s)"
+          ],
+          "verdict": "TEMPORAL_INCONSISTENT"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "08-temporal-negatives/08e-verified-after-expiry",
+      "decisive_gap": [],
+      "expected_reason": "verified_at is 2505600s after expires_at, beyond max_clock_skew",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [
+            "verified_at is 2505600.000000s after expires_at, beyond max_clock_skew"
+          ],
+          "verdict": "TEMPORAL_INCONSISTENT"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "09-identity-negatives/09a-fingerprint-mismatch",
+      "decisive_gap": [],
+      "expected_reason": "fingerprint mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": [
+              "config_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "DECLARED_HASH_DISAGREES"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "09-identity-negatives/09b-wrong-algorithm",
+      "decisive_gap": [
+        "structure"
+      ],
+      "expected_reason": "signing_algorithm must be 'Ed25519'",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "7a3328481982dc01feabf23e0f2023d5b7ce8a74b8651b82e66cd3de6e9da835",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "09-identity-negatives/09c-malformed-public-key",
+      "decisive_gap": [],
+      "expected_reason": "public key is not valid base64",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": null,
+          "sha256_shipped_signing_input": "c02071dae2a12449de89abe7e02b359bb99a2e50e6bf4490a5b53ac7e4f99716",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "RECEIPT_KEY_NOT_BOUND"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "10-chain-negatives/10a-sequence-gap",
+      "decisive_gap": [
+        "chain"
+      ],
+      "expected_reason": "sequence gap",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "64972f6fd7ef4b0e0d4a48c90f739dd4b699e2a1700a5afb7d4c423bfb73e3ef",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "620bf19fdcabf6adeaff5d00c7defcbc3e9562753b0bce76e414e0191aa142e2",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 2,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "10-chain-negatives/10b-prev-hash-mismatch",
+      "decisive_gap": [
+        "hash"
+      ],
+      "expected_reason": "prev_hash mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "dbdfa699dc1e229dc883a05d04e41eda71d2c7ddc5efc53df09fe46bec5c07c7",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "4dabb509a1c399caa4441b21cfd01c163df4322ff71440f27f900aa699b10068",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 2,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "10-chain-negatives/10c-trace-id-mismatch",
+      "decisive_gap": [
+        "chain"
+      ],
+      "expected_reason": "trace_id differ",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "198f7b4b4ebcdc44fcb484847ac225a341d876f9af79600cebc1820e75f5a16c",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "3062deb0581a3ed56c0fb5a888edf892a0c9e235c584fb6bff0f917358c6e71f",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 2,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "10-chain-negatives/10d-empty-chain",
+      "decisive_gap": [
+        "chain"
+      ],
+      "expected_reason": "no predecessor receipt in chain",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "e5f60ec6d9ade21e9cc635a504dffd8fa884f973d130b2ff1c2ccf6066c66cc5",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "10-chain-negatives/10e-prev-hash-unanchored",
+      "decisive_gap": [
+        "hash"
+      ],
+      "expected_reason": "prev_hash mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "ec6dab22cf3277fc45c2c4567b32533e95a54ee200d804a38dfe56934d3e8e70",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "1b3266a0fdeb658e65f248605fc318b07dd441777096f28a8acf95a4f2b9a4a6",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 2,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "11-integrity-negatives/11a-request-hash-mismatch",
+      "decisive_gap": [],
+      "expected_reason": "request_hash mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": [
+              "request_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "DECLARED_HASH_DISAGREES"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "11-integrity-negatives/11b-params-hash-mismatch",
+      "decisive_gap": [],
+      "expected_reason": "params_hash mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": [
+              "params_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "DECLARED_HASH_DISAGREES"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": true,
+      "case": "11-integrity-negatives/11c-config-hash-mismatch",
+      "decisive_gap": [],
+      "expected_reason": "config_hash mismatch",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": [
+              "config_hash"
+            ]
+          },
+          "jcs_matches_shipped_signing_input": null,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": null,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "DECLARED_HASH_DISAGREES"
+        }
+      ],
+      "our_verdict": "invalid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "12-nonce-negatives/12a-nonce-replay",
+      "decisive_gap": [
+        "chain",
+        "nonce"
+      ],
+      "expected_reason": "duplicate nonce detected across chain",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-1.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "42e55e34ad042a50ff0ab3d7cd21c54a2474f5ec6511dc6ffa19debe660d40b6",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-1.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        },
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt-2.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "8070c9b90f794f7c62a4bec7ebfb6bd105e535e3ec64faa34469f1801d8d9dd9",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input-2.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 2,
+      "their_named_check_groups": []
+    },
+    {
+      "agrees": false,
+      "case": "12-nonce-negatives/12b-empty-nonce",
+      "decisive_gap": [
+        "nonce",
+        "structure"
+      ],
+      "expected_reason": "nonce must be non-empty",
+      "expected_verdict": "invalid",
+      "groups_we_do_not_implement": [],
+      "links": [
+        {
+          "hash_check": {
+            "checked": [
+              "args_digest",
+              "config_hash",
+              "params_hash",
+              "request_hash",
+              "response_hash"
+            ],
+            "input_underivable": [],
+            "mismatched": []
+          },
+          "jcs_matches_shipped_signing_input": true,
+          "key_source": "public-key.b64",
+          "receipt": "receipt.json",
+          "receipt_key_bound_to_case_key": true,
+          "sha256_shipped_signing_input": "186e88570be35558648eb32c215b6c3e76e85f6a680d1ecfe0e2c800b994a083",
+          "signature_source": "signature file holds 64 raw bytes",
+          "signature_valid": true,
+          "signing_input": "signing-input.jcs",
+          "structure_violations": [],
+          "temporal_violations": [],
+          "verdict": "SIGNED_AND_CANONICAL"
+        }
+      ],
+      "our_verdict": "valid",
+      "receipts_found": 1,
+      "their_named_check_groups": []
+    }
+  ],
+  "cases_total": 66,
+  "cases_with_receipt": 66,
+  "cases_without_receipt": [],
+  "caught_by_link_verdict": {
+    "DECLARED_HASH_DISAGREES": 5,
+    "RECEIPT_KEY_NOT_BOUND": 1,
+    "SIGNATURE_INVALID": 1,
+    "STRUCTURE_INVALID": 37,
+    "TEMPORAL_INCONSISTENT": 5
+  },
+  "config_ttl_seconds_assumed": 86400,
+  "corpus": "ccs-conformance-vectors / v1.4.0-conformance",
+  "digest_coverage_by_links": {
+    "0": 11,
+    "1": 30,
+    "5": 32
+  },
+  "digest_fields": [
+    "request_hash",
+    "params_hash",
+    "config_hash",
+    "response_hash",
+    "args_digest"
+  ],
+  "disagrees": [
+    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
+    "05-cross-field-semantic/05d-verdict-response-inconsistency",
+    "06-l2-behavior/06d-behavior-wrong-l1-digest",
+    "09-identity-negatives/09b-wrong-algorithm",
+    "10-chain-negatives/10a-sequence-gap",
+    "10-chain-negatives/10b-prev-hash-mismatch",
+    "10-chain-negatives/10c-trace-id-mismatch",
+    "10-chain-negatives/10d-empty-chain",
+    "10-chain-negatives/10e-prev-hash-unanchored",
+    "12-nonce-negatives/12a-nonce-replay",
+    "12-nonce-negatives/12b-empty-nonce"
+  ],
+  "expected_invalid": 60,
+  "expected_valid": 6,
+  "families": {
+    "01-allow": {
+      "agrees": 1,
+      "cases": 1,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "02-deny-pre-admission": {
+      "agrees": 1,
+      "cases": 1,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "03-chain-of-3": {
+      "agrees": 1,
+      "cases": 1,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "04-tampered-negative": {
+      "agrees": 1,
+      "cases": 1,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "05-cross-field-semantic": {
+      "agrees": 2,
+      "cases": 4,
+      "disagrees": 2,
+      "not_compared": 0
+    },
+    "06-l2-behavior": {
+      "agrees": 3,
+      "cases": 4,
+      "disagrees": 1,
+      "not_compared": 0
+    },
+    "07-structure-negatives": {
+      "agrees": 36,
+      "cases": 36,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "08-temporal-negatives": {
+      "agrees": 5,
+      "cases": 5,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "09-identity-negatives": {
+      "agrees": 2,
+      "cases": 3,
+      "disagrees": 1,
+      "not_compared": 0
+    },
+    "10-chain-negatives": {
+      "agrees": 0,
+      "cases": 5,
+      "disagrees": 5,
+      "not_compared": 0
+    },
+    "11-integrity-negatives": {
+      "agrees": 3,
+      "cases": 3,
+      "disagrees": 0,
+      "not_compared": 0
+    },
+    "12-nonce-negatives": {
+      "agrees": 0,
+      "cases": 2,
+      "disagrees": 2,
+      "not_compared": 0
+    }
+  },
+  "gap_counts": {
+    "chain": 4,
+    "cross-field": 2,
+    "hash": 3,
+    "nonce": 2,
+    "structure": 4
+  },
+  "groups_not_implemented": [
+    "structure",
+    "hash",
+    "timestamp",
+    "cross-field",
+    "chain",
+    "nonce"
+  ],
+  "implemented_groups": [
+    "signature"
+  ],
+  "limit": "Two checks, not seven groups. Where we disagree with their verdict, the cause is a named group we do not implement — recorded per case rather than averaged away. Where we agree on an invalid case, our agreement can still rest on a different reason than theirs.",
+  "manifest": {
+    "clean": true,
+    "mismatched": [],
+    "missing": [],
+    "ok": 513,
+    "pinned_total": 513
+  },
+  "negatives_caught": 49,
+  "negatives_caught_cases": [
+    "04-tampered-negative",
+    "05-cross-field-semantic/05a-invalid-timestamp-month13",
+    "05-cross-field-semantic/05c-response-hash-mismatch",
+    "07-structure-negatives/07a-missing-action",
+    "07-structure-negatives/07a-missing-args_digest",
+    "07-structure-negatives/07a-missing-audience",
+    "07-structure-negatives/07a-missing-config_hash",
+    "07-structure-negatives/07a-missing-deployment_mode",
+    "07-structure-negatives/07a-missing-expires_at",
+    "07-structure-negatives/07a-missing-issued_at",
+    "07-structure-negatives/07a-missing-issuer",
+    "07-structure-negatives/07a-missing-latency_us",
+    "07-structure-negatives/07a-missing-max_clock_skew",
+    "07-structure-negatives/07a-missing-nonce",
+    "07-structure-negatives/07a-missing-params_hash",
+    "07-structure-negatives/07a-missing-public_key",
+    "07-structure-negatives/07a-missing-public_key_fingerprint",
+    "07-structure-negatives/07a-missing-receipt_version",
+    "07-structure-negatives/07a-missing-request_hash",
+    "07-structure-negatives/07a-missing-response_hash",
+    "07-structure-negatives/07a-missing-rule_summary",
+    "07-structure-negatives/07a-missing-rule_version",
+    "07-structure-negatives/07a-missing-runtime_context_hash",
+    "07-structure-negatives/07a-missing-sequence",
+    "07-structure-negatives/07a-missing-signature",
+    "07-structure-negatives/07a-missing-signing_algorithm",
+    "07-structure-negatives/07a-missing-timestamp",
+    "07-structure-negatives/07a-missing-tool",
+    "07-structure-negatives/07a-missing-tool_call_id",
+    "07-structure-negatives/07a-missing-trace_id",
+    "07-structure-negatives/07a-missing-verdict",
+    "07-structure-negatives/07a-missing-verified_at",
+    "07-structure-negatives/07a-missing-verifier_source_class",
+    "07-structure-negatives/07b-unknown-field",
+    "07-structure-negatives/07c-latency-as-string",
+    "07-structure-negatives/07c-max-clock-skew-as-string",
+    "07-structure-negatives/07c-sequence-as-string",
+    "07-structure-negatives/07c-timestamp-as-boolean",
+    "07-structure-negatives/07c-verdict-as-number",
+    "08-temporal-negatives/08a-expired",
+    "08-temporal-negatives/08b-future-timestamp",
+    "08-temporal-negatives/08c-issued-after-timestamp",
+    "08-temporal-negatives/08d-clock-skew-boundary",
+    "08-temporal-negatives/08e-verified-after-expiry",
+    "09-identity-negatives/09a-fingerprint-mismatch",
+    "09-identity-negatives/09c-malformed-public-key",
+    "11-integrity-negatives/11a-request-hash-mismatch",
+    "11-integrity-negatives/11b-params-hash-mismatch",
+    "11-integrity-negatives/11c-config-hash-mismatch"
+  ],
+  "negatives_total": 60,
+  "negatives_would_be_admitted": [
+    "05-cross-field-semantic/05b-sandbox-flag-mismatch",
+    "05-cross-field-semantic/05d-verdict-response-inconsistency",
+    "06-l2-behavior/06d-behavior-wrong-l1-digest",
+    "09-identity-negatives/09b-wrong-algorithm",
+    "10-chain-negatives/10a-sequence-gap",
+    "10-chain-negatives/10b-prev-hash-mismatch",
+    "10-chain-negatives/10c-trace-id-mismatch",
+    "10-chain-negatives/10d-empty-chain",
+    "10-chain-negatives/10e-prev-hash-unanchored",
+    "12-nonce-negatives/12a-nonce-replay",
+    "12-nonce-negatives/12b-empty-nonce"
+  ],
+  "positives_verified": "6/6",
+  "schema": {
+    "allowed_types": {
+      "action": [
+        "str"
+      ],
+      "args_digest": [
+        "str"
+      ],
+      "audience": [
+        "str"
+      ],
+      "behavior_evidence_verdict": [
+        "str"
+      ],
+      "config_hash": [
+        "str"
+      ],
+      "deployment_mode": [
+        "str"
+      ],
+      "evidence_ref": [
+        "str"
+      ],
+      "expires_at": [
+        "float"
+      ],
+      "issued_at": [
+        "float",
+        "str"
+      ],
+      "issuer": [
+        "str"
+      ],
+      "latency_us": [
+        "float"
+      ],
+      "linked_l1_receipt_digest": [
+        "str"
+      ],
+      "max_clock_skew": [
+        "int"
+      ],
+      "nonce": [
+        "str"
+      ],
+      "params_hash": [
+        "str"
+      ],
+      "public_key": [
+        "str"
+      ],
+      "public_key_fingerprint": [
+        "str"
+      ],
+      "receipt_type": [
+        "str"
+      ],
+      "receipt_version": [
+        "str"
+      ],
+      "request_hash": [
+        "str"
+      ],
+      "response_hash": [
+        "str"
+      ],
+      "rule_summary": [
+        "str"
+      ],
+      "rule_version": [
+        "str"
+      ],
+      "runtime_context_hash": [
+        "str"
+      ],
+      "sequence": [
+        "int"
+      ],
+      "signature": [
+        "str"
+      ],
+      "signing_algorithm": [
+        "str"
+      ],
+      "timestamp": [
+        "float"
+      ],
+      "tool": [
+        "str"
+      ],
+      "tool_call_id": [
+        "str"
+      ],
+      "trace_id": [
+        "str"
+      ],
+      "verdict": [
+        "str"
+      ],
+      "verified_at": [
+        "float"
+      ],
+      "verifier_source_class": [
+        "str"
+      ]
+    },
+    "shapes": [
+      [
+        "audience",
+        "behavior_evidence_verdict",
+        "deployment_mode",
+        "evidence_ref",
+        "issued_at",
+        "issuer",
+        "linked_l1_receipt_digest",
+        "public_key",
+        "public_key_fingerprint",
+        "receipt_type",
+        "sequence",
+        "signature",
+        "signing_algorithm",
+        "tool_call_id",
+        "trace_id"
+      ],
+      [
+        "action",
+        "args_digest",
+        "audience",
+        "config_hash",
+        "deployment_mode",
+        "expires_at",
+        "issued_at",
+        "issuer",
+        "latency_us",
+        "max_clock_skew",
+        "nonce",
+        "params_hash",
+        "public_key",
+        "public_key_fingerprint",
+        "receipt_version",
+        "request_hash",
+        "response_hash",
+        "rule_summary",
+        "rule_version",
+        "runtime_context_hash",
+        "sequence",
+        "signature",
+        "signing_algorithm",
+        "timestamp",
+        "tool",
+        "tool_call_id",
+        "trace_id",
+        "verdict",
+        "verified_at",
+        "verifier_source_class"
+      ]
+    ]
+  },
+  "upstream_head": "3b6f8032cb8a6736f1e052e629eae22341a945f0",
+  "what": "our two checks (JCS rebuild + Ed25519) against their signed receipt corpus"
+}

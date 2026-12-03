@@ -21,7 +21,6 @@
 .github/workflows/codeql-sast.yml
 .github/workflows/differential-nightly.yml
 .github/workflows/docker-verify.yml
-.github/workflows/family-coverage.yml
 .github/workflows/lgd-ci.yml
 .github/workflows/manifest-verify-demo.yml
 .github/workflows/one-click.yml
@@ -1106,6 +1105,7 @@ docs/ARCHIVE-BASELINE.json
 docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
+docs/AUTHORITY-QUORUM.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
 docs/BINDING.md
@@ -1154,6 +1154,7 @@ docs/CROSSWALK-NIST-SP800-53-AU.md
 docs/CROSSWALK-TOOL-CONTRACT.md
 docs/D3-BRACKET.md
 docs/DASHBOARD.svg
+docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DELEGATION.md
 docs/DIAGNOSTICS.md
@@ -1171,8 +1172,6 @@ docs/EXTERNAL-NODE-KIT.md
 docs/EXTERNAL-NODES.md
 docs/EXTERNAL-RUNS.json
 docs/FALSIFIABILITY.md
-docs/FAMILIES.json
-docs/FAMILIES.md
 docs/FIELD-COVERAGE.md
 docs/FIRST-ANCHOR.md
 docs/FORGERY-ENVELOPE.md
@@ -1265,6 +1264,7 @@ docs/THESIS-CH5-TABLES.md
 docs/THIRD-PARTY-CROSSCHECK.md
 docs/THIRD-PARTY-DIVERGENCE.md
 docs/TIMESTAMP-IN-ANCHOR.md
+docs/TLOG-INCLUSION.md
 docs/TRACKED-FILES.txt
 docs/TRANSPARENCY_LOG.md
 docs/TREE-DIGEST-SECOND-IMPL.md
@@ -1320,6 +1320,7 @@ docs/conformance/pixit.json
 docs/conformance/reports/aee-288-20261124.json
 docs/conformance/vectors.json
 docs/coverage-ledger.json
+docs/decision-kernel-mutants.json
 docs/decision-kernel-smt-receipt.json
 docs/didcn-probe.json
 docs/didcn-uniqueness.json
@@ -1989,6 +1990,7 @@ tests/test_authority_age.py
 tests/test_authority_age_boundary.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
+tests/test_authority_quorum.py
 tests/test_axis_provenance.py
 tests/test_axis_registry.py
 tests/test_axis_rule.py
@@ -2088,7 +2090,6 @@ tests/test_external_node_regression.py
 tests/test_external_run_receipt.py
 tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
-tests/test_family_coverage.py
 tests/test_field_coverage.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
@@ -2159,6 +2160,7 @@ tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
+tests/test_prove_kernel_mutants.py
 tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
@@ -2219,6 +2221,7 @@ tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
 tests/test_thesis_tables.py
+tests/test_tlog_inclusion.py
 tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_state.py
@@ -2344,7 +2347,6 @@ tools/check_deploy_hardening.py
 tools/check_doc_facts.py
 tools/check_external_runs.py
 tools/check_falsifiability.py
-tools/check_families.py
 tools/check_field_coverage.py
 tools/check_grounds.py
 tools/check_lab_bundle.py
@@ -2511,6 +2513,8 @@ tools/probe_platform_matrix.py
 tools/probe_record_binding.py
 tools/probe_reference_repos.py
 tools/probe_retention.py
+tools/prove_kernel_mutants.py
+tools/prove_quorum_mutants.py
 tools/publish_gate.py
 tools/push_safe.py
 tools/quote_audit.py
@@ -2533,8 +2537,10 @@ tools/reverify.ps1
 tools/run_all_evidence.py
 tools/run_authority_age_boundary.py
 tools/run_authority_age_vectors.py
+tools/run_authority_quorum.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/run_tlog_inclusion.py
 tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
@@ -2602,6 +2608,7 @@ uibc_core/agent_identity_code.py
 uibc_core/anchor.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
+uibc_core/authority_quorum.py
 uibc_core/basis.py
 uibc_core/bid_address.py
 uibc_core/bid_binary.py
@@ -2654,7 +2661,9 @@ uibc_core/witness.py
 uibc_core/witness_registry.py
 vectors/authority-age-boundary/cases.json
 vectors/authority-age/cases.json
+vectors/authority-quorum/cases.json
 vectors/bid-resolution-v1.json
+vectors/tlog-inclusion/cases.json
 verify-node/README.md
 verify-node/verify_receipt.mjs
 verify.html

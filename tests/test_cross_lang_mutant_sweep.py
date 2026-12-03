@@ -37,6 +37,62 @@ def test_sweep_agrees_on_a_slice():
     assert summary["checks_compared"] > 0, summary
     assert out.returncode == 0, (out.returncode, out.stderr[-400:])
 
+def test_a_kind_is_classified_by_what_it_measured():
+    """No kind may be gated on its name. classify() reads the run.
+
+    The rows below are exactly the shapes the ruler distinguishes: nothing
+    moved, everything rejected, some moved and some did not. If someone later
+    adds a mutation kind and writes it into a gated tuple, this fails before the
+    gate can demand anything of a mutation that was never shown to break.
+    """
+    from tools.cross_lang_mutant_sweep import classify
+
+    rows = [
+        {"mutation": "whitespace", "js": "FAIL", "py": "FAIL", "baseline_js": "FAIL", "baseline_py": "FAIL"},
+        {"mutation": "invalid-json", "js": "FAIL", "py": "FAIL", "baseline_js": "PASS", "baseline_py": "PASS"},
+        {"mutation": "timestamp", "js": "FAIL", "py": "FAIL", "baseline_js": "PASS", "baseline_py": "PASS"},
+        {"mutation": "timestamp", "js": "PASS", "py": "PASS", "baseline_js": "PASS", "baseline_py": "PASS"},
+    ]
+    classes = classify(rows)
+    assert classes["whitespace"] == "verdict-neutral", classes
+    assert classes["invalid-json"] == "rejected-by-both", classes
+    assert classes["timestamp"] == "observed", classes
+
+
+def test_the_frozen_corpus_rebuilds_byte_for_byte():
+    """--freeze then --verify-freeze: the generated corpus, not just the verdicts.
+
+    A stranger cannot inspect the temp directories the sweep builds. Freezing
+    their digests is what lets them rebuild the same mutants and check that the
+    packages they rebuilt are the packages this run judged.
+    """
+    tmp = tempfile.mkdtemp(prefix="uibc-freeze-")
+    try:
+        frozen = Path(tmp) / "corpus.json"
+        first = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
+                                "--limit", "3", "--freeze", str(frozen)],
+                               cwd=REPO, capture_output=True, text=True, timeout=600)
+        assert first.returncode == 0, (first.stdout[-400:], first.stderr[-400:])
+        assert frozen.exists()
+        again = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
+                                "--limit", "3", "--verify-freeze", str(frozen)],
+                               cwd=REPO, capture_output=True, text=True, timeout=600)
+        assert again.returncode == 0, (again.stdout[-400:], again.stderr[-400:])
+        assert "0 failure(s)" in again.stdout, again.stdout[-400:]
+
+        data = json.loads(frozen.read_text(encoding="utf-8"))
+        assert data["schema"] == "uibc-mutant-corpus/0"
+        assert data["mutants"] and len(data["entries"]) == data["mutants"]
+        # A digest that was edited after the fact must be caught, not absorbed.
+        data["entries"][0]["digest"] = "0" * 64
+        frozen.write_text(json.dumps(data), encoding="utf-8")
+        tampered = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
+                                   "--limit", "3", "--verify-freeze", str(frozen)],
+                                  cwd=REPO, capture_output=True, text=True, timeout=600)
+        assert tampered.returncode == 1, (tampered.stdout[-400:], tampered.stderr[-400:])
+        assert "digest differs" in tampered.stdout
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 def test_an_unreadable_seal_fails_once_and_does_not_also_read_as_unsigned():
     """Case 17 regression.

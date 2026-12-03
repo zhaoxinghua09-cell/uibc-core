@@ -159,10 +159,19 @@ anchors/pins/uibc-core-0.4.0.sha256
 anchors/pins/uibc-core-0.4.1.sha256
 anchors/pins/uibc-release-anchor-001.json
 anchors/pins/uibc-release-release-pins-0.4.0.json
+anchors/pins/uibc-release-uibc-conformance-0.5.4.json
+anchors/pins/uibc-release-v0.1.0.json
+anchors/pins/uibc-release-v0.2.1.json
+anchors/pins/uibc-release-v0.3.0.json
+anchors/pins/uibc-release-v0.3.3.json
 anchors/pins/uibc-release-v0.4.0.json
 anchors/pins/uibc-release-v0.4.1.json
 anchors/pins/uibc-release-v0.5.0.json
+anchors/pins/uibc-release-v0.5.1.json
+anchors/pins/uibc-release-v0.5.2.json
+anchors/pins/uibc-release-v0.5.3.json
 anchors/pins/uibc-release-v0.5.5.json
+anchors/pins/uibc-release-v0.5.6.json
 anchors/pins/uibc-release-v0.5.8.json
 anchors/release-signing-key.json
 audit/20261121/README.md
@@ -2654,6 +2663,7 @@ tests/test_atomic_replace.py
 tests/test_audit_sealed_release.py
 tests/test_auditor_trust.py
 tests/test_authority_age.py
+tests/test_authority_age_boundary.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
 tests/test_axis_provenance.py
@@ -3236,6 +3246,7 @@ tools/reproduce_gate.py
 tools/resolve_generated.py
 tools/reverify.ps1
 tools/run_all_evidence.py
+tools/run_authority_age_boundary.py
 tools/run_authority_age_vectors.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
@@ -3361,6 +3372,7 @@ uibc_core/tsa.py
 uibc_core/verify.py
 uibc_core/witness.py
 uibc_core/witness_registry.py
+vectors/authority-age-boundary/cases.json
 vectors/authority-age/cases.json
 vectors/bid-resolution-v1.json
 verify-node/README.md

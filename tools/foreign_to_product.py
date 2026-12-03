@@ -174,6 +174,17 @@ ROUNDS = (
             ("ship_their_own_checks", ("cases_shipping_their_own_checks",)),
         ),
     },
+    {
+        "round": 116,
+        "corpus": "ccs-conformance-vectors / v1.4.0-conformance (their negatives, repaired)",
+        "kind": "repair",
+        "reading": "docs/ccs-v140-repair.json",
+        "claims": (
+            ("negatives", ("negatives",)),
+            ("repair_attempted", ("repair_attempted",)),
+            ("admitted_after_repair", ("admitted_after_repair",)),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

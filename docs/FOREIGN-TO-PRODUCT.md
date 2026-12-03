@@ -23,8 +23,9 @@
 | 110 | ccs-conformance-vectors / v1.4.0-conformance | signed_receipts | `docs/ccs-v140-receipts-crossrun.json` | 否（只在 `tools/`） |
 | 113 | ccs-conformance-vectors / v1.4.0-conformance (their valid cases, mutated) | mutation | `docs/ccs-v140-mutation.json` | 否（只在 `tools/`） |
 | 114 | ccs-conformance-vectors / v1.4.0-conformance (their reason sentences) | reason_parity | `docs/ccs-v140-reason-parity.json` | 否（只在 `tools/`） |
+| 116 | ccs-conformance-vectors / v1.4.0-conformance (their negatives, repaired) | repair | `docs/ccs-v140-repair.json` | 否（只在 `tools/`） |
 
-合计：11 轮读数、3 份外来语料、**1 个产品模块**。
+合计：12 轮读数、3 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -39,6 +40,7 @@
 - 第 110 轮：cases_total=66、positives_verified="6/6"、negatives_caught=60、negatives_total=60、agreement="66/66"
 - 第 113 轮：positives_available=8、neutral_receipts_applied=48、neutral_still_admitted=48、neutral_false_positives=0
 - 第 114 轮：negatives=60、reason_agrees=60、ship_their_own_checks=5
+- 第 116 轮：negatives=60、repair_attempted=21、admitted_after_repair=21
 
 ## 唯一的产品入口，重跑结果
 

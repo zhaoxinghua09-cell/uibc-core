@@ -1106,6 +1106,7 @@ docs/CCS-MUSTFAIL-COVERAGE.md
 docs/CCS-V140-MUTATION.md
 docs/CCS-V140-REASON-PARITY.md
 docs/CCS-V140-RECEIPTS.md
+docs/CCS-V140-REPAIR.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
@@ -1311,6 +1312,7 @@ docs/ccs-mustfail-coverage.json
 docs/ccs-v140-mutation.json
 docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
+docs/ccs-v140-repair.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -2643,6 +2645,7 @@ tests/test_ccs_mustfail_coverage.py
 tests/test_ccs_v140_mutation.py
 tests/test_ccs_v140_reason_parity.py
 tests/test_ccs_v140_receipts_crossrun.py
+tests/test_ccs_v140_repair.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2974,6 +2977,7 @@ tools/ccs_mustfail_coverage.py
 tools/ccs_v140_mutation.py
 tools/ccs_v140_reason_parity.py
 tools/ccs_v140_receipts_crossrun.py
+tools/ccs_v140_repair.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py

@@ -80,16 +80,22 @@ def run_cases(base_dir: Path) -> list[dict]:
     raise SystemExit("the base verifier printed no rows: " + (proc.stderr.strip()[-300:] or proc.stdout[-300:]))
 
 
-def build(base: str | None = None, run: bool = True) -> dict:
+def build(base: str | None = None, run: bool = True, base_dir: str | None = None) -> dict:
     sha = resolve_base(base)
     if not run:
         return {"schema": "uibc-trusted-verify/1", "base": sha, "cases": [], "disagreeing": [],
                 "agrees": None, "verdict": "not re-run"}
-    with tempfile.TemporaryDirectory(prefix="trusted-verify-") as tmp:
-        base_dir = Path(tmp) / "base"
-        base_dir.mkdir()
-        export_base(sha, base_dir)
-        rows = run_cases(base_dir)
+    if base_dir:
+        # In CI the base tree is already checked out beside the pull request, and the
+        # pull request checkout is shallow, so `git archive <base sha>` cannot name it.
+        # Measured in run 47114958311: the step died on a path that did not exist.
+        rows = run_cases(Path(base_dir).resolve())
+    else:
+        with tempfile.TemporaryDirectory(prefix="trusted-verify-") as tmp:
+            tree = Path(tmp) / "base"
+            tree.mkdir()
+            export_base(sha, tree)
+            rows = run_cases(tree)
     versions = sorted({r.get("verifier_version") for r in rows if r.get("verifier_version")})
     bad = [r["id"] for r in rows if not r["agrees"]]
     return {
@@ -156,11 +162,12 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--base")
+    ap.add_argument("--base-dir", help="use an already exported base tree instead of git archive")
     args = ap.parse_args()
     if not (args.all or args.write or args.check):
         print("usage: --all | --write | --check")
         return 2
-    doc = build(args.base)
+    doc = build(args.base, base_dir=args.base_dir)
     if args.write:
         write_lf(READING, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         write_lf(PAGE, render_md(doc))

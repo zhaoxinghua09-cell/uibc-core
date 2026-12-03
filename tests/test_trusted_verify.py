@@ -57,6 +57,20 @@ class TestTheBaseOracle(unittest.TestCase):
         self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
         self.assertEqual(doc["disagreeing"], ["04", "05", "06"])
 
+    def test_a_presupplied_base_tree_is_used_as_given(self) -> None:
+        # In CI the base is already checked out and the pull request is shallow, so
+        # git archive <sha> cannot name it; measured in run 47114958311.
+        seen = {}
+
+        def fake_run(path):
+            seen["path"] = str(path)
+            return rows(*CASES)
+
+        with mock.patch.object(tv, "resolve_base", return_value="1be320c"), \
+                mock.patch.object(tv, "run_cases", side_effect=fake_run):
+            tv.build(None, base_dir="/tmp/base-x")
+        self.assertEqual(seen["path"], "/tmp/base-x")
+
     def test_the_limit_does_not_call_the_cases_wrong(self) -> None:
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
         self.assertIn("not a claim that", doc["limit"])

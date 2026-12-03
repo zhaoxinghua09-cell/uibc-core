@@ -64,4 +64,6 @@ jobs:
       - name: why, case by case
         if: always()
         continue-on-error: true
-        run: python tools/trusted_verify.py --all --base "${{ github.event.pull_request.base.sha }}"
+        # `trusted` is the base checkout made above; the pull request checkout is
+        # shallow, so the tool cannot export the base by sha and must be handed it.
+        run: python pr-data/tools/trusted_verify.py --all --base "${{ github.event.pull_request.base.sha }}" --base-dir trusted

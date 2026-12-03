@@ -3105,6 +3105,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/ci_fetch.ps1
 tools/ci_observed.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py

@@ -1123,6 +1123,7 @@ docs/CHALLENGE-LEDGER.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
+docs/CI-OBSERVED.md
 docs/CITATION-REACHABILITY.md
 docs/CITES.md
 docs/COMBINATIONS.md
@@ -1341,6 +1342,8 @@ docs/ccs-v140-mutation.json
 docs/ccs-v140-reason-parity.json
 docs/ccs-v140-receipts-crossrun.json
 docs/ccs-v140-repair.json
+docs/ci-check-runs-4cc113a.json
+docs/ci-observed.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -2723,6 +2726,7 @@ tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
 tests/test_ci_gate_commands.py
+tests/test_ci_observed.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_stdout_encoding.py
@@ -3101,6 +3105,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/ci_observed.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
 tools/compare_sut_results.py

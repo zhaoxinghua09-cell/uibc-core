@@ -1153,6 +1153,7 @@ docs/CROSSWALK-NIST-SP800-53-AU.md
 docs/CROSSWALK-TOOL-CONTRACT.md
 docs/D3-BRACKET.md
 docs/DASHBOARD.svg
+docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DELEGATION.md
 docs/DIAGNOSTICS.md
@@ -1317,6 +1318,7 @@ docs/conformance/pixit.json
 docs/conformance/reports/aee-288-20261124.json
 docs/conformance/vectors.json
 docs/coverage-ledger.json
+docs/decision-kernel-mutants.json
 docs/decision-kernel-smt-receipt.json
 docs/didcn-probe.json
 docs/didcn-uniqueness.json
@@ -2155,6 +2157,7 @@ tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
+tests/test_prove_kernel_mutants.py
 tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
@@ -2506,6 +2509,7 @@ tools/probe_platform_matrix.py
 tools/probe_record_binding.py
 tools/probe_reference_repos.py
 tools/probe_retention.py
+tools/prove_kernel_mutants.py
 tools/publish_gate.py
 tools/push_safe.py
 tools/quote_audit.py

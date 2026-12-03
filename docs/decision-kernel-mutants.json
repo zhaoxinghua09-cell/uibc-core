@@ -1,0 +1,250 @@
+{
+ "schema": "uibc-decision-kernel-mutants/1",
+ "measured_at": "2026-12-03T19:20:09Z",
+ "baseline_properties_proved": 17,
+ "baseline_controls_refuted": 1,
+ "baseline_vector_disagreements": [],
+ "baseline_ok": true,
+ "mutants": 6,
+ "mutants_caught": 6,
+ "mutants_uncaught": [],
+ "mutants_the_vectors_alone_would_have_caught": 5,
+ "rows": [
+  {
+   "mutant": "age-ignored",
+   "wrong_reading": "any answer at all passes, however old",
+   "properties_that_refused_it": [
+    "pass_means_not_dated_after_the_decision",
+    "pass_means_within_the_bound",
+    "boundary_one_second_over_fails",
+    "boundary_one_second_early_is_unresolved"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_answered",
+    "boundary_at_the_bound_is_pass",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_max_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3",
+    "aggregate_max_n3",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [
+    "ab-01--1",
+    "ab-01-2",
+    "ab-60--1",
+    "ab-60-61",
+    "ab-7200--1",
+    "ab-7200-7201",
+    "ab-86400--1",
+    "ab-86400-86401",
+    "ab-2592000--1",
+    "ab-2592000-2592001",
+    "cal-leap-day-over",
+    "cal-year-cross-over",
+    "cal-month-cross-over",
+    "ml-one-stale",
+    "ml-one-future",
+    "ml-three-mixed"
+   ],
+   "caught": true,
+   "example_counterexample": {
+    "age": "-1",
+    "present": "True"
+   }
+  },
+  {
+   "mutant": "aggregate-first-link",
+   "wrong_reading": "the verdict is the first link's, whatever the others say",
+   "properties_that_refused_it": [
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_answered",
+    "pass_means_not_dated_after_the_decision",
+    "pass_means_within_the_bound",
+    "boundary_at_the_bound_is_pass",
+    "boundary_one_second_over_fails",
+    "boundary_one_second_early_is_unresolved",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "aggregate_max_n2",
+    "aggregate_max_n3",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [
+    "ml-one-stale",
+    "ml-one-future",
+    "ml-three-mixed"
+   ],
+   "caught": true,
+   "example_counterexample": {
+    "p1": "True",
+    "b1": "1",
+    "a1": "2",
+    "b0": "1",
+    "a0": "0",
+    "p0": "True"
+   }
+  },
+  {
+   "mutant": "aggregate-minimum",
+   "wrong_reading": "the aggregate is the best link, not the worst",
+   "properties_that_refused_it": [
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_max_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3",
+    "aggregate_max_n3"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_answered",
+    "pass_means_not_dated_after_the_decision",
+    "pass_means_within_the_bound",
+    "boundary_at_the_bound_is_pass",
+    "boundary_one_second_over_fails",
+    "boundary_one_second_early_is_unresolved",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [
+    "ml-one-stale",
+    "ml-one-future",
+    "ml-three-mixed"
+   ],
+   "caught": true,
+   "example_counterexample": {
+    "b1": "1",
+    "p1": "True",
+    "a0": "2",
+    "b0": "1",
+    "p0": "True",
+    "a1": "0"
+   }
+  },
+  {
+   "mutant": "bound-is-exclusive",
+   "wrong_reading": "exactly at the bound is refused",
+   "properties_that_refused_it": [
+    "boundary_at_the_bound_is_pass"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_answered",
+    "pass_means_not_dated_after_the_decision",
+    "pass_means_within_the_bound",
+    "boundary_one_second_over_fails",
+    "boundary_one_second_early_is_unresolved",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_max_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3",
+    "aggregate_max_n3",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [
+    "ab-01-1",
+    "ab-01-1",
+    "ab-60-60",
+    "ab-7200-7200",
+    "ab-86400-86400",
+    "ab-2592000-2592000"
+   ],
+   "caught": true,
+   "example_counterexample": {
+    "bound": "1",
+    "age": "1",
+    "present": "True"
+   }
+  },
+  {
+   "mutant": "future-answer-is-fresh",
+   "wrong_reading": "an answer dated after the decision is read as fresh",
+   "properties_that_refused_it": [
+    "pass_means_not_dated_after_the_decision",
+    "boundary_one_second_early_is_unresolved"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_answered",
+    "pass_means_within_the_bound",
+    "boundary_at_the_bound_is_pass",
+    "boundary_one_second_over_fails",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_max_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3",
+    "aggregate_max_n3",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [
+    "ab-01--1",
+    "ab-60--1",
+    "ab-7200--1",
+    "ab-86400--1",
+    "ab-2592000--1",
+    "ml-one-future"
+   ],
+   "caught": true,
+   "example_counterexample": {
+    "age": "-1",
+    "bound": "-1",
+    "present": "True"
+   }
+  },
+  {
+   "mutant": "missing-counts-as-pass",
+   "wrong_reading": "a missing answer is treated as fresh",
+   "properties_that_refused_it": [
+    "pass_means_answered"
+   ],
+   "properties_fooled": [
+    "no_pass_without_a_positive_bound",
+    "pass_means_not_dated_after_the_decision",
+    "pass_means_within_the_bound",
+    "boundary_at_the_bound_is_pass",
+    "boundary_one_second_over_fails",
+    "boundary_one_second_early_is_unresolved",
+    "aggregate_pass_requires_every_link_pass_n1",
+    "aggregate_fail_iff_some_link_fails_n1",
+    "aggregate_max_n1",
+    "aggregate_pass_requires_every_link_pass_n2",
+    "aggregate_fail_iff_some_link_fails_n2",
+    "aggregate_max_n2",
+    "aggregate_pass_requires_every_link_pass_n3",
+    "aggregate_fail_iff_some_link_fails_n3",
+    "aggregate_max_n3",
+    "refusal_iff_not_pass"
+   ],
+   "vectors_disagreeing": [],
+   "caught": true,
+   "example_counterexample": {
+    "age": "0",
+    "bound": "0",
+    "present": "False"
+   }
+  }
+ ]
+}

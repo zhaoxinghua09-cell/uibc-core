@@ -70,6 +70,12 @@ def test_a_receipt_dated_before_its_challenge_is_refused():
     assert "before challenge" in probe["why"]
 
 
+def test_a_receipt_that_claims_a_run_after_it_landed_is_refused():
+    probe = _doc()["arrival_probe"]
+    assert probe["accepted"] is False
+    assert "after it landed" in probe["why"]
+
+
 def test_two_invitations_are_two_runs():
     probe = _doc()["invitation_probe"]
     assert probe["invite_accepted"] is True

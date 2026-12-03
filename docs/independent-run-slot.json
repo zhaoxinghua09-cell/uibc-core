@@ -1,8 +1,13 @@
 {
   "acceptance_does_not_mean": "that we verified who ran it, or that a command actually ran - the manifest digest and every issued challenge are public, so a receipt that reads the bundle without executing it can still pass. Copies that never read a bundle, values nobody issued, and second copies of a receipt already counted, are refused",
-  "acceptance_means": "the receipt names the bundle version it was made against, echoes a challenge that appears in the ledger (issued before the run, and not already spent on that case), says when it ran and that time is not earlier than the issuance, and agrees with the case it names",
+  "acceptance_means": "the receipt names the bundle version it was made against, echoes a challenge that appears in the ledger (issued before the run, and not already spent on that case), says when it ran and that time sits between the issue and a recorded arrival, and agrees with the case it names",
   "accepted": [],
   "challenge": {
+    "arrivals": {
+      "log": "docs/independent-runs/ARRIVALS.json",
+      "receipts_without_an_arrival": [],
+      "recorded": 0
+    },
     "bundle_challenge": {
       "path": "docs/independent-runs/CHALLENGE.json",
       "per_case_nonce": {
@@ -20,7 +25,7 @@
       "bundle"
     ],
     "spent": [],
-    "time_rule": "a receipt must say when it ran, in %Y-%m-%dT%H:%M:%SZ, and that time must not be earlier than the date its challenge was issued"
+    "time_rule": "a receipt must say when it ran, in %Y-%m-%dT%H:%M:%SZ, and that time must not be earlier than the date its challenge was issued nor later than the date the file was recorded as having landed"
   },
   "invite": [
     "docs/INVITE-RECEIPT-BUNDLE.md",

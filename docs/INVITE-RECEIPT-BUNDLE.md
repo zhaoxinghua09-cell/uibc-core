@@ -50,12 +50,15 @@ within that case's `expected.json`, names the bundle version it was made against
 `docs/independent-run-challenges.json` (`challenge.sha256` with the nonce derived for
 that case; one counted run per challenge per case), says when it ran
 (`runner.run_at_utc`, written by `verify.py`, and not earlier than the date the
-challenge was issued), and agrees with the case's verdict. It refuses receipts
-produced by our own dry runs, values nobody issued, copies typed out of the template,
-receipts dated before their challenge existed, and second copies of a receipt already
-counted. When a receipt is counted, the slot also records how long after the issue it
-arrived, so a run seconds after an issue and a run a week later are two different
-readings rather than one assertion.
+challenge was issued, and not later than the date the file was recorded as having
+landed here - see `docs/ARRIVALS.md`), and agrees with the case's verdict. It refuses
+receipts produced by our own dry runs, values nobody issued, copies typed out of the
+template, receipts dated before their challenge existed, a receipt that claims a run
+later than the day it landed, and second copies of a receipt already counted. When a
+receipt is counted, the slot records two waits: how long after the issue it was run,
+and how long after the run it arrived. The second one is written by whoever merges
+your file, not by the file itself, so a runner cannot shorten it by editing their own
+receipt.
 
 Accepted means the shape is right and the verdict agrees. **It does not mean we
 verified who you are.** Everything in that directory is published as

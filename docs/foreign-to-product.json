@@ -8,12 +8,13 @@
     "foreign-vectors (@zambodotdev)",
     "the bundle's own output (a stranger's receipt, before one exists)",
     "the challenge the bundle ships and the slot that reads it",
+    "the date each receipt landed, recorded by the merge rather than by the runner",
     "the issue date on each challenge and the run time on each receipt",
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one"
   ],
-  "corpora_total": 12,
+  "corpora_total": 13,
   "landed_in_product": [
     107
   ],
@@ -502,7 +503,7 @@
       "kind": "outsider_receipt_slot",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "c74a8f70c787bab593f21e8e86eb61e6401f296ffa36a030da1d69811b00082a",
+      "reading_sha256": "7c0735c88000820c6a91b2b1c57a20e5ffb80c11566df07c08c4a4a4d4653262",
       "round": 119
     },
     {
@@ -543,7 +544,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
+      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
       "round": 120
     },
     {
@@ -561,7 +562,7 @@
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
+      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
       "round": 121
     },
     {
@@ -647,7 +648,7 @@
       "kind": "challenge_boundary",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "c74a8f70c787bab593f21e8e86eb61e6401f296ffa36a030da1d69811b00082a",
+      "reading_sha256": "7c0735c88000820c6a91b2b1c57a20e5ffb80c11566df07c08c4a4a4d4653262",
       "round": 124
     },
     {
@@ -675,7 +676,7 @@
       "kind": "challenge_ledger",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
+      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
       "round": 125
     },
     {
@@ -693,11 +694,29 @@
       "kind": "challenge_timing",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "00240feac58501f504abb276ef127ad9f66ec30433097d676e98cfd312194e46",
+      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
       "round": 126
+    },
+    {
+      "claims": [
+        {
+          "claim": "run_after_arrival_refused",
+          "value": false
+        },
+        {
+          "claim": "loop_runs_judged_with_an_arrival",
+          "value": 2
+        }
+      ],
+      "corpus": "the date each receipt landed, recorded by the merge rather than by the runner",
+      "kind": "arrival",
+      "landed_in_product": false,
+      "reading": "docs/outsider-loop.json",
+      "reading_sha256": "3cb317bf5c35dff6eef13bad8a6db84cd0bc84d47b9af797aa9b30d861af132e",
+      "round": 127
     }
   ],
-  "rounds_total": 22,
+  "rounds_total": 23,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -722,7 +741,8 @@
     123,
     124,
     125,
-    126
+    126,
+    127
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

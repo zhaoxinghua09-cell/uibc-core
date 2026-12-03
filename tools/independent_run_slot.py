@@ -102,7 +102,7 @@ def _receipts(slot: Path) -> list[Path]:
     `CHALLENGE-*.json` files are shapes, not runs."""
     if not slot.is_dir():
         return []
-    shapes = {"TEMPLATE.json", "README.md"}
+    shapes = {"TEMPLATE.json", "README.md", "ARRIVALS.json"}
     return sorted(p for p in slot.glob("*.json")
                   if p.name not in shapes and not p.name.startswith("CHALLENGE"))
 
@@ -111,7 +111,19 @@ def _manifest_sha256() -> str:
     return hashlib.sha256(MANIFEST.read_bytes()).hexdigest() if MANIFEST.is_file() else ""
 
 
-def _validate(path: Path) -> dict:
+def arrival_log() -> dict:
+    """When each receipt landed, written by whoever merged it. Empty until one does."""
+    path = SLOT / "ARRIVALS.json"
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("arrivals", {})
+    except ValueError:
+        return {}
+
+
+def _validate(path: Path, arrivals: dict | None = None) -> dict:
+    arrivals = arrival_log() if arrivals is None else arrivals
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except ValueError as exc:
@@ -160,6 +172,22 @@ def _validate(path: Path) -> dict:
                 "why": "the receipt says it ran at %s, before challenge %r was issued at %s - a run "
                        "cannot precede the value it echoes"
                        % (runner.get("run_at_utc"), entry.get("id"), entry.get("issued_utc"))}
+    # When the file landed here, as recorded by the person who merged it.
+    arrival = arrivals.get(path.name) if isinstance(arrivals, dict) else None
+    if not isinstance(arrival, dict):
+        return {"file": path.name, "accepted": False,
+                "why": "no arrival is recorded for this receipt in docs/independent-runs/ARRIVALS.json - "
+                       "a file that has not been logged as landed is not counted"}
+    landed = _parse_utc(arrival.get("arrived_utc"))
+    if landed is None:
+        return {"file": path.name, "accepted": False,
+                "why": "the arrival recorded for this receipt is not a time we can compare (%r)"
+                       % (arrival.get("arrived_utc"),)}
+    if ran > landed:
+        return {"file": path.name, "accepted": False,
+                "why": "the receipt says it ran at %s, after it landed here at %s - a run cannot "
+                       "happen after the file about it arrived"
+                       % (runner.get("run_at_utc"), arrival.get("arrived_utc"))}
     if verdict != KNOWN_CASES[case] or doc.get("agrees_with_expected") is not True:
         return {"file": path.name, "accepted": False,
                 "why": "verdict %r does not agree with the case's expected %r" % (verdict, KNOWN_CASES[case])}
@@ -176,14 +204,17 @@ def _validate(path: Path) -> dict:
         "challenge_issued_utc": entry.get("issued_utc"),
         "spent_at_utc": runner.get("run_at_utc"),
         "lag_seconds": int((ran - issued).total_seconds()),
+        "arrived_utc": arrival.get("arrived_utc"),
+        "arrived_after_run_seconds": int((landed - ran).total_seconds()),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "verified_by_us": False,
     }
 
 
-def build(slot: Path | None = None) -> dict:
+def build(slot: Path | None = None, arrivals: dict | None = None) -> dict:
     slot = slot or SLOT
-    rows = [_validate(path) for path in _receipts(slot)]
+    arrivals = arrival_log() if arrivals is None else arrivals
+    rows = [_validate(path, arrivals) for path in _receipts(slot)]
     # One challenge, one receipt per case. A second receipt echoing the same nonce for
     # the same case is a copy of a run already counted, so it is refused rather than
     # stacked on top of the first. The refusal is applied here because it is a property
@@ -228,13 +259,21 @@ def build(slot: Path | None = None) -> dict:
                 "per_case_nonce": {case: expected_nonce(case) for case in sorted(KNOWN_CASES)},
             },
             "one_receipt_per_case": True,
+            "arrivals": {
+                "log": "docs/independent-runs/ARRIVALS.json",
+                "recorded": len(arrivals),
+                "receipts_without_an_arrival": sorted(
+                    p.name for p in _receipts(slot) if p.name not in arrivals),
+            },
             "time_rule": ("a receipt must say when it ran, in %s, and that time must not be earlier "
-                          "than the date its challenge was issued" % TIME_FORMAT),
+                          "than the date its challenge was issued nor later than the date the file "
+                          "was recorded as having landed" % TIME_FORMAT),
         },
         "acceptance_means": (
             "the receipt names the bundle version it was made against, echoes a challenge that appears in "
             "the ledger (issued before the run, and not already spent on that case), says when it ran "
-            "and that time is not earlier than the issuance, and agrees with the case it names"
+            "and that time sits between the issue and a recorded arrival, and agrees with the case it "
+            "names"
         ),
         "acceptance_does_not_mean": (
             "that we verified who ran it, or that a command actually ran - the manifest digest and every "
@@ -285,9 +324,12 @@ def render_md(doc: dict) -> str:
                    doc["challenge"]["issued"] - len(doc["challenge"]["consumed"])))
     out.append("7. `runner.run_at_utc` in `%s`, and not earlier than the date its challenge was issued. "
                "A receipt that cannot say when it ran, or that claims to have run before the value it "
-               "echoes existed, is refused. When a real receipt arrives the slot also records how long "
-               "after issuance it came - a run three seconds after an issue and a run a week after it "
-               "read differently, and the reading keeps both numbers." % TIME_FORMAT)
+               "echoes existed, is refused." % TIME_FORMAT)
+    out.append("8. An arrival in `docs/independent-runs/ARRIVALS.json`, written by whoever merged the "
+               "file, and not earlier than the run it describes. A receipt with no arrival is not "
+               "counted, and a receipt claiming to have run after it landed is refused - nobody runs a "
+               "checker after filing the paper about it. The reading keeps both numbers "
+               "(`lag_seconds` from issue, `arrived_after_run_seconds` to arrival).")
     out.append("")
     if doc["receipts_refused"]:
         out.append("## Refused on arrival")

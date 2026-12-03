@@ -297,6 +297,16 @@ ROUNDS = (
             ("fabricator_with_a_time_still_accepted", ("challenge_probe", "accepted")),
         ),
     },
+    {
+        "round": 127,
+        "corpus": "the date each receipt landed, recorded by the merge rather than by the runner",
+        "kind": "arrival",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("run_after_arrival_refused", ("arrival_probe", "accepted")),
+            ("loop_runs_judged_with_an_arrival", ("slot_verdicts",), "len"),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

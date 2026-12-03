@@ -28,6 +28,10 @@ Unpack the shipped zip, run `verify.py` as the invite says, take the file that c
 
 - the same hand-typed receipt carrying a well-formed challenge whose digest was never issued -> **refused**. the value has to appear in the ledger of issued challenges; a shape that looks right is not enough.
 
+- a correct receipt, recorded as having landed before the run it claims -> **refused**.
+  - refused because: the receipt says it ran at <utc>, after it landed here at <utc> - a run cannot happen after the file about it arrived.
+  - the merge is the second clock: a receipt cannot claim a run later than the date it was recorded as arriving, which is the one lie a runner cannot fix by editing their own file.
+
 - the same case, once with the challenge inside the bundle and once with CHALLENGE-invite-1.json passed by --challenge -> invitation **accepted** (`CHALLENGE-invite-1.json`), both side by side **2 counted**. two people can be invited at once without sharing a value: each challenge buys its own counted run, and the ledger says which ones were spent.
 - the invitation's run written into the slot twice -> **1 counted**.
 

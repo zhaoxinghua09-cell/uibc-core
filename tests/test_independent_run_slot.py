@@ -36,6 +36,20 @@ def _write(dir_path: Path, name: str, runner: dict, case="01-allow", verdict="va
     (dir_path / name).write_text(json.dumps(doc), encoding="utf-8")
 
 
+def _arrivals(dir_path: Path) -> dict:
+    """What a merge would have written: each fixture landed when it says it ran."""
+    out = {}
+    for path in sorted(dir_path.glob("*.json")):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        ran = (doc.get("runner") or {}).get("run_at_utc")
+        if ran:
+            out[path.name] = {"arrived_utc": ran, "run_at_utc": ran, "commit": "test"}
+    return out
+
+
 def test_the_slot_reproduces_byte_for_byte():
     assert slot.build() == _doc()
     assert slot.render_md(_doc()) == MD.read_text(encoding="utf-8")
@@ -53,7 +67,7 @@ def test_our_own_dry_run_is_refused_not_counted():
     try:
         _write(tmp, "ours.json", {"name": "same operator (dry run)", "attestation": "same_operator_dry_run"})
         _write(tmp, "anon.json", {"name": "unidentified", "attestation": "unidentified"})
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         assert len(built["receipts_refused"]) == 2
         assert all("does not name who ran it" in r["why"] for r in built["receipts_refused"])
@@ -65,7 +79,7 @@ def test_a_named_receipt_is_accepted_as_self_declared_only():
     tmp = Path(tempfile.mkdtemp())
     try:
         _write(tmp, "stranger.json", {"name": "A Stranger", "attestation": "self-declared"})
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 1
         assert built["accepted"][0]["status"] == "accepted_self_declared"
         assert built["accepted"][0]["verified_by_us"] is False
@@ -81,7 +95,7 @@ def test_a_receipt_pinned_to_an_older_bundle_is_refused():
         bare = json.loads((tmp / "bare.json").read_text(encoding="utf-8"))
         bare.pop("bundle")
         (tmp / "bare.json").write_text(json.dumps(bare), encoding="utf-8")
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         assert {r["file"] for r in built["receipts_refused"]} == {"old.json", "bare.json"}
     finally:
@@ -93,7 +107,7 @@ def test_a_wrong_verdict_or_unknown_case_is_refused():
     try:
         _write(tmp, "wrong.json", {"name": "A", "attestation": "self-declared"}, verdict="invalid")
         _write(tmp, "unknown.json", {"name": "B", "attestation": "self-declared"}, case="99-made-up")
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         assert {r["file"] for r in built["receipts_refused"]} == {"wrong.json", "unknown.json"}
     finally:
@@ -122,7 +136,7 @@ def test_a_receipt_that_never_opened_the_bundle_is_refused():
         _write(tmp, "copied.json", {"name": "A", "attestation": "self-declared"}, challenge=None)
         _write(tmp, "wrong-nonce.json", {"name": "B", "attestation": "self-declared"},
                challenge={"sha256": slot.challenge_sha256(), "nonce": "0" * 32})
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         assert {r["file"] for r in built["receipts_refused"]} == {"copied.json", "wrong-nonce.json"}
     finally:
@@ -136,7 +150,7 @@ def test_one_challenge_counts_one_run_per_case():
         _write(tmp, "b-copy.json", {"name": "A", "attestation": "self-declared"})
         _write(tmp, "c-other-case.json", {"name": "C", "attestation": "self-declared"},
                case="04-tampered", verdict="invalid")
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 2
         assert [r["file"] for r in built["receipts_refused"]] == ["b-copy.json"]
         assert "was already spent" in built["receipts_refused"][0]["why"]
@@ -153,7 +167,7 @@ def test_a_challenge_that_was_never_issued_is_refused():
                "sha256": hashlib.sha256(made_up).hexdigest(),
                "nonce": hashlib.sha256(made_up + b"|01-allow").hexdigest()[:32]}
         _write(tmp, "made-up.json", {"name": "A", "attestation": "self-declared"}, challenge=doc)
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         assert "was never issued" in built["receipts_refused"][0]["why"]
     finally:
@@ -168,7 +182,7 @@ def test_an_issued_invitation_challenge_buys_its_own_run():
         _write(tmp, "a-bundle.json", {"name": "A", "attestation": "self-declared"})
         _write(tmp, "b-invited.json", {"name": "B", "attestation": "self-declared"}, challenge=invite)
         _write(tmp, "c-invited-again.json", {"name": "C", "attestation": "self-declared"}, challenge=invite)
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 2
         assert built["challenge"]["consumed"] == ["bundle", "invite-1"]
         refused = {r["file"]: r["why"] for r in built["receipts_refused"]}
@@ -204,7 +218,7 @@ def test_a_receipt_backdated_before_the_challenge_is_refused():
         _write(tmp, "backdated.json", {"name": "A", "attestation": "self-declared",
                                        "run_at_utc": "2020-01-01T00:00:00Z"})
         _write(tmp, "no-time.json", {"name": "B", "attestation": "self-declared", "run_at_utc": ""})
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         assert built["receipts_accepted"] == 0
         refused = {r["file"]: r["why"] for r in built["receipts_refused"]}
         assert "before challenge" in refused["backdated.json"]
@@ -218,13 +232,74 @@ def test_the_slot_records_how_long_after_the_issue_a_run_came():
     try:
         _write(tmp, "later.json", {"name": "A", "attestation": "self-declared",
                                    "run_at_utc": "2026-12-04T00:00:00Z"})
-        built = slot.build(tmp)
+        built = slot.build(tmp, _arrivals(tmp))
         row = built["accepted"][0]
         assert row["challenge_id"] == "bundle"
         assert row["challenge_issued_utc"] == "2026-12-03T00:00:00Z"
         assert row["spent_at_utc"] == "2026-12-04T00:00:00Z"
         assert row["lag_seconds"] == 86400
         assert built["challenge"]["spent"][0]["lag_seconds"] == 86400
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_a_receipt_without_an_arrival_is_not_counted():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "unlogged.json", {"name": "A", "attestation": "self-declared"})
+        built = slot.build(tmp, {})
+        assert built["receipts_accepted"] == 0
+        assert "no arrival is recorded" in built["receipts_refused"][0]["why"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_a_receipt_that_claims_a_run_after_it_landed_is_refused():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "late.json", {"name": "A", "attestation": "self-declared"})
+        arrivals = {"late.json": {"arrived_utc": "2026-12-03T01:00:00Z",
+                                  "run_at_utc": "2026-12-03T02:00:00Z", "commit": "test"}}
+        built = slot.build(tmp, arrivals)
+        assert built["receipts_accepted"] == 0
+        assert "after it landed" in built["receipts_refused"][0]["why"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_slot_keeps_both_waits():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "landed.json", {"name": "A", "attestation": "self-declared",
+                                    "run_at_utc": "2026-12-03T02:00:00Z"})
+        arrivals = {"landed.json": {"arrived_utc": "2026-12-05T02:00:00Z",
+                                    "run_at_utc": "2026-12-03T02:00:00Z", "commit": "test"}}
+        row = slot.build(tmp, arrivals)["accepted"][0]
+        assert row["lag_seconds"] == 2 * 3600                 # issue -> run
+        assert row["arrived_after_run_seconds"] == 2 * 86400  # run -> landed
+        assert row["arrived_utc"] == "2026-12-05T02:00:00Z"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_arrival_log_rebuilds_and_refuses_a_backwards_entry():
+    import record_arrival  # noqa: PLC0415
+
+    doc = record_arrival.build()
+    assert doc["count"] == 0
+    assert doc["receipts_without_an_arrival"] == []
+    assert doc["arrivals_without_a_receipt"] == []
+    assert record_arrival.render_md(doc) == (ROOT / "docs" / "ARRIVALS.md").read_text(encoding="utf-8")
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        _write(tmp, "r.json", {"name": "A", "attestation": "self-declared"})
+        # the merge cannot record an arrival earlier than the run the file claims
+        try:
+            record_arrival.record(tmp / "r.json", "2026-12-03T01:00:00Z", "test")
+        except SystemExit as exc:
+            assert "later than the arrival" in str(exc)
+        else:
+            raise AssertionError("an arrival earlier than the run must be refused")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

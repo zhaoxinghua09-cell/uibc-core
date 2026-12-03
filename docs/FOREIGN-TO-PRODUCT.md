@@ -34,8 +34,9 @@
 | 124 | the challenge the bundle ships and the slot that reads it | challenge_boundary | `docs/independent-run-slot.json` | 否（只在 `tools/`） |
 | 125 | the ledger of issued challenges and the invitation that carries one | challenge_ledger | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 | 126 | the issue date on each challenge and the run time on each receipt | challenge_timing | `docs/outsider-loop.json` | 否（只在 `tools/`） |
+| 127 | the date each receipt landed, recorded by the merge rather than by the runner | arrival | `docs/outsider-loop.json` | 否（只在 `tools/`） |
 
-合计：22 轮读数、12 份外来语料、**1 个产品模块**。
+合计：23 轮读数、13 份外来语料、**1 个产品模块**。
 
 ## 读数原文里的数字（每次重建都重新抠一遍）
 
@@ -61,6 +62,7 @@
 - 第 124 轮：challenge_issued="791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb"、one_receipt_per_case=true、receipts_accepted=0、occupied=false
 - 第 125 轮：issued=2、spent_by_this_run=["bundle"]、unissued_challenge_refused=true、two_challenges_two_runs=true
 - 第 126 轮：backdated_refused=false、fabricator_with_a_time_still_accepted=true
+- 第 127 轮：run_after_arrival_refused=false、loop_runs_judged_with_an_arrival=2
 
 ## 唯一的产品入口，重跑结果
 

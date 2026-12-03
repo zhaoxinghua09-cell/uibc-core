@@ -1,3 +1,12 @@
+## 未发布 — 2026-12-3（给「落地」也记上时刻：回执说的运行时间，不得晚于它被收下的时间）
+
+- **上一轮给回执记了「花掉时刻」，但那个时刻是回执自己写的。** 写的人可以把时间填成任何晚于挑战发出日的值——126 轮已经把这条边界量出来了（`challenge_probe` 仍被收下）。这一轮换一只表：**合并者记下文件何时到达**，回执改不了这只表。
+- **新增到达台账** `docs/independent-runs/ARRIVALS.json`（`schema=uibc-arrivals/1`）与 `tools/record_arrival.py`：`--file PATH --arrived ISO --commit SHA` 记一条，拒绝「到达早于运行」（`a run cannot happen after the file about it arrived`）、拒绝同一文件重复登记；`--write` 生成 `docs/ARRIVALS.md`，`--check` 双向核对（每条回执有到达记录、每条到达记录有回执）。
+- **槽位加第八条规则**：回执必须在到达台账里有记录，否则拒收（`no arrival is recorded`）；且 `run_at_utc` 不得晚于 `arrived_utc`。被收下时 `accepted` 行新增 `arrived_utc` 与 `arrived_after_run_seconds`，`challenge.arrivals` 块报 `recorded` 与 `receipts_without_an_arrival`；`time_rule` 文案改为「**不早于发出、不晚于落地**」。
+- **新探针 `arrival_probe`**（`docs/outsider-loop.json`，`--check` 离线复跑）：一张本身合格的回执，被登记为「在它声称的运行之前就已到达」→ **拒收**。闭环条件同步加一条。
+- **限度照写**：到达时间是**我们这边**记的，它约束的是「文件落地的时刻与文件里写的运行时刻的顺序」，不是「命令真的跑过」。合并者若把到达记错，读数会跟着错——所以这条只算第二只表，不算执行证明；`challenge_probe` 的剩余边界没有变。
+- **测试**：槽位新增「没有到达记录的回执不计数」「声称的运行晚于落地被拒」「被收下时两只表都记（issue→run、run→landed）」「到达台账可重建、倒填被拒」；闭环新增「运行晚于落地被拒」；`tests/test_foreign_to_product.py` 的轮次表补 127。全量按文件子集跑通，`ruff check .` 全绿。
+
 ## 未发布 — 2026-12-3（给每枚挑战记上发出时刻，给每张回执记上花掉时刻，并拒收「早于挑战存在」的回执）
 
 - **上一轮把挑战变成一本账，但账上只有「发了几枚、花了几枚」，没有时间。** 于是「发出后 3 秒就被用掉」和「发出后一周才用掉」在读数里长得一样，而这两件事的含义完全不同：前者像脚本，后者才像人。

@@ -1,4 +1,10 @@
 {
+  "arrival_probe": {
+    "accepted": false,
+    "attempted": "a correct receipt, recorded as having landed before the run it claims",
+    "meaning": "the merge is the second clock: a receipt cannot claim a run later than the date it was recorded as arriving, which is the one lie a runner cannot fix by editing their own file",
+    "why": "the receipt says it ran at <utc>, after it landed here at <utc> - a run cannot happen after the file about it arrived"
+  },
   "backdating_probe": {
     "accepted": false,
     "attempted": "the bundle's own accepted receipt, with its run time moved to before the issue",

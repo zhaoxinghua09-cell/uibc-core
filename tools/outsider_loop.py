@@ -69,6 +69,16 @@ def _run_verify(work: Path, case: str, out: str, name: str, challenge: str | Non
             "stdout_tail": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""}
 
 
+def _arrivals(*paths: Path) -> dict:
+    """What a merge would have written for these files: they landed when they were made."""
+    out = {}
+    for path in paths:
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        ran = (receipt.get("runner") or {}).get("run_at_utc")
+        out[path.name] = {"arrived_utc": ran, "run_at_utc": ran, "commit": "probe"}
+    return out
+
+
 def build() -> dict:
     tmp = Path(tempfile.mkdtemp())
     try:
@@ -80,8 +90,9 @@ def build() -> dict:
             _run_verify(work, "01-allow", "allow-receipt.json", "Loop Check (us)"),
             _run_verify(work, "04-tampered", "tampered-receipt.json", "Loop Check (us)"),
         ]
+        landed = _arrivals(*[work / r["path"] for r in runs])
         # what the slot does with the file that actually came out of the bundle
-        judged = [slot._validate(work / r["path"]) for r in runs]
+        judged = [slot._validate(work / r["path"], landed) for r in runs]
         # and with the same file relabelled as our own dry run - must be refused
         relabelled = json.loads((work / runs[0]["path"]).read_text(encoding="utf-8"))
         relabelled["runner"]["attestation"] = "same_operator_dry_run"
@@ -113,7 +124,8 @@ def build() -> dict:
             "nonce": hashlib.sha256(challenge + b"|01-allow").hexdigest()[:32],
         }
         (work / "fabricated-with-challenge.json").write_text(json.dumps(challenged), encoding="utf-8")
-        fake2 = slot._validate(work / "fabricated-with-challenge.json")
+        fake2 = slot._validate(work / "fabricated-with-challenge.json",
+                               _arrivals(work / "fabricated-with-challenge.json"))
         # a real receipt, backdated to before the challenge existed
         backdated = json.loads((work / runs[0]["path"]).read_text(encoding="utf-8"))
         backdated["runner"]["run_at_utc"] = "2020-01-01T00:00:00Z"
@@ -122,9 +134,11 @@ def build() -> dict:
         # and a second copy of a receipt that was already counted
         replay_dir = Path(tempfile.mkdtemp())
         try:
-            shutil.copyfile(work / runs[0]["path"], replay_dir / "a-first.json")
-            shutil.copyfile(work / runs[0]["path"], replay_dir / "b-second-copy.json")
-            replayed = slot.build(replay_dir)
+            first = replay_dir / "a-first.json"
+            second = replay_dir / "b-second-copy.json"
+            shutil.copyfile(work / runs[0]["path"], first)
+            shutil.copyfile(work / runs[0]["path"], second)
+            replayed = slot.build(replay_dir, _arrivals(first) | _arrivals(second))
         finally:
             shutil.rmtree(replay_dir, ignore_errors=True)
         # a challenge nobody issued: a well-formed file with a digest that is not in the ledger
@@ -143,14 +157,17 @@ def build() -> dict:
             shutil.copyfile(INVITE_CHALLENGE, work / INVITE_CHALLENGE.name)
             invite_run = _run_verify(work, "01-allow", "invite-receipt.json", "Invited (us)",
                                      challenge=INVITE_CHALLENGE.name)
-            invite = slot._validate(work / invite_run["path"])
+            invite = slot._validate(work / invite_run["path"], _arrivals(work / invite_run["path"]))
         # both challenges counted side by side: one bundle challenge, one invitation
         parallel_dir = Path(tempfile.mkdtemp())
         try:
-            shutil.copyfile(work / runs[0]["path"], parallel_dir / "bundle-challenge.json")
+            left = parallel_dir / "bundle-challenge.json"
+            shutil.copyfile(work / runs[0]["path"], left)
             if invite_run:
-                shutil.copyfile(work / invite_run["path"], parallel_dir / "invite-challenge.json")
-            parallel = slot.build(parallel_dir)
+                right = parallel_dir / "invite-challenge.json"
+                shutil.copyfile(work / invite_run["path"], right)
+            parallel = slot.build(parallel_dir, _arrivals(left) | (
+                _arrivals(right) if invite_run else {}))
         finally:
             shutil.rmtree(parallel_dir, ignore_errors=True)
         # and a second copy of the invitation's run
@@ -158,11 +175,24 @@ def build() -> dict:
         if invite_run:
             inj_dir = Path(tempfile.mkdtemp())
             try:
-                shutil.copyfile(work / invite_run["path"], inj_dir / "a-first.json")
-                shutil.copyfile(work / invite_run["path"], inj_dir / "b-second-copy.json")
-                invite_replay = slot.build(inj_dir)
+                one = inj_dir / "a-first.json"
+                two = inj_dir / "b-second-copy.json"
+                shutil.copyfile(work / invite_run["path"], one)
+                shutil.copyfile(work / invite_run["path"], two)
+                invite_replay = slot.build(inj_dir, _arrivals(one) | _arrivals(two))
             finally:
                 shutil.rmtree(inj_dir, ignore_errors=True)
+        # a receipt whose recorded arrival is earlier than the run it claims
+        late_dir = Path(tempfile.mkdtemp())
+        try:
+            late = late_dir / "claims-a-late-run.json"
+            shutil.copyfile(work / runs[0]["path"], late)
+            late_arrivals = {late.name: {"arrived_utc": "2020-01-01T00:00:00Z",
+                                         "run_at_utc": "2020-01-01T00:00:00Z",
+                                         "commit": "probe"}}
+            late_built = slot.build(late_dir, late_arrivals)
+        finally:
+            shutil.rmtree(late_dir, ignore_errors=True)
         return {
             "bundle": "docs/outsider-bundle.zip",
             "runs": runs,
@@ -214,6 +244,14 @@ def build() -> dict:
                 "meaning": ("the value has to appear in the ledger of issued challenges; a shape that "
                             "looks right is not enough"),
             },
+            "arrival_probe": {
+                "attempted": ("a correct receipt, recorded as having landed before the run it claims"),
+                "accepted": bool(late_built["receipts_accepted"]),
+                "why": _redact(late_built["receipts_refused"][0]["why"]) if late_built["receipts_refused"] else "",
+                "meaning": ("the merge is the second clock: a receipt cannot claim a run later than the "
+                            "date it was recorded as arriving, which is the one lie a runner cannot fix "
+                            "by editing their own file"),
+            },
             "invitation_probe": {
                 "attempted": ("the same case, once with the challenge inside the bundle and once with "
                               "CHALLENGE-invite-1.json passed by --challenge"),
@@ -246,6 +284,7 @@ def build() -> dict:
                 and back["accepted"] is False
                 and replayed["receipts_accepted"] == 1
                 and unissued["accepted"] is False
+                and late_built["receipts_accepted"] == 0
                 and (invite is None or (invite["accepted"] is True
                                         and parallel["receipts_accepted"] == 2
                                         and invite_replay["receipts_accepted"] == 1))
@@ -309,6 +348,13 @@ def render_md(doc: dict) -> str:
     unissued = doc["unissued_challenge_probe"]
     out.append("- %s -> **%s**. %s." % (
         unissued["attempted"], "accepted" if unissued["accepted"] else "refused", unissued["meaning"]))
+    out.append("")
+    arrival = doc["arrival_probe"]
+    out.append("- %s -> **%s**." % (arrival["attempted"],
+                                    "accepted" if arrival["accepted"] else "refused"))
+    if arrival.get("why"):
+        out.append("  - refused because: %s." % arrival["why"])
+    out.append("  - %s." % arrival["meaning"])
     out.append("")
     invitation = doc["invitation_probe"]
     if invitation["invite_accepted"] is not None:

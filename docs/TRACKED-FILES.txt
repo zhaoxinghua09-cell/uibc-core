@@ -1105,6 +1105,7 @@ docs/ANCHORING.md
 docs/ARCHIVE-BASELINE-0.4.2.json
 docs/ARCHIVE-BASELINE.json
 docs/ARCHIVE-GAP.md
+docs/ARRIVALS.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
 docs/BID-BINARY-LAYOUT.svg
@@ -2005,6 +2006,7 @@ docs/gateway-conformance-0174.md
 docs/governance.md
 docs/independent-run-challenges.json
 docs/independent-run-slot.json
+docs/independent-runs/ARRIVALS.json
 docs/independent-runs/CHALLENGE-invite-1.json
 docs/independent-runs/CHALLENGE.json
 docs/independent-runs/README.md
@@ -3230,6 +3232,7 @@ tools/publish_gate.py
 tools/push_safe.py
 tools/quote_audit.py
 tools/recheck.py
+tools/record_arrival.py
 tools/redteam_robustness.py
 tools/redteam_scale.py
 tools/redteam_suite.py

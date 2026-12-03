@@ -78,7 +78,6 @@ class TestEvidenceIndex(unittest.TestCase):
         # so the red-team column read 0 here and 4 on CI - a gap in the machine
         # published as a gap in the work. The tool must refuse instead.
         import subprocess
-        tool = os.path.join(_REPO, "tools", "build_evidence_index.py")
         page = os.path.join(_REPO, "docs", "EVIDENCE-INDEX.md")
         before = open(page, "rb").read()
         # Run the tool with site-packages off so the imports genuinely fail, in a

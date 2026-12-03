@@ -15,6 +15,9 @@ import ci_repro_workflow_check as w  # noqa: E402
 
 class TestTheWorkflow(unittest.TestCase):
     def setUp(self) -> None:
+        if not w.WORKFLOW.is_file():
+            # An sdist carries the tests but not .github; that is not a failure.
+            self.skipTest("the workflow is not shipped in this packaging")
         self.tmp = Path(tempfile.mkdtemp())
         self.path = self.tmp / "ci-fetch-repro.yml"
         shutil.copy(w.WORKFLOW, self.path)

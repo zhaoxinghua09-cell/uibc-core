@@ -98,3 +98,16 @@ class TestClaimExtractionIsStrict(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_write_settles_in_one_pass(self):
+        # The entry reading this tool regenerates is also one of its inputs, so a
+        # single blind write can leave the page hashing the previous entry.
+        import subprocess
+        tool = str(ROOT / "tools" / "foreign_to_product.py")
+        first = subprocess.run([sys.executable, tool, "--write"], capture_output=True, text=True)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        second = subprocess.run([sys.executable, tool, "--write"], capture_output=True, text=True)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("stable after 1 pass", second.stdout)
+        check = subprocess.run([sys.executable, tool, "--check"], capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)

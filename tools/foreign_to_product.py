@@ -611,10 +611,29 @@ def main() -> int:
         ))
         return 0 if ok and doc["product_entry"]["replay"]["all_verdicts_agree_with_reading"] else 1
 
-    for path, text in ((JSON_OUT, payload), (MD_OUT, md_text)):
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
-        print("written: %s" % path.relative_to(ROOT).as_posix())
+    # One pass is not enough: the entry reading this tool regenerates is itself one
+    # of the files it digests, so the first build hashes the previous entry and the
+    # page is stale the moment it is written. Write until the freshly rendered bytes
+    # equal the bytes on disk, and say so loudly if that does not settle.
+    settled = False
+    for attempt in range(1, 4):
+        for path, text in ((JSON_OUT, payload), (MD_OUT, md_text)):
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        printed = ", ".join(p.relative_to(ROOT).as_posix() for p in (JSON_OUT, MD_OUT))
+        again = build()
+        again_payload = json.dumps(again, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        if again_payload == payload and render_md(again) == md_text:
+            print("written: %s (stable after %d pass%s)" % (printed, attempt, "" if attempt == 1 else "es"))
+            settled = True
+            break
+        doc = again
+        payload = again_payload
+        md_text = render_md(again)
+    if not settled:
+        print("NOT CONVERGED: the reading did not settle after 3 passes; "
+              "the committed page would be stale", file=sys.stderr)
+        return 1
     print("REPLAY %s (%d cases)" % (
         "AGREES" if doc["product_entry"]["replay"]["all_verdicts_agree_with_reading"] else "DISAGREES",
         doc["product_entry"]["replay"]["cases_replayed"],

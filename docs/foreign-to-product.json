@@ -903,7 +903,7 @@
         },
         {
           "claim": "disagreeing",
-          "value": 0
+          "value": 1
         },
         {
           "claim": "base_verifier",
@@ -916,7 +916,7 @@
       "kind": "explained-red",
       "landed_in_product": false,
       "reading": "docs/trusted-verify.json",
-      "reading_sha256": "37ae93c5eb28a6dc40bba951cc7e0adc50b8cc5784996f9b8cb05761d37a5652",
+      "reading_sha256": "9032321677932779cb12e6a0362b3bdf7588601823b91a38c8f092d8416591ad",
       "round": 137
     }
   ],

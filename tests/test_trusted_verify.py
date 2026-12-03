@@ -57,8 +57,8 @@ class TestTheBaseOracle(unittest.TestCase):
         doc = json.loads((ROOT / "docs" / "trusted-verify.json").read_text(encoding="utf-8"))
         self.assertEqual(len(doc["base"]), 40)
         self.assertEqual(doc["base_verifier_versions"], ["0.5.8"])
-        self.assertEqual(doc["disagreeing"], [])
-        self.assertEqual([b["id"] for b in doc["out_of_base_reach"]], ["04", "05", "06"])
+        self.assertEqual(doc["disagreeing"], ["04"])
+        self.assertEqual([b["id"] for b in doc["out_of_base_reach"]], ["05", "06"])
 
     def test_all_names_the_checks_behind_a_disagreement(self) -> None:
         # A verdict alone is not a reason; the CI log is the only place a reader sees it.

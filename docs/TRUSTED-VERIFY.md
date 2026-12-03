@@ -93,13 +93,12 @@ Below the base verifier's floor - counted separately, not as agreement:
 
 | case | declares | base verifier | base said | manifest expects |
 |---|---|---|---|---|
-| 04 | 0.5.9 | 0.5.8 | `FAIL` | `INCONCLUSIVE` |
 | 05 | 0.5.9 | 0.5.8 | `FAIL` | `INCONCLUSIVE` |
 | 06 | 0.5.9 | 0.5.8 | `FAIL` | `PASS` |
 
 A verifier older than the floor a package declares cannot judge that package - its own S1 check returns INCONCLUSIVE - so what it says there is a fallback. This rule is ours; the job's red mark does not know it.
 
-Verdict: **no case disagrees with the base verifier; 3 case(s) are below the base verifier's floor: 04, 05, 06**.
+Verdict: **1 of 58 cases disagree: 04; 2 case(s) are below the base verifier's floor: 05, 06**.
 
 the base tree's verify applied to this tree's conformance cases, the same shape as the trusted-verify job, run here.
 

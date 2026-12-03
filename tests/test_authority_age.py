@@ -245,6 +245,35 @@ class TestDecisionRecord(unittest.TestCase):
                             conditions_met=["we hoped it was fine"])
         self.assertIn("cannot be justified", str(caught.exception))
 
+    def test_a_declared_link_that_never_answered_is_not_skipped(self):
+        # Measured 2026-11-24 → fixed 2026-12-04: iterating over the answers
+        # meant a link the profile declared and nobody answered vanished from
+        # the record, and a two-link profile with one answer came back PASS.
+        record = decision_record(T, A, {"mandate": IAT}, {"mandate": 86400, "revocation": 86400})
+        self.assertEqual(record["state"], INCONCLUSIVE)
+        self.assertEqual([c["link"] for c in record["answer_checks"]],
+                         ["mandate", "revocation"])
+        unanswered = [c for c in record["answer_checks"] if c["link"] == "revocation"][0]
+        self.assertIsNone(unanswered["answer_iat"])
+        self.assertEqual(unanswered["state"], INCONCLUSIVE)
+
+    def test_an_unanswered_link_does_not_soften_a_failure(self):
+        record = decision_record(T, A, {"mandate": "2026-11-24T06:00:00Z"},
+                                 {"mandate": 7200, "revocation": 7200})
+        self.assertEqual(record["state"], FAIL)
+
+    def test_an_empty_profile_claims_nothing_and_is_vacuous(self):
+        # No declared link and no answer: there is nothing to be unresolved, and
+        # the case is pinned rather than left to be inferred from the code.
+        record = decision_record(T, A, {}, {"*": 7200})
+        self.assertEqual(record["state"], PASS)
+        self.assertEqual(record["answer_checks"], [])
+
+    def test_commit_recheck_refuses_while_a_declared_link_is_silent(self):
+        result = commit_recheck({"mandate": IAT}, A, {"mandate": 7200, "revocation": 7200})
+        self.assertEqual(result["state"], "CHANGED")
+        self.assertEqual(result["outcome"], "refused")
+
 
 if __name__ == "__main__":
     unittest.main()

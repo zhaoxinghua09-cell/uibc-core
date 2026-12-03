@@ -323,10 +323,13 @@ def check_vectors(link_fn=None, agg_fn=None):
             continue
         offsets = parse_offsets(case)
         bounds = case["bounds"]
+        named = {link for link in bounds if link != "*"}
         states = []
-        for link, off in offsets.items():
-            bound = bounds.get(link, bounds.get("*"))
-            states.append(link_fn(True, int(off), int(bound)))
+        for link_name in sorted(set(offsets) | named):
+            bound = bounds.get(link_name, bounds.get("*"))
+            present = link_name in case["answers"]
+            age = int(offsets[link_name]) if present else 0
+            states.append(link_fn(present, age, int(bound)))
         overall = agg_fn(states) if states else PASS
         expected = case["expect_state"]
         solver = z3.Solver()

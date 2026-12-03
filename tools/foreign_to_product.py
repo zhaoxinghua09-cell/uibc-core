@@ -367,6 +367,17 @@ ROUNDS = (
             ("failed_steps", ("failed",), "len"),
         ),
     },
+    {
+        "round": 134,
+        "corpus": "the same chain on four interpreters",
+        "kind": "matrix",
+        "reading": "docs/trust-matrix.json",
+        "claims": (
+            ("versions_green", ("ran_count",)),
+            ("all_green", ("all_green",)),
+            ("ci_observed", ("ci_matrix", "observed")),
+        ),
+    },
 )
 
 ROUNDS_WITHOUT_READING = {

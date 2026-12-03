@@ -14,13 +14,14 @@
     "the ledger of issued challenges and the invitation that carries one",
     "the peer's own repository files and PyPI metadata, snapshotted",
     "the re-issued bundle: receipts pinned to a bundle version, and a hand-written one",
+    "the same chain on four interpreters",
     "the standing page printing a count the formula supports",
     "the stored count against a formula recomputed from the receipts and the two logs",
     "the two doors a receipt can come in by, kept as two numbers",
     "the window GitHub assigned to the pull request that carried the file",
     "whether a receipt's arrival has a window outside this repository"
   ],
-  "corpora_total": 19,
+  "corpora_total": 20,
   "landed_in_product": [
     107
   ],
@@ -808,7 +809,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "63711951168b17dfec3f627c09b20d7d5cfe7f0e61d7f87ca007501dcaf8b03c",
+      "reading_sha256": "fbb03bf708903eecbeaad438790801cc9ab4998141a065a97462fbf685b033cc",
       "round": 132
     },
     {
@@ -826,11 +827,33 @@
       "kind": "chain",
       "landed_in_product": false,
       "reading": "docs/trust-check.json",
-      "reading_sha256": "e72870dd4e936fcabff8385470059c34ab06a772c2b56995857f84cca0288c3e",
+      "reading_sha256": "1e86a2d8fc69c801029a1b764e6466fe527c61cf82d9a76204a8156912e0e663",
       "round": 133
+    },
+    {
+      "claims": [
+        {
+          "claim": "versions_green",
+          "value": 4
+        },
+        {
+          "claim": "all_green",
+          "value": true
+        },
+        {
+          "claim": "ci_observed",
+          "value": false
+        }
+      ],
+      "corpus": "the same chain on four interpreters",
+      "kind": "matrix",
+      "landed_in_product": false,
+      "reading": "docs/trust-matrix.json",
+      "reading_sha256": "76525ec22db9eb08afb0db3f815d0002317c8a57c64ab3fd900d26086065e3f9",
+      "round": 134
     }
   ],
-  "rounds_total": 29,
+  "rounds_total": 30,
   "rounds_without_reading": {
     "108": "the ledger itself — it produced this file, not a reading"
   },
@@ -862,7 +885,8 @@
     130,
     131,
     132,
-    133
+    133,
+    134
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

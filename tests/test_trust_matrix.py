@@ -1,0 +1,75 @@
+"""A missing interpreter must never be printed as green."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import trust_matrix as m  # noqa: E402
+
+
+GREEN = {"ok": True, "line": "all steps agree",
+         "steps": [{"step": n, "ok": True} for n in m.STEP_NAMES]}
+
+
+class TestTheMatrix(unittest.TestCase):
+    def build_with(self, available: dict, result=GREEN) -> dict:
+        def fake_find(version, override):
+            return "/usr/bin/python3." + version if version in available else None
+
+        def fake_run(exe):
+            return result if isinstance(result, dict) else result
+
+        with mock.patch.object(m, "find_python", side_effect=fake_find), \
+                mock.patch.object(m, "run_one", side_effect=lambda exe: fake_run(exe)):
+            return m.build({})
+
+    def test_a_missing_interpreter_is_not_run_and_not_green(self) -> None:
+        doc = self.build_with({"3.12"})
+        e313 = next(x for x in doc["environments"] if x["version"] == "3.13")
+        self.assertFalse(e313["ran"])
+        self.assertNotIn("ok", e313)
+        self.assertEqual(doc["ran_count"], 1)
+        self.assertTrue(doc["all_green"])
+        page = m.render_md(doc)
+        self.assertIn("not run", page)
+
+    def test_one_red_version_makes_the_grid_red(self) -> None:
+        red = {"ok": False, "line": "red: standing",
+               "steps": [{"step": n, "ok": n != "standing"} for n in m.STEP_NAMES]}
+        with mock.patch.object(m, "find_python",
+                               side_effect=lambda v, o: "/x" if v in ("3.10", "3.12") else None), \
+                mock.patch.object(m, "run_one", side_effect=lambda exe: red):
+            doc = m.build({})
+        self.assertFalse(doc["all_green"])
+        self.assertIn("standing", m.render_md(doc))
+
+    def test_nothing_installed_is_not_a_pass(self) -> None:
+        doc = self.build_with({})
+        self.assertEqual(doc["ran_count"], 0)
+        self.assertFalse(doc["all_green"])
+        self.assertNotIn("green on", doc["verdict"])
+
+    def test_the_page_names_every_version_and_the_ci_limit(self) -> None:
+        page = m.render_md(self.build_with({"3.10", "3.11", "3.12", "3.13"}))
+        for v in m.VERSIONS:
+            self.assertIn("Python %s" % v, page)
+        self.assertIn("not observed yet", page)
+        self.assertIn("independent_party_runs stays 0", page)
+
+    def test_the_reading_records_no_interpreter_path_or_timing(self) -> None:
+        doc = json.loads((ROOT / "docs" / "trust-matrix.json").read_text(encoding="utf-8"))
+        blob = json.dumps(doc)
+        for forbidden in ("usr/bin", "/tmp", "seconds", "elapsed"):
+            self.assertNotIn(forbidden, blob)
+        self.assertFalse(doc["ci_matrix"]["observed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

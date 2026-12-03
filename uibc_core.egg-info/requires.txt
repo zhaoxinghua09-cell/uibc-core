@@ -10,9 +10,10 @@ pynostr>=0.6
 coincurve>=18
 
 [test]
-pytest>=8
+pytest>=9.0.3
 
 [verify]
 cryptography>=41
 asn1crypto>=1.5
 securesystemslib>=1.6
+pynacl>=1.5

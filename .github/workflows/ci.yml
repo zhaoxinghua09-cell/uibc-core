@@ -592,15 +592,22 @@ jobs:
   # job existed nothing in CI ran them: they were green on one machine, in one shell,
   # and a reader had to know the order to reproduce that. One command now runs the
   # chain the way the page says to, and a red step fails the job.
+  # Four interpreters, not four platforms: the chain is written on one Python and the
+  # point of running it here is to show it does not depend on that one. What this job
+  # does NOT establish is that a stranger ran it.
   trust-chain:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python 3.12
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install test deps
         # `verify` extra on purpose: the bundle and the loop run the shipped `verify.py`,

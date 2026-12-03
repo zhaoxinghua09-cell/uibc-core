@@ -2,7 +2,6 @@
   "failed": [],
   "limit": "green here means the steps agree with each other on this interpreter; it does not mean a stranger ran anything, and independent_party_runs stays 0",
   "pass": true,
-  "python": "3.12",
   "schema": "uibc-trust-check/1",
   "steps": [
     {

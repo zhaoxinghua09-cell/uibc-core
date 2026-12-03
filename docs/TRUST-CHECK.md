@@ -17,7 +17,7 @@ python tools/trust_check.py --all
 | channels | pull-request runs and mail runs are two numbers, never summed | **ok** |
 | standing | the standing page prints a count the formula supports | **ok** |
 
-Verdict: **all steps agree** (Python 3.12).
+Verdict: **all steps agree**.
 
 the chain run in dependency order on one machine: bundle, arrivals, the provider window, the slot, the loop, the formula, the two channels, the standing page.
 

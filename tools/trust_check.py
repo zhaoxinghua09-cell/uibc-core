@@ -54,7 +54,6 @@ def run_all() -> dict:
     failed = [r["step"] for r in rows if not r["ok"]]
     return {
         "schema": "uibc-trust-check/1",
-        "python": "%d.%d" % (sys.version_info[0], sys.version_info[1]),
         "steps": rows,
         "failed": failed,
         "verdict": ("all steps agree" if not failed else
@@ -93,7 +92,7 @@ def render_md(doc: dict) -> str:
         out.append("| %s | %s | **%s** |" % (row["step"], guards.get(row["step"], "-"),
                                              "ok" if row["ok"] else "RED"))
     out.append("")
-    out.append("Verdict: **%s** (Python %s)." % (doc["verdict"], doc["python"]))
+    out.append("Verdict: **%s**." % doc["verdict"])
     out.append("")
     out.append(doc["what_this_is"] + ".")
     out.append("")
@@ -107,6 +106,8 @@ def main() -> int:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--json", action="store_true",
+                    help="print the reading as JSON instead of one line, for trust_matrix.py")
     args = ap.parse_args()
     doc = run_all() if (args.all or args.write or args.check) else None
     if doc is None:
@@ -124,7 +125,10 @@ def main() -> int:
         ok = ok and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc)
         print("TRUST %s (%s)" % ("OK" if ok else "FAIL", doc["verdict"]))
         return 0 if ok else 1
-    print("TRUST %s (%s)" % ("OK" if doc["pass"] else "FAIL", doc["verdict"]))
+    if args.json:
+        print(json.dumps(doc, ensure_ascii=False, sort_keys=True))
+    else:
+        print("TRUST %s (%s)" % ("OK" if doc["pass"] else "FAIL", doc["verdict"]))
     return 0 if doc["pass"] else 1
 
 

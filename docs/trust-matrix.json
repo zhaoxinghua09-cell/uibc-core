@@ -1,0 +1,186 @@
+{
+  "all_green": true,
+  "ci_matrix": {
+    "observed": false,
+    "versions": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "why": "the workflow has not run: these commits are not pushed yet"
+  },
+  "environments": [
+    {
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.10"
+    },
+    {
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.11"
+    },
+    {
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.12"
+    },
+    {
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.13"
+    }
+  ],
+  "limit": "this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0",
+  "ran_count": 4,
+  "schema": "uibc-trust-matrix/1",
+  "verdict": "green on 4 of 4 versions here",
+  "versions": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+  ],
+  "what_this_is": "the chain run on each interpreter found on this host, one column per version; a missing interpreter is printed as not run, never as green"
+}

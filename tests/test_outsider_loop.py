@@ -52,9 +52,32 @@ def test_an_unnamed_run_is_refused():
 def test_the_fabrication_probe_is_recorded_honestly():
     probe = _doc()["fabrication_probe"]
     assert probe["accepted"] is False
-    assert "does not echo the open challenge" in probe["why"]
+    assert "was never issued" in probe["why"]
     assert "not proof that a command executed" in probe["meaning"]
     assert "The hole we measured instead of asserting" in MD.read_text(encoding="utf-8")
+
+
+def test_a_challenge_nobody_issued_is_refused():
+    probe = _doc()["unissued_challenge_probe"]
+    assert probe["accepted"] is False
+    assert "never issued" in probe["why"]
+    assert _doc()["challenge_ledger"]["unissued_challenge_refused"] is True
+
+
+def test_two_invitations_are_two_runs():
+    probe = _doc()["invitation_probe"]
+    assert probe["invite_accepted"] is True
+    assert probe["invite_challenge_file"] == "CHALLENGE-invite-1.json"
+    assert probe["both_counted"] == 2
+    assert _doc()["invitation_replay"]["receipts_accepted"] == 1
+    assert "already spent" in _doc()["invitation_replay"]["refused"][0]
+
+
+def test_the_ledger_says_what_this_run_spent():
+    ledger = _doc()["challenge_ledger"]
+    assert ledger["issued"] == 2
+    assert ledger["spent_by_this_run"] == ["bundle"]
+    assert ledger["two_challenges_two_runs"] is True
 
 
 def test_a_fabricator_who_reads_the_bundle_is_still_accepted():

@@ -27,6 +27,7 @@
   "challenge": {
     "boundary": "the challenge is public: it narrows what a copy can look like, it does not prove execution",
     "file": "CHALLENGE.json",
+    "ledger": "docs/independent-run-challenges.json",
     "one_receipt_per_case": true,
     "sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
     "why": "a receipt has to echo a value that existed before the run and is not in the template, so a blind copy and a receipt from an older bundle are distinguishable at the slot"
@@ -80,5 +81,5 @@
     "run_by": "same_operator_dry_run"
   },
   "zip": "docs/outsider-bundle.zip",
-  "zip_sha256": "2ad3e4c3168bddb8befc9ef47615c8637ac16e70e351b31e859220ba33b2f553"
+  "zip_sha256": "731b5841219bb56add09ca9ffcefe662be7a68c28fd1346bad847473fce77d0b"
 }

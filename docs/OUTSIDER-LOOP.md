@@ -15,12 +15,17 @@ Unpack the shipped zip, run `verify.py` as the invite says, take the file that c
 ## The hole we measured instead of asserting
 
 - the receipt's fields copied out by hand, nothing run -> **refused**.
-  - refused because: the receipt does not echo the open challenge (challenge.sha256=None, open challenge='791c4c636be15045').
+  - refused because: the receipt echoes a challenge that was never issued (challenge.sha256=None) - the ledger at docs/independent-run-challenges.json has no such digest.
 - a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed.
 
 - the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle and echoing the nonce it derives -> **accepted**. the challenge is public, so a fabricator who reads the bundle can still satisfy it. This is the boundary that remains, measured rather than argued away.
 
 - the same accepted receipt written into the slot twice -> **1 counted**, the second copy refused.
+
+- the same hand-typed receipt carrying a well-formed challenge whose digest was never issued -> **refused**. the value has to appear in the ledger of issued challenges; a shape that looks right is not enough.
+
+- the same case, once with the challenge inside the bundle and once with CHALLENGE-invite-1.json passed by --challenge -> invitation **accepted** (`CHALLENGE-invite-1.json`), both side by side **2 counted**. two people can be invited at once without sharing a value: each challenge buys its own counted run, and the ledger says which ones were spent.
+- the invitation's run written into the slot twice -> **1 counted**.
 
 ## What this does and does not establish
 

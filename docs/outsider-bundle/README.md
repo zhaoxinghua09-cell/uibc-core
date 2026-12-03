@@ -15,10 +15,14 @@ receipt records who ran it and which bundle version it was made against
 files beside each case, that is a finding - send the receipt back.
 
 Every receipt also echoes the challenge that ships as `CHALLENGE.json` beside the
-checker (`challenge.nonce`, derived per case). It is public - see it as a
-serial number for this bundle version, not as proof of execution: it tells the
-place your receipt lands that it came from this package and was not typed out of
-a template.
+checker (`challenge.sha256`, plus `challenge.nonce` derived per case). If you were
+sent a `CHALLENGE-<id>.json` with your invitation, pass it instead:
+
+    python verify.py --case cases/01-allow --out allow-receipt.json --challenge CHALLENGE-<id>.json ...
+
+It is public - see it as a serial number issued before your run, not as proof of
+execution: it tells the place your receipt lands that the value existed before the
+run and was not typed out of a template.
 
 What is checked: JCS canonicalisation of the receipt, the SHA-256 of the signing
 input, and the Ed25519 signature over it. What is **not** checked: the receipt's

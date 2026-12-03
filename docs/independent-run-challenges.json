@@ -1,0 +1,32 @@
+{
+  "boundary": "a challenge is public: the ledger proves a value was issued before a run and that it was spent once, not that a command executed",
+  "challenges": [
+    {
+      "file": "docs/independent-runs/CHALLENGE-invite-1.json",
+      "id": "invite-1",
+      "issued_utc": "2026-12-03T00:00:00Z",
+      "nonce": "6688b5af28daa6a775e84d6e",
+      "nonces": {
+        "01-allow": "a97e9dbafa9fef64082059d2bd9ef289",
+        "04-tampered": "d099fe89e167a53d675cecf78a409efe"
+      },
+      "sha256": "d64835cb566299856f6966fecc2067c3f534c1f4ecc0fc8370f4d0908b86412f",
+      "what_signed_this_off": "the invitation that goes out beside this bundle: one case, one counted run, spent once"
+    },
+    {
+      "file": "docs/independent-runs/CHALLENGE.json",
+      "id": "bundle",
+      "issued_utc": "2026-12-03T00:00:00Z",
+      "nonce": "uibc-20261203-independent-run",
+      "nonces": {
+        "01-allow": "85a7691ea73c67a3aa804ebf95412d51",
+        "04-tampered": "83693c73bffe357f8940b360fc920b1b"
+      },
+      "sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
+      "what_signed_this_off": "before this file existed, a receipt copied out of TEMPLATE.json was accepted, because nothing in it had to have existed before the run. A challenge is issued once per bundle version, so a receipt made against an older bundle, a blind copy of the template, and a second copy of a receipt already spent are all distinguishable at the slot."
+    }
+  ],
+  "count": 2,
+  "per_case_nonce_rule": "sha256(challenge bytes + '|' + case name), first 32 hex",
+  "schema": "uibc-challenge-ledger/1"
+}

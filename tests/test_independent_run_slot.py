@@ -1,6 +1,7 @@
 """The chair has to stay empty until a person fills it - and the validator has to prove it."""
 
 import json
+import hashlib
 import shutil
 import sys
 import tempfile
@@ -102,6 +103,15 @@ def test_the_template_is_never_counted():
     assert (slot.SLOT / "TEMPLATE.json").is_file()
     assert all(p.name != "TEMPLATE.json" for p in slot._receipts(slot.SLOT))
     assert all(p.name != "CHALLENGE.json" for p in slot._receipts(slot.SLOT))
+    # and an issued invitation challenge is a shape handed out, not a run
+    assert all(not p.name.startswith("CHALLENGE") for p in slot._receipts(slot.SLOT))
+    assert (slot.SLOT / "CHALLENGE-invite-1.json").is_file()
+
+
+def _issued(path: Path, case: str) -> dict:
+    data = path.read_bytes()
+    return {"file": path.name, "sha256": hashlib.sha256(data).hexdigest(),
+            "nonce": hashlib.sha256(data + b"|" + case.encode("utf-8")).hexdigest()[:32]}
 
 
 def test_a_receipt_that_never_opened_the_bundle_is_refused():
@@ -131,6 +141,60 @@ def test_one_challenge_counts_one_run_per_case():
         assert "was already spent" in built["receipts_refused"][0]["why"]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_a_challenge_that_was_never_issued_is_refused():
+    # the ledger, not a shape: a well-formed value with a digest nobody issued has nothing to match
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        made_up = b"a challenge that was never issued"
+        doc = {"file": "made-up.json",
+               "sha256": hashlib.sha256(made_up).hexdigest(),
+               "nonce": hashlib.sha256(made_up + b"|01-allow").hexdigest()[:32]}
+        _write(tmp, "made-up.json", {"name": "A", "attestation": "self-declared"}, challenge=doc)
+        built = slot.build(tmp)
+        assert built["receipts_accepted"] == 0
+        assert "was never issued" in built["receipts_refused"][0]["why"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_an_issued_invitation_challenge_buys_its_own_run():
+    # two invitations, two values: spending one does not spend the other
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        invite = _issued(slot.SLOT / "CHALLENGE-invite-1.json", "01-allow")
+        _write(tmp, "a-bundle.json", {"name": "A", "attestation": "self-declared"})
+        _write(tmp, "b-invited.json", {"name": "B", "attestation": "self-declared"}, challenge=invite)
+        _write(tmp, "c-invited-again.json", {"name": "C", "attestation": "self-declared"}, challenge=invite)
+        built = slot.build(tmp)
+        assert built["receipts_accepted"] == 2
+        assert built["challenge"]["consumed"] == ["bundle", "invite-1"]
+        refused = {r["file"]: r["why"] for r in built["receipts_refused"]}
+        assert "invite-1" in refused["c-invited-again.json"]
+        assert "already spent" in refused["c-invited-again.json"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_ledger_is_rebuilt_from_the_challenge_files():
+    import issue_challenge  # noqa: PLC0415
+
+    assert issue_challenge.build() == json.loads(
+        (ROOT / "docs" / "independent-run-challenges.json").read_text(encoding="utf-8"))
+    assert issue_challenge.render_md(issue_challenge.build()) == (
+        ROOT / "docs" / "CHALLENGE-LEDGER.md").read_text(encoding="utf-8")
+    # every challenge file in the directory is in it, and no invented entry is
+    ids = {e["id"] for e in issue_challenge.build()["challenges"]}
+    assert ids == {issue_challenge.challenge_id(p) for p in issue_challenge.challenge_files()}
+    assert "bundle" in ids and "invite-1" in ids
+
+
+def test_the_bundle_ships_the_bundle_challenge_and_no_invitation():
+    # an invitation challenge is handed to a person, not shipped to everybody
+    bundle = ROOT / "docs" / "outsider-bundle"
+    assert (bundle / "CHALLENGE.json").is_file()
+    assert not list(bundle.glob("CHALLENGE-*.json"))
 
 
 def test_upkeep_schema_and_cases_are_declared():

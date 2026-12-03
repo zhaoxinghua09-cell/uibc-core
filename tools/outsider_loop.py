@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ZIP = ROOT / "docs" / "outsider-bundle.zip"
 JSON_OUT = ROOT / "docs" / "outsider-loop.json"
 MD_OUT = ROOT / "docs" / "OUTSIDER-LOOP.md"
+INVITE_CHALLENGE = ROOT / "docs" / "independent-runs" / "CHALLENGE-invite-1.json"
 
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -42,16 +43,20 @@ from lfwrite import write_lf  # noqa: E402
 import independent_run_slot as slot  # noqa: E402
 
 
-def _run_verify(work: Path, case: str, out: str, name: str) -> dict:
+def _run_verify(work: Path, case: str, out: str, name: str, challenge: str | None = None) -> dict:
+    cmd = [sys.executable, "verify.py", "--case", "cases/%s" % case, "--out", out,
+           "--runner-name", name, "--runner-org", "(this repository)"]
+    if challenge:
+        cmd += ["--challenge", challenge]
     proc = subprocess.run(
-        [sys.executable, "verify.py", "--case", "cases/%s" % case, "--out", out,
-         "--runner-name", name, "--runner-org", "(this repository)"],
+        cmd,
         cwd=str(work), capture_output=True, text=True, timeout=120,
         env={**os.environ, "PYTHONPATH": "", "PYTHONDONTWRITEBYTECODE": "1"},
     )
     receipt = json.loads((work / out).read_text(encoding="utf-8"))
     return {"case": case, "exit_code": proc.returncode, "verdict": receipt["result"]["verdict"],
             "agrees_with_expected": receipt["agrees_with_expected"], "path": out,
+            "challenge_file": (receipt.get("challenge") or {}).get("file"),
             "stdout_tail": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""}
 
 
@@ -107,6 +112,42 @@ def build() -> dict:
             replayed = slot.build(replay_dir)
         finally:
             shutil.rmtree(replay_dir, ignore_errors=True)
+        # a challenge nobody issued: a well-formed file with a digest that is not in the ledger
+        unissued_doc = dict(fabricated)
+        unissued_doc["challenge"] = {
+            "file": "CHALLENGE-made-up.json",
+            "sha256": hashlib.sha256(b"a challenge that was never issued").hexdigest(),
+            "nonce": hashlib.sha256(b"a challenge that was never issued" + b"|01-allow").hexdigest()[:32],
+        }
+        (work / "fabricated-unissued.json").write_text(json.dumps(unissued_doc), encoding="utf-8")
+        unissued = slot._validate(work / "fabricated-unissued.json")
+        # an invitation challenge, passed with --challenge, on the same case
+        invite_run = None
+        invite = None
+        if INVITE_CHALLENGE.is_file():
+            shutil.copyfile(INVITE_CHALLENGE, work / INVITE_CHALLENGE.name)
+            invite_run = _run_verify(work, "01-allow", "invite-receipt.json", "Invited (us)",
+                                     challenge=INVITE_CHALLENGE.name)
+            invite = slot._validate(work / invite_run["path"])
+        # both challenges counted side by side: one bundle challenge, one invitation
+        parallel_dir = Path(tempfile.mkdtemp())
+        try:
+            shutil.copyfile(work / runs[0]["path"], parallel_dir / "bundle-challenge.json")
+            if invite_run:
+                shutil.copyfile(work / invite_run["path"], parallel_dir / "invite-challenge.json")
+            parallel = slot.build(parallel_dir)
+        finally:
+            shutil.rmtree(parallel_dir, ignore_errors=True)
+        # and a second copy of the invitation's run
+        invite_replay = None
+        if invite_run:
+            inj_dir = Path(tempfile.mkdtemp())
+            try:
+                shutil.copyfile(work / invite_run["path"], inj_dir / "a-first.json")
+                shutil.copyfile(work / invite_run["path"], inj_dir / "b-second-copy.json")
+                invite_replay = slot.build(inj_dir)
+            finally:
+                shutil.rmtree(inj_dir, ignore_errors=True)
         return {
             "bundle": "docs/outsider-bundle.zip",
             "runs": runs,
@@ -140,13 +181,48 @@ def build() -> dict:
                 "meaning": ("one challenge buys one counted run per case; a second copy is refused "
                             "instead of being stacked on the first"),
             },
+            "unissued_challenge_probe": {
+                "attempted": ("the same hand-typed receipt carrying a well-formed challenge whose "
+                              "digest was never issued"),
+                "accepted": unissued["accepted"],
+                "why": unissued.get("why"),
+                "meaning": ("the value has to appear in the ledger of issued challenges; a shape that "
+                            "looks right is not enough"),
+            },
+            "invitation_probe": {
+                "attempted": ("the same case, once with the challenge inside the bundle and once with "
+                              "CHALLENGE-invite-1.json passed by --challenge"),
+                "invite_accepted": None if invite is None else invite["accepted"],
+                "invite_challenge_file": None if invite_run is None else invite_run["challenge_file"],
+                "both_counted": parallel["receipts_accepted"],
+                "meaning": ("two people can be invited at once without sharing a value: each challenge "
+                            "buys its own counted run, and the ledger says which ones were spent"),
+            },
+            "invitation_replay": {
+                "attempted": "the invitation's run written into the slot twice",
+                "receipts_accepted": None if invite_replay is None else invite_replay["receipts_accepted"],
+                "refused": [] if invite_replay is None else [r["why"] for r in invite_replay["receipts_refused"]],
+            },
+            "challenge_ledger": {
+                "issued": len(slot.ledger_entries()),
+                "spent_by_this_run": sorted({j["challenge_id"] for j in judged if j["accepted"]}),
+                "unissued_challenge_refused": unissued["accepted"] is False,
+                "two_challenges_two_runs": parallel["receipts_accepted"] == 2,
+                "meaning": ("how many values were issued before this run, which this run spent, and "
+                            "whether a value that was never issued is refused"),
+            },
             "loop_closed": (
                 all(r["agrees_with_expected"] for r in runs)
                 and all(j["accepted"] for j in judged)
                 and ours["accepted"] is False
                 and anon["accepted"] is False
                 and fake["accepted"] is False
+                and fake2["accepted"] is True
                 and replayed["receipts_accepted"] == 1
+                and unissued["accepted"] is False
+                and (invite is None or (invite["accepted"] is True
+                                        and parallel["receipts_accepted"] == 2
+                                        and invite_replay["receipts_accepted"] == 1))
             ),
             "what_this_is": (
                 "The bundle's own output fed to the slot, run by us. It shows the two halves fit "
@@ -197,6 +273,21 @@ def render_md(doc: dict) -> str:
         replay["attempted"], replay["receipts_accepted"],
         "the second copy refused" if replay["refused"] else "nothing refused"))
     out.append("")
+    unissued = doc["unissued_challenge_probe"]
+    out.append("- %s -> **%s**. %s." % (
+        unissued["attempted"], "accepted" if unissued["accepted"] else "refused", unissued["meaning"]))
+    out.append("")
+    invitation = doc["invitation_probe"]
+    if invitation["invite_accepted"] is not None:
+        out.append("- %s -> invitation **%s** (`%s`), both side by side **%d counted**. %s." % (
+            invitation["attempted"],
+            "accepted" if invitation["invite_accepted"] else "refused",
+            invitation["invite_challenge_file"],
+            invitation["both_counted"], invitation["meaning"]))
+        rep = doc["invitation_replay"]
+        out.append("- %s -> **%s counted**." % (
+            rep["attempted"], rep["receipts_accepted"]))
+        out.append("")
     out.append("## What this does and does not establish")
     out.append("")
     out.append(doc["what_this_is"])

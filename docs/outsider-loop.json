@@ -1,5 +1,14 @@
 {
   "bundle": "docs/outsider-bundle.zip",
+  "challenge_ledger": {
+    "issued": 2,
+    "meaning": "how many values were issued before this run, which this run spent, and whether a value that was never issued is refused",
+    "spent_by_this_run": [
+      "bundle"
+    ],
+    "two_challenges_two_runs": true,
+    "unissued_challenge_refused": true
+  },
   "challenge_probe": {
     "accepted": true,
     "attempted": "the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle and echoing the nonce it derives",
@@ -9,7 +18,21 @@
     "accepted": false,
     "attempted": "the receipt's fields copied out by hand, nothing run",
     "meaning": "a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed",
-    "why": "the receipt does not echo the open challenge (challenge.sha256=None, open challenge='791c4c636be15045')"
+    "why": "the receipt echoes a challenge that was never issued (challenge.sha256=None) - the ledger at docs/independent-run-challenges.json has no such digest"
+  },
+  "invitation_probe": {
+    "attempted": "the same case, once with the challenge inside the bundle and once with CHALLENGE-invite-1.json passed by --challenge",
+    "both_counted": 2,
+    "invite_accepted": true,
+    "invite_challenge_file": "CHALLENGE-invite-1.json",
+    "meaning": "two people can be invited at once without sharing a value: each challenge buys its own counted run, and the ledger says which ones were spent"
+  },
+  "invitation_replay": {
+    "attempted": "the invitation's run written into the slot twice",
+    "receipts_accepted": 1,
+    "refused": [
+      "challenge 'invite-1' was already spent on case '01-allow' by another receipt - this is a second copy of a run, not a second run"
+    ]
   },
   "loop_closed": true,
   "our_own_dry_run": {
@@ -21,13 +44,14 @@
     "meaning": "one challenge buys one counted run per case; a second copy is refused instead of being stacked on the first",
     "receipts_accepted": 1,
     "refused": [
-      "the challenge for case '01-allow' was already spent by another receipt - this is a second copy of a run, not a second run"
+      "challenge 'bundle' was already spent on case '01-allow' by another receipt - this is a second copy of a run, not a second run"
     ]
   },
   "runs": [
     {
       "agrees_with_expected": true,
       "case": "01-allow",
+      "challenge_file": "CHALLENGE.json",
       "exit_code": 0,
       "path": "allow-receipt.json",
       "stdout_tail": "01-allow -> valid (expected valid, agrees True)",
@@ -36,6 +60,7 @@
     {
       "agrees_with_expected": true,
       "case": "04-tampered",
+      "challenge_file": "CHALLENGE.json",
       "exit_code": 0,
       "path": "tampered-receipt.json",
       "stdout_tail": "04-tampered -> invalid (expected invalid, agrees True)",
@@ -56,6 +81,12 @@
       "verified_by_us": false
     }
   ],
+  "unissued_challenge_probe": {
+    "accepted": false,
+    "attempted": "the same hand-typed receipt carrying a well-formed challenge whose digest was never issued",
+    "meaning": "the value has to appear in the ledger of issued challenges; a shape that looks right is not enough",
+    "why": "the receipt echoes a challenge that was never issued (challenge.sha256='eb0713cfbe1c2199017d2f67f715385989d6987d3924b2964aeecd7499c8f5e7') - the ledger at docs/independent-run-challenges.json has no such digest"
+  },
   "unnamed_run": {
     "accepted": false,
     "why": "the receipt does not name who ran it (name='unidentified', attestation='unidentified')"

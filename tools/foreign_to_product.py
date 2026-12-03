@@ -269,10 +269,22 @@ ROUNDS = (
         "kind": "challenge_boundary",
         "reading": "docs/independent-run-slot.json",
         "claims": (
-            ("challenge_issued", ("challenge", "sha256")),
+            ("challenge_issued", ("challenge", "bundle_challenge", "sha256")),
             ("one_receipt_per_case", ("challenge", "one_receipt_per_case")),
             ("receipts_accepted", ("receipts_accepted",)),
             ("occupied", ("occupied",)),
+        ),
+    },
+    {
+        "round": 125,
+        "corpus": "the ledger of issued challenges and the invitation that carries one",
+        "kind": "challenge_ledger",
+        "reading": "docs/outsider-loop.json",
+        "claims": (
+            ("issued", ("challenge_ledger", "issued")),
+            ("spent_by_this_run", ("challenge_ledger", "spent_by_this_run")),
+            ("unissued_challenge_refused", ("challenge_ledger", "unissued_challenge_refused")),
+            ("two_challenges_two_runs", ("challenge_ledger", "two_challenges_two_runs")),
         ),
     },
 )

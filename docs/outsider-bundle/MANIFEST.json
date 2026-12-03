@@ -2,8 +2,8 @@
   "file_count": 17,
   "files": {
     "CHALLENGE.json": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
-    "MANIFEST.json": "7357e386ed087db5642c7c8802a1c082645877dd19b4c1e736a019be0bed3aa6",
-    "README.md": "0300545449a2113884050da5a04b4222b712394a981c2130f4681e9447a9ac07",
+    "MANIFEST.json": "c9921a1f7b3198e916298274aadcc52fd8968cde00ed84d8c265a2735a47eaf9",
+    "README.md": "409f74d721b856c8ddc4349de6dcdb9acf98c6a6f8004e1f70828d2052b686c2",
     "cases/01-allow/expected.json": "e6a1d7f1a7d939884c446368e6af4ed71925540d95bc71441c22585b13ef7265",
     "cases/01-allow/public-key.b64": "d64109d13d11f32488ee8ad83dbfd3c604d1c5a881863f37d84902411d8497cc",
     "cases/01-allow/receipt.json": "889855dc9fcebdb642bd7e0f369651015781b4c004227aef510feb1fb7cb4361",
@@ -17,7 +17,7 @@
     "requirements.txt": "e694c9f1e9be3eab5524d866c26eb518df953b371ea708a174e200f22e623c07",
     "run.ps1": "102b723422122f7f478a6c376fd370f75587d232ad55f09f0db223605632be0a",
     "run.sh": "9796861dac12e750b48b46279029b4ac6b266e2c1b65f4526e9833b64a592f4d",
-    "verify.py": "1a78b586a7abe14ac566c0251bdf4a46c7c7397f8bbfb4be02121c7596b37a7d"
+    "verify.py": "a0c4a90da3f96a9836a4de4ae385710764d4d299a5a115c2a264b09d1775a75d"
   },
   "manifest_self_excluded": true
 }

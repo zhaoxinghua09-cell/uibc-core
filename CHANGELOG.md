@@ -1,3 +1,14 @@
+## 未发布 — 2026-12-3（挑战从「每版包一枚」改成「每次邀请一枚」，并记下发出与花掉）
+
+- **上一轮的挑战只有一个**：包里的 `CHALLENGE.json` 是这一版包的，所有回执都对着它。这对一版包够用，对邀请不够用——两个人同时被邀请时没法各给一枚，也没法说「这枚是周二发出、周二花掉的」。
+- **新增挑战台账** `docs/independent-run-challenges.json`（`schema=uibc-challenge-ledger/1`），由 `tools/issue_challenge.py` 从 `docs/independent-runs/CHALLENGE*.json` 逐字节算出来：每枚的 `id`、文件、摘要、发出日期、及两个案例各自的派生 nonce。**台账里没有的摘要，槽位一律拒收**——回执要回显一枚「真被发出过」的挑战，而不是一个形状对的数。
+- **发一枚邀请挑战**：`CHALLENGE-invite-1.json`（`issued_utc=2026-12-03T00:00:00Z`），`verify.py` 新增 `--challenge` 参数，收到邀请的人把它传进去，回执的 `challenge.file` 就会写这枚的名字（而不是默认的 `CHALLENGE.json`）。包本身**只发这一版包的那一枚**，邀请挑战是发给某个人的，不随包给所有人。
+- **槽位从「一个值」变成「一本账」**：计数键从 `(nonce, case)` 改成 `(challenge_id, case)`，输出多了 `issued / consumed / open`；同一枚挑战被第二张回执再兑一次，拒收语里点名是哪一枚（`challenge 'invite-1' was already spent on case '01-allow' ...`）。
+- **四个新探针实测**（`docs/outsider-loop.json`，`--check` 离线复跑）：① 一个形状完整、摘要却没人发出过的挑战 → **拒收**（`was never issued`）；② 同一案例，一枚包内挑战 + 一枚邀请挑战 → **两张都计**（`both_counted=2`）；③ 邀请那枚的第二份拷贝 → **只计 1**；④ 台账记下这一轮花了哪枚（`spent_by_this_run=["bundle"]`，邀请那枚留着没花）。
+- **包重发**：`verify.py` 与 README 改了（多 `--challenge` 与一段「如果你收到挑战文件」），zip sha256 由 `05481fa7…` 变为 `731b5841…`，`file_count=17` 不变、`selfcheck` 仍两案如约。
+- **限度照写**：一枚挑战是「运行之前就存在、且只兑一次」的凭据，不是执行证明；读得到台账的人仍能自己算 nonce 再手打，`challenge_probe` 那条剩余边界没有变。
+- **测试**：`tests/test_independent_run_slot.py` 新增「没人发出的挑战被拒」「邀请挑战兑自己那次运行、且两口并行各计一张」「台账由挑战文件重建、目录里每枚都在账上」「包里只有包的那一枚、不带邀请那枚」；`tests/test_outsider_loop.py` 新增「没人发出的挑战」「两份邀请两次运行」「台账记下本轮花了哪枚」；四文件 57 条全过。
+
 ## 未发布 — 2026-12-3（发一个挑战：手抄的回执被拒收，并把剩下那道边界量出来）
 
 - **上一轮量出的洞：一张照模板抄的回执能被收下**。根因不是校验不严，是回执里的每个字段都在公开处——抄一遍即可。这一轮给包**发一个挑战**：`docs/independent-runs/CHALLENGE.json` 随包发（同一份字节被槽位读取，靠 sha256 对齐），`verify.py` 回声它的摘要与按案例派生的 `nonce`。

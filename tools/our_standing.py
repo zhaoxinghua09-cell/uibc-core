@@ -93,6 +93,8 @@ def _independent_receipts() -> dict:
     board_says = "same_operator_dry_run" in board.read_text(encoding="utf-8", errors="ignore") if board.is_file() else False
     slot = ROOT / "docs" / "independent-run-slot.json"
     slot_doc = json.loads(slot.read_text(encoding="utf-8")) if slot.is_file() else {}
+    chal = slot_doc.get("challenge") or {}
+    bundle_chal = chal.get("bundle_challenge") or {}
     return {
         "self_run_receipts": len(receipts),
         "independent_party_runs": 0,
@@ -100,7 +102,9 @@ def _independent_receipts() -> dict:
             "receipts_accepted": slot_doc.get("receipts_accepted", 0),
             "occupied": slot_doc.get("occupied", False),
             "status": "accepted_self_declared" if slot_doc.get("occupied") else "open",
-            "challenge_sha256": (slot_doc.get("challenge") or {}).get("sha256", ""),
+            "challenge_sha256": bundle_chal.get("sha256", ""),
+            "challenges_issued": chal.get("issued", 0),
+            "challenges_consumed": chal.get("consumed", []),
         },
         "board_labels_them": ("same_operator_dry_run" if board_says else
                               "nothing on the board; the receipt names the machine and the "
@@ -292,8 +296,10 @@ def render_md(doc: dict) -> str:
                      doc["ours"]["independent_data"]["board_labels_them"],
                      slot["status"], slot["receipts_accepted"]))
     if slot.get("challenge_sha256"):
-        lines.append("- receipt challenge: open (`%s`), one counted run per case - a copy typed out of "
-                     "the template, or a second copy of a receipt already counted, is refused" % (
+        lines.append("- receipt challenges: %d issued, %d spent (`%s` open), one counted run per "
+                     "challenge per case - a value nobody issued, a copy typed out of the template, or a "
+                     "second copy of a receipt already counted, is refused" % (
+                         slot["challenges_issued"], len(slot["challenges_consumed"]),
                          slot["challenge_sha256"][:16]))
     lines.append("")
     lines.append("The rule this page is built on: %s" % doc["rule"])

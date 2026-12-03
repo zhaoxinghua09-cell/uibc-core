@@ -40,8 +40,28 @@ MD_OUT = ROOT / "docs" / "INDEPENDENT-RUN-SLOT.md"
 SCHEMA = "uibc-outsider-receipt/1"
 MANIFEST = ROOT / "docs" / "outsider-bundle" / "MANIFEST.json"
 CHALLENGE = SLOT / "CHALLENGE.json"
+LEDGER = ROOT / "docs" / "independent-run-challenges.json"
 KNOWN_CASES = {"01-allow": "valid", "04-tampered": "invalid"}
 OUR_OWN_LABELS = {"same_operator_dry_run", "unidentified", ""}
+
+
+def ledger_entries() -> list[dict]:
+    """The challenges that were actually issued upstream, by `tools/issue_challenge.py`."""
+    if not LEDGER.is_file():
+        return []
+    try:
+        return json.loads(LEDGER.read_text(encoding="utf-8")).get("challenges", [])
+    except ValueError:
+        return []
+
+
+def _entry_for(sha: str, case: str) -> dict | None:
+    if not sha:
+        return None
+    for entry in ledger_entries():
+        if entry.get("sha256") == sha:
+            return entry if case in (entry.get("nonces") or {}) else None
+    return None
 
 
 def challenge_bytes() -> bytes:
@@ -54,7 +74,7 @@ def challenge_sha256() -> str:
 
 
 def expected_nonce(case: str) -> str:
-    """The value a receipt has to echo for this case, derived from the open challenge."""
+    """The value a receipt has to echo for this case, derived from the bundle's challenge."""
     data = challenge_bytes()
     if not data:
         return ""
@@ -62,11 +82,13 @@ def expected_nonce(case: str) -> str:
 
 
 def _receipts(slot: Path) -> list[Path]:
-    """Receipts only. `TEMPLATE.json` and the open `CHALLENGE.json` are shapes, not runs."""
+    """Receipts only. `TEMPLATE.json`, the bundle's `CHALLENGE.json` and the issued
+    `CHALLENGE-*.json` files are shapes, not runs."""
     if not slot.is_dir():
         return []
-    shapes = {"TEMPLATE.json", "CHALLENGE.json", "README.md"}
-    return sorted(p for p in slot.glob("*.json") if p.name not in shapes)
+    shapes = {"TEMPLATE.json", "README.md"}
+    return sorted(p for p in slot.glob("*.json")
+                  if p.name not in shapes and not p.name.startswith("CHALLENGE"))
 
 
 def _manifest_sha256() -> str:
@@ -96,14 +118,16 @@ def _validate(path: Path) -> dict:
                 "why": "the receipt does not say which bundle it came from (bundle.manifest_sha256=%r, "
                        "this bundle=%r)" % (digest, _manifest_sha256()[:16])}
     chal = doc.get("challenge") if isinstance(doc.get("challenge"), dict) else {}
-    if not chal.get("sha256") or chal.get("sha256") != challenge_sha256():
+    entry = _entry_for(chal.get("sha256"), case)
+    if entry is None:
         return {"file": path.name, "accepted": False,
-                "why": "the receipt does not echo the open challenge (challenge.sha256=%r, open challenge=%r)"
-                       % (chal.get("sha256"), challenge_sha256()[:16])}
-    if chal.get("nonce") != expected_nonce(case):
+                "why": "the receipt echoes a challenge that was never issued (challenge.sha256=%r) - "
+                       "the ledger at docs/independent-run-challenges.json has no such digest"
+                       % (chal.get("sha256"),)}
+    if chal.get("nonce") != entry["nonces"][case]:
         return {"file": path.name, "accepted": False,
-                "why": "challenge.nonce %r is not the one issued for case %r (%r)"
-                       % (chal.get("nonce"), case, expected_nonce(case))}
+                "why": "challenge.nonce %r is not the one derived for case %r under challenge %r (%r)"
+                       % (chal.get("nonce"), case, entry.get("id"), entry["nonces"][case])}
     if verdict != KNOWN_CASES[case] or doc.get("agrees_with_expected") is not True:
         return {"file": path.name, "accepted": False,
                 "why": "verdict %r does not agree with the case's expected %r" % (verdict, KNOWN_CASES[case])}
@@ -115,6 +139,7 @@ def _validate(path: Path) -> dict:
                    "run_at_utc": runner.get("run_at_utc", "")},
         "case": case,
         "verdict": verdict,
+        "challenge_id": entry.get("id"),
         "challenge_nonce": chal.get("nonce"),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "verified_by_us": False,
@@ -131,17 +156,20 @@ def build(slot: Path | None = None) -> dict:
     spent: set = set()
     kept = []
     for row in rows:
-        key = (row.get("challenge_nonce"), row.get("case"))
+        key = (row.get("challenge_id"), row.get("case"))
         if row["accepted"] and key in spent:
             kept.append({"file": row["file"], "accepted": False,
-                         "why": "the challenge for case %r was already spent by another receipt - "
-                                "this is a second copy of a run, not a second run" % (row.get("case"),)})
+                         "why": "challenge %r was already spent on case %r by another receipt - "
+                                "this is a second copy of a run, not a second run"
+                                % (row.get("challenge_id"), row.get("case"))})
             continue
         if row["accepted"]:
             spent.add(key)
         kept.append(row)
     rows = kept
     accepted = [r for r in rows if r["accepted"]]
+    entries = ledger_entries()
+    consumed = sorted({r["challenge_id"] for r in accepted})
     return {
         "slot": "docs/independent-runs",
         "slots": 1,
@@ -152,20 +180,27 @@ def build(slot: Path | None = None) -> dict:
         "accepted": accepted,
         "occupied": bool(accepted),
         "challenge": {
-            "path": "docs/independent-runs/CHALLENGE.json",
-            "sha256": challenge_sha256(),
-            "per_case_nonce": {case: expected_nonce(case) for case in sorted(KNOWN_CASES)},
+            "ledger": "docs/independent-run-challenges.json",
+            "issued": len(entries),
+            "consumed": consumed,
+            "open": [e.get("id") for e in entries if e.get("id") not in consumed],
+            "bundle_challenge": {
+                "path": "docs/independent-runs/CHALLENGE.json",
+                "sha256": challenge_sha256(),
+                "per_case_nonce": {case: expected_nonce(case) for case in sorted(KNOWN_CASES)},
+            },
             "one_receipt_per_case": True,
         },
         "acceptance_means": (
-            "the receipt names the bundle version it was made against, echoes the challenge that was "
-            "issued before the run, and agrees with the case it names"
+            "the receipt names the bundle version it was made against, echoes a challenge that appears in "
+            "the ledger (issued before the run, and not already spent on that case), and agrees with the "
+            "case it names"
         ),
         "acceptance_does_not_mean": (
-            "that we verified who ran it, or that a command actually ran - the manifest digest and the "
-            "challenge are both public, so a receipt that reads the bundle without executing it can "
-            "still pass. Copies that never read the bundle, and second copies of a receipt already "
-            "counted, are refused"
+            "that we verified who ran it, or that a command actually ran - the manifest digest and every "
+            "issued challenge are public, so a receipt that reads the bundle without executing it can "
+            "still pass. Copies that never read a bundle, values nobody issued, and second copies of a "
+            "receipt already counted, are refused"
         ),
         "invite": ["docs/INVITE-RECEIPT-BUNDLE.md", "docs/INVITE-RECEIPT-BUNDLE.zh-CN.md"],
         "limit": (
@@ -198,12 +233,16 @@ def render_md(doc: dict) -> str:
     out.append("4. `bundle.manifest_sha256` equal to the manifest of this bundle version (%s). "
                "`verify.py` writes it; a receipt made against an older or edited bundle is refused."
                % (_manifest_sha256()[:16] or "missing"))
-    out.append("5. `challenge.sha256` equal to the open challenge (%s), and `challenge.nonce` equal to "
-               "the one issued for that case. The challenge existed before the run, so a receipt copied "
-               "out of `TEMPLATE.json` - or one that never opened the bundle - has no value to put here."
-               % (challenge_sha256()[:16] or "missing"))
-    out.append("6. One receipt per challenge per case. A second copy of a receipt already counted is "
-               "refused; stacking copies does not add runs.")
+    out.append("5. `challenge.sha256` must be one that was **issued** - it has to appear in "
+               "`docs/independent-run-challenges.json` (the bundle's own is `%s`) - and "
+               "`challenge.nonce` must be the value derived for that case. A value nobody issued has "
+               "nothing to match, so a receipt typed out of `TEMPLATE.json`, or one that never opened "
+               "the bundle, is refused here." % (challenge_sha256()[:16] or "missing"))
+    out.append("6. One counted run per challenge per case. A second copy of a receipt already counted is "
+               "refused, and the ledger then says which challenges were spent: %d issued, %d spent, "
+               "%d never spent." % (
+                   doc["challenge"]["issued"], len(doc["challenge"]["consumed"]),
+                   doc["challenge"]["issued"] - len(doc["challenge"]["consumed"])))
     out.append("")
     if doc["receipts_refused"]:
         out.append("## Refused on arrival")

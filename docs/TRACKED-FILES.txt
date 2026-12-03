@@ -1108,6 +1108,7 @@ docs/CCS-V140-MUTATION.md
 docs/CCS-V140-REASON-PARITY.md
 docs/CCS-V140-RECEIPTS.md
 docs/CCS-V140-REPAIR.md
+docs/CHALLENGE-LEDGER.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
@@ -1993,7 +1994,9 @@ docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
+docs/independent-run-challenges.json
 docs/independent-run-slot.json
+docs/independent-runs/CHALLENGE-invite-1.json
 docs/independent-runs/CHALLENGE.json
 docs/independent-runs/README.md
 docs/independent-runs/TEMPLATE.json
@@ -3114,6 +3117,7 @@ tools/independent_run_slot.py
 tools/interop/README.md
 tools/interop/dsse_external_check.py
 tools/interop/intoto_receipt.py
+tools/issue_challenge.py
 tools/jcs.py
 tools/lab_manifest.py
 tools/latency_per_call.py

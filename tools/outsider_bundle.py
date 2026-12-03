@@ -189,20 +189,21 @@ def _bundle_identity() -> dict:
     return {"manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest()}
 
 
-def _challenge_identity(case_name: str):
+def _challenge_identity(case_name: str, path_text: str):
     """Echo the challenge that was issued before this run.
 
-    `CHALLENGE.json` ships beside the checker. It is public, so echoing it does not
-    prove that anything executed; what it does prove is that the receipt came from
-    this bundle version and not from a blind copy of the template or from a bundle
-    built before the challenge existed.
+    `CHALLENGE.json` ships beside the checker; an invitation may instead hand you a
+    `CHALLENGE-<id>.json`, which you pass with `--challenge`. Either way the value is
+    public: echoing it does not prove that anything executed. What it proves is that
+    the receipt was made against a value that existed before the run - not typed out
+    of the template, and not from a bundle built before a challenge existed.
     """
-    path = Path("CHALLENGE.json")
+    path = Path(path_text)
     if not path.is_file():
         return None
     data = path.read_bytes()
     return {
-        "file": "CHALLENGE.json",
+        "file": path.name,
         "sha256": hashlib.sha256(data).hexdigest(),
         "nonce": hashlib.sha256(data + b"|" + case_name.encode("utf-8")).hexdigest()[:32],
     }
@@ -214,6 +215,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--runner-name", default="")
     ap.add_argument("--runner-org", default="")
+    ap.add_argument("--challenge", default="CHALLENGE.json",
+                    help="the challenge file you were issued (default: the one in the bundle)")
     args = ap.parse_args()
     case_dir = Path(args.case)
     expected_path = case_dir / "expected.json"
@@ -235,7 +238,7 @@ def main() -> int:
         "agrees_with_expected": (result.get("verdict") == expected.get("verdict")
                                  if expected else None),
         "bundle": _bundle_identity(),
-        "challenge": _challenge_identity(case_dir.name),
+        "challenge": _challenge_identity(case_dir.name, args.challenge),
         "result": result,
     }
     Path(args.out).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -268,10 +271,14 @@ receipt records who ran it and which bundle version it was made against
 files beside each case, that is a finding - send the receipt back.
 
 Every receipt also echoes the challenge that ships as `CHALLENGE.json` beside the
-checker (`challenge.nonce`, derived per case). It is public - see it as a
-serial number for this bundle version, not as proof of execution: it tells the
-place your receipt lands that it came from this package and was not typed out of
-a template.
+checker (`challenge.sha256`, plus `challenge.nonce` derived per case). If you were
+sent a `CHALLENGE-<id>.json` with your invitation, pass it instead:
+
+    python verify.py --case cases/01-allow --out allow-receipt.json --challenge CHALLENGE-<id>.json ...
+
+It is public - see it as a serial number issued before your run, not as proof of
+execution: it tells the place your receipt lands that the value existed before the
+run and was not typed out of a template.
 
 What is checked: JCS canonicalisation of the receipt, the SHA-256 of the signing
 input, and the Ed25519 signature over it. What is **not** checked: the receipt's
@@ -423,6 +430,7 @@ def build() -> dict:
         "runner_fields": ["name", "org", "machine", "os", "python", "run_at_utc", "attestation"],
         "challenge": {
             "file": "CHALLENGE.json",
+            "ledger": "docs/independent-run-challenges.json",
             "sha256": hashlib.sha256(CHALLENGE_SRC.read_bytes()).hexdigest(),
             "one_receipt_per_case": True,
             "why": (

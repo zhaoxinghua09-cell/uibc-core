@@ -16,6 +16,7 @@
 - **包重发**：`file_count=17`（多 `CHALLENGE.json`），zip sha256 `05481fa7…`，`selfcheck` 仍两案如约、且这次还检查「回执确实回显了挑战」。
 - **槽位与站位页**：`docs/independent-run-slot.json` 多了 `challenge` 块（路径、摘要、每案例派生 nonce）；`slots=1`、`receipts_found=0`、`receipts_accepted=0`、`occupied=false` 不变——**椅子还是空的**，`independent_party_runs` 仍是 0。
 - **说清收窄了什么、没说什么**：收窄的是「从没打开过这个包的回执」与「同一张回执的第二份拷贝」；**没有**因此获得识别伪造的能力——读代码的人仍能自己算出挑战并手打一张，这条写进 `challenge_probe.meaning` 与站位页。
+- **本轮自己弄红过一次 CI，原因写下来**：在 Windows 上生成读数时，`Path.write_text` 的文本模式把 `\n` 翻成 `\r\n`，于是写在仓里的 zip 摘要是「CRLF 版」的，CI 从 LF 检出重建得到另一个 zip，判它过期。新增 `tools/lfwrite.py`（`write_bytes` + `\r\n→\n`），包、槽位、闭环、站位、迁移台账五个生成器的写盘全走它；加一条测试**在 Windows 上也要求生成的包里没有一个 CRLF 字节**——这条测试就是「下次再犯会当场红」的那条。
 
 ## 未发布 — 2026-12-3（补推之后 CI 的 lint 红了：两个未用导入，真的修掉）
 

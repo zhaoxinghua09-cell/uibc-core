@@ -38,6 +38,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+from lfwrite import write_lf  # noqa: E402
+
 import ccs_v140_receipts_crossrun as v140  # noqa: E402
 
 BUNDLE_DIR = ROOT / "docs" / "outsider-bundle"
@@ -293,6 +295,17 @@ python verify.py --case cases/04-tampered --out tampered-receipt.json $args
 """
 
 
+def _write_lf(path: Path, text: str) -> None:
+    """Write text with LF endings on every platform.
+
+    The templates below are string literals in this file, so a Windows checkout that
+    turns this file's newlines into CRLF would otherwise bake CRLF into the bundle and
+    the zip, and CI - which builds from LF - would then disagree about the archive
+    digest. Same bytes on both, or the digest means nothing.
+    """
+    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+
+
 def _copy_case(name: str, receipt_rel: str, signing_rel: str, expected_valid: bool) -> dict:
     case_dir = BUNDLE_DIR / "cases" / name
     case_dir.mkdir(parents=True, exist_ok=True)
@@ -306,9 +319,8 @@ def _copy_case(name: str, receipt_rel: str, signing_rel: str, expected_valid: bo
             if (base / filename).exists():
                 shutil.copyfile(base / filename, case_dir / filename)
                 break
-    (case_dir / "expected.json").write_text(
-        json.dumps({"verdict": "valid" if expected_valid else "invalid"}, indent=2) + "\n",
-        encoding="utf-8")
+    _write_lf(case_dir / "expected.json",
+              json.dumps({"verdict": "valid" if expected_valid else "invalid"}, indent=2) + "\n")
     return {"case": name, "expected_verdict": "valid" if expected_valid else "invalid",
             "files": sorted(p.name for p in case_dir.iterdir())}
 
@@ -373,24 +385,22 @@ def build() -> dict:
     if BUNDLE_DIR.exists():
         shutil.rmtree(BUNDLE_DIR)
     (BUNDLE_DIR / "cases").mkdir(parents=True)
-    (BUNDLE_DIR / "verify.py").write_text(VERIFY_PY, encoding="utf-8")
-    (BUNDLE_DIR / "README.md").write_text(README, encoding="utf-8")
-    (BUNDLE_DIR / "requirements.txt").write_text(REQUIREMENTS, encoding="utf-8")
-    (BUNDLE_DIR / "run.sh").write_text(RUN_SH, encoding="utf-8")
-    (BUNDLE_DIR / "run.ps1").write_text(RUN_PS1, encoding="utf-8")
+    _write_lf(BUNDLE_DIR / "verify.py", VERIFY_PY)
+    _write_lf(BUNDLE_DIR / "README.md", README)
+    _write_lf(BUNDLE_DIR / "requirements.txt", REQUIREMENTS)
+    _write_lf(BUNDLE_DIR / "run.sh", RUN_SH)
+    _write_lf(BUNDLE_DIR / "run.ps1", RUN_PS1)
     # The challenge is issued before the run and ships inside the bundle, so `verify.py`
     # can echo a value that did not exist in any earlier bundle and is not sitting in the
     # template. One file, one canonical copy: the slot reads the same bytes we ship.
     shutil.copyfile(CHALLENGE_SRC, BUNDLE_DIR / "CHALLENGE.json")
     cases = [_copy_case(*spec) for spec in CASES]
     manifest = _manifest()
-    (BUNDLE_DIR / "MANIFEST.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _write_lf(BUNDLE_DIR / "MANIFEST.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     # the manifest is written after it is taken; take it again so it includes nothing stale
     manifest = _manifest()
-    (BUNDLE_DIR / "MANIFEST.json").write_text(
-        json.dumps(dict(manifest, manifest_self_excluded=True), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8")
+    _write_lf(BUNDLE_DIR / "MANIFEST.json",
+              json.dumps(dict(manifest, manifest_self_excluded=True), indent=2, sort_keys=True) + "\n")
     zipped = _zip()
     check = _selfcheck()
     return {
@@ -493,8 +503,8 @@ def main() -> int:
     args = ap.parse_args()
     doc = build()
     if args.write:
-        JSON_OUT.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        MD_OUT.write_text(render_md(doc), encoding="utf-8")
+        write_lf(JSON_OUT, json.dumps(doc, indent=2, sort_keys=True) + "\n")
+        write_lf(MD_OUT, render_md(doc))
         print("written: %s, %s, %s" % (JSON_OUT.name, MD_OUT.name, ZIP_OUT.name))
     if args.check:
         ok = json.loads(JSON_OUT.read_text(encoding="utf-8")) == doc

@@ -474,7 +474,7 @@
       "kind": "outsider_bundle",
       "landed_in_product": false,
       "reading": "docs/outsider-bundle.json",
-      "reading_sha256": "11b253ff372f4aac6bf96b9288a32dc91308f34921755210fd57f0ddd9f97a21",
+      "reading_sha256": "2a5cc02af248327adc067353bc2f9013d65136b34a1383cb97a5a3cb8f1dacbe",
       "round": 118
     },
     {
@@ -500,7 +500,7 @@
       "kind": "outsider_receipt_slot",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "8f0b559841a9b1d168cd6d80336284083cb83fa9a498b5c28b2c35be7d7716b1",
+      "reading_sha256": "98346e48b7a772a286205e6ebbd36599685fe163d84982a48bfbf6e67d307692",
       "round": 119
     },
     {
@@ -539,7 +539,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "48e42b592438478bb5cfe5172ce256444282e5612aa3c08fad2cfab2bd5368ba",
+      "reading_sha256": "dccef16b8f5aff38030076f8016a669b18719e5ed288a24cc72509abe20f42dc",
       "round": 120
     },
     {
@@ -557,7 +557,7 @@
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "48e42b592438478bb5cfe5172ce256444282e5612aa3c08fad2cfab2bd5368ba",
+      "reading_sha256": "dccef16b8f5aff38030076f8016a669b18719e5ed288a24cc72509abe20f42dc",
       "round": 121
     },
     {
@@ -643,7 +643,7 @@
       "kind": "challenge_boundary",
       "landed_in_product": false,
       "reading": "docs/independent-run-slot.json",
-      "reading_sha256": "8f0b559841a9b1d168cd6d80336284083cb83fa9a498b5c28b2c35be7d7716b1",
+      "reading_sha256": "98346e48b7a772a286205e6ebbd36599685fe163d84982a48bfbf6e67d307692",
       "round": 124
     }
   ],

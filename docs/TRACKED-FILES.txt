@@ -3119,6 +3119,7 @@ tools/lab_manifest.py
 tools/latency_per_call.py
 tools/latency_probe.py
 tools/lens_review.py
+tools/lfwrite.py
 tools/lgd_eval.py
 tools/make_bid_fixture.py
 tools/make_release_bundle.py

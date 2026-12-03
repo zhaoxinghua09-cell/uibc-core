@@ -2,22 +2,22 @@
   "file_count": 17,
   "files": {
     "CHALLENGE.json": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb",
-    "MANIFEST.json": "641918411052e13c3354c7ff744f61ea208a855226777eaccad0636825ecdbfb",
-    "README.md": "e8c139fe80283d9ac6e7a951e5e0e30b2a061a87846dcd2ca96ba213bde66b59",
-    "cases/01-allow/expected.json": "c48f1017f1204172948eb648b22b18bad64f1d06ed207743989a7cb9e002ca8a",
+    "MANIFEST.json": "7357e386ed087db5642c7c8802a1c082645877dd19b4c1e736a019be0bed3aa6",
+    "README.md": "0300545449a2113884050da5a04b4222b712394a981c2130f4681e9447a9ac07",
+    "cases/01-allow/expected.json": "e6a1d7f1a7d939884c446368e6af4ed71925540d95bc71441c22585b13ef7265",
     "cases/01-allow/public-key.b64": "d64109d13d11f32488ee8ad83dbfd3c604d1c5a881863f37d84902411d8497cc",
     "cases/01-allow/receipt.json": "889855dc9fcebdb642bd7e0f369651015781b4c004227aef510feb1fb7cb4361",
     "cases/01-allow/signature.sig": "cb21624f803ee7f3d4028b35d6b026eef3619e8200f00dba369efcce16504a7c",
     "cases/01-allow/signing-input.jcs": "fa06da852906f6c6b9500813e0c23ae21fc321e66795b453bc7b6a082ca06ad1",
-    "cases/04-tampered/expected.json": "8afce608fe1e3a0e3e0acc85ffabaab3c5d4b5b2fb579adbaac79bf32aeb9040",
+    "cases/04-tampered/expected.json": "126fca9b0d74084ef4a6c1e80df8e7f0a6bd09a09f1be64919d65d8caf09f458",
     "cases/04-tampered/public-key.b64": "d64109d13d11f32488ee8ad83dbfd3c604d1c5a881863f37d84902411d8497cc",
     "cases/04-tampered/receipt-tampered.json": "46978ad500082ddf00987b66e83ac1847c473c6887e4be7b698b6dc28a7dbde2",
     "cases/04-tampered/signature.sig": "a7b44fc520a7b2ea6608e88523afb2fc409795463c1789bb882c43de4b788f3b",
     "cases/04-tampered/signing-input-tampered.jcs": "b4d7112f0c0a336675fadab13f56b7366716b4c32803004431e5d8da32e03f41",
-    "requirements.txt": "dcca8f01676ff8d797b9e25ee0853e0ba521990009df204d799fb82c2978bb9b",
-    "run.ps1": "6c9272c70e93eb08fc279ab44bb8f9b0397ca6b213599519bf72e01370248fd5",
-    "run.sh": "b9d879b805a04b6f8edfe458e6c259fec2b5a6e231fa0601def4d8eef8a9ea6b",
-    "verify.py": "41f01ccd80c2ed4fc6e163e4aa6323c6eaf25e6b6acf657e0c87ba1c0c0a352c"
+    "requirements.txt": "e694c9f1e9be3eab5524d866c26eb518df953b371ea708a174e200f22e623c07",
+    "run.ps1": "102b723422122f7f478a6c376fd370f75587d232ad55f09f0db223605632be0a",
+    "run.sh": "9796861dac12e750b48b46279029b4ac6b266e2c1b65f4526e9833b64a592f4d",
+    "verify.py": "1a78b586a7abe14ac566c0251bdf4a46c7c7397f8bbfb4be02121c7596b37a7d"
   },
   "manifest_self_excluded": true
 }

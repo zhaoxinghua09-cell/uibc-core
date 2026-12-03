@@ -20,6 +20,23 @@ def _doc():
     return json.loads(DOC.read_text(encoding="utf-8"))
 
 
+def test_the_bundle_carries_no_crlf_bytes():
+    """Windows and Linux have to build the same archive, or the digest means nothing.
+
+    `Path.write_text` translates newlines in text mode, so a Windows build once baked
+    CRLF into every generated file while CI built from an LF checkout and called the
+    committed digest stale. Everything the manifest hashes is written through
+    `tools/lfwrite.py`; this test fails on the machine that would otherwise get away
+    with it.
+    """
+    for path in sorted((ROOT / "docs" / "outsider-bundle").rglob("*")):
+        if path.is_file():
+            assert b"\r\n" not in path.read_bytes(), path.as_posix()
+    for reading in (DOC, MD, ROOT / "docs" / "outsider-loop.json",
+                    ROOT / "docs" / "independent-run-slot.json"):
+        assert b"\r\n" not in reading.read_bytes(), reading.name
+
+
 def test_bundle_reproduces_byte_for_byte():
     assert bundle.build() == _doc()
     assert bundle.render_md(_doc()) == MD.read_text(encoding="utf-8")

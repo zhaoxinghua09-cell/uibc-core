@@ -27,7 +27,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lfwrite import write_lf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 JSON_OUT = ROOT / "docs" / "our-standing.json"
@@ -304,8 +308,8 @@ def main() -> int:
     args = ap.parse_args()
     doc = build()
     if args.write:
-        JSON_OUT.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        MD_OUT.write_text(render_md(doc), encoding="utf-8")
+        write_lf(JSON_OUT, json.dumps(doc, indent=2, sort_keys=True) + "\n")
+        write_lf(MD_OUT, render_md(doc))
         print("written: %s, %s" % (JSON_OUT.name, MD_OUT.name))
         print("ANSWER %s" % doc["answer"])
         print("COUNTS " + ", ".join("%s=%d" % (k, v) for k, v in sorted(doc["counts"].items())))

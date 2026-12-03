@@ -1,6 +1,6 @@
 {
  "schema": "uibc-decision-kernel-mutants/1",
- "measured_at": "2026-12-03T19:20:09Z",
+ "measured_at": "2026-12-03T19:58:32Z",
  "baseline_properties_proved": 17,
  "baseline_controls_refuted": 1,
  "baseline_vector_disagreements": [],
@@ -8,7 +8,7 @@
  "mutants": 6,
  "mutants_caught": 6,
  "mutants_uncaught": [],
- "mutants_the_vectors_alone_would_have_caught": 5,
+ "mutants_the_vectors_alone_would_have_caught": 6,
  "rows": [
   {
    "mutant": "age-ignored",
@@ -50,7 +50,8 @@
     "cal-month-cross-over",
     "ml-one-stale",
     "ml-one-future",
-    "ml-three-mixed"
+    "ml-three-mixed",
+    "abs-unanswered-beside-stale"
    ],
    "caught": true,
    "example_counterexample": {
@@ -83,9 +84,9 @@
     "refusal_iff_not_pass"
    ],
    "vectors_disagreeing": [
-    "ml-one-stale",
-    "ml-one-future",
-    "ml-three-mixed"
+    "ml-three-mixed",
+    "abs-two-links-one-unanswered",
+    "abs-three-links-middle-unanswered"
    ],
    "caught": true,
    "example_counterexample": {
@@ -124,16 +125,19 @@
    "vectors_disagreeing": [
     "ml-one-stale",
     "ml-one-future",
-    "ml-three-mixed"
+    "ml-three-mixed",
+    "abs-two-links-one-unanswered",
+    "abs-unanswered-beside-stale",
+    "abs-three-links-middle-unanswered"
    ],
    "caught": true,
    "example_counterexample": {
     "b1": "1",
+    "a0": "0",
     "p1": "True",
-    "a0": "2",
-    "b0": "1",
     "p0": "True",
-    "a1": "0"
+    "a1": "2",
+    "b0": "1"
    }
   },
   {
@@ -238,7 +242,12 @@
     "aggregate_max_n3",
     "refusal_iff_not_pass"
    ],
-   "vectors_disagreeing": [],
+   "vectors_disagreeing": [
+    "abs-two-links-one-unanswered",
+    "abs-all-unanswered",
+    "abs-one-link-unanswered",
+    "abs-three-links-middle-unanswered"
+   ],
    "caught": true,
    "example_counterexample": {
     "age": "0",

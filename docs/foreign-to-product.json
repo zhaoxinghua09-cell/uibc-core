@@ -863,24 +863,6 @@
         {
           "claim": "all_caught",
           "value": true
-        }
-      ],
-      "corpus": "the first CI run of the chain, and what it caught",
-      "kind": "ci-observation",
-      "landed_in_product": false,
-      "reading": "docs/trust-negative.json",
-      "reading_sha256": "db16e98bac41ad003697e8e3d3c8a07f719fd1f328b9d6d0ffdb6fe9be82d746",
-      "round": 136
-    },
-    {
-      "claims": [
-        {
-          "claim": "versions_caught",
-          "value": 4
-        },
-        {
-          "claim": "all_caught",
-          "value": true
         },
         {
           "claim": "planted_step",
@@ -893,6 +875,24 @@
       "reading": "docs/trust-negative.json",
       "reading_sha256": "db16e98bac41ad003697e8e3d3c8a07f719fd1f328b9d6d0ffdb6fe9be82d746",
       "round": 135
+    },
+    {
+      "claims": [
+        {
+          "claim": "versions_caught",
+          "value": 4
+        },
+        {
+          "claim": "all_caught",
+          "value": true
+        }
+      ],
+      "corpus": "the first CI run of the chain, and what it caught",
+      "kind": "ci-observation",
+      "landed_in_product": false,
+      "reading": "docs/trust-negative.json",
+      "reading_sha256": "db16e98bac41ad003697e8e3d3c8a07f719fd1f328b9d6d0ffdb6fe9be82d746",
+      "round": 136
     }
   ],
   "rounds_total": 32,
@@ -929,8 +929,8 @@
     132,
     133,
     134,
-    136,
-    135
+    135,
+    136
   ],
   "what": "which foreign reading changed code that ships, and which did not"
 }

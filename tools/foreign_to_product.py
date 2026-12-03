@@ -379,16 +379,6 @@ ROUNDS = (
         ),
     },
     {
-        "round": 136,
-        "corpus": "the first CI run of the chain, and what it caught",
-        "kind": "ci-observation",
-        "reading": "docs/trust-negative.json",
-        "claims": (
-            ("versions_caught", ("ran_count",)),
-            ("all_caught", ("all_caught",)),
-        ),
-    },
-    {
         "round": 135,
         "corpus": "one planted inconsistency, caught per interpreter",
         "kind": "negative-control",
@@ -397,6 +387,16 @@ ROUNDS = (
             ("versions_caught", ("ran_count",)),
             ("all_caught", ("all_caught",)),
             ("planted_step", ("plant", "must_be_caught_by")),
+        ),
+    },
+    {
+        "round": 136,
+        "corpus": "the first CI run of the chain, and what it caught",
+        "kind": "ci-observation",
+        "reading": "docs/trust-negative.json",
+        "claims": (
+            ("versions_caught", ("ran_count",)),
+            ("all_caught", ("all_caught",)),
         ),
     },
 )

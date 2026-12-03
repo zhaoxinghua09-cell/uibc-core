@@ -42,8 +42,8 @@
 | 132 | the standing page printing a count the formula supports | count_source | `docs/our-standing.json` | 否（只在 `tools/`） |
 | 133 | every rule run in order, as one verdict | chain | `docs/trust-check.json` | 否（只在 `tools/`） |
 | 134 | the same chain on four interpreters | matrix | `docs/trust-matrix.json` | 否（只在 `tools/`） |
-| 136 | the first CI run of the chain, and what it caught | ci-observation | `docs/trust-negative.json` | 否（只在 `tools/`） |
 | 135 | one planted inconsistency, caught per interpreter | negative-control | `docs/trust-negative.json` | 否（只在 `tools/`） |
+| 136 | the first CI run of the chain, and what it caught | ci-observation | `docs/trust-negative.json` | 否（只在 `tools/`） |
 
 合计：32 轮读数、22 份外来语料、**1 个产品模块**。
 
@@ -79,8 +79,8 @@
 - 第 132 轮：formula_agrees=true、independent_party_runs=0
 - 第 133 轮：all_steps_agree=true、failed_steps=0
 - 第 134 轮：versions_green=4、all_green=true、ci_observed=false
-- 第 136 轮：versions_caught=4、all_caught=true
 - 第 135 轮：versions_caught=4、all_caught=true、planted_step="channels"
+- 第 136 轮：versions_caught=4、all_caught=true
 
 ## 唯一的产品入口，重跑结果
 

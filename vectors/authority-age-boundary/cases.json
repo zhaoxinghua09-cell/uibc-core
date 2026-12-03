@@ -1,0 +1,853 @@
+{
+ "schema": "uibc-authority-age-boundary-vectors/1",
+ "as_of": "2026-12-03",
+ "what_this_is": "Boundary and negative-control cases for the answer-age check of WG0 #71 R1. Each case names the rule it exercises in 'spec'. Cases that cannot legally produce a verdict carry expect_error instead of expect_state, so 'we refused to guess' is itself a tested outcome. Deliberately includes the edges an implementation tends to get wrong: age == bound, one second over, a future-dated answer, one stale link among fresh ones, and a revocation stamped exactly at the commit instant.",
+ "cases": [
+  {
+   "id": "ab-00-illegal",
+   "kind": "decision",
+   "spec": "max_status_age must be a positive number of seconds",
+   "why": "a profile that sets the bound to zero cannot be evaluated; guessing 0 would silently pass everything",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 0
+   },
+   "expect_error": "max_status_age must be a positive number"
+  },
+  {
+   "id": "ab-neg-illegal",
+   "kind": "decision",
+   "spec": "max_status_age must be a positive number of seconds",
+   "why": "a negative bound is a malformed profile, not a zero bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": -5
+   },
+   "expect_error": "max_status_age must be a positive number"
+  },
+  {
+   "id": "ab-01--1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "answer is dated after the decision by 1s: a clock disagreement, not freshness",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:01Z"
+   },
+   "bounds": {
+    "mandate": 1
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ab-01-0",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 1
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-01-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 1
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-01-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 1
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-01-2",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is one second over the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:02Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 1
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ab-60--1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "answer is dated after the decision by 1s: a clock disagreement, not freshness",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:01Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ab-60-0",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-60-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-60-60",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:01:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-60-61",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is one second over the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:01:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ab-7200--1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "answer is dated after the decision by 1s: a clock disagreement, not freshness",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:01Z"
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ab-7200-0",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-7200-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-7200-7200",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T10:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-7200-7201",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is one second over the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T10:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ab-86400--1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "answer is dated after the decision by 1s: a clock disagreement, not freshness",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:01Z"
+   },
+   "bounds": {
+    "mandate": 86400
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ab-86400-0",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 86400
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-86400-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 86400
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-86400-86400",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-25T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 86400
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-86400-86401",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is one second over the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-25T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 86400
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ab-2592000--1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "answer is dated after the decision by 1s: a clock disagreement, not freshness",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:01Z"
+   },
+   "bounds": {
+    "mandate": 2592000
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ab-2592000-0",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 2592000
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-2592000-1",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is inside the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 2592000
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-2592000-2592000",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age equals the bound exactly (inclusive edge)",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-12-24T08:00:00Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 2592000
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ab-2592000-2592001",
+   "kind": "decision",
+   "spec": "WG0 #71 R1 / WIMSE max_status_age (T - iat)",
+   "why": "age is one second over the bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-12-24T08:00:01Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 2592000
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "tz-p0200",
+   "kind": "decision",
+   "spec": "ISO-8601 instant, offset preserved",
+   "why": "the same instant written with offset +02:00",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:10Z",
+   "answers": {
+    "mandate": "2026-11-24T10:00:00+02:00"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "tz-m0500",
+   "kind": "decision",
+   "spec": "ISO-8601 instant, offset preserved",
+   "why": "the same instant written with offset -05:00",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:10Z",
+   "answers": {
+    "mandate": "2026-11-24T03:00:00-05:00"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "tz-p0000",
+   "kind": "decision",
+   "spec": "ISO-8601 instant, offset preserved",
+   "why": "the same instant written with offset +00:00",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:10Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00+00:00"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "tz-Z",
+   "kind": "decision",
+   "spec": "ISO-8601 instant, offset preserved",
+   "why": "the same instant written with offset Z",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:10Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "cal-leap-day-inside",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a leap-day boundary, 30s before it",
+   "validation_at": "2028-02-29T23:59:30Z",
+   "decision_at": "2028-02-29T23:59:59Z",
+   "answers": {
+    "mandate": "2028-02-29T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "cal-leap-day-over",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a leap-day boundary, 31s before it",
+   "validation_at": "2028-02-29T23:59:30Z",
+   "decision_at": "2028-03-01T00:00:01Z",
+   "answers": {
+    "mandate": "2028-02-29T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "cal-year-cross-inside",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a year-cross boundary, 30s before it",
+   "validation_at": "2026-12-31T23:59:30Z",
+   "decision_at": "2026-12-31T23:59:59Z",
+   "answers": {
+    "mandate": "2026-12-31T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "cal-year-cross-over",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a year-cross boundary, 31s before it",
+   "validation_at": "2026-12-31T23:59:30Z",
+   "decision_at": "2027-01-01T00:00:01Z",
+   "answers": {
+    "mandate": "2026-12-31T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "cal-month-cross-inside",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a month-cross boundary, 30s before it",
+   "validation_at": "2026-11-30T23:59:30Z",
+   "decision_at": "2026-11-30T23:59:59Z",
+   "answers": {
+    "mandate": "2026-11-30T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "cal-month-cross-over",
+   "kind": "decision",
+   "spec": "calendar arithmetic on UTC instants",
+   "why": "answer taken across a month-cross boundary, 31s before it",
+   "validation_at": "2026-11-30T23:59:30Z",
+   "decision_at": "2026-12-01T00:00:01Z",
+   "answers": {
+    "mandate": "2026-11-30T23:59:30Z"
+   },
+   "bounds": {
+    "mandate": 30
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ml-one-stale",
+   "kind": "decision",
+   "spec": "per-link evaluation, worst link decides",
+   "why": "two links, the second is 100s past its 60s bound",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:01:40Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z",
+    "authority": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 3600,
+    "authority": 60
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "ml-both-fresh",
+   "kind": "decision",
+   "spec": "per-link evaluation, worst link decides",
+   "why": "two links both inside their own bounds",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:30Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z",
+    "authority": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "mandate": 60,
+    "authority": 45
+   },
+   "expect_state": "PASS"
+  },
+  {
+   "id": "ml-one-future",
+   "kind": "decision",
+   "spec": "per-link evaluation, worst link decides",
+   "why": "one link is fresh, the other is dated 5s after the decision",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:10Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00Z",
+    "authority": "2026-11-24T08:00:15Z"
+   },
+   "bounds": {
+    "mandate": 60,
+    "authority": 60
+   },
+   "expect_state": "INCONCLUSIVE"
+  },
+  {
+   "id": "ml-three-mixed",
+   "kind": "decision",
+   "spec": "per-link evaluation, worst link decides",
+   "why": "three links: fresh, exactly at bound, one second over",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:01:01Z",
+   "answers": {
+    "a": "2026-11-24T08:00:01Z",
+    "b": "2026-11-24T08:00:00Z",
+    "c": "2026-11-24T08:00:00Z"
+   },
+   "bounds": {
+    "a": 60,
+    "b": 60,
+    "c": 60
+   },
+   "expect_state": "FAIL"
+  },
+  {
+   "id": "err-no-tz",
+   "kind": "decision",
+   "spec": "refuse rather than guess",
+   "why": "answer instant is no-tz",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:05Z",
+   "answers": {
+    "mandate": "2026-11-24T08:00:00"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_error": "carries no timezone; a local time is not an instant"
+  },
+  {
+   "id": "err-empty",
+   "kind": "decision",
+   "spec": "refuse rather than guess",
+   "why": "answer instant is empty",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:05Z",
+   "answers": {
+    "mandate": ""
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_error": "must be an ISO-8601 string"
+  },
+  {
+   "id": "err-not-a-string",
+   "kind": "decision",
+   "spec": "refuse rather than guess",
+   "why": "answer instant is not-a-string",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:05Z",
+   "answers": {
+    "mandate": 1750000000
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_error": "must be an ISO-8601 string"
+  },
+  {
+   "id": "err-bare-date",
+   "kind": "decision",
+   "spec": "refuse rather than guess",
+   "why": "answer instant is bare-date",
+   "validation_at": "2026-11-24T08:00:00Z",
+   "decision_at": "2026-11-24T08:00:05Z",
+   "answers": {
+    "mandate": "2026-11-24"
+   },
+   "bounds": {
+    "mandate": 60
+   },
+   "expect_error": "carries no timezone"
+  },
+  {
+   "id": "hist-before",
+   "kind": "history",
+   "spec": "status at the commit instant, not at validation",
+   "why": "revocation at 08:30, commit at 08:45",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:30:00Z",
+      "new": "REVOKED",
+      "reason": "key compromise"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T08:45:00Z",
+   "expect_state": "CHANGED",
+   "expect_outcome": "refused",
+   "expect_reason": "authority_revoked"
+  },
+  {
+   "id": "hist-after",
+   "kind": "history",
+   "spec": "status at the commit instant, not at validation",
+   "why": "revocation at 08:30, commit at 08:15 so the revocation cannot describe it",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:30:00Z",
+      "new": "REVOKED",
+      "reason": "key compromise"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T08:15:00Z",
+   "expect_state": "CURRENT",
+   "expect_outcome": "executed"
+  },
+  {
+   "id": "hist-exact",
+   "kind": "history",
+   "spec": "a record stamped at the commit instant counts at it",
+   "why": "revocation stamped exactly at the commit instant",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:30:00Z",
+      "new": "REVOKED",
+      "reason": "key compromise"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T08:30:00Z",
+   "expect_state": "CHANGED",
+   "expect_outcome": "refused",
+   "expect_reason": "authority_revoked"
+  },
+  {
+   "id": "hist-not-yet-verifiable",
+   "kind": "history",
+   "spec": "an instant the history cannot describe is not CURRENT",
+   "why": "commit happens 5 minutes before the authority ever answered, so nothing describes that instant",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:30:00Z",
+      "new": "REVOKED",
+      "reason": "key compromise"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T07:55:00Z",
+   "expect_state": "CHANGED",
+   "expect_outcome": "refused"
+  },
+  {
+   "id": "hist-reinstated",
+   "kind": "history",
+   "spec": "last record at or before the instant wins",
+   "why": "revoked then reinstated, commit after the reinstatement",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:20:00Z",
+      "new": "REVOKED",
+      "reason": "a"
+     },
+     {
+      "at": "2026-11-24T08:25:00Z",
+      "new": "VERIFIED"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T08:40:00Z",
+   "expect_state": "CURRENT",
+   "expect_outcome": "executed"
+  },
+  {
+   "id": "hist-reinstated-before",
+   "kind": "history",
+   "spec": "last record at or before the instant wins",
+   "why": "commit falls between revocation and reinstatement",
+   "histories": {
+    "mandate": [
+     {
+      "at": "2026-11-24T08:00:00Z",
+      "new": "VERIFIED"
+     },
+     {
+      "at": "2026-11-24T08:20:00Z",
+      "new": "REVOKED",
+      "reason": "a"
+     },
+     {
+      "at": "2026-11-24T08:25:00Z",
+      "new": "VERIFIED"
+     }
+    ]
+   },
+   "bounds": {
+    "mandate": 7200
+   },
+   "commit_at": "2026-11-24T08:22:00Z",
+   "expect_state": "CHANGED",
+   "expect_outcome": "refused",
+   "expect_reason": "authority_revoked"
+  }
+ ]
+}

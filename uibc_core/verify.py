@@ -1292,12 +1292,19 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
             ok = False
             checks.append({"id": "S6", "name": "seal signature", "result": "FAIL",
                            "detail": f"unknown seal algorithm {algo!r}"})
-    elif key is not None:
+    # A seal file that exists but cannot be parsed has already FAILED above.
+    # Falling through to the "package unsigned" branches below would append a
+    # second row with the same id and a softer verdict, and a reader that keys
+    # checks by id - which is the only way to consume them - would then read
+    # INCONCLUSIVE for a package that was judged FAIL. Measured 2026-12-03 by
+    # tools/cross_lang_mutant_sweep.py on conformance case 17: one S6 FAIL and
+    # one S6 INCONCLUSIVE for the same run.
+    elif not has_seal and key is not None:
         ok = False
         checks.append({"id": "S6", "name": "seal signature", "result": "FAIL",
                        "detail": "strict mode (--key): package is unsigned - "
                                  "owner demands a sealed submission"})
-    else:
+    elif not has_seal:
         checks.append({"id": "S6", "name": "seal signature", "result": "INCONCLUSIVE",
                        "detail": "package unsigned: evidence chain is internally consistent "
                                  "but provenance is unattested"})

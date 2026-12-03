@@ -1,0 +1,75 @@
+name: family-coverage
+
+# 一致性语料的语义族覆盖门：目录与族必须双向对齐。
+# 三条红线：目录无族、族里写了不存在的目录、空族。它不评判用例质量。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  families:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check family coverage
+        run: |
+          python - <<'PY'
+          import json, sys, pathlib
+
+          root = pathlib.Path("conformance/cases")
+          fam_file = pathlib.Path("docs/FAMILIES.json")
+          data = json.loads(fam_file.read_text(encoding="utf-8"))
+          families = data["families"]
+
+          dirs = sorted({p.name for p in root.iterdir() if p.is_dir()}) if root.is_dir() else []
+          if not dirs:
+              print("FATAL: conformance/cases is missing or empty")
+              sys.exit(1)
+
+          assigned = {}
+          errors = []
+          for fam, spec in families.items():
+              cases = [c.strip() for c in spec["cases"]]
+              if not cases:
+                  errors.append(f"empty family: {fam}")
+              for c in cases:
+                  assigned.setdefault(c, []).append(fam)
+
+          for c in assigned:
+              if not any(d.startswith(c + "-") for d in dirs):
+                  errors.append(f"family {assigned[c]} names case {c}, no such directory")
+
+          for d in dirs:
+              num = d.split("-")[0]
+              if num not in assigned:
+                  errors.append(f"case directory without a family: {d}")
+
+          for c, fs in assigned.items():
+              if len(fs) > 1:
+                  errors.append(f"case {c} claimed by more than one primary family: {fs}")
+
+          counts = {fam: len(spec["cases"]) for fam, spec in families.items()}
+          print("| family | cases |")
+          print("|---|---|")
+          for fam, n in sorted(counts.items()):
+              print(f"| {fam} | {n} |")
+          print(f"\ncase dirs: {len(dirs)}  primary assignments: {len(assigned)}")
+
+          if errors:
+              print("\nFAILED:")
+              for e in errors:
+                  print(" -", e)
+              sys.exit(1)
+          print("family coverage OK")
+          PY

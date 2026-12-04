@@ -64,13 +64,25 @@ that were correct when they were sealed.
   no undeclared evidence, because applying yesterday's rules to tomorrow's package is how a
   verifier ends up passing fields it never read.
 
-## 5. A stray file at the package root is structural
+## 5. The manifest must say what format it is
+
+`manifest.schema` must be a string beginning `uibc-core/`. Blank, missing, or foreign is a
+refusal at `S1`, not an `INCONCLUSIVE`.
+
+Measured 2026-12-04 with `tools/cross_lang_mutant_sweep.py`: the `blank-string` mutation
+produced `FAIL (S1)` from `tools/verify-js/verify.mjs` and `INCONCLUSIVE []` from the Python
+verifier, which never read the field. A package that does not name a format this verifier
+implements is not a package whose structure can be vouched for, so both sides now refuse it.
+Pinned by `tests/test_manifest_schema_is_judged.py`; the sweep is what surfaced it, the test is
+what keeps it.
+
+## 6. A stray file at the package root is structural
 
 A file at the package root that is neither declared nor a known artefact fails `S1`. Auxiliary
 files in sub-directories outside `evidence/` are reported as not covered by the evidence root,
 not failed.
 
-## 6. The rule readers invent (do not use it)
+## 7. The rule readers invent (do not use it)
 
 > "Every file under `evidence/` must be declared in the manifest with a matching sha256."
 
@@ -84,7 +96,7 @@ When you write a prompt for a third-party judge, copy the boundary from this pag
 restate it from memory, and do not add rules "for safety": every added rule moves the answer
 away from what the bytes say.
 
-## 7. What a pass here does not mean
+## 8. What a pass here does not mean
 
 A pass means: on this machine, with this corpus, the verifier refused each broken package naming
 an expected check and accepted the ones marked accept. It is not a certification, not an audit,
@@ -92,7 +104,7 @@ and not evidence of independent implementation — the corpus, the manifest and 
 written by the project. Publish `receipt.json` if you want the run to be citable, and say which
 archive hash you ran.
 
-## 8. Before you run: carry the pin, and carry the head
+## 9. Before you run: carry the pin, and carry the head
 
 Two measured facts argue that a bare "verify the package and report the verdict" is not the
 intended usage. Both come from `benchmarks/corpus/mutation-corpus-500.json` — 500 mutants across

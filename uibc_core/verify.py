@@ -528,7 +528,20 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     if evidence_complete:
         uncommitted = list(_uncommitted_all)
     aux_extras = [u for u in nested_extras if not u.startswith("evidence/")]
+    # What the package says it is. Measured 2026-12-04 with the cross-language
+    # sweep: blanking `manifest.schema` produced FAIL from the JS verifier (S1)
+    # and INCONCLUSIVE from this one, because nothing here ever read the field.
+    # A package that does not name a schema this verifier knows is not a package
+    # whose structure can be vouched for - and the second implementation was
+    # stricter, silently. Both now judge the same field the same way.
+    schema_problems = []
+    if not missing and isinstance(manifest, dict):
+        _schema = manifest.get("schema")
+        if not isinstance(_schema, str) or not _schema.startswith("uibc-core/"):
+            schema_problems.append(
+                f"manifest.schema={_schema!r} is not a uibc-core schema")
     s1_detail = []
+    s1_detail.extend(schema_problems)
     s1_detail.extend(_fmt_problems)
     if embedded_problems:
         s1_detail.extend(embedded_problems)
@@ -567,7 +580,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     if _floor_ok and _fmt_known:
         record("S1", "package structure",
                not missing and not root_extras and not uncommitted
-               and not embedded_problems,
+               and not embedded_problems and not schema_problems,
                "; ".join(s1_detail) if s1_detail
                else f"all required files present, no undeclared files "
                     f"({len(declared)} declared)")

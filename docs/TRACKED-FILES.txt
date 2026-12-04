@@ -1161,6 +1161,7 @@ docs/CORPUS-DISCIPLINE.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/coverage-ledger.json
 docs/COVERAGE-LEDGER.md
+docs/COVERAGE-SOURCES.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
 docs/CROSSWALK-AER1.md
@@ -2057,6 +2058,7 @@ tests/test_contribution.py
 tests/test_corpus_erm.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
+tests/test_coverage_audit.py
 tests/test_coverage_feed.py
 tests/test_coverage_oracle.py
 tests/test_created_at_required.py
@@ -2317,6 +2319,7 @@ tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
+tools/audit_coverage_sources.py
 tools/audit_official_bid_driver.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
@@ -2654,6 +2657,7 @@ uibc_core/cli.py
 uibc_core/compliance.py
 uibc_core/composition.py
 uibc_core/cose_min.py
+uibc_core/coverage_audit.py
 uibc_core/coverage_feed.py
 uibc_core/delegation_chain.py
 uibc_core/delegator_right.py

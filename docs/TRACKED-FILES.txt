@@ -1206,6 +1206,7 @@ docs/LANDSCAPE-2026-11.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
+docs/MANIFEST-EXPECT-RECONCILE.md
 docs/MANIFEST-SCHEMA.md
 docs/MANIFEST-SCOPE.md
 docs/METAMORPHIC.md
@@ -2169,6 +2170,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_manifest_expect_reconcile.py
 tests/test_manifest_schema.py
 tests/test_manifest_scope.py
 tests/test_mcp_authz.py
@@ -2371,6 +2373,7 @@ tools/audit_coverage_sources.py
 tools/audit_date_fields.py
 tools/audit_expected_reconcile.py
 tools/audit_id_spaces.py
+tools/audit_manifest_expect_reconcile.py
 tools/audit_manifest_schema.py
 tools/audit_manifest_scope.py
 tools/audit_official_bid_driver.py
@@ -2745,6 +2748,7 @@ uibc_core/interop_result.py
 uibc_core/key_revocation_list.py
 uibc_core/lifecycle.py
 uibc_core/locking.py
+uibc_core/manifest_expect_reconcile.py
 uibc_core/manifest_schema.py
 uibc_core/manifest_scope.py
 uibc_core/mcp_authz.py

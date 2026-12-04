@@ -15,7 +15,7 @@ this repository's own runner over the committed corpus and freezes the answers:
 ```
 58 cases   INCONCLUSIVE 5   PASS 1   FAIL 52
 digest  over the rows         f241eee6c0b2…
-corpus  sha256(MANIFEST.sha256) 18b58930232d…
+corpus  sha256(MANIFEST.sha256) 9ecd583468b7…
 ```
 
 **It is a parity target, not a truth claim**, and the file says so in its own
@@ -71,7 +71,7 @@ does not reward a runner for being close: five of six verdicts right is
 
 这一件回答它，并且对答案的含义很小心。
 
-**表怎么来**：`tools/build_parity_table.py` 跑本仓自己的 runner、冻结 58 个用例的答案——`INCONCLUSIVE 5`、`PASS 1`、`FAIL 52`，行摘要 `f241eee6c0b2…`，语料绑定 `sha256(MANIFEST.sha256)=18b58930232d…`。
+**表怎么来**：`tools/build_parity_table.py` 跑本仓自己的 runner、冻结 58 个用例的答案——`INCONCLUSIVE 5`、`PASS 1`、`FAIL 52`，行摘要 `f241eee6c0b2…`，语料绑定 `sha256(MANIFEST.sha256)=9ecd583468b7…`。
 
 **它是"对齐目标"不是"真值主张"**，这一点写在文件自己的 `about` 字段里：我们的 runner 错了，表就跟着错。表买到的是**分歧可见、可点名**，而不是一个没人能处理的百分比。
 

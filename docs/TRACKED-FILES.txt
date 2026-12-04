@@ -1255,6 +1255,7 @@ docs/PERF-LOG.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
+docs/PUSH-GUARD.md
 docs/READOUT.md
 docs/REASON-LOCATOR.md
 docs/RECEIPT-FORMAT.md
@@ -2084,6 +2085,8 @@ docs/peer-snapshots/aac-20261203/IMPLEMENTATIONS.md
 docs/peer-snapshots/aac-20261203/INTEROP.md
 docs/peer-snapshots/aac-20261203/PYPI.json
 docs/prepush-sdist-report.json
+docs/push-guard-payload.json
+docs/push-guard.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
 docs/release-artifact-0.5.9.json
@@ -2925,6 +2928,7 @@ tests/test_prove_kernel_mutants.py
 tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
+tests/test_push_guard.py
 tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
@@ -3331,6 +3335,8 @@ tools/probe_retention.py
 tools/prove_kernel_mutants.py
 tools/prove_quorum_mutants.py
 tools/publish_gate.py
+tools/push_guard.ps1
+tools/push_guard.py
 tools/push_safe.py
 tools/quote_audit.py
 tools/recheck.py

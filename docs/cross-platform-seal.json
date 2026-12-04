@@ -1,0 +1,66 @@
+{
+  "verdict": "agree",
+  "differs": [],
+  "rows": [
+    {
+      "field": "clean.exit",
+      "a": 0,
+      "b": 0,
+      "same": true
+    },
+    {
+      "field": "clean.result",
+      "a": "PASS",
+      "b": "PASS",
+      "same": true
+    },
+    {
+      "field": "clean.root_detail",
+      "a": "computed=ba291461888b59ce4681b338d988c9dc78950c6e42d5a0c7dddec56893874ad2, manifest=ba291461888b59ce4681b338d988c9dc78950c6e42d5a0c7dddec56893874ad2",
+      "b": "computed=ba291461888b59ce4681b338d988c9dc78950c6e42d5a0c7dddec56893874ad2, manifest=ba291461888b59ce4681b338d988c9dc78950c6e42d5a0c7dddec56893874ad2",
+      "same": true
+    },
+    {
+      "field": "clean.sha",
+      "a": "ff4e975a8e6f33dcd76151763e3eff8c6ef7c76127f10c539218dcc84fd7acda",
+      "b": "ff4e975a8e6f33dcd76151763e3eff8c6ef7c76127f10c539218dcc84fd7acda",
+      "same": true
+    },
+    {
+      "field": "tampered.exit",
+      "a": 1,
+      "b": 1,
+      "same": true
+    },
+    {
+      "field": "tampered.result",
+      "a": "FAIL",
+      "b": "FAIL",
+      "same": true
+    },
+    {
+      "field": "tampered.sha",
+      "a": "99e20e06803c5962b7f64d8180a602ef10601d85a74148668ada814b73f7dc42",
+      "b": "99e20e06803c5962b7f64d8180a602ef10601d85a74148668ada814b73f7dc42",
+      "same": true
+    },
+    {
+      "field": "tampered.failing",
+      "a": [
+        "S4",
+        "S8",
+        "S5"
+      ],
+      "b": [
+        "S4",
+        "S8",
+        "S5"
+      ],
+      "same": true
+    }
+  ],
+  "a_platform": "linux",
+  "b_platform": "windows",
+  "a_python": "3.12.11",
+  "b_python": "3.13.18"
+}

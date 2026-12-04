@@ -1081,6 +1081,7 @@ docker/install-pinned.py
 docker/node.pin
 docker/support.pin
 docker/verify-env.pins
+docs/ABSENCE.md
 docs/ACCEPT-REFUSE-BOUNDARY.md
 docs/ACCOUNT-GATE.md
 docs/ACPS-SPEC-IN-HAND.md
@@ -1956,6 +1957,7 @@ tests/fixtures/neutral-anchor/timestamps/ca.pem
 tests/stress_test.py
 tests/test_a2a_adapter.py
 tests/test_aac_emit.py
+tests/test_absence.py
 tests/test_account_gate.py
 tests/test_acps_cross_implementation.py
 tests/test_acps_identity_code.py
@@ -2541,6 +2543,7 @@ tools/repro_axis.py
 tools/reproduce_gate.py
 tools/resolve_generated.py
 tools/reverify.ps1
+tools/run_absence.py
 tools/run_all_evidence.py
 tools/run_authority_age_boundary.py
 tools/run_authority_age_vectors.py
@@ -2610,6 +2613,7 @@ uibc_core.egg-info/entry_points.txt
 uibc_core.egg-info/requires.txt
 uibc_core.egg-info/top_level.txt
 uibc_core/__init__.py
+uibc_core/absence.py
 uibc_core/acps_identity_code.py
 uibc_core/aee.py
 uibc_core/agent_card_receipt.py

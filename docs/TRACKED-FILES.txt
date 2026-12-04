@@ -1272,6 +1272,7 @@ docs/REGISTRY-CENSUS.md
 docs/REKOR-INCLUSION-2026-11-21.md
 docs/RELEASE-0.4.0.md
 docs/RELEASE-0.5.9-DRY-RUN.md
+docs/RELEASE-ANSWER.md
 docs/RELEASE-ASSETS.md
 docs/RELEASE-DRY-RUN.md
 docs/RELEASE-GATE.md
@@ -2061,6 +2062,7 @@ docs/independent-runs/CHALLENGE.json
 docs/independent-runs/PROVIDER-EVENTS.json
 docs/independent-runs/README.md
 docs/independent-runs/TEMPLATE.json
+docs/index-install.json
 docs/mail-channel.json
 docs/mutant-corpus.json
 docs/our-standing.json
@@ -2967,6 +2969,7 @@ tests/test_refusal_reason_corpus.py
 tests/test_register_row.py
 tests/test_registry_census.py
 tests/test_registry_server.py
+tests/test_release_answer.py
 tests/test_release_assets.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
@@ -3373,6 +3376,7 @@ tools/redteam_scale.py
 tools/redteam_suite.py
 tools/refs_check.py
 tools/registry_census.py
+tools/release_answer.py
 tools/release_assets.ps1
 tools/release_assets.py
 tools/release_lab_bundle.py

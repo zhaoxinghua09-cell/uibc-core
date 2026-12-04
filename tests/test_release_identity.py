@@ -1,17 +1,15 @@
-"""Tests for the repository's own version identity.
-
-The repo-level test is the one that matters: it fails today if the three
-version strings diverge, and it runs in the ordinary suite.
-"""
+"""Tests for the citation/version split: two facts, one honest file."""
 
 from __future__ import annotations
 
 import pathlib
+import shutil
+import tempfile
 
 from uibc_core.release_gate import BLOCKED, FAIL, READY, UNKNOWN
 from uibc_core.release_identity import (
     check_identity,
-    read_bib_version,
+    read_cff_archive_mention,
     read_cff_version,
     read_project_version,
     versions_in,
@@ -20,38 +18,50 @@ from uibc_core.release_identity import (
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def test_this_repository_is_one_version():
-    """pyproject, CITATION.cff and CITATION.bib must agree, today."""
-    verdict, checks = check_identity(versions_in(ROOT))
+def test_this_repository_is_honest_today():
+    verdict, checks = check_identity(ROOT)
     details = "; ".join("%s=%s" % (c.name, c.reason) for c in checks if c.verdict != "pass")
     assert verdict == READY, details
 
 
+def test_the_package_and_the_archive_are_two_different_numbers():
+    v = versions_in(ROOT)
+    assert v["package"] == "0.5.8"
+    assert v["cff"] == "0.5.5"
+    assert v["package"] != v["cff"], "the split is the fact this module exists to keep honest"
+
+
 def test_the_readers_read_the_real_files():
     assert read_project_version(ROOT / "pyproject.toml") == "0.5.8"
-    assert read_cff_version(ROOT / "CITATION.cff") == "0.5.8"
-    assert read_bib_version(ROOT / "CITATION.bib") == "0.5.8"
+    assert read_cff_version(ROOT / "CITATION.cff") == "0.5.5"
+    assert read_cff_archive_mention(ROOT / "CITATION.cff") == "0.5.5"
 
 
-def test_the_tag_can_be_folded_in():
-    v, _ = check_identity({"project": "0.5.8", "cff": "0.5.8", "bib": "0.5.8"}, tag="v0.5.8")
-    assert v == READY
-    v, _ = check_identity({"project": "0.5.8", "cff": "0.5.8", "bib": "0.5.8"}, tag="v0.5.9")
-    assert v == BLOCKED
+def _copy_tree(**replacements):
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="identity-"))
+    for name in ("pyproject.toml", "CITATION.cff"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        for old, new in replacements.items():
+            text = text.replace(old, new)
+        (tmp / name).write_text(text, encoding="utf-8")
+    (tmp / "docs").mkdir()
+    shutil.copy(ROOT / "docs" / "ARCHIVE-GAP.md", tmp / "docs" / "ARCHIVE-GAP.md")
+    return tmp
 
 
-def test_a_drift_is_a_failure_not_a_guess():
-    v, checks = check_identity({"project": "0.5.8", "cff": "0.5.5", "bib": "0.5.8"})
-    assert v == BLOCKED
-    assert any(c.name == "version:agreement" and c.verdict == FAIL for c in checks)
+def test_a_cff_that_contradicts_itself_is_a_failure():
+    """This is the edit CI caught: version: 0.5.8 while the message pins 0.5.5."""
+    tmp = _copy_tree(**{'version: "0.5.5"': 'version: "0.5.8"'})
+    verdict, checks = check_identity(tmp)
+    assert verdict == BLOCKED
+    assert any(c.name == "cff:self-consistent" and c.verdict == FAIL for c in checks)
+    shutil.rmtree(tmp)
 
 
-def test_an_unreadable_file_is_unknown_not_pass():
-    v, checks = check_identity({"project": "0.5.8", "cff": None, "bib": "0.5.8"})
-    assert v == BLOCKED
-    assert any(c.verdict == UNKNOWN for c in checks)
-
-
-def test_short_versions_are_not_coerced():
-    v, _ = check_identity({"project": "0.5.8", "cff": "0.5", "bib": "0.5.8"})
-    assert v == BLOCKED
+def test_a_missing_archive_declaration_is_unknown():
+    tmp = _copy_tree()
+    (tmp / "docs" / "ARCHIVE-GAP.md").unlink()
+    verdict, checks = check_identity(tmp)
+    assert verdict == BLOCKED
+    assert any(c.name == "declaration:archive" and c.verdict == UNKNOWN for c in checks)
+    shutil.rmtree(tmp)

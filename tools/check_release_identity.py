@@ -1,4 +1,4 @@
-"""Is this tree one release, or three? Run before publishing, and in CI."""
+"""Is this repository's citation file honest about what it pins?"""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ from uibc_core.release_identity import check_identity, versions_in  # noqa: E402
 
 def main():
     versions = versions_in(ROOT)
-    verdict, checks = check_identity(versions)
+    verdict, checks = check_identity(ROOT)
     for label, value in sorted(versions.items()):
-        print("%-8s %s" % (label, value))
+        print("%-10s %s" % (label, value))
     for check in checks:
-        print("%-8s %-20s %s" % (check.verdict, check.name, check.reason))
+        print("%-8s %-22s %s" % (check.verdict, check.name, check.reason))
     print(verdict.upper())
     return 0 if verdict == "ready" else 1
 

@@ -1293,6 +1293,7 @@ docs/SCALE.svg
 docs/SCC-MAP.md
 docs/SCITT-CROSSWALK.json
 docs/SCITT-CROSSWALK.md
+docs/SEAL-OWN-ARTIFACT.md
 docs/SECOND-IMPLEMENTATION.md
 docs/SEMANTICS-FREEZE.md
 docs/SEP2828-CARRIAGE.md
@@ -2110,6 +2111,7 @@ docs/release-assets.json
 docs/repro-axis-snapshot.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
+docs/seal-own-artifact.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt
@@ -3001,6 +3003,7 @@ tests/test_same_ruler_svg.py
 tests/test_scitt_cose.py
 tests/test_scitt_cose_emit.py
 tests/test_scitt_crosswalk.py
+tests/test_seal_own_artifact.py
 tests/test_seal_v03.py
 tests/test_semantics_freeze.py
 tests/test_sep2828_carriage.py
@@ -3404,6 +3407,7 @@ tools/run_release_gate.py
 tools/run_thresholds.py
 tools/run_tlog_inclusion.py
 tools/score_candidate.py
+tools/seal_own_artifact.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py

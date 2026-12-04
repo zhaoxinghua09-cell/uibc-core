@@ -1,22 +1,23 @@
 {
   "schema": "uibc-ci-fetch-repro/1",
-  "sha": "227888f",
-  "full_sha": "227888f82e9ced4f00aec0f625eb5a99f9e4e02e",
+  "sha": "4b8b536",
+  "full_sha": "4b8b5364166d6cd27435b9ab8b721ab23246308a",
   "runs": 35,
-  "method": "pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token: two back-to-back calls of tools/ci_fetch.ps1, bytes compared",
+  "method": "pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token: two back-to-back calls, bytes compared; both were taken after the CI run on this commit had completed and no job was in flight",
   "fetches": [
     {
       "call": "first",
-      "file_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac"
+      "file_sha256": "26f6e02013e3b5c0b3b2e6e62ce0bff89fa69b1452131ac1cc2f0a7fb0d5edbf"
     },
     {
       "call": "second",
-      "file_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac"
+      "file_sha256": "26f6e02013e3b5c0b3b2e6e62ce0bff89fa69b1452131ac1cc2f0a7fb0d5edbf"
     }
   ],
   "identical": true,
   "dump": "docs/ci-check-runs.json",
-  "dump_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac",
+  "dump_sha256": "26f6e02013e3b5c0b3b2e6e62ce0bff89fa69b1452131ac1cc2f0a7fb0d5edbf",
   "what_this_claims": "the same commit, fetched twice with no job in flight, produced the same bytes; and the committed dump is those bytes",
-  "what_this_does_not_claim": "that a later fetch, after a job changes state, will still match - the dump is a snapshot of one moment"
+  "what_this_does_not_claim": "that a later fetch, after a job changes state, will still match - the dump is a snapshot of one moment",
+  "this_replaces": "the 227888f reading (c4fa07b09d256ea5), which described a commit whose parity table was still bound to the pre-merge corpus; that defect was found and fixed in 496ad1e, and this commit is the green one"
 }

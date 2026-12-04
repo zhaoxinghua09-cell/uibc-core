@@ -15,12 +15,23 @@ sys.path.insert(0, str(ROOT / "tools"))
 import ci_observed as co  # noqa: E402
 
 
+def _dump_sha() -> str:
+    """The short sha the committed dump is about. Read, never typed.
+
+    Round 176: these three assertions pinned "227888f". When the reading moved to the
+    green commit 4b8b536 the tests failed on a fact that had changed on purpose - the
+    same class of defect the parity table had, where the number in the test was the
+    only place that knew it.
+    """
+    return json.loads(Path(co.DUMP).read_text(encoding="utf-8"))["sha"]
+
+
 class TestCICounts(unittest.TestCase):
     def test_four_versions_are_green_in_the_committed_dump(self) -> None:
         doc = co.build()
         self.assertEqual(doc["chain_green_on"], ["3.10", "3.11", "3.12", "3.13"])
         self.assertEqual(doc["chain_red_on"], [])
-        self.assertEqual(doc["sha"], "227888f")
+        self.assertEqual(doc["sha"], _dump_sha())
         self.assertEqual(doc["total"], 35)
         # The tip still carries one red job of its own, and it is the oracle by design.
         self.assertEqual(doc["other_red"], ["trusted-verify"])
@@ -62,13 +73,13 @@ class TestCICounts(unittest.TestCase):
         # when the first reading was left in place after the branch had moved on.
         with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "deadbee"]):
             self.assertEqual(co.main(), 1)
-        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", "227888f"]):
+        with mock.patch.object(sys, "argv", ["ci_observed.py", "--check", "--at", _dump_sha()]):
             self.assertEqual(co.main(), 0)
 
     def test_the_reading_tracks_the_dump_and_not_a_number_in_the_code(self) -> None:
         with mock.patch.object(co, "READING", Path("/tmp/does-not-exist.json")):
             a = co.build()
-            self.assertEqual(a["sha"], "227888f")
+            self.assertEqual(a["sha"], _dump_sha())
             runs = [{"name": "trust-chain (3.12)", "id": "9", "status": "completed", "conclusion": "success"}]
             raw = {"sha": "beef123", "full_sha": "beef123" * 6, "source": "s", "count": 1, "check_runs": runs}
             f = Path("/tmp/ci-tracks-dump.json")

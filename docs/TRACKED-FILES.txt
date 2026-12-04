@@ -1081,6 +1081,7 @@ docs/aitb-example-no-endpoint.json
 docs/aitb-example-report.html
 docs/aitb-example-report.json
 docs/AITB-OPEN.md
+docs/AMBIENT.md
 docs/ANCHOR-CHAIN.md
 docs/ANCHOR-CHANNEL.md
 docs/ANCHOR-SECOND-IMPL.md
@@ -1991,6 +1992,7 @@ tests/test_agent_card_receipt_corpus.py
 tests/test_agent_id_policy.py
 tests/test_agent_identity_code.py
 tests/test_aitb_evaluate.py
+tests/test_ambient.py
 tests/test_anchor_chain.py
 tests/test_anchor_chain_head.py
 tests/test_anchor_check.py
@@ -2333,6 +2335,7 @@ tools/anchor_tsa.py
 tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py
+tools/audit_ambient.py
 tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
 tools/audit_date_fields.py
@@ -2662,6 +2665,7 @@ uibc_core/acps_identity_code.py
 uibc_core/aee.py
 uibc_core/agent_card_receipt.py
 uibc_core/agent_identity_code.py
+uibc_core/ambient.py
 uibc_core/anchor.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py

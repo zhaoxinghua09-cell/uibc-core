@@ -123,5 +123,5 @@ console.log(JSON.stringify(out));
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="standin-node-"))
     script = tmp / "runner.js"
     script.write_text(node_src, encoding="utf-8")
-    verdict, checks = check(Contract(("node", str(script), "{request}")), VECTORS)
+    verdict, checks = check(Contract((shutil.which("node"), str(script), "{request}")), VECTORS)
     assert verdict == "ready", [c.reason for c in checks if c.verdict != "pass"]

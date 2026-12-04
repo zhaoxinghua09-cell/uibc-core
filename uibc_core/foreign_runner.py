@@ -87,15 +87,15 @@ class Result:
 def _clean_env() -> dict[str, str]:
     """No tokens, no proxies, no project variables.
 
-    Windows needs SYSTEMROOT for the process loader itself, so that single
-    variable is kept there and nothing else is.
+    `PATH` is kept because a runner is *a command* - hiding where its interpreter
+    lives would refuse implementations for the wrong reason. Everything a hostile
+    or accidental dependency would want to read (tokens, proxy settings, project
+    variables) is dropped, and `SYSTEMROOT` stays on Windows only because the
+    process loader needs it.
     """
-    env = {"LANG": "C", "LC_ALL": "C"}
+    env = {"LANG": "C", "LC_ALL": "C", "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
     if sys.platform == "win32":
         env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
-        env["PATH"] = os.environ.get("PATH", r"C:\Windows\system32")
-    else:
-        env["PATH"] = "/usr/bin:/bin"
     return env
 
 

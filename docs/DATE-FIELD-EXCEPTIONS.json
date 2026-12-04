@@ -1,0 +1,11 @@
+{
+  "about": "Fields this repository calls dates that are not dates, each with the reason it is allowed to stay. An exception must name the file, the key and the exact value, and the value must still be in that file: an exception may not outlive the thing it excused.",
+  "exceptions": [
+    {
+      "path": "vectors/authority-quorum/cases.json",
+      "key": "iat",
+      "value": "2026-12-03T23:58:00",
+      "reason": "negative control: the case named r05-iat-without-timezone exists to prove the kernel refuses a naive instant instead of reading it as UTC; tools/run_authority_quorum.py reports rejected=5/5 including it"
+    }
+  ]
+}

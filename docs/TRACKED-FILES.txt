@@ -1284,6 +1284,7 @@ docs/PAPER-EVIDENCE.md
 docs/parity-board.html
 docs/parity-d3-bracket.json
 docs/PARITY-MATRIX.md
+docs/PARITY-RECOMPUTE.md
 docs/parity-sensitivity.json
 docs/PARITY-SENSITIVITY.md
 docs/PARITY-TABLE.json
@@ -2178,6 +2179,7 @@ tests/test_parity_audit.py
 tests/test_parity_board.py
 tests/test_parity_calibration.py
 tests/test_parity_realrun.py
+tests/test_parity_recompute.py
 tests/test_parity_sensitivity.py
 tests/test_parity_table.py
 tests/test_pin_resolvability.py
@@ -2334,6 +2336,7 @@ tools/audit_coverage_sources.py
 tools/audit_date_fields.py
 tools/audit_id_spaces.py
 tools/audit_official_bid_driver.py
+tools/audit_parity_recompute.py
 tools/audit_readout.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
@@ -2700,6 +2703,7 @@ uibc_core/merkle.py
 uibc_core/metamorphic.py
 uibc_core/neutral_anchor.py
 uibc_core/packet_chain.py
+uibc_core/parity_recompute.py
 uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py

@@ -1,6 +1,6 @@
 # What GitHub itself said about this commit
 
-Commit `c03643f` (`c03643f5e3f7`), from `GET /repos/zhaoxinghua09-cell/uibc-core/commits/<sha>/check-runs?per_page=100&filter=all`.
+Commit `227888f` (`227888f82e9c`), from `GET /repos/zhaoxinghua09-cell/uibc-core/commits/<sha>/check-runs?per_page=100&filter=all`.
 
 How the dump got here: checked to disk on the host that holds the token and committed as docs/ci-check-runs.json; the file holds names, conclusions, statuses and job ids, no token and no times.
 
@@ -8,21 +8,18 @@ To refresh it: pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the tok
 
 | conclusion | runs |
 |---|---|
-| `cancelled` | 1 |
 | `failure` | 1 |
 | `skipped` | 1 |
-| `success` | 32 |
+| `success` | 33 |
 
 | chain version | conclusion | job |
 |---|---|---|
-| 3.10 | `success` | 144357111874 |
-| 3.11 | `success` | 144357112147 |
-| 3.12 | `success` | 144357111557 |
-| 3.13 | `success` | 144357112279 |
+| 3.10 | `success` | 144798745652 |
+| 3.11 | `success` | 144798745477 |
+| 3.12 | `success` | 144798745488 |
+| 3.13 | `success` | 144798745556 |
 
 Verdict: **green on 4 of 4 versions**.
-
-Cancelled, will never conclude: `test-macos`.
 
 Red outside the chain: `trusted-verify`.
 

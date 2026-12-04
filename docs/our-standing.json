@@ -124,7 +124,7 @@
     "mutation_false_positives": 0,
     "mutation_neutral": "48/48",
     "ruler_score": 4,
-    "test_functions": 3260,
+    "test_functions": 3266,
     "v140_negatives": "60/60",
     "v140_positives": "6/6",
     "verifier_languages": [

@@ -1,0 +1,26 @@
+{
+  "schema": "uibc-release-assets/1",
+  "assets": 9,
+  "wheels": [],
+  "sdists": [],
+  "attestations": [],
+  "others": [
+    "ANCHORS.json",
+    "CORPUS-DIGESTS.txt",
+    "CORPUS-DIGESTS.txt.ots",
+    "CORPUS-DIGESTS.txt.sig",
+    "anchor_freetsa.tsr",
+    "anchor_freetsa_ca.pem",
+    "receipt.json",
+    "uibc-conformance-0.5.8.zip",
+    "uibc-lab-bundle-0.5.8.json"
+  ],
+  "missing": [
+    "wheel",
+    "sdist"
+  ],
+  "verdict": "not installable from the release page",
+  "what_this_is": "whether the release page alone carries something pip can install; it says nothing about whether that install works, which needs a second machine and a stranger",
+  "what_this_would_miss": "a wheel that imports but misbehaves, a release page whose assets are stale relative to PyPI, and provenance that lives on PyPI rather than on the release",
+  "tag": "v0.5.8"
+}

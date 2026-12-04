@@ -1,0 +1,19 @@
+{
+  "holds": true,
+  "reason": "passes clean, fails on one flipped byte",
+  "clean": {
+    "exit": 0,
+    "result": "PASS"
+  },
+  "tampered": {
+    "exit": 1,
+    "result": "FAIL"
+  },
+  "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+  "bytes": 354855,
+  "failing_checks": [
+    "S4 evidence integrity: 1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'",
+    "S8 package checkpoint head: state does not match the sealed checkpoint_head (manifest sha256:431b7a3a53c2b..., disk sha256:714781dcfe747...) - state",
+    "S5 evidence root: skipped: evidence missing or S4 failed"
+  ]
+}

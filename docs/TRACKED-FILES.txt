@@ -1170,6 +1170,8 @@ docs/EXTERNAL-NODE-KIT.md
 docs/EXTERNAL-NODES.md
 docs/EXTERNAL-RUNS.json
 docs/FALSIFIABILITY.md
+docs/FAMILIES.json
+docs/FAMILIES.md
 docs/FIELD-COVERAGE.md
 docs/FIRST-ANCHOR.md
 docs/FORGERY-ENVELOPE.md
@@ -2085,6 +2087,7 @@ tests/test_external_node_regression.py
 tests/test_external_run_receipt.py
 tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
+tests/test_family_coverage.py
 tests/test_field_coverage.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
@@ -2340,6 +2343,7 @@ tools/check_deploy_hardening.py
 tools/check_doc_facts.py
 tools/check_external_runs.py
 tools/check_falsifiability.py
+tools/check_families.py
 tools/check_field_coverage.py
 tools/check_grounds.py
 tools/check_lab_bundle.py

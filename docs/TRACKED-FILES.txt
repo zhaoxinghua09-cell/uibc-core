@@ -1118,6 +1118,7 @@ docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
 docs/CITATION-REACHABILITY.md
 docs/CITES.md
+docs/CLAIM-REASONS.json
 docs/COMBINATIONS.md
 docs/COMPETITIVE-COVERAGE-AAC.md
 docs/COMPETITIVE-CROSSWALL-TOOLS-20261124.md
@@ -1220,6 +1221,8 @@ docs/PACKET-CHAIN.md
 docs/PAPER-EVIDENCE.md
 docs/PARITY-MATRIX.md
 docs/PARITY-SENSITIVITY.md
+docs/PARITY-TABLE.json
+docs/PARITY.md
 docs/PCCP-21CFR892.2055-MAPPING.md
 docs/PEER-SURVEY.md
 docs/PEERS.json
@@ -1227,6 +1230,7 @@ docs/PERF-LOG.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
+docs/REASON-LOCATOR.md
 docs/RECEIPT-FORMAT.md
 docs/REFS-DIRECT.md
 docs/REGISTRY-CENSUS.json
@@ -1270,6 +1274,7 @@ docs/THESIS-CH5-EXTERNAL-REPRO.md
 docs/THESIS-CH5-TABLES.md
 docs/THIRD-PARTY-CROSSCHECK.md
 docs/THIRD-PARTY-DIVERGENCE.md
+docs/THIRD-RUNNER-SPEC.md
 docs/THRESHOLDS.md
 docs/TIMESTAMP-IN-ANCHOR.md
 docs/TLOG-INCLUSION.md
@@ -2106,6 +2111,7 @@ tests/test_field_coverage.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
 tests/test_foreign_container.py
+tests/test_foreign_runner.py
 tests/test_framework_adapters.py
 tests/test_freshness.py
 tests/test_gate.py
@@ -2166,6 +2172,7 @@ tests/test_parity_board.py
 tests/test_parity_calibration.py
 tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
+tests/test_parity_table.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_pre_push_hook.py
@@ -2181,6 +2188,7 @@ tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
+tests/test_reason_locator.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_view.py
 tests/test_recheck.py
@@ -2315,6 +2323,7 @@ tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_official_bid_driver.py
+tools/audit_reasons.py
 tools/audit_sealed_release.py
 tools/axis_registry.py
 tools/axis_rule.py
@@ -2337,6 +2346,7 @@ tools/build_decision_vectors.py
 tools/build_evidence_index.py
 tools/build_grounds_page.py
 tools/build_outside_kit.py
+tools/build_parity_table.py
 tools/build_reach_ladder_svg.py
 tools/build_reproduce.py
 tools/build_same_ruler_svg.py
@@ -2365,11 +2375,13 @@ tools/check_external_runs.py
 tools/check_falsifiability.py
 tools/check_families.py
 tools/check_field_coverage.py
+tools/check_foreign_runner.py
 tools/check_grounds.py
 tools/check_lab_bundle.py
 tools/check_matrix.py
 tools/check_outsider_entry.py
 tools/check_outward_receipt.py
+tools/check_parity.py
 tools/check_phrases.py
 tools/check_pins.py
 tools/check_prepush_obligations.py
@@ -2471,6 +2483,7 @@ tools/out/anchor_freetsa_ca.pem
 tools/out/anchor_open-tsa.json
 tools/out/anchor_open-tsa.tsr
 tools/out/anchor_open-tsa_ca.pem
+tools/out/cal_date_probe.json
 tools/out/citations_result.json
 tools/out/composition_result.json
 tools/out/cose_sign1_result.json
@@ -2655,6 +2668,7 @@ uibc_core/did_cn.py
 uibc_core/did_peer.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
+uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py
 uibc_core/identity_adapter.py
@@ -2668,8 +2682,10 @@ uibc_core/memory.py
 uibc_core/merkle.py
 uibc_core/neutral_anchor.py
 uibc_core/packet_chain.py
+uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py
+uibc_core/reason_locator.py
 uibc_core/records.py
 uibc_core/refusal_reason.py
 uibc_core/release_gate.py

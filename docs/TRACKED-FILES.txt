@@ -1255,6 +1255,7 @@ docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
+docs/PROVENANCE-BINDING.md
 docs/PUBLISH-PLAN.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
@@ -2090,6 +2091,8 @@ docs/peer-snapshots/aac-20261203/IMPLEMENTATIONS.md
 docs/peer-snapshots/aac-20261203/INTEROP.md
 docs/peer-snapshots/aac-20261203/PYPI.json
 docs/prepush-sdist-report.json
+docs/provenance-binding-payload.json
+docs/provenance-binding.json
 docs/push-guard-payload.json
 docs/push-guard.json
 docs/pypi-0.3.0-release.md
@@ -2936,6 +2939,7 @@ tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
 tests/test_prove_kernel_mutants.py
+tests/test_provenance_binds.py
 tests/test_publish_plan.py
 tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
@@ -3349,6 +3353,7 @@ tools/probe_reference_repos.py
 tools/probe_retention.py
 tools/prove_kernel_mutants.py
 tools/prove_quorum_mutants.py
+tools/provenance_binds.py
 tools/publish_gate.py
 tools/publish_plan.py
 tools/push_guard.ps1

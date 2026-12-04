@@ -2851,6 +2851,7 @@ tests/test_foreign_vectors_crossrun.py
 tests/test_framework_adapters.py
 tests/test_freshness.py
 tests/test_gate.py
+tests/test_gate_plan.py
 tests/test_gateway_backup.py
 tests/test_gateway_lifecycle.py
 tests/test_gateway_registry.py
@@ -3223,6 +3224,7 @@ tools/external_node_regression.py
 tools/foreign_negative_receipts.py
 tools/foreign_to_product.py
 tools/foreign_vectors_crossrun.py
+tools/gate_plan.py
 tools/gateway_conformance.py
 tools/gen-sbom.py
 tools/gen_must_index.py

@@ -64,6 +64,39 @@ jobs:
           name: dist
           path: dist/
 
+      # Generating an attestation and never reading it back leaves one question
+      # untested: can a consumer verify it? That is exactly the command the
+      # outsider invite tells people to run, so the pipeline runs it first. A
+      # green run here means the sentence "verify it with gh attestation verify"
+      # has been executed at least once by the side that wrote it.
+      - name: Read the attestation back the way a consumer would
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          subjects=(dist/*)
+          if [ ${#subjects[@]} -eq 0 ]; then
+            echo "::error::nothing was built, so there is nothing to verify"
+            exit 1
+          fi
+          for f in "${subjects[@]}"; do
+            for attempt in 1 2 3 4 5; do
+              if gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"; then
+                echo "verified: $f"
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "::error::a consumer cannot verify the attestation for $f"
+                exit 1
+              fi
+              # A just-created attestation can be briefly unreadable; that is a
+              # propagation delay, not a pass. Retrying is what tells them apart.
+              echo "verify attempt $attempt failed for $f; retrying in 10s"
+              sleep 10
+            done
+          done
+
   # The outsider is told to download one file: the pinned conformance archive.
   # Provenance for it is a different claim from provenance for a wheel — this
   # archive is committed, not rebuilt here — so it gets its own attestation rather
@@ -89,3 +122,24 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: "conformance/uibc-conformance-0.7.0.zip"
+
+      # The outsider is told to download this one file and verify it. If this
+      # step never runs, that instruction is untested on our side.
+      - name: Read the attestation back the way a consumer would
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          f=conformance/uibc-conformance-0.7.0.zip
+          for attempt in 1 2 3 4 5; do
+            if gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"; then
+              echo "verified: $f"
+              exit 0
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "::error::a consumer cannot verify the attestation for $f"
+              exit 1
+            fi
+            echo "verify attempt $attempt failed for $f; retrying in 10s"
+            sleep 10
+          done

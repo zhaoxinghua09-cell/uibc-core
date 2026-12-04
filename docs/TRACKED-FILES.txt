@@ -1334,6 +1334,7 @@ docs/SEMANTICS-FREEZE.md
 docs/SEP2828-CARRIAGE.md
 docs/SETTLEMENT-BOUNDARY.json
 docs/SETTLEMENT-BOUNDARY.md
+docs/SINGLE-CASE-REPEAT.md
 docs/SKIPPED.md
 docs/SPEC-MUST-INDEX.md
 docs/SPEC-PROPOSAL-v0.1.md
@@ -2243,6 +2244,7 @@ tests/test_semantics_freeze.py
 tests/test_sep2828_carriage.py
 tests/test_serve_verify.py
 tests/test_settlement_boundary.py
+tests/test_single_case_repeat.py
 tests/test_sm2.py
 tests/test_sources.py
 tests/test_state_collapse.py
@@ -2340,6 +2342,7 @@ tools/audit_parity_recompute.py
 tools/audit_readout.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
+tools/audit_single_case_repeat.py
 tools/axis_registry.py
 tools/axis_rule.py
 tools/axis_thin_audit.py
@@ -2719,6 +2722,7 @@ uibc_core/runtime.py
 uibc_core/scitt_cose.py
 uibc_core/scitt_cose_emit.py
 uibc_core/signing.py
+uibc_core/single_case_repeat.py
 uibc_core/sm2.py
 uibc_core/status_list.py
 uibc_core/thresholds.py

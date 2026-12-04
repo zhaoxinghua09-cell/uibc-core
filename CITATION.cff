@@ -24,8 +24,8 @@ abstract: >-
   Scope of this archived version: S1-S19 (S0 is a fallback branch, not a
   separate check); the bundled 28-case corpus exercises 15 of the 20 ids, and
   says so in its own README.
-version: "0.5.5"
-date-released: "2026-11-26"
+version: "0.5.8"
+date-released: "2026-12-04"
 doi: "10.5281/zenodo.22821834"
 identifiers:
   - type: doi

@@ -69,6 +69,22 @@ happened to be complete.
   an evidence set that is one short. Those are the three checks with the most
   measurements above.
 
+## This repository, checked against itself
+
+The gate above judges a manifest handed to it. The drift that actually happens
+is quieter, so `uibc_core/release_identity.py` reads the repository's own three
+version strings — `pyproject.toml`, `CITATION.cff`, `CITATION.bib` — and
+`tests/test_release_identity.py` asserts they agree **in the ordinary suite**.
+
+The first run of that test found the drift it was written for: project 0.5.8,
+`CITATION.cff` 0.5.5, `CITATION.bib` 0.2.1. Three files, three numbers, no check
+in any of them. The numbers are now one (`0.5.8`), and the test is what keeps
+them one.
+
+`python tools/check_release_identity.py` prints the per-file version, the
+checks, and `READY` or `BLOCKED` with exit code 1 — so it can run before a
+publish and in CI without anyone reading prose.
+
 ## What this does not do
 
 - It does not publish, sign, or talk to PyPI. It only decides whether publishing

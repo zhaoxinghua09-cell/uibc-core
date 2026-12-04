@@ -1292,6 +1292,7 @@ docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
 docs/pypi-0.3.0-release.md
+docs/READOUT.md
 docs/REASON-LOCATOR.md
 docs/RECEIPT-FORMAT.md
 docs/REFS-DIRECT.md
@@ -2185,6 +2186,7 @@ tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
+tests/test_readout.py
 tests/test_reason_locator.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_view.py
@@ -2321,6 +2323,7 @@ tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
 tools/audit_official_bid_driver.py
+tools/audit_readout.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
 tools/axis_registry.py
@@ -2683,6 +2686,7 @@ uibc_core/packet_chain.py
 uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py
+uibc_core/readout.py
 uibc_core/reason_locator.py
 uibc_core/records.py
 uibc_core/refusal_reason.py

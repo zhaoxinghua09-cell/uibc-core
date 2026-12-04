@@ -1,0 +1,42 @@
+{
+  "schema": "uibc-ecosystem-verify/1",
+  "fetched_at": "2026-12-04T09:48:12Z",
+  "files": [
+    {
+      "verdict": "verified by the ecosystem's verifier",
+      "reason": "sigstore bundle accepted against the trust root",
+      "project": "sigstore",
+      "version": "4.6.0",
+      "filename": "sigstore-4.6.0-py3-none-any.whl",
+      "bytes": 116700,
+      "publisher": "{'environment': None, 'kind': 'GitHub', 'repository': 'sigstore/sigstore-python', 'workflow': 'release.yml'}",
+      "identity": "https://docs.pypi.org/attestations/publish/v1",
+      "verifier": "pypi-attestations 0.0.32"
+    },
+    {
+      "verdict": "verified by the ecosystem's verifier",
+      "reason": "sigstore bundle accepted against the trust root",
+      "project": "c2pa-python",
+      "version": "0.39.1",
+      "filename": "c2pa_python-0.39.1.tar.gz",
+      "bytes": 143673,
+      "publisher": "{'environment': 'pypipublish', 'kind': 'GitHub', 'repository': 'contentauth/c2pa-python', 'workflow': 'build.yml'}",
+      "identity": "https://docs.pypi.org/attestations/publish/v1",
+      "verifier": "pypi-attestations 0.0.32"
+    },
+    {
+      "verdict": "nothing to verify",
+      "reason": "the index serves no attestation for this file",
+      "project": "in-toto",
+      "version": "3.1.0",
+      "filename": "in_toto-3.1.0-py3-none-any.whl"
+    },
+    {
+      "verdict": "nothing to verify",
+      "reason": "the index serves no attestation for this file",
+      "project": "uibc-core",
+      "version": "0.5.8",
+      "filename": "uibc_core-0.5.8-py3-none-any.whl"
+    }
+  ]
+}

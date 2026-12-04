@@ -1264,6 +1264,7 @@ docs/REPRODUCTION.md
 docs/REVERIFY.md
 docs/REVIEW-LOG.md
 docs/ROBUSTNESS.md
+docs/ROW-OK-RECONCILE.md
 docs/RUN-RECORD-linux-20261119.md
 docs/RUN-RECORD-second-machine-20261118.md
 docs/RUNS.md
@@ -2256,6 +2257,7 @@ tests/test_revocation_list.py
 tests/test_revocation_list_corpus.py
 tests/test_revocation_overlay.py
 tests/test_robustness.py
+tests/test_row_ok_reconcile.py
 tests/test_run_all_evidence.py
 tests/test_run_registry.py
 tests/test_run_script_preflight.py
@@ -2378,6 +2380,7 @@ tools/audit_reason_coverage.py
 tools/audit_reasons.py
 tools/audit_refused_flag_reconcile.py
 tools/audit_reported_reconcile.py
+tools/audit_row_ok_reconcile.py
 tools/audit_sealed_release.py
 tools/audit_single_case_repeat.py
 tools/audit_verdict_reconcile.py
@@ -2766,6 +2769,7 @@ uibc_core/release_identity.py
 uibc_core/reported_reconcile.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
+uibc_core/row_ok_reconcile.py
 uibc_core/runtime.py
 uibc_core/scitt_cose.py
 uibc_core/scitt_cose_emit.py

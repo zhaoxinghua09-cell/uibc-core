@@ -1256,6 +1256,7 @@ docs/LANDSCAPE-2026-11.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
+docs/MANIFEST-SCOPE.md
 docs/METAMORPHIC.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
@@ -2151,6 +2152,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_manifest_scope.py
 tests/test_mcp_authz.py
 tests/test_mcp_packaged.py
 tests/test_mcp_server.py
@@ -2342,6 +2344,7 @@ tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
 tools/audit_date_fields.py
 tools/audit_id_spaces.py
+tools/audit_manifest_scope.py
 tools/audit_official_bid_driver.py
 tools/audit_parity_recompute.py
 tools/audit_readout.py
@@ -2706,6 +2709,7 @@ uibc_core/interop_result.py
 uibc_core/key_revocation_list.py
 uibc_core/lifecycle.py
 uibc_core/locking.py
+uibc_core/manifest_scope.py
 uibc_core/mcp_authz.py
 uibc_core/mcp_server.py
 uibc_core/memory.py

@@ -1159,6 +1159,8 @@ docs/CROSSWALK-NIST-SP800-53-AU.md
 docs/CROSSWALK-TOOL-CONTRACT.md
 docs/D3-BRACKET.md
 docs/DASHBOARD.svg
+docs/DATE-FIELD-EXCEPTIONS.json
+docs/DATE-FIELDS.md
 docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DELEGATION.md
@@ -2079,6 +2081,7 @@ tests/test_crosscheck_scitt_cose.py
 tests/test_crosscheck_sigstore.py
 tests/test_crosswalk_probe.py
 tests/test_dashboard.py
+tests/test_date_fields.py
 tests/test_decision_kernel_smt.py
 tests/test_decision_receipt.py
 tests/test_decision_vectors.py
@@ -2331,6 +2334,7 @@ tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
+tools/audit_date_fields.py
 tools/audit_id_spaces.py
 tools/audit_official_bid_driver.py
 tools/audit_readout.py
@@ -2494,7 +2498,6 @@ tools/out/anchor_freetsa_ca.pem
 tools/out/anchor_open-tsa.json
 tools/out/anchor_open-tsa.tsr
 tools/out/anchor_open-tsa_ca.pem
-tools/out/cal_date_probe.json
 tools/out/citations_result.json
 tools/out/composition_result.json
 tools/out/cose_sign1_result.json
@@ -2674,6 +2677,7 @@ uibc_core/composition.py
 uibc_core/cose_min.py
 uibc_core/coverage_audit.py
 uibc_core/coverage_feed.py
+uibc_core/date_fields.py
 uibc_core/delegation_chain.py
 uibc_core/delegator_right.py
 uibc_core/did.py

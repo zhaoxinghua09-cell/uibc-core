@@ -2848,6 +2848,7 @@ tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
 tests/test_mail_channel.py
+tests/test_manifest_schema_is_judged.py
 tests/test_mcp_authz.py
 tests/test_mcp_packaged.py
 tests/test_mcp_server.py

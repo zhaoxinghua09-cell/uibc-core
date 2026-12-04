@@ -54,9 +54,16 @@ jobs:
         run: python -m build
 
       - name: Generate artifact attestation (build provenance)
+        # Narrowed from "dist/*" on 2026-12-04. dist/ is committed to the
+        # repository, so it also holds artifacts from earlier releases
+        # (uibc-core-0.2.1.zip among them). Attesting "dist/*" therefore signed a
+        # build-provenance statement for bytes this run did not build: the claim
+        # "this workflow produced this artifact from this commit" was false for
+        # them, and it was the widest claim in the file. What this run produces is
+        # the wheel and the sdist for the version in pyproject.toml, nothing else.
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: "dist/*"
+          subject-path: "dist/uibc_core-*"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4.4.0
@@ -75,9 +82,13 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          subjects=(dist/*)
-          if [ ${#subjects[@]} -eq 0 ]; then
-            echo "::error::nothing was built, so there is nothing to verify"
+          # Same set the attestation step signs. Verifying a wider set than was
+          # attested would pass on older dist/ files that carry their own
+          # attestations from earlier runs, which hides whether this run's own
+          # artifacts are readable back.
+          subjects=(dist/uibc_core-*)
+          if [ ${#subjects[@]} -lt 2 ]; then
+            echo "::error::expected at least a wheel and an sdist, found ${#subjects[@]}"
             exit 1
           fi
           for f in "${subjects[@]}"; do

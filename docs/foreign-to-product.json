@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "ddfe36dedbd60cf1fe012e9d24dea798048e51cb4f535c7447866cf3067f7127",
+      "reading_sha256": "e6f9d146ca5f30776edd14b080d1700ab77aa97dd351ec221eeda41bd8cf3c44",
       "round": 132
     },
     {

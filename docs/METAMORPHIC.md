@@ -57,9 +57,10 @@ everything would satisfy `shift-uniform`, `same-instant` and `rename-links`
 perfectly - which is exactly why `boundary` requires both a pass and a fail, and why
 `control:not-blind` exists.
 
-It is also not yet run over the 58-case corpus. That needs the conformance runner to
-expose a transformed-input mode; today's relations run on the kernel directly, and
-the corpus-level version stays on the gap list rather than being claimed.
+It runs on the kernel directly. The corpus-level version - the same question asked of
+the 58 adjudicated packages instead of the freshness arithmetic - is
+`docs/CORPUS-METAMORPHIC.md`: it imports the shipped runner as a module over transformed
+copies of `conformance/`, and it does not inherit this file's "gap list" caveat.
 
 ## 中文
 
@@ -79,4 +80,4 @@ the corpus-level version stays on the gap list rather than being claimed.
 
 关系顺带查出两件并固化成测试：**没有上界的答复被拒收**（`ValueError`），不是读成"新鲜"——把"这条链接没有规则"当成"这条链接没问题"，正是本仓在别家软件里反复找到的失效；**答复时间晚于决策时间判 `INCONCLUSIVE`**，负年龄是时钟分歧，不是新鲜度。
 
-它做不到的是证明规则**对**；它证明判词不依赖日历位置、写法、链接名。一个对所有输入都答 `PASS` 的内核会完美满足前三条——所以 `boundary` 要求一边过一边败，所以有 `control:not-blind`。它今天也**还没跑在 58 例语料上**：那需要一致性 runner 暴露"变换输入"模式，语料级版本留在缺口清单，不冒充已完成。
+它做不到的是证明规则**对**；它证明判词不依赖日历位置、写法、链接名。一个对所有输入都答 `PASS` 的内核会完美满足前三条——所以 `boundary` 要求一边过一边败，所以有 `control:not-blind`。它跑在内核上；把同一个问题问到 58 个被判过的包上，是 `docs/CORPUS-METAMORPHIC.md` 那件事：它把本仓 runner 当模块在 `conformance/` 的变换副本上跑，不再继承这一份的"缺口"注脚。

@@ -1,5 +1,6 @@
 {
-  "sha": "7472d706656b280d6618393201b3d731929a383a",
+  "fetched_at": "2026-12-04T08:48:24Z",
+  "sha": "0904eaac343179ef9759d777a603d51095cf763a",
   "branch": "fix/p0-02-index-digest-scope",
   "pr_number": 636,
   "pr": {
@@ -9,316 +10,53 @@
   },
   "runs": [
     {
-      "name": "manifest-verify demo",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407407
-    },
-    {
-      "name": "Case record schema",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407311
-    },
-    {
-      "name": "security-baseline",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407388
-    },
-    {
-      "name": "version gate",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407633
-    },
-    {
-      "name": "Trusted verify (base-owned oracle)",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "failure",
-      "id": 47288407379
-    },
-    {
-      "name": "build-provenance",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407382
-    },
-    {
-      "name": "Vector package",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407506
-    },
-    {
-      "name": "LGD CI",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288408112
-    },
-    {
-      "name": "docker-verify",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407334
-    },
-    {
-      "name": "codeql-sast",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407482
-    },
-    {
-      "name": "CI",
-      "event": "pull_request",
-      "status": "completed",
-      "conclusion": "success",
-      "id": 47288407576
-    },
-    {
       "name": "PR #636",
       "event": "dynamic",
       "status": "completed",
       "conclusion": "success",
-      "id": 47288401814
+      "id": 47297586480
     },
     {
       "name": "manifest-verify demo",
       "event": "push",
       "status": "completed",
       "conclusion": "success",
-      "id": 47288399404
+      "id": 47297584812
     },
     {
       "name": "codeql-sast",
       "event": "push",
       "status": "completed",
       "conclusion": "success",
-      "id": 47288399312
+      "id": 47297584782
     }
   ],
   "check_runs": {
-    "total_count": 35,
+    "total_count": 4,
     "check_runs": [
       {
         "name": "CodeQL",
         "conclusion": "success",
         "status": "completed",
-        "id": 144891082222
-      },
-      {
-        "name": "container-check",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890728883
-      },
-      {
-        "name": "readiness",
-        "conclusion": "skipped",
-        "status": "completed",
-        "id": 144890616841
-      },
-      {
-        "name": "ci / lgd-ci",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890616727
-      },
-      {
-        "name": "trust-chain (3.12)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890615071
-      },
-      {
-        "name": "trust-chain (3.13)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890615057
-      },
-      {
-        "name": "test (3.13)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890615012
-      },
-      {
-        "name": "windows-probes",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890615004
-      },
-      {
-        "name": "register-self-check",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614988
-      },
-      {
-        "name": "test-macos",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614956
-      },
-      {
-        "name": "crosswalk-gate",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614952
-      },
-      {
-        "name": "test (3.10)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614923
-      },
-      {
-        "name": "trust-chain (3.10)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614847
-      },
-      {
-        "name": "trust-chain (3.11)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614844
-      },
-      {
-        "name": "sdist-self-check",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614837
-      },
-      {
-        "name": "fuzz-smoke",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614834
-      },
-      {
-        "name": "test (3.11)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614817
-      },
-      {
-        "name": "lint",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614795
-      },
-      {
-        "name": "windows-clone-bytes",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614754
-      },
-      {
-        "name": "test (3.12)",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614704
-      },
-      {
-        "name": "gate",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614667
-      },
-      {
-        "name": "test-with-extras",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614663
-      },
-      {
-        "name": "second-implementation",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890614516
-      },
-      {
-        "name": "trusted-verify",
-        "conclusion": "failure",
-        "status": "completed",
-        "id": 144890613913
-      },
-      {
-        "name": "vectors",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890613738
-      },
-      {
-        "name": "codeql",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890613520
-      },
-      {
-        "name": "zizmor",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890613503
-      },
-      {
-        "name": "attest-conformance",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890613362
-      },
-      {
-        "name": "demo",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890613235
-      },
-      {
-        "name": "build-and-attest",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890612955
-      },
-      {
-        "name": "base-pin",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890612838
-      },
-      {
-        "name": "records",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890612663
+        "id": 144921614136
       },
       {
         "name": "Analyze (python)",
         "conclusion": "success",
         "status": "completed",
-        "id": 144890602973
-      },
-      {
-        "name": "demo",
-        "conclusion": "success",
-        "status": "completed",
-        "id": 144890589322
+        "id": 144920848378
       },
       {
         "name": "codeql",
         "conclusion": "success",
         "status": "completed",
-        "id": 144890589175
+        "id": 144920838209
+      },
+      {
+        "name": "demo",
+        "conclusion": "success",
+        "status": "completed",
+        "id": 144920837780
       }
     ]
   }

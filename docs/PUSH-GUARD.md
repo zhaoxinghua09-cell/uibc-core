@@ -4,17 +4,16 @@ One question, answered from GitHub's own records: **was this commit ever tested?
 
 | field | value |
 |---|---|
-| commit | `7472d70` |
+| commit | `0904eaa` |
 | branch | `fix/p0-02-index-digest-scope` |
 | pull request | 636 |
+| readable at | `2026-12-04T08:48:24Z` UTC |
 | mergeable state | `dirty` |
-| pull_request runs | 11 |
+| pull_request runs | 0 |
 | other runs (events dynamic, push) | 3 |
-| **verdict** | **tested and green, but the base has moved (that green does not describe today's merge)** |
+| **verdict** | **nothing ran here** |
 
-Why: the pull_request workflows that ran here were green, but the base branch has moved since and this head no longer merges into it cleanly; the tree that would ship has not been tested.
-
-Red on purpose (below the 0.5.9 floor): `trusted-verify`, `Trusted verify (base-owned oracle)`.
+Why: the base branch had moved and the pull request could not be merged into it, so GitHub had no merge ref and started no pull_request workflow.
 
 ## What this buys, and what it does not
 

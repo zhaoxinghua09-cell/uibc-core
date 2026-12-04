@@ -40,6 +40,10 @@ $checks = @()
 foreach ($c in $checksRaw.check_runs) { $checks += [ordered]@{ name = $c.name; conclusion = $c.conclusion; status = $c.status; id = $c.id } }
 
 $payload = [ordered]@{
+    # The instant the bytes were taken. Two fetches of one commit are only the same
+    # evidence if they say when they were taken; without this they look identical
+    # while describing different seconds of a system that is still moving.
+    fetched_at = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
     sha        = $Sha
     branch     = $Branch
     pr_number  = $prOne.number

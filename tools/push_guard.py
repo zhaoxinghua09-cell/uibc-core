@@ -22,6 +22,13 @@ It never turns a missing run into a green one. Exit codes mirror `trust_check`:
     1  tested and red (a failing job is named)
     3  nothing ran here, or still running - could not judge, which is not green
 
+Reproducibility
+---------------
+`--repro a.json b.json` compares two fetches with the fetch stamp set aside and
+prints whether their *content* is identical. Same verdict from different content
+is a failure of reproducibility, not a success of agreement: it means work was
+still landing between the two snapshots.
+
 How it gets its bytes
 ---------------------
 `--from <json>` reads a payload fetched on the machine that holds the token
@@ -35,6 +42,7 @@ token. `--write` freezes the reading into `docs/push-guard.json` and
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import sys
@@ -134,6 +142,10 @@ def classify(payload: dict) -> dict:
     return {
         "schema": "uibc-push-guard/1",
         "sha": sha[:7] if sha else "",
+        # The instant the bytes were taken, not the instant they are judged. Without
+        # this the same verdict can be printed from two snapshots minutes apart and
+        # nothing on the page says which one the reader is looking at.
+        "fetched_at": payload.get("fetched_at") or "",
         "full_sha": sha,
         "branch": payload.get("branch", ""),
         "pr": payload.get("pr_number"),
@@ -171,6 +183,7 @@ def render(reading: dict) -> str:
         "| commit | `%s` |" % reading["sha"],
         "| branch | `%s` |" % (reading["branch"] or "-"),
         "| pull request | %s |" % (reading["pr"] if reading["pr"] is not None else "-"),
+        "| readable at | %s |" % ("`%s` UTC" % reading["fetched_at"] if reading.get("fetched_at") else "**not recorded** (payload predates the field)"),
         "| mergeable state | `%s` |" % reading["mergeable_state"],
         "| pull_request runs | %d |" % reading["pull_request_runs"],
         "| other runs (events %s) | %d |" % (", ".join(reading["other_events"]) or "-", reading["other_runs"]),
@@ -203,6 +216,57 @@ def build(payload: dict) -> dict:
     return classify(payload)
 
 
+def _count(block) -> int:
+    """runs is a list; check_runs is {"total_count": n, "check_runs": [...]} in the
+    API shape and a bare list in the hand-written one. Count either."""
+    if isinstance(block, list):
+        return len(block)
+    if isinstance(block, dict):
+        return len(block.get("check_runs") or [])
+    return 0
+
+
+def repro(a: pathlib.Path, b: pathlib.Path) -> int:
+    """Two fetches of the same commit, byte compared.
+
+    This exists because of a concrete embarrassment: two payloads 90 seconds
+    apart gave the same verdict but different bytes (3 checks, then 4) and the
+    tool had no way to say so. A payload that cannot be reproduced is a snapshot
+    of one instant, and has to be labelled as one.
+    """
+    ra, rb = a.read_bytes(), b.read_bytes()
+    da, db = json.loads(ra), json.loads(rb)
+    # The payload records when it was taken, so two honest fetches can never be
+    # byte-identical. Reproducibility therefore means identical once the stamp is
+    # set aside; comparing raw bytes would fail every time and teach nobody anything.
+    ka = {k: v for k, v in da.items() if k != "fetched_at"}
+    kb = {k: v for k, v in db.items() if k != "fetched_at"}
+    ca = hashlib.sha256(json.dumps(ka, sort_keys=True).encode()).hexdigest()
+    cb = hashlib.sha256(json.dumps(kb, sort_keys=True).encode()).hexdigest()
+    print("a %s taken %s content %s" % (a.name, da.get("fetched_at") or "unrecorded", ca[:16]))
+    print("b %s taken %s content %s" % (b.name, db.get("fetched_at") or "unrecorded", cb[:16]))
+    if ca == cb:
+        print("REPRO OK: identical content at two instants; the bytes differ only in the fetch "
+              "stamp, which is what the stamp is for")
+        return 0
+    moved = []
+    for k in sorted(set(ka) | set(kb)):
+        if ka.get(k) != kb.get(k):
+            if k in ("runs", "check_runs"):
+                moved.append("%s (%d -> %d entries)" % (k, _count(ka.get(k)), _count(kb.get(k))))
+            else:
+                moved.append(k)
+    verdicts = [classify(da)["verdict"], classify(db)["verdict"]]
+    print("REPRO FAIL: content differs; fields that moved: %s" % (", ".join(moved) or "none"))
+    if verdicts[0] == verdicts[1]:
+        print("  the verdict happens to agree (%s) but the evidence does not - "
+              "work was still landing when these were taken" % verdicts[0])
+    else:
+        print("  the verdict moved too: %s -> %s" % tuple(verdicts))
+    print("  What this is: not a bug in the judgement. It is the cost of photographing a running system.")
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--from", dest="src", default=str(PAYLOAD))
@@ -210,7 +274,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--repro", nargs=2, metavar=("A", "B"),
+                    help="byte-compare two payloads of the same commit")
     args = ap.parse_args(argv)
+
+    if args.repro:
+        return repro(pathlib.Path(args.repro[0]), pathlib.Path(args.repro[1]))
 
     src = pathlib.Path(args.src)
     if not src.is_file():

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
+import pathlib
+import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,8 +19,8 @@ import push_guard as pg  # noqa: E402
 SHA = "0123456789abcdef0123456789abcdef01234567"
 
 
-def _payload(pr_state="clean", pr_number=636, runs=(), checks=(), sha=SHA):
-    return {
+def _payload(pr_state="clean", pr_number=636, runs=(), checks=(), sha=SHA, fetched_at=None):
+    p = {
         "sha": sha,
         "branch": "fix/p0-02-index-digest-scope",
         "pr_number": pr_number,
@@ -24,6 +28,9 @@ def _payload(pr_state="clean", pr_number=636, runs=(), checks=(), sha=SHA):
         "runs": list(runs),
         "check_runs": {"check_runs": list(checks)},
     }
+    if fetched_at:
+        p["fetched_at"] = fetched_at
+    return p
 
 
 def _run(name, event="pull_request", conclusion="success", status="completed"):
@@ -32,6 +39,12 @@ def _run(name, event="pull_request", conclusion="success", status="completed"):
 
 def _check(name, conclusion="success"):
     return {"name": name, "conclusion": conclusion, "id": "1"}
+
+
+def _tmp(payload: dict) -> pathlib.Path:
+    f = pathlib.Path(tempfile.mkdtemp()) / "p.json"
+    f.write_text(json.dumps(payload), encoding="utf-8")
+    return f
 
 
 class TestPushGuard(unittest.TestCase):
@@ -110,6 +123,39 @@ class TestPushGuard(unittest.TestCase):
         self.assertEqual(reading["failed_jobs"], [])
         self.assertEqual(len(reading["designed_red"]), 2)
 
+
+    def test_the_page_says_when_it_was_read(self) -> None:
+        r = pg.classify(_payload(fetched_at="2026-12-04T09:15:00Z"))
+        self.assertEqual(r["fetched_at"], "2026-12-04T09:15:00Z")
+        self.assertIn("2026-12-04T09:15:00Z", pg.render(r))
+
+    def test_a_payload_without_a_time_says_so_instead_of_going_quiet(self) -> None:
+        page = pg.render(pg.classify(_payload()))
+        self.assertIn("not recorded", page)
+
+    def test_repro_names_the_bytes_when_two_fetches_disagree(self) -> None:
+        a = _payload(fetched_at="2026-12-04T09:15:00Z", checks=[_check("CI")])
+        b = _payload(fetched_at="2026-12-04T09:16:30Z", checks=[_check("CI"), _check("codeql")])
+        fa, fb = _tmp(a), _tmp(b)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(pg.repro(fa, fb), 1)
+            self.assertEqual(pg.repro(fa, fa), 0)
+
+    def test_two_honest_fetches_of_a_quiet_system_reproduce(self) -> None:
+        # different stamps, same content: this has to pass or the check is useless.
+        a = _payload(fetched_at="2026-12-04T09:15:00Z", checks=[_check("CI")])
+        b = _payload(fetched_at="2026-12-04T09:15:04Z", checks=[_check("CI")])
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(pg.repro(_tmp(a), _tmp(b)), 0)
+        self.assertIn("identical content at two instants", out.getvalue())
+
+    def test_repro_refuses_to_call_agreement_evidence(self) -> None:
+        # same verdict, different bytes - the exact thing that happened live.
+        a = _payload(fetched_at="2026-12-04T09:15:00Z", checks=[_check("CI")])
+        b = _payload(fetched_at="2026-12-04T09:16:30Z", checks=[_check("CI"), _check("codeql")])
+        with redirect_stdout(io.StringIO()) as out:
+            pg.repro(_tmp(a), _tmp(b))
+        self.assertIn("the evidence does not", out.getvalue())
 
 
 if __name__ == "__main__":

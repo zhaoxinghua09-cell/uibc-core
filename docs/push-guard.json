@@ -1,12 +1,13 @@
 {
   "schema": "uibc-push-guard/1",
-  "sha": "7472d70",
-  "full_sha": "7472d706656b280d6618393201b3d731929a383a",
+  "sha": "0904eaa",
+  "fetched_at": "2026-12-04T08:48:24Z",
+  "full_sha": "0904eaac343179ef9759d777a603d51095cf763a",
   "branch": "fix/p0-02-index-digest-scope",
   "pr": 636,
   "mergeable": false,
   "mergeable_state": "dirty",
-  "pull_request_runs": 11,
+  "pull_request_runs": 0,
   "other_runs": 3,
   "other_events": [
     "dynamic",
@@ -14,13 +15,10 @@
   ],
   "running": [],
   "failed_jobs": [],
-  "designed_red": [
-    "trusted-verify",
-    "Trusted verify (base-owned oracle)"
-  ],
-  "check_runs_total": 35,
-  "verdict": "tested and green, but the base has moved (that green does not describe today's merge)",
-  "why": "the pull_request workflows that ran here were green, but the base branch has moved since and this head no longer merges into it cleanly; the tree that would ship has not been tested",
+  "designed_red": [],
+  "check_runs_total": 4,
+  "verdict": "nothing ran here",
+  "why": "the base branch had moved and the pull request could not be merged into it, so GitHub had no merge ref and started no pull_request workflow",
   "what_this_is": "whether a workflow ran for this commit and what its checks said; it does not say the code is correct, and it does not say a stranger reproduced anything",
   "what_this_would_miss": "a workflow that ran before the commit existed, a push event check standing in for a pull_request run, and a second run of the same workflow",
   "how_to_refresh": "pwsh tools/push_guard.ps1 -Sha <sha> -Branch <branch> -Out docs/push-guard-payload.json on the host that holds the token, then python3 tools/push_guard.py --from docs/push-guard-payload.json --at <sha> --write"

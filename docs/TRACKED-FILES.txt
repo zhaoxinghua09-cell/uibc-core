@@ -1647,6 +1647,7 @@ docs/UPSTREAM-REACH-LADDER.svg
 docs/UPSTREAM-SUBMISSION-PLAN.md
 docs/USE-CASE-regulated-agent-team-delivery.md
 docs/verdict-and-seal-semantics.md
+docs/VERDICT-RECONCILE.md
 docs/VERDICT-VOCABULARY-VALUE.md
 docs/VERDICT-VOCABULARY.json
 docs/VERIFY-ENDPOINT.md
@@ -2305,6 +2306,7 @@ tests/test_v14_time_skew.py
 tests/test_v15_conformance_corpus.py
 tests/test_v15_symlink_containment.py
 tests/test_vendored_corpus.py
+tests/test_verdict_reconcile.py
 tests/test_verify_external_node_report.py
 tests/test_verify_js.py
 tests/test_verify_rekor_inclusion.py
@@ -2367,6 +2369,7 @@ tools/audit_reason_coverage.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
 tools/audit_single_case_repeat.py
+tools/audit_verdict_reconcile.py
 tools/axis_registry.py
 tools/axis_rule.py
 tools/axis_thin_audit.py
@@ -2762,6 +2765,7 @@ uibc_core/tlog.py
 uibc_core/translog.py
 uibc_core/trust_state.py
 uibc_core/tsa.py
+uibc_core/verdict_reconcile.py
 uibc_core/verify.py
 uibc_core/witness.py
 uibc_core/witness_registry.py

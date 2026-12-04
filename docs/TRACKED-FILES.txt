@@ -1214,6 +1214,7 @@ docs/evidence/20261126-phase28/score.json
 docs/evidence/20261126-phase28/sha256-list.txt
 docs/evidence/20261126-phase28/verify_all.json
 docs/EXIT-CODES.md
+docs/EXPECTED-RECONCILE.md
 docs/expert-review-2026-09-18.md
 docs/EXTERNAL-ANCHOR.md
 docs/EXTERNAL-BASELINES-2026-11-19.md
@@ -2118,6 +2119,7 @@ tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
+tests/test_expected_reconcile.py
 tests/test_external_crypto.py
 tests/test_external_node_regression.py
 tests/test_external_run_receipt.py
@@ -2351,6 +2353,7 @@ tools/audit_claims_receipts.py
 tools/audit_cli_exit.py
 tools/audit_coverage_sources.py
 tools/audit_date_fields.py
+tools/audit_expected_reconcile.py
 tools/audit_id_spaces.py
 tools/audit_manifest_schema.py
 tools/audit_manifest_scope.py
@@ -2711,6 +2714,7 @@ uibc_core/did_cn.py
 uibc_core/did_peer.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
+uibc_core/expected_reconcile.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py

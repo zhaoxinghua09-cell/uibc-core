@@ -75,6 +75,62 @@ def aggregate(states):
     return out
 
 
+# Deliberately wrong encodings, used by tools/prove_kernel_mutants.py.
+#
+# A proof set is only as good as its ability to fail. If every wrong rule also
+# proved, the seventeen properties above would be decoration. Each entry here is
+# a plausible off-by-one or a plausible reading of the prose, and the test is
+# that at least one property refuses it. These are mutations of the *formal
+# statement*, not of the shipping code: the shipping code is what the vectors
+# and the two-language sweep already interrogate.
+MUTANTS = {
+    # "no answer" read as fresh, which is the one conflation the whole design
+    # exists to prevent.
+    "missing-counts-as-pass": (
+        lambda present, age, bound: z3.If(age < 0, INCONCLUSIVE,
+                                          z3.If(age > bound, FAIL, PASS)),
+        lambda states: aggregate(states),
+        "a missing answer is treated as fresh"),
+    # The bound read as exclusive: age >= bound fails, so a vector exactly at
+    # the bound starts failing one second early.
+    "bound-is-exclusive": (
+        lambda present, age, bound: z3.If(z3.Not(present), INCONCLUSIVE,
+                                          z3.If(age < 0, INCONCLUSIVE,
+                                                z3.If(age >= bound, FAIL, PASS))),
+        lambda states: aggregate(states),
+        "exactly at the bound is refused"),
+    # A future-dated answer accepted as fresh: the clock disagreement quietly
+    # becomes a pass instead of an unresolved.
+    "future-answer-is-fresh": (
+        lambda present, age, bound: z3.If(z3.Not(present), INCONCLUSIVE,
+                                          z3.If(age > bound, FAIL, PASS)),
+        lambda states: aggregate(states),
+        "an answer dated after the decision is read as fresh"),
+    # Age ignored entirely: any answer counts as inside the bound.
+    "age-ignored": (
+        lambda present, age, bound: z3.If(z3.Not(present), INCONCLUSIVE, PASS),
+        lambda states: aggregate(states),
+        "any answer at all passes, however old"),
+    # Averaged rather than worst-case: one fresh link covers a stale one.
+    "aggregate-minimum": (
+        lambda present, age, bound: link_state(present, age, bound),
+        lambda states: _fold(states, lambda a, b: z3.If(a < b, a, b)),
+        "the aggregate is the best link, not the worst"),
+    # First link decides: the rest are decoration.
+    "aggregate-first-link": (
+        lambda present, age, bound: link_state(present, age, bound),
+        lambda states: states[0],
+        "the verdict is the first link's, whatever the others say"),
+}
+
+
+def _fold(states, pick):
+    out = states[0]
+    for s in states[1:]:
+        out = pick(out, s)
+    return out
+
+
 def _free_constants(expr):
     """Every uninterpreted constant in the expression, in a stable order.
 
@@ -141,12 +197,18 @@ class Proof:
         self.scripts[name] = goal_dump(goal)
         return ok
 
-def proofs(p):
-    """Each property is a universally quantified claim, negated and refuted."""
+def proofs(p, link=None, agg=None):
+    """Each property is a universally quantified claim, negated and refuted.
+
+    `link` and `agg` can be swapped for a deliberately wrong encoding; every
+    other caller takes the defaults, so the shipped proof set is unchanged.
+    """
+    link = link or link_state
+    agg = agg or aggregate
     b = z3.Int("bound")            # a bound is a number of seconds; positive by profile
     age = z3.Int("age")
     present = z3.Bool("present")
-    one = link_state(present, age, b)
+    one = link(present, age, b)
     pos = z3.And(b > 0)
 
     p.prove("no_pass_without_a_positive_bound",
@@ -182,8 +244,8 @@ def proofs(p):
         bound = [z3.Int("b%d" % i) for i in range(n)]
         age_n = [z3.Int("a%d" % i) for i in range(n)]
         pres = [z3.Bool("p%d" % i) for i in range(n)]
-        states = [link_state(pres[i], age_n[i], bound[i]) for i in range(n)]
-        overall = aggregate(states)
+        states = [link(pres[i], age_n[i], bound[i]) for i in range(n)]
+        overall = agg(states)
         allpos = z3.And(*[bound[i] > 0 for i in range(n)]) if n > 1 else bound[0] > 0
         p.prove("aggregate_pass_requires_every_link_pass_n%d" % n,
                 z3.Implies(z3.And(allpos, overall == PASS), z3.And(*[s == PASS for s in states])),
@@ -242,13 +304,15 @@ def parse_offsets(case):
     return out
 
 
-def check_vectors():
+def check_vectors(link_fn=None, agg_fn=None):
     """Rebuild every decision vector's verdict inside the solver.
 
     A vector that the kernel and the model disagree about is a defect in one of
     them: the kernel is the thing that ships, and the model is the thing that
     proves claims about it.
     """
+    link_fn = link_fn or link_state
+    agg_fn = agg_fn or aggregate
     doc = json.loads(CASES.read_text(encoding="utf-8"))
     checked, excluded, disagreements = 0, [], []
     for case in doc["cases"]:
@@ -259,11 +323,14 @@ def check_vectors():
             continue
         offsets = parse_offsets(case)
         bounds = case["bounds"]
+        named = {link for link in bounds if link != "*"}
         states = []
-        for link, off in offsets.items():
-            bound = bounds.get(link, bounds.get("*"))
-            states.append(link_state(True, int(off), int(bound)))
-        overall = aggregate(states) if states else PASS
+        for link_name in sorted(set(offsets) | named):
+            bound = bounds.get(link_name, bounds.get("*"))
+            present = link_name in case["answers"]
+            age = int(offsets[link_name]) if present else 0
+            states.append(link_fn(present, age, int(bound)))
+        overall = agg_fn(states) if states else PASS
         expected = case["expect_state"]
         solver = z3.Solver()
         solver.add(overall != {"PASS": PASS, "INCONCLUSIVE": INCONCLUSIVE, "FAIL": FAIL}[expected])

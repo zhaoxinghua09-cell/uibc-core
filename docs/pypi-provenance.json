@@ -1,0 +1,58 @@
+{
+  "schema": "uibc-pypi-provenance-reading/1",
+  "fetched_at": "2026-12-04T09:32:11Z",
+  "readings": [
+    {
+      "project": "sigstore",
+      "version": "4.6.0",
+      "expected_repo": "sigstore/sigstore-python",
+      "files": 2,
+      "attested_files": 2,
+      "attested_and_naming_the_repo": 2,
+      "repositories_named": [
+        "sigstore/sigstore-python"
+      ],
+      "workflows": [
+        "release.yml"
+      ],
+      "verdict": "attested"
+    },
+    {
+      "project": "c2pa-python",
+      "version": "0.39.1",
+      "expected_repo": "contentauth/c2pa-python",
+      "files": 8,
+      "attested_files": 8,
+      "attested_and_naming_the_repo": 8,
+      "repositories_named": [
+        "contentauth/c2pa-python"
+      ],
+      "workflows": [
+        "build.yml"
+      ],
+      "verdict": "attested"
+    },
+    {
+      "project": "in-toto",
+      "version": "3.1.0",
+      "expected_repo": "in-toto/in-toto",
+      "files": 2,
+      "attested_files": 0,
+      "attested_and_naming_the_repo": 0,
+      "repositories_named": [],
+      "workflows": [],
+      "verdict": "not attested"
+    },
+    {
+      "project": "uibc-core",
+      "version": "0.5.8",
+      "expected_repo": "zhaoxinghua09-cell/uibc-core",
+      "files": 2,
+      "attested_files": 0,
+      "attested_and_naming_the_repo": 0,
+      "repositories_named": [],
+      "workflows": [],
+      "verdict": "not attested"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 
 1. build: python -m build --outdir <dist>  (both files must appear above)
 2. judge locally: python3 tools/release_assets.py --dist <dist>  -> must say installable
-3. sign: generate a PEP 740 attestation for each uploaded file (needs the signing identity)
+3. sign: generate a PEP 740 attestation for each uploaded file (needs the signing identity). Measured 2026-12-04: sigstore and c2pa-python attest every file on PyPI; we and in-toto attest none - see docs/PYPI-PROVENANCE.md
 4. publish to PyPI: twine upload <dist>/*  (this is the step that makes pip honest)
 5. create the GitHub release for the tag and attach the same wheel, sdist and attestations
 6. re-fetch the release: python3 tools/release_assets.ps1 -Tag <tag> -Out <payload>, then python3 tools/release_assets.py --from <payload> --check  -> must say installable

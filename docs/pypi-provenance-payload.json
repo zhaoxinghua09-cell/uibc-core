@@ -1,0 +1,130 @@
+{
+  "schema": "uibc-pypi-provenance/1",
+  "fetched_at": "2026-12-04T09:32:11Z",
+  "projects": [
+    {
+      "project": "sigstore",
+      "version": "4.6.0",
+      "expected_repo": "sigstore/sigstore-python",
+      "files": [
+        {
+          "filename": "sigstore-4.6.0-py3-none-any.whl",
+          "present": true,
+          "repo": "sigstore/sigstore-python",
+          "workflow": "release.yml",
+          "names_source": true,
+          "provenance_bytes": 9848
+        },
+        {
+          "filename": "sigstore-4.6.0.tar.gz",
+          "present": true,
+          "repo": "sigstore/sigstore-python",
+          "workflow": "release.yml",
+          "names_source": true,
+          "provenance_bytes": 9740
+        }
+      ]
+    },
+    {
+      "project": "c2pa-python",
+      "version": "0.39.1",
+      "expected_repo": "contentauth/c2pa-python",
+      "files": [
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-macosx_10_9_universal2.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9906
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-macosx_10_9_x86_64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9702
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-macosx_11_0_arm64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9850
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-manylinux_2_28_aarch64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9806
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-manylinux_2_28_x86_64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9658
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-win_amd64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9834
+        },
+        {
+          "filename": "c2pa_python-0.39.1-py3-none-win_arm64.whl",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9834
+        },
+        {
+          "filename": "c2pa_python-0.39.1.tar.gz",
+          "present": true,
+          "repo": "contentauth/c2pa-python",
+          "workflow": "build.yml",
+          "names_source": true,
+          "provenance_bytes": 9818
+        }
+      ]
+    },
+    {
+      "project": "in-toto",
+      "version": "3.1.0",
+      "expected_repo": "in-toto/in-toto",
+      "files": [
+        {
+          "filename": "in_toto-3.1.0-py3-none-any.whl",
+          "present": false
+        },
+        {
+          "filename": "in_toto-3.1.0.tar.gz",
+          "present": false
+        }
+      ]
+    },
+    {
+      "project": "uibc-core",
+      "version": "0.5.8",
+      "expected_repo": "zhaoxinghua09-cell/uibc-core",
+      "files": [
+        {
+          "filename": "uibc_core-0.5.8-py3-none-any.whl",
+          "present": false
+        },
+        {
+          "filename": "uibc_core-0.5.8.tar.gz",
+          "present": false
+        }
+      ]
+    }
+  ]
+}

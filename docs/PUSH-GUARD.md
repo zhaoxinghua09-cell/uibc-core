@@ -4,10 +4,10 @@ One question, answered from GitHub's own records: **was this commit ever tested?
 
 | field | value |
 |---|---|
-| commit | `0904eaa` |
+| commit | `3f7078f` |
 | branch | `fix/p0-02-index-digest-scope` |
 | pull request | 636 |
-| readable at | `2026-12-04T08:48:24Z` UTC |
+| readable at | `2026-12-04T08:59:02Z` UTC |
 | mergeable state | `dirty` |
 | pull_request runs | 0 |
 | other runs (events dynamic, push) | 3 |

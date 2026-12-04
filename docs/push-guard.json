@@ -1,8 +1,8 @@
 {
   "schema": "uibc-push-guard/1",
-  "sha": "0904eaa",
-  "fetched_at": "2026-12-04T08:48:24Z",
-  "full_sha": "0904eaac343179ef9759d777a603d51095cf763a",
+  "sha": "3f7078f",
+  "fetched_at": "2026-12-04T08:59:02Z",
+  "full_sha": "3f7078f4dac37c90273d7912ada823203c5a1e57",
   "branch": "fix/p0-02-index-digest-scope",
   "pr": 636,
   "mergeable": false,
@@ -13,7 +13,9 @@
     "dynamic",
     "push"
   ],
-  "running": [],
+  "running": [
+    "codeql-sast"
+  ],
   "failed_jobs": [],
   "designed_red": [],
   "check_runs_total": 4,

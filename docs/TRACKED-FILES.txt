@@ -1296,6 +1296,7 @@ docs/REGISTRY-CENSUS.md
 docs/REKOR-INCLUSION-2026-11-21.md
 docs/RELEASE-0.4.0.md
 docs/RELEASE-DRY-RUN.md
+docs/RELEASE-GATE.md
 docs/RELEASE-NOTES-0.5.1.md
 docs/RELEASE-PARITY.md
 docs/RELEASE-PINS.md
@@ -2187,6 +2188,7 @@ tests/test_registry_census.py
 tests/test_registry_server.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
+tests/test_release_gate.py
 tests/test_release_parity.py
 tests/test_release_pin.py
 tests/test_release_pins.py
@@ -2552,6 +2554,7 @@ tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
 tools/run_packet_chain.py
+tools/run_release_gate.py
 tools/run_thresholds.py
 tools/run_tlog_inclusion.py
 tools/score_candidate.py
@@ -2662,6 +2665,7 @@ uibc_core/phantom.py
 uibc_core/policy.py
 uibc_core/records.py
 uibc_core/refusal_reason.py
+uibc_core/release_gate.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/runtime.py

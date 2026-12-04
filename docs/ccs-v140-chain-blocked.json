@@ -1,0 +1,328 @@
+{
+  "cases": [
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [
+        "sequence gap: 0 then 2"
+      ],
+      "as_shipped_replay_of": null,
+      "case": "10-chain-negatives/10a-sequence-gap",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 2,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2",
+          "prev digest at 1 is 64972f6fd7ef4b0e, the receipt before it digests to 1e62b47ee1d89cd0"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json",
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2"
+        ],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [
+          "receipt-1.json"
+        ],
+        "replay_of": null,
+        "untouched_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND"
+        }
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    },
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [
+        "sequence gap: 0 then 2"
+      ],
+      "as_shipped_replay_of": null,
+      "case": "10-chain-negatives/10b-prev-hash-mismatch",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 2,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2",
+          "prev digest at 1 is dbdfa699dc1e229d, the receipt before it digests to a25998c65e420783"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json",
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2"
+        ],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [
+          "receipt-1.json"
+        ],
+        "replay_of": null,
+        "untouched_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND"
+        }
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    },
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [
+        "sequence gap: 0 then 2",
+        "trace_id differ: conformance-v1.4.0-trace, different-trace-id"
+      ],
+      "as_shipped_replay_of": null,
+      "case": "10-chain-negatives/10c-trace-id-mismatch",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 2,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2",
+          "trace_id differ: conformance-v1.4.0-trace, different-trace-id",
+          "prev digest at 1 is 198f7b4b4ebcdc44, the receipt before it digests to 52c021c5a565cf80"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json",
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "sequence gap: 0 then 2",
+          "trace_id differ: conformance-v1.4.0-trace, different-trace-id"
+        ],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [
+          "receipt-1.json"
+        ],
+        "replay_of": null,
+        "untouched_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND"
+        }
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    },
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [
+        "no predecessor receipt in chain (first sequence 2, expected 0)"
+      ],
+      "as_shipped_replay_of": null,
+      "case": "10-chain-negatives/10d-empty-chain",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 1,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "no predecessor receipt in chain (first sequence 2, expected 0)"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "no predecessor receipt in chain (first sequence 2, expected 0)"
+        ],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-1.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    },
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [
+        "prev digest at 1 is bbbbbbbbbbbbbbbb, the receipt before it digests to ec6dab22cf3277fc"
+      ],
+      "as_shipped_replay_of": null,
+      "case": "10-chain-negatives/10e-prev-hash-unanchored",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 2,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "prev digest at 1 is bbbbbbbbbbbbbbbb, the receipt before it digests to 26a998a0ef6dd071"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json",
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": null,
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "prev digest at 1 is bbbbbbbbbbbbbbbb, the receipt before it digests to ec6dab22cf3277fc"
+        ],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [
+          "receipt-1.json"
+        ],
+        "replay_of": null,
+        "untouched_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND"
+        }
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    },
+    {
+      "as_shipped_all_admitted": false,
+      "as_shipped_chain_violations": [],
+      "as_shipped_replay_of": "receipt-1.json",
+      "case": "12-nonce-negatives/12a-nonce-replay",
+      "outsider_can_repair_and_reverify": false,
+      "receipts": 2,
+      "resign_all": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "SIGNED_AND_CANONICAL",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [
+          "prev digest at 1 is 42e55e34ad042a50, the receipt before it digests to b7b5a789921c585f"
+        ],
+        "mode": "resign-all",
+        "receipts_resigned": [
+          "receipt-1.json",
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [],
+        "replay_of": "receipt-1.json",
+        "untouched_verdicts": {}
+      },
+      "resign_one": {
+        "all_admitted": false,
+        "all_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND",
+          "receipt-2.json": "SIGNED_AND_CANONICAL"
+        },
+        "chain_violations": [],
+        "mode": "resign-one",
+        "receipts_resigned": [
+          "receipt-2.json"
+        ],
+        "receipts_untouched": [
+          "receipt-1.json"
+        ],
+        "replay_of": "receipt-1.json",
+        "untouched_verdicts": {
+          "receipt-1.json": "RECEIPT_KEY_NOT_BOUND"
+        }
+      },
+      "shared_key_files": [
+        "public-key.b64"
+      ],
+      "why_not": "re-signing one receipt points the case's single key file at a new key, so the receipts nobody touched stop being bound to it; re-signing all of them keeps the key bound but moves every digest, and `chain.json` pins the old ones"
+    }
+  ],
+  "cases_blocked_to_outsiders": 6,
+  "cases_with_a_chain_json": 6,
+  "claim": "A chain case in this corpus cannot be repaired and re-verified by anyone who is not its author: the case ships one key file for the whole chain and no private key, so either the untouched receipts lose their key binding or the pinned predecessor digests move.",
+  "corpus": "docs/foreign-vectors/ccs-v140-conformance",
+  "how_the_two_attempts_compose": "Attempt one moves nothing but the signature and the key file, so it isolates the key-binding coupling: the receipts nobody touched stop being bound. Attempt two holds the key file consistent and re-signs everything, so it isolates the digest pinning: the predecessors `chain.json` pins no longer match. A repair needs a re-signature of the receipt it changed, and each of those routes breaks one of the two couplings - which is the claim. Neither attempt is a full repair; together they rule out both routes a full repair could take.",
+  "limit": "This measures the cases that ship a `chain.json`. A single-receipt case has no such coupling, which is why 21 repairs in the previous round did get admitted. The two attempts here are ours, run by us - a stranger running the same tool gets the same verdicts, but no third party has run it yet.",
+  "private_key_scan": {
+    "files_searched": 516,
+    "private_key_files": []
+  },
+  "what_would_unblock": "the case shipping its private key (then the repair is real), or per-receipt key files with predecessor digests computed over the repaired bytes rather than pinned as constants"
+}

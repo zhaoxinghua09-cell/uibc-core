@@ -84,6 +84,11 @@ def test_the_escape_hatch_says_which_verifier_answered():
         import json
         with io.open(os.path.join(tmp, "receipt.json"), encoding="utf-8") as f:
             rec = json.load(f)
-        assert rec["verifier_source"].startswith("installed in the Python"), rec["verifier_source"]
+        # The stub is neither this archive's verifier nor the one in site-packages,
+        # so the receipt now says exactly that. Measured 2026-12-04: the older
+        # wording, "installed in the Python that ran this", was false in this very
+        # test - the verifier was a file in the temp directory, never installed.
+        assert rec["verifier_source"] == "the command this run was pointed at", \
+            rec["verifier_source"]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

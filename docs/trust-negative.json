@@ -1,0 +1,64 @@
+{
+  "all_caught": true,
+  "environments": [
+    {
+      "caught": true,
+      "caught_the_planted_step": true,
+      "expected": "channels",
+      "failed": [
+        "channels"
+      ],
+      "only_the_planted_step": true,
+      "ran": true,
+      "version": "3.10"
+    },
+    {
+      "caught": true,
+      "caught_the_planted_step": true,
+      "expected": "channels",
+      "failed": [
+        "channels"
+      ],
+      "only_the_planted_step": true,
+      "ran": true,
+      "version": "3.11"
+    },
+    {
+      "caught": true,
+      "caught_the_planted_step": true,
+      "expected": "channels",
+      "failed": [
+        "channels"
+      ],
+      "only_the_planted_step": true,
+      "ran": true,
+      "version": "3.12"
+    },
+    {
+      "caught": true,
+      "caught_the_planted_step": true,
+      "expected": "channels",
+      "failed": [
+        "channels"
+      ],
+      "only_the_planted_step": true,
+      "ran": true,
+      "version": "3.13"
+    }
+  ],
+  "limit": "this shows the chain fails on a broken tree here. It does not show the chain fails on a broken *claim*, and no stranger has run it",
+  "plant": {
+    "must_be_caught_by": "channels",
+    "what": "docs/mail-channel.json: channels.pull_request.runs set to 1 while totals.accepted stays 0"
+  },
+  "ran_count": 4,
+  "schema": "uibc-trust-negative/1",
+  "verdict": "caught on 4 of 4 versions here",
+  "versions": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+  ],
+  "what_this_is": "one planted number, one throw-away hard-linked copy of the tree per interpreter, and the step that must go red"
+}

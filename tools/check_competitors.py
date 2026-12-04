@@ -19,6 +19,7 @@ one that admits them.
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -128,14 +129,50 @@ def drift(baseline, now):
     return changes
 
 
+def merge(baseline, now, date):
+    """--update re-records what answered, and keeps what did not.
+
+    Rewriting the baseline with the fresh measurement dropped four facts that a
+    run without a token cannot re-read: stars 12 -> null, forks 2 -> null, the
+    licence, the pushed_at of both sides. That is the same mistake as filling a
+    gap with an estimate, pointing the other way: a number nobody measured today
+    replaced by nothing at all. A field that answered keeps its value; a field
+    that did not keeps the old one and is listed under `_unmeasured`, so the
+    baseline never claims less than it measured.
+    """
+    out = {"_recorded": date}
+    for side in ("ours", "peer"):
+        merged = dict(baseline.get(side) or {})
+        fresh = now.get(side) or {}
+        unmeasured = out.setdefault("_unmeasured", {}).setdefault(side, {})
+        for key, value in fresh.items():
+            if key.endswith("_error"):
+                unmeasured[key] = value
+                continue
+            if value is None:
+                unmeasured[key] = "did not answer at this read; the recorded value stands"
+                continue
+            merged[key] = value
+        out[side] = merged
+    if not out["_unmeasured"].get("ours") and not out["_unmeasured"].get("peer"):
+        out.pop("_unmeasured")
+    return out
+
+
 def main(argv):
     now = measure()
     if "--update" in argv:
+        baseline = {}
+        if os.path.exists(BASELINE):
+            with open(BASELINE, encoding="utf-8") as fh:
+                baseline = json.load(fh)
+        date = time.strftime("%Y-%m-%d", time.gmtime())
+        merged = merge(baseline, now, date)
         with open(BASELINE, "w", encoding="utf-8") as fh:
-            json.dump(now, fh, indent=2, sort_keys=True)
+            json.dump(merged, fh, indent=2, sort_keys=True)
             fh.write("\n")
-        print("baseline rewritten: %s" % BASELINE)
-        print(json.dumps(now, indent=2, sort_keys=True))
+        print("baseline re-recorded: %s (%s)" % (BASELINE, date))
+        print(json.dumps(merged, indent=2, sort_keys=True))
         return 0
 
     baseline = {}

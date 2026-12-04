@@ -6,9 +6,9 @@
   "evidence_count": 1,
   "evidence_root": "9b4e6bd1171510355b506cc5398159310f99e19cdb6780e2a499bee0b567842c",
   "status": "SUBMITTED",
-  "evidence_index_digest": "sha256:54fccb267054017dfbd4f059a95bfb1543d1b60004f4cbf9cf27f3b4f97907f1",
+  "evidence_index_digest": "sha256:a4ddfff22669926393459b4d74924304b968ed4e91670c2c89b1d9363332e6ea",
   "lifecycle_head": "sha256:37f65e218a002422a4d9df7bb6fbd9217aa584a908f59fca0f106df3d2173f84",
-  "checkpoint_head": "sha256:62a27c85e526e6c328eccd799852deaa4287d1bb70ec5ac0bc911f26dc5f746f",
-  "min_verifier_version": "0.5.8",
+  "checkpoint_head": "sha256:f8777687bc7df07306638756e91b7cf33c994f6c5dea30e838695fd893f24a0d",
+  "min_verifier_version": "0.5.9",
   "format_version": 2
 }

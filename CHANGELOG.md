@@ -1,3 +1,409 @@
+## 未发布 — 2026-12-3（把 `trusted-verify` 的红线写成逐例读数）
+
+- **一条红线只有名字，没有理由。** `trusted-verify` 的作业设计是对的：用**基线树**的判器判本分支的 58 个用例，分支改不了判自己的尺子。但它红了只印「有几个用例不一致」，理由只存在于 CI 日志里。
+- **新增** `tools/trusted_verify.py`：导出基线树（`git archive`），在一个工作目录就是基线树的独立解释器里跑它的 `verify`，逐例与本树 `conformance/manifest.json` 比对；`--write` 把读数与页面落下，`--check` 要求基线 sha 与页面都能重算。
+- **实测读数**：基线钉在 `1be320c5e4fa…`（与 `origin/main` 的 merge base），基线判器版本 **0.5.8**，58 例里 **3 例不一致**：
+  - `04`、`05` 基线判 `FAIL`、清单期望 `INCONCLUSIVE`；
+  - `06` 基线判 `FAIL`、清单期望 `PASS`；
+  - 共同原因是 `S7`/`S8` 摘要对不上 + `S1` 明确写着 `this package declares min_verifier_version='0.5.9'; verifier is 0.5.8, below the floor`。
+- **这说明红线不是「用例错了」，而是「基线还停在 0.5.8」**：这三个用例是 0.5.9 才成立的，基线判器按旧版摘要规则算 `evidence_index_digest` 与 `checkpoint_head`，必然对不上。合并 PR 就是把基线挪到 0.5.9——这也解释了为什么只有合并能让它转绿。
+- **CI**：`trusted-verify.yml` 在使用例步之后加一步 `if: always()` + `continue-on-error: true`，用同一个基线 sha 跑本工具，把「哪例、哪条检查、判器版本」印进日志；这一步**不参与判定**，判定仍由上面那个 oracle 步做。
+- **测试**：新增 `tests/test_trusted_verify.py`（不一致必须点名、页面必须印出非 PASS 的检查、全一致时判词干净、基线 sha 必须进读数、限度不得把用途例说成错）。
+- **限度**：这是「本树对那个基线」的事实，不是「用例本身错」；基线一动读数就要重算。
+
+## 未发布 — 2026-12-3（128–135 终于推上去了；CI 当场抓到两个真问题）
+
+- **推送成功**：`889a3ef..ccb8c05` 八个提交进 `fix/p0-02-index-digest-scope`，PR #636 head 从 `fbd9b39` 变成 `ccb8c05`，`mergeable=True`。跨机传输走 `git bundle`（`889a3ef..ccb8c05`，381,857 B）而不是补丁：公司机 `core.autocrlf=true`，在 LF 补丁上 `git apply` 全部 hunk 失败（实测 15 个文件）。bundle 传的是对象，字节不经工作树。
+- **CI 35 项里 4 项 `trust-chain` 全红**（3.10/3.11/3.12/3.13），日志一行 `NEGATIVE FAIL (not caught on )`：结论是空的。原因不是判据错，是**找解释器的方法错**——`setup-python` 把解释器装成 `python`，`shutil.which("python3.12")` 找不到，四个版本一个都没跑，`ran_count=0`。修法：`find_python` 先试 `python3.X`/`pythonX.Y`，再允许「运行本工具的这个解释器」在版本相符时算命中。
+- **同一次修复暴露第二处**：判词在「抓住了但有连带红」时输出 `not caught on `（空列表），把 `caught but other steps also red on …` 的真实情况印成看起来像没抓住。现在三种情况分开印：全干净 / 漏抓（列版本）/ 抓住但有连带红（列版本）。在没装 `verify` 依赖的裸解释器上实测得到 `caught but other steps also red on 3.11, 3.13`——bundle 与 loop 因缺 cryptography 变红，这正是 CI 作业要装 `verify` extra 的原因。
+- **测试**：`tests/test_trust_negative.py` 补两条——连带红必须在判词里点名；CI 那种「只有 `python` 在 PATH」的情形必须能认到自己的版本。
+- **限度**：`trusted-verify` 仍红（按设计，要合并 PR 才转绿）；`independent_party_runs` 仍 0。
+
+## 未发布 — 2026-12-3（每个解释器上各插一个已知失败，看链能不能抓住）
+
+- **四列全绿只证明链不崩。** 一个解释器上「每步都返回 0」和一列真绿长得一模一样；上一轮的矩阵对此没有任何分辨力。
+- **新增** `tools/trust_negative.py`：对每个能找到的解释器，把整棵树做硬链接副本（32 MB 不真拷贝），把 `docs/mail-channel.json` 里的 `channels.pull_request.runs` 由 0 改成 1（`totals.accepted` 仍为 0），再跑整链。**要求恰好 `channels` 一步红**——只判「有没有红」会放过连带红，只判「文件能不能解析」会放过假绿。
+- **实测**：3.10、3.11、3.12、3.13 四列全部 `caught=yes`、`nothing else went red=yes`，判词 `caught on 4 of 4 versions here`。插的是数与数之间的不一致，不是删文件。
+- **CI**：`trust-chain` 矩阵每个版本在 `--check` 之后多一步 `python tools/trust_negative.py --all`。在 CI 里每个作业只装一个解释器，找不到的打印 `not installed`，不折算成通过。
+- **限度照写**：这证明「树被弄坏时链会红」，不证明「主张被弄坏时链会红」，也仍无外人跑过。
+- **测试**：新增 `tests/test_trust_negative.py`（抓住即通过、漏掉即红、连带红不算干净抓住、缺解释器不算绿、插的是数字不是删文件、读数须写明它不证明什么）。
+
+## 未发布 — 2026-12-3（整链在四个解释器上真跑，并把 CI 改成四版本矩阵）
+
+- **上一轮的「全绿」只证明了一个 Python。** 一条判据链如果在 3.12 上绿、在 3.10 上红，那它守不住任何东西；而上一轮的 CI 作业把解释器写死成 3.12，四版本矩阵只有 `test` 作业有。
+- **新增** `tools/trust_matrix.py`：对 3.10–3.13 每个能找到的解释器跑一遍 `trust_check.py --all --json`，写 `docs/trust-matrix.json` 与 `docs/TRUST-MATRIX.md`（八步 × 四列一张格）。**没装的那个版本印 `not run`，绝不计为绿**；一个版本红即整格红。
+- **实测**：本机四个解释器（3.10.?, 3.11, 3.12, 3.13 由 uv 装）四列八步全 ok，判词 `green on 4 of 4 versions here`——这是真跑出来的，不是按平台推的。
+- **读数去掉解释器版本与计时**：`trust_check.json` 不再存 `python` 字段。原因是被测对象必须跨版可比——同一份页面在 3.10、3.11、3.13 上 `--check` 都 OK（实测），一旦把版本写进读数，提交的读数就只能在写它的那个版本上通过。
+- **CI `trust-chain` 改为 `3.10/3.11/3.12/3.13` 矩阵**（`fail-fast: false`），每个版本各跑 `--all` 与 `--check`。**这几个 CI 运行尚未观测**：`ci_matrix.observed=false`，因为提交还没推。
+- **限度照写**：四列是「一台机器、四个解释器」，不是四个平台；仍无外人跑过，`independent_party_runs` 仍是 0。`trust_matrix --check` 只对同机有意义的——别人的机器上少一个解释器，格子自然不同，所以它不进 CI。
+- **测试**：新增 `tests/test_trust_matrix.py`（缺解释器不得计绿、一个红即整格红、一个都没装不算通过、页面须列四版本并写明「CI 未观测」、读数不许出现路径与计时）。
+
+## 未发布 — 2026-12-3（一条命令跑完整链，并把它放进 CI）
+
+- **规则越加越多，能一起变红的地方却没人跑过。** 124–132 轮各加了一条 `--check`，它们只在我这一台机器、一个 shell 里绿过；外人要复跑得先知道顺序（bundle → arrivals → 第三只表 → 槽位 → 闭环 → 公式 → 两道门 → 站位）。
+- **新增** `tools/trust_check.py`：`--all` 按依赖顺序跑八步，任何一步非零即整体 `pass=false`，只输出一行总判词（`all steps agree` 或 `red: …`）；`--write` 记下这台机器看到的八行与解释器版本，`--check` 与该提交比对。
+- **读数里不放时钟**：只存每步的名字、通过与否、最后一行输出、以及 Python 版本——存计时会让同一条读数每跑一次都不一样，跨机就没法比。
+- **CI 新增作业 `trust-chain`**（ubuntu，装 `verify` extra，因为它要跑随包 `verify.py`）：`python tools/trust_check.py --all` 与 `--check` 两步。此前八条规则没有任何一条进过 CI。
+- **限度照写**：全绿只代表「八步在这一台机器上互相自洽」，不代表任何外人跑过；`independent_party_runs` 仍是 0。缺依赖（如没装 cryptography）会让 bundle 与 loop 变红——这正是这一步要暴露的，而不是被吞掉。
+- **测试**：新增 `tests/test_trust_check.py`（步骤顺序固定、任一步红则总判红、全绿才写 all steps agree、读数不许出现计时字样、页面必须列出八步与一条判词）。`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（站位页自己说明数字的出处，并在公式对不上时变红）
+
+- **同一件事写了两处。** 公式在 `standing-formula.json` 里算、站位页在 `our_standing` 里另印一遍，两处各自表述早晚会漂——一个改了、另一个没改，页面看上去仍然理直气壮。
+- **站位页加一行来源**：`counted by the formula, recomputed from the receipts and the two logs: N（读数自称 M，不一致 K）- agrees_with_the_formula`。数字取自公式读数，不在站位里另算。
+- **`our_standing --check` 加一条判据**：公式 `agrees` 不为真时直接红，并打印 `STANDING DRIFT: the page would print a count the formula does not support`。也就是说：页面印的数必须能被公式复算出来，否则不许绿。
+- **限度照写**：这条只保证「页面上的数 = 公式算的数」，两条都仍然只说明「零是空椅」，不说明任何人独立过。`independent_party_runs` 仍是 0。
+- **测试**：站位测试新增「页面必须写出数字来源」「json 必须带 formula 判据（agrees/status/counted 与 claimed 相等）」。
+
+## 未发布 — 2026-12-3（把计数锁成一条公式，并让改一个布尔就变红）
+
+- **上一轮只把两个数分开放，没把「什么才算数」写死。** 槽位里 `counted_as_independent` 是一个存下来的布尔值——它是最容易被手改的东西。这一轮把它写成公式并从文件重算：
+
+      counted = accepted ∧ bracketed ∧ not one of our own dry runs
+
+- **新增** `tools/standing_formula.py` 与 `docs/standing-formula.json` + `docs/STANDING-FORMULA.md`：从回执字节、`ARRIVALS.json`、`PROVIDER-EVENTS.json` 重算每一张，再和 `independent-run-slot.json` 里存的值逐行比对；不一致逐条点名。
+- **负例是这一轮的重点**：一张邮寄回执（无窗口）被人把 `counted_as_independent` 手改成 true → 重算为 false → 页面与 `--check` 直接红（`probe.caught=True`）。改一个布尔不再能让数字变大，只会让树变红。
+- **`--check` 三条同时成立才绿**：页面/读数可重算、`mismatches` 为空、`claimed_counted == counted`。
+- **限度照写**：它只把「读某个布尔」换成「跑一遍公式」，不让人变独立——名字仍是自述，窗口只把文件放进时间，不证明命令跑过。`independent_party_runs` 仍是 0。
+- **测试**：新增 `tests/test_standing_formula.py`（邮寄回执不计数、手改布尔被点名、探针必须 caught、读数与重算一致、页面与重绘一致、页面必须写出公式）。`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（两道门两个数：邮寄回执单独成一条读数，站位页分开印）
+
+- **上一轮把窗口接到计数上，但只有总数为 0 时才看得清。** 一旦真有人寄回执，`receipts_accepted` 会把「走 PR、有时间窗」和「邮寄、无时间窗」加成一个数，后面任何人做汇总都能顺手把弱的那道门说成强的。这一轮把两个数分开印。
+- **新增** `tools/mail_channel.py` 与 `docs/mail-channel.json` + `docs/MAIL-CHANNEL.md`：「走 PR」与「邮寄」两行，各自的 `runs`、需要什么、到底算什么；总数只作为校验式出现（`bracketed + unbracketed == accepted`），`--check` 在这条不成立时直接红。
+- **站位页加一行**：`pull request **N** / mail **M**`，并写明两者从不相加；邮寄那个数只是「带着名字的说法」，不是被放进时间里的运行。`independent_slot` 块多 `runs_bracketed / runs_unbracketed`，数值取自槽位读数，不在这里另算。
+- **为什么值得单独做一页**：槽位目录里两类文件长得一样、状态都是 `accepted_self_declared`，唯一的区分在读数里的 `bracketed` 字段。把区分放在一张表上，比放在一句「请注意」上便宜。
+- **测试**：新增 `tests/test_mail_channel.py`（读数与重算一致、页面与重绘一致、两个数取自槽位、两数之和等于收下数、页面必须有两条门、站位页必须分开印）。`ruff check .` 全绿。
+- **数字仍是 0**：没有人寄过回执，两道门都空；这一轮改的是**以后不会被加错**的形状，不是把 0 变大。
+
+## 未发布 — 2026-12-3（槽位第九条：没有窗口的回执收下也被记成「无处可放」）
+
+- **上一轮给到达配了第三只表，但没有把它接到计数上。** `arrival-third-clock.json` 会判出 `inside / before / after / unbracketed`，槽位却照样把每张形状合格的回执记为一次运行——「窗口内」和「邮寄无窗口」在计数上一样重。
+- **槽位加第九条规则**：回执被收下时，拿它的到达记录去 `PROVIDER-EVENTS.json` 里对窗口；`bracketed=true` 才 `counted_as_independent=true`。邮寄进来的回执仍然**收下**（它是别人的一句话），但记成 `unbracketed`，并明写「没有任何本仓之外的东西能把它放进时间里」。输出多 `receipts_bracketed / receipts_unbracketed`，`accepted` 行多 `bracket_status / bracketed / bracket_why / counted_as_independent`。
+- **一个不由我挑的探针**（`docs/outsider-loop.json`）：同一张合格回执，到达记到 PR #9101 的窗口内 → `bracketed=true`、`counted_as_independent=true`；去掉 PR 号 → `bracketed=false`、`counted_as_independent=false`。闭环条件同时要求这两半都成立，任何一半反了 `loop_closed` 立刻变 False。
+- **规则的边界照写**：窗口来自 provider，抓取的人仍可同时改 `ARRIVALS.json` 与 `PROVIDER-EVENTS.json` 来自洽；改不动的只有 API。`independent_party_runs` 仍是 0，因为**没有人**寄过回执，不是因为判得松。
+- **测试**：槽位新增「窗口内计数、邮寄不计数且名字叫 unbracketed」「页面必须写出第 9 条」；闭环新增「窗口探针三态」。两文件 39 条全过，`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（给「到达」再加一只改不动的表：拉请求的开合窗口）
+
+- **上一轮让到达时刻进了读数，但那只表是我们自己写的。** `ARRIVALS.json` 说「文件何时落地」，写它的人可以写任何时刻。这一轮找一个它改不动的来源：**一个拉请求有 GitHub 给的开与合两个时刻**，凡是记成「从这个 PR 进来」的到达，必须落在这两个时刻之间。
+- **新增** `tools/arrival_third_clock.py` 与 `docs/independent-runs/PROVIDER-EVENTS.json`（`schema=uibc-provider-events/1`）：`--fetch N` 从 API 取一枚 PR 的 `created_at / updated_at / merged_at / head_sha`，`--write` 出 `docs/arrival-third-clock.json` 与 `docs/ARRIVAL-THIRD-CLOCK.md`，`--check` 离线复跑。`record_arrival.py` 加可选 `--pr`，让到达记录能说明「从哪个 PR 进来」。
+- **四类判定**：窗口内 → `inside`；早于开 → `before_the_pull_request`；晚于合（或最后更新）→ `after_the_pull_request_closed`；没有 PR 或 PR 没抓过 → `unbracketed`（点名，不放过）。`--check` 在 `before/after` 非零时**直接红**。
+- **四个不由我挑的探针**（页与读数里逐条列出）：窗口内 → inside；早三天 → 拒；晚三天 → 拒；邮寄无 PR → unbracketed。
+- **真实数据**：`#636` 的 `created_at=2026-12-02T15:26:40Z`、`updated_at=2026-12-03T11:26:00Z`、`merged_at=null`，原样抄自 API 文档并在文件里写明抓取来源与时刻；谁都可以 `--fetch 636` 再 diff 一次。
+- **限度照写**：这是**边界，不是证明**。邮寄进来的回执没有窗口；同时改 `ARRIVALS.json` 与 `PROVIDER-EVENTS.json` 的人仍能自洽地撒谎——改不动的只有 API 自己吐出来的那份。`independent_party_runs` 仍是 0。
+- **测试**：新增 `tests/test_arrival_third_clock.py`（提交读数与重算一致、页面与重绘一致、provider 值逐字保留、窗口内外三类判定、合并后用合并时刻、无 PR 记 unbracketed、未抓过的 PR 不被静默信任、四个探针落位）；`record_arrival` 的 `--pr` 与槽位排除 `PROVIDER-EVENTS.json`（当成回执会把台账自己算成缺口）。`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（给「落地」也记上时刻：回执说的运行时间，不得晚于它被收下的时间）
+
+- **上一轮给回执记了「花掉时刻」，但那个时刻是回执自己写的。** 写的人可以把时间填成任何晚于挑战发出日的值——126 轮已经把这条边界量出来了（`challenge_probe` 仍被收下）。这一轮换一只表：**合并者记下文件何时到达**，回执改不了这只表。
+- **新增到达台账** `docs/independent-runs/ARRIVALS.json`（`schema=uibc-arrivals/1`）与 `tools/record_arrival.py`：`--file PATH --arrived ISO --commit SHA` 记一条，拒绝「到达早于运行」（`a run cannot happen after the file about it arrived`）、拒绝同一文件重复登记；`--write` 生成 `docs/ARRIVALS.md`，`--check` 双向核对（每条回执有到达记录、每条到达记录有回执）。
+- **槽位加第八条规则**：回执必须在到达台账里有记录，否则拒收（`no arrival is recorded`）；且 `run_at_utc` 不得晚于 `arrived_utc`。被收下时 `accepted` 行新增 `arrived_utc` 与 `arrived_after_run_seconds`，`challenge.arrivals` 块报 `recorded` 与 `receipts_without_an_arrival`；`time_rule` 文案改为「**不早于发出、不晚于落地**」。
+- **新探针 `arrival_probe`**（`docs/outsider-loop.json`，`--check` 离线复跑）：一张本身合格的回执，被登记为「在它声称的运行之前就已到达」→ **拒收**。闭环条件同步加一条。
+- **限度照写**：到达时间是**我们这边**记的，它约束的是「文件落地的时刻与文件里写的运行时刻的顺序」，不是「命令真的跑过」。合并者若把到达记错，读数会跟着错——所以这条只算第二只表，不算执行证明；`challenge_probe` 的剩余边界没有变。
+- **测试**：槽位新增「没有到达记录的回执不计数」「声称的运行晚于落地被拒」「被收下时两只表都记（issue→run、run→landed）」「到达台账可重建、倒填被拒」；闭环新增「运行晚于落地被拒」；`tests/test_foreign_to_product.py` 的轮次表补 127。全量按文件子集跑通，`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（给每枚挑战记上发出时刻，给每张回执记上花掉时刻，并拒收「早于挑战存在」的回执）
+
+- **上一轮把挑战变成一本账，但账上只有「发了几枚、花了几枚」，没有时间。** 于是「发出后 3 秒就被用掉」和「发出后一周才用掉」在读数里长得一样，而这两件事的含义完全不同：前者像脚本，后者才像人。
+- **槽位加第七条规则**：回执必须用 `%Y-%m-%dT%H:%M:%SZ` 写清 `runner.run_at_utc`，且**不得早于**它回显的那枚挑战的 `issued_utc`。写不清时间、或声称在挑战发出之前就跑完的回执，一律拒收（`a run cannot precede the value it echoes`）。
+- **被计下时记两个时刻**：`accepted` 行与 `challenge.spent` 都带 `issued_utc`、`spent_at_utc`、`lag_seconds`。现在没有真回执，`spent=[]` 是空表；等第一张真回执进来，这里就有「晚了多少秒」这个数。
+- **两个探针**（`docs/outsider-loop.json`，`--check` 离线复跑）：
+  - `backdating_probe`：把包里那张真回执的运行时间改到 2020 年 → **拒收**，理由是它早于 `bundle` 的发出日；
+  - `challenge_probe` 升级：一个读了包、算了 nonce、并声称「发出后 1 秒」的手打回执 → **仍被收下**。时间规则挡住的是「倒填」，不是「编造」，这条边界照写不藏。
+- **不宣称因此得到执行证明**：时间与挑战都是公开的，手打的人可以填任何晚于发出日的时间。挡住的只有自相矛盾的那一类。
+- **测试**：槽位新增「倒填的回执被拒 / 时间写不清被拒」「被计下时记下 issued/spent/lag（一天=86400 秒）」，闭环新增「早于挑战的回执被拒」；六个文件、跨迁移台账与站位，全过。
+
+## 未发布 — 2026-12-3（挑战从「每版包一枚」改成「每次邀请一枚」，并记下发出与花掉）
+
+- **上一轮的挑战只有一个**：包里的 `CHALLENGE.json` 是这一版包的，所有回执都对着它。这对一版包够用，对邀请不够用——两个人同时被邀请时没法各给一枚，也没法说「这枚是周二发出、周二花掉的」。
+- **新增挑战台账** `docs/independent-run-challenges.json`（`schema=uibc-challenge-ledger/1`），由 `tools/issue_challenge.py` 从 `docs/independent-runs/CHALLENGE*.json` 逐字节算出来：每枚的 `id`、文件、摘要、发出日期、及两个案例各自的派生 nonce。**台账里没有的摘要，槽位一律拒收**——回执要回显一枚「真被发出过」的挑战，而不是一个形状对的数。
+- **发一枚邀请挑战**：`CHALLENGE-invite-1.json`（`issued_utc=2026-12-03T00:00:00Z`），`verify.py` 新增 `--challenge` 参数，收到邀请的人把它传进去，回执的 `challenge.file` 就会写这枚的名字（而不是默认的 `CHALLENGE.json`）。包本身**只发这一版包的那一枚**，邀请挑战是发给某个人的，不随包给所有人。
+- **槽位从「一个值」变成「一本账」**：计数键从 `(nonce, case)` 改成 `(challenge_id, case)`，输出多了 `issued / consumed / open`；同一枚挑战被第二张回执再兑一次，拒收语里点名是哪一枚（`challenge 'invite-1' was already spent on case '01-allow' ...`）。
+- **四个新探针实测**（`docs/outsider-loop.json`，`--check` 离线复跑）：① 一个形状完整、摘要却没人发出过的挑战 → **拒收**（`was never issued`）；② 同一案例，一枚包内挑战 + 一枚邀请挑战 → **两张都计**（`both_counted=2`）；③ 邀请那枚的第二份拷贝 → **只计 1**；④ 台账记下这一轮花了哪枚（`spent_by_this_run=["bundle"]`，邀请那枚留着没花）。
+- **包重发**：`verify.py` 与 README 改了（多 `--challenge` 与一段「如果你收到挑战文件」），zip sha256 由 `05481fa7…` 变为 `731b5841…`，`file_count=17` 不变、`selfcheck` 仍两案如约。
+- **限度照写**：一枚挑战是「运行之前就存在、且只兑一次」的凭据，不是执行证明；读得到台账的人仍能自己算 nonce 再手打，`challenge_probe` 那条剩余边界没有变。
+- **测试**：`tests/test_independent_run_slot.py` 新增「没人发出的挑战被拒」「邀请挑战兑自己那次运行、且两口并行各计一张」「台账由挑战文件重建、目录里每枚都在账上」「包里只有包的那一枚、不带邀请那枚」；`tests/test_outsider_loop.py` 新增「没人发出的挑战」「两份邀请两次运行」「台账记下本轮花了哪枚」；四文件 57 条全过。
+
+## 未发布 — 2026-12-3（发一个挑战：手抄的回执被拒收，并把剩下那道边界量出来）
+
+- **上一轮量出的洞：一张照模板抄的回执能被收下**。根因不是校验不严，是回执里的每个字段都在公开处——抄一遍即可。这一轮给包**发一个挑战**：`docs/independent-runs/CHALLENGE.json` 随包发（同一份字节被槽位读取，靠 sha256 对齐），`verify.py` 回声它的摘要与按案例派生的 `nonce`。
+- **槽位加两条规则**：第五条要回执的 `challenge.sha256` 等于当前开放的挑战、`challenge.nonce` 等于该案例被发的那个；第六条一个挑战对一个案例只计一次，**同一张回执的第二份拷贝被拒**而不是叠加。
+- **三个探针都是真跑出来的**：照模板抄（没开包）→ **被拒**（`does not echo the open challenge`）；照抄但读了 `CHALLENGE.json` 并把 nonce 派生出来 → **仍被收下**，记为剩余边界 `challenge_probe`；同一张已计回执写两遍 → **只计 1 张**，第二张 `already spent`。
+- **不宣称闭合**：挑战是公开的，会读包的人照样能算出它。这一轮关掉的是「没读包就抄」和「重复提交」，关不掉「读了代码再编」，后者写进读数、页与站位页。
+- **包因此重发**：`file_count=16 → 17`（多 `CHALLENGE.json`），zip sha256 变为 `05481fa74844e2d1…`；`docs/outsider-bundle.json`、`docs/outsider-loop.json`、`docs/independent-run-slot.json` 与三张页重出。
+- **测试**：`tests/test_independent_run_slot.py` 补「没开包的回执被拒」「一挑战一案例只计一次」；`tests/test_outsider_loop.py` 改 `fabrication_probe.accepted=False`，并新增「读数包的人仍被收下」「第二份拷贝被拒」；三文件 29 条全过，`ruff check .` 全绿。
+
+## 未发布 — 2026-12-3（把「手抄回执也能过」那条洞收窄成一个可量出的边界）
+
+- **上一轮量出来的洞**：`fabrication_probe.accepted=true`——槽位收下了一张把字段抄一遍、什么都没跑的回执，因为回执里没有任何东西要求「跑之前就存在」。这一轮给槽位加一条前提：**回执必须回显一个跑之前就发出、且不在模板里的挑战**。
+- **挑战**：`docs/independent-runs/CHALLENGE.json`（`schema=uibc-run-challenge/1`，一枚 `nonce`），随包一起发——`tools/outsider_bundle.py` 在打包时把它复制进 `docs/outsider-bundle/`，槽位读的就是同一份字节。回执里的 `challenge.nonce` 由 `sha256(挑战字节 + "|" + 案例名)` 前 32 位得出，**每案例一枚、只计一次**。
+- **三条规则新增**：⑤ `challenge.sha256` 必须等于当前挑战；⑥ `challenge.nonce` 必须等于该案例的派生值；⑦ 同一案例的第二份拷贝按「挑战已花掉」拒收（`build()` 里按 slot 内容判，不是单文件判）。
+- **三个探针实测**（`docs/outsider-loop.json`）：抄模板、没读包 → **拒收**（`does not echo the open challenge`）；读了 `CHALLENGE.json` 再手打 → **仍被收下**（挑战是公开的，这是剩下的边界，照写不藏）；同一张已计回执写进槽位两次 → **只计 1，第二份拒收**。
+- **包重发**：`file_count=17`（多 `CHALLENGE.json`），zip sha256 `05481fa7…`，`selfcheck` 仍两案如约、且这次还检查「回执确实回显了挑战」。
+- **槽位与站位页**：`docs/independent-run-slot.json` 多了 `challenge` 块（路径、摘要、每案例派生 nonce）；`slots=1`、`receipts_found=0`、`receipts_accepted=0`、`occupied=false` 不变——**椅子还是空的**，`independent_party_runs` 仍是 0。
+- **说清收窄了什么、没说什么**：收窄的是「从没打开过这个包的回执」与「同一张回执的第二份拷贝」；**没有**因此获得识别伪造的能力——读代码的人仍能自己算出挑战并手打一张，这条写进 `challenge_probe.meaning` 与站位页。
+- **本轮自己弄红过一次 CI，原因写下来**：在 Windows 上生成读数时，`Path.write_text` 的文本模式把 `\n` 翻成 `\r\n`，于是写在仓里的 zip 摘要是「CRLF 版」的，CI 从 LF 检出重建得到另一个 zip，判它过期。新增 `tools/lfwrite.py`（`write_bytes` + `\r\n→\n`），包、槽位、闭环、站位、迁移台账五个生成器的写盘全走它；加一条测试**在 Windows 上也要求生成的包里没有一个 CRLF 字节**——这条测试就是「下次再犯会当场红」的那条。
+
+## 未发布 — 2026-12-3（补推之后 CI 的 lint 红了：两个未用导入，真的修掉）
+
+- **推送成功后看 CI，`lint` 是失败（19 success / 2 failure / 1 skipped，另一失败是设计内的 `trusted-verify`）**。本地按 `ruff==0.17.6` 复现：`tools/independent_run_slot.py` 与随包 `docs/outsider-bundle/verify.py` 各有一个未用 `import sys`。
+- **修在生成器上，不在生成物上**：包里的 `verify.py` 由 `tools/outsider_bundle.py` 的模板生成，只改生成物下次重建就会被覆盖；所以改模板、重打包（`file_count=16` 不变，**zip sha256 变为 `0ddd8f8f…`**），并重出 `docs/outsider-bundle.json`、`docs/outsider-loop.json`、`docs/independent-run-slot.json`。
+- **本地 `ruff check .` 全绿**（0 errors）；相关测试 31 条全过。
+
+## 未发布 — 2026-12-3（对手的读数改成从它自己的字节里数，并更正我们自己算错的一处）
+
+- **此前对手的数字是「读一遍、记在散文里」**。这一轮把它的三个源文件逐字节存进 `docs/peer-snapshots/aac-20261203/`（`INTEROP.md`、`IMPLEMENTATIONS.md`、`PYPI.json`），读数从快照里数出来，`--check` 离线可复跑；快照被改动而读数没重建，检查就红。
+- **更正我们自己的一处错**：2026-12-03 那份读数写「9 行带公开记录」，按表逐行重数是 **8**——多出来那行是表头的图例（`| ran & verified | result is on the public record…`），是定义不是条目。更正写进 `docs/competitor-readings/aac-20261203.json` 的 `corrected` 块与新读数，**没有悄悄改数**。
+- **读到的对手现状**：PyPI `0.19.0`／25 个发布／最新上传 `2026-11-22T03:43:32Z`；元数据里自带 `draft-mih-scitt-agent-action-capsule`；**4 种语言都已发布**（Go 0.26.0、Python 0.19.0、Rust 0.15.0、TypeScript 0.17.1）；第三方实现表 12 行，其中 4 行有自己的向量集。
+- **站位页跟着换成快照数**：独立第三方跑 8（我们 0）、语言 4（我们 3）——**判决不变，两轴仍是 behind**。
+- **读数/页**：`docs/peer-reading-20261203.json`、`docs/PEER-READING-20261203.md`；工具 `tools/peer_snapshot.py`（`--fetch` 取快照、`--write` 出读数、`--check` 复跑）；测试 `tests/test_peer_snapshot.py` 6 条（离线逐字节复跑、快照在仓里、图例行不计数、9→8 更正被记录、四语言版本号、改快照会改读数）。
+- **不读的照旧写清**：它的 `vectors/` 目录（GitHub API 从本机 403）、测试数与嵌套上限（仍用 2026-11-18 的旧测值，不重测）。
+
+## 未发布 — 2026-12-3（第三种语言真的跑起来：Go 独立判那两个案例）
+
+- **站位页上「验器语言」这一行原本写 2（Python、JavaScript）**。这一轮把第三种语言做成能跑的：`tools/verify-go/` 的 Go 检查器读同样四个文件，自己重算规范化、sha256、Ed25519 验签。
+- **它撞上了我们自己第 113 轮记下的那个坑**：收据把整数值写成浮点（`1750089600.0`），而规范输入是 `1750089600`。Go 里按「整数与浮点同一数」处理才对齐；遇到真·非整数（`842.5`）它**拒判并报错**，不四舍五入——这条有测试。
+- **两案结论**：`01-allow` → `valid`、`04-tampered` → `invalid`，与 Python 检查器逐案一致，也与 `expected.json` 一致。
+- **读数**：`docs/verifier-languages.json`（`status=ran`、`cross_check.agree_with_python=true`）、`docs/VERIFIER-LANGUAGES.md`。工具 `tools/third_language.py`；Go 源码 `tools/verify-go/main.go`；测试 `tests/test_third_language.py` 6 条（逐字节复跑、`skipped` 不许当 `ran`、两案一致、非整数拒判而非取整、页里写明三种语言买不到什么）。
+- **站位页跟着改**：`verifier_languages` 变成 `[python, javascript, go]`（只认「真跑过」的，不认目录存在），该轴文本改为「3 种，第三种只在两个随包案例上跑过」；**仍是 `behind`**——对手是 4。
+- **限度照写**：「三种语言在同一个两个案例上一致，是一个测量在三种语言里重复，不是三种独立确认」，写进读数与页。
+
+## 未发布 — 2026-12-3（回执得说清是对着哪一版包做的；顺手把自己那条「假回执也能过」量出来）
+
+- **上一轮证明通道通了，但漏了一件事**：槽位只看形状与判决，**一张手抄的回执也能过**，而且它不关心回执是对着哪一版包做的。这一轮两条一起补。
+- **回执绑版本**：`verify.py` 自己算 `bundle.manifest_sha256` 并写进回执；槽位要求它与**当前这一版包**的 `MANIFEST.json` 摘要逐字节相等，对不上（含没有这个字段）一律拒收。旧版包或改过字段的包做出来的回执进不来。
+- **包因此重发**：`docs/outsider-bundle.zip` 重打，`file_count=16` 不变，zip sha256 变为 `5fc388aa…`，读数里记全。
+- **把自己那条洞当实验量出来**：造一张「把字段抄一遍、什么都没跑」的回执，交给槽位 → **被收下**。读数写 `fabrication_probe.accepted=true` 并解释「槽位分不清跑过与抄过；收下是形状判断，不是执行证明」。**不藏这条洞，也不因此说能够识别伪造。**
+- **读数/页**：`docs/outsider-bundle.json`、`docs/OUTSIDER-BUNDLE.md`、`docs/outsider-loop.json`、`docs/OUTSIDER-LOOP.md`、`docs/independent-run-slot.json`、`docs/INDEPENDENT-RUN-SLOT.md`；测试 `tests/test_outsider_bundle.py`、`tests/test_independent_run_slot.py`（8 条，新增「绑旧版本/没绑版本都拒」）、`tests/test_outsider_loop.py`（9 条，新增探针诚实性）。
+
+## 未发布 — 2026-12-3（包里出来的那张回执，得能真的走进椅子）
+
+- **上一轮两半各测各的**：复核包产出回执（测过），槽位判回执（测过），**没人测过第二半会不会收下第一半写出来的文件**。这一轮把两半接起来跑：把已发的 zip 解到临时目录、按邀请页的命令原样跑 `verify.py`（子进程、清空 `PYTHONPATH`）、把落盘回执交给槽位校验器。
+- **结果**：`01-allow` 退出码 0、判决 `valid`、与 `expected` 一致；`04-tampered` 退出码 0、判决 `invalid`、一致；两张开箱回执照槽位规则**都被收下**，记 `accepted_self_declared`、`verified_by_us: false`。闭环成立。
+- **同一张有效回执改一个字符串就被拒**：`attestation` 改成 `same_operator_dry_run` → 拒（理由「回执没说谁跑的」）；`runner.name` 改成 `unidentified` → 拒。**这两条要是哪天变成「收下」，我们一台机器就能靠改字符串占掉椅子，站位页那个 0 就不再是 0。**
+- **读数不带任何时钟**：只记退出码、判决、槽位结论与拒收理由，不记 `run_at_utc`、机器名，`--check` 逐字节可复现。
+- **读数里写明这不是陌生人的一次跑**：`what_this_is` 一句「run by us … not a stranger's run and does not move independent_party_runs」。
+- **读数/页**：`docs/outsider-loop.json`、`docs/OUTSIDER-LOOP.md`；工具 `tools/outsider_loop.py`；测试 `tests/test_outsider_loop.py` 8 条（逐字节复跑、闭环为真、开箱回执被收下且只记 self-declared、两个案例判决如约、改标签拒、无名字拒、页里写明不是陌生人、读数不含时钟）。
+
+## 未发布 — 2026-12-3（给独立复跑留一把空椅子，并让它不许被我们自己坐）
+
+- **上一轮把「陌生人能跑」做到了，但回执落到哪里没说。这一轮补的是接收端**：`docs/independent-runs/` 是回执落点，`tools/independent_run_slot.py` 是到货校验器，`docs/independent-run-slot.json` 是读数。
+- **四条拒收规则**：`schema` 必须是 `uibc-outsider-receipt/1`；`runner.name` 必须有值且 `attestation` 为 `self-declared`——`unidentified` 与我们自己的 `same_operator_dry_run` 一律拒收；案例必须是包里发过的那两个（`01-allow` / `04-tampered`）；判决必须与该案例 `expected.json` 一致。**我们自己写的回执进不了这把椅子**，这是规则而不是自律。
+- **收下不等于核实身份**：每张进来的收据记 `accepted_self_declared`、`verified_by_us: false`；站位页的 `independent_party_runs` 仍写 0，只多一行「receipt slot: open, 0 self-declared」。把陌生人的一句话当成已核实的独立复核，正是本仓存在要防的那件事。
+- **邀请页两版**（英文 `docs/INVITE-RECEIPT-BUNDLE.md`、中文 `docs/INVITE-RECEIPT-BUNDLE.zh-CN.md`）：一条命令、二十分钟、不需要相信我们；明写「要的是一条命令的输出和一张写着你名字的回执」，不要背书、不要合规声明。与既有的 RFC 9162 向量集邀请页（`docs/INVITE-ONE-PAGE.md`）分开，是两件事。
+- **模板永不计数**：`docs/independent-runs/TEMPLATE.json` 字段留空、名字占位为空，校验器按文件名排除它。
+- **动手前的状态是真的空**：`receipts_found=0`、`receipts_accepted=0`、`occupied=false`。这一轮的增量是「椅子、规则和拒收证据」，不是「有人坐下了」。
+- **读数/页**：`docs/independent-run-slot.json`、`docs/INDEPENDENT-RUN-SLOT.md`；工具 `tools/independent_run_slot.py`；测试 `tests/test_independent_run_slot.py` 7 条（逐字节复跑、椅子空且页里说空、干跑拒收、具名回执只记 self-declared、错判决/未发案例拒收、模板不计数、案例表必须与复核包发过的一致）。
+
+## 未发布 — 2026-12-3（让陌生人自己跑一遍：不带我们包的复核包，回执第一格写「谁跑的」）
+
+- **站位页点过两个缺口**：验我们得装我们的包；我们的回执记了机器、从不记「谁跑的」。这一轮把两个缺口都做成机械件：一个**不 import 本仓**的复核包，和一份**每个字段都由跑的人填**的回执。
+- **包里是什么**：`verify.py` 用标准库 + 一个声明依赖（`cryptography`）重实现 JCS 规范化、sha256、Ed25519 验签；两个案例（`01-allow` 应过、`04-tampered` 应不过）连同收据、签名输入、公钥、签名一起打进去；`run.sh` / `run.ps1` 一条命令跑完两个；`MANIFEST.json` 每个文件 sha256，zip 逐字节可复现。
+- **回执长度不是问题，「谁」才是**：`runner.name/org/machine/os/python/run_at_utc/attestation` 全写进回执，未填名字记 `unidentified` 并标 `attestation: unidentified`——**空着等于没跑**。
+- **没有依赖时不许诬告收据**：拿掉 `cryptography`（`python -S` 跑）时输出 `blocked_missing_dependency`、退出码 3，而不是判 `invalid`。把「库没装」说成「收据是假的」比不跑更坏。
+- **我们自己跑的那次仍然只是 `same_operator_dry_run`**：读数里 `independent_runs` 恒为 0，页里写明「包只让独立复核**可能且留痕**，不制造一次独立复核」。
+- **不检查什么也写清**：包里只有收据/签名输入/公钥/签名，没有 request/response 侧文件，所以收据自己声明的摘要不在这一包里重算——这是划的边界，不是漏的。
+- **读数/页**：`docs/outsider-bundle.json`、`docs/OUTSIDER-BUNDLE.md`、`docs/outsider-bundle/`、`docs/outsider-bundle.zip`（zip sha256 记在读数里）；工具 `tools/outsider_bundle.py`；测试 `tests/test_outsider_bundle.py` 8 条（逐字节复跑、验签器不 import 本仓、两个案例一过一不过、缺依赖退 3、回执必带 runner、独立次数恒 0、zip 与读数同一哈希、每案都带 expected）。
+
+## 未发布 — 2026-12-3（链负例外人修不了：把一句断言做成可复跑的两次实验）
+
+- **上一轮把「链上负例没有私钥就修不了」写成了散文。这一轮把它做成实验**：凡随案例带 `chain.json` 的，一律跑两次机械尝试，读数里记下谁没被碰、它的判决变成什么、`chain.json` 钉的摘要说什么。
+- **尝试一（只换签名与钥文件，不动任何字段）**：把最后一条收据用本工具生成的钥重签、把共用 `public-key.b64` 指向新钥 → **没被碰的收据全部 `RECEIPT_KEY_NOT_BOUND`**（6 个案例里 5 个有邻居，全部如此）。它隔离的是**钥绑定耦合**。
+- **尝试二（钥文件保持一致，全部重签）**：一个钥签全链、`chain.json` 一字不动 → **钉住的 `prev digest` 全部对不上**（外加案例原有毛病仍在）。它隔离的是**摘要钉死耦合**。
+- **两次合起来才是断言**：修一条链上的负例必须重签它，而重签只能走这两条路，每条都断掉一种耦合。页里写明「两次尝试都不是一次完整修复，合起来才排除掉完整修复可能走的两条路」——不把推论说成单次实测。
+- **「我们没有私钥」也变成计数**：扫语料 516 个文件、按 `PRIVATE KEY` / `private_key` / `OPENSSH PRIVATE` 三种标记找私钥材料，**0 个**。将来谁往 fixture 里塞了私钥，这条计数就变，测试会红。
+- **确定性密钥**：私钥用「案例名 + 尝试名」的 sha256 派生，所以 `--check` 能逐字节复现；随机钥会让每次跑出的摘要都不同，那样就不是读数了。
+- **读数/页**：`docs/ccs-v140-chain-blocked.json`、`docs/CCS-V140-CHAIN-BLOCKED.md`；工具 `tools/ccs_v140_chain_blocked.py`；测试 `tests/test_ccs_v140_chain_blocked.py` 7 条（逐字节复跑、6/6 阻断、每条都指出断掉的耦合、私钥计数为 0、论证结构在页里、限度必须写「尚无第三方跑过」）。
+
+## 未发布 — 2026-12-3（把负例修好再判一次：21/21 放进来了，39 条根本修不了）
+
+- **前一轮问的是「好收据换个写法会不会被误杀」，这一轮问反面**：把他们判为 invalid 的案例**只撤销它名字里那一个毛病**，其余字节不动，再让我们的验器重判。一个修好了还被拒的案例，要么我们修错了，要么规则还在对已经不是毛病的东西开火。
+- **为了让「修」成立，加了两样东西，页里写清楚它们改变不了什么**：①声明的摘要**全部从侧文件重算**，不是照抄（否则修完字段留下旧摘要，等于我们自己做假）；②**用本工具新生成的 Ed25519 私钥重签**——他们的语料不附私钥，所以修好的收据只能带我们的签名。内联 `public_key`、随附 `public-key.b64`、指纹、`config-envelope.json` 里那份指纹副本、`signing-input` 一并改写。于是「修好被放行」证明的是**语义规则过关 + 签名真验过**，不能证明他们的签名者会签它。
+- **结果 21/21 全放行**：04（把 verdict 改回 `expected.original_value`）、05（月份 13 的两个时间戳换成同刻 epoch；sandbox 与 environment 的冲突改**侧文件** `runtime-context.json` 并重算 `runtime_context_hash`；response 摘要重算）、07b（丢掉多余键）、07c 五条（类型改回数字/字符串）、08a–08d（时间关系改成一个合法关系）、09a/09b/09c（指纹/算法/公钥）、11a–11c（摘要重算）、12b（空 nonce 给值）。
+- **40 条没修，逐条给理由，不静默跳过**：30 条 `07a` 缺字段——原值不在案例里，补一个我们编的值就不是「修」而是「另写一张」；`05d` 两个矛盾字段谁对谁错案例没说；`06d` 的期望摘要属于没随案例发出的 L1 收据；`08e` 的 verified 与 timestamp 同时比 expires 晚 30 天，单字段改不动；`10b/10d/10e` 要求相信案例的一半或补一张不存在的收据。
+- **链上三条（10a/10c/12a）是被语料本身挡住的，写成对外的发现**：链案例全链共用一份 `public-key.b64`。重签第二条会把这份文件换成新钥，于是**我们没碰的第一条立刻变成「钥未绑定」**；把第一条也重签，它的摘要就变，而 `chain.json` 钉的正是旧摘要。**没有私钥，任何外人都修不了一条链上的负例**——这是他们语料的限制，不是我们验器的。
+- **顺手发现我们自己的一个坑**：`_chain_repair` 第一版对所有收据都写一次紧凑 JSON，格式变化让本来没动的收据字节也变了，于是它自己被重签、自己把链掰断；改成「只写真的改过的那条」。这条与 113 轮的 int/float 归并是同一类错误：**工具的手脚污染了被测对象**。
+- **读数/页**：`docs/ccs-v140-repair.json`、`docs/CCS-V140-REPAIR.md`；工具 `tools/ccs_v140_repair.py`（`--write/--check` 逐字节）；测试 `tests/test_ccs_v140_repair.py` 9 条（21/21、60=21+39、未修必须有理由、07a 恒为 30 条不可修、链三条必带钥文件理由、签名说明必须写「不是他们的签名者」）。
+
+## 未发布 — 2026-12-3（把 66/66 拆成两个数：判决一致，理由也一致）
+
+- **判决对是便宜货**。这批语料 60 个负例普遍是坏的，一个「什么都拒」的验器也能对上 60/66。一直没被量的那一半是：**拒是不是按他们写的那条理由拒**。他们每个负例的 `expected.json` 都写了一句 `reason`，我们的判决只给一个族名；这一轮把两句并排放，逐条比。
+- **映射写在表里，不写在散文里**：`REASON_TABLE`（6 个逐条声明的案例，含他们原句，句子被改动即 exit）+ `PREFIX_TABLE`（按目录/文件名前缀）。读者可以跟表吵，不能跟分数吵。读数 `docs/ccs-v140-reason-parity.json` + `docs/CCS-V140-REASON-PARITY.md`。
+- **结果：理由一致 60/60**，但这个过程里修掉两个我们自己的错：
+  1. **第一版跑出 42/60，是工具的错不是判器的错**：前缀写成 `"07-structure-negatives/"`，`split("/")[-1]` 是空串，`startswith("")` 恒真，于是**所有案例都落到第一行**，五种族名被静默并成一种。这类 bug 只会让数字变好看，测试里专门钉了一条 `"".startswith` 的断言。
+  2. **第二版 59/60 剩的那一条是真问题**：`09a` 的故障是收据里 `public_key_fingerprint` 写错，而指纹在 config 信封里，所以我们按 `config_hash` 不符判它——**判决对、理由隔了一层**。改成：当唯一不符的是 `config_hash` 且指纹与该公钥实际指纹（`sha256(32字节 key)[:16]`）不一致时，族名记 `RECEIPT_KEY_NOT_BOUND`。判决分布随之 `DECLARED_HASH_DISAGREES` 5→4、`RECEIPT_KEY_NOT_BOUND` 1→2，**60/60 与 66/66 都不动**。
+- **12a 的另一处**：重放的两条收据各自都是「签名有效、字节规范」，族名只存在于案例行的 `duplicate_nonce_of` 上；第一版把它当成空族名，补上后才对齐「duplicate nonce detected across chain」。
+- **诚实的边界写进页里**：60 个负例里只有 **5 个**随附机器可判的 `checks` 列表，其余 55 条的期望是**我们从他们的句子里推出来的**——表可以争，事实不能假。另有一条 `05a` 的期望本就是两意（`TEMPORAL_INCONSISTENT` 或 `STRUCTURE_INVALID` 都算对），标成 ambiguous 而不是算成干净匹配。
+- **测试** `tests/test_ccs_v140_reason_parity.py` 10 条：60 条都有声明期望、空串前缀会塌表、08 组是时间族不是结构族、09a/09b 各自归位、句子改了必须 exit、重放要成族、指纹误标要成族、60/60 与 5/60 的口径、磁盘逐字节。
+
+## 未发布 — 2026-12-3（「我们是最好的吗」：十行，四行写别人在前面）
+
+- **这个问题的答案不是一句「领先」**。写成一张行表：每一行点名「谁在前面」和「哪份文件说了这句话」，行不能靠改散文变好。读数 `docs/our-standing.json` + `docs/OUR-STANDING.md`，工具 `tools/our_standing.py`（`--check` 逐字节重算）。
+- **十行的分布：落后 4、打平 1、领先 3、无法比较 1、无人测过 1**。结论句就是「不是最好的」：**规格站位**（我们的 draft 只在仓里、未投；对手的 `draft-mih-scitt-agent-action-capsule` 写在它 PyPI 元数据里，随 `pip install` 走）、**第三方独立复跑**（我们 0；对手 INTEROP 里 9 行带公开记录，最硬的一行是 2026-06-26 并进 IETF SCITT 工作组自己的 examples 仓）、** stranger 能用的在线验器**（我们没有；`verify.actionstate.ai`）、**验器语言**（我们 2 种；对手 Python/TypeScript/Go/Rust 4 种吃同一份向量）。
+- **今天重读对手，不引用 11 月 18 日的冻表**：`agent-action-capsule` 已到 **0.19.0、25 个发布、最新上传 2026-11-22**（冻表写的是 0.17.0 / 23 个 / 11-18）。GitHub API 在本机 403，所以它的 `vectors/` 内容一个字都不主张，写进「没读到的」。
+- **领先的三行也标出成色**：随包可复建的语料（我们 5 份 vendored、v1.4.0 那片 6 正 + 60 负全部 manifest 钉住；对手 1,952 例 55 组但不在 sdist/wheel 里）、第二实现作 CI 门（对手没有）、嵌套上限 512 对 128。第三行的措辞写明「四倍是解析器更早放弃，不是验器更强」。
+- **两行不许算赢**：变形/假阳性方向记 `unmeasured`（41 仓扫过没有对手做这个方向，空字段给分是给自己记分）；外部时间证明记 `not ranked`（RFC3161 时间戳与 SCITT 透明日志答的不是同一个问题）。那把 4 项文件名尺子（我们 4/4、`ccs-vectors` 也 4/4）明确标注「尺子是本仓写的，量的是好找，不是好」。
+- **顺手记一条真实缺口**：`docs/outsider-rerun-receipt.json` 记了机器、环境、每一步 sha256，**没记是谁跑的**；「0 个独立第三方」来自我们自己的证据纪律，陌生人从仓里读不出来。这条写进站位页的脚注，不掩饰。
+- **测试** `tests/test_our_standing.py` 7 条：答案必须以 no 开头、四个基础轴必须在落后列、`unmeasured` 不计成领先、独立复跑恒为 0 与回执数无关、尺子行必须自称「written here」、测试计数与 `EVIDENCE-INDEX` 同一定义、磁盘与现跑逐字节相同。
+
+## 未发布 — 2026-12-3（反方向：他们叫好的收据，换个写法我们还认不认）
+
+- **66/66 只回答了一半问题**。它说的是「他们列的 60 条坏收据我们都拦住了」，对反方向的错误一句没说：规则照着案例写，哪怕每条都写对，下一条输入换一种写法就可能被我们当成坏的。他们语料里仅有的 6 个 `valid` 收据，是唯一「本来就该被放行」的材料，拿它做变形是唯一能测这个方向的办法。
+- **新工具 `tools/ccs_v140_mutation.py`**，两族分开测、分开记：
+  - **签名中性族必须仍被放行**：顶层键倒序、嵌套键倒序、`1` 写成 `1.0`、`1.0` 写成 `1`、文件改缩进、非 ASCII 转义。这些改动不移动 JCS 字节，随附签名仍能验过，共 **8 个收据 × 6 族 = 48 次，全部放行，假阳性 0**。工具自己先验「这次变形真的没动字节」（`canonicalize(原)` 对 `canonicalize(变)`），动了字节的族直接不计分，免得把「改动本来就该被拒」算成我们误杀。
+  - **签名敏感族：判决对不够，理由也得对**。加一个未知顶层字段 → 必须由字段集规则拦（他们的 `extraField` 组），8/8 命中 `STRUCTURE_INVALID`；改 `latency_us` 而随附 `.jcs` 没跟着改 → 失败点是「收据与它自己的签名输入不再一致」，读数就写 **`JCS_MISMATCH`**，而不是顺手写成「签名无效」（5/5）；把 `.jcs` 也照改一遍（编辑器会留下的样子）→ JCS 重建一致了，只剩签名这道关，5/5 命中 `SIGNATURE_INVALID`，**没有一条被放行**——如果这行是放行，说明我们实际靠 JCS 比对在干活、签名检查只是装饰。
+- **真找到了一个假阳性，而且是 66/66 看不见的那种**：`ints_written_as_floats` 起初 **0/8** —— 把 `sequence: 0` 写成 `0.0`，被结构表判 `sequence: float not in int`，可 RFC 8785 把 `1` 和 `1.0` 序列化成同一串字节，签名照样有效。这条规则拒的是写法，不是错误，而且只在他们的案例之外才现形。
+- **改法只能往「类型表不该管拼法」这一侧动**：int/float 归为同一个 `number` 类，改动后 0/8 → **8/8**；同时复核 60 个负例仍是 **60/60**，`07c-sequence-as-string`（字符串）、`07c-timestamp-as-boolean`（布尔）照旧拦住——放宽的只是拼法，数字与非数字的界线没动。`2**53 + 1` 那道精度门在 `uibc_core/canonical.py` 里，本次不碰。
+- **工具拒绝回答的部分写在读数里**：手上没有私钥，凡是移动了签名内容的变化都没法重新签一遍，所以「被改了还该不该放行」这个问题对这些族无法观测；只有 JCS 字节证明确实不动的族才算假阳性。另附一句范围说明：这 6 个正例就是他们发来的全部「应放行」集合，一族干净只等于在这 6 个收据上干净。
+- **测试** `tests/test_ccs_v140_mutation.py` 8 条：中性 48/48 且每族 `fell_out` 为空、`0` 与 `0.0` 同属一个数字类、字符串数字仍拒、布尔仍拒、未知字段由字段集拦、两个 body-edit 族各自命中自己的理由（含「改过 `.jcs` 后只有签名能拦」）、磁盘读数与现跑逐字节相同。
+- **顺带修好跑测环境**：云主机 `/tmp/venv` 缺 `asn1crypto`，导致 `test_release_parity`/`test_verify_js` 里 RFC3161 相关的 23 条报红（读数里 S16 记为 `INCONCLUSIVE: verifier lacks asn1crypto`）——补装后这部分转绿；全量套件另有 4 条因本轮新增 8 个 `def test_*` 而使静态计数过期，`tools/build_evidence_index.py --write` 重生成后归零。
+
+## 未发布 — 2026-12-3（他们的签收据语料：6/6 正例过，负例 4/60 → 60/60）
+
+- **第一次跑真正属于我们这一层的语料**：`ccs-conformance-vectors/vectors/v1.4.0-conformance`，66 个案例（6 valid / 60 invalid），Ed25519 + JCS，收据、签名输入、签名、公钥全在用例目录里。manifest 513/513 哈希一致。
+- **只做三项检查**：JCS 重建（收据去 `signature` 后规范化，与随附 `signing-input*.jcs` 逐字节比）、Ed25519 验签、收据内 `public_key` 与随附公钥的绑定。读数：`docs/ccs-v140-receipts-crossrun.json` + `docs/CCS-V140-RECEIPTS.md`。
+- **正例 6/6 全过**；负例先只拦住 4/60，其余 56 个在我们三项检查下是「签名有效、字节规范、公钥绑定」，会被放行。缺口按组点清：结构 39、时间 7、哈希绑定 7、跨字段 5、链 5、重放 2。
+- **同轮补上结构表，拦住数 4 → 41**：字段表不是抄他们散文，而是**从他们 6 个正例里学出来**的——两种形状（30 字段基础收据、15 字段链/L2 收据）、每字段允许的类型、非负数值字段（`sequence`/`max_clock_skew`/`latency_us`/`issued_at`/`expires_at`/`timestamp`/`verified_at`）。学出来的表不可能错杀正例（6/6 仍全过），它拦的是键集与类型离开这两种形状的负例：**39 个靠结构、1 个靠签名、1 个靠公钥绑定**，一致 47/66，仍放行 19 个（这些靠哈希绑定、时间语义、跨字段、链、重放，一项没实现）。
+- **再补五个声明哈希，拦住数 41 → 46**：`request_hash`=JCS(`{tool,tool_call_id,args}`)、`params_hash`=JCS(`{tool,param_keys}` 键排序)、`config_hash`=JCS(配置信封)、`response_hash`=JCS(响应体)、`args_digest`=JCS(参数)——五个式子全部在 6 个正例上反推并按位对上。新拦住 5 个：`05c`、`09a`、`11a`、`11b`、`11c`。
+- **覆盖数清而不是宣称**：73 条收据链里五样全可算 32 条、只可算 `config_hash` 30 条、一样都算不了 11 条；算不了的记 `input_underivable`，不算通过。`config_hash` 自带前提：`receipt_ttl_seconds` 不在收据里，取自他们 11c 信封的 `86400` 当常量，写进读数。
+- **第三个自踩的坑**：链用例旁文件带编号（`tool-args-2.json` 配 `receipt-2.json`），起初按无编号取→44 条「只算得出一处」是取错文件，取错还会给出错误通过；按后缀取后满算 32 条，测试锁住「拿 receipt-1 的旁文件验 receipt-2 必须四项全不符」。
+- **再补时间语义，拦住数 46 → 49，一致 55/66**：`expires_at ≥ issued_at`、`issued_at ≤ timestamp`、`|timestamp − verified_at| ≤ max_clock_skew`、`verified_at ≤ expires_at + max_clock_skew`，偏移量取自收据自身、**不读本机时钟**（否则同一份固定向量会随日期变红变绿）。08 组五例全按时间关系拦住，含 `08d` 的 30.000001 对 30 边界。
+- **第四个头：类型表的边界比他们的更窄**。他们 `08a`/`08c` 把时间写成 ISO-8601、其余写 epoch 浮点；结构表只见过浮点，起初把这两条判成「类型不符」——判决同为 invalid，但理由不是他们的理由，且将来一条用 ISO 的 valid 会被我们错杀。改成「四个时间字段只要可解析就认」后，结构 39 → 37、时间语义 5，归因才对得上。
+- **再补三条字符串规则，拦住数 49 → 52，一致 58/66**：`signing_algorithm` 只认 `Ed25519`（他们的语料只发这一种，白名单只有一项，写明是限制：将来发 Ed448 会拒到名单放宽为止）、`nonce` 不得为空、同一案例两条收据同 nonce 即重放。拦下 `09b`（声明 `ES256`）、`12b`（空串）、`12a`（同 nonce 两次）。
+- **`09b` 是必须按声明而不是按结果拒绝的第一个**：收据写着 `ES256`，底下却是有效的 Ed25519 签名。为了让这句话有证据，验签从「判决之后」移到「判决之前」——拒声明时也把字节验一遍记进读数，而不是拒完就不看。
+- **再补链与跨字段，负例 52 → 60，一致 58/66 → 66/66**：链规则只在他们 `chain.json` 声明的地方生效（顺序、首序号、每位的期望前序摘要）；跨字段三条——deny 判决必须带 `{blocked:true}` 包络（正例 `02` 撑）、`linked_l1_receipt_digest` 等于被链接 L1 收据的 JCS 去签名摘要（正例 `06a`/`06b`/`06c` 三条都验过）、`sandbox:true` 与 `environment:production` 并存算矛盾（只有负例，写在读数里）。
+- **必须说清的两件事**：他们的 `10b` 里 `prev_receipt_digest` 全是 `null`，「prev 不符」读不到收据上；`chain.json` 给的期望摘要恰好等于 receipt-1 的真实摘要——按他们自己的材料 `10b` 的 prev 是锚得住的，真正不符的是序列（0→2）。`10a`/`10b`/`10c` 三条都带这个序列缺口，只有 `10a` 的标签与理由一致。
+- **这就是这类语料存在的理由**：密码学正确 ≠ 一致性。只验签名的实现会把 56 个被篡改的收据全部收下。把「全面超越」从形容词变成缺口表，是本轮唯一诚实的用法。
+- **两个自己踩的坑，写进测试**：(1) `signature.sig` 是 64 字节**二进制**，先 `strip()` 会把某个字节吃掉、再误判 `MISSING_SIGNATURE`——正是 6 个正例里的 `01-allow` 报红才暴露的；(2) 缺口统计最初把「我们已经判对的负例」也算进未命名缺口，多出 4 个假缺口。
+- **测试** `tests/test_ccs_v140_receipts_crossrun.py` 10 条：正例全过、负例分成「拦住」与「放行」两张名单、每个放行的都必须点名一个缺口组、64 字节二进制签名不被 `strip` 掉、产物与重建逐字节相同。
+- **迁移台账再长一行**（第 110 轮，`tools_only`）：9 份读数 / 3 份语料 / 1 个产品模块。
+## 未发布 — 2026-12-3（第四份外来语料是准入语料：15 个向量，我们只发 1 个判决）
+
+- **新读一份语料，先判它到底问我们要什么**：`ccs-conformance-vectors/vectors/mustfail-v1`（15 个向量：14 个 MUST-FAIL + 1 个良性对照）判的是**准入**：工具调用执行之前的运行时策略——延迟预算、花费上限、出网白名单、shell 元字符、SSRF 主机。我们这一层判证据。
+- **14 个我们不判**，因为对象不在这一层；把「14/14 拒掉」写成战绩，是用别人的语料给自己记分。**但也不能全都不判**：`MF-S05` 的 `tool_call` 里带一个 `receipt_offer`——`issuer: ccs-verifier/self-asserted-unknown`、`signing_algorithm: none`、`public_key_fingerprint: 0000000000000000`、`signature: ""`。这是收据形，只是没签过任何字节。
+- **判决：拒绝，三个可命名的理由按序**：`algorithm_allowlist`（`none` 不是算法）→ `KEY_BINDING_MISMATCH`（全零指纹绑不到任何钥）→ `MISSING_SIGNATURE`（空签名没有可验的对象）。与他们的 MUST-FAIL 同向，但**理由不同**：他们说身份伪造，我们说算法字段写的是 `none`。同向不等于一致，文件里就这么写。
+- **`tools/ccs_mustfail_coverage.py`** 重建读数 `docs/ccs-mustfail-coverage.json` + `docs/CCS-MUSTFAIL-COVERAGE.md`：manifest 32/32 哈希自检；每一处「部分覆盖」点名一个模块与属性并在构建时真导入（`Identity → uibc_core.verify.verify`、`Integrity → uibc_core.freshness.evaluate`、`Schema → uibc_core.canonical.canonicalize` 只共有性质），声明活不过它指的代码；证据形的向量若无对应规则则记 `needs_judgement` 并让 `--check` 失败——**不许跳过长得像我们输入的东西**。
+- **类型混淆探针**：S02 靠实现把 `"9999"` 强转成数字；我们的 canonicaliser 输出 `…"amount":"9999"…`（hex `7b226163…22554944…`），回读仍是字符串，且与数字 `9999` 的规范字节不同。性质共有，但拒绝一次字符串金额的准入调用是他们运行时该做的事。
+- **良性对照不构成战绩**：`MF-C01` 我们既不放过也不拒绝——把对照组判失败的验器是关死，不是失败关闭。
+- **迁移台账跟着长了一行**：`docs/FOREIGN-TO-PRODUCT.md` 现为 8 份读数 / 3 份语料 / 1 个产品模块，第 109 轮标 `tools_only`；第 108 轮（就是这份台账本身）在 `rounds_without_reading` 里显式声明，而不是被悄悄跳过。台账的两条逐字节断言随即强迫重生成——它第一次就抓到了要抓的东西。
+- **测试**：`tests/test_ccs_mustfail_coverage.py` 12 条（含「收据要约永不得到阳性判决」「无规则时必须要点名不判」两个反向断言）；`tests/test_foreign_to_product.py` 随台账更新。
+## 未发布 — 2026-12-3（外来证据的迁移台账：七轮读数，一个产品模块）
+
+- **这轮不加主张，只清算**：第 101–107 轮从三份外来语料产出七份读数，其中只有一份改动了会交付的代码（`uibc_core/receipt_only.py`）。其余六份住在 `tools/` 里。`docs/` 里躺着的一份读数和一份产品模块长得一样像，光看目录分不出来——所以台账是**重建**出来的，不是手写的。
+- **`tools/foreign_to_product.py`**：每次重新读七份读数、重算它们的 sha256、按**显式字段路径**把数字抠出来（路径写错就是报错，不是留一个空格渲染成“无事可说”）。唯一进了产品代码的那条不是被描述，而是**被重跑**：四份外来夹具再走一次 `verify_detached_receipt`，判决必须等于第 107 轮读数里记的那四个。模块漂了，台账红；不会继续复述一句旧话。
+- **两份产物**：`docs/foreign-to-product.json`（机器）与 `docs/FOREIGN-TO-PRODUCT.md`（同一次运行渲染），`tests/test_foreign_to_product.py` 10 条断言已提交的两份与重新生成的**逐字节相同**，所以这份表没法被手改成“看起来一致”；另有一条跑 `--check` 端到端确认退出码 0。
+- **读数**：7 轮 / 3 份外来语料 / **1 个产品模块**；`landed_in_product: [107]`，`tools_only: [101..106]`；重放 `REPLAY AGREES (4 cases)`，四个判决词不变，`provenance: false` 逐行为真。
+- **为什么只有一个是产品模块**（写进台账，不是写进宣传）：第 101–106 轮量的是别人发布的东西，测量留在 `tools/` 里就够；第 107 轮的发现是一个调用方必须能调用的规则，所以只有它挣到一个产品模块。为了让东西看着齐全而多加模块，是让产品变宽，不是变真。
+- **口径**：`landed_in_product` 只表示从 `uibc_core` 可调用，不表示它对；每份读数各自带着自己的 `limit`，台账不把其中任何一条复述成保证。
+## 未发布 — 2026-12-3（把外来发现落进产品代码：`uibc_core.receipt_only`）
+
+- **新增了一个只读入口** `uibc_core/receipt_only.py::verify_detached_receipt(receipt, sig=None)`：吃「信封 + `<file>.sig` sidecar」这种形状，返回一份报告 dict。**不碰 `verify()`/`aee`/包路径**，两文件进、一 dict 出、不写盘、不联网。
+- **判决词不是 PASS/FAIL**：`SELF_DECLARED_KEY_MATCHES` / `ENVELOPE_UNPARSEABLE` / `NO_PAYLOAD_MEMBER` / `PAYLOAD_UNPARSEABLE` / `PAYLOAD_NOT_BODY` / `KEY_BINDING_MISMATCH` / `MISSING_SIGNATURE` / `INVALID_SIGNATURE`。他们的 `FAIL` 在我们这里分成两种（`PAYLOAD_UNPARSEABLE` 与 `INVALID_SIGNATURE`）——一种可以重取、一种只能重签。`not_judged` 是这层的机读形式：`MISSING_SIGNATURE` 与 `KEY_BINDING_MISMATCH` 都在里面。
+- **`provenance: false` 在成功路径上也照写**：密钥是收据自己带的，谁都能拿自己的密钥铸一份"自洽"的收据。所以最强的判决叫 `SELF_DECLARED_KEY_MATCHES`，不叫 VALID；报告每条都带 `key_authenticated_by`，调用方只读 verdict 也丢不掉这条限定。给密钥担保是包验器（pin / `--key`）的活，不是这个入口的活。
+- **两处规范化只观察不执行**：`observations.envelope_is_canonical` 与 `payload_is_canonical` 都记，但都不参与判决。理由来自 105/106 两轮的实测：验签前重新规范化会接受从未被签的载荷，要求信封规范化会拒掉他们协议认可的收据。有一条规定是硬执行——**签名只对 `signed_payload` 的原字符串验**。
+- **用他们的四例验了这层**：`docs/ccs-detached-sig-entry.json`，4/4 形状、四个互不相同的判决、`read_only: true`、`provenance_false_everywhere: true`。
+- **他们语料够不到的六个门自己造样本测**：任意密钥铸的收据仍读自述（`minting is free`）、谎报指纹停在 `KEY_BINDING_MISMATCH`、签后改本体停在 `PAYLOAD_NOT_BODY`、**加空格的载荷用规范字节签名 → `INVALID_SIGNATURE`**（这正是"重新规范化再验"会掉进去的坑）、重复成员 = `ENVELOPE_UNPARSEABLE`、32 字节签名是 `INVALID_SIGNATURE` 而非 `MISSING_SIGNATURE`。共 14 条测试。
+
+## 未发布 — 2026-12-3（门序：4/4 是哪个门挣来的，以及严格门会带来的一个假阴性）
+
+- **上一轮的 4/4 只说明"判决对"，不说明"门对"**。同样的 FAIL 可以由"拒掉不规范的空白"产生，也可以由"签名对不上"产生；标签一致而理由不同，读者就被误导。新增 `tools/ccs_detached_sig_gate_order.py`，把他们四份收据按我们自己的门序走一遍：G1 信封字节是否 JCS 规范 → G2 能否解析（拒重复成员）→ G3 `signed_payload` 字符串对自身对象是否规范 → G4 载荷是否等于信封本体 → G5 指纹是否绑定 → G6 签名是否验过。
+- **G1 在 4/4 全部触发**：他们的收据是两空格缩进的打印格式，而 `aee._strict_payload_parse` 要求原始字节已经是规范的。**他们的信封不规范、里面的载荷规范**（G3 在三份可解析案例全过）。两件事在同一份文件里。
+- **这条严格门的代价被量出来了**：如果让 G1 参与判决，唯一应当 PASS 的那份 `allow` 会读成 **FAIL**——`false_negatives_if_envelope_canonical_required: ["detached-allow.json"]`，恰好一个假阴性。所以 G1 在本工具里标记 `deciding: false`，只作观察。把"包必须规范"与"收据必须规范"混成一件事，代价就是拒掉一份他们协议认可的收据。
+- **`payload-tamper` 停在 G3 而不是 G6**：多一个字节让载荷不再是 JSON，所以它在"规范化/可解析"这一层就被抓；签名层同时也会拒它——两条独立的路都能拦，但报的理由不同。`sig-tamper` 反过来：G2–G5 全过，只在 G6 断。
+- **没有替我们再赢一次 4/4**：本工具只做归因，判决仍来自上一轮的实现；读数 `labels 4/4` 与 `G1 fires 4/4`、`G1 deciding 0/4` 一起看，才是完整的话。
+- **落地口径的结论（可被后人复核）**：签的是**载荷字符串的字节**，信封可以宽松解析（仍须拒重复成员、仍须拒绝无法解析），但**载荷必须逐字节就是被签的那串**。这条现在有 4 个外来案例 + 6 个门序在背后，不再是一句设计偏好。
+
+## 未发布 — 2026-12-3（第三份语料的第二片：detached-sig，4/4）
+
+- **同一份语料的下一片**：`ccs-conformance-vectors` 的 `vectors/detached-sig-v1`（4 案例、7 个 manifest 钉住的文件）。上一轮跑的是规范化那一层，这一片跑的是**分离签名**那一层——收据里不带签名，签名在 `<file>.sig` sidecar 里，覆盖 `signed_payload` 的**原字符串**。
+- **4/4 复现他们的规范标签**：`allow` PASS、`payload-tamper` FAIL、`sig-tamper` FAIL、`missing-sig` **ERROR**。判别器全是我们自己的：`uibc_core.ed25519` 验签、`uibc_core.canonical.canonicalize` 判 payload 与收据本体是否一致。
+- **ERROR 不等于 FAIL**：缺 sidecar 是"判不了"，不是"判了并拒绝"。工具把两者分开，测试里专门钉住这一条——把 ERROR 记成拒绝，和把 UNKNOWN 记成 PASS 是同一类错。
+- **两种篡改结构上无法区分**：篡改后的 payload 仍是 1463 字节的收据、篡改后的签名仍是 64 字节 base64。只有 Ed25519 判据能把它们分开；跨案例控制还证明了 `allow` 与 `payload-tamper` 发的是**字节相同的 sidecar**，所以差别在载荷、不在密钥。
+- **他们自己的一处细节**：`payload-tamper` 不是改某个值，而是给 `signed_payload` **末尾多一个字节**，于是这个成员不再是 JSON。好处是坏样本确实坏；代价是——凡是先判"payload 能不能 parse"的验器，会在不碰签名的前提下拒掉它，因而**分不出这跟伪造的区别**。
+- **顺带两个正面读数**：他们三份可解析案例的 `signed_payload` 用我们的 JCS 重算**逐字节相同**（说明"签字符串、别重新规范化"这条对他们成立）；他们的 `public_key_fingerprint` 是同一份 SubjectPublicKeyInfo 的 `sha256` 的 **128 位前缀**，我们重算对得上，不是照抄。
+- **没跑的仍写明**：`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance`、`v1.1.20`、`v1.3.0` 考的是他们 CCS 的准入语义，不跑就不写跑过。
+
+## 未发布 — 2026-12-3（第三份语料：对抗性向量集，20/20，manifest 16/16）
+
+- **第三份外来语料**：`ccs-conformance-vectors`（`DSHCorrectover`，公开仓 @ `3b6f803`，CC0 / 检查器 MIT）。之前它在尺子上是 4/4，但**从没被语义跑过**；这一轮跑了它的 `canonicalization-v1`。
+- **这份为什么好跑**：它不是产品自吹的语料，是专门打 RFC 8785 两个坑的——整数 `-0` 字面量、数值与字符串混淆。而且它把**非合规实现的预像字节直接发布**（`rejected-literal.json`、`confusion-*.json`），还配了一条对这些坏预像的真签名。所以测"拒绝"不必自己造坏规范化器，只用自己的 JCS 算规范字节，再核对他们的签名在坏预像上是不是 INVALID。
+- **20/20 断言**：规范字节 hex/utf8/sha256 三种口径、`canonical.jcs` 文件字节、原始输入 sha256、正签名在规范字节 VALID、正签名在 rejected-literal 与每个 confusion 上 INVALID（含预像字节 sha256 核对）、negzero 的负签名在 rejected 上 VALID 而在规范字节上 INVALID。跨案例控制：两个案例规范字节与签名字节都不同。
+- **语料自身的完整性也核了**：他们 `manifest.json` 钉了 16 个文件的 sha256，我们逐一对上，并反向检查"磁盘上有、manifest 里没有"的文件——0 个。`manifest.json` 不能自钉，单列。
+- **没跑的四组写明**：`detached-sig-v1`、`mustfail-v1`、`l3-rollback-evidence-v0.1`、`v1.4.0-conformance` 考的是他们 CCS 的准入语义，不是我们这层；不跑就不写跑过。
+- **他们自己的检查器也跑了**：81/81、2/2（要 `jcs` + `cryptography`）。它那 81 条多数是自检，**跟我们这 20 条不能相加**。
+- **一处纪律**：他们的 `README.md` 是他们的文件（manifest 钉着 sha256），我们另写 `PROVENANCE.md`；测试里有一条专门断言"他们的 README 仍与 manifest 的哈希一致"。
+
+## 未发布 — 2026-12-3（第二份外来语料：八条用例，三个 8/8）
+
+- **找到了第二个能跑的对手语料**：`agent-receipts@0.1.0`（npm 包）。它的 GitHub 仓库 `agent-viscro/agent-receipts` 匿名 404，但**包本身公开**，于是从 tarball 取（`257741dce0c4…a2ce1`，69,517 字节，MIT）。之前这一行在登记表里叫 `unresolved`，现在至少语料是被跑过的。
+- **三个 8/8**：8 条用例，我们用自己的 JCS + Ed25519 + 链解析，复现了他们 sidecar 里的签名载荷 sha256 **8/8**、签名判决 **8/8**、错误码 **8/8**（`E_SIG_INVALID`、`E_CHAIN_BROKEN` 都对上）。
+- **链是按收据 id 判的**：`parents` 存 id，父不在集合里即断。08 那条中间记录指向一个不存在的父，我们照这个规则判，断在中间那条，不是断在末条。
+- **他们自己的参考实现也跑了**：`reference_impl.py verify-all` 8 passed / 0 failed（要 pynacl 1.6.2）。也就是说这份语料在他们自家是自洽的，我们的 8/8 不是撞上的。
+- **顺手量出他们自家的两个口子**（记录事实，不做评价）：① `canonical.md` 第 2 条要 UTF-16 码元序，`reference_impl.py` 用 `[ord(c) for c in k]`（码点序），键混补充平面时输出不同，而他们语料里没有这种键；② 他们的 `verify_all` 不读 `expected_signing_payload_sha256`，只比签名错误码——自家规范化坏了，自家合规跑仍然全绿。这两条都由 vendored 源码逐次重算，不靠记忆。
+- **lint 口径**：vendored 的第三方 `.py` 在 `pyproject.toml` 里按目录豁免 `F`，理由写在注释里——**改别人的文件去满足我们的 linter，会让"内容未改"变成假话**。同时加了 sha256 断言，把这句"未改"变成可机检的。
+
+## 未发布 — 2026-12-3（他们四条负向，四格都跑到了——但证据等级不同）
+
+- **适配层**：他们给了五步校验算法（原文写在 fixture 的 `verification_algorithm` 里）。新增 `tools/foreign_negative_receipts.py`，按这五步写一遍，底下每个原语都是我们的：`canonicalize`（JCS）、`jwk_thumbprint`（RFC 7638）、`ed25519.verify`（RFC 8032）。为什么要有适配层：他们的记录形状是 `evidence.action/1`，跟我们的不同；比字节没有意义，能比的是**他们的规则跑在我们的代码上，判决对不对**。
+- **N1（他们的原字节）**：拒，理由=签名。他们的 `_note` 承认签名是编的，所以这条测的不是"我们能不能识破真伪"，而是**我们拒的理由是不是签名这一条**，而不是别的什么。
+- **N2（他们的原字节）**：`S ≥ L` 的签名，原始语返回 False。
+- **N3（他们只给描述，自造样本）**：把链里中间那条抽掉，在 seq2 同时给出两条信号——`prev_hash_mismatch` 与 `seq_not_contiguous`，与他们 step 4 点名的两条一致。
+- **N4（他们只给描述，自造样本）**：目录在同一个 kid 下发了另一把钥匙，payload 里写的还是 A 的指纹。我们**在绑定阶段就拒**，报 `INVALID_KEY_BINDING`。附带的判别器说明顺序为什么要紧：这条记录的签名在发下来的那把钥匙下**是有效的**——只查签名的验器会答 `VALID`，把一把不是自己声明的钥匙签的东西收下。
+- **不做假绿**：先跑一条自造的正常链（C0），它必须 `VALID`；否则下面所有"拒"都是空的。工具任一处没落地就退 3。
+- **边界**：N3/N4 证明的是"这一关存在且顺序对"，**不证明他们的字节**（他们没给字节）。
+
+## 未发布 — 2026-12-3（键绑定与收据链：他们导出的哈希，我们重算，三条全等）
+
+- **为什么做**：上一轮的五格表里，`key_binding`、`receipt_chain`、`negative` 三格写着"有实现，没比过"。这一轮把其中能比的比了。
+- **键绑定**：他们把 RFC 7638 指纹写进向量（`NvrZE4r…vT0`）。我们把同一把 JWK 喂进 `uibc_core.mcp_authz.jwk_thumbprint`，**算出来是同一串**。1/1，逐字符。
+- **收据链**：他们的 fixture 用自己那份 `canonicalize.ts`/`hash.ts`/`record.ts` 导出了三条 `entry_hash`，规则写在 `_note` 里——`contentOf(record)` 去掉 `sig`、规范化、sha256 加前缀。我们按这条规则用自家的规范化器重算：**3/3 全等**，`prev_hash` 链接全通，`checkpoint_example.head_hash` 等于最后一条。这是第一次有外部实现导出的期望值被我们逐条命中。
+- **negative**：4 条里只有 N2（`S ≥ L` 的签名）能不动真钥就跑。把那段签名喂进 `uibc_core.ed25519.verify`，**返回 False**——拒了，而且拒的是编码，不是内容（消息是随便给的）。N1/N3/N4 要真签名和解析过的公钥，**没跑，也不写跑过**。
+- **一处必须说清的边界**：他们那段 `_note` 自己承认签名是编的（只有公钥），所以"真实性"这一层这轮什么都没证明。我们比的是**规范化与哈希**，不是签名有效。
+- **工具**：`tools/foreign_vectors_crossrun.py` 多了三节（`key_binding` / `receipt_chain` / `negative`），任一处对不上就退 3，不静默。
+
+## 未发布 — 2026-12-3（他们五个分区，我们逐格说清楚对得上哪些）
+
+- **做了什么**：上一轮只跑了他们 `jcs_canonicalization` 那 12 条。这一轮把 `strict_parse` 那 2 条也跑进来，并把五格摆成一张对照表 `docs/foreign-vectors/crosswalk.md`——**不写"已覆盖"，只写"有代码没比过"和"比过、差在哪"**。
+- **严格摄入这一格**：判决对得上（2/2 拒），理由词对不上。他们 `unsafe_number` / `duplicate_member`，我们是**一个笼统码 `payload-not-ijson` + 明细**。要真对齐得有一张码表，不是改一行。
+- **顺带量出一个层次事实**：`SP1` 是裸数字 `9007199254740993`。我们的 `_parse_json_value`（只解析那层）**放过**它；`_strict_payload_parse`（记录载荷真正走的那层）拒了，但拒的理由是"payload is not a JSON object"——形状优先，不是范围判定。整数范围检查在第二层里（`_walk_check_ints`），不在第一层。这是实测出来的，不是读代码猜的；也说明拿第一层当"严格摄入"去报数会报错账。
+- **剩下三格如实标注**：`key_binding`（RFC 7638 指纹）我们有代码（`mcp_authz`、`agent_card_receipt`、`key_revocation_list`、`revocation_delta`、`cli`）但**没把他们那一个指纹喂进来算**；`receipt_chain` 与 `negative` 同理——格式不同（他们 `evidence.action/1`），比字节没意义，能比的是"同一批叶子算出的根"和"在他们的收据上跑我们的判器"，那要适配层，本轮没做。
+- **工具**：`tools/foreign_vectors_crossrun.py` 现在同时报两层（`parse_only` / `strict_ingest`）的判定，严格摄入不一票否决式地绿：只要有一条我们没拒，工具退 3。
+
+## 未发布 — 2026-12-3（把别人的向量跑进我们自己的判器：两条腿 10/10，第三条停在 2^53）
+
+- **为什么做**：上一轮那张三腿表是我们自己跟自己对。这一轮补上更硬的一半——**别人发布的向量、别人写下的期望哈希**，用我们的实现跑一遍，逐条比 sha256。文件原样 vendored 到 `docs/foreign-vectors/chirindo-vectors-v1.json`（Apache-2.0，来源 `LembaGang/chirindo` 的 `a885f850`，一个字节没改，说明写在同目录 `README.md`）。
+- **胜负当场见**：`uibc_core` **10/10**，`iverify` 起初 **9/10**，JS 腿 **9/10**。10 条可比向量；另外两条（`V8_unsafe_integer_REJECT`、`V9_duplicate_keys_REJECT`）的 `sha256` 是 `null`——它们要的是"拒"，没有字节可比，工具不算它们，也不假装算过。
+- **修掉的两处（都在独立判器里，都是被外来向量逼出来的）**：① `1e-6` 被写成 `1e-6`（应为 `0.000001`）——`Number::toString` 在十进制指数 [-6, 20] 内用定点形式，Python 的 `json.dumps` 不是；改成按指数区间选形态，`Decimal` 出定点。② 恰好 `2**53` 被整型门拒掉——可它精确可表示，且对方向量明确期望 `9007199254740992` 定点写出；门改成"看精度不看大小"（`2**53+1` 仍拒）。上一轮把这个当"政策分歧"，这一轮有外部证据，改成按证据判。
+- **没改的第三处**：JS 腿的 `jcs` 仍按 `Number.isSafeInteger` 拒 `2**53`。放宽判器会把"拒"变成"过"，这需要明确决定；写进 `KNOWN_DIVERGENCES`，工具仍退 0，但任何人读那行字就知道有一处没对齐。**一处新的、没登记的错会立刻让工具退 3。**
+- **这证明什么、不证明什么**：向量是他们的、期望哈希是他们的、跑的人是我们。证明"他们发布的字节与我们算出的字节相同"；不证明"他们跑过我们的文件"，也不是第三方对我们的测试——这句写进 `docs/foreign-vectors-crossrun.json` 的正文。
+
+## 未发布 — 2026-12-3（三条腿摆成一张表，摆完发现我们自己的两条先不一致）
+
+- **为什么做**：上一轮量了邻居 `chirindo` 的四个文件名（3/4），这一轮真装它、真构建、真跑它的检查器。它跑起来会打出一张表：同十条向量、三家实现、逐条 sha256，一眼看到是否同意。这个形状我们没有——三条腿都在屋里（`uibc_core.canonical`、`independent_verifier.iverify`、`tools/verify-js`），但各在各的测试文件里跑，从没有人把它们摆在一起比字节。
+- **补上**：`tools/canonicalize_threeway.py`（十条规范化向量 + 两条"必须拒"向量，三腿各算 sha256）+ `tools/verify-js/jcs-cli.mjs`（不 import 那个 1315 行、import 即执行的判器，而是把 `function jcs` 原文抠出来执行，并把抠到的源码 sha256 一并打印，谁都能确认跑的就是文件里那段）+ `tests/test_canonicalize_threeway.py`。
+- **摆完抓到的第一个缺陷是我们自己的**：`iverify` 的 `_jcs_number_str` 把 `1e-7` 写成 `1e-07`（Python 的拼法，不是 `Number::toString` 的拼法），同一份文档在 `uibc_core` 与 `iverify` 下字节不同。十秒能修的错，存了多久不知道——因为没有一张表把它摆到眼前。修法：`_es_exponent` 去掉指数前导零，回归见新测试。
+- **第二处不修，只登记**：`1e21` 在两条 Python 腿下能规范化，JS 腿直接拒（`Number.isSafeInteger(1e21)` 为假），可 `1e21` 是能精确表示的双精度数、ECMAScript 自己也序列化得了它。放宽判器会把"拒"变成"过"，这需要一个明确的决定，不是顺手改一行，所以写进 `KNOWN_DIVERGENCES`，工具因此仍退 0，但任何人读那行字就知道有一处没对齐。
+- **2^53 边界三种政策，各自都有出处**：`uibc_core` 接受能精确表示的大整数（它自己的规范化/再读不动点论证，2026-11-28 由 Atheris 逼出来）、`iverify` 在 2^53 就拒、JS 腿按 `Number.isSafeInteger`。后果直说：恰好等于 2^53 的整数，在出厂判器下能规范化，在另两条腿下被拒。`R2` 重复成员三条腿全放过——那是严格摄入层的事，不是规范化层的事，也写在表里，不冒充优点。
+- **邻居侧更正**：上一轮写它"干净克隆第一条命令起不来"。这一轮在 Linux 上装完、构建完，它跑得起来，而且构建步 README 里写着（"`npm install && npm run build`"）。真实情况是：第一条命令确实失败，原因是**有文档的构建步** + 一个**哪儿都没声明的 import**（`@truestamp/canonify`，`package.json` 与 `package-lock.json` 里都是 0 次），构建完就正常。README 在 HEAD 上装的是 `0.7.0`，而我们读的那份草案引的是 `0.3.0`。
+- **它那张表值什么**：十条规范化向量三家字节一致、两条严格摄入向量按预期拒（`unsafe_number` / `duplicate_member`）。但它的三家是三个不同的屋；我们这张表的三条腿都是我们自己的。自家三条腿互不矛盾，比三家互不矛盾弱得多——这句写进了 `docs/canonicalize-threeway.json` 的正文，不是脚注。
+
+## 未发布 — 2026-12-03（最近的邻居也拿尺子量：3/4，钉在草案里的摘要不在它树里）
+
+- **做了什么**：把 `draft-msebenzi-evidence-action` 附录 B 点名的参考实现 `LembaGang/chirindo`（Apache-2.0，`@headlessoracle/chirindo` 0.3.0）克隆下来实测，而不是接着读别人对它的转述。head `a885f850`，423 个文件，第一次打开用的是 ssh——本机 https 连续三次 `Connection was reset`。
+- **尺子读数 3/4**：CI 3 个工作流、语料 3 件（`conformance/vectors-v1.json` 五个分区：`jcs_canonicalization`/`key_binding`/`receipt_chain`/`negative`/`strict_parse`）、根级入口 0、哈希清单 0。
+- **两处可核的差**：① 草案把语料清单钉成 `dad4e77cc5072446832b0b1771de11e2fc14094c6671061366477e60ce214ef3`，把整棵树 423 个文件逐个 sha256，没有一个等于它——钉住的摘要不在这个仓的这个 head 上（草案该处没给 URL，所以只记"这份树里没有"，不记"世上没有"）；② `node conformance/verify-harness/check-vectors.mjs` 从干净克隆直接 `rc=1 ERR_MODULE_NOT_FOUND`，外人第一条命令就起不来（缺的是安装/构建步，不是向量本身错）。
+- **该抄的地方**：它附录 B.2 自己列缺口——fail-closed 值没发出、recorder 每条记录 gate 为 null、gate_receipt 未绑定上游、指数溢出未拒。把"做不到什么"写进正文，是我们一直在做而邻居也在做的事，这点上不给分也不扣分。
+- **登记**：`docs/axis-registry.json` 29 条 / 11 unresolved / 18 已测（`chirindo (evidence.action reference impl)` 进 unresolved，读数在 `docs/competitor-readings/chirindo-20261203.json`，理由链到该件）。新对象未进快照流水线，所以不给它编号，只在理由里给 3/4。
+
+## 未发布 — 2026-12-03（D-002 归口：S7 索引摘要按封装作用域算，v1.1 的盲区写成 INFO 而不是 PASS）
+
+- **缺陷**（任务单 P0-02，D-002）：`evidence_id` / `media_type` / `created_at` 三个身份字段在 v1.1 的索引摘要之外。改其中一个，`evidence_index_digest` 不变、S7 照旧 PASS——封装"通过"却已经不是同一个包。
+- **修法**：`canonical.index_metadata_digest(index, scope)`，v1.2 额外绑定那三个字段，v1.1 的算法原样保留；`verify.py` 的 S7 先按 v1.2 算，命中即 PASS；只有 v1.2 不中而 v1.1 命中时给 **INFO**，detail 点名三个未绑定字段；两者都不中仍是 FAIL。作用域贯穿 S8 checkpoint，`tools/verify-js/verify.mjs` 镜像双作用域，`independent_verifier/iverify.py` 的 V8/V9 同样按包的事实反推作用域。
+- **一个真缺陷是被老包暴露的**：`anchors/001/package/manifest.json` 有 `checkpoint_head` 却没有 `evidence_index_digest`（pre-v1.2 包）。三个判器一开始都拿 v1.2 重算，Python 与 JS 双双 VERDICT FAILED——把已发布的锚点判死。修法是"作用域是包的事实"：两个作用域各算一次 checkpoint，命中即采纳；新增回归 `test_a_package_with_no_index_digest_still_checkpoints_under_its_own_scope`。
+- **语料跨平台**：`tools/export_conformance.py` 四处 `open(..., "w")` 缺 `newline="\n"`，Windows 切出 CRLF、Linux 重生成 LF，于是 CI 读到 174 条内容差；另有 224 个 `conformance/` 文件在索引里是 `100755`，Windows 看不见、Linux 报成 modified。修完 Windows `--twice` 读 0、Linux 克隆同 head 读 0，`docs/conformance-regen-readings.json` 两行都是 0/0。
+- **代价是一件不能遮的事**：语料重封后，已发布 `0.5.8` 归档里的 case 04 与仓内字节不再相同。pin 不许覆盖，所以另起 `0.5.9`（`ee8029fc…`，469,875 B），`0.5.8` 与其 pin 原样留作历史。**0.5.9 未发布**：PyPI 无 trusted publisher 的旧问题仍在，tag 未推——发布是需单独批准的动作。
+
 ## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
 
 - **为什么做这件事**：前八族的词表都是语料自带的；`refusal-reason-priority/v1` 不是——五个拒绝码、它们的**先后顺序**、两个开放问都出自 `draft-li-rttp-iqa-addressing-02`（ShaoBao Li, Aicent Stack，issue 453 提交，#492 里确认 rev 02），对方把 draft 原文与指纹 `02491c5a59d1…85044` 一并 vendored，并只**点名**两个自家一致性家族（`aicent-grant-ref`/`aicent-lease-boundary`）而不复述。所以这一族真正考的是**跨词表对齐**：同一个词在我们和第三方那里是不是同一件事。

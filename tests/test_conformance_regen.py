@@ -4,20 +4,20 @@ Round 64 measured that `export_conformance.py` is the only CI command that write
 runs it and nothing compares the result to what is committed. This file holds the
 number still, so it can only change by a decision.
 
-Measured 2026-12-2 on Windows, commit 68ed61c, same tool: 6 files differ - three
-manifests gain `format_version: 2` and move `min_verifier_version` 0.5.0 -> 0.5.8, two
-signatures and one root move with them. Two runs in two copies are byte-identical, so
-this is staleness, not noise.
+As of 2026-12-2 (P0-02) the number is 0 on both platforms. It used to read 6 here and
+170 on Linux, and those two numbers were not one phenomenon:
 
-On Linux the same tool read 170. Nearly all of those are the CRLF endings the fixtures
-were cut with on Windows plus the evidence roots that hash those bytes - Python's text
-mode picks the newline per platform. The report splits `newline_only_files` from
-`content_files` for exactly this reason, and `docs/EVIDENCE-INDEX.md` is excluded from
-both counts because `build_evidence_index.py --check` already owns it.
+  * 6 on Windows: three manifests lagging `format_version: 2` / `min_verifier_version`.
+    Closed by re-cutting the corpus with the tool.
+  * the Linux figure: two separate artefacts stacked on top of each other. The four
+    writes in `export_conformance.py` used a bare "w", so the corpus cut on Windows
+    carried CRLF and rebuilt with LF elsewhere; and 224 fixtures were committed mode
+    0755, which Windows never sees (`core.filemode` is false there) but git reports as
+    a modification everywhere else. Both are fixed at the source: the writes pin
+    `newline="\\n"`, and the mode bits are cleared in the index.
 
-The pin below is Windows-only on purpose: the numbers were re-taken after the index
-exclusion only here, so asserting a Linux figure would be quoting a reading from a
-different version of the ruler - the thing round 63 is about.
+What this file still guards: a generator that drifts on its own, or a corpus edited by
+hand, moves the number off 0 and says so out loud.
 """
 import json
 import sys
@@ -34,7 +34,7 @@ import conformance_regen_report as crr  # noqa: E402
 
 # Both platforms, one head, one ruler. sys.platform keys: platform.system().lower()
 # says "windows", which is no key at all - that cost one failed run to find out.
-EXPECTED = {"win32": 6, "linux": 170}
+EXPECTED = {"win32": 0, "linux": 0}
 
 
 def test_the_committed_report_adds_up():
@@ -60,9 +60,18 @@ def test_the_report_names_its_ruler():
 
 
 def test_the_report_names_what_moved_in_the_schema():
+    """With the corpus rebuilt from the tool there is nothing left to name.
+
+    The previous version of this test demanded `format_version` and
+    `min_verifier_version` in `changed_fields`, i.e. it asserted the staleness. It now
+    asserts the absence of drift instead, which is the same guard pointing the other
+    way: any regenerated field reappears here with a name.
+    """
     d = json.loads(REPORT.read_text(encoding="utf-8"))
-    assert "format_version" in d["changed_fields"], "the 0.5.0 manifests gaining format_version 2 is the gap"
-    assert "min_verifier_version" in d["changed_fields"]
+    assert list(d["changed_fields"]) == [], (
+        "the generator now writes something the corpus does not have: "
+        f"{sorted(d['changed_fields'])}"
+    )
 
 
 def test_the_index_output_is_not_counted_as_generator_drift():

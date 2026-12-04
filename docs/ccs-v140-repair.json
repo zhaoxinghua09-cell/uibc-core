@@ -1,0 +1,236 @@
+{
+  "admitted_after_repair": 21,
+  "by_group": {
+    "04": {
+      "admitted": 1,
+      "attempted": 1
+    },
+    "05": {
+      "admitted": 3,
+      "attempted": 3
+    },
+    "07": {
+      "admitted": 6,
+      "attempted": 6
+    },
+    "08": {
+      "admitted": 4,
+      "attempted": 4
+    },
+    "09": {
+      "admitted": 3,
+      "attempted": 3
+    },
+    "11": {
+      "admitted": 3,
+      "attempted": 3
+    },
+    "12": {
+      "admitted": 1,
+      "attempted": 1
+    }
+  },
+  "corpus": "docs/foreign-vectors/ccs-v140-conformance",
+  "limit": "A refusal here is not automatically a defect: the repair may be the wrong repair. The value of the number is that every refusal has to be explained in the case's own terms instead of being counted as a win or a gap. And most of their structure negatives ship no original value to restore, so this measures only the negatives where a repair is possible.",
+  "negatives": 60,
+  "not_repaired": [
+    {
+      "case": "05d-verdict-response-inconsistency",
+      "repaired": false,
+      "why_not": "repairing means deciding which of the two contradicting fields is wrong, and the case does not say"
+    },
+    {
+      "case": "06d-behavior-wrong-l1-digest",
+      "repaired": false,
+      "why_not": "the expected digest belongs to a linked L1 receipt that is not shipped with this case"
+    },
+    {
+      "case": "07a-missing-action",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-args_digest",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-audience",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-config_hash",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-deployment_mode",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-expires_at",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-issued_at",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-issuer",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-latency_us",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-max_clock_skew",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-nonce",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-params_hash",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-public_key",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-public_key_fingerprint",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-receipt_version",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-request_hash",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-response_hash",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-rule_summary",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-rule_version",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-runtime_context_hash",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-sequence",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-signature",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-signing_algorithm",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-timestamp",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-tool",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-tool_call_id",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-trace_id",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-verdict",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-verified_at",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "07a-missing-verifier_source_class",
+      "repaired": false,
+      "why_not": "one required field is absent and its original value is not shipped, so any value we invented would be a new receipt, not a repair"
+    },
+    {
+      "case": "08e-verified-after-expiry",
+      "repaired": false,
+      "why_not": "`verified_at` and `timestamp` agree with each other and both sit 30 days past `expires_at`, so no single-field edit satisfies the skew rule and the expiry rule at once"
+    },
+    {
+      "case": "10a-sequence-gap",
+      "repaired": false,
+      "why_not": "a chain repair means re-signing a receipt; the case ships no private key, and a new key replaces the shared public-key.b64 for the whole chain, which unbinds the receipt we did not touch"
+    },
+    {
+      "case": "10b-prev-hash-mismatch",
+      "repaired": false,
+      "why_not": "the shipped `expected_prev_digests` disagree with the receipts' own bytes, so rebuilding the chain would require choosing which half of the case to believe"
+    },
+    {
+      "case": "10c-trace-id-mismatch",
+      "repaired": false,
+      "why_not": "same as 10a: one shared public-key.b64 for the chain, one re-signature, no untouched neighbour"
+    },
+    {
+      "case": "10d-empty-chain",
+      "repaired": false,
+      "why_not": "the case declares `expects_predecessor` with a single receipt; repairing it means adding a receipt that is not in the case"
+    },
+    {
+      "case": "10e-prev-hash-unanchored",
+      "repaired": false,
+      "why_not": "the expected predecessor is named but the receipt it points to is not shipped"
+    },
+    {
+      "case": "12a-nonce-replay",
+      "repaired": false,
+      "why_not": "same as 10a: making the second nonce unique is a re-signature of receipt-2 in a chain that shares one public-key.b64"
+    }
+  ],
+  "repair_attempted": 21,
+  "signing_note": "each repaired receipt is signed with an Ed25519 key generated by this tool; its inline public_key, the shipped public-key.b64, the fingerprint (and the copy inside config-envelope.json) and the signing-input are rewritten to match. So a repaired case tests our semantic rules plus a genuine signature check - but it is our signature, not their signer's.",
+  "still_refused": []
+}

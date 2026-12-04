@@ -1,0 +1,33 @@
+{
+ "what": "read-only reproduction of a neighbour's own claims, not a score on our axis",
+ "object": "attesthook",
+ "url": "https://github.com/black-leg-nameko/attesthook",
+ "head": "2b525a7e0ee80647b0fc5a228d2f50445c19f06a",
+ "taken": "2026-12-03",
+ "platform": "linux (cloud host), node 22.23.4, npm 10.9.9",
+ "steps": [
+  "git clone --depth 1",
+  "npm install --silent --ignore-scripts",
+  "npx vitest run"
+ ],
+ "reading": {
+  "test_files": 6,
+  "tests": 31,
+  "passed": 31,
+  "failed": 0,
+  "duration_s": 13
+ },
+ "demo": {
+  "claim": "4,985 passed, 7 failed",
+  "verdict": "BLOCKED",
+  "reason": "no passing receipt exists for the current tree",
+  "tree": "6bd23d0"
+ },
+ "what_it_proves": "a claim is accepted only with a receipt whose command succeeded and whose start, end and current tree agree",
+ "what_it_does_not": [
+  "no sealed evidence index over the evidence metadata",
+  "no checkpoint head over lifecycle + index",
+  "no independent second implementation of its verifier"
+ ],
+ "limit": "this is a reproduction of their published tests on one machine, not a comparison on the same ruler"
+}

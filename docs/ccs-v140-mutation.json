@@ -1,0 +1,95 @@
+{
+  "attribution": [
+    {
+      "admitted": [],
+      "expected_verdict": "STRUCTURE_INVALID",
+      "family": "unknown_top_level_field",
+      "receipts_applied": 8,
+      "rejected_with_a_different_reason": [],
+      "rejected_with_the_expected_reason": 8,
+      "signing_input_rewritten": false,
+      "skipped_because_the_field_was_absent": []
+    },
+    {
+      "admitted": [],
+      "expected_verdict": "JCS_MISMATCH",
+      "family": "latency_bumped_signing_input_stale",
+      "receipts_applied": 5,
+      "rejected_with_a_different_reason": [],
+      "rejected_with_the_expected_reason": 5,
+      "signing_input_rewritten": false,
+      "skipped_because_the_field_was_absent": [
+        "06a-behavior-not-observed/receipt.json",
+        "06b-behavior-observed-allowed/receipt.json",
+        "06c-behavior-observed-rejected/receipt.json"
+      ]
+    },
+    {
+      "admitted": [],
+      "expected_verdict": "SIGNATURE_INVALID",
+      "family": "latency_bumped_signing_input_rewritten",
+      "receipts_applied": 5,
+      "rejected_with_a_different_reason": [],
+      "rejected_with_the_expected_reason": 5,
+      "signing_input_rewritten": true,
+      "skipped_because_the_field_was_absent": [
+        "06a-behavior-not-observed/receipt.json",
+        "06b-behavior-observed-allowed/receipt.json",
+        "06c-behavior-observed-rejected/receipt.json"
+      ]
+    }
+  ],
+  "corpus": "docs/foreign-vectors/ccs-v140-conformance",
+  "limitation": "No private key is held, so a mutation that moves the signed bytes cannot be re-signed and its correct verdict cannot be observed. Only the families whose JCS output is byte-identical are scored for false positives; the tool re-checks that equality itself and drops any family where the bytes move.",
+  "positives_available": 8,
+  "scope_note": "Six positives are the whole admitted set they ship. A family that is clean here is clean on six receipts, not on the input space.",
+  "signature_neutral": {
+    "false_positives": 0,
+    "families": [
+      {
+        "family": "key_order_reversed",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      },
+      {
+        "family": "nested_keys_reversed",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      },
+      {
+        "family": "ints_written_as_floats",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      },
+      {
+        "family": "floats_written_as_ints",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      },
+      {
+        "family": "file_indented",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      },
+      {
+        "family": "non_ascii_escaped",
+        "fell_out": [],
+        "not_jcs_neutral_so_not_scored": [],
+        "receipts_applied": 8,
+        "still_admitted": 8
+      }
+    ],
+    "receipts_applied": 48,
+    "still_admitted": 48
+  }
+}

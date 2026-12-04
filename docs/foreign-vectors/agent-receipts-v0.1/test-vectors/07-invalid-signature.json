@@ -1,0 +1,30 @@
+{
+  "v": "0.1",
+  "id": "rcpt_01HQX7KAAAAAAAAAAAAAAAAA07",
+  "ts": "2026-05-19T14:32:11.234Z",
+  "agent": {
+    "framework": "claude-code"
+  },
+  "principal": {
+    "type": "user",
+    "id": "test_user"
+  },
+  "action": {
+    "kind": "tool_call",
+    "tool": "filesystem.read_file",
+    "inputs": {
+      "disclosure": "hash",
+      "hash": "sha256:4b594e1ba53b82ea9af685f83c6c6f0b06304e7fe7de5ac7e2efceef8e3decae"
+    },
+    "outputs": {
+      "disclosure": "hash",
+      "hash": "sha256:e3e7b6becc03c8a11a95bcbf6a4827bd9978c894d721b375bb8d9b0ba8a794ea"
+    },
+    "duration_ms": 12
+  },
+  "sig": {
+    "key_id": "test_key_vector_2026",
+    "alg": "ed25519",
+    "value": "1JWpmZJjZp8QrX5kf27wdy7KzKy2pYaAD362WiLe8zfSKqjeK6_hKmP8OSWpqu5UZbC7EFxKe8YO5ZW1IEEiAQ"
+  }
+}

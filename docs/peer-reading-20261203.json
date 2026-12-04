@@ -1,0 +1,80 @@
+{
+  "corrections_to_our_earlier_reading": [
+    {
+      "field": "interop_registry.rows_with_public_record",
+      "now": 8,
+      "previous": 9,
+      "why": "the legend row '| `ran & verified` | result is on the public record\u2026' was counted as an entry; recounting the table gives 8"
+    }
+  ],
+  "implementations": {
+    "own_languages": [
+      "Go",
+      "Python",
+      "Rust",
+      "TypeScript"
+    ],
+    "own_releases": {
+      "Go": "released, Go module v0.26.0",
+      "Python": "released, PyPI 0.19.0",
+      "Rust": "released, crates.io 0.15.0",
+      "TypeScript": "released, npm 0.17.1"
+    },
+    "third_party_rows": 12,
+    "third_party_with_own_vectors": 4
+  },
+  "interop": {
+    "artifact_pending": [
+      "Continuum / COSA (Kintzele)"
+    ],
+    "parties": [
+      "EMILIA Protocol (Schrock)",
+      "Songbo Bu",
+      "Tyche Institute (Sokolov)",
+      "Microsoft / CCF (Chamayou)",
+      "GlyphZero (Rampalli)",
+      "APS (Tymofii Pidlisnyi)",
+      "A2A boundary-seal (Tyche)",
+      "GAR / SOOS"
+    ],
+    "ran_and_verified": 8,
+    "rows": 9,
+    "statuses": [
+      "ran & verified",
+      "ran \u2014 artifact pending"
+    ],
+    "with_public_record": 8
+  },
+  "limit": "Counts come from two markdown tables and one metadata document. A row saying 'ran & verified' is their statement about their own counterparty; we record it as a statement, not as a fact we verified.",
+  "not_read_here": [
+    "their vectors/ directory (GitHub API answered 403 from this host)",
+    "their test counts and nesting ceilings, as measured on 2026-11-18 and not re-probed"
+  ],
+  "ours_for_comparison": {
+    "independent_third_party_runs": 0,
+    "note": "our Go checker runs on the two shipped bundle cases only; theirs ships four released languages",
+    "verifier_languages": [
+      "python",
+      "javascript",
+      "go"
+    ]
+  },
+  "pypi": {
+    "declared_draft": "draft-mih-scitt-agent-action-capsule",
+    "latest_upload": "2026-11-22T03:43:32.326469Z",
+    "releases": 25,
+    "version": "0.19.0"
+  },
+  "snapshot": "docs/peer-snapshots/aac-20261203",
+  "snapshot_sha256": {
+    "IMPLEMENTATIONS.md": "48692dd30b9b1c283ef008bbcaa1d546d4e00de0de2349d22c8edcb5e71a5af3",
+    "INTEROP.md": "a62123dcd2ff17d905e10b482c85446b49002f22c3b3ca1efac1cb0a2e4bfb49",
+    "PYPI.json": "768def9bdbaca93f9f5a56c36f4791c5aa98836a9de934d0a9b433e6541271ee"
+  },
+  "sources": {
+    "IMPLEMENTATIONS.md": "https://raw.githubusercontent.com/action-state-group/agent-action-capsule/main/IMPLEMENTATIONS.md",
+    "INTEROP.md": "https://raw.githubusercontent.com/action-state-group/agent-action-capsule/main/INTEROP.md",
+    "PYPI.json": "https://pypi.org/pypi/agent-action-capsule/json"
+  },
+  "subject": "agent-action-capsule (AAC), Action State Group"
+}

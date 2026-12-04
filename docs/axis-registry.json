@@ -94,16 +94,16 @@
   },
   {
    "name": "duvera",
-   "url": null,
+   "url": "https://duvera.ai",
    "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "reason": "hosted MCP gateway, 52 tools, 'signed, verifiable receipts', verified publisher in the MCP Registry, working at last check 2026-11-14. Reachable, but it is a service, not a tree: the four-file ruler cannot measure it. The earlier reason 'no public address recorded' was simply wrong.",
    "first_seen": "2026-11-29"
   },
   {
    "name": "useorgx",
-   "url": null,
+   "url": "https://github.com/useorgx/orgx-mcp",
    "status": "unresolved",
-   "reason": "no public address recorded; never opened from this project",
+   "reason": "address known since 2026-12-03 and already opened: useorgx/orgx-mcp (1256 files, head 75942b97) and useorgx/orgx-claude-code-plugin (38 files, head 54b3c50c) were both scored 1/4 outside the snapshot pipeline (docs/candidate-score-useorgx.json). The earlier reason 'no public address recorded; never opened from this project' was wrong in the same record that held the score.",
    "first_seen": "2026-11-29"
   },
   {
@@ -126,6 +126,78 @@
    "status": "unresolved",
    "reason": "no public address recorded; never opened from this project",
    "first_seen": "2026-11-29"
+  },
+  {
+   "name": "attesthook",
+   "url": "https://github.com/black-leg-nameko/attesthook",
+   "status": "measured",
+   "first_seen": "2026-12-03",
+   "note": "Measured 2026-12-03 on the same 4-item file-name ruler as the other rows: 1/4 (4 CI workflows, no corpus directory, no hash manifest). Separately, its 31 tests pass from a shallow clone in 13s and its demo blocks a false test claim. The score is about whether a stranger can find the files, not about whether its idea is good.",
+   "discovered_via": "npm package page -> repository link, 2026-12-03",
+   "score": 1,
+   "head": "2b525a7e0ee8"
+  },
+  {
+   "name": "AtlaSent action",
+   "url": "https://github.com/Atlasent/atlasent-action",
+   "status": "measured",
+   "first_seen": "2026-12-03",
+   "note": "Measured 2026-12-03 on the same ruler: 1/4 (12 CI workflows, no corpus directory, no hash manifest). Not cloned for tests; only its file tree was read.",
+   "discovered_via": "action.yml read from the repository, 2026-12-03",
+   "score": 1,
+   "head": "91e85b6e332b"
+  },
+  {
+   "name": "exochain",
+   "url": "https://github.com/exochain/exochain",
+   "status": "measured",
+   "first_seen": "2026-12-03",
+   "note": "Measured 2026-12-03 on the same ruler: 3/4 (7 CI workflows, hash manifests present, no corpus directory). Not cloned for tests; only its file tree was read.",
+   "discovered_via": "repository audit document, 2026-12-03",
+   "score": 3,
+   "head": "195e5a607ab2"
+  },
+  {
+   "name": "IETF evidence.action (msebenzi)",
+   "url": "https://datatracker.ietf.org/doc/draft-msebenzi-evidence-action/",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document, not a tree - the ruler has nothing to count. Claims independently recomputable evidence records with a frozen corpus; see docs/competitor-readings/20261203-ietf-cluster.json",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "IETF accountability composition (sato)",
+   "url": "https://www.ietf.org/archive/id/draft-mih-sato-agent-accountability-composition-00.txt",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document. Specifies a shared conformance-vector suite across profiles plus a SCITT-anchored tier",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "IETF CCS (correctover)",
+   "url": "https://datatracker.ietf.org/doc/draft-correctover-ccs/",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a document. Its conformance-vector repository is already measured here as ccs-vectors (4/4, the one object that ties this repository)",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "scvd.store",
+   "url": "https://scvd.store/skill.md",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; a service with a public vector set and an MIT offline verifier on npm (x402-verify), no public source tree - the ruler cannot measure it",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "agent-receipts (npm)",
+   "url": "https://www.npmjs.com/package/agent-receipts-cli",
+   "status": "unresolved",
+   "reason": "found 2026-12-03; npm package claims 8 conformance vectors and a Python reference implementation. The GitHub repository named in its metadata asked for credentials on ls-remote, so it is on record from npm only",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "name": "chirindo (evidence.action reference impl)",
+   "url": "https://github.com/LembaGang/chirindo",
+   "status": "unresolved",
+   "reason": "the reference implementation named by draft-msebenzi-evidence-action; opened 2026-12-03 at head a885f850, 423 files, 3/4 on the four-file ruler (no hash manifest, no root entry). The corpus-manifest digest pinned in the draft was not found among those 423 files, and its checker does not start from a clean clone. Not in the snapshot pipeline, so no number in this record - see docs/competitor-readings/chirindo-20261203.json",
+   "first_seen": "2026-12-03"
   }
  ]
 }

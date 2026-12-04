@@ -1,18 +1,18 @@
 {
  "kind": "candidate-score",
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "scope": "score of a candidate object, taken outside the snapshot pipeline: not in docs/repro-axis-snapshot.json and not in docs/axis-registry.json",
  "rule": "one point per axis, four axes, names only: no content, no quality",
  "tool": {
   "path": "tools/repro_axis.py",
-  "sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438"
+  "sha256": "51885427e1624259826096c9d8e0618ee39d76fc8796b96128e7d3d8227fc0f8"
  },
  "rows": [
   {
    "name": "useorgx/orgx-mcp",
    "status": "OK",
-   "head": "12b00c865c80",
-   "files": 1255,
+   "head": "75942b97af3b",
+   "files": 1256,
    "via": "https",
    "ci": 5,
    "corpus": 0,

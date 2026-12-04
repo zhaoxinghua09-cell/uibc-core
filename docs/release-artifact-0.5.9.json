@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "bytes": 311883,
+      "name": "uibc_core-0.5.9-py3-none-any.whl",
+      "sha256": "1849229d26f3c3e6fa1c35486941296791a9a8f85d271ea1049bda69e862b832"
+    },
+    {
+      "bytes": 6049622,
+      "name": "uibc_core-0.5.9.tar.gz",
+      "sha256": "e3485365af8031c448c73807801721402392167d34cadb9cf81bd8040b7a1393"
+    }
+  ],
+  "builder": "python -m build --outdir /tmp/rel (isolated build, no network in the build step)",
+  "built_at": "2026-12-03T22:45:02Z",
+  "built_from": "e7c2502",
+  "clean_install": {
+    "imported_version": "0.5.9",
+    "meaning": "the verifier needs nothing outside the standard library at import time",
+    "venv": "/tmp/relvenv, python 3.12, pip install --no-deps <wheel>"
+  },
+  "conformance_run": {
+    "cases": 58,
+    "harness": "this tree's conformance/manifest.json + conformance/cases/",
+    "mismatches": 0,
+    "note": "verdicts produced by the installed wheel, corpus read from the repo - the shape of a stranger's run (pip install, then unzip the corpus)"
+  },
+  "published": false,
+  "schema": "uibc-release-artifact/1",
+  "twine_check": "PASSED (both files)",
+  "version": "0.5.9",
+  "wheel_contents": {
+    "files": 65,
+    "note": "the corpus is a separate archive (conformance/uibc-conformance-0.5.9.zip), as release assets are",
+    "ships_conformance_manifest": false,
+    "ships_dot_github": false
+  },
+  "windows_install": {
+    "measured_at": "2026-12-03T23:00:00Z",
+    "machine": "Windows 10 10.0.19045 (DESKTOP-IGJBTUB)",
+    "wheel_sha256_matches_build": true,
+    "venv": "D:/tmp/winvenv, python 3.12.10, pip install --no-deps --no-index <wheel>",
+    "packages_in_venv_after_install": ["pip", "uibc-core 0.5.9"],
+    "imported_from": "D:/tmp/winvenv/Lib/site-packages/uibc_core/__init__.py",
+    "imported_version": "0.5.9",
+    "conformance": {
+      "cases": 58,
+      "passed": 58,
+      "scoring": "strict-verdict+all-checks",
+      "verifier": "the installed console script uibc.exe in the venv (not the archive's pyz)",
+      "note": "the first attempt imported uibc_core from the repository checkout because the shell was still in that directory; it was rerun from C:/ and the import path is recorded above"
+    },
+    "receipt_provenance_defect": {
+      "observed": "verifier_source said 'bundled with the archive' and verifier_version said 'not the reference verifier (version not probed)' while command held D:/tmp/winvenv/Scripts/uibc.exe",
+      "cause": "the receipt asked whether the archive carries a verifier, not which command ran; the version probe looked for 'uibc ' with a trailing space",
+      "fixed_in": "tools/conformance_bundle_run.py (helper names_the_archive / verifier_source / _names_our_verifier)",
+      "not_fixed_in": "the pinned uibc-conformance-0.5.9.zip still carries the pre-fix runner; its bytes are pinned and no pin is rewritten here",
+      "test": "tests/test_run_receipt_names_the_verifier_used.py"
+    }
+  },
+  "why_not_published": "publishing is outward-facing and irreversible; it needs the owner's explicit word. This file records that the artifact is ready."
+}

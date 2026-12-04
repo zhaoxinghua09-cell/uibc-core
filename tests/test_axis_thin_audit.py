@@ -76,3 +76,19 @@ def test_the_limit_is_written_down():
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
     assert "two bytes" in audit["limit"], "an audit without its own limit is an advertisement"
     assert "unchanged" in audit["limit"]
+
+
+def test_a_missing_clone_stops_the_audit_instead_of_sampling_it():
+    # 2026-12-03: pointed at an empty --work, this tool skipped two of eighteen
+    # objects and wrote the file anyway. A partial audit that keeps the audit's
+    # name is worse than no audit, so it must refuse and write nothing.
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as empty:
+        out = Path(empty) / "audit.json"
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "axis_thin_audit.py"),
+                            "--snapshot", str(SNAPSHOT), "--work", empty,
+                            "--out", str(out)], capture_output=True, text=True)
+        assert r.returncode == 3, (r.returncode, r.stdout[-400:])
+        assert "refusing to write" in r.stdout
+        assert not out.exists(), "a refused audit must not leave a file behind"

@@ -1,0 +1,41 @@
+{
+ "object": "agent-receipts@0.1.0 (npm)",
+ "checked": "2026-12-03",
+ "how": "npm tarball (dist.tarball), not the repository: github.com/agent-viscro/agent-receipts answers 404 / asks for credentials to anonymous https clone, so the source tree is private",
+ "tarball_sha256": "257741dce0c491cdafea886deb7a96275110a0c69396f6faa06d2b73929a2ce1",
+ "tarball_bytes": 69517,
+ "license": "MIT (Aswin Sasi / Agent Viscro)",
+ "what_it_is": "signed audit receipts for MCP agent calls: JCS-canonical signing payload with `_sig_meta` folded in, Ed25519 signatures, parent-id receipt chain",
+ "corpus": {
+  "files": 9,
+  "cases": 8,
+  "positives": 6,
+  "negatives": 2,
+  "negative_codes": [
+   "E_SIG_INVALID",
+   "E_CHAIN_BROKEN"
+  ]
+ },
+ "our_reading": {
+  "command": "python3 tools/agent_receipts_crossrun.py --out docs/agent-receipts-crossrun.json",
+  "payload_sha256_against_sidecar": "8/8",
+  "signature_verdict_against_sidecar": "8/8",
+  "error_codes_against_sidecar": "8/8",
+  "note": "chain vectors carry three records but one expected hash; we report which record the sidecar spoke for rather than pretending to compare all three"
+ },
+ "their_own_runner": {
+  "command": "/tmp/venv/bin/python reference_impl.py verify-all spec/v0.1/test-vectors",
+  "result": "8 passed, 0 failed",
+  "requires": "pynacl (installed 1.6.2) — the shipped reference implementation imports nacl",
+  "what_it_does_not_check": "verify_all never reads expected_signing_payload_sha256; it only looks at signature errors, so a canonicalisation regression in their own implementation would still pass their conformance run"
+ },
+ "their_house_divergence": {
+  "prose": "canonical.md rule 2: object keys sorted by UTF-16 code unit",
+  "code": "reference_impl.py: key=lambda k: [ord(c) for c in k] — code point order",
+  "repro": "{\"\\uff00\":1,\"a\":3,\"\\U0001F600\":2} -> theirs {\"a\":3,\"＀\":1,\"😀\":2} / per their own prose {\"a\":3,\"😀\":2,\"＀\":1}",
+  "corpus_can_catch_it": false,
+  "why_not": "no vector in their corpus uses a key mixing astral and U+E000–U+FFFF planes; all keys in 06-unicode-edge are ASCII",
+  "ours": "follows the RFC 8785 / their-prose order"
+ },
+ "limit": "this reading measures their published package against our primitives; it is not a claim about who is better, and the private repository keeps the four-filename ruler from being applied to it"
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "uibc-peer-reading/1",
+  "read_at": "2026-12-04",
+  "question": "Does the project publish a conformance corpus that a stranger can run offline, or only a package?",
+  "method": "PyPI JSON (release files), GitHub REST releases/latest (assets), GitHub REST git/trees/HEAD?recursive=1 (directory names). Unauthenticated, one read each.",
+  "peers": {
+    "uibc": {
+      "release": "v0.5.8",
+      "assets": 9,
+      "separate_corpus_asset": "uibc-conformance-0.5.8.zip (389,203 bytes, 2 downloads)",
+      "digest_and_anchoring": ["CORPUS-DIGESTS.txt", "CORPUS-DIGESTS.txt.sig", "CORPUS-DIGESTS.txt.ots", "ANCHORS.json", "anchor_freetsa.tsr", "anchor_freetsa_ca.pem"],
+      "stranger_run_receipt": "receipt.json (13,936 bytes) shipped as a release asset",
+      "corpus_dirs": ["conformance", "conformance/cases", "benchmarks/corpus"],
+      "verdict": "corpus is a release asset, with its own digests and a recorded run"
+    },
+    "aac": {
+      "release": "ts/v0.17.1",
+      "assets": 0,
+      "corpus_dirs": ["provenance-mode-vectors", "provenance-mode-vectors/neg-..."],
+      "runner_files": [],
+      "verdict": "vectors exist in the repository as directories; no release asset, no runnable archive"
+    },
+    "in-toto": {
+      "release": "v3.1.0",
+      "assets": ["in_toto-3.1.0-py3-none-any.whl", "in_toto-3.1.0.tar.gz"],
+      "verdict": "package only; the release ships no corpus"
+    },
+    "sigstore": {"error": "HTTP 403 on releases/latest"},
+    "c2pa": {"error": "HTTP 403 on releases/latest"},
+    "aev": {"error": "HTTP 404 on releases/latest (repo name as recorded in PEERS.json does not resolve)"}
+  },
+  "not_measured": "sigstore, c2pa and agent-evidence-vectors were not read this pass: two anonymous calls returned 403 and one 404. They are recorded as unmeasured, not as absent.",
+  "pypi_versions_today": {
+    "uibc-core": "0.5.8", "agent-action-capsule": "0.19.0", "sigstore": "4.6.0",
+    "in-toto": "3.1.0", "c2pa-python": "0.39.1", "agent-evidence-vectors": "0.39.0"
+  },
+  "what_this_does_not_say": "It does not say our corpus is better than theirs. It says one thing that is checkable: of the four peers read today, only this project's release page carries a corpus a stranger can unpack and run without the repository, and only this one ships the digests and the receipt next to it."
+}

@@ -1,0 +1,25 @@
+{
+  "channels": {
+    "mail": {
+      "needs": "an arrival in ARRIVALS.json and nothing else",
+      "runs": 0,
+      "what_it_is": "a claim with a name on it - accepted, recorded, and not placeable in time by anything we do not control"
+    },
+    "pull_request": {
+      "needs": "an arrival inside the window the provider gave its pull request",
+      "runs": 0,
+      "what_it_is": "a run placed in time by something outside this repository; it still carries only the runner's own word about who ran it"
+    }
+  },
+  "check": "bracketed + unbracketed == accepted: True",
+  "independent_party_runs": 0,
+  "rule": "the two channels are printed separately and are never added together; a mail receipt does not become a bracketed one by being counted again",
+  "schema": "uibc-channel-split/1",
+  "source": "docs/independent-run-slot.json",
+  "totals": {
+    "accepted": 0,
+    "bracketed": 0,
+    "unbracketed": 0
+  },
+  "why_zero": "neither channel has a receipt yet. The zero is not a scoring choice: the chair is empty, and this page exists so that an empty chair cannot later be filled by adding a number from the wrong column"
+}

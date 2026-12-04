@@ -6,7 +6,7 @@
   "evidence_count": 2,
   "evidence_root": "a9348d857ee5efb322db8c4e611f59e0a727116745987c5a9613f571f2e9287a",
   "status": "SUBMITTED",
-  "evidence_index_digest": "sha256:d5bf0178993c578082275f3977efd8881e29b4937476ad048cb6b3b29363c0b3",
+  "evidence_index_digest": "sha256:e193054ce2dbfd4e1359fff69efe46d5c647a43f36971ea4e4163320ecb3f3bb",
   "closure": {
     "model_weights": "not-a-digest",
     "tokenizer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -15,5 +15,5 @@
     "decoding": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "numeric_env": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
-  "checkpoint_head": "sha256:2935c3f497b00949bffc84b0b6f8c5db6a41ce192864b11b089a3aa4607323ef"
+  "checkpoint_head": "sha256:e27bcfd021c917a8c30f5a6b8069ba77af9a4f2e5b69e2187f9e78e73d397b4c"
 }

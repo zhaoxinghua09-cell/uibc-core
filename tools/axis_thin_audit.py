@@ -102,6 +102,7 @@ def main():
     import repro_axis as ra
     result = audit(a.snapshot, a.work, {"CI": ra.CI, "CORPUS": ra.CORPUS, "EXT": ra.CORPUS_EXT,
                                         "ENTRY": ra.ENTRY, "SUMS": ra.SUMS})
+    skipped = [r["name"] for r in result["rows"] if r.get("status") == "NO_LOCAL_CLONE"]
     for r in result["rows"]:
         if r.get("status") == "NO_LOCAL_CLONE":
             print(f"SKIP {r['name']}: no local clone")
@@ -109,6 +110,15 @@ def main():
         mark = f"thin={r['thin']}" if r["thin"] else ""
         warn = "" if r["head_matches"] else f"  HEAD NOW {r['head_now']} != SNAPSHOT {r['head_in_snapshot']}"
         print(f"{r['score']}/4 {r['name'][:24]:24} {mark}{warn}")
+    # On 2026-12-03 this tool was pointed at an empty --work, skipped two of
+    # eighteen objects and wrote the audit anyway: 'thin: 0/18' from sixteen
+    # rows, i.e. a sample wearing the name of an audit. A row it cannot look at
+    # makes the artefact wrong by construction, so nothing is written.
+    if skipped:
+        print(f"refusing to write: {len(skipped)} of {len(result['rows'])} rows have no local clone "
+              f"under {a.work} ({', '.join(skipped[:4])}{' ...' if len(skipped) > 4 else ''})")
+        print("point --work at the directory the ruler's own clones live in; a partial audit is not an audit")
+        sys.exit(3)
     print(f"thin: {result['totals']['flagged']}/{result['totals']['rows']} objects earn at least "
           f"one point from zero-byte files only")
     if a.check:

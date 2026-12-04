@@ -1,0 +1,176 @@
+{
+ "what": "their nine vectors (eight cases) run through our JCS, our Ed25519 and our chain resolution, against their own expected sidecars",
+ "vendor": "agent-receipts@0.1.0 (npm tarball 257741dce0c4...a2ce1); their repo github.com/agent-viscro/agent-receipts is not public",
+ "vectors": [
+  {
+   "vector": "01-minimal.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "02-with-chain.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 3,
+   "signatures_valid": [
+    true,
+    true,
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "03-disclosure-modes.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "04-policy-eval.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "05-large-inputs.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "06-unicode-edge.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    true
+   ],
+   "our_errors": [],
+   "their_errors": [],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "07-invalid-signature.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 1,
+   "signatures_valid": [
+    false
+   ],
+   "our_errors": [
+    "E_SIG_INVALID"
+   ],
+   "their_errors": [
+    "E_SIG_INVALID"
+   ],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  },
+  {
+   "vector": "08-broken-chain.json",
+   "payload_hash_matches_sidecar": true,
+   "payload_hash_matched_records": [
+    0
+   ],
+   "records": 3,
+   "signatures_valid": [
+    true,
+    true,
+    true
+   ],
+   "our_errors": [
+    "E_CHAIN_BROKEN"
+   ],
+   "their_errors": [
+    "E_CHAIN_BROKEN"
+   ],
+   "errors_match": true,
+   "verdict_matches_sidecar": true
+  }
+ ],
+ "key_order_probe": {
+  "probe_object_keys": [
+   "a",
+   "＀",
+   "😀"
+  ],
+  "ours_utf16": "{\"a\":3,\"😀\":2,\"＀\":1}",
+  "codepoint_order": "{\"a\":3,\"＀\":1,\"😀\":2}",
+  "agree": false,
+  "ref_impl_sort_line": "key=lambda k: [ord(c) for c in k]",
+  "ref_impl_still_sorts_by_ord": true,
+  "corpus_has_a_vector_for_it": false,
+  "note": "their canonical.md rule 2 asks for UTF-16 code-unit order; their reference_impl.py sorts by code point. No vector in their corpus has a key set where the two differ.",
+  "their_runner_checks_sidecar_hash": {
+   "runner_is_verify_all": true,
+   "verify_all_mentions_sidecar_hash": false,
+   "note": "if false, a canonicalisation bug inside their own implementation would pass their conformance run unnoticed"
+  }
+ },
+ "summary": {
+  "cases": 8,
+  "payload_hash_match": 8,
+  "multi_record_vectors": {
+   "02-with-chain.json": 3,
+   "08-broken-chain.json": 3
+  },
+  "signature_verdict_match": 8,
+  "errors_match": 8,
+  "positives_all_verify": true,
+  "negatives_all_refused": true,
+  "negative_vectors": [
+   "07-invalid-signature.json",
+   "08-broken-chain.json"
+  ],
+  "their_house_divergence": true,
+  "their_runner_reads_sidecar_hash": false,
+  "limit": "matching their sidecars means our primitives reproduce their published bytes; it says nothing about whose spec is better."
+ }
+}

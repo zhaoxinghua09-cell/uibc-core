@@ -1,0 +1,46 @@
+{
+ "what": "the same corpus judged by the base verifier and by the proposed one",
+ "why": "trusted-verify is base-owned so a pull request cannot grade itself; that makes a format change ungradable by the base until the merge, and this file states exactly which cases are affected instead of a bare count",
+ "base_tree": "D:\\tmp\\ev51-base",
+ "head_tree": "D:\\tmp\\ev51",
+ "cases": 58,
+ "base": {
+  "agree": 55,
+  "disagree": 3,
+  "disagreeing": [
+   "04",
+   "05",
+   "06"
+  ]
+ },
+ "head": {
+  "agree": 58,
+  "disagree": 0,
+  "disagreeing": []
+ },
+ "verdict_changed": [
+  {
+   "id": "04",
+   "base": "FAIL",
+   "head": "INCONCLUSIVE",
+   "expected": "INCONCLUSIVE",
+   "expect": "accept"
+  },
+  {
+   "id": "05",
+   "base": "FAIL",
+   "head": "INCONCLUSIVE",
+   "expected": "INCONCLUSIVE",
+   "expect": "accept"
+  },
+  {
+   "id": "06",
+   "base": "FAIL",
+   "head": "PASS",
+   "expected": "PASS",
+   "expect": "accept"
+  }
+ ],
+ "reading": "the proposed tree agrees on all 58; the base cannot judge 3 of them, and only a merge makes the base carry the scope",
+ "limit": "both verifiers are run over the same committed corpus; this says nothing about cases added after this file was written"
+}

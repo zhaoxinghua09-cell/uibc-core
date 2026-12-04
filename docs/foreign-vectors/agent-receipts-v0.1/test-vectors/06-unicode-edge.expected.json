@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "92fcdf757b914a547f827d2c506c86ca3596663109708ee15e01680c8b9cb1c6",
+  "expected_signature_b64url": "0SZKrk9pJAvJON38w-V4kLkEizRANudH6Bh-u4VZP5iRdjFSCXaA56qtbRIyOHThSG2CFsfAkikZLSZgP5FHCg",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 06-unicode-edge"
+}

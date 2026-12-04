@@ -73,6 +73,34 @@ class TestEvidenceIndex(unittest.TestCase):
         self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
         self.assertIn("unknown argument", bad.stderr)
 
+    def test_a_machine_missing_a_verifier_refuses_to_publish_the_column(self):
+        # Measured 2026-12-04: without asn1crypto the S16 attacks answer INCONCLUSIVE,
+        # so the red-team column read 0 here and 4 on CI - a gap in the machine
+        # published as a gap in the work. The tool must refuse instead.
+        import subprocess
+        page = os.path.join(_REPO, "docs", "EVIDENCE-INDEX.md")
+        before = open(page, "rb").read()
+        # Run the tool with site-packages off so the imports genuinely fail, in a
+        # copy of the tree would be overkill: `-S` alone is enough for the probe.
+        probe = subprocess.run(
+            [sys.executable, "-S", "-c",
+             "import sys; sys.path.insert(0, %r); import build_evidence_index as b; "
+             "print(b.missing_dependencies())" % os.path.join(_REPO, "tools")],
+            capture_output=True, text=True)
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        listed = probe.stdout.strip()
+        self.assertTrue(listed.startswith("['"), listed)
+        # And the guard itself refuses, naming what to install.
+        blocked = subprocess.run(
+            [sys.executable, "-S", "-c",
+             "import sys; sys.argv=['x','--write']; sys.path.insert(0, %r); "
+             "import build_evidence_index as b; raise SystemExit(b.main())"
+             % os.path.join(_REPO, "tools")],
+            capture_output=True, text=True)
+        self.assertEqual(blocked.returncode, 3, blocked.stdout + blocked.stderr)
+        self.assertIn("INDEX BLOCKED", blocked.stdout)
+        self.assertEqual(open(page, "rb").read(), before, "a blocked run wrote the page")
+
 
 if __name__ == "__main__":
     unittest.main()

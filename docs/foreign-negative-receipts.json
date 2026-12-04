@@ -1,0 +1,102 @@
+{
+ "what": "the foreign fixture's negative vectors, run through their stated algorithm implemented on our primitives",
+ "why_an_adapter": "their record shape (evidence.action/1) is not ours; what is comparable is the verdict their rule reaches on our code",
+ "fixture": "docs/foreign-vectors/chirindo-vectors-v1.json",
+ "cases": [
+  {
+   "id": "N1_tampered_decision",
+   "provenance": "their bytes, verbatim",
+   "run": true,
+   "verdict": {
+    "result": "INVALID_SIGNATURE",
+    "stage": "signature",
+    "at": 1
+   },
+   "refused": true,
+   "refused_for": "signature",
+   "their_expected": "INVALID_SIGNATURE"
+  },
+  {
+   "id": "N2_high_S_malleability",
+   "provenance": "their bytes",
+   "run": true,
+   "refused": true,
+   "refused_for": "signature_encoding",
+   "their_expected": "REJECTED (S >= L)"
+  },
+  {
+   "id": "C0_constructive_control",
+   "provenance": "constructed, ours",
+   "run": true,
+   "verdict": {
+    "result": "VALID",
+    "stage": "done",
+    "head": "sha256:930bb3c87e28d48c5bb914c83ef70f00aa55c4ac6d6d9050c2a77f0f3e9f3f80"
+   },
+   "expected": "VALID",
+   "passed": true
+  },
+  {
+   "id": "N3_seq_gap",
+   "provenance": "constructed from our key material",
+   "run": true,
+   "verdict": {
+    "result": "CHAIN_BREAK",
+    "stage": "linkage",
+    "at": 2,
+    "reasons": [
+     "prev_hash_mismatch",
+     "seq_not_contiguous"
+    ],
+    "detail": "prev_hash sha256:31f3c5b063d6bbd3d59a45e9186b756c90669cb386d55a98e2dd7a9cebbd9fde != sha256:6c1cbdf30b72619a903ef837a7072de951879f29fd36248f0b6e526865ab9dfa; expected seq 1"
+   },
+   "refused": true,
+   "refused_for": "linkage",
+   "their_expected": "CHAIN_BREAK at seq2 (prev_hash mismatch AND seq not contiguous)"
+  },
+  {
+   "id": "N4_thumbprint_mismatch",
+   "provenance": "constructed from our key material",
+   "run": true,
+   "verdict": {
+    "result": "INVALID_KEY_BINDING",
+    "stage": "key_binding",
+    "at": 0,
+    "detail": "served key thumbprint AkXIZFzonb59ZmGwyKgi3H3BwMi6amevqdKQiLZhdtc != payload key_thumbprint 1IG2tMH7J2wbJZnOf8LJzQitKf7LMvoAElsuDMVM54Y"
+   },
+   "refused": true,
+   "refused_for": "key_binding",
+   "their_expected": "INVALID_KEY_BINDING (checked BEFORE signature verification)"
+  },
+  {
+   "id": "N4_ordering_discriminator",
+   "provenance": "constructed, ours",
+   "run": true,
+   "signature_valid_under_served_key": true,
+   "signature_only_verifier_would_say": "VALID",
+   "our_stage": "key_binding",
+   "binding_precedes_signature": true
+  }
+ ],
+ "summary": {
+  "run": 6,
+  "from_their_bytes": [
+   "N1_tampered_decision",
+   "N2_high_S_malleability"
+  ],
+  "constructed": [
+   "C0_constructive_control",
+   "N3_seq_gap",
+   "N4_thumbprint_mismatch",
+   "N4_ordering_discriminator"
+  ],
+  "all_refusals_landed": true,
+  "refusal_stages": {
+   "N1_tampered_decision": "signature",
+   "N2_high_S_malleability": "signature_encoding",
+   "N3_seq_gap": "linkage",
+   "N4_thumbprint_mismatch": "key_binding"
+  },
+  "limit": "N3 and N4 prove the stage exists and is ordered; they do not prove anything about their bytes, which ship as descriptions only."
+ }
+}

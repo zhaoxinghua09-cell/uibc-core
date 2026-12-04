@@ -1,0 +1,131 @@
+[
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T4C1",
+    "ts": "2026-05-19T14:32:10.000Z",
+    "agent": {
+      "framework": "claude-code",
+      "model": "claude-sonnet-4-20250514"
+    },
+    "principal": {
+      "type": "user",
+      "id": "aswin@agent-viscro.dev",
+      "auth_method": "system_keychain",
+      "scopes": [
+        "filesystem.read",
+        "filesystem.write"
+      ]
+    },
+    "action": {
+      "kind": "tool_call",
+      "tool": "filesystem.read_file",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:9e3b0ccc189c99e23a1e4486798d4bfa4de277cf0567c6176693f96990ac8447"
+      },
+      "outputs": {
+        "disclosure": "hash",
+        "hash": "sha256:ce054c3044de8c1056eeef05943864f0f3e94f7f68839967acdaa246ef8f8224"
+      },
+      "duration_ms": 5
+    },
+    "mcp": {
+      "server": "filesystem",
+      "server_version": "0.6.2",
+      "transport": "stdio"
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "WYA20EgRMtCUplZ4R2V0iJ-A9gY_NUuj4pqy2_amAjyHot1eHqp9rW5p-TPuT5xmahcKJW__EKVUUkBPgBCpCA"
+    }
+  },
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T4C2",
+    "ts": "2026-05-19T14:32:11.000Z",
+    "agent": {
+      "framework": "claude-code",
+      "model": "claude-sonnet-4-20250514"
+    },
+    "principal": {
+      "type": "user",
+      "id": "aswin@agent-viscro.dev",
+      "auth_method": "system_keychain",
+      "scopes": [
+        "filesystem.read",
+        "filesystem.write"
+      ]
+    },
+    "parents": [
+      "rcpt_01HQX7K9V3M2X8N5P0Q7R2T4C1"
+    ],
+    "action": {
+      "kind": "tool_call",
+      "tool": "filesystem.write_file",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:bea6f0355242301162305ac0d6b429a0faeeccf2c75a8205b37b80500f7a3fd6"
+      },
+      "outputs": {
+        "disclosure": "hash",
+        "hash": "sha256:c955e57777ec0d73639dca6748560d00aa5eb8e12f13ebb2ed9656add3908f97"
+      },
+      "duration_ms": 23
+    },
+    "mcp": {
+      "server": "filesystem",
+      "server_version": "0.6.2",
+      "transport": "stdio"
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "hVEE2GQ7sJMfKfyPR3EZEaVEZxl0q27Ttt1SQsb6yGxozS5Ycw41y1ASlm3mqNm_1yq3MVStGRYbDrL5J8EdCA"
+    }
+  },
+  {
+    "v": "0.1",
+    "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T4C3",
+    "ts": "2026-05-19T14:32:12.000Z",
+    "agent": {
+      "framework": "claude-code",
+      "model": "claude-sonnet-4-20250514"
+    },
+    "principal": {
+      "type": "user",
+      "id": "aswin@agent-viscro.dev",
+      "auth_method": "system_keychain",
+      "scopes": [
+        "filesystem.read",
+        "filesystem.write"
+      ]
+    },
+    "parents": [
+      "rcpt_01HQX7K9V3M2X8N5P0Q7R2T4C2"
+    ],
+    "action": {
+      "kind": "tool_call",
+      "tool": "github.create_pull_request",
+      "inputs": {
+        "disclosure": "hash",
+        "hash": "sha256:9825595ddff16216121de7fb77198f77128660c2347e5602428cfebe30f4e010"
+      },
+      "outputs": {
+        "disclosure": "hash",
+        "hash": "sha256:02677a63ad3b8d7fe08e9dbe0ad35e02255394be0c12f56aa2dc976c293bdb3e"
+      },
+      "duration_ms": 340
+    },
+    "mcp": {
+      "server": "github",
+      "server_version": "1.0.0",
+      "transport": "stdio"
+    },
+    "sig": {
+      "key_id": "test_key_vector_2026",
+      "alg": "ed25519",
+      "value": "4X1QSvEGWCkdCrwN_16DYmpSN4hvGfgEaAdE2Y19To4hOInnrfROS-Ge8kEbYChHoAzoF3hXSkj_MYtFI-jyDA"
+    }
+  }
+]

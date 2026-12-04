@@ -211,8 +211,20 @@ def evidence_root_for(content_hashes: list, root_algorithm=None) -> str:
     return evidence_root(content_hashes)
 
 
-def index_metadata_digest(index: dict) -> str:
-    """SHA-256 over the evidence-index METADATA only (v1.1, check S7).
+INDEX_DIGEST_SCOPES = ("v1.1", "v1.2")
+
+
+def index_metadata_digest(index: dict, scope: str = "v1.2") -> str:
+    """SHA-256 over the evidence-index METADATA only (check S7).
+
+    v1.2 (default, this release) additionally binds the three fields D-002 left open:
+    `evidence_id`, `media_type` and `created_at`. Without them an entry keeps a valid
+    content hash while claiming a different identifier or a backdated timestamp - the
+    hash says the bytes did not change, not that the record is the record it says it is.
+
+    v1.1 is kept so packages sealed before this change still verify; a package that only
+    matches v1.1 is reported as INFO by S7 (never PASS), because its three fields are
+    unbound and the reader deserves to be told.
 
     Scope is deliberate: content hashes are already covered twice (per-file
     hash in S4, combined root in S5), so binding them here would add nothing and
@@ -224,14 +236,23 @@ def index_metadata_digest(index: dict) -> str:
     Entries are sorted by path so the digest is order-independent, and
     "content_hash" is excluded on purpose.
     """
+    if scope not in INDEX_DIGEST_SCOPES:
+        raise ValueError("unknown index digest scope: %r" % (scope,))
     meta = []
     for e in index.get("entries", []):
-        meta.append({
+        m = {
             "path": str(e.get("path", "")),
             "type": e.get("type"),
             "note": e.get("note"),
             "action_digest": e.get("action_digest"),
-        })
+        }
+        if scope == "v1.2":
+            # Bound here rather than by a separate signature: the manifest already seals this
+            # digest, so binding a field here is enough to make a rewrite visible.
+            m["evidence_id"] = e.get("evidence_id")
+            m["media_type"] = e.get("media_type")
+            m["created_at"] = e.get("created_at")
+        meta.append(m)
     meta.sort(key=lambda m: m["path"])
     return "sha256:" + sha256_hex(canonicalize(meta))
 

@@ -1,0 +1,16 @@
+{
+ "what": "the three neighbours, scored on the repository's own 4-item file-name ruler",
+ "date": "2026-12-03",
+ "rule": "CI (.github/workflows/* count), CORPUS (conformance|vectors|testdata|cases|fixtures 下的 json/yml/txt/cbor), ENTRY (根级一键入口), SUMS (SHA256SUMS/MANIFEST/checksums) —— 各 1 分，只看文件名，不读内容、不判质量",
+ "rows": [
+  {"name": "attesthook", "url": "https://github.com/black-leg-nameko/attesthook", "score": 1, "files": 94, "ci": 4, "corpus": 0, "sums": 0,
+   "extra": "its own 31 tests pass from a shallow clone in 13s (node 22.23.4); its demo blocks a '4,985 passed, 7 failed' claim as COMMAND_FAILED"},
+  {"name": "AtlaSent action", "url": "https://github.com/Atlasent/atlasent-action", "score": 1, "files": 194, "ci": 12, "corpus": 0, "sums": 0,
+   "extra": "file tree only; not cloned, so nothing about its tests is claimed"},
+  {"name": "exochain", "url": "https://github.com/exochain/exochain", "score": 3, "files": 3186, "ci": 7, "corpus": 0, "sums": 3,
+   "extra": "file tree only; not cloned, so nothing about its tests is claimed"}
+ ],
+ "ours": {"name": "uibc-core(我方)", "score": 4, "files": 2636, "ci": 19, "corpus": 792, "sums": 3},
+ "the_one_that_ties": {"name": "ccs-vectors(第三方: 守规向量集)", "score": 4, "files": 662, "ci": 2, "corpus": 299, "sums": 3},
+ "limit": "这个分数只回答「陌生人能不能在树里找到 CI、语料、一键入口和哈希清单」，不回答「它的主张对不对」也不回答「它做得好不好」。attesthook 的 1/4 不是「它差」，而是「它的好东西不在这个尺子量的位置」。"
+}

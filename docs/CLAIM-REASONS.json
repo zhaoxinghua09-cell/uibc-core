@@ -4,7 +4,7 @@
     {
       "code": "package-version",
       "message": "the package version in development is read from [project] in pyproject.toml, not from the citation file",
-      "locator": {"path": "pyproject.toml", "line": 3, "needle": "version = \"0.5.8\""}
+      "locator": {"path": "pyproject.toml", "line": 3, "needle": "version = \"0.5.9\""}
     },
     {
       "code": "archived-version",

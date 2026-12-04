@@ -42,5 +42,36 @@ class TestCompetitorBaseline(unittest.TestCase):
         self.assertIn("agent-action-capsule", text)
 
 
+class TestUpdateKeepsWhatItCouldNotMeasure(unittest.TestCase):
+    """A re-record must not trade a measured number for nothing.
+
+    The first version wrote the fresh measurement over the baseline whole, so a
+    run without a GitHub token turned stars 12 -> null, forks 2 -> null, and
+    replaced both licences and pushed_at with errors. That is the same mistake as
+    guessing a gap, only in reverse: yesterday's fact deleted because today's
+    request was refused.
+    """
+
+    def test_a_field_that_answered_keeps_a_field_that_did_not(self):
+        import sys
+        sys.path.insert(0, os.path.join(_REPO, "tools"))
+        import check_competitors as cc
+
+        baseline = {"ours": {"stars": 12, "pypi_latest": "0.5.5", "pypi_releases": 12},
+                    "peer": {"stars": 2, "pypi_latest": "0.19.0"}}
+        now = {"ours": {"stars": None, "pypi_latest": "0.5.8", "pypi_releases": 14,
+                        "github_error": "HTTPError: HTTP Error 403: Forbidden"},
+               "peer": {"stars": None, "pypi_latest": "0.19.0"}}
+        merged = cc.merge(baseline, now, "2026-12-03")
+        self.assertEqual(merged["ours"]["stars"], 12, "an answered-then-refused field was deleted")
+        self.assertEqual(merged["ours"]["pypi_latest"], "0.5.8")
+        self.assertEqual(merged["ours"]["pypi_releases"], 14)
+        self.assertEqual(merged["peer"]["stars"], 2)
+        self.assertIn("ours", merged["_unmeasured"])
+        self.assertIn("github_error", merged["_unmeasured"]["ours"],
+                      "the refusal is recorded as a refusal, not silently dropped")
+        self.assertEqual(merged["_recorded"], "2026-12-03")
+
+
 if __name__ == "__main__":
     unittest.main()

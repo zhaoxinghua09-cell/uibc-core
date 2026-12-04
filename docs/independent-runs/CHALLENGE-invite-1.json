@@ -1,0 +1,8 @@
+{
+  "issued_utc": "2026-12-03T00:00:00Z",
+  "nonce": "6688b5af28daa6a775e84d6e",
+  "one_receipt_per_case": true,
+  "per_case_rule": "the nonce a receipt has to carry is sha256(these bytes + b'|' + the case name), first 32 hex characters",
+  "schema": "uibc-run-challenge/1",
+  "why": "the invitation that goes out beside this bundle: one case, one counted run, spent once"
+}

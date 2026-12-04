@@ -29,9 +29,18 @@ def _reg():
 
 
 def test_the_committed_pair_passes_its_own_gate():
+    # The counts are not pinned to numbers. A neighbour added to the record is a
+    # legitimate change; the earlier literal `20 / 15 / 5` went red on 2026-12-03
+    # for exactly that reason, which is the test shouting at the wrong thing -
+    # the record grew, the gate still held. What has to hold is the relation:
+    # every object on record is counted once, every measured row is in the
+    # snapshot, and the unresolved ones are declared as such.
     r = axis_registry.coverage(_snap(), _reg())
     assert r["ok"], r
-    assert r["on_record"] == 20 and r["measured_today"] == 15 and len(r["unresolved"]) == 5, r
+    reg = _reg()
+    assert r["on_record"] == len(reg) == len({o["name"] for o in reg}), r
+    assert r["measured_today"] == len(_snap()), r
+    assert len(r["unresolved"]) == sum(1 for o in reg if o.get("status") == "unresolved"), r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():

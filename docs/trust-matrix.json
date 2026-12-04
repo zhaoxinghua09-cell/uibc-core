@@ -1,0 +1,201 @@
+{
+  "all_green": false,
+  "blocked_on": [
+    "3.13"
+  ],
+  "ci_matrix": {
+    "green_on": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "observed": true,
+    "red_on": [],
+    "sha": "4b8b536",
+    "versions": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "where": "docs/ci-observed.json, derived by tools/ci_observed.py from GitHub check-runs for the pushed commit"
+  },
+  "environments": [
+    {
+      "blocked": false,
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.10"
+    },
+    {
+      "blocked": false,
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.11"
+    },
+    {
+      "blocked": false,
+      "line": "all steps agree",
+      "ok": true,
+      "ran": true,
+      "steps": [
+        {
+          "ok": true,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": true,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.12"
+    },
+    {
+      "blocked": true,
+      "line": "red: loop",
+      "ok": false,
+      "ran": true,
+      "steps": [
+        {
+          "ok": false,
+          "step": "bundle"
+        },
+        {
+          "ok": true,
+          "step": "arrivals"
+        },
+        {
+          "ok": true,
+          "step": "third_clock"
+        },
+        {
+          "ok": true,
+          "step": "slot"
+        },
+        {
+          "ok": false,
+          "step": "loop"
+        },
+        {
+          "ok": true,
+          "step": "formula"
+        },
+        {
+          "ok": true,
+          "step": "channels"
+        },
+        {
+          "ok": true,
+          "step": "standing"
+        }
+      ],
+      "version": "3.13"
+    }
+  ],
+  "limit": "this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0",
+  "ran_count": 4,
+  "schema": "uibc-trust-matrix/1",
+  "verdict": "could not judge on 3.13 (a step said it could not read the bytes here), green on 3 of 4 versions",
+  "versions": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+  ],
+  "what_this_is": "the chain run on each interpreter found on this host, one column per version; a missing interpreter is printed as not run, never as green"
+}

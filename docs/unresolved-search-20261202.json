@@ -2,19 +2,19 @@
  "checked": "2026-12-02",
  "method": "one web search per name, reading what came back rather than trusting the name",
  "why": "the registry carries five rows with status unresolved; a row without an address is a name on a ledger, not an object anyone can score, and after a few rounds nobody remembers which ones were looked for",
- "verdicts_allowed": ["repo_found", "exists_no_public_repo", "no_public_address"],
+ "verdicts_allowed": [
+  "repo_found",
+  "exists_no_public_repo",
+  "no_public_address"
+ ],
  "limit": "a null result is a record of one search on one day, not a proof that no such object exists",
  "rows": [
   {
    "name": "duvera",
    "query": "duvera AI agent evidence github repository",
    "verdict": "exists_no_public_repo",
-   "found": [
-    "https://app.duvera.ai/mcp - an MCP gateway described as 'Governed AI actions with signed, verifiable receipts'",
-    "https://aptlynx.net/servers/ai.duvera/gateway - 52 tools, checked 2026-11-14",
-    "https://odel.app/modules/duvera/gateway - namespace ai.duvera verified by the MCP Registry"
-   ],
-   "note": "a product, not a repository: the closest public artefact is an MCP endpoint. Scorable only if it publishes a repo, a spec, or a vector set we can run."
+   "found": "https://duvera.ai",
+   "note": "re-searched 2026-12-03: a live hosted service with receipts, no public source tree"
   },
   {
    "name": "useorgx",
@@ -52,6 +52,69 @@
     "https://www.ietf.org/archive/id/1id-abstracts.txt - COSE receipts / Merkle proofs drafts, adjacent subject, different name"
    ],
    "note": "the acronym does not resolve to anything; the search returns adjacent standards instead. Same proposal: drop the row."
+  },
+  {
+   "name": "attesthook",
+   "query": "attesthook agent test claim proof receipt",
+   "verdict": "repo_found",
+   "found": "https://github.com/black-leg-nameko/attesthook",
+   "note": "searched, then measured on the ruler on 2026-12-03: score 1/4"
+  },
+  {
+   "name": "AtlaSent action",
+   "query": "AtlaSent signed decision receipt action",
+   "verdict": "repo_found",
+   "found": "https://github.com/Atlasent/atlasent-action",
+   "note": "searched, then measured on the ruler on 2026-12-03: score 1/4"
+  },
+  {
+   "name": "exochain",
+   "query": "exochain agent passport receipt",
+   "verdict": "repo_found",
+   "found": "https://github.com/exochain/exochain",
+   "note": "searched, then measured on the ruler on 2026-12-03: score 3/4"
+  },
+  {
+   "name": "IETF evidence.action (msebenzi)",
+   "query": "https://datatracker.ietf.org/doc/draft-msebenzi-evidence-action/",
+   "verdict": "exists_no_public_repo",
+   "found": "https://datatracker.ietf.org/doc/draft-msebenzi-evidence-action/",
+   "note": "found by search 2026-12-03; no public source tree, so unscored"
+  },
+  {
+   "name": "IETF accountability composition (sato)",
+   "query": "https://www.ietf.org/archive/id/draft-mih-sato-agent-accountability-composition-00.txt",
+   "verdict": "exists_no_public_repo",
+   "found": "https://www.ietf.org/archive/id/draft-mih-sato-agent-accountability-composition-00.txt",
+   "note": "found by search 2026-12-03; no public source tree, so unscored"
+  },
+  {
+   "name": "IETF CCS (correctover)",
+   "query": "https://datatracker.ietf.org/doc/draft-correctover-ccs/",
+   "verdict": "exists_no_public_repo",
+   "found": "https://datatracker.ietf.org/doc/draft-correctover-ccs/",
+   "note": "found by search 2026-12-03; no public source tree, so unscored"
+  },
+  {
+   "name": "scvd.store",
+   "query": "https://scvd.store/skill.md",
+   "verdict": "exists_no_public_repo",
+   "found": "https://scvd.store/skill.md",
+   "note": "found by search 2026-12-03; no public source tree, so unscored"
+  },
+  {
+   "name": "agent-receipts (npm)",
+   "query": "https://www.npmjs.com/package/agent-receipts-cli",
+   "verdict": "exists_no_public_repo",
+   "found": "https://www.npmjs.com/package/agent-receipts",
+   "note": "found by search 2026-12-03; the npm package is public and was pulled and measured 2026-12-03 (8/8 payload hashes, 8/8 signature verdicts, 8/8 error codes against their own sidecars) — see docs/competitor-readings/agent-receipts-20261203.json; the github repository behind it is private, so the four-filename ruler still cannot be applied"
+  },
+  {
+   "name": "chirindo (evidence.action reference impl)",
+   "query": "LembaGang/chirindo evidence.action reference implementation",
+   "verdict": "repo_found",
+   "found": "https://github.com/LembaGang/chirindo",
+   "note": "found through the draft's Appendix B; cloned and hashed 2026-12-03"
   }
  ],
  "proposals": [

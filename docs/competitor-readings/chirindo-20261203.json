@@ -1,0 +1,68 @@
+{
+ "what": "the reference implementation named by draft-msebenzi-evidence-action, opened and hashed",
+ "date": "2026-12-03",
+ "object": "chirindo (@headlessoracle/chirindo 0.3.0)",
+ "url": "https://github.com/LembaGang/chirindo",
+ "head": "a885f850fbfbab35888a4daee15473dee94cacd3",
+ "clone": "shallow, over ssh (https reset three times from this host)",
+ "files": 423,
+ "ruler": {
+  "ci": 3,
+  "corpus": 3,
+  "sums": 0,
+  "entry": 0,
+  "score": "3/4",
+  "note": "no hash manifest and no root-level entry; conformance/ has vectors-v1.json plus a harness"
+ },
+ "checks": [
+  {
+   "check": "the draft pins a corpus manifest digest dad4e77cc5072446832b0b1771de11e2fc14094c6671061366477e60ce214ef3",
+   "result": "not found: sha256 of all 423 files in the tree at HEAD, none equals the pinned digest",
+   "limit": "the draft does not give a URL for the bundle in the text read; it may be published outside the repository. What is checked here is one statement: this repository at this HEAD does not contain it."
+  },
+  {
+   "check": "run the published checker: node conformance/verify-harness/check-vectors.mjs",
+   "result": "rc=1, ERR_MODULE_NOT_FOUND - the harness does not start from a clean clone",
+   "limit": "a package install or build step may be what is missing; the point recorded is that a stranger's first command fails, not that the vectors fail"
+  },
+  {
+   "check": "there is a vector file: conformance/vectors-v1.json (sha256 68a3e2367e15539f..., five sections: jcs_canonicalization, key_binding, receipt_chain, negative, strict_parse)",
+   "result": "present; six vectors as the draft describes (allow / deny / fail-closed / tampered / chain-multi / canonicalization-key-order)"
+  }
+ ],
+ "why_this_matters": "This is the closest neighbour found so far: same tri-state verdicts, same frozen-corpus discipline, same 'state what it does not prove' appendix - and its own appendix B.2 lists gaps honestly, including 'the fail-closed disposition is not emitted' and 'no implementation emits a payment reference'. Publishing the gaps is the part we should copy.",
+ "not_claimed": "no score for the idea, no verdict on the draft, no claim that the bundle does not exist",
+ "correction_20261203b": {
+  "why": "the first reading said the checker 'does not start from a clean clone'. A second reading on Linux corrected that: it starts after a build step, and the build step is documented.",
+  "what_happened": [
+   {
+    "step": "git clone over https on Linux (this host), npm install --ignore-scripts",
+    "result": "157 packages in 3s, then rc=1 ERR_MODULE_NOT_FOUND on '@truestamp/canonify'"
+   },
+   {
+    "step": "is that import declared?",
+    "result": "no: package.json and package-lock.json contain zero occurrences of that name; the declared dependency is 'canonicalize' (a different package)"
+   },
+   {
+    "step": "npm run build, then node conformance/verify-harness/check-vectors.mjs",
+    "result": "runs, and prints a table"
+   },
+   {
+    "step": "is the build step documented?",
+    "result": "yes: README line 1014 says the checker needs the tree built (`npm install && npm run build`)"
+   },
+   {
+    "step": "version in the tree",
+    "result": "package.json says 0.7.0; the draft we read cites 0.3.0; README at HEAD documents installing 0.7.0"
+   }
+  ],
+  "corrected_statement": "a stranger's first command fails, and the reason is a build step that is documented plus one imported package that is declared nowhere; with the build run, the harness works",
+  "what_the_harness_prints": {
+   "table": "per-vector sha256 for three implementations (ours / ref / fable), plus strict-ingest rejections",
+   "canonicalization": "10 vectors, three-way byte-and-hash agreement on all ten (V1, V2, V3, V4, V5a, V5b, V6, V7a, V7b, V10)",
+   "strict_ingest": "2 vectors rejected with the expected reason: unsafe integer (reason=unsafe_number), duplicate member (reason=duplicate_member)",
+   "our_counterpart_before_this_round": "we had the same three legs in the house (shipped Python, independent Python, JS) but no such table; built in the same round as tools/canonicalize_threeway.py"
+  },
+  "honest_positioning": "its three legs are different houses; ours are all ours. Agreement between our own three implementations is a weaker claim than agreement between three houses, and the table we built says so in its own text."
+ }
+}

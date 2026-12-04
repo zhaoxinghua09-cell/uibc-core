@@ -1,0 +1,44 @@
+{
+  "acceptance_does_not_mean": "that we verified who ran it, or that a command actually ran - the manifest digest and every issued challenge are public, so a receipt that reads the bundle without executing it can still pass. Copies that never read a bundle, values nobody issued, and second copies of a receipt already counted, are refused",
+  "acceptance_means": "the receipt names the bundle version it was made against, echoes a challenge that appears in the ledger (issued before the run, and not already spent on that case), says when it ran and that time sits between the issue and a recorded arrival, and agrees with the case it names",
+  "accepted": [],
+  "challenge": {
+    "arrivals": {
+      "log": "docs/independent-runs/ARRIVALS.json",
+      "receipts_without_an_arrival": [],
+      "recorded": 0
+    },
+    "bundle_challenge": {
+      "path": "docs/independent-runs/CHALLENGE.json",
+      "per_case_nonce": {
+        "01-allow": "85a7691ea73c67a3aa804ebf95412d51",
+        "04-tampered": "83693c73bffe357f8940b360fc920b1b"
+      },
+      "sha256": "791c4c636be150457bdce532eccce0133aa321d1465528da6cc004ab43368acb"
+    },
+    "consumed": [],
+    "issued": 2,
+    "ledger": "docs/independent-run-challenges.json",
+    "one_receipt_per_case": true,
+    "open": [
+      "invite-1",
+      "bundle"
+    ],
+    "spent": [],
+    "time_rule": "a receipt must say when it ran, in %Y-%m-%dT%H:%M:%SZ, and that time must not be earlier than the date its challenge was issued nor later than the date the file was recorded as having landed"
+  },
+  "invite": [
+    "docs/INVITE-RECEIPT-BUNDLE.md",
+    "docs/INVITE-RECEIPT-BUNDLE.zh-CN.md"
+  ],
+  "limit": "A stranger who wants the chair filled has to send a file. Nothing in this repository can make that happen, and a receipt we wrote ourselves is refused by the rules above rather than counted. The challenge narrows what a copy can look like; it cannot make a person run the checker.",
+  "occupied": false,
+  "receipts_accepted": 0,
+  "receipts_bracketed": 0,
+  "receipts_found": 0,
+  "receipts_refused": [],
+  "receipts_unbracketed": 0,
+  "slot": "docs/independent-runs",
+  "slots": 1,
+  "template": "docs/independent-runs/TEMPLATE.json"
+}

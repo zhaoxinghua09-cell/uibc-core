@@ -1,0 +1,33 @@
+{
+  "v": "0.1",
+  "id": "rcpt_01HQX7K9V3M2X8N5P0Q7R2T406",
+  "ts": "2026-05-19T14:36:00.000Z",
+  "agent": {
+    "framework": "claude-code"
+  },
+  "principal": {
+    "type": "user",
+    "id": "test_user_日本語"
+  },
+  "action": {
+    "kind": "tool_call",
+    "tool": "filesystem.write_file",
+    "inputs": {
+      "disclosure": "hash",
+      "hash": "sha256:7a24afe31836353701aadc753a06af2631f4ff80d0a9c9bb5dcddac6509f2e82"
+    },
+    "outputs": {
+      "disclosure": "plaintext",
+      "content": {
+        "status": "ok",
+        "note": "Ünïcödé handled ✓"
+      }
+    },
+    "duration_ms": 15
+  },
+  "sig": {
+    "key_id": "test_key_vector_2026",
+    "alg": "ed25519",
+    "value": "0SZKrk9pJAvJON38w-V4kLkEizRANudH6Bh-u4VZP5iRdjFSCXaA56qtbRIyOHThSG2CFsfAkikZLSZgP5FHCg"
+  }
+}

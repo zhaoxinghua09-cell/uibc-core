@@ -1,0 +1,45 @@
+{
+  "subject": "agent-action-capsule (AAC), Action State Group",
+  "read_on": "2026-12-03",
+  "sources": [
+    "https://pypi.org/pypi/agent-action-capsule/json",
+    "https://raw.githubusercontent.com/action-state-group/agent-action-capsule/main/IMPLEMENTATIONS.md",
+    "https://raw.githubusercontent.com/action-state-group/agent-action-capsule/main/INTEROP.md"
+  ],
+  "pypi": {
+    "version": "0.19.0",
+    "releases": 25,
+    "latest_upload": "2026-11-22T03:43:32",
+    "summary": "Reference verifier for the Agent Action Capsule SCITT profile (draft-mih-scitt-agent-action-capsule), with the typed Capsule carriers and their sealing boundary Capsule.seal(), and the anchor client.",
+    "declared_draft": "draft-mih-scitt-agent-action-capsule",
+    "languages_released": {
+      "Go": "0.26.0 (Go module)",
+      "Python": "0.19.0",
+      "Rust": "0.15.0",
+      "TypeScript": "0.17.1"
+    }
+  },
+  "interop_registry": {
+    "rows_with_public_record": 8,
+    "status_counts": {
+      "ran & verified": 9,
+      "agreed / hold / proposed": 7
+    },
+    "strongest_row": "ietf-wg-scitt/examples PR #3 merged 2026-06-26 into the IETF SCITT working group's own examples repo",
+    "corrected": {
+      "on": "2026-12-03",
+      "previous": 9,
+      "why": "the legend row '| `ran & verified` | result is on the public record…' was counted as an entry; recounting the table gives 8",
+      "evidence": "docs/peer-reading-20261203.json"
+    }
+  },
+  "implementation_status_page": "grouped by RFC 7942 strength of evidence; merged-upstream entries first, open PRs listed as open",
+  "what_changed_since_the_frozen_table": [
+    "0.17.0 -> 0.19.0, 23 -> 25 releases, newest upload 2026-11-22 (the frozen table said 0.17.0 on 2026-11-18)",
+    "annotates its own PyPI metadata with the IETF draft it answers to, so the draft link is not a claim on a page - it travels with `pip install`"
+  ],
+  "not_read_here": [
+    "its vectors/ directory (1,952 cases in 55 sets) - GitHub API answered 403 from this host, so nothing about its current content is claimed",
+    "its test counts, nesting ceiling and RFC 3161 behaviour - unchanged from the 2026-11-18 measurement and not re-probed today"
+  ]
+}

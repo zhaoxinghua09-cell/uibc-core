@@ -43,7 +43,7 @@ _ED_SEED = "5f" * 32
 
 def _seal_with_ed25519(pkg, tmp=None):
     seed_path = tmp or os.path.join(tempfile.mkdtemp(prefix="uibc-seed-"), "ed.seed")
-    with open(seed_path, "w", encoding="ascii") as fh:
+    with open(seed_path, "w", encoding="ascii", newline="\n") as fh:
         fh.write("ed25519:" + _ED_SEED)
     subprocess.run([sys.executable, "-m", "uibc_core.cli", "submit", pkg,
                     "--key", seed_path], check=True, cwd=_REPO, capture_output=True)
@@ -60,7 +60,7 @@ def flip_ed25519_signature(pkg):
         seal = json.load(fh)
     sig = seal["signature"]
     seal["signature"] = ("A" if sig[0] != "A" else "B") + sig[1:]
-    with open(path, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(seal, fh, ensure_ascii=False, indent=2)
 
 
@@ -84,6 +84,21 @@ POSITIVE = (
      "an asymmetric seal a stranger can verify with no secret at all"),
 )
 
+
+# Which verifier may grade which case, when the package itself cannot say.
+# Cases 05, 06 and 36 carry `min_verifier_version` inside their own package manifest.
+# Case 04 is a 0.2.2-schema package: growing a field in it breaks MANIFEST.sha256, and
+# the package is a sealed artifact shipped to strangers, so its bytes must not move.
+# Its bytes were re-cut under the v1.2 seal (cc5ce3a), so a 0.5.8 verifier applies the
+# old evidence-index scope to it and reads S7/S8 as FAIL. That is measured, not assumed:
+# on 9c2bfe8 (run 47210647615) the base oracle printed
+#   "04: base FAIL, expected INCONCLUSIVE | S7 FAIL, S8 FAIL, S6 INCONCLUSIVE".
+# The floor is therefore a fact about who produced these bytes - it is emitted here, by
+# the generator, so that the harness manifest stays a rebuildable artifact and the page
+# stops calling a version boundary a disagreement.
+FLOOR = {
+    "a package with a checkpoint appended": "0.5.9",
+}
 
 GROUPS = (
     ("core", oa.RED_TEAM),
@@ -127,7 +142,7 @@ def build_positive(name, fn, why, index):
             # package the way an owner would", and hand-writing the index got
             # the member name wrong once already.
             body = os.path.join(tmp, "extra-declared.txt")
-            with open(body, "w", encoding="utf-8") as fh:
+            with open(body, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write("declared, therefore legitimate\n")
             subprocess.run([sys.executable, "-m", "uibc_core.cli", "evidence", pkg,
                             "--type", "ACTION", "--file", body],
@@ -141,11 +156,14 @@ def build_positive(name, fn, why, index):
         if os.path.isdir(dest):
             shutil.rmtree(dest)
         shutil.copytree(pkg, dest)
-        return {"id": "%02d" % index, "group": "positive", "attack": name,
-                "why": why, "expectation": "must be accepted", "expect": "accept",
-                "expected_result": rep["result"], "expected_checks": [],
-                "path": "cases/%02d-%s" % (index, slug(name)),
-                "sha256": digest(dest)}, None
+        rec = {"id": "%02d" % index, "group": "positive", "attack": name,
+               "why": why, "expectation": "must be accepted", "expect": "accept",
+               "expected_result": rep["result"], "expected_checks": [],
+               "path": "cases/%02d-%s" % (index, slug(name)),
+               "sha256": digest(dest)}
+        if FLOOR.get(name):
+            rec["min_verifier_version"] = FLOOR[name]
+        return rec, None
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -248,7 +266,7 @@ def export():
         "cases": cases,
         "skipped": skipped,
     }
-    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
     # No archive is written here. Measured 2026-11-20: this block wrote
     # `uibc-conformance-0.4.0.zip` unconditionally -- it removed the file first -- and

@@ -1,0 +1,76 @@
+{
+ "what": "ccs-conformance-vectors / canonicalization-v1: their raw wire text, their asserted canonical bytes, their real signatures, and their published non-conformant preimages — all through our JCS and our Ed25519",
+ "vendor": "github.com/DSHCorrectover/ccs-conformance-vectors @ 3b6f803 (CC0-1.0 root, checker MIT); files copied unchanged, manifest re-verified each run",
+ "manifest": {
+  "pinned": 16,
+  "mismatched": [],
+  "missing": [],
+  "present_but_unpinned": [],
+  "self_unpinned": [
+   "manifest.json"
+  ],
+  "ok": true
+ },
+ "cases": [
+  {
+   "case": "negzero",
+   "assertions": {
+    "canonical_hex_matches": true,
+    "canonical_utf8_matches": true,
+    "canonical_sha256_matches": true,
+    "canonical_file_matches": true,
+    "raw_input_sha256_matches": true,
+    "signature_valid_on_canonical": true,
+    "signature_invalid_on_rejected_literal": true,
+    "rejected_literal_bytes_match": true,
+    "signature_invalid_on_every_confusion": true,
+    "negative_signature_valid_on_rejected": true,
+    "negative_signature_invalid_on_canonical": true
+   },
+   "confusions": {
+    "string-member-coerced-to-number": {
+     "signature_invalid": true,
+     "bytes_match": true
+    },
+    "numeric-string-types-swapped": {
+     "signature_invalid": true,
+     "bytes_match": true
+    }
+   },
+   "passed": true
+  },
+  {
+   "case": "pluszero",
+   "assertions": {
+    "canonical_hex_matches": true,
+    "canonical_utf8_matches": true,
+    "canonical_sha256_matches": true,
+    "canonical_file_matches": true,
+    "raw_input_sha256_matches": true,
+    "signature_valid_on_canonical": true,
+    "signature_invalid_on_rejected_literal": true,
+    "rejected_literal_bytes_match": true,
+    "signature_invalid_on_every_confusion": true
+   },
+   "confusions": {
+    "string-member-coerced-to-number": {
+     "signature_invalid": true,
+     "bytes_match": true
+    }
+   },
+   "passed": true
+  }
+ ],
+ "cross_case_controls": {
+  "sibling_canonical_differs": true,
+  "sibling_signature_differs": true
+ },
+ "summary": {
+  "cases": 2,
+  "assertions": 20,
+  "assertions_passed": 20,
+  "manifest_ok": true,
+  "cross_controls_ok": true,
+  "limit": "these are the assertions our primitives can judge. Their own checker runs 81 on this corpus; most of the extra ones are its self-checks (pins, file equality, parser types), not independent evidence."
+ }
+}

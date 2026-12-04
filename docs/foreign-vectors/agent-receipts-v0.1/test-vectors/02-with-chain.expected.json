@@ -1,0 +1,8 @@
+{
+  "should_verify": true,
+  "expected_signing_payload_sha256": "e1c671dd269a994c4f735a1648b847a49fdd75c4d80b0052709ca6292bf4af53",
+  "expected_signature_b64url": "WYA20EgRMtCUplZ4R2V0iJ-A9gY_NUuj4pqy2_amAjyHot1eHqp9rW5p-TPuT5xmahcKJW__EKVUUkBPgBCpCA",
+  "expected_errors": [],
+  "test_key_id": "test_key_vector_2026",
+  "notes": "Test vector: 02-with-chain"
+}

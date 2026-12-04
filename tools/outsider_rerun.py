@@ -421,14 +421,31 @@ def run(steps_only=None):
         tail = (out.strip().splitlines() or [""])[-1][:160]
         missing = [m for m in must if m not in out]
         ok = rc == 0 and expect in out and not missing
+        # A step that dies before printing anything is not the same failure as a
+        # step that printed "3 failed". On 2026-12-03 the Linux host reported this
+        # one as `FAIL tests ... | missing: ['passed']` at 0.0s, which reads like a
+        # test failure and was actually `No module named pytest`: the pinned env
+        # drops the user site, so an interpreter whose pytest lives in ~/.local
+        # cannot run the rerun at all. Name the class, and keep the reason.
+        if ok:
+            failure_class = None
+        elif not out.strip():
+            failure_class = "NO_OUTPUT"
+        elif missing:
+            failure_class = "ASSERT_MISSING"
+        else:
+            failure_class = "NONZERO_EXIT"
+        reason = tail if out.strip() else ((err.strip().splitlines() or [""])[-1][:160])
         results.append({"step": name, "cmd": " ".join(cmd[1:]), "rc": rc,
                         "expect": expect, "asserts": list(must), "missing": missing,
-                        "ok": ok, "seconds": round(time.time() - t0, 1),
+                        "ok": ok, "failure_class": failure_class,
+                        "seconds": round(time.time() - t0, 1),
                         "stdout_sha256": hashlib.sha256(
                             stable_stdout(out).encode("utf-8")).hexdigest(),
                         "tail": tail or err.strip().splitlines()[-1][:160]})
         print(f"{'PASS' if ok else 'FAIL'} {name:6s} rc={rc} {round(time.time() - t0, 1)}s :: {tail}"
-              + (f" | missing: {missing}" if missing else ""))
+              + (f" | missing: {missing}" if missing else "")
+              + (f" | {failure_class}: {reason}" if reason and not ok else ""))
     shutil.rmtree(tmp, ignore_errors=True)
     return {"digest": digest, "files": count, "content_digest": cdigest,
             "content_files": ccount, "content_lf_digest": lfdigest,
@@ -829,9 +846,23 @@ def stamp_receipt():
                           text=True, encoding="utf-8", errors="replace")
     tail = (proc.stdout or proc.stderr or "").strip().splitlines()
     print("\n".join(tail[-6:]))
+    # An existing `.ots` is not evidence that a stamp happened now. On 2026-12-03
+    # the calendars answered nothing (the client was missing), anchor_ots exited 3,
+    # the proof from an earlier receipt was still sitting there, and this function
+    # printed `stamped: ... (705 bytes)` anyway. That is the exact sentence this
+    # repository exists to refuse, so the return code decides, not the file.
+    if proc.returncode != 0:
+        print("FAIL no calendar answered; the .ots on disk is about an older receipt")
+        return 1
     if not os.path.exists(OTS):
         print(f"FAIL no proof was written to {OTS}")
         return 1
+    with open(RECEIPT, "rb") as fh:
+        digest = hashlib.sha256(fh.read()).digest()
+    with open(OTS, "rb") as fh:
+        if digest not in fh.read():
+            print("FAIL the new proof does not carry this receipt; not claiming a stamp")
+            return 1
     print(f"stamped: {os.path.relpath(OTS, HERE)} ({os.path.getsize(OTS)} bytes)")
     return 0
 

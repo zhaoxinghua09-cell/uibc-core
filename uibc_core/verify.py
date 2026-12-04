@@ -528,7 +528,20 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     if evidence_complete:
         uncommitted = list(_uncommitted_all)
     aux_extras = [u for u in nested_extras if not u.startswith("evidence/")]
+    # What the package says it is. Measured 2026-12-04 with the cross-language
+    # sweep: blanking `manifest.schema` produced FAIL from the JS verifier (S1)
+    # and INCONCLUSIVE from this one, because nothing here ever read the field.
+    # A package that does not name a schema this verifier knows is not a package
+    # whose structure can be vouched for - and the second implementation was
+    # stricter, silently. Both now judge the same field the same way.
+    schema_problems = []
+    if not missing and isinstance(manifest, dict):
+        _schema = manifest.get("schema")
+        if not isinstance(_schema, str) or not _schema.startswith("uibc-core/"):
+            schema_problems.append(
+                f"manifest.schema={_schema!r} is not a uibc-core schema")
     s1_detail = []
+    s1_detail.extend(schema_problems)
     s1_detail.extend(_fmt_problems)
     if embedded_problems:
         s1_detail.extend(embedded_problems)
@@ -567,7 +580,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     if _floor_ok and _fmt_known:
         record("S1", "package structure",
                not missing and not root_extras and not uncommitted
-               and not embedded_problems,
+               and not embedded_problems and not schema_problems,
                "; ".join(s1_detail) if s1_detail
                else f"all required files present, no undeclared files "
                     f"({len(declared)} declared)")
@@ -1021,11 +1034,21 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     # S4b: index METADATA must match its committed digest (v1.1). Content
     # hashes alone cannot see an entry's type/note/action_digest being
     # rewritten; the index digest is carried in the sealed manifest.
+    index_digest_scope = "v1.2"
     index_digest_field = manifest.get("evidence_index_digest")
     if index_digest_field:
         from .canonical import index_metadata_digest as _imd
-        actual_index_digest = _imd(index)
-        if actual_index_digest != index_digest_field:
+        index_digest_scope = "v1.2"
+        actual_index_digest = _imd(index, "v1.2")
+        if actual_index_digest != index_digest_field and _imd(index, "v1.1") == index_digest_field:
+            # Sealed under the old scope: still verifiable, but three fields a reader uses
+            # to identify the artifact sit outside the digest. Calling that PASS would hide D-002.
+            index_digest_scope = "v1.1"
+            checks.append({"id": "S7", "name": "evidence index metadata",
+                           "result": "INFO",
+                           "detail": "legacy v1.1 index digest: evidence_id, media_type and "
+                                     "created_at are NOT bound; repack to seal v1.2"})
+        elif actual_index_digest != index_digest_field:
             ok = False
             checks.append({"id": "S7", "name": "evidence index metadata",
                            "result": "FAIL",
@@ -1078,10 +1101,25 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     from .canonical import lifecycle_head as _lh
     actual_lc_head = _lh(events)
     try:
-        actual_ckpt = _ch(actual_lc_head,
-                          evidence_root_for(recomputed_hashes,
-                                            manifest.get("root_algorithm")),
-                          _imd2(index), len(entries))
+        def _ckpt_for(scope):
+            return _ch(actual_lc_head,
+                       evidence_root_for(recomputed_hashes,
+                                         manifest.get("root_algorithm")),
+                       _imd2(index, scope), len(entries))
+
+        actual_ckpt = _ckpt_for(index_digest_scope)
+        # The checkpoint commits the index digest, so which scope a package was
+        # sealed under is a fact about the package. A package sealed before that
+        # field existed carries no evidence_index_digest to read the fact from;
+        # recomputing only under the new scope turned every such package into a
+        # false S8 fail - published anchors/001 is what made this loud.
+        _sealed_head = (manifest.get("checkpoint_head")
+                        if isinstance(manifest, dict) else None)
+        if _sealed_head and str(actual_ckpt) != str(_sealed_head):
+            for _scope in ("v1.1", "v1.2"):
+                if _scope != index_digest_scope and _ckpt_for(_scope) == _sealed_head:
+                    actual_ckpt = _ckpt_for(_scope)
+                    index_digest_scope = _scope
     except Exception as e:
         # a NaN / non-ECMAScript number anywhere in the state we commit to
         actual_ckpt = "sha256:uncomputable"

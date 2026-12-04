@@ -1,0 +1,85 @@
+{
+ "object": "ccs-conformance-vectors (DSHCorrectover)",
+ "url": "https://github.com/DSHCorrectover/ccs-conformance-vectors",
+ "commit": "3b6f803",
+ "checked": "2026-12-03",
+ "what_it_is": "a third-party conformance vector collection for their own CCS receipt protocol, with sub-corpora: canonicalization-v1, detached-sig-v1, mustfail-v1, l3-rollback-evidence-v0.1, v1.4.0-conformance (100+ cases)",
+ "ruler_previously": "4/4 (CI, corpus, entry, sums) — recorded 2026-12-03 in docs/repro-axis-snapshot.json",
+ "semantic_reading_this_round": {
+  "corpus": "vectors/canonicalization-v1 (2 cases, 16 manifest-pinned files)",
+  "command": "python3 tools/ccs_canonicalization_crossrun.py --out docs/ccs-canonicalization-crossrun.json",
+  "assertions": "20/20",
+  "manifest": "16/16 pinned and verified; no unpinned file on disk",
+  "cross_case_controls": "canonical bytes differ, signature bytes differ",
+  "what_makes_it_runnable": "they publish the non-conformant preimages as bytes (rejected-literal.json, confusion-*.json) plus a negative signature over the rejected literal, so rejection can be tested without us writing a broken canonicaliser"
+ },
+ "their_own_checker": {
+  "command": "/tmp/venv/bin/python checkers/independent_checker.py vectors/canonicalization-v1",
+  "result": "81/81 checks, 2/2 cases, ALL VECTORS PASSED",
+  "requires": [
+   "jcs",
+   "cryptography"
+  ],
+  "note": "most of those 81 are the checker's own self-checks; they do not add up with our 20"
+ },
+ "not_run": [
+  "mustfail-v1",
+  "l3-rollback-evidence-v0.1",
+  "v1.4.0-conformance",
+  "v1.1.20",
+  "v1.3.0"
+ ],
+ "why_not_run": "those sets assert their CCS admission semantics (schema, latency, cost, security classes, rollback evidence), not the signature/canonicalisation layer our primitives implement",
+ "reading_file": "docs/ccs-canonicalization-crossrun.json",
+ "provenance_note": "docs/foreign-vectors/ccs-canonicalization-v1/PROVENANCE.md (their own README.md left byte-identical, verified by their manifest)",
+ "semantic_reading_this_round_2": {
+  "corpus": "vectors/detached-sig-v1 (4 cases, 7 manifest-pinned files)",
+  "command": "python3 tools/ccs_detached_sig_crossrun.py --out docs/ccs-detached-sig-crossrun.json",
+  "verdicts": "4/4 match their normative labels (PASS, FAIL, FAIL, ERROR)",
+  "manifest": "7/7 pinned and verified; no third-party file unpinned",
+  "cross_case_controls": [
+   "allow and payload-tamper ship a byte-identical sidecar",
+   "the same signature separates them, so the difference is the payload not the key",
+   "sig-tamper keeps the allow payload byte-identical and only the 64-byte signature differs"
+  ],
+  "what_this_slice_proves_for_us": "a detached signature over an exact signed_payload string is judgeable with our own Ed25519 and JCS: their payload member is JCS-canonical by our canonicaliser (3/3 parsable cases), and their key fingerprint is a 128-bit prefix of sha256 of the same SubjectPublicKeyInfo we compute",
+  "defect_in_their_own_house": "the payload-tamper case is one extra byte appended to signed_payload, so the member stops being JSON; a verifier that gates on 'does the payload parse' rejects it without ever touching the signature and cannot tell this from a forged one",
+  "not_run": [
+   "mustfail-v1",
+   "l3-rollback-evidence-v0.1",
+   "v1.4.0-conformance",
+   "v1.1.20",
+   "v1.3.0"
+  ]
+ },
+ "reading_file_2": "docs/ccs-detached-sig-crossrun.json",
+ "provenance_note_2": "docs/foreign-vectors/ccs-detached-sig-v1/PROVENANCE.md",
+ "semantic_reading_this_round_3": {
+  "corpus": "vectors/detached-sig-v1, read again through our gate order",
+  "command": "python3 tools/ccs_detached_sig_gate_order.py --out docs/ccs-detached-sig-gate-order.json",
+  "labels": "4/4 still agree",
+  "gate_fires": {
+   "G1_envelope_canonical": "4/4",
+   "G2_parse": "0/4",
+   "G3_payload_canonical": "1/4",
+   "G4_payload_equals_body": "1/4",
+   "G5_key_binding": "0/4",
+   "G6_signature": "3/4"
+  },
+  "false_negative_under_strict_rule": [
+   "detached-allow.json"
+  ],
+  "what_it_means": "their envelope is pretty-printed and non-canonical by our strict parser while their signed_payload string is canonical; a verifier that requires canonical envelopes rejects their valid receipt, a verifier that does not require a canonical payload accepts a padded one. Our gates keep the two apart and G1 is recorded as non-deciding",
+  "reading_file": "docs/ccs-detached-sig-gate-order.json"
+ },
+ "reading_file_3": "docs/ccs-detached-sig-gate-order.json",
+ "semantic_reading_this_round_4": {
+  "what_changed": "the detached-signature judgement moved out of tools/ into uibc_core/receipt_only.py, a read-only entry that does not touch the package verifier",
+  "their_corpus_replayed_on_it": "4/4 shapes; four distinct verdicts (SELF_DECLARED_KEY_MATCHES, PAYLOAD_UNPARSEABLE, INVALID_SIGNATURE, MISSING_SIGNATURE)",
+  "vocabulary_gap": "their FAIL collapses our PAYLOAD_UNPARSEABLE and INVALID_SIGNATURE; their ERROR is our MISSING_SIGNATURE with not_judged true",
+  "caveat_carried_on_every_path": "provenance: false, key_authenticated_by: 'public key embedded in the receipt' - minting a self-consistent receipt costs nothing",
+  "reading_file": "docs/ccs-detached-sig-entry.json",
+  "doc": "docs/RECEIPT-ONLY.md"
+ },
+ "reading_file_4": "docs/ccs-detached-sig-entry.json"
+}

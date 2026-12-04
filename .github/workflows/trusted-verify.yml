@@ -58,3 +58,12 @@ jobs:
               print("cases the base verifier does not accept:", fails)
               sys.exit(1)
           PY
+      # The step above fails with a case list and nothing else. This prints why, per
+      # case, using the same base tree: the checks that said FAIL and the version of
+      # the verifier that said them. It never decides the job - the oracle above does.
+      - name: why, case by case
+        if: always()
+        continue-on-error: true
+        # `trusted` is the base checkout made above; the pull request checkout is
+        # shallow, so the tool cannot export the base by sha and must be handed it.
+        run: python pr-data/tools/trusted_verify.py --all --base "${{ github.event.pull_request.base.sha }}" --base-dir trusted

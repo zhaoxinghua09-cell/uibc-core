@@ -24,6 +24,7 @@ import json
 import math
 import os
 import re
+from decimal import Decimal
 
 REQUIRED = ["manifest.json", "identity.json", "lifecycle.json", "evidence/index.json"]
 KNOWN_EVENTS = {"REGISTER", "ACTIVATE", "UPDATE", "TRANSFER", "DELEGATE",
@@ -63,14 +64,45 @@ KNOWN_EVIDENCE_TYPES = {
 }
 
 
+def _es_exponent(s):
+    """Python writes `1e-07`; ECMAScript writes `1e-7`.
+
+    The leading zero in a two-digit exponent is a Python spelling, not a
+    canonical one: RFC 8785 delegates number form to Number::toString, which
+    emits `e+21` and `e-7`. A verifier that emits `1e-07` disagrees with the JS
+    verifier on the same document and with any counterparty that parses the
+    string back. Found 2026-12-03 by tools/canonicalize_threeway.py.
+    """
+    if "e" not in s and "E" not in s:
+        return s
+    mantissa, _, exp = s.partition("e" if "e" in s else "E")
+    sign = ""
+    if exp and exp[0] in "+-":
+        sign, exp = exp[0], exp[1:]
+    exp = exp.lstrip("0") or "0"
+    return "%se%s%s" % (mantissa, sign, exp)
+
+
 def _jcs_number_str(x):
     """ECMAScript Number::toString (RFC 8785 number rule), restated."""
     if isinstance(x, bool):
         raise TypeError("bool is not a JSON number")
     if isinstance(x, int):
-        if not (-(2 ** 53) + 1 <= x <= 2 ** 53 - 1):
+        if -(2 ** 53) + 1 <= x <= 2 ** 53 - 1:
+            return str(x)
+        # Beyond the safe range the gate is about precision, not about size.
+        # 2**53 itself is exactly representable as a double, and a published
+        # third-party vector file (docs/foreign-vectors/chirindo-vectors-v1.json,
+        # vector V3_numbers_es6) expects `9007199254740992` in the fixed form,
+        # not a refusal. `2**53 + 1` is not exactly representable and is still
+        # refused. Changed 2026-12-03 after that vector disagreed with this leg.
+        try:
+            as_double = float(x)
+        except OverflowError:
+            as_double = math.inf
+        if as_double != x:
             raise ValueError("JCS: integer %r outside safe double range" % (x,))
-        return str(x)
+        return _jcs_number_str(as_double)
     if isinstance(x, float):
         if math.isnan(x) or math.isinf(x):
             raise ValueError("JCS: NaN/Infinity are not valid JSON numbers")
@@ -78,13 +110,17 @@ def _jcs_number_str(x):
             return "0"
         s = json.dumps(x)
         if "e" in s or "E" in s:
-            # Python uses exponent for 1e20..; ECMAScript keeps the fixed form
-            # for whole numbers with <= 21 integer digits. Normalise that edge.
-            if x.is_integer():
-                iv = int(x)
-                if 1 <= len(str(iv)) <= 21:
-                    return str(iv)
-            return s
+            # ECMAScript prints the fixed form for decimal exponents in
+            # [-6, 20] and the exponential form outside it. Python prints
+            # 1e-06 and 1e+20 exponentially, so both edges have to be
+            # re-derived, not patched case by case: the vector file we now
+            # run (V3_numbers_es6) expects `0.000001` and
+            # `100000000000000000000`, and this leg printed `1e-6` for the
+            # first one until 2026-12-03.
+            exp = int(s.split("e")[-1].split("E")[-1])
+            if -6 <= exp <= 20:
+                return format(Decimal(s), "f")
+            return _es_exponent(s)
         if s.endswith(".0"):
             return s[:-2]
         return s
@@ -338,11 +374,21 @@ def _hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def index_metadata_digest(entries) -> str:
-    """Metadata-only digest of the evidence index (mirrors check S7)."""
-    meta = [{"path": str(e.get("path", "")), "type": e.get("type"),
+def index_metadata_digest(entries, scope="v1.2") -> str:
+    """Metadata-only digest of the evidence index (mirrors check S7).
+
+    v1.2 binds evidence_id / media_type / created_at; v1.1 did not, and D-002 is the proof
+    that those three could be rewritten with the verdict untouched.
+    """
+    meta = []
+    for e in entries:
+        m = {"path": str(e.get("path", "")), "type": e.get("type"),
              "note": e.get("note"), "action_digest": e.get("action_digest")}
-            for e in entries]
+        if scope == "v1.2":
+            m["evidence_id"] = e.get("evidence_id")
+            m["media_type"] = e.get("media_type")
+            m["created_at"] = e.get("created_at")
+        meta.append(m)
     meta.sort(key=lambda m: m["path"])
     return "sha256:" + _hex(canon_bytes(meta))
 
@@ -485,18 +531,39 @@ def independent_verify(package_dir: str, key: bytes = None,
     outcomes["V7"] = "FAIL" if extra_root else "PASS"
 
     sealed_idx = manifest.get("evidence_index_digest")
+    # A package with no sealed index digest still has a checkpoint to recompute;
+    # leaving this unbound turned a missing field into an UnboundLocalError at V9.
+    index_scope = "v1.2"
     if sealed_idx:
-        outcomes["V8"] = ("PASS" if index_metadata_digest(index) == sealed_idx
+        # Which scope a package was sealed under is a fact about the package, not a preference:
+        # recomputing under the wrong one turns a clean legacy package into a false FAIL.
+        if index_metadata_digest(index, "v1.2") == sealed_idx:
+            index_scope = "v1.2"
+        elif index_metadata_digest(index, "v1.1") == sealed_idx:
+            index_scope = "v1.1"
+        else:
+            index_scope = "v1.2"
+        outcomes["V8"] = ("PASS" if index_metadata_digest(index, index_scope) == sealed_idx
                           else "FAIL")
     else:
         outcomes["V8"] = "INCONCLUSIVE"
 
     sealed_ckpt = manifest.get("checkpoint_head")
     if sealed_ckpt:
-        recomputed = checkpoint_head(lifecycle_head(events),
-                                     manifest.get("evidence_root") or
-                                     root_from_hashes(hashes),
-                                     index_metadata_digest(index), len(index))
+        def _ckpt(scope):
+            return checkpoint_head(lifecycle_head(events),
+                                   manifest.get("evidence_root") or
+                                   root_from_hashes(hashes),
+                                   index_metadata_digest(index, scope), len(index))
+
+        # Same fact as V8: a package with no sealed index digest still commits a
+        # checkpoint, and that checkpoint was built under whichever scope existed
+        # when it was sealed. Trying only the new scope failed clean old packages.
+        recomputed = _ckpt(index_scope)
+        for _scope in ("v1.1", "v1.2"):
+            if recomputed != sealed_ckpt and _ckpt(_scope) == sealed_ckpt:
+                recomputed = sealed_ckpt
+                break
         outcomes["V9"] = "PASS" if recomputed == sealed_ckpt else "FAIL"
     else:
         outcomes["V9"] = "INCONCLUSIVE"

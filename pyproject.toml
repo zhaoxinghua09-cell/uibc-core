@@ -1,6 +1,6 @@
 [project]
 name = "uibc-core"
-version = "0.5.8"
+version = "0.5.9"
 description = "UIBC Core reference implementation - agent lifecycle evidence packaging and verification with three-valued verdicts and public Ed25519 seals. LGD: registry / evidence / gates."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,12 @@ uibc-core = "uibc_core.mcp_server:main"
 [project.optional-dependencies]
 # The verification path uses these two; the core needs neither. CI installs this extra
 # so a green run means the real path was exercised, not a path with the hard parts skipped.
-verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6"]
+verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6",
+          # The v1.4.0 chain experiments (rounds 116-117) sign with Ed25519 through
+          # PyNaCl, and two of their tests rebuild the reading. Until this was declared,
+          # those tests failed in every CI job that installed only the bare `test` extra
+          # - the work had been measured on a machine that happened to have the library.
+          "pynacl>=1.5"]
 # SMT solver for tools/decision_kernel_smt.py, which proves the age rule and the
 # aggregation rather than sampling them. Pinned exactly: the proof receipt carries
 # a digest over the emitted scripts, and a different solver version prints them
@@ -95,3 +100,8 @@ select = ["E9", "F"]
 [tool.ruff.lint.per-file-ignores]
 # A package __init__ exists to re-export; pyflakes reads a re-export as an unused import.
 "__init__.py" = ["F401"]
+# Vendored third-party code under docs/foreign-vectors/. These bytes must stay
+# identical to the published package (a test asserts their sha256), so their unused
+# imports and dead locals are recorded, not fixed: editing someone else's file to
+# satisfy our linter would make the "content unchanged" claim false.
+"docs/foreign-vectors/**" = ["F"]

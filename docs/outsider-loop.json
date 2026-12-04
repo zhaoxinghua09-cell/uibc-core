@@ -1,0 +1,114 @@
+{
+  "arrival_probe": {
+    "accepted": false,
+    "attempted": "a correct receipt, recorded as having landed before the run it claims",
+    "meaning": "the merge is the second clock: a receipt cannot claim a run later than the date it was recorded as arriving, which is the one lie a runner cannot fix by editing their own file",
+    "why": "the receipt says it ran at <utc>, after it landed here at <utc> - a run cannot happen after the file about it arrived"
+  },
+  "backdating_probe": {
+    "accepted": false,
+    "attempted": "the bundle's own accepted receipt, with its run time moved to before the issue",
+    "meaning": "a run cannot precede the value it echoes; a receipt that says it ran before the challenge existed is refused, which is the one thing a timestamp can settle by itself",
+    "why": "the receipt says it ran at <utc>, before challenge 'bundle' was issued at <utc> - a run cannot precede the value it echoes"
+  },
+  "bracket_probe": {
+    "attempted": "the same accepted receipt, its arrival recorded once inside the pull request window and once with no pull request at all",
+    "bracketed": true,
+    "counted_as_independent": true,
+    "meaning": "a run counts when something outside this repository places it in time; a receipt with no window is accepted as a claim and recorded as unbracketed rather than added to the count",
+    "unbracketed": false
+  },
+  "bundle": "docs/outsider-bundle.zip",
+  "challenge_ledger": {
+    "issued": 2,
+    "meaning": "how many values were issued before this run, which this run spent, and whether a value that was never issued is refused",
+    "spent_by_this_run": [
+      "bundle"
+    ],
+    "two_challenges_two_runs": true,
+    "unissued_challenge_refused": true
+  },
+  "challenge_probe": {
+    "accepted": true,
+    "attempted": "the same hand-typed receipt, this time reading CHALLENGE.json out of the unpacked bundle, echoing the nonce it derives, and claiming a time one second after the issue",
+    "meaning": "the challenge and its date are public, so a fabricator who reads the bundle can satisfy both. This is the boundary that remains, measured rather than argued away: the time rule stops a receipt dated before the issue, not one dated right after it"
+  },
+  "fabrication_probe": {
+    "accepted": false,
+    "attempted": "the receipt's fields copied out by hand, nothing run",
+    "meaning": "a copy that never opened the bundle has no challenge to echo, so it is refused; acceptance is still a shape judgement, not proof that a command executed",
+    "why": "the receipt echoes a challenge that was never issued (challenge.sha256=None) - the ledger at docs/independent-run-challenges.json has no such digest"
+  },
+  "invitation_probe": {
+    "attempted": "the same case, once with the challenge inside the bundle and once with CHALLENGE-invite-1.json passed by --challenge",
+    "both_counted": 2,
+    "invite_accepted": true,
+    "invite_challenge_file": "CHALLENGE-invite-1.json",
+    "meaning": "two people can be invited at once without sharing a value: each challenge buys its own counted run, and the ledger says which ones were spent"
+  },
+  "invitation_replay": {
+    "attempted": "the invitation's run written into the slot twice",
+    "receipts_accepted": 1,
+    "refused": [
+      "challenge 'invite-1' was already spent on case '01-allow' by another receipt - this is a second copy of a run, not a second run"
+    ]
+  },
+  "loop_closed": true,
+  "our_own_dry_run": {
+    "accepted": false,
+    "why": "the receipt does not name who ran it (name='Loop Check (us)', attestation='same_operator_dry_run')"
+  },
+  "replay_probe": {
+    "attempted": "the same accepted receipt written into the slot twice",
+    "meaning": "one challenge buys one counted run per case; a second copy is refused instead of being stacked on the first",
+    "receipts_accepted": 1,
+    "refused": [
+      "challenge 'bundle' was already spent on case '01-allow' by another receipt - this is a second copy of a run, not a second run"
+    ]
+  },
+  "runs": [
+    {
+      "agrees_with_expected": true,
+      "case": "01-allow",
+      "challenge_file": "CHALLENGE.json",
+      "exit_code": 0,
+      "path": "allow-receipt.json",
+      "stdout_tail": "01-allow -> valid (expected valid, agrees True)",
+      "verdict": "valid"
+    },
+    {
+      "agrees_with_expected": true,
+      "case": "04-tampered",
+      "challenge_file": "CHALLENGE.json",
+      "exit_code": 0,
+      "path": "tampered-receipt.json",
+      "stdout_tail": "04-tampered -> invalid (expected invalid, agrees True)",
+      "verdict": "invalid"
+    }
+  ],
+  "slot_verdicts": [
+    {
+      "accepted": true,
+      "case": "01-allow",
+      "status": "accepted_self_declared",
+      "verified_by_us": false
+    },
+    {
+      "accepted": true,
+      "case": "04-tampered",
+      "status": "accepted_self_declared",
+      "verified_by_us": false
+    }
+  ],
+  "unissued_challenge_probe": {
+    "accepted": false,
+    "attempted": "the same hand-typed receipt carrying a well-formed challenge whose digest was never issued",
+    "meaning": "the value has to appear in the ledger of issued challenges; a shape that looks right is not enough",
+    "why": "the receipt echoes a challenge that was never issued (challenge.sha256='eb0713cfbe1c2199017d2f67f715385989d6987d3924b2964aeecd7499c8f5e7') - the ledger at docs/independent-run-challenges.json has no such digest"
+  },
+  "unnamed_run": {
+    "accepted": false,
+    "why": "the receipt does not name who ran it (name='unidentified', attestation='unidentified')"
+  },
+  "what_this_is": "The bundle's own output fed to the slot, run by us. It shows the two halves fit together; it is not a stranger's run and does not move independent_party_runs."
+}

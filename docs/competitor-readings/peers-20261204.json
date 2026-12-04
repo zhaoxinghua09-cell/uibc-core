@@ -1,0 +1,57 @@
+{
+  "_previous": {
+    "file": "docs/PEERS.json",
+    "measured_at": "2026-11-19"
+  },
+  "_read": "2026-12-03T22:2x UTC",
+  "drift": {
+    "agent-action-capsule": {
+      "now": "0.19.0",
+      "releases": "23 -> 25",
+      "was": "0.17.0"
+    },
+    "agent-evidence-vectors": {
+      "now": "0.39.0",
+      "releases": "43 -> 46",
+      "was": "0.37.0"
+    },
+    "c2pa-python": {
+      "now": "0.39.1",
+      "releases": "78 -> 79",
+      "was": "0.39.0"
+    },
+    "sigstore": {
+      "now": "4.6.0",
+      "releases": "67 -> 68",
+      "was": "4.5.1"
+    }
+  },
+  "packages": {
+    "agent-action-capsule": {
+      "last_upload": "2026-11-22T03:43:32",
+      "releases": 25,
+      "version": "0.19.0"
+    },
+    "agent-evidence-vectors": {
+      "last_upload": "2026-11-25T11:52:34",
+      "releases": 46,
+      "version": "0.39.0"
+    },
+    "c2pa-python": {
+      "last_upload": "2026-12-03T17:57:15",
+      "releases": 79,
+      "version": "0.39.1"
+    },
+    "in-toto": {
+      "last_upload": "2026-04-25T20:39:36",
+      "releases": 31,
+      "version": "3.1.0"
+    },
+    "sigstore": {
+      "last_upload": "2026-11-22T20:19:35",
+      "releases": 68,
+      "version": "4.6.0"
+    }
+  },
+  "source": "https://pypi.org/pypi/<name>/json, one request each"
+}

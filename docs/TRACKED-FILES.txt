@@ -2189,6 +2189,7 @@ tests/test_registry_server.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
 tests/test_release_gate.py
+tests/test_release_identity.py
 tests/test_release_parity.py
 tests/test_release_pin.py
 tests/test_release_pins.py
@@ -2370,6 +2371,7 @@ tools/check_pypi_provenance.py
 tools/check_receipt_view.py
 tools/check_register_row.py
 tools/check_release_anchors.py
+tools/check_release_identity.py
 tools/check_release_parity.py
 tools/check_release_pins.py
 tools/check_release_readiness.py
@@ -2666,6 +2668,7 @@ uibc_core/policy.py
 uibc_core/records.py
 uibc_core/refusal_reason.py
 uibc_core/release_gate.py
+uibc_core/release_identity.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/runtime.py

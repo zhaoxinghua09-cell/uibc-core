@@ -69,6 +69,34 @@ happened to be complete.
   an evidence set that is one short. Those are the three checks with the most
   measurements above.
 
+## This repository, checked against itself
+
+`uibc_core/release_identity.py` reads the repository's own citation file, and
+`tests/test_release_identity.py` asserts it in the ordinary suite.
+
+The first version of that check demanded that `pyproject.toml`,
+`CITATION.cff` and `CITATION.bib` agree. CI said no, and CI was right:
+`CITATION.cff` pins the **archived** version (0.5.5, DOI ...4551514), while
+`pyproject.toml` declares the **package** version in development (0.5.8). Those
+are two facts about the repository. Forcing them equal would either freeze
+development or mis-describe the archive.
+
+What *is* a defect is one file contradicting itself. Editing the CFF's
+`version:` to 0.5.8 while its own `message:` block still said "this entry pins
+the 0.5.5 archive" produces a file claiming two versions at once — a citation
+that resolves to a 0.5.5 archive while presenting itself as 0.5.8. CI caught
+exactly that, in three jobs, and the fix was to revert the edit rather than to
+relax the test.
+
+So the check now covers: both readers work; the CFF's message names the same
+archived version as its `version:` field; and the split is declared —
+`docs/ARCHIVE-GAP.md` exists, so the relation is stated rather than inferred.
+It deliberately does **not** compare package and archived versions: two facts
+may differ, one file may not contradict itself.
+
+`python tools/check_release_identity.py` prints the three readings, the checks,
+and `READY`/`BLOCKED` with exit code 1.
+
 ## What this does not do
 
 - It does not publish, sign, or talk to PyPI. It only decides whether publishing

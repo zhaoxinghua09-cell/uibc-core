@@ -56,6 +56,19 @@ class TestTheMatrix(unittest.TestCase):
         self.assertFalse(doc["all_green"])
         self.assertNotIn("green on", doc["verdict"])
 
+    def test_a_blocked_interpreter_is_not_counted_as_green_or_red(self) -> None:
+        blocked = {"ok": False, "blocked": True, "line": "blocked: bundle (could not judge here)",
+                   "steps": [{"step": n, "ok": False} for n in m.STEP_NAMES]}
+        with mock.patch.object(m, "find_python",
+                               side_effect=lambda v, o: "/x" if v in ("3.10", "3.13") else None), \
+                mock.patch.object(m, "run_one", side_effect=lambda exe: blocked):
+            doc = m.build({})
+        self.assertFalse(doc["all_green"])
+        self.assertEqual(doc["blocked_on"], ["3.10", "3.13"])
+        self.assertNotIn("green on 4 of 4", doc["verdict"])
+        page = m.render_md(doc)
+        self.assertIn("blocked", page)
+
     def test_the_page_names_every_version_and_the_ci_limit(self) -> None:
         page = m.render_md(self.build_with({"3.10", "3.11", "3.12", "3.13"}))
         for v in m.VERSIONS:
@@ -85,3 +98,16 @@ class TestTheMatrix(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_a_blocked_grid_exits_three_and_a_red_one_exits_one(self) -> None:
+        """3 is "could not judge", 1 is "they disagree"; a gate must not confuse them."""
+        blocked = self.build_with({"3.10"}, result={"ok": False, "blocked": True, "line": "b",
+                                                   "steps": []})
+        self.assertEqual(m._rc(blocked), 3)
+        red = self.build_with({"3.10"}, result={"ok": False, "blocked": False, "line": "r",
+                                                "steps": [{"step": n, "ok": n != "standing"}
+                                                          for n in m.STEP_NAMES]})
+        self.assertEqual(m._rc(red), 1)
+        ok = self.build_with({"3.10"})
+        self.assertEqual(m._rc(ok), 0)
+

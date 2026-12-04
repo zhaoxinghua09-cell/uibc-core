@@ -3,22 +3,22 @@
   "chain": [
     {
       "conclusion": "success",
-      "job": 144798745652,
+      "job": "144798745652",
       "version": "3.10"
     },
     {
       "conclusion": "success",
-      "job": 144798745477,
+      "job": "144798745477",
       "version": "3.11"
     },
     {
       "conclusion": "success",
-      "job": 144798745488,
+      "job": "144798745488",
       "version": "3.12"
     },
     {
       "conclusion": "success",
-      "job": 144798745556,
+      "job": "144798745556",
       "version": "3.13"
     }
   ],

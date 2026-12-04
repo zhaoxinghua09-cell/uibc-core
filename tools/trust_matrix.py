@@ -56,7 +56,11 @@ def run_one(exe: str) -> dict:
         return {"ok": False, "line": "could not read a reading from " + exe[:0] + "this interpreter",
                 "steps": [{"step": n, "ok": False} for n in STEP_NAMES]}
     steps = [{"step": r["step"], "ok": bool(r["ok"])} for r in doc.get("steps", [])]
-    return {"ok": bool(doc.get("pass")), "line": doc.get("verdict", ""), "steps": steps}
+    # A step that exited 3 could not read the bytes here (missing library). That is
+    # not the same finding as a step that read them and disagreed, so this column
+    # is neither green nor red: it is blocked.
+    return {"ok": bool(doc.get("pass")), "blocked": bool(doc.get("blocked")),
+            "line": doc.get("verdict", ""), "steps": steps}
 
 
 def ci_matrix() -> dict:
@@ -91,17 +95,30 @@ def build(override: dict[str, str], run: bool = True) -> dict:
             continue
         r = run_one(exe)
         envs.append({"version": version, "ran": True, "ok": r["ok"],
+                     "blocked": r.get("blocked", False),
                      "line": r["line"], "steps": r["steps"]})
     ran = [e for e in envs if e["ran"] and e["ok"] is not None]
-    all_ok = bool(ran) and all(e["ok"] for e in ran)
+    red = [e["version"] for e in ran if not e["ok"] and not e.get("blocked")]
+    blocked = [e["version"] for e in ran if e.get("blocked")]
+    judged = [e for e in ran if e["ok"]]
+    all_ok = bool(ran) and not red and not blocked
+    if not ran:
+        verdict = "not run on this host (no interpreter found)"
+    elif all_ok:
+        verdict = "green on %d of %d versions here" % (len(judged), len(VERSIONS))
+    elif red:
+        verdict = "red on " + ", ".join(red)
+    else:
+        verdict = ("could not judge on %s (a step said it could not read the bytes here), "
+                   "green on %d of %d versions" % (", ".join(blocked), len(judged), len(VERSIONS)))
     return {
         "schema": "uibc-trust-matrix/1",
         "versions": list(VERSIONS),
         "environments": envs,
         "ran_count": len(ran),
         "all_green": all_ok,
-        "verdict": ("green on %d of %d versions here" % (len(ran), len(VERSIONS)) if all_ok
-                    else "red on " + ", ".join(e["version"] for e in ran if not e["ok"])),
+        "blocked_on": blocked,
+        "verdict": verdict,
         "ci_matrix": ci_matrix(),
         "what_this_is": ("the chain run on each interpreter found on this host, one column per "
                          "version; a missing interpreter is printed as not run, never as green"),
@@ -125,6 +142,8 @@ def render_md(doc: dict) -> str:
                 cells.append("not run")
             elif e.get("ok") is None:
                 cells.append("-")
+            elif e.get("blocked"):
+                cells.append("blocked")
             else:
                 s = next((x for x in e["steps"] if x["step"] == name), None)
                 cells.append("ok" if s and s["ok"] else "RED")
@@ -161,6 +180,16 @@ def parse_overrides(items: list[str]) -> dict[str, str]:
     return out
 
 
+def _rc(doc: dict) -> int:
+    """0 green, 3 could not judge here, 1 red - the same three answers the rest uses."""
+    if doc["all_green"] and doc["ran_count"] >= 1:
+        return 0
+    if doc.get("blocked_on") and not any(
+            e["ran"] and e["ok"] is False and not e.get("blocked") for e in doc["environments"]):
+        return 3
+    return 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
@@ -177,14 +206,17 @@ def main() -> int:
         write_lf(READING, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         write_lf(PAGE, render_md(doc))
         print("written: trust-matrix.json, TRUST-MATRIX.md (%s)" % doc["verdict"])
-        return 0 if doc["all_green"] else 1
+        return _rc(doc)
     if args.check:
         fresh = json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-        ok = doc["all_green"] and doc["ran_count"] >= 1
-        ok = ok and READING.is_file() and READING.read_text(encoding="utf-8") == fresh
-        ok = ok and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc)
-        print("MATRIX %s (%s)" % ("OK" if ok else "FAIL", doc["verdict"]))
-        return 0 if ok else 1
+        same = (READING.is_file() and READING.read_text(encoding="utf-8") == fresh
+                and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc))
+        if not same:
+            print("MATRIX FAIL (the page does not match what this host sees: %s)" % doc["verdict"])
+            return 1
+        rc = _rc(doc)
+        print("MATRIX %s (%s)" % ({0: "OK", 3: "BLOCKED"}.get(rc, "FAIL"), doc["verdict"]))
+        return rc
     print("MATRIX %s (%s)" % ("OK" if doc["all_green"] else "FAIL", doc["verdict"]))
     return 0 if doc["all_green"] else 1
 

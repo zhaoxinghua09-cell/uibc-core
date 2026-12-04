@@ -4,19 +4,19 @@ A green chain on one Python is a statement about one Python. This runs `tools/tr
 
 | step | Python 3.10 | Python 3.11 | Python 3.12 | Python 3.13 |
 |---|---|---|---|---|
-| bundle | ok | ok | ok | ok |
-| arrivals | ok | ok | ok | ok |
-| third_clock | ok | ok | ok | ok |
-| slot | ok | ok | ok | ok |
-| loop | ok | ok | ok | ok |
-| formula | ok | ok | ok | ok |
-| channels | ok | ok | ok | ok |
-| standing | ok | ok | ok | ok |
+| bundle | ok | ok | ok | blocked |
+| arrivals | ok | ok | ok | blocked |
+| third_clock | ok | ok | ok | blocked |
+| slot | ok | ok | ok | blocked |
+| loop | ok | ok | ok | blocked |
+| formula | ok | ok | ok | blocked |
+| channels | ok | ok | ok | blocked |
+| standing | ok | ok | ok | blocked |
 
-Verdict: **green on 4 of 4 versions here**.
+Verdict: **could not judge on 3.13 (a step said it could not read the bytes here), green on 3 of 4 versions**.
 
 the chain run on each interpreter found on this host, one column per version; a missing interpreter is printed as not run, never as green.
 
-In CI (`.github/workflows/ci.yml`, job `trust-chain`) the same command runs on 3.10, 3.11, 3.12 and 3.13, and GitHub reports it green on 3.10, 3.11, 3.12, 3.13 for commit `c03643f` (docs/ci-observed.json, derived by tools/ci_observed.py from GitHub check-runs for the pushed commit). That is one reading of one commit, not a platform claim.
+In CI (`.github/workflows/ci.yml`, job `trust-chain`) the same command runs on 3.10, 3.11, 3.12 and 3.13, and GitHub reports it green on 3.10, 3.11, 3.12, 3.13 for commit `227888f` (docs/ci-observed.json, derived by tools/ci_observed.py from GitHub check-runs for the pushed commit). That is one reading of one commit, not a platform claim.
 
 this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0.

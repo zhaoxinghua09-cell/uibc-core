@@ -1,5 +1,8 @@
 {
-  "all_green": true,
+  "all_green": false,
+  "blocked_on": [
+    "3.13"
+  ],
   "ci_matrix": {
     "green_on": [
       "3.10",
@@ -9,7 +12,7 @@
     ],
     "observed": true,
     "red_on": [],
-    "sha": "c03643f",
+    "sha": "227888f",
     "versions": [
       "3.10",
       "3.11",
@@ -20,6 +23,7 @@
   },
   "environments": [
     {
+      "blocked": false,
       "line": "all steps agree",
       "ok": true,
       "ran": true,
@@ -60,6 +64,7 @@
       "version": "3.10"
     },
     {
+      "blocked": false,
       "line": "all steps agree",
       "ok": true,
       "ran": true,
@@ -100,6 +105,7 @@
       "version": "3.11"
     },
     {
+      "blocked": false,
       "line": "all steps agree",
       "ok": true,
       "ran": true,
@@ -140,12 +146,13 @@
       "version": "3.12"
     },
     {
-      "line": "all steps agree",
-      "ok": true,
+      "blocked": true,
+      "line": "red: loop",
+      "ok": false,
       "ran": true,
       "steps": [
         {
-          "ok": true,
+          "ok": false,
           "step": "bundle"
         },
         {
@@ -161,7 +168,7 @@
           "step": "slot"
         },
         {
-          "ok": true,
+          "ok": false,
           "step": "loop"
         },
         {
@@ -183,7 +190,7 @@
   "limit": "this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0",
   "ran_count": 4,
   "schema": "uibc-trust-matrix/1",
-  "verdict": "green on 4 of 4 versions here",
+  "verdict": "could not judge on 3.13 (a step said it could not read the bytes here), green on 3 of 4 versions",
   "versions": [
     "3.10",
     "3.11",

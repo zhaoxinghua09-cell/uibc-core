@@ -1,52 +1,61 @@
 {
+  "blocked": [],
   "failed": [],
   "limit": "green here means the steps agree with each other on this interpreter; it does not mean a stranger ran anything, and independent_party_runs stays 0",
   "pass": true,
   "schema": "uibc-trust-check/1",
   "steps": [
     {
+      "blocked": false,
       "line": "BUNDLE OK (17 files, selfcheck True)",
       "ok": true,
       "step": "bundle",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "ARRIVALS OK (0 receipt(s) landed)",
       "ok": true,
       "step": "arrivals",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "THIRD CLOCK OK (0 arrivals, 0 unbracketed)",
       "ok": true,
       "step": "third_clock",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "SLOT OK (0/0 receipts accepted)",
       "ok": true,
       "step": "slot",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "LOOP OK (closed=True)",
       "ok": true,
       "step": "loop",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "FORMULA OK (counted 0, claimed 0, mismatches 0)",
       "ok": true,
       "step": "formula",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "CHANNELS OK (0 bracketed + 0 mail = 0 accepted)",
       "ok": true,
       "step": "channels",
       "why_not": ""
     },
     {
+      "blocked": false,
       "line": "STANDING OK (10 axes, 4 behind)",
       "ok": true,
       "step": "standing",

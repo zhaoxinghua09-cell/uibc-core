@@ -1,22 +1,22 @@
 {
   "schema": "uibc-ci-fetch-repro/1",
-  "sha": "c03643f",
-  "full_sha": "c03643f5e3f7ac9713f01bc290c08d5fc6e52dfa",
+  "sha": "227888f",
+  "full_sha": "227888f82e9ced4f00aec0f625eb5a99f9e4e02e",
   "runs": 35,
-  "method": "pwsh tools/ci_fetch_repro.ps1 -Sha <sha> on the host that holds the token: two back-to-back calls of tools/ci_fetch.ps1, bytes compared",
+  "method": "pwsh tools/ci_fetch.ps1 -Sha <sha> on the host that holds the token: two back-to-back calls of tools/ci_fetch.ps1, bytes compared",
   "fetches": [
     {
       "call": "first",
-      "file_sha256": "809a17b997e0f28802a58789912449ecaf1fc802ee91dabdea83719913f1b612"
+      "file_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac"
     },
     {
       "call": "second",
-      "file_sha256": "809a17b997e0f28802a58789912449ecaf1fc802ee91dabdea83719913f1b612"
+      "file_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac"
     }
   ],
   "identical": true,
   "dump": "docs/ci-check-runs.json",
-  "dump_sha256": "809a17b997e0f28802a58789912449ecaf1fc802ee91dabdea83719913f1b612",
+  "dump_sha256": "c4fa07b09d256ea5be1ecb9bb31cb5baae171764c3f7fc1669841b5756f85bac",
   "what_this_claims": "the same commit, fetched twice with no job in flight, produced the same bytes; and the committed dump is those bytes",
   "what_this_does_not_claim": "that a later fetch, after a job changes state, will still match - the dump is a snapshot of one moment"
 }

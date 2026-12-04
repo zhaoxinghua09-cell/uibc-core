@@ -45,20 +45,32 @@ def run_step(name: str, script: str) -> dict:
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     last = (proc.stdout.strip().splitlines() or [""])[-1]
     ok = proc.returncode == 0
-    return {"step": name, "ok": ok, "line": last,
+    # Exit 3 is this repository's own "cannot judge here" (BUNDLE BLOCKED, INDEX
+    # BLOCKED, a missing library). A step that could not read the bytes did not find
+    # them wrong, so it must not be counted as red. Measured on bare 3.11 and 3.13
+    # interpreters that lack `cryptography`.
+    blocked = proc.returncode == 3
+    return {"step": name, "ok": ok, "blocked": blocked, "line": last,
             "why_not": "" if ok else ((proc.stderr.strip().splitlines() or [last])[-1][:200])}
 
 
 def run_all() -> dict:
     rows = [run_step(name, script) for name, script in STEPS]
-    failed = [r["step"] for r in rows if not r["ok"]]
+    failed = [r["step"] for r in rows if not r["ok"] and not r.get("blocked")]
+    blocked = [r["step"] for r in rows if r.get("blocked")]
+    if failed:
+        verdict = "red: " + ", ".join(failed)
+    elif blocked:
+        verdict = "blocked: " + ", ".join(blocked) + " (could not judge here)"
+    else:
+        verdict = "all steps agree"
     return {
         "schema": "uibc-trust-check/1",
         "steps": rows,
         "failed": failed,
-        "verdict": ("all steps agree" if not failed else
-                    "red: " + ", ".join(failed)),
-        "pass": not failed,
+        "blocked": blocked,
+        "verdict": verdict,
+        "pass": not failed and not blocked,
         "what_this_is": ("the chain run in dependency order on one machine: bundle, arrivals, "
                          "the provider window, the slot, the loop, the formula, the two channels, "
                          "the standing page"),
@@ -90,7 +102,8 @@ def render_md(doc: dict) -> str:
     }
     for row in doc["steps"]:
         out.append("| %s | %s | **%s** |" % (row["step"], guards.get(row["step"], "-"),
-                                             "ok" if row["ok"] else "RED"))
+                                             "ok" if row["ok"] else
+                                             ("blocked" if row.get("blocked") else "RED")))
     out.append("")
     out.append("Verdict: **%s**." % doc["verdict"])
     out.append("")

@@ -48,6 +48,21 @@ class TestTheChain(unittest.TestCase):
         self.assertIn("Verdict:", page)
         self.assertIn("python tools/trust_check.py --all", page)
 
+    def test_a_step_that_exits_three_is_blocked_not_red(self) -> None:
+        """A missing library is "cannot judge here", not "the files disagree"."""
+        rows = [{"step": name, "ok": True, "blocked": False, "line": "ok", "why_not": ""}
+                for name, _ in trust.STEPS]
+        rows[0]["ok"] = False
+        rows[0]["blocked"] = True
+        with mock.patch.object(trust, "run_step",
+                               side_effect=lambda n, s: rows[[x[0] for x in trust.STEPS].index(n)]):
+            doc = trust.run_all()
+        self.assertFalse(doc["pass"])
+        self.assertEqual(doc["failed"], [])
+        self.assertEqual(doc["blocked"], ["bundle"])
+        self.assertIn("blocked", doc["verdict"])
+        self.assertIn("blocked", trust.render_md(doc))
+
     def test_the_reading_lists_the_steps_that_ran(self) -> None:
         doc = json.loads((ROOT / "docs" / "trust-check.json").read_text(encoding="utf-8"))
         self.assertEqual([r["step"] for r in doc["steps"]], [n for n, _ in trust.STEPS])

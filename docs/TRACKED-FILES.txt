@@ -1124,6 +1124,7 @@ docs/CITATION-REACHABILITY.md
 docs/CITES.md
 docs/CLAIM-REASONS.json
 docs/CLI-EXIT.md
+docs/CODE-LIST-NORMALIZE.md
 docs/COMBINATIONS.md
 docs/COMPETITIVE-COVERAGE-AAC.md
 docs/COMPETITIVE-CROSSWALL-TOOLS-20261124.md
@@ -2066,6 +2067,7 @@ tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_exit.py
 tests/test_cli_stdout_encoding.py
+tests/test_code_list_normalize.py
 tests/test_combinations.py
 tests/test_compare_sut_results.py
 tests/test_competitor_corpus_sweep.py
@@ -2371,6 +2373,7 @@ tools/audit_case_description_reconcile.py
 tools/audit_case_digest.py
 tools/audit_claims_receipts.py
 tools/audit_cli_exit.py
+tools/audit_code_list_normalize.py
 tools/audit_coverage_sources.py
 tools/audit_date_fields.py
 tools/audit_expected_reconcile.py
@@ -2727,6 +2730,7 @@ uibc_core/certificate.py
 uibc_core/chain.py
 uibc_core/cli.py
 uibc_core/cli_exit.py
+uibc_core/code_list_normalize.py
 uibc_core/compliance.py
 uibc_core/composition.py
 uibc_core/corpus_metamorphic.py

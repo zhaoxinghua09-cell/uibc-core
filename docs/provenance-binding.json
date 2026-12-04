@@ -1,0 +1,50 @@
+{
+  "schema": "uibc-provenance-binding-reading/1",
+  "fetched_at": "2026-12-04T09:40:15Z",
+  "files": [
+    {
+      "verdict": "binds",
+      "reason": "the signed statement names this exact file",
+      "project": "sigstore",
+      "version": "4.6.0",
+      "filename": "sigstore-4.6.0-py3-none-any.whl",
+      "bytes": 116700,
+      "downloaded_sha256": "df10bc2b87b821df0922405377305b875894e6ce6007175b3eddb3bcc9b23cfa",
+      "index_sha256_agrees": true,
+      "attestation_present": true
+    },
+    {
+      "verdict": "binds",
+      "reason": "the signed statement names this exact file",
+      "project": "c2pa-python",
+      "version": "0.39.1",
+      "filename": "c2pa_python-0.39.1.tar.gz",
+      "bytes": 143673,
+      "downloaded_sha256": "01400fb3bb6ad76e0873c7b6d0465c9bce76d6d9829b062915ddeba5f12ec96d",
+      "index_sha256_agrees": true,
+      "attestation_present": true
+    },
+    {
+      "verdict": "no subject to compare",
+      "reason": "the attestation names no sha256 subject",
+      "project": "in-toto",
+      "version": "3.1.0",
+      "filename": "in_toto-3.1.0-py3-none-any.whl",
+      "bytes": 75177,
+      "downloaded_sha256": "fe8c69a8dae32690d116bb8112e7d6da53bbad3b9a4057ff8d43f1a5a90ee2d4",
+      "index_sha256_agrees": true,
+      "attestation_present": false
+    },
+    {
+      "verdict": "no subject to compare",
+      "reason": "the attestation names no sha256 subject",
+      "project": "uibc-core",
+      "version": "0.5.8",
+      "filename": "uibc_core-0.5.8-py3-none-any.whl",
+      "bytes": 226567,
+      "downloaded_sha256": "d8897a6b6a136356057e01bb8f04879ac04ae3226987ff248aa4a2d68aa9f1cf",
+      "index_sha256_agrees": true,
+      "attestation_present": false
+    }
+  ]
+}

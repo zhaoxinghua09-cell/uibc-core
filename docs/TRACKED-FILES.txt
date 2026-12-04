@@ -1158,6 +1158,7 @@ docs/conformance/reports/aee-288-20261124.json
 docs/conformance/vectors.json
 docs/CONTRIBUTION-FALSIFIABILITY.md
 docs/CORPUS-DISCIPLINE.md
+docs/CORPUS-METAMORPHIC.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/coverage-ledger.json
 docs/COVERAGE-LEDGER.md
@@ -2061,6 +2062,7 @@ tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
 tests/test_contribution.py
 tests/test_corpus_erm.py
+tests/test_corpus_metamorphic.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
 tests/test_coverage_audit.py
@@ -2581,6 +2583,7 @@ tools/run_authority_age_vectors.py
 tools/run_authority_quorum.py
 tools/run_bound_packet.py
 tools/run_conformance.py
+tools/run_corpus_metamorphic.py
 tools/run_decision_vectors.py
 tools/run_metamorphic.py
 tools/run_packet_chain.py
@@ -2669,6 +2672,7 @@ uibc_core/chain.py
 uibc_core/cli.py
 uibc_core/compliance.py
 uibc_core/composition.py
+uibc_core/corpus_metamorphic.py
 uibc_core/cose_min.py
 uibc_core/coverage_audit.py
 uibc_core/coverage_feed.py

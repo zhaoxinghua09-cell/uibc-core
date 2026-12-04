@@ -1183,6 +1183,7 @@ docs/DID-LANDSCAPE.md
 docs/DIDCN-PROBE.md
 docs/DISPOSITIONS.md
 docs/ECOSYSTEM-MAP.md
+docs/ECOSYSTEM-VERIFY.md
 docs/EQMS-SAMPLE.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
@@ -1404,6 +1405,8 @@ docs/decision-kernel-smt-receipt.json
 docs/didcn-probe.json
 docs/didcn-uniqueness.json
 docs/ecosystem-map.html
+docs/ecosystem-verify-payload.json
+docs/ecosystem-verify.json
 docs/evidence/20261126-phase28/README.md
 docs/evidence/20261126-phase28/adversarial_v11.json
 docs/evidence/20261126-phase28/board.html
@@ -2841,6 +2844,7 @@ tests/test_discipline_docs.py
 tests/test_doc_claims.py
 tests/test_doc_facts.py
 tests/test_doc_facts_cite.py
+tests/test_ecosystem_verify.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
@@ -3226,6 +3230,7 @@ tools/decision_kernel_smt.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py
+tools/ecosystem_verify.py
 tools/embed_verifier.py
 tools/emit_aac_capsule.py
 tools/emit_aer1_receipts.py

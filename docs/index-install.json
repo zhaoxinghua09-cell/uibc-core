@@ -1,0 +1,12 @@
+{
+  "schema": "uibc-index-install/1",
+  "fetched_at": "2026-12-04T09:55:10Z",
+  "project": "uibc-core",
+  "version": "0.5.8",
+  "venv": "/tmp/pypi58",
+  "command": "pip install uibc-core==0.5.8",
+  "installed": true,
+  "version_read_back": "0.5.8",
+  "demo": "8 steps, last FAIL as designed",
+  "demo_exit_code": 0
+}

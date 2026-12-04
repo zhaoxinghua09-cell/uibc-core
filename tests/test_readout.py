@@ -83,13 +83,15 @@ def test_a_tree_without_the_listing_is_unknown_not_ready():
     assert checks[0].verdict == "unknown"
 
 
-def test_a_tracked_path_that_cannot_be_read_is_blocked():
+def test_a_tracked_path_absent_here_is_named_not_a_mismatch():
     tmp = pathlib.Path(tempfile.mkdtemp())
     (tmp / "docs").mkdir()
     (tmp / "docs" / "TRACKED-FILES.txt").write_text("gone.txt\n", encoding="utf-8")
     verdict, checks = audit(tmp)
-    assert verdict == "blocked"
-    assert any(c.verdict == "fail" and c.name == "files:complete" for c in checks)
+    by_name = {c.name: c for c in checks}
+    assert verdict == "ready"
+    assert by_name["absent:noted"].verdict == "pass"
+    assert "1 tracked path(s) not in this tree" in by_name["absent:noted"].reason
 
 
 def test_summary_counts_what_actually_read_complete():

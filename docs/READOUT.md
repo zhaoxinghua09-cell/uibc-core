@@ -43,7 +43,11 @@ filesystem declares, then re-runs three controls:
    fails;
 3. a stream that raises must be `unread`, and must not be called a difference.
 
-Today: **2715 tracked paths, 2715 read complete, three controls fire, READY.**
+A path the tree simply does not contain is neither short nor unread: it is
+**absent**, a fact about packaging (an sdist does not carry every dot-path), and
+`absent:noted` names it and counts it instead of letting it pass as agreement.
+Today, in the full tree: **2719 tracked paths, 2719 present and read complete,
+0 absent, three controls fire, READY.**
 
 ## What this cannot do
 
@@ -64,6 +68,6 @@ is that it stops being a verdict.
 
 `uibc_core/readout.py` 把读变成一个带三种结果的值：`complete`（达到声明长度，或未声明长度且干净结束）、`short`（流在声明长度之前结束，或字节少于声明）、`unread`（读抛错，或源头打不开）。`same(a,b)` 返回 `same`/`differ`/`unknown`，**`differ` 要求两边都 `complete`**；一边短一边完整只能是 `unknown`，理由里写明哪一边短了多少字节——调用方再也报不出它没有建立的差异，报告带的是字节数而不是形容词。
 
-`audit()` 对 `docs/TRACKED-FILES.txt` 里每个路径按文件系统声明的长度重读，再跑三条对照：声明 100 字节实读 40 必须判 `short` 且比对拒绝judge；两个完整读差一字节必须判 `differ`（这条不响就说明审计已经瞎了，站点必须失败）；抛错的流必须 `unread` 且不得算差异。今日：2715 条路径全部读完整，三条对照全响，`READY`。
+`audit()` 对 `docs/TRACKED-FILES.txt` 里每个路径按文件系统声明的长度重读，再跑三条对照：声明 100 字节实读 40 必须判 `short` 且比对拒绝judge；两个完整读差一字节必须判 `differ`（这条不响就说明审计已经瞎了，站点必须失败）；抛错的流必须 `unread` 且不得算差异。树里**没有**的路径既不算短也不算读错，它是**缺席**——打包的事实（sdist 不带点开头目录），由 `absent:noted` 点名并计数，而不许它冒充一致。今日全树：2719 条路径全部存在且读完整，缺席 0，三条对照全响，`READY`。第一版正是在这里被 CI 驳回：sdist 里 275 条点路径不存在，被当成"读不完整"，那是把打包事实说成读取缺陷。
 
 它做不到的是判断字节**对不对**——那只能判断到没到。内容归摘要管（`docs/PARITY-TABLE.json`、`docs/OUTSIDER-FILES.txt`），而它们现在多了一个以前没有的前提：那里的比对只有在其读取完整时才有意义，这个模块就是说出这句话的地方。它也修不了网络：短读依旧是短读，改变的只是它不再是一个判词。

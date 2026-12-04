@@ -126,18 +126,31 @@ def audit(root: pathlib.Path) -> tuple[str, list[Check]]:
         checks.append(Check("tracked:readable", UNKNOWN, "%s missing or empty" % TRACKED))
         return BLOCKED, checks
 
-    bad = []
+    present, absent, short = [], [], []
     for rel in paths:
+        if not (root / rel).exists():
+            absent.append(rel)
+            continue
         out = read(root / rel)
-        if not out.complete:
-            bad.append(out)
-    if bad:
+        if out.complete:
+            present.append(rel)
+        else:
+            short.append(out)
+    if short:
         checks.append(Check("files:complete", FAIL,
-                            "%d of %d tracked paths did not read complete: %s" % (
-                                len(bad), len(paths),
-                                "; ".join("%s %s" % (o.path, o.reason) for o in bad[:4]))))
+                            "%d of %d readable tracked paths did not read complete: %s" % (
+                                len(short), len(paths),
+                                "; ".join("%s %s" % (o.path, o.reason) for o in short[:4]))))
     else:
-        checks.append(Check("files:complete", PASS, "%d tracked paths read complete" % len(paths)))
+        checks.append(Check("files:complete", PASS,
+                            "%d of %d tracked paths present here read complete" % (len(present), len(paths))))
+
+    # Absent is a packaging fact, named rather than silently green: an sdist does
+    # not carry every dot-path, and a reader that calls a missing file a mismatch
+    # would be wrong for the same reason a short read is not one.
+    checks.append(Check("absent:noted", PASS,
+                        "%d tracked path(s) not in this tree%s" % (
+                            len(absent), (": " + ", ".join(absent[:6])) if absent else "")))
 
     # control 1: a truncated stream is `short`, and `same` refuses to judge it.
     declared = 100

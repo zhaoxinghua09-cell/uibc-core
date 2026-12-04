@@ -1115,6 +1115,7 @@ docs/BOUND-PACKET.md
 docs/BUS_FACTOR.md
 docs/CAL-DATE.md
 docs/candidate-score-useorgx.json
+docs/CASE-DIGEST.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
@@ -2043,6 +2044,7 @@ tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
 tests/test_candidate_score.py
+tests/test_case_digest.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
@@ -2349,6 +2351,7 @@ tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_ambient.py
 tools/audit_answer_schema.py
+tools/audit_case_digest.py
 tools/audit_claims_receipts.py
 tools/audit_cli_exit.py
 tools/audit_coverage_sources.py
@@ -2696,6 +2699,7 @@ uibc_core/bid_protocol.py
 uibc_core/bound_packet.py
 uibc_core/cal_date.py
 uibc_core/canonical.py
+uibc_core/case_digest.py
 uibc_core/certificate.py
 uibc_core/chain.py
 uibc_core/cli.py

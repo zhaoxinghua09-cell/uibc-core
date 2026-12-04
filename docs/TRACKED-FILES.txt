@@ -1234,6 +1234,7 @@ docs/REGISTRY-CENSUS.md
 docs/REKOR-INCLUSION-2026-11-21.md
 docs/RELEASE-0.4.0.md
 docs/RELEASE-DRY-RUN.md
+docs/RELEASE-GATE.md
 docs/RELEASE-NOTES-0.5.1.md
 docs/RELEASE-PARITY.md
 docs/RELEASE-PINS.md
@@ -1269,6 +1270,7 @@ docs/THESIS-CH5-EXTERNAL-REPRO.md
 docs/THESIS-CH5-TABLES.md
 docs/THIRD-PARTY-CROSSCHECK.md
 docs/THIRD-PARTY-DIVERGENCE.md
+docs/THRESHOLDS.md
 docs/TIMESTAMP-IN-ANCHOR.md
 docs/TLOG-INCLUSION.md
 docs/TRACKED-FILES.txt
@@ -2191,6 +2193,8 @@ tests/test_registry_census.py
 tests/test_registry_server.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
+tests/test_release_gate.py
+tests/test_release_identity.py
 tests/test_release_parity.py
 tests/test_release_pin.py
 tests/test_release_pins.py
@@ -2232,6 +2236,7 @@ tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
 tests/test_thesis_tables.py
+tests/test_thresholds.py
 tests/test_tlog_inclusion.py
 tests/test_translog.py
 tests/test_tree_digest_second_impl.py
@@ -2372,6 +2377,7 @@ tools/check_pypi_provenance.py
 tools/check_receipt_view.py
 tools/check_register_row.py
 tools/check_release_anchors.py
+tools/check_release_identity.py
 tools/check_release_parity.py
 tools/check_release_pins.py
 tools/check_release_readiness.py
@@ -2556,6 +2562,8 @@ tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
 tools/run_packet_chain.py
+tools/run_release_gate.py
+tools/run_thresholds.py
 tools/run_tlog_inclusion.py
 tools/score_candidate.py
 tools/sep2828_carriage.py
@@ -2664,6 +2672,8 @@ uibc_core/phantom.py
 uibc_core/policy.py
 uibc_core/records.py
 uibc_core/refusal_reason.py
+uibc_core/release_gate.py
+uibc_core/release_identity.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/runtime.py
@@ -2672,6 +2682,7 @@ uibc_core/scitt_cose_emit.py
 uibc_core/signing.py
 uibc_core/sm2.py
 uibc_core/status_list.py
+uibc_core/thresholds.py
 uibc_core/tlog.py
 uibc_core/translog.py
 uibc_core/trust_state.py

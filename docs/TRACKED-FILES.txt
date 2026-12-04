@@ -1320,6 +1320,7 @@ docs/RELEASE-GATE.md
 docs/RELEASE-NOTES-0.5.1.md
 docs/RELEASE-PARITY.md
 docs/RELEASE-PINS.md
+docs/REPORTED-RECONCILE.md
 docs/repro-axis-snapshot.json
 docs/REPRODUCE.md
 docs/REPRODUCTION.md
@@ -2237,6 +2238,7 @@ tests/test_release_pins.py
 tests/test_release_readiness.py
 tests/test_report_schema.py
 tests/test_report_schema_families.py
+tests/test_reported_reconcile.py
 tests/test_repro_axis.py
 tests/test_repro_axis_gate.py
 tests/test_reproduce.py
@@ -2367,6 +2369,7 @@ tools/audit_parity_recompute.py
 tools/audit_readout.py
 tools/audit_reason_coverage.py
 tools/audit_reasons.py
+tools/audit_reported_reconcile.py
 tools/audit_sealed_release.py
 tools/audit_single_case_repeat.py
 tools/audit_verdict_reconcile.py
@@ -2751,6 +2754,7 @@ uibc_core/records.py
 uibc_core/refusal_reason.py
 uibc_core/release_gate.py
 uibc_core/release_identity.py
+uibc_core/reported_reconcile.py
 uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/runtime.py

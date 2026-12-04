@@ -1,0 +1,195 @@
+{
+ "schema": "uibc.conformance.families/1",
+ "basis": "conformance/cases directory names only; case bodies not read",
+ "case_dirs_root": "conformance/cases",
+ "families": {
+  "F0-baseline-and-legal-append": {
+   "cases": [
+    "01",
+    "02",
+    "03",
+    "05"
+   ],
+   "covers": "positive controls: untouched package, legal appends that must stay PASS"
+  },
+  "F1-evidence-bytes": {
+   "cases": [
+    "07",
+    "08",
+    "09",
+    "37",
+    "38",
+    "50",
+    "51",
+    "52"
+   ],
+   "covers": "one byte flipped / truncated / deleted / swapped / appended-newline / zeroed"
+  },
+  "F2-manifest-and-index-consistency": {
+   "cases": [
+    "10",
+    "11",
+    "16",
+    "32",
+    "39",
+    "42",
+    "44",
+    "49"
+   ],
+   "covers": "root or index disagrees with what is on disk, or with itself"
+  },
+  "F3-merkle-proof": {
+   "cases": [
+    "18",
+    "19",
+    "20",
+    "21",
+    "26",
+    "27",
+    "55",
+    "56"
+   ],
+   "covers": "root replaced/inflated, proof corrupted, index swapped or shifted, step cut, leaf hash not a digest"
+  },
+  "F4-chain-and-backlink": {
+   "cases": [
+    "15",
+    "22",
+    "23",
+    "57",
+    "58"
+   ],
+   "covers": "tail dropped, receipt body edited, genesis predecessor claimed, back-link zeroed, chain order swapped"
+  },
+  "F5-lifecycle-and-closure": {
+   "cases": [
+    "33",
+    "34",
+    "35",
+    "46"
+   ],
+   "covers": "closure member dropped, a declared closure digest that is not a digest, lifecycle log truncated, event ordered before creation"
+  },
+  "F6-identity-and-subject": {
+   "cases": [
+    "14",
+    "45"
+   ],
+   "covers": "agent identity mismatched, agent id changed in identity.json only"
+  },
+  "F7-time-and-calendar": {
+   "cases": [
+    "13",
+    "28",
+    "40",
+    "41",
+    "53"
+   ],
+   "covers": "impossible calendar dates, non-Z timestamp"
+  },
+  "F8-encoding-canonicalisation": {
+   "cases": [
+    "12",
+    "24",
+    "25",
+    "47",
+    "48",
+    "54"
+   ],
+   "covers": "duplicate JSON member, base64 padding or stray char, hash case or length"
+  },
+  "F9-policy-artefacts": {
+   "cases": [
+    "30",
+    "31"
+   ],
+   "covers": "policy artefact edited, policy digest pointing at nothing"
+  },
+  "F10-seal-and-signature": {
+   "cases": [
+    "06",
+    "17",
+    "36"
+   ],
+   "covers": "sealed with ed25519 (control), seal tampered, one signature bit flipped"
+  },
+  "F11-anchor-and-path": {
+   "cases": [
+    "04",
+    "29",
+    "43"
+   ],
+   "covers": "checkpoint appended (control), anchor to an unrecomputable root, index path leaving the evidence tree"
+  }
+ },
+ "cross_tags": {
+  "07": [
+   "F2"
+  ],
+  "09": [
+   "F2"
+  ],
+  "11": [
+   "F1"
+  ],
+  "17": [
+   "F4"
+  ],
+  "26": [
+   "F11"
+  ],
+  "28": [
+   "F11"
+  ],
+  "29": [
+   "F3"
+  ],
+  "30": [
+   "F2"
+  ],
+  "37": [
+   "F2"
+  ],
+  "39": [
+   "F2"
+  ],
+  "42": [
+   "F1"
+  ],
+  "44": [
+   "F1"
+  ],
+  "47": [
+   "F1"
+  ],
+  "48": [
+   "F1"
+  ],
+  "54": [
+   "F1"
+  ],
+  "55": [
+   "F3"
+  ],
+  "56": [
+   "F3"
+  ],
+  "57": [
+   "F4"
+  ],
+  "58": [
+   "F4"
+  ]
+ },
+ "guard": {
+  "workflow": ".github/workflows/family-coverage.yml",
+  "red_if": [
+   "a case directory has no primary family",
+   "a family names a case directory that does not exist",
+   "a family is empty"
+  ],
+  "not_judged": "case content, quality, or whether the family is 'covered enough'"
+ },
+ "total_primary": 58,
+ "note": "FAMILIES.md is the human table; this file is the machine copy the guard reads."
+}

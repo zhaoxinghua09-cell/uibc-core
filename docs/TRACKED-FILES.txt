@@ -1146,6 +1146,7 @@ docs/CONTRIBUTION-FALSIFIABILITY.md
 docs/CORPUS-DISCIPLINE.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/COVERAGE-LEDGER.md
+docs/COVERAGE-SOURCES.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
 docs/CROSSWALK-AER1.md
@@ -1183,6 +1184,7 @@ docs/FIRST-ANCHOR.md
 docs/FORGERY-ENVELOPE.md
 docs/GATE-RESULTS.md
 docs/GROUNDS.md
+docs/ID-SPACES.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
 docs/IMPLEMENTATION-STATUS.md
@@ -1197,6 +1199,7 @@ docs/LANDSCAPE-2026-11.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
+docs/METAMORPHIC.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
 docs/MUTATION-CORPUS.md
@@ -1230,6 +1233,7 @@ docs/PERF-LOG.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
+docs/READOUT.md
 docs/REASON-LOCATOR.md
 docs/RECEIPT-FORMAT.md
 docs/REFS-DIRECT.md
@@ -2061,6 +2065,7 @@ tests/test_contribution.py
 tests/test_corpus_erm.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
+tests/test_coverage_audit.py
 tests/test_coverage_feed.py
 tests/test_coverage_oracle.py
 tests/test_created_at_required.py
@@ -2124,6 +2129,7 @@ tests/test_gateway_transform.py
 tests/test_gh_api_redirect.py
 tests/test_grounds.py
 tests/test_grounds_page.py
+tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
@@ -2147,6 +2153,7 @@ tests/test_measured_facts_are_pinned.py
 tests/test_memory.py
 tests/test_memory_fixtures.py
 tests/test_merkle_consistency.py
+tests/test_metamorphic.py
 tests/test_mutation_gate.py
 tests/test_mutation_probes.py
 tests/test_national_methods.py
@@ -2188,6 +2195,7 @@ tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
+tests/test_readout.py
 tests/test_reason_locator.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_view.py
@@ -2322,7 +2330,10 @@ tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
+tools/audit_coverage_sources.py
+tools/audit_id_spaces.py
 tools/audit_official_bid_driver.py
+tools/audit_readout.py
 tools/audit_reasons.py
 tools/audit_sealed_release.py
 tools/axis_registry.py
@@ -2574,6 +2585,7 @@ tools/run_authority_quorum.py
 tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/run_metamorphic.py
 tools/run_packet_chain.py
 tools/run_release_gate.py
 tools/run_thresholds.py
@@ -2660,6 +2672,7 @@ uibc_core/cli.py
 uibc_core/compliance.py
 uibc_core/composition.py
 uibc_core/cose_min.py
+uibc_core/coverage_audit.py
 uibc_core/coverage_feed.py
 uibc_core/delegation_chain.py
 uibc_core/delegator_right.py
@@ -2671,6 +2684,7 @@ uibc_core/encoding.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py
+uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py
 uibc_core/key_revocation_list.py
@@ -2680,11 +2694,13 @@ uibc_core/mcp_authz.py
 uibc_core/mcp_server.py
 uibc_core/memory.py
 uibc_core/merkle.py
+uibc_core/metamorphic.py
 uibc_core/neutral_anchor.py
 uibc_core/packet_chain.py
 uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py
+uibc_core/readout.py
 uibc_core/reason_locator.py
 uibc_core/records.py
 uibc_core/refusal_reason.py

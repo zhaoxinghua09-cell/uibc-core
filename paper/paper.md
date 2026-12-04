@@ -69,7 +69,7 @@ timestamp parsing; when they are absent the corresponding checks report
 INCONCLUSIVE rather than PASS, so the absence is visible instead of papered
 over. The code is organised in three layers -- registry (identity records),
 evidence (hash/seal construction) and gates (state machine + validators) --
-implemented across 88 modules. The CLI supports package creation, validation
+implemented across 89 modules. The CLI supports package creation, validation
 and report emission, and reads nine formats authored elsewhere (tagged SCITT/COSE
 statements, MCP authorization observations, signed revocation lists in both their
 cumulative and delta forms, key-revocation lists, receipts over A2A agent

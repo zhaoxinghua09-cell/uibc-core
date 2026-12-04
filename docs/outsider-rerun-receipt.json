@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-04T04:18:26Z",
- "tree_sha256": "591404473b81502bffbdcb47a8dbe16a13667b468296746442ce8684a5676101",
- "files_hashed": 2700,
- "content_sha256": "10c2095119851c73a52f56a492cf45c6b2c922b69b183fedff64ffc102a2ed0b",
- "content_files": 2700,
- "content_lf_sha256": "89f97892d021188ef2b64b1c8c1c2f14663399855872c36190a13c7a39a5f8e3",
+ "generated_at": "2026-12-04T04:34:45Z",
+ "tree_sha256": "32b6caef88e66fcc6c4daec019ff8b6cf8b6779fec52895e0cb06edc73cf7c60",
+ "files_hashed": 2706,
+ "content_sha256": "5b517f040a36d4f61e9a0d0a15c8d631ad04c2153c1d9dfd6be4d0324e9a912e",
+ "content_files": 2706,
+ "content_lf_sha256": "ca240b493d88c031f0ead4337cc4d3d0f880e962504945e05b3f8494c0850095",
  "delivery": "archive",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "92d2190012815ed09ff989521cf0b8dbdab23e077480fd5cb28ec2bd975df2cd",
-  "entries": 2700
+  "sha256": "3afe33d974305297930a8e3b87bffb57df4577699179351a616ec288a7320041",
+  "entries": 2706
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -323,7 +323,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -338,7 +338,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 0.6,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -352,7 +352,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.2,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -366,9 +366,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 7.1,
+   "seconds": 4.5,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 5.83s"
+   "tail": "41 passed in 3.48s"
   }
  ],
  "ok": true

@@ -1280,6 +1280,8 @@ docs/parity-d3-bracket.json
 docs/PARITY-MATRIX.md
 docs/parity-sensitivity.json
 docs/PARITY-SENSITIVITY.md
+docs/PARITY-TABLE.json
+docs/PARITY.md
 docs/PCCP-21CFR892.2055-MAPPING.md
 docs/PEER-SURVEY.md
 docs/PEERS.json
@@ -2165,6 +2167,7 @@ tests/test_parity_board.py
 tests/test_parity_calibration.py
 tests/test_parity_realrun.py
 tests/test_parity_sensitivity.py
+tests/test_parity_table.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_pre_push_hook.py
@@ -2338,6 +2341,7 @@ tools/build_decision_vectors.py
 tools/build_evidence_index.py
 tools/build_grounds_page.py
 tools/build_outside_kit.py
+tools/build_parity_table.py
 tools/build_reach_ladder_svg.py
 tools/build_reproduce.py
 tools/build_same_ruler_svg.py
@@ -2371,6 +2375,7 @@ tools/check_lab_bundle.py
 tools/check_matrix.py
 tools/check_outsider_entry.py
 tools/check_outward_receipt.py
+tools/check_parity.py
 tools/check_phrases.py
 tools/check_pins.py
 tools/check_prepush_obligations.py
@@ -2671,6 +2676,7 @@ uibc_core/memory.py
 uibc_core/merkle.py
 uibc_core/neutral_anchor.py
 uibc_core/packet_chain.py
+uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py
 uibc_core/reason_locator.py

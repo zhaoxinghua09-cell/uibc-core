@@ -1089,6 +1089,7 @@ docs/ANCHOR.md
 docs/ANCHORING.md
 docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots
+docs/ANSWER-SCHEMA.md
 docs/api-scope.md
 docs/appeals/README.md
 docs/ARCHIVE-BASELINE-0.4.2.json
@@ -2004,6 +2005,7 @@ tests/test_anchor_release.py
 tests/test_anchor_second_impl.py
 tests/test_anchor_token_names_its_subject.py
 tests/test_anchors_json_paths.py
+tests/test_answer_schema.py
 tests/test_archive_carries_its_verifier.py
 tests/test_archive_carries_verifier.py
 tests/test_archive_scope.py
@@ -2342,6 +2344,7 @@ tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_ambient.py
+tools/audit_answer_schema.py
 tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
 tools/audit_date_fields.py
@@ -2676,6 +2679,7 @@ uibc_core/agent_card_receipt.py
 uibc_core/agent_identity_code.py
 uibc_core/ambient.py
 uibc_core/anchor.py
+uibc_core/answer_schema.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
 uibc_core/authority_quorum.py

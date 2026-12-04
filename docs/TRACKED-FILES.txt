@@ -1237,6 +1237,7 @@ docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
 docs/GROUNDS.md
+docs/ID-SPACES.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
 docs/IMPLEMENTATION-STATUS.md
@@ -2122,6 +2123,7 @@ tests/test_gateway_transform.py
 tests/test_gh_api_redirect.py
 tests/test_grounds.py
 tests/test_grounds_page.py
+tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
@@ -2322,6 +2324,7 @@ tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_claims_receipts.py
 tools/audit_coverage_sources.py
+tools/audit_id_spaces.py
 tools/audit_official_bid_driver.py
 tools/audit_readout.py
 tools/audit_reasons.py
@@ -2672,6 +2675,7 @@ uibc_core/encoding.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py
+uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py
 uibc_core/key_revocation_list.py

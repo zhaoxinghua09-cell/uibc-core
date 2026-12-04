@@ -1252,6 +1252,7 @@ docs/LANDSCAPE-2026-11.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
+docs/METAMORPHIC.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
 docs/mutant-corpus.json
@@ -2147,6 +2148,7 @@ tests/test_measured_facts_are_pinned.py
 tests/test_memory.py
 tests/test_memory_fixtures.py
 tests/test_merkle_consistency.py
+tests/test_metamorphic.py
 tests/test_mutation_gate.py
 tests/test_mutation_probes.py
 tests/test_national_methods.py
@@ -2576,6 +2578,7 @@ tools/run_authority_quorum.py
 tools/run_bound_packet.py
 tools/run_conformance.py
 tools/run_decision_vectors.py
+tools/run_metamorphic.py
 tools/run_packet_chain.py
 tools/run_release_gate.py
 tools/run_thresholds.py
@@ -2685,6 +2688,7 @@ uibc_core/mcp_authz.py
 uibc_core/mcp_server.py
 uibc_core/memory.py
 uibc_core/merkle.py
+uibc_core/metamorphic.py
 uibc_core/neutral_anchor.py
 uibc_core/packet_chain.py
 uibc_core/parity_table.py

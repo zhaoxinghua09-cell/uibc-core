@@ -26,13 +26,13 @@ def test_this_repository_is_honest_today():
 
 def test_the_package_and_the_archive_are_two_different_numbers():
     v = versions_in(ROOT)
-    assert v["package"] == "0.5.8"
+    assert v["package"] == "0.5.9"
     assert v["cff"] == "0.5.5"
     assert v["package"] != v["cff"], "the split is the fact this module exists to keep honest"
 
 
 def test_the_readers_read_the_real_files():
-    assert read_project_version(ROOT / "pyproject.toml") == "0.5.8"
+    assert read_project_version(ROOT / "pyproject.toml") == "0.5.9"
     assert read_cff_version(ROOT / "CITATION.cff") == "0.5.5"
     assert read_cff_archive_mention(ROOT / "CITATION.cff") == "0.5.5"
 

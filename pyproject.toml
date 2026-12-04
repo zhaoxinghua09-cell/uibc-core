@@ -33,7 +33,7 @@ verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6"]
 # aggregation rather than sampling them. Pinned exactly: the proof receipt carries
 # a digest over the emitted scripts, and a different solver version prints them
 # differently, so "reproduces" would stop meaning anything.
-smt = ["z3-solver==4.13.0.0"]
+smt = ["z3-solver==5.4.1.0"]
 # External conformance corpus (Sankalp Gilda's AEE predicate vectors). Not a runtime
 # dependency: CI installs this extra to run the corpus harness against the
 # uibc_core.aee rail; the rail itself is stdlib-only.

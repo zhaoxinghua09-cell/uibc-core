@@ -8,16 +8,17 @@ import pathlib
 import shutil
 import tempfile
 
-from uibc_core.corpus_metamorphic import (audit, baseline, order, relabel, repeat, subset,
-                                          swap_paths, summary)
+from uibc_core.corpus_metamorphic import (alone, audit, baseline, one_case_move, order, relabel,
+                                          repeat, subset, swap_paths, summary)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def test_every_relation_holds_and_the_control_is_told_apart_from_a_relabel():
+def test_every_relation_holds_and_the_controls_are_told_apart():
     verdict, checks = audit(ROOT)
     assert verdict == "ready", [(c.name, c.reason) for c in checks if c.verdict != "pass"]
-    assert {c.name for c in checks} == {"order", "relabel", "subset", "repeat", "control:path-decides"}
+    assert {c.name for c in checks} == {"order", "relabel", "subset", "repeat", "alone",
+                                        "control:path-decides", "control:one-case-move-seen"}
 
 
 def test_the_baseline_is_the_fifty_eight_case_corpus():
@@ -86,7 +87,19 @@ def test_a_corpus_without_a_manifest_is_unknown_not_ready():
 
 
 def test_summary_reports_the_corpus_it_ran_on():
-    assert summary(ROOT) == '{"cases": 58, "controls": 1, "ok": 58, "relations": 4}'
+    assert summary(ROOT) == '{"cases": 58, "controls": 2, "ok": 58, "relations": 5}'
+
+
+def test_a_case_judged_alone_gets_the_verdict_it_got_among_neighbours():
+    ok, why = alone(ROOT)
+    assert ok, why
+    assert "FAIL" in why and "PASS" in why
+
+
+def test_a_single_case_move_is_visible_to_the_comparison():
+    ok, why = one_case_move(ROOT)
+    assert ok, why
+    assert "named it" in why
 
 
 def test_relabel_moves_nothing_even_when_ids_collide_with_paths():

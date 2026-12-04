@@ -56,14 +56,22 @@ def _manifest(root: pathlib.Path) -> dict:
     return json.loads((pathlib.Path(root) / CONF / "manifest.json").read_text(encoding="utf-8"))
 
 
-def _run(root: pathlib.Path, manifest: dict) -> list[dict]:
+def _run(root: pathlib.Path, manifest: dict, only: bool = False) -> list[dict]:
     """Run the shipped runner against a manifest, with the corpus copied as committed."""
     root = pathlib.Path(root)
     module = _load_runner(root)
     work = pathlib.Path(tempfile.mkdtemp(prefix="corpus-mm-"))
     conf = work / CONF
     conf.mkdir(parents=True)
-    shutil.copytree(root / CONF / "cases", conf / "cases")
+    if only:
+        # Copy just the packages this manifest names: a one-case corpus does not need
+        # the other 57 on disk, and copying them would make the run about the copy.
+        (conf / "cases").mkdir()
+        for case in manifest["cases"]:
+            name = case["path"].rsplit("/", 1)[-1]
+            shutil.copytree(root / CONF / "cases" / name, conf / "cases" / name)
+    else:
+        shutil.copytree(root / CONF / "cases", conf / "cases")
     (conf / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     module.CONF = str(conf)
     try:
@@ -158,8 +166,50 @@ def swap_paths(root: pathlib.Path) -> tuple[bool, str]:
         a["id"], b["id"], after.get(a["id"]), after.get(b["id"]))
 
 
-RELATIONS = (("order", order), ("relabel", relabel), ("subset", subset), ("repeat", repeat))
-CONTROLS = (("control:path-decides", swap_paths),)
+def alone(root: pathlib.Path) -> tuple[bool, str]:
+    """Every case judged in a corpus of one must get the verdict it got among 57 neighbours."""
+    manifest = _manifest(root)
+    reference = _per_id(baseline(root))
+    moved, seen = [], set()
+    for case in manifest["cases"]:
+        single = {"cases": [case]}
+        got = _per_id(_run(root, single, only=True))
+        seen.add(got.get(case["id"]))
+        if got.get(case["id"]) != reference.get(case["id"]):
+            moved.append("%s %s->%s" % (case["id"], reference.get(case["id"]), got.get(case["id"])))
+    if moved:
+        return False, "judged alone, %d case(s) moved: %s" % (len(moved), ", ".join(moved[:6]))
+    return True, "%d cases judged alone agree with the corpus verdict (verdicts seen: %s)" % (
+        len(manifest["cases"]), ", ".join(sorted(v for v in seen if v)))
+
+
+def one_case_move(root: pathlib.Path) -> tuple[bool, str]:
+    """The comparison must see a single case move; otherwise `alone` is blind."""
+    manifest = _manifest(root)
+    reference = _per_id(baseline(root))
+    pair = None
+    for i, a in enumerate(manifest["cases"]):
+        for b in manifest["cases"][i + 1:]:
+            if reference.get(a["id"]) != reference.get(b["id"]):
+                pair = (a, b)
+                break
+        if pair:
+            break
+    if pair is None:
+        return False, "no two cases disagree, so a single move cannot be made visible"
+    a, b = pair
+    edited = dict(reference)
+    edited[a["id"]] = reference[b["id"]]
+    held, why = _compare(reference, edited, "one-case drift")
+    if held:
+        return False, "a %s -> %s move went unseen: %s" % (a["id"], reference[b["id"]], why)
+    return True, "case %s moved %s -> %s and the comparison named it" % (
+        a["id"], reference[a["id"]], reference[b["id"]])
+
+
+RELATIONS = (("order", order), ("relabel", relabel), ("subset", subset), ("repeat", repeat),
+             ("alone", alone))
+CONTROLS = (("control:path-decides", swap_paths), ("control:one-case-move-seen", one_case_move))
 
 
 def audit(root: pathlib.Path) -> tuple[str, list[Check]]:

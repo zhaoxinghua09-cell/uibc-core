@@ -1155,6 +1155,7 @@ docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/COVERAGE-LEDGER.md
 docs/COVERAGE-MANIFEST-RECONCILE.md
 docs/COVERAGE-SOURCES.md
+docs/COVERAGE-UNCOVERED-RECONCILE.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
 docs/CROSSWALK-AER1.md
@@ -2098,6 +2099,7 @@ tests/test_coverage_audit.py
 tests/test_coverage_feed.py
 tests/test_coverage_manifest_reconcile.py
 tests/test_coverage_oracle.py
+tests/test_coverage_uncovered_reconcile.py
 tests/test_created_at_required.py
 tests/test_cross_lang_mutant_sweep.py
 tests/test_cross_sink.py
@@ -2382,6 +2384,7 @@ tools/audit_cli_exit.py
 tools/audit_code_list_normalize.py
 tools/audit_coverage_manifest_reconcile.py
 tools/audit_coverage_sources.py
+tools/audit_coverage_uncovered_reconcile.py
 tools/audit_date_fields.py
 tools/audit_expected_reconcile.py
 tools/audit_id_spaces.py
@@ -2747,6 +2750,7 @@ uibc_core/cose_min.py
 uibc_core/coverage_audit.py
 uibc_core/coverage_feed.py
 uibc_core/coverage_manifest_reconcile.py
+uibc_core/coverage_uncovered_reconcile.py
 uibc_core/date_fields.py
 uibc_core/delegation_chain.py
 uibc_core/delegator_right.py

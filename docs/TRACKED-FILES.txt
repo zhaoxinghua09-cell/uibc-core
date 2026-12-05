@@ -1114,6 +1114,7 @@ docs/BINARY-PROTOCOL.md
 docs/BINDING.md
 docs/BOUND-PACKET.md
 docs/BUS_FACTOR.md
+docs/BASIS-REGISTRY-RECONCILE.md
 docs/CAL-DATE.md
 docs/CASE-DESCRIPTION-RECONCILE.md
 docs/CASE-DIGEST.md
@@ -2052,6 +2053,7 @@ tests/test_axis_snapshot.py
 tests/test_axis_thin_audit.py
 tests/test_base_image_pin.py
 tests/test_basis.py
+tests/test_basis_registry_reconcile.py
 tests/test_bid_address.py
 tests/test_bid_address_rule.py
 tests/test_bid_binary.py
@@ -2399,6 +2401,7 @@ tools/attest.py
 tools/attest_frozen_release.py
 tools/audit_ambient.py
 tools/audit_answer_schema.py
+tools/audit_basis_registry_reconcile.py
 tools/audit_case_description_reconcile.py
 tools/audit_case_digest.py
 tools/audit_claims_receipts.py
@@ -2763,6 +2766,7 @@ uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
 uibc_core/authority_quorum.py
 uibc_core/basis.py
+uibc_core/basis_registry_reconcile.py
 uibc_core/bid_address.py
 uibc_core/bid_binary.py
 uibc_core/bid_protocol.py

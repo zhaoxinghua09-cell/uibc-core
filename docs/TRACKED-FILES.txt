@@ -1237,6 +1237,7 @@ docs/ORACLE-GROUNDS-RECONCILE.md
 docs/ORACLE-KEY-DERIVATION-RECONCILE.md
 docs/ORACLE-KEYS-RECONCILE.md
 docs/ORACLE-INPUT-RECONCILE.md
+docs/ORACLE-README-RECONCILE.md
 docs/ORACLE-VOCAB-RECONCILE.md
 docs/OUTSIDE-KIT.md
 docs/OUTSIDER-AUDIT.md
@@ -2217,6 +2218,7 @@ tests/test_oracle_grounds_reconcile.py
 tests/test_oracle_key_derivation_reconcile.py
 tests/test_oracle_keys_reconcile.py
 tests/test_oracle_input_reconcile.py
+tests/test_oracle_readme_reconcile.py
 tests/test_oracle_vocab_reconcile.py
 tests/test_oracle_reproducible.py
 tests/test_ots_container.py
@@ -2420,6 +2422,7 @@ tools/audit_oracle_grounds_reconcile.py
 tools/audit_oracle_key_derivation_reconcile.py
 tools/audit_oracle_keys_reconcile.py
 tools/audit_oracle_input_reconcile.py
+tools/audit_oracle_readme_reconcile.py
 tools/audit_oracle_vocab_reconcile.py
 tools/audit_parity_recompute.py
 tools/audit_readout.py
@@ -2815,6 +2818,7 @@ uibc_core/oracle_grounds_reconcile.py
 uibc_core/oracle_key_derivation_reconcile.py
 uibc_core/oracle_keys_reconcile.py
 uibc_core/oracle_input_reconcile.py
+uibc_core/oracle_readme_reconcile.py
 uibc_core/oracle_vocab_reconcile.py
 uibc_core/packet_chain.py
 uibc_core/parity_recompute.py

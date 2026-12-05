@@ -31,9 +31,10 @@ just cannot be rebuilt, which is the thing worth not doing.
 3. Compare the overall verdict, and the first failing check id for reject cases,
    with `expected.json`.
 
-`kind` is `accept` (must not be rejected) or `reject` (must be rejected at the
-named check). A verifier that rejects everything passes every reject case and
-fails every accept case, which is why both halves are here.
+`kind` is `accept` (must not be rejected), `reject` (must be rejected at the
+named check), or `reject-or-accept` (either outcome, matching its verdict and
+first-fail fields). A verifier that rejects everything passes every reject case
+and fails every accept case, which is why both halves are here.
 
 ## The three checks a package cannot carry
 

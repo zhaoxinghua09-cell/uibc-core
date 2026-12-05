@@ -1238,6 +1238,7 @@ docs/ORACLE-KEY-DERIVATION-RECONCILE.md
 docs/ORACLE-KEYS-RECONCILE.md
 docs/ORACLE-INPUT-RECONCILE.md
 docs/ORACLE-VOCAB-RECONCILE.md
+docs/SOURCE-CHECK-TITLE-RECONCILE.md
 docs/OUTSIDE-KIT.md
 docs/OUTSIDER-AUDIT.md
 docs/OUTSIDER-BOARD.html
@@ -2306,6 +2307,7 @@ tests/test_settlement_boundary.py
 tests/test_single_case_repeat.py
 tests/test_sm2.py
 tests/test_sources.py
+tests/test_source_check_title_reconcile.py
 tests/test_state_collapse.py
 tests/test_status_page.py
 tests/test_stranger_competitor_check.py
@@ -2431,6 +2433,7 @@ tools/audit_row_note_reconcile.py
 tools/audit_row_ok_reconcile.py
 tools/audit_sealed_release.py
 tools/audit_single_case_repeat.py
+tools/audit_source_check_title_reconcile.py
 tools/audit_verdict_reconcile.py
 tools/axis_registry.py
 tools/axis_rule.py
@@ -2841,6 +2844,7 @@ uibc_core/signing.py
 uibc_core/single_case_repeat.py
 uibc_core/sm2.py
 uibc_core/status_list.py
+uibc_core/source_check_title_reconcile.py
 uibc_core/thresholds.py
 uibc_core/tlog.py
 uibc_core/translog.py

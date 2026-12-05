@@ -1234,6 +1234,7 @@ docs/ONE-PAGER.html
 docs/ORACLE.md
 docs/ORACLE-EXPECTED-RECONCILE.md
 docs/ORACLE-GROUNDS-RECONCILE.md
+docs/ORACLE-KEY-DERIVATION-RECONCILE.md
 docs/ORACLE-KEYS-RECONCILE.md
 docs/ORACLE-INPUT-RECONCILE.md
 docs/ORACLE-VOCAB-RECONCILE.md
@@ -2213,6 +2214,7 @@ tests/test_nostr_anchor.py
 tests/test_oracle.py
 tests/test_oracle_expected_reconcile.py
 tests/test_oracle_grounds_reconcile.py
+tests/test_oracle_key_derivation_reconcile.py
 tests/test_oracle_keys_reconcile.py
 tests/test_oracle_input_reconcile.py
 tests/test_oracle_vocab_reconcile.py
@@ -2415,6 +2417,7 @@ tools/audit_manifest_scope.py
 tools/audit_official_bid_driver.py
 tools/audit_oracle_expected_reconcile.py
 tools/audit_oracle_grounds_reconcile.py
+tools/audit_oracle_key_derivation_reconcile.py
 tools/audit_oracle_keys_reconcile.py
 tools/audit_oracle_input_reconcile.py
 tools/audit_oracle_vocab_reconcile.py
@@ -2809,6 +2812,7 @@ uibc_core/metamorphic.py
 uibc_core/neutral_anchor.py
 uibc_core/oracle_expected_reconcile.py
 uibc_core/oracle_grounds_reconcile.py
+uibc_core/oracle_key_derivation_reconcile.py
 uibc_core/oracle_keys_reconcile.py
 uibc_core/oracle_input_reconcile.py
 uibc_core/oracle_vocab_reconcile.py

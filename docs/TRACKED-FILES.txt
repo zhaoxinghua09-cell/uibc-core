@@ -840,8 +840,8 @@ conformance/oracle/cases/accept-typed-evidence/lifecycle.json
 conformance/oracle/cases/accept-typed-evidence/manifest.json
 conformance/oracle/cases/accept-typed-evidence/signatures/seal.json
 conformance/oracle/cases/accept-unicode-names/evidence/.lock
-conformance/oracle/cases/accept-unicode-names/evidence/files/accept-unicode-names-r茅sum茅.md
-conformance/oracle/cases/accept-unicode-names/evidence/files/accept-unicode-names-杩愯鏃ュ織.txt
+conformance/oracle/cases/accept-unicode-names/evidence/files/accept-unicode-names-résumé.md
+conformance/oracle/cases/accept-unicode-names/evidence/files/accept-unicode-names-运行日志.txt
 conformance/oracle/cases/accept-unicode-names/evidence/index.json
 conformance/oracle/cases/accept-unicode-names/identity.json
 conformance/oracle/cases/accept-unicode-names/lifecycle.json
@@ -1219,7 +1219,7 @@ docs/INVITE-ONE-PAGE.md
 docs/KNOWN-LIMITS.md
 docs/LAB-PROTOCOL.md
 docs/LANDSCAPE-2026-11.md
-docs/LGD-MedAI_闂搴斿鎵嬪唽.md
+docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
 docs/MANIFEST-EXPECT-RECONCILE.md

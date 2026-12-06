@@ -77,6 +77,82 @@ def gzip_mtime(path: pathlib.Path):
     return datetime.datetime.fromtimestamp(secs, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _crlf_only(files: list[pathlib.Path], names: list[str]):
+    """If every differing member is the same text with different newlines, return
+    (names, CR count per build). Otherwise None.
+
+    The test is cross-build equality after removing CR, not 'this file happens to
+    contain CR' - a member with no CR at all trivially passes the second and would
+    let a real change be reported as formatting.
+    """
+    if not all(zipfile.is_zipfile(f) for f in files):
+        return None
+    counts = []
+    for f in files:
+        with zipfile.ZipFile(f) as z:
+            counts.append(sum(z.read(n).count(b"\r") for n in names))
+    for n in names:
+        normalised = set()
+        for f in files:
+            with zipfile.ZipFile(f) as z:
+                normalised.add(z.read(n).replace(b"\r\n", b"\n"))
+        if len(normalised) != 1:
+            return None
+    return (names, counts)
+
+
+def normalize_wheel(path: pathlib.Path) -> bool:
+    """Rewrite a wheel with LF in its metadata and a RECORD that matches.
+
+    Setuptools writes METADATA in text mode, so on Windows every line gets a CR
+    (688 of them here) and the wheel grows by ~160 compressed bytes even though
+    the code inside is identical member for member. Normalising means: strip CR
+    from dist-info text files, recompute their RECORD lines, and rewrite the zip
+    keeping member order, names, timestamps, modes and compression types.
+    """
+    if not zipfile.is_zipfile(path):
+        return False
+    with zipfile.ZipFile(path) as z:
+        infos = z.infolist()
+        data = {i.filename: z.read(i.filename) for i in infos}
+    record_name = next((n for n in data if n.endswith(".dist-info/RECORD")), None)
+    if record_name is None:
+        return False
+    changed = False
+    for n in list(data):
+        if ".dist-info/" in n and n != record_name and b"\r\n" in data[n]:
+            data[n] = data[n].replace(b"\r\n", b"\n")
+            changed = True
+    del changed  # even with nothing to strip, both sides must leave through this writer
+    lines = data[record_name].decode("utf-8").replace("\r\n", "\n").splitlines()
+    out = []
+    for line in lines:
+        parts = line.split(",")
+        if len(parts) >= 2 and parts[0] in data and parts[0] != record_name:
+            digest = hashlib.sha256(data[parts[0]]).digest()
+            b64 = __import__("base64").urlsafe_b64encode(digest).rstrip(b"=").decode()
+            out.append("%s,sha256=%s,%d" % (parts[0], b64, len(data[parts[0]])))
+        else:
+            out.append(line)
+    data[record_name] = ("\n".join(out) + "\n").encode("utf-8")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for info in infos:
+            new = zipfile.ZipInfo(info.filename, info.date_time)
+            new.compress_type = info.compress_type
+            new.external_attr = info.external_attr
+            # the zip records which OS made the entry and its permission bits; a
+            # Windows build says "dos" and 0o40777 where a Linux build says "unix"
+            # and 0o40755. Neither describes the file, so pin both.
+            new.create_system = 3
+            new.external_attr = (0o40755 << 16) | 0x10 if info.is_dir() else (0o100644 << 16)
+            new.comment = info.comment
+            z.writestr(new, data[info.filename])
+    path.write_bytes(buf.getvalue())
+    return True
+
+
 def tar_meta(path: pathlib.Path):
     """name -> (mtime, mode, uid, gid) as the archive records it, for a .tar.gz."""
     try:
@@ -110,7 +186,18 @@ def normalize_sdist(path: pathlib.Path, epoch: int = 0) -> bool:
     if not tarfile.is_tarfile(path):
         return False
     with tarfile.open(path) as t:
-        members = [(m, t.extractfile(m).read() if m.isfile() else None) for m in t.getmembers()]
+        members = []
+        for m in t.getmembers():
+            blob = t.extractfile(m).read() if m.isfile() else None
+            # PKG-INFO, setup.cfg and egg-info files are written by setuptools in text
+            # mode: on Windows every line gets a CR. Source files are left alone.
+            parent = m.name.rsplit("/", 1)[0] if "/" in m.name else ""
+            generated = (m.name.endswith("/PKG-INFO") or m.name.endswith("/setup.cfg")
+                         or parent.endswith(".egg-info") or parent.endswith(".dist-info"))
+            if blob is not None and generated and b"\r\n" in blob:
+                blob = blob.replace(b"\r\n", b"\n")
+                m.size = len(blob)
+            members.append((m, blob))
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as out:
         for m, data in members:
@@ -119,6 +206,11 @@ def normalize_sdist(path: pathlib.Path, epoch: int = 0) -> bool:
             # leaves the old time in the extended header and the archive still differs
             for key in ("mtime", "atime", "ctime"):
                 m.pax_headers.pop(key, None)
+            # whoever built it: a Windows build writes uid 0 / mode 0777 / no names,
+            # a Linux build writes 1234 / 0755 / "user". Pin the shape of the header.
+            m.mode = 0o755 if m.isdir() else 0o644
+            m.uid = m.gid = 0
+            m.uname = m.gname = ""
             if data is None:
                 out.addfile(m)
             else:
@@ -182,6 +274,13 @@ def diagnose(files: list[pathlib.Path]) -> tuple[str, str]:
         return "member-list-differs", "only in first: %s ; only in second: %s" % (only_a, only_b)
     changed = [n for n in sorted(names[0]) if len({m[n] for m in sets}) > 1]
     if changed:
+        # same text, different line endings: name the cause instead of dumping bytes
+        cr = _crlf_only(files, changed)
+        if cr:
+            return "line-endings-differ", (
+                "members whose bytes differ are identical once CR is removed: %s (CR bytes per build: %s). "
+                "A writer on this platform opened the file in text mode - the content is the same, the "
+                "newline is not." % (cr[0][0] if isinstance(cr[0], list) else cr[0], cr[1]))
         return "member-content-differs", "members whose bytes differ: %s" % changed[:10]
     return "zip-metadata-only", ("every member is byte-identical (%d members); the difference is the "
                                  "archive's own timestamps/attributes" % len(names[0]))
@@ -300,7 +399,9 @@ def main(argv: list[str] | None = None) -> int:
                 for p in sorted(c.iterdir()):
                     if not p.is_file():
                         continue
-                    if tarfile.is_tarfile(p) and normalize_sdist(p):
+                    if zipfile.is_zipfile(p) and normalize_wheel(p):
+                        changed.append(p.name + " (CR stripped from dist-info, RECORD recomputed)")
+                    elif tarfile.is_tarfile(p) and normalize_sdist(p):
                         changed.append(p.name + " (tar member mtimes + gzip header pinned)")
                     elif normalize_gzip_mtime(p):
                         changed.append(p.name + " (gzip header pinned)")

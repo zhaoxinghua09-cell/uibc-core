@@ -12,7 +12,7 @@ Each row is looked up in the file it came from when this page is built. A row co
 | one changed byte, six mutants | 6 of 6 rejected | sigstore 6 of 6 rejected | tie | yes |
 | refuses with the network gone | refuses offline | sigstore cannot judge offline (TUFError) | ours | yes |
 | identity witness | publisher not verified; owner is a declared string | identity field is load-bearing (wrong repo fails) | theirs | yes |
-| rebuild the same bytes | as built: no. wheel identical (354,855 B) but sdist leaks 844 member mtimes + gzip header; pinning them makes both builds byte-identical | no competitor reading: we did not build sigstore/c2pa/in-toto from source | no-comparison | no |
+| rebuild the same bytes | Linux 3.12 + Windows 3.13, same commit: wheel and sdist identical only after canonicalising header metadata (CR in dist-info, timestamps, uid/mode) | no competitor reading: we did not build sigstore/c2pa/in-toto from source | no-comparison | no |
 
 ## The tally
 
@@ -48,7 +48,7 @@ One axis: `offline refusal`. On a machine with no network our verifier still say
 - `one changed byte, six mutants` - python3 tools/tamper_matrix.py --artifact <file> --verify <cmd> --write   (per ecosystem; compare: docs/TAMPER-ACROSS-ECOSYSTEMS.md)
 - `refuses with the network gone` - python3 tools/offline_probe.py --spec docs/offline-refusal-spec.json
 - `identity witness` - python3 tools/identity_witness.py --spec docs/identity-witness-spec.json
-- `rebuild the same bytes` - python3 tools/repro_build.py --source . --builds 2 --normalize --write
+- `rebuild the same bytes` - python3 tools/repro_build.py --compare <linux-dir> <windows-dir> --normalize --write
 
 ## What this page does not say
 

@@ -4,8 +4,8 @@ Two builds of the same tree, `SOURCE_DATE_EPOCH=0`, `PYTHONHASHSEED=0`, `TZ=UTC`
 
 | artefact | bytes | identical | what differs |
 |---|---|---|---|
-| uibc_core-0.5.9-py3-none-any.whl | 354855 | yes | - |
-| uibc_core-0.5.9.tar.gz | 6268404 | **no** | tar-member-metadata |
+| uibc_core-0.5.9-py3-none-any.whl | 354855 | **no** | member-content-differs |
+| uibc_core-0.5.9.tar.gz | 6232490 | **no** | tar-member-metadata |
 
 ## Verdict
 
@@ -17,8 +17,8 @@ Before touching anything the verdict was **NOT_REPRODUCIBLE**. After rebuilding 
 
 | artefact | identical | sha256 (both builds) |
 |---|---|---|
-| uibc_core-0.5.9-py3-none-any.whl | yes | `a4ba2d71eac24ce0` |
-| uibc_core-0.5.9.tar.gz | yes | `193d13a2554e384a` |
+| uibc_core-0.5.9-py3-none-any.whl | yes | `4d4ffd272e4aa3ec` |
+| uibc_core-0.5.9.tar.gz | yes | `1283c86c3ca0cfdc` |
 
 So the gap is not in the code: the same source, built twice, differs only in timestamps written into archive headers, and pinning them makes the two builds byte-identical.
 

@@ -221,7 +221,7 @@
     {
       "axis": "rebuild the same bytes",
       "ours": {
-        "claim": "as built: no. wheel identical (354,855 B) but sdist leaks 844 member mtimes + gzip header; pinning them makes both builds byte-identical",
+        "claim": "Linux 3.12 + Windows 3.13, same commit: wheel and sdist identical only after canonicalising header metadata (CR in dist-info, timestamps, uid/mode)",
         "ref": {
           "file": "docs/repro-build.json",
           "pointer": "verdict_raw"
@@ -240,8 +240,8 @@
       "leader": "no-comparison",
       "shown": "no-comparison",
       "checked": false,
-      "reproduce": "python3 tools/repro_build.py --source . --builds 2 --normalize --write",
-      "why": "the wheel pip installs was already reproducible; the sdist was not, for timestamp reasons only"
+      "reproduce": "python3 tools/repro_build.py --compare <linux-dir> <windows-dir> --normalize --write",
+      "why": "two machines now, not two builds on one; the difference is metadata written by the build, not code"
     }
   ],
   "counts": {

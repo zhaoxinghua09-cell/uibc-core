@@ -12,6 +12,7 @@ network agrees is not a rule.
 """
 import unittest
 
+from uibc_core import did
 from uibc_core.did import (
     MAX_DOCUMENT_BYTES,
     DIDError,
@@ -77,11 +78,17 @@ class TestRedirectDowngradeIsRefused(unittest.TestCase):
     def test_https_to_https_redirect_is_allowed(self):
         # urllib resolves a relative Location before calling this handler, so a
         # hop that stays on https and stays public must go through untouched.
+        # The resolver is replaced: the hop is also DNS-checked, and a unit test
+        # must not depend on what example.com answers today.
+        import socket
         import urllib.request
+        from unittest import mock
 
+        public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
         base = urllib.request.Request("https://example.com/.well-known/did.json")
-        redirect = _NoDowngradeRedirect().redirect_request(
-            base, None, 302, "Found", {}, "https://example.com/other/did.json")
+        with mock.patch.object(did.socket, "getaddrinfo", return_value=public):
+            redirect = _NoDowngradeRedirect().redirect_request(
+                base, None, 302, "Found", {}, "https://example.com/other/did.json")
         self.assertIsNotNone(redirect)
         self.assertTrue(redirect.get_full_url().startswith("https://"))
 

@@ -2160,6 +2160,7 @@ tests/test_did.py
 tests/test_did_bid.py
 tests/test_did_cn.py
 tests/test_did_cn_live_form.py
+tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_peer.py
 tests/test_did_web_hardening.py

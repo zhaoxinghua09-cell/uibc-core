@@ -129,7 +129,7 @@ def main():
             try:
                 check_workflow(v["steps"], ver, v["merkle_root"])
                 mine = "valid"
-            except Reject as e:
+            except Reject:
                 mine = "invalid"
             good = mine == want
             sub_ok += good

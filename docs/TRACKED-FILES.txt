@@ -2400,6 +2400,14 @@ tools/_mini_cose.py
 tools/accel_benchmark.py
 tools/admit_package.py
 tools/aep_to_uibc.py
+tools/aer1-verify/README.md
+tools/aer1-verify/aer1_chain.py
+tools/aer1-verify/aer1_extra7.py
+tools/aer1-verify/aer1_idanchor.py
+tools/aer1-verify/aer1_merkle.py
+tools/aer1-verify/aer1_misc.py
+tools/aer1-verify/aer1_verify.py
+tools/aer1-verify/aer1_verify_v2.py
 tools/aer1_corpus_matrix.py
 tools/aer1_crosswalk.py
 tools/aer1_interop_demo.py

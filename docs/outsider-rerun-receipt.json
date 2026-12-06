@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-06T12:09:55Z",
- "tree_sha256": "84667474793c958a99dbd43bf451a91fd166d1412715ec0eb7f4ad9fb6acccfd",
- "files_hashed": 2903,
- "content_sha256": "26f84f9856fae2abf38b5656cc6fcfecc38f2b52d00ccc5953870c0e36374a36",
- "content_files": 2903,
- "content_lf_sha256": "dff869d0640d72aff2bd538ad210e80a688323c6523da7f76d121dc4e862bd9d",
+ "generated_at": "2026-12-06T12:52:29Z",
+ "tree_sha256": "5c1e644cd42b9372af6a943a6e5a7e851843194a1c2262d1f2aec4f7ec878983",
+ "files_hashed": 2911,
+ "content_sha256": "e20fe57f92caa4f30227fcc0cecaacd6604f9ff08afbda628ff6df536b2a6711",
+ "content_files": 2911,
+ "content_lf_sha256": "1bdcf5516566983761b5749f028505939638ef2d43a19ba88cd6cc73fbaa9002",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "f03f03386719d1ca0ca60d3fe722abab81db09a86ef5c4e629bcef35e42a974c",
-  "entries": 2903
+  "sha256": "15e5dcb31ec46549001a3465ae1d062e7dc3edecbf26ce53b77b077f6a86bf0d",
+  "entries": 2911
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -386,7 +386,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -401,7 +401,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 1.6,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -415,7 +415,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.3,
+   "seconds": 0.4,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -429,9 +429,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 33.4,
+   "seconds": 41.0,
    "stdout_sha256": "2dc637a68239e35e937c55e2a5e71f1f021dae4e4a708801257cda0bb4d61f06",
-   "tail": "41 passed, 2 warnings in 7.58s"
+   "tail": "41 passed, 2 warnings in 10.96s"
   }
  ],
  "ok": true

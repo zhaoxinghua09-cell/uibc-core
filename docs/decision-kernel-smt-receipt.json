@@ -1,0 +1,128 @@
+{
+ "schema": "uibc-decision-kernel-smt/1",
+ "proved_at": "2026-12-03T20:30:43Z",
+ "z3": "4.13.0",
+ "python": "3.13.18",
+ "properties_proved": 17,
+ "controls_refuted": 1,
+ "vectors_modelled": 45,
+ "vectors_excluded": 14,
+ "vector_disagreements": [],
+ "scripts_rechecked": 17,
+ "scripts_that_did_not_reprove": [],
+ "scripts_digest": "705bf4298f567350e9e1acd236edb3029813450decb58c76eab2d1086b0fe3a5",
+ "results": [
+  {
+   "name": "no_pass_without_a_positive_bound",
+   "result": "proved",
+   "why": "the kernel raises on a non-positive bound, so it never yields PASS under one",
+   "counterexample": null
+  },
+  {
+   "name": "pass_means_answered",
+   "result": "proved",
+   "why": "an unanswered link is never read as fresh",
+   "counterexample": null
+  },
+  {
+   "name": "pass_means_not_dated_after_the_decision",
+   "result": "proved",
+   "why": "a clock disagreement is unresolved, not fresh",
+   "counterexample": null
+  },
+  {
+   "name": "pass_means_within_the_bound",
+   "result": "proved",
+   "why": "the bound is an upper limit, not advice",
+   "counterexample": null
+  },
+  {
+   "name": "boundary_at_the_bound_is_pass",
+   "result": "proved",
+   "why": "exactly at the bound passes; the comparison is strict on the far side",
+   "counterexample": null
+  },
+  {
+   "name": "boundary_one_second_over_fails",
+   "result": "proved",
+   "why": "one second past the bound fails, so vectors cannot drift by a second",
+   "counterexample": null
+  },
+  {
+   "name": "boundary_one_second_early_is_unresolved",
+   "result": "proved",
+   "why": "an answer dated after the decision is not a pass",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_pass_requires_every_link_pass_n1",
+   "result": "proved",
+   "why": "a PASS overall means every link passed, not most of them",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_fail_iff_some_link_fails_n1",
+   "result": "proved",
+   "why": "FAIL is decided by the worst link, in both directions",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_max_n1",
+   "result": "proved",
+   "why": "the aggregate is a maximum over the links, so no link can be averaged away",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_pass_requires_every_link_pass_n2",
+   "result": "proved",
+   "why": "a PASS overall means every link passed, not most of them",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_fail_iff_some_link_fails_n2",
+   "result": "proved",
+   "why": "FAIL is decided by the worst link, in both directions",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_max_n2",
+   "result": "proved",
+   "why": "the aggregate is a maximum over the links, so no link can be averaged away",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_pass_requires_every_link_pass_n3",
+   "result": "proved",
+   "why": "a PASS overall means every link passed, not most of them",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_fail_iff_some_link_fails_n3",
+   "result": "proved",
+   "why": "FAIL is decided by the worst link, in both directions",
+   "counterexample": null
+  },
+  {
+   "name": "aggregate_max_n3",
+   "result": "proved",
+   "why": "the aggregate is a maximum over the links, so no link can be averaged away",
+   "counterexample": null
+  },
+  {
+   "name": "refusal_iff_not_pass",
+   "result": "proved",
+   "why": "an action executes only when every link passed at the commit instant",
+   "counterexample": null
+  },
+  {
+   "name": "control_inconclusive_can_be_read_as_pass",
+   "result": "refuted",
+   "why": "must be refuted: an answer dated after the decision cannot pass",
+   "counterexample": {
+    "present": "False",
+    "age": "-1"
+   },
+   "control": true
+  }
+ ]
+}

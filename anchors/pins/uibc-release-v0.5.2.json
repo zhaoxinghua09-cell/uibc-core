@@ -1,0 +1,22 @@
+{
+  "kind": "uibc-release-pin-v0",
+  "tag": "v0.5.2",
+  "frozen_at": "2026-11-24T23:52:41Z",
+  "measured": "gh api repos/zhaoxinghua09-cell/uibc-core/releases (full list, drafts included) on 2026-12-03; digests read from the asset API, not from page text",
+  "why": "Retroactive repo pin written 2026-12-03 by the seats: this tag carried no pin of any kind, so a release rewritten after publication could not have been told apart from the one published. This file records the asset set and digests the release serves today. It does not attest the bytes at first publication - those were not measured then and cannot be recovered now.",
+  "assets": [
+    {
+      "name": "uibc-conformance-0.5.2.zip",
+      "bytes": 312641,
+      "sha256": "917f8732a5a497a5e7085b09d6152a52a341b8935934d9d9b5c087ca5b1d0d2f"
+    }
+  ],
+  "excluded": [
+    "uibc-release-pin.json"
+  ],
+  "notes": [
+    "draft=False, prerelease=False, published_at=2026-11-24T23:52:41Z",
+    "1 assets",
+    "pinned retroactively: drift detection starts 2026-12-03; no claim about 2026-11 bytes"
+  ]
+}

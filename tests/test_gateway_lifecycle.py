@@ -232,6 +232,25 @@ class GatewayEnforcementTests(unittest.TestCase):
         self.assertEqual(len(payload["traceId"]), 32)
         self.assertEqual(payload["traceId"], payload["traceId"].lower())
 
+    def test_24a_hostile_trace_id_is_replaced_not_echoed(self):
+        # The id goes back in X-AUIB-Trace-Id, so a value that could split a
+        # header is dropped whole and replaced, not stripped: a quietly
+        # rewritten id the caller never sent is worse than a fresh one.
+        from adapters.a2a.server import clean_trace_id
+        for hostile in ("evil\r\nX-Injected: pwn", "a b", "", "x" * 129,
+                        "trace;drop", "trace\u0007"):
+            self.assertEqual(len(clean_trace_id(hostile)), 32, repr(hostile))
+        self.assertEqual(clean_trace_id("trace-from-upstream-0001"),
+                         "trace-from-upstream-0001")
+
+    def test_24b_over_long_trace_id_replaced_end_to_end(self):
+        status, payload, headers = self._post(
+            "uibc/verify", {"package": "good.uibc", "agent": self.agent_id},
+            trace="t" * 129)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(payload["traceId"]), 32)
+        self.assertEqual(headers.get("X-AUIB-Trace-Id"), payload["traceId"])
+
     def test_25_discover_returns_only_enabled_agents(self):
         self.adapter.lifecycle.suspend(self.agent_id, reason="hidden")
         payload = self.adapter.dispatch("gateway/discover", {"q": "verify"})

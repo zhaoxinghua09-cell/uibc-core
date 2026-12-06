@@ -20,7 +20,7 @@ from .verify import verify
 from . import verify as verify_mod
 from . import lifecycle
 from . import did as did_mod
-from . import SPEC_VERSION, __version__
+from . import SPEC_VERSION, VERIFIER_ID, __version__
 
 REQUIRED = ["manifest.json", "identity.json", "lifecycle.json", "evidence/index.json"]
 
@@ -77,15 +77,57 @@ def cmd_init(args):
         sys.exit(f"error: {pkg} already exists")
     os.makedirs(os.path.join(pkg, "evidence", "files"), exist_ok=True)
     for f in REQUIRED:
-        _write(os.path.join(pkg, f), {"_note": f"TODO: run 'uibc register' / add evidence", "schema": SPEC_VERSION})
+        _write(os.path.join(pkg, f), {"_note": "TODO: run 'uibc register' / add evidence", "schema": SPEC_VERSION})
     _write(os.path.join(pkg, "evidence", "index.json"), {"entries": []})
     print(f"initialized package skeleton at {pkg}")
     print(f"next: uibc register {pkg} --agent-id <id> --owner <owner>")
 
 
+MAX_AGENT_ID_LENGTH = 128
+
+# Characters that make two different identifiers look the same, or take an
+# identifier somewhere other than where it is displayed. Measured 2026-11-24
+# (harness s07, G3): `register` accepted the empty string, a control character
+# and a bidi override as agent ids, each of which then became the actor name in
+# a signed lifecycle event.
+_BIDI_CONTROLS = frozenset("\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
+                           "\u2066\u2067\u2068\u2069\ufeff")
+
+
+def agent_id_error(agent_id):
+    """Return a reason the id is unusable, or None.
+
+    An identifier is written into identity.json, manifest.json and the first
+    lifecycle event, and it is what a verifier compares against. A value that is
+    invisible, empty or renders as a different string is not a stricter check
+    that is missing -- it is a different object being named.
+    """
+    if not isinstance(agent_id, str):
+        return "agent id must be a string, got %r" % (type(agent_id).__name__,)
+    if not agent_id:
+        return "agent id must not be empty"
+    if len(agent_id) > MAX_AGENT_ID_LENGTH:
+        return "agent id is %d characters, limit is %d" % (len(agent_id), MAX_AGENT_ID_LENGTH)
+    for ch in agent_id:
+        if ord(ch) < 0x20 or ord(ch) == 0x7f:
+            return "agent id contains a control character U+%04X" % ord(ch)
+        if 0x7f < ord(ch) < 0xa0:
+            return "agent id contains a control character U+%04X" % ord(ch)
+        if ch in _BIDI_CONTROLS:
+            return "agent id contains a bidirection control U+%04X" % ord(ch)
+        if ch.isspace() and ch != " ":
+            return "agent id contains whitespace U+%04X" % ord(ch)
+    if agent_id != agent_id.strip() or "  " in agent_id:
+        return "agent id has leading, trailing or repeated spaces"
+    return None
+
+
 def cmd_register(args):
     pkg = os.path.abspath(args.path)
     agent_id = args.agent_id
+    reason = agent_id_error(agent_id)
+    if reason:
+        raise SystemExit("error: %s" % reason)
     now = _now()
     reg_event = {
         "event_id": _uuid(),
@@ -104,11 +146,33 @@ def cmd_register(args):
     # write time rather than let a typo become a verification failure later.
     if getattr(args, "did", None):
         method, _ = did_mod.parse(args.did)
-        if method not in did_mod.SUPPORTED_METHODS:
+        from . import did_cn
+        if method not in did_mod.SUPPORTED_METHODS and method not in did_cn.METHODS:
             raise SystemExit(
                 "error: did:%s has no public resolution rule in this build "
                 "(supported: %s)"
-                % (method, ", ".join("did:" + m for m in did_mod.SUPPORTED_METHODS)))
+                % (method, ", ".join(
+                    "did:" + m for m in did_mod.SUPPORTED_METHODS + did_cn.METHODS)))
+        if method in did_cn.METHODS:
+            lvl = did_cn.level(args.did)
+            if lvl != "registry":
+                raise SystemExit(
+                    "error: did:%s is validated but publishes no resolution channel "
+                    "we can re-run (%s), so binding an identity to it would prove "
+                    "nothing a third party can check. Bind did:key / did:web, or one "
+                    "of did:cn / did:ioa / did:cndid / did:cndomain with --did-endpoint"
+                    % (method, did_cn.SPECS[method][1]))
+            if not getattr(args, "did_endpoint", None):
+                raise SystemExit(
+                    "error: did:%s resolves through a registry; pass --did-endpoint "
+                    "<registry base url> (spec: %s)"
+                    % (method, did_cn.SPECS[method][1]))
+            # Write-time proof: a DID we cannot resolve here is a claim, not a
+            # binding. Resolve now, so a typo fails at register, not at verify.
+            try:
+                did_mod.resolve(args.did, endpoint=args.did_endpoint)
+            except (did_mod.DIDError, OSError, ValueError) as exc:
+                raise SystemExit("error: cannot resolve %s: %s" % (args.did, exc))
     ident = {
         "schema": SPEC_VERSION,
         "agent_id": agent_id,
@@ -245,15 +309,16 @@ def _load_seal_key(path):
     return "hmac", _load_key(path)
 
 
-def _pubkey_from_did(value):
+def _pubkey_from_did(value, endpoint=None):
     """Resolve a DID to the Ed25519 key it publishes.
 
     This is the point of binding to a DID: the verifier checks the seal against
     the key the *DID* names, instead of being handed a key out of band and
-    asked to trust whoever handed it over.
+    asked to trust whoever handed it over. `endpoint` is the registry base URL
+    for the China-registry methods; it has no default on purpose.
     """
     try:
-        public_key, _kid = did_mod.resolve_ed25519_key(value)
+        public_key, _kid = did_mod.resolve_ed25519_key(value, endpoint=endpoint)
     except (did_mod.DIDError, OSError, ValueError) as exc:
         sys.exit("error: cannot resolve %s: %s" % (value, exc))
     return public_key
@@ -345,6 +410,15 @@ def cmd_submit(args):
     # claim it never read (MIGRATION-RESULTS.md, M2c).
     from . import __version__ as _builder_version
     manifest["min_verifier_version"] = _builder_version
+    # Format v2 declares what v1 left implicit: from v2 on, everything under
+    # evidence/ is either promised by evidence/index.json or structural by the
+    # format, and anything else fails S1 by default. v1 packages (no field) keep
+    # the note-plus-warning behaviour, so a package sealed before this change is
+    # judged by the rules that were in force when it was sealed. The number is
+    # positive evidence from the producer, not a floor the verifier infers: a
+    # verifier that guessed "this looks v2" would be tightening somebody else's
+    # package on its own initiative (ERM family M06).
+    manifest["format_version"] = 2
     # Optional: carry the verifier inside the package, so an archive can be
     # checked with nothing but Python - parity with AIVS, which ships verify.py
     # in the bundle. The builder records path + hash; verify.py binds it in S1,
@@ -449,8 +523,7 @@ def cmd_demo(args):
     for e in idx["entries"]:
         e["content_hash"] = hash_file(os.path.join(forge, "evidence", e["path"]))
     _write(os.path.join(forge, "evidence", "index.json"), idx)
-    from .canonical import (checkpoint_head, evidence_root, index_metadata_digest,
-                       lifecycle_head)
+    from .canonical import (evidence_root)
     man = _read(os.path.join(forge, "manifest.json"))
     man["evidence_root"] = evidence_root([e["content_hash"] for e in idx["entries"]])
     _write(os.path.join(forge, "manifest.json"), man)
@@ -576,7 +649,7 @@ def cmd_gate(args):
     if getattr(args, "did", None):
         if pubkey is not None:
             sys.exit("error: --did and --pubkey both pin a key; pass one of them")
-        pubkey = _pubkey_from_did(args.did)
+        pubkey = _pubkey_from_did(args.did, getattr(args, "did_endpoint", None))
     report = gate(pkg, key=key, pubkey=pubkey,
                   revocation_path=args.revocation, dispute_path=args.dispute,
                   require_revocation_coverage=getattr(
@@ -611,10 +684,71 @@ def cmd_revocation_digest(args):
     print(json.dumps(out, ensure_ascii=False, indent=2, sort_keys=True))
 
 
+REPORT_FORMAT = "uibc-verify-report/1"
+
+
+def _now_utc():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _failed_checks(report):
+    return sorted({str(c.get("id")) for c in (report or {}).get("checks", [])
+                   if str(c.get("result", "")).upper() == "FAIL"})
+
+
+def _report_line(vector, report, exit_code, error=None):
+    """One line per package, in a shape another harness can read.
+
+    Section 3.6 of the draft keeps the verdict and the checks apart, so the line
+    carries both: a consumer that only wants pass/fail reads `result`, and a
+    consumer that wants to know *why* reads `checks_failed`. The verifier identity
+    travels with every line, because a report whose producer is not named is a
+    claim without a claimant.
+    """
+    line = {
+        "format": REPORT_FORMAT,
+        "vector": vector,
+        "result": (report or {}).get("result") if error is None else "ERROR",
+        "checks_failed": [] if error else _failed_checks(report),
+        # Our identity is known even when the package is not: an ERROR line that
+        # does not name the verifier reads as an anonymous complaint.
+        "verifier_id": (report or {}).get("verifier_id") or VERIFIER_ID,
+        "verifier_version": (report or {}).get("verifier_version") or __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def _append_line(path, line):
+    # Append, never rewrite: a harness that runs many packages must be able to
+    # collect them in one file, and a line already written must not be lost when
+    # a later package fails. Explicit newline so the file does not change shape
+    # depending on the operating system that produced it.
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+
+
 def cmd_verify(args):
     pkg = os.path.abspath(args.path)
+    rpt = getattr(args, "report", None)
+    vid = getattr(args, "vector_id", None) or os.path.basename(pkg) or pkg
+
+    def _report_and_exit(code, report=None, error=None):
+        # A caller that asked for a report gets a line even when we could not
+        # read the input. "No line" is the one answer a harness cannot tell
+        # apart from "this vector was silently dropped" - and it is exactly what
+        # a foreign rail reported as external-output-absent when it handed us
+        # single-statement vectors instead of package directories.
+        if rpt:
+            _append_line(rpt, _report_line(vid, report, code, error=error))
+        sys.exit(code)
+
     if not os.path.isdir(pkg):
-        sys.exit(f"error: package dir not found: {pkg}")
+        print(f"error: package dir not found: {pkg}", file=sys.stderr)
+        _report_and_exit(3, error="package dir not found: %s" % pkg)
     key = _load_key(args.key) if args.key else None
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     # A DID pins the key as a file would -- but the key travels with the DID
@@ -622,13 +756,1192 @@ def cmd_verify(args):
     if getattr(args, "did", None):
         if pubkey is not None:
             sys.exit("error: --did and --pubkey both pin a key; pass one of them")
-        pubkey = _pubkey_from_did(args.did)
-    report = verify(pkg, key=key, pubkey=pubkey,
-                    expect_head=getattr(args, "expect_head", None),
-                    strict=getattr(args, "strict", False),
-                    state_file=getattr(args, "state_file", None))
+        pubkey = _pubkey_from_did(args.did, getattr(args, "did_endpoint", None))
+    try:
+        report = verify(pkg, key=key, pubkey=pubkey,
+                        expect_head=getattr(args, "expect_head", None),
+                        strict=getattr(args, "strict", False),
+                        state_file=getattr(args, "state_file", None))
+    except SystemExit:
+        raise
+    except Exception as exc:                        # a package we cannot even read
+        print(f"error: {exc}", file=sys.stderr)
+        _report_and_exit(3, error=exc)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    sys.exit(0 if report["result"] == "PASS" else 1)
+    # Warnings are not failures, so they must not go into stdout and confuse a
+    # parser -- but a PASS that ignored unjudged files must be visible to a
+    # human reading the console. A machine caller gates on report["warnings"].
+    for w in report.get("warnings", []):
+        print(f"warning [{w['code']}]: {w['detail']}", file=sys.stderr)
+    code = 0 if report["result"] == "PASS" else 1
+    if rpt:
+        _append_line(rpt, _report_line(vid, report, code))
+    sys.exit(code)
+
+
+def cmd_verify_dir(args):
+    """Verify every immediate subdirectory, one report line per package.
+
+    This is the shape a foreign harness needs: it hands over a directory whose
+    children are its own vectors and gets back one line per vector, each naming
+    the verifier that judged it. Nothing here assumes our case names.
+
+    An empty directory is not a success: it exits 3 and writes no report, because
+    "no packages were judged" must never read the same as "all packages passed".
+    """
+    root = os.path.abspath(args.dir)
+    if not os.path.isdir(root):
+        sys.exit(f"error: directory not found: {root}")
+    names = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
+    if not names:
+        print(f"error: no packages under {root}", file=sys.stderr)
+        sys.exit(3)
+    key = _load_key(args.key) if getattr(args, "key", None) else None
+    pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
+    failed = []
+    not_a_package = []
+    judged = 0
+    for name in names:
+        pkg = os.path.join(root, name)
+        # A child that is not a UIBC package was never judged, so it must not be
+        # scored. Reporting it as FAIL turns "we do not read this format" into
+        # "this evidence failed", which is the one miscount a differential rail
+        # cannot recover from: a dashboard reading the totals sees a failure rate
+        # where the truth is a format gate. ERROR/exit 3 is that gate.
+        if not os.path.exists(os.path.join(pkg, "manifest.json")):
+            exc = "not-a-package: no manifest.json in %s" % name
+            line = _report_line(name, None, 3, error=exc)
+            if getattr(args, "report", None):
+                _append_line(args.report, line)
+            not_a_package.append(name)
+            print(f"{name}: ERROR {exc}", file=sys.stderr)
+            continue
+        judged += 1
+        try:
+            report = verify(pkg, key=key, pubkey=pubkey,
+                            strict=getattr(args, "strict", False))
+        except Exception as exc:                      # a package we cannot even read
+            line = _report_line(name, None, 3, error=exc)
+            if getattr(args, "report", None):
+                _append_line(args.report, line)
+            failed.append(name)
+            print(f"{name}: ERROR {str(exc)[:120]}", file=sys.stderr)
+            continue
+        code = 0 if report["result"] == "PASS" else 1
+        if getattr(args, "report", None):
+            _append_line(args.report, _report_line(name, report, code))
+        if code:
+            failed.append(name)
+            print(f"{name}: {report.get('result_label', report['result'])} "
+                  f"failed {_failed_checks(report)}",
+                  file=sys.stderr)
+    print(f"{judged - len(failed)}/{judged} packages PASS")
+    if not_a_package:
+        print("not checked: %d child(ren) carry no manifest.json (%s)"
+              % (len(not_a_package), ", ".join(not_a_package)), file=sys.stderr)
+    if judged == 0:
+        sys.exit(3)                      # nothing judged is not a pass
+    sys.exit(0 if not failed else 1)
+
+
+
+COSE_REPORT_FORMAT = "uibc-scitt-cose-report/1"
+
+
+def _cose_report_line(vector_id, verdict, codes, notes, exit_code, conforms=None):
+    """One line per SCITT/COSE vector, in a shape a foreign harness can read.
+
+    Deliberately not the package report shape: `checks_failed` there is a list
+    of S-ids, and this profile refuses on named faults (an inclusion proof that
+    is absent, an algorithm that is deprecated) that no S-number describes. The
+    line says what a verifier decided and why, and leaves any score to the
+    harness that asked for it.
+    """
+    line = {
+        "format": COSE_REPORT_FORMAT,
+        "vector": vector_id,
+        "verdict": verdict,
+        "codes": sorted(set(codes)),
+        "notes": list(notes),
+        "conforms_to_expected": conforms,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    return line
+
+
+def _expected_conforms(expected, verdict, codes):
+    """Does this verdict conform to a corpus member's declared answer?
+
+    An accept member pins `valid`; a reject member pins `invalid` plus the code
+    it carries; an indeterminate member pins readings, any one of which
+    conforms, and those readings are not the words "valid"/"invalid" but
+    statements about what a verifier does (e.g. "receipt-not-of-inclusion").
+    Every reading other than `valid` is read as a refusal under another name,
+    because that is what the corpus means by them.
+    """
+    if not isinstance(expected, dict):
+        return None
+    verdict_expected = expected.get("verdict")
+    if verdict_expected == "valid":
+        return verdict == "valid"
+    if verdict_expected == "invalid":
+        if verdict != "invalid":
+            return False
+        wanted = expected.get("codes") or []
+        return bool(set(wanted) & set(codes)) if wanted else True
+    readings = expected.get("readings")
+    if isinstance(readings, dict) and readings:
+        accepts = [r for r in readings.values() if r == "valid"]
+        refuses = [r for r in readings.values() if r != "valid"]
+        if verdict == "valid":
+            return bool(accepts)
+        return bool(refuses)
+    return None
+
+
+MCP_AUTHZ_REPORT_FORMAT = "uibc-mcp-authz-report/1"
+
+
+def _mcp_authz_line(member, verdict, codes, exit_code, error=None):
+    """One report line for an MCP authorization observation.
+
+    The verdict travels with the codes that produced it, because a verdict
+    without findings is an opinion: a consumer comparing two verifiers has to be
+    able to line up finding by finding.
+    """
+    line = {
+        "format": MCP_AUTHZ_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if verdict == "valid" else "FAIL"),
+        "verdict": None if error else verdict,
+        "codes": [] if error else list(codes),
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_mcp_authz(args):
+    """Judge MCP authorization observations under mcp-authz-observation/v1.
+
+      * `--file F` judges one observation and prints, as its last stdout line,
+        the object the corpus harness reads: {"verdict", "codes"}.
+      * `--dir D` judges a corpus and compares every verdict and finding with
+        the answer key in its MANIFEST.json, printing how many conform.
+
+    A member passes the corpus convention when the verdict matches and at least
+    one of the member's own codes is named. Extra codes are reported, not
+    suppressed: if the condition holds, saying nothing about it would be the
+    same miscount the not-checked vocabulary exists to prevent.
+    """
+    from . import mcp_authz as ma
+
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "file", None):
+        path = os.path.abspath(args.file)
+        try:
+            verdict, codes = ma.evaluate_file(path)
+        except (OSError, ValueError) as exc:
+            if report_path:
+                _append_line(report_path,
+                             _mcp_authz_line(os.path.basename(path), None, [], 3,
+                                             error=exc))
+            print(f"error: cannot judge {path}: {exc}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path,
+                         _mcp_authz_line(os.path.basename(path), verdict, codes,
+                                         0 if verdict == "valid" else 1))
+        for code in codes:
+            print(f"finding: {code}")
+        print(json.dumps({"verdict": verdict, "codes": list(codes)}))
+        sys.exit(0 if verdict == "valid" else 1)
+
+    corpus = os.path.abspath(getattr(args, "dir", None) or ".")
+    if not os.path.isdir(corpus):
+        sys.exit(f"error: corpus directory not found: {corpus}")
+    members = list(ma.iter_members(corpus))
+    if not members:
+        print("error: the corpus lists no members", file=sys.stderr)
+        sys.exit(3)
+
+    answer_key = {}
+    manifest_path = os.path.join(corpus, "MANIFEST.json")
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, encoding="utf-8") as fh:
+            for member in json.load(fh).get("vectors") or []:
+                answer_key[member["id"]] = member
+
+    conforming = 0
+    judged = 0
+    for member_id, path in members:
+        try:
+            verdict, codes = ma.evaluate_file(path)
+        except (OSError, ValueError) as exc:
+            if report_path:
+                _append_line(report_path,
+                             _mcp_authz_line(member_id, None, [], 3, error=exc))
+            print(f"{member_id}: ERROR {str(exc)[:120]}", file=sys.stderr)
+            continue
+        judged += 1
+        expected = (answer_key.get(member_id) or {}).get("expected") or {}
+        wants = expected.get("verdict")
+        want_codes = set(expected.get("codes") or [])
+        ok = (verdict == wants) and (not want_codes or bool(want_codes & set(codes)))
+        conforming += 1 if ok else 0
+        if report_path:
+            _append_line(report_path,
+                         _mcp_authz_line(member_id, verdict, codes, 0 if ok else 1))
+        if ok:
+            print(f"{member_id}: {verdict} (matches the answer key)")
+        else:
+            missed = sorted(want_codes - set(codes))
+            print(f"{member_id}: {verdict}, expected {wants}; unmatched codes {missed}",
+                  file=sys.stderr)
+    print(f"{conforming}/{judged} members conform to the corpus answer key")
+    sys.exit(0 if judged and conforming == judged else 1)
+
+
+REVOCATION_LIST_REPORT_FORMAT = "uibc-revocation-list-report/1"
+
+
+def _revocation_list_line(member, verdict, reason, index, exit_code, error=None):
+    """One report line for a revocation list case.
+
+    The refusal travels with its index, because a chain verdict without the
+    position it was reached at would not say which list the verifier stopped on.
+    """
+    line = {
+        "format": REVOCATION_LIST_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if verdict == "valid" else "FAIL"),
+        "verdict": None if error else verdict,
+        "reason": None if error else reason,
+        "index": None if error else index,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_revocation_list(args):
+    """Judge a signed, cumulative revocation list under revocation-list/v1.
+
+      * `--case D` judges one case directory (pinned `roots.json` plus the
+        `list-*.json` files in order) and prints, as its last stdout line,
+        `{"verdict", "reason", "index"}`.
+      * `--dir D` judges a corpus and compares every decision, refusal, index,
+        digest and the list in force with the answer key in its `MANIFEST.json`.
+
+    This reader mints and signs nothing: it only says what a list in hand forces.
+    """
+    from . import revocation_list as rl
+
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "case", None):
+        path = os.path.abspath(args.case)
+        try:
+            result = rl.judge_case(path)
+        except OSError as exc:
+            if report_path:
+                _append_line(report_path,
+                             _revocation_list_line(os.path.basename(path), None, None, None, 3, error=exc))
+            print(f"error: cannot read the case {path}: {exc}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path,
+                         _revocation_list_line(os.path.basename(path), result["verdict"],
+                                               result["reason"], result["index"],
+                                               0 if result["verdict"] == "valid" else 1))
+        if result["reason"] != "in_force":
+            print(f"refusal: {result['reason']} at list {result['index']}")
+        print(json.dumps({"verdict": result["verdict"], "reason": result["reason"],
+                          "index": result["index"]}))
+        sys.exit(0 if result["verdict"] == "valid" else 1)
+
+    corpus = os.path.abspath(getattr(args, "dir", None) or ".")
+    if not os.path.isdir(corpus):
+        sys.exit(f"error: corpus directory not found: {corpus}")
+    if not os.path.isfile(os.path.join(corpus, "MANIFEST.json")):
+        sys.exit("error: the corpus carries no MANIFEST.json to answer to")
+
+    summary = rl.judge_corpus(corpus)
+    for record in summary["records"]:
+        ident = record["id"]
+        got, expected = record["got"], record["expected"]
+        if report_path:
+            _append_line(report_path,
+                         _revocation_list_line(ident, got["verdict"] if got.get("decision") else None,
+                                               got["reason"], got["index"],
+                                               0 if record["conforms"] else 1))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']}, expected {expected['decision']}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+REVOCATION_DELTA_REPORT_FORMAT = "uibc-revocation-delta-report/1"
+
+
+def _revocation_delta_line(member, decision, reason, index, exit_code,
+                           error=None, head=None, seq=None):
+    """One report line for a delta-form revocation list case.
+
+    An acceptance carries the head a verifier would pin next and the sequence
+    number it reached, because "the chain holds" is only checkable if the
+    reader says which list it holds. A refusal carries neither: naming a head
+    for a list that was not installed is the mistake the refusal exists to
+    prevent.
+    """
+    accepted = decision == "accept"
+    line = {
+        "format": REVOCATION_DELTA_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if accepted else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "index": None if error else index,
+        "head": None if error or not accepted else head,
+        "seq": None if error or not accepted else seq,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_revocation_delta(args):
+    """Judge a signed revocation list in delta form (revocation-list/delta).
+
+      * `--chain F` judges one chain document — `{"roots": [...], "lists":
+        [{"body", "sig"}, …]}` — and prints, as its last stdout line, the folded
+        state or the refusal with the index it stopped on.
+      * `--suite F` judges a shared vectors file and compares every case with
+        the answer key the file carries.
+      * `--suite F --case RL07` judges one case of that file.
+
+    Six things decide a verdict here and none of them is read off the list:
+    the type names this format under one of the two recognised hosts; ids are
+    shaped by kind (a key, permit or grant by hex digest, an identity provider
+    key by RFC 7638 thumbprint, the rest by identifier); the body is exact;
+    entries ascend strictly; the signer is a pinned root; and a repeat, a
+    rollback, a gap, a jump to another chain, a previous digest that does not
+    match, an issue time that moves backwards, an entry from the future, or a
+    signature that does not verify all refuse by their own name.
+    """
+    from . import revocation_delta as rd
+
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "chain", None):
+        path = os.path.abspath(args.chain)
+        member = os.path.basename(path)
+        try:
+            result = rd.judge_chain_file(path)
+        except (OSError, ValueError) as exc:
+            if report_path:
+                _append_line(report_path,
+                             _revocation_delta_line(member, None, None, None, 3, error=exc))
+            print(f"error: cannot read the chain {path}: {exc}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path,
+                         _revocation_delta_line(member, result["decision"], result["reason"],
+                                                result["index"],
+                                                0 if result["decision"] == "accept" else 1,
+                                                head=result["state"].get("head"),
+                                                seq=result["state"].get("seq")))
+        if result["decision"] != "accept":
+            print(f"refusal: {result['reason']} at list {result['index']}")
+        print(json.dumps({"decision": result["decision"], "reason": result["reason"],
+                          "index": result["index"]}))
+        sys.exit(0 if result["decision"] == "accept" else 1)
+
+    suite_path = getattr(args, "suite", None)
+    if not suite_path:
+        sys.exit("error: pass --suite FILE, or --chain FILE, to judge something")
+    try:
+        cases = rd.load_suite(os.path.abspath(suite_path))
+    except (OSError, ValueError) as exc:
+        sys.exit(f"error: cannot read the suite {suite_path}: {exc}")
+
+    wanted = getattr(args, "case", None)
+    if wanted:
+        chosen = [c for c in cases if c.get("id") == wanted]
+        if not chosen:
+            sys.exit(f"error: the suite carries no case {wanted!r}")
+        case = chosen[0]
+        result = rd.judge_case(case)
+        expected = case.get("expected") or {}
+        if report_path:
+            _append_line(report_path,
+                         _revocation_delta_line(case.get("id"), result["decision"],
+                                                result["refusal"]["code"] if result["refusal"] else result["reason"],
+                                                result["index"],
+                                                0 if result["decision"] == "accept" else 1,
+                                                head=result["state"].get("head"),
+                                                seq=result["state"].get("seq")))
+        if result["decision"] != "accept":
+            print(f"refusal: {result['reason']} at list {result['index']}")
+        print(json.dumps({"decision": result["decision"],
+                          "reason": result["refusal"]["code"] if result["refusal"] else result["reason"],
+                          "index": result["index"]}))
+        if expected.get("state") is not None:
+            conforms = result["state"] == expected["state"]
+        else:
+            conforms = (result["refusal"] and result["refusal"]["code"] == expected.get("refused")
+                        and result["index"] == expected.get("index"))
+        sys.exit(0 if result["decision"] == "accept" and conforms else 1)
+
+    summary = rd.judge_suite(os.path.abspath(suite_path))
+    for record in summary["records"]:
+        ident = record["id"]
+        got, want = record["got"], record["expected"]
+        if report_path:
+            _append_line(report_path,
+                         _revocation_delta_line(ident, got.get("decision"), got.get("reason"),
+                                                got.get("index"),
+                                                0 if record["conforms"] else 1,
+                                                head=(got.get("state") or {}).get("head"),
+                                                seq=(got.get("state") or {}).get("seq")))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']}, expected {want.get('decision')}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the shared answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+DELEGATION_CHAIN_REPORT_FORMAT = "uibc-delegation-chain-report/1"
+
+
+def _delegation_chain_line(member, decision, reason, finding, refused_at, exit_code,
+                           error=None, digests=None, at=None):
+    """One report line for a delegation-chain case.
+
+    The line carries the coarse token the corpus' answer key compares against
+    *and* the finding that names the grant, tool or argument behind it: a
+    ``widens_arguments`` that does not say which argument tells the party
+    re-issuing a grant nothing. The recomputed digests of the grants the
+    reader accepted travel too, so an outsider can walk the chain itself.
+    """
+    line = {
+        "format": DELEGATION_CHAIN_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision == "allow" else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "refused_at": None if error else refused_at,
+        "digests": None if error else digests,
+        "at": None if error else at,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_delegation_chain(args):
+    """Judge a chain of signed capability grants under delegation-chain/v1.
+
+      * `--case F` judges one `record.json` — the chain, the pinned root key
+        ids, the judging instant, the receiver and the revoked digests.
+      * `--dir D` judges a corpus directory (its `MANIFEST.json` carries the
+        answer key) and compares every case.
+
+    Fifteen checks run in the order the suite names them and the first failure
+    is the verdict: the contract id, the record's shape, every signature under
+    the grant's own key, the issuer of each hop, the parent digest, the
+    window, the depth, then the narrowing axes (tools, arguments, audience,
+    expiry, budget), then revocation, then the receiver. Two of those are easy
+    to get wrong in a way the corpus cannot show: an argument the child drops is
+    wider, not narrower, and a parent link is a digest recomputed from bytes,
+    never a string a record carries about itself.
+    """
+    from . import delegation_chain as dc
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        result = dc.judge_case(path)
+        if result.get("error"):
+            if report_path:
+                _append_line(report_path,
+                             _delegation_chain_line(member, None, None, None, None, 3,
+                                                    error=result["error"]))
+            print(f"error: {result['error']}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path,
+                         _delegation_chain_line(member, result["decision"], result["reason"],
+                                                result["finding"], result["refused_at"],
+                                                0 if result["decision"] == "allow" else 1,
+                                                digests=result["digests"], at=result["at"]))
+        if result["decision"] != "allow":
+            print(f"refusal: {result['reason']} ({result['finding']})", file=sys.stderr)
+        print(json.dumps({"decision": result["decision"], "reason": result["reason"],
+                          "finding": result["finding"], "refused_at": result["refused_at"]}))
+        sys.exit(0 if result["decision"] == "allow" else 1)
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = dc.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got, want = record["got"], record["expected"]
+        if report_path:
+            _append_line(report_path,
+                         _delegation_chain_line(ident, got.get("decision"), got.get("reason"),
+                                                got.get("finding"), got.get("refused_at"),
+                                                0 if record["conforms"] else 1,
+                                                digests=got.get("digests"), at=got.get("at")))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got.get('decision')}, expected {want.get('decision')}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+DELEGATOR_RIGHT_REPORT_FORMAT = "uibc-delegator-right-report/1"
+
+
+def _delegator_right_line(member, decision, reason, finding, exit_code, error=None,
+                          record_digest=None, at=None, limit=None):
+    """One report line for a delegator-right case.
+
+    The line carries the digest of the bytes it judged, so a third party can
+    recompute an answer instead of taking one on its word, and it carries the
+    propagation limit the decision was made under, because 300 seconds and 300
+    hours turn the same record into two different verdicts. A refusal that exits
+    0, or an allow that names no limit, would let a harness read the wrong side
+    of that line.
+    """
+    line = {
+        "format": DELEGATOR_RIGHT_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision == "allow" else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "record_digest": None if error else record_digest,
+        "at": None if error else at,
+        "propagation_limit_seconds": None if error else limit,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_delegator_right(args):
+    """Judge whether a delegated request stays inside its delegators' rights.
+
+      * `--case F` judges one `record.json` — the chain, the entitlements the
+        authoritative source holds, the scope removals that reached it, and the
+        propagation limit.
+      * `--dir D` judges a corpus directory (its `MANIFEST.json` carries the
+        answer key) and compares every case.
+
+    Seven checks run in the order the suite names them, and the first failure is
+    the verdict: the contract id, the record's shape, the request against the
+    leaf scope and each grant against its parent, the entitlement of every
+    non-root grantor at issue, whether any of those entitlements ended at least
+    the propagation limit before the decision, and whether any grant on the
+    chain had the operation removed at the source that early. A reader that
+    checked only the chain's signatures, expiry and narrowing would allow every
+    denied case in this suite, which is what the suite exists to catch. What the
+    record cannot prove is stated in the module: it asserts the source's facts.
+    """
+    from . import delegator_right as dr
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        row = dr.judge_case(path)
+        if row.get("error"):
+            if report_path:
+                _append_line(report_path,
+                             _delegator_right_line(member, None, None, None, 3,
+                                                   error=row["error"]))
+            print(f"error: {row['error']}", file=sys.stderr)
+            sys.exit(3)
+        answer = {"decision": row["decision"], "reason": row["reason"],
+                  "finding": row["finding"]}
+        if report_path:
+            _append_line(report_path,
+                         _delegator_right_line(member, row["decision"], row["reason"],
+                                               row["finding"],
+                                               0 if row["decision"] == "allow" else 1,
+                                               record_digest=row["record_digest"],
+                                               at=row["at"],
+                                               limit=row["propagation_limit_seconds"]))
+        if row["decision"] != "allow":
+            print(f"refusal: {row['reason']} ({row['finding']})", file=sys.stderr)
+        print(json.dumps(answer))
+        sys.exit(0 if row["decision"] == "allow" else 1)
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = dr.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got, want = record["got"], record.get("expected") or {}
+        if report_path:
+            # The line's exit follows the decision the reader reached, never whether it agreed
+            # with the answer key: a denial that exits 0 would be read as an approval by any
+            # harness, and the agreement is reported by this command's own exit code.
+            _append_line(report_path,
+                         _delegator_right_line(ident, got.get("decision"), got.get("reason"),
+                                               got.get("finding"),
+                                               0 if got.get("decision") == "allow" else 1,
+                                               record_digest=got.get("record_digest"),
+                                               at=got.get("at"),
+                                               limit=got.get("propagation_limit_seconds")))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got.get('decision')}/{got.get('reason')}, expected "
+                  f"{want.get('decision')}/{want.get('reason')}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+REFUSAL_REASON_REPORT_FORMAT = "uibc-refusal-reason-report/1"
+
+
+def _refusal_reason_line(member, decision, reason, finding, retained, exit_code,
+                         error=None, record_digest=None):
+    """One report line for a refusal-reason case.
+
+    Unlike every shape before this one, a case here has three outcomes and the exit code
+    says which: 0 conformant, 1 nonconformant, 2 ambiguous. A line that flattened "the
+    draft leaves this open" into a pass or a refusal would make a decision the draft does
+    not make, so `ambiguous` gets its own result and its own code. The `retained` pair —
+    the code emitted and the codes licensed — is carried because a reader who sees only
+    `later_value_emitted` cannot tell which two values were in play.
+    """
+    line = {
+        "format": REFUSAL_REASON_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else {0: "PASS", 1: "FAIL", 2: "OPEN"}[exit_code],
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "finding": None if error else finding,
+        "retained": None if error else retained,
+        "record_digest": None if error else record_digest,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": 3 if error else exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_refusal_reason(args):
+    """Judge a response against the refusal vocabulary of draft-li-rttp-iqa-addressing-02.
+
+      * `--case F` judges one `record.json`: the facts the answer was given over, the code
+        it emitted, and — at the lease instant — the boundary the deployment declared.
+      * `--dir D` judges a corpus and compares every member with its answer key.
+
+    Ten checks run in the draft's order and the first failure is the verdict; the priority
+    is the point of the family, so `later_value_emitted` compares the emitted code with the
+    *first* applicable one, not with any applicable one. Three outcomes are kept apart: a
+    pass (0), a refusal (1), and `ambiguous` (2) where section 6.1 leaves the boundary to a
+    declared convention with no stated consequence — no boundary declared, or a declaration
+    the answer contradicts. Unreadable bytes are 3, apart from any verdict, because "we
+    could not read this" and "this answer is wrong" are different findings.
+    """
+    from . import refusal_reason as rr
+
+    report_path = getattr(args, "report", None)
+
+    case_path = getattr(args, "case", None)
+    if case_path:
+        path = os.path.abspath(case_path)
+        member = os.path.basename(os.path.dirname(path)) or os.path.basename(path)
+        row = rr.judge_case(path)
+        if row.get("error"):
+            if report_path:
+                _append_line(report_path, _refusal_reason_line(
+                    member, None, None, None, None, 3, error=row["error"]))
+            print(f"error: {row['error']}", file=sys.stderr)
+            sys.exit(3)
+        answer = {"decision": row["decision"], "reason": row["reason"]}
+        if report_path:
+            _append_line(report_path, _refusal_reason_line(
+                member, row["decision"], row["reason"], row["finding"], row["retained"],
+                rr.EXIT_FOR[row["decision"]], record_digest=row["record_digest"]))
+        if row["decision"] != rr.CONFORMANT:
+            print(f"{row['decision']}: {row['reason']}", file=sys.stderr)
+        print(json.dumps(answer))
+        sys.exit(rr.EXIT_FOR[row["decision"]])
+
+    directory = getattr(args, "dir", None)
+    if not directory:
+        sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
+    summary = rr.judge_suite(os.path.abspath(directory))
+    for record in summary["records"]:
+        ident = record["id"]
+        got = record["got"]
+        if report_path:
+            # The line's exit follows the decision reached, never whether it agreed with the
+            # answer key: agreement is what this command's own exit code reports.
+            _append_line(report_path, _refusal_reason_line(
+                ident, got["decision"], got["reason"], record["finding"],
+                record["retained"], rr.EXIT_FOR[got["decision"]],
+                record_digest=record["record_digest"]))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']}/{got['reason']}, expected "
+                  f"{record['expected'].get('decision')}/{record['expected'].get('reason')}",
+                  file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key"
+          f" (corpus digest {'holds' if summary['corpus_digest_matches'] else 'differs'})")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"
+
+def _key_revocation_list_line(member, decision, reason, basis, exit_code, error=None):
+    """One report line for a key-revocation-list case.
+
+    The decision travels with the rule that produced it: in this suite
+    ``rejected`` can mean four different things, and a report that says only
+    ``rejected`` hands the reader nothing to check.
+    """
+    line = {
+        "format": KEY_REVOCATION_LIST_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision in ("revoked", "not_revoked",
+                                                                "no_statement") else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "basis": None if error else basis,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_key_revocation_list(args):
+    """Judge a signed key-revocation list under key-revocation-list/v1.
+
+      * `--case F` judges one `case.json` beside its `list.json` and prints, as
+        its last stdout line, `{"decision", "reason", "exit", "basis", "facts"}`.
+        The process exits by the decision (0 revoked, 1 not_revoked,
+        2 no_statement, 3 rejected, 4 stale), which is the contract this
+        suite's external verifiers are run under.
+      * `--dir D` judges a corpus and compares every decision and reason, plus
+        the two signature facts the manifest declares, with its `MANIFEST.json`.
+    """
+    from . import key_revocation_list as krl
+
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "case", None):
+        path = os.path.abspath(args.case)
+        try:
+            result = krl.judge_case_or_refusal(path)
+        except OSError as exc:
+            if report_path:
+                _append_line(report_path, _key_revocation_list_line(
+                    os.path.basename(path), None, None, None, 3, error=exc))
+            print(f"error: cannot read the case {path}: {exc}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path, _key_revocation_list_line(
+                os.path.basename(os.path.dirname(path)), result["decision"],
+                result["reason"], result["basis"], result["exit"]))
+        print(json.dumps(result))
+        sys.exit(result["exit"])
+
+    corpus = os.path.abspath(getattr(args, "dir", None) or ".")
+    if not os.path.isdir(corpus):
+        sys.exit(f"error: corpus directory not found: {corpus}")
+    if not os.path.isfile(os.path.join(corpus, "MANIFEST.json")):
+        sys.exit("error: the corpus carries no MANIFEST.json to answer to")
+
+    summary = krl.judge_corpus(corpus)
+    for record in summary["records"]:
+        ident = record["id"]
+        got, expected = record["got"], record["expected"]
+        if report_path:
+            _append_line(report_path, _key_revocation_list_line(
+                ident, got["decision"], got["reason"], record.get("basis"),
+                krl.EXIT_FOR.get(got.get("decision") or "", 3)))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']} {got['reason']}, expected "
+                  f"{expected['decision']} {expected['reason']}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+AGENT_CARD_RECEIPT_REPORT_FORMAT = "uibc-agent-card-receipt-report/1"
+
+
+def _agent_card_receipt_line(member, decision, reason, subject_digest, exit_code, error=None):
+    """One report line for an agent-card-receipt case.
+
+    A refusal here is one of fifteen rules, so the reason token travels beside
+    the decision; and because the whole judgement turns on a digest of the card
+    as served, the digest the reader computed travels too, so a reader of the
+    report can recompute it from the card and compare without trusting us.
+    """
+    line = {
+        "format": AGENT_CARD_RECEIPT_REPORT_FORMAT,
+        "vector": member,
+        "result": "ERROR" if error else ("PASS" if decision == "accept" else "FAIL"),
+        "decision": None if error else decision,
+        "reason": None if error else reason,
+        "subject_digest": None if error else subject_digest,
+        "verifier_id": VERIFIER_ID,
+        "verifier_version": __version__,
+        "when_utc": _now_utc(),
+        "exit": exit_code,
+    }
+    if error is not None:
+        line["error"] = str(error)[:300]
+    return line
+
+
+def cmd_verify_agent_card_receipt(args):
+    """Judge an agent-card receipt under agent-card-receipt/v1.
+
+      * `--case D` judges one case directory (`card.json`, `statement.json`,
+        `context.json`, and `revocations.json` if present) and prints, as its
+        last stdout line, `{"decision", "reason", "exit"}`; the process exits
+        0 accept, 1 reject.
+      * `--dir D` judges a corpus and compares every decision and reason with
+        the answer key in its `MANIFEST.json`.
+
+    The list is read with `revocations.json` under its own envelope; a missing
+    file is rule 11 (`revocation_list_absent`), not an unreadable case. This
+    reader mints and signs nothing.
+    """
+    from . import agent_card_receipt as acr
+
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "case", None):
+        path = os.path.abspath(args.case)
+        try:
+            result = acr.judge_case(path)
+        except (OSError, ValueError) as exc:
+            if report_path:
+                _append_line(report_path, _agent_card_receipt_line(
+                    os.path.basename(path), None, None, None, 3, error=exc))
+            print(f"error: cannot read the case {path}: {exc}", file=sys.stderr)
+            sys.exit(3)
+        if report_path:
+            _append_line(report_path, _agent_card_receipt_line(
+                os.path.basename(path), result["decision"], result["reason"],
+                result.get("subjectDigest"), result["exit"]))
+        if result["reason"] != "receipt_current":
+            print(f"refusal: {result['reason']}"
+                  + (f" ({result['detail']})" if result.get("detail") else ""))
+        print(json.dumps({"decision": result["decision"], "reason": result["reason"],
+                          "exit": result["exit"]}))
+        sys.exit(result["exit"])
+
+    corpus = os.path.abspath(getattr(args, "dir", None) or ".")
+    if not os.path.isdir(corpus):
+        sys.exit(f"error: corpus directory not found: {corpus}")
+    if not os.path.isfile(os.path.join(corpus, "MANIFEST.json")):
+        sys.exit("error: the corpus carries no MANIFEST.json to answer to")
+
+    summary = acr.judge_corpus(corpus)
+    for record in summary["records"]:
+        ident = record["id"]
+        got, expected = record["got"], record["expected"]
+        if report_path:
+            if got.get("error"):
+                _append_line(report_path, _agent_card_receipt_line(
+                    ident, None, None, None, 3, error=got["error"]))
+            else:
+                _append_line(report_path, _agent_card_receipt_line(
+                    ident, got["decision"], got["reason"], got.get("subjectDigest"),
+                    got["exit"]))
+        if record["conforms"]:
+            print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        else:
+            print(f"{ident}: {got['decision']}/{got['reason']}, expected "
+                  f"{expected['decision']}/{expected['reason']}; "
+                  f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
+    print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
+    ok = summary["members"] and summary["conforming"] == summary["members"]
+    sys.exit(0 if ok else 1)
+
+
+def cmd_verify_cose(args):
+    """Read SCITT/COSE Transparent Statements under aee-scitt-cose/v0.1.
+
+    Two modes, because a corpus and a single statement need different inputs:
+
+      * `--manifest M --statements DIR` judges every member of a corpus and
+        prints how many answers conform to what the corpus declares;
+      * `--vector F` judges one vector file and prints the verdict.
+
+    A vector file carries its own trust inputs and a fixed verification time, so
+    no key material is passed on the command line here. `--at` pins the instant
+    exp and nbf are judged against; without it the vector's own
+    `verificationTime` is used, and the wall clock only where it carries none.
+    """
+    from . import scitt_cose
+
+    at = getattr(args, "at", None)
+    report_path = getattr(args, "report", None)
+
+    if getattr(args, "vector", None):
+        path = os.path.abspath(args.vector)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                vector = json.load(fh)
+        except (OSError, ValueError) as exc:
+            print(f"error: cannot read vector: {exc}", file=sys.stderr)
+            sys.exit(3)
+        verdict = scitt_cose.verify_transparent_statement(vector, now=at)
+        line = _cose_report_line(os.path.basename(path), verdict["verdict"],
+                                 verdict["codes"], verdict["notes"],
+                                 0 if verdict["verdict"] == "valid" else 1)
+        if report_path:
+            _append_line(report_path, line)
+        print(json.dumps(verdict, ensure_ascii=False, indent=2))
+        sys.exit(0 if verdict["verdict"] == "valid" else 1)
+
+    manifest_path = getattr(args, "manifest", None)
+    if not manifest_path:
+        sys.exit("error: pass --manifest with --statements, or --vector FILE")
+    try:
+        with open(os.path.abspath(manifest_path), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read manifest: {exc}", file=sys.stderr)
+        sys.exit(3)
+    root = os.path.abspath(args.statements) if getattr(args, "statements", None) else None
+    if root is None:
+        sys.exit("error: --manifest needs --statements DIR")
+    if not os.path.isdir(root):
+        sys.exit(f"error: statements directory not found: {root}")
+
+    members = manifest.get("vectors") or []
+    if not members:
+        print("error: the manifest lists no vectors", file=sys.stderr)
+        sys.exit(3)
+    conforming = 0
+    rows = []
+    for member in members:
+        name = os.path.basename(member.get("file") or "")
+        if not name:
+            print(f"error: manifest member {member.get('id')} names no file",
+                  file=sys.stderr)
+            sys.exit(3)
+        path = os.path.join(root, name)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                vector = json.load(fh)
+        except (OSError, ValueError) as exc:
+            # A member we cannot open is not a verdict, and it is not a pass.
+            line = _cose_report_line(member.get("id") or name, "invalid",
+                                     ["unreadable"], [str(exc)][:1], 1, conforms=False)
+            if report_path:
+                _append_line(report_path, line)
+            rows.append({"id": member.get("id"), "verdict": "invalid",
+                         "codes": ["unreadable"], "conforms": False})
+            continue
+        verdict = scitt_cose.verify_transparent_statement(vector, now=at)
+        conforms = _expected_conforms(member.get("expected"), verdict["verdict"],
+                                      verdict["codes"])
+        if conforms:
+            conforming += 1
+        line = _cose_report_line(member.get("id") or name, verdict["verdict"],
+                                 verdict["codes"], verdict["notes"],
+                                 0 if verdict["verdict"] == "valid" else 1, conforms)
+        if report_path:
+            _append_line(report_path, line)
+        rows.append({"id": member.get("id"), "verdict": verdict["verdict"],
+                     "codes": verdict["codes"], "conforms": conforms})
+
+    declared = manifest.get("counts") or {}
+    summary = {
+        "format": COSE_REPORT_FORMAT,
+        "profile": manifest.get("profile"),
+        "vectors": len(members),
+        "conforming": conforming,
+        "declared_accept": declared.get("accept"),
+        "declared_reject": declared.get("reject"),
+        "declared_indeterminate": declared.get("indeterminate"),
+        "at": at,
+        "rows": rows,
+    }
+    if getattr(args, "json_out", None):
+        with open(args.json_out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    print(f"{conforming}/{len(members)} answers conform to the corpus' declared answers")
+    sys.exit(0 if conforming == len(members) else 1)
+
+
+def cmd_emit_cose(args):
+    """Produce a small `aee-scitt-cose/v0.1` corpus, then read it back.
+
+    The read-back is not a courtesy check: it is the only thing that makes
+    "we can produce statements" a fact rather than an intention. Every emitted
+    vector is judged by the same reader a foreign corpus is judged by, and the
+    counts printed here are the counts that go into the evidence record.
+    """
+    from . import scitt_cose_emit as emit
+    from .scitt_cose import verify_transparent_statement
+
+    out = os.path.abspath(args.out)
+    count = int(args.count)
+    if count < 1:
+        sys.exit("error: --count must be at least 1")
+    seed = bytes.fromhex(args.seed_hex)
+    ts_seed = bytes.fromhex(args.ts_seed_hex)
+    kid = bytes.fromhex(args.kid_hex)
+    ts_kid = bytes.fromhex(args.ts_kid_hex)
+    issuer_pub = _ed.publickey(seed)
+    ts_pub = _ed.publickey(ts_seed)
+
+    payloads, statements, digests = [], [], []
+    for i in range(count):
+        subject = ("uibc-emit-subject-%d" % i).encode("utf-8")
+        digest = hashlib.sha256(subject).hexdigest()
+        payload = emit.build_payload(subject_sha256=digest, issued_at=args.issued_at)
+        payloads.append(payload)
+        digests.append(digest)
+    for i, payload in enumerate(payloads):
+        statements.append(emit.build_statement(
+            seed=seed, kid=kid, iss=args.iss, payload=payload,
+            exp=args.exp, nbf=args.nbf,
+            detached=(args.detached_index == i)))
+
+    entries = [emit.entry_bytes(s) for s in statements]
+    root = emit.merkle_root(entries)
+    # Register the receipt-carrying form: a receipt covers the entry, and the
+    # entry is what is left after the receipts are removed, so the second pass
+    # produces the same entry bytes as the first.
+    carrying = []
+    for i, payload in enumerate(payloads):
+        receipt = emit.build_receipt(ts_seed=ts_seed, ts_kid=ts_kid, entry=entries[i],
+                                     tree_size=len(entries), leaf_index=i,
+                                     path=emit.inclusion_path(entries, i), root=root)
+        carrying.append(emit.build_statement(
+            seed=seed, kid=kid, iss=args.iss, payload=payload,
+            exp=args.exp, nbf=args.nbf, receipts=[receipt],
+            detached=(args.detached_index == i)))
+
+    stmt_dir = os.path.join(out, "statements")
+    os.makedirs(stmt_dir, exist_ok=True)
+    vectors = []
+    for i, (statement, payload) in enumerate(zip(carrying, payloads)):
+        vector_id = "s%d" % i
+        vector = emit.build_vector(
+            vector_id=vector_id, statement=statement, payload=payload,
+            verification_time=args.at, issuer_iss=args.iss, issuer_kid=kid,
+            issuer_pub=issuer_pub, ts_iss=args.ts_iss, ts_kid=ts_kid, ts_pub=ts_pub,
+            detached=(args.detached_index == i))
+        path = os.path.join(stmt_dir, "%s.json" % vector_id)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(vector, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+        vectors.append(vector)
+
+    manifest = {
+        "suite": "uibc-emit-scitt-cose",
+        "profile": emit.PROFILE_NAME,
+        "counts": {"accept": count, "reject": 0, "indeterminate": 0},
+        "verificationTime": args.at,
+        "treeRoot": root.hex(),
+        "subjects": digests,
+        "vectors": [{"id": "s%d" % i, "file": "statements/s%d.json" % i,
+                     "expected": {"verdict": "valid"}} for i in range(count)],
+        "issuer": {"iss": args.iss, "kid": kid.hex(),
+                   "key": {"kty": "OKP", "crv": "Ed25519", "x": issuer_pub.hex()}},
+        "transparencyService": {"iss": args.ts_iss, "kid": ts_kid.hex(),
+                                "key": {"kty": "OKP", "crv": "Ed25519", "x": ts_pub.hex()}},
+        "notClaimed": ["that a foreign rail has judged this corpus",
+                       "that these keys are anything but throwaway emit keys"],
+    }
+    core = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    manifest["corpusDigest"] = hashlib.sha256(core).hexdigest()
+    mpath = os.path.join(out, "MANIFEST.json")
+    with open(mpath, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(manifest, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+
+    lines, valid = [], 0
+    for vector in vectors:
+        verdict = verify_transparent_statement(vector)
+        ok = verdict["verdict"] == "valid" and not verdict["codes"]
+        valid += 1 if ok else 0
+        line = _cose_report_line(vector["vector"], verdict["verdict"], verdict["codes"],
+                                 verdict["notes"], 0 if ok else 1, conforms=ok)
+        lines.append(line)
+        print("%s %s%s" % (vector["vector"], verdict["verdict"].upper(),
+                           "" if ok else " " + ",".join(verdict["codes"])))
+    if args.report:
+        with open(os.path.abspath(args.report), "w", encoding="utf-8", newline="\n") as fh:
+            for line in lines:
+                fh.write(json.dumps(line, sort_keys=True, ensure_ascii=False) + "\n")
+    print()
+    print("emitted %d, read back valid %d/%d, tree root %s"
+          % (count, valid, count, root.hex()))
+    print("manifest: %s" % mpath)
+    sys.exit(0 if valid == count else 1)
 
 
 def cmd_explain(args):
@@ -681,7 +1994,24 @@ def cmd_inspect(args):
     print(f"root:       {manifest.get('evidence_root')}")
 
 
+def _utf8_stdout():
+    """Every command's output is UTF-8 JSON or UTF-8 text.
+
+    A Windows console defaults to cp1252, and `print(json.dumps(..., ensure_ascii=False))`
+    then raises UnicodeEncodeError on the first non-ASCII detail - so `verify` dies
+    with a traceback on stderr and prints nothing, on a package it could describe.
+    Reconfiguring the stream keeps the bytes the same on every platform; a console
+    that cannot render them shows boxes rather than a crash.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main():
+    _utf8_stdout()
     ap = argparse.ArgumentParser(prog="uibc", description="UIBC Core CLI v%s [PROPOSAL]" % __version__)
     # --version exists so a bundled single-file build can state which version it
     # is without importing the package: the conformance runner reads it to label
@@ -711,7 +2041,13 @@ def main():
     # (did:key / did:web) are accepted: binding an identity to a DID nobody
     # can independently resolve proves nothing about who controls it.
     p.add_argument("--did", default=None,
-                   help="bind this identity to a DID (did:key or did:web)")
+                   help="bind this identity to a DID (did:key or did:web; the "
+                        "China-registry methods need --did-endpoint and are "
+                        "resolved once, now, before the binding is written)")
+    p.add_argument("--did-endpoint", dest="did_endpoint", default=None, metavar="URL",
+                   help="registry base URL for did:cn / did:ioa / did:cndid / "
+                        "did:cndomain. No default: the specs name registries, not "
+                        "public resolution URLs")
     p.set_defaults(func=cmd_register)
 
     p = sub.add_parser("event", help="append lifecycle event")
@@ -752,7 +2088,10 @@ def main():
                         "public key must match it, else S6 FAILS")
     p.add_argument("--did", default=None, metavar="DID",
                    help="pin the key by DID instead of a file (did:key resolves "
-                        "offline; did:web over https)")
+                        "offline; did:web over https; did:cn / did:ioa / did:cndid "
+                        "/ did:cndomain with --did-endpoint)")
+    p.add_argument("--did-endpoint", dest="did_endpoint", default=None, metavar="URL",
+                   help="registry base URL for the China-registry DID methods")
     p.add_argument("--expect-head", dest="expect_head", default=None, metavar="HEAD",
                    help="pin the package checkpoint_head observed elsewhere: a "
                         "mismatch FAILS S9, which is the only way to catch a rollback "
@@ -765,7 +2104,156 @@ def main():
                         "next run, so a rollback is refused without the caller "
                         "supplying --expect-head every time. First observation is "
                         "INCONCLUSIVE, not PASS")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one JSON line describing this run, in a shape another "
+                        "harness can read: vector, result, checks_failed, verifier "
+                        "identity, exit code. Appending rather than rewriting lets a "
+                        "caller collect many runs in one file")
+    p.add_argument("--vector-id", dest="vector_id", default=None, metavar="ID",
+                   help="name this package in the report line; default is its path")
     p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("verify-dir", help="verify every immediate subdirectory, "
+                                          "one report line per package")
+    p.add_argument("dir")
+    p.add_argument("--key", default=None, metavar="KEYFILE")
+    p.add_argument("--pubkey", default=None, metavar="PUBFILE")
+    p.add_argument("--strict", action="store_true")
+    p.add_argument("--report", default=None, metavar="JSONL")
+    p.set_defaults(func=cmd_verify_dir)
+
+    p = sub.add_parser("verify-mcp-authz",
+                       help="judge MCP authorization observations "
+                            "(mcp-authz-observation/v1)")
+    p.add_argument("--file", default=None, metavar="JSON",
+                   help="judge one observation and print verdict/codes")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with its answer key")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-mcp-authz-report/1 line per member")
+    p.set_defaults(func=cmd_verify_mcp_authz)
+
+    p = sub.add_parser("verify-revocation-list",
+                       help="read the signed, cumulative revocation list "
+                            "(revocation-list/v1)")
+    p.add_argument("--case", default=None, metavar="DIR",
+                   help="judge one case directory and print verdict/reason/index")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with its answer key")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-revocation-list-report/1 line per member")
+    p.set_defaults(func=cmd_verify_revocation_list)
+
+    p = sub.add_parser("verify-revocation-delta",
+                       help="read the signed revocation list in delta form "
+                            "(revocation-list/delta); exits by the decision")
+    p.add_argument("--suite", default=None, metavar="FILE",
+                   help="judge a shared vectors file and compare with its answer key")
+    p.add_argument("--case", default=None, metavar="ID",
+                   help="judge one case of that file, by its id")
+    p.add_argument("--chain", default=None, metavar="FILE",
+                   help="judge one chain document {roots, lists}")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-revocation-delta-report/1 line per member")
+    p.set_defaults(func=cmd_verify_revocation_delta)
+
+    p = sub.add_parser("verify-delegation-chain",
+                       help="judge a chain of signed capability grants "
+                            "(delegation-chain/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: chain, root key ids, instant, receiver, revoked")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-delegation-chain-report/1 line per member")
+    p.set_defaults(func=cmd_verify_delegation_chain)
+
+    p = sub.add_parser("verify-delegator-right",
+                       help="judge whether a delegated request stays inside its delegators' "
+                            "rights (delegator-right/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: chain, entitlements, removals, propagation limit")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-delegator-right-report/1 line per member")
+    p.set_defaults(func=cmd_verify_delegator_right)
+
+    p = sub.add_parser("verify-refusal-reason",
+                       help="judge a response against the refusal vocabulary and priority order "
+                            "of draft-li-rttp-iqa-addressing-02 (refusal-reason-priority/v1)")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one record.json: the facts, the code emitted, the declared boundary")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with the answer key in its MANIFEST.json")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-refusal-reason-report/1 line per member")
+    p.set_defaults(func=cmd_verify_refusal_reason)
+
+    p = sub.add_parser("verify-key-revocation-list",
+                       help="read the signed key-revocation list "
+                            "(key-revocation-list/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="FILE",
+                   help="judge one case.json beside its list.json")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with its answer key")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-key-revocation-list-report/1 line per member")
+    p.set_defaults(func=cmd_verify_key_revocation_list)
+
+    p = sub.add_parser("verify-agent-card-receipt",
+                       help="judge a receipt binding an evaluation result to an "
+                            "A2A card (agent-card-receipt/v1); exits by the decision")
+    p.add_argument("--case", default=None, metavar="DIR",
+                   help="judge one case directory (card/statement/context/revocations)")
+    p.add_argument("--dir", default=None, metavar="DIR",
+                   help="judge a corpus and compare with its answer key")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-agent-card-receipt-report/1 line per member")
+    p.set_defaults(func=cmd_verify_agent_card_receipt)
+
+    p = sub.add_parser("verify-cose", help="read SCITT/COSE Transparent Statements "
+                                            "under aee-scitt-cose/v0.1 (corpus or one vector)")
+    p.add_argument("--manifest", default=None, metavar="JSON",
+                   help="a corpus manifest: every listed member is judged")
+    p.add_argument("--statements", default=None, metavar="DIR",
+                   help="where the manifest's statement files live")
+    p.add_argument("--vector", default=None, metavar="FILE",
+                   help="judge one vector file instead of a corpus")
+    p.add_argument("--at", type=int, default=None, metavar="EPOCH",
+                   help="judge exp and nbf at this instant; default is the vector's "
+                        "own verificationTime")
+    p.add_argument("--report", default=None, metavar="JSONL",
+                   help="append one uibc-scitt-cose-report/1 line per vector")
+    p.add_argument("--json-out", dest="json_out", default=None, metavar="JSON",
+                   help="write per-vector rows and the conforming count here")
+    p.set_defaults(func=cmd_verify_cose)
+
+    p = sub.add_parser("emit-cose", help="produce aee-scitt-cose/v0.1 statements, "
+                                         "then read them back with our own reader")
+    p.add_argument("--out", required=True, metavar="DIR",
+                   help="where statements/ and MANIFEST.json are written")
+    p.add_argument("--count", type=int, default=3, metavar="N",
+                   help="how many statements to emit (one Merkle tree over all of them)")
+    p.add_argument("--at", type=int, required=True, metavar="EPOCH",
+                   help="the verification instant every emitted vector declares")
+    p.add_argument("--exp", type=int, default=None, metavar="EPOCH")
+    p.add_argument("--nbf", type=int, default=None, metavar="EPOCH")
+    p.add_argument("--issued-at", dest="issued_at", type=int, default=None, metavar="EPOCH")
+    # Seeds are required, never defaulted: a convenience default that signs with a
+    # known key is exactly the kind of thing that later gets used in earnest.
+    p.add_argument("--seed-hex", dest="seed_hex", required=True, metavar="HEX",
+                   help="32-byte issuer seed (test keys only)")
+    p.add_argument("--ts-seed-hex", dest="ts_seed_hex", required=True, metavar="HEX",
+                   help="32-byte transparency-service seed (test keys only)")
+    p.add_argument("--kid-hex", dest="kid_hex", required=True, metavar="HEX")
+    p.add_argument("--ts-kid-hex", dest="ts_kid_hex", required=True, metavar="HEX")
+    p.add_argument("--iss", default="uibc-core emitter", metavar="NAME")
+    p.add_argument("--ts-iss", dest="ts_iss", default="uibc-core emit log", metavar="NAME")
+    p.add_argument("--detached-index", dest="detached_index", type=int, default=-1,
+                   metavar="I", help="emit statement I with a detached payload")
+    p.add_argument("--report", default=None, metavar="JSONL")
+    p.set_defaults(func=cmd_emit_cose)
 
     p = sub.add_parser("explain", help="verify and print why, one check per line")
     p.add_argument("path")
@@ -802,7 +2290,10 @@ def main():
     p.add_argument("--pubkey", default=None, metavar="PUBFILE",
                    help="pinned Ed25519 public key (hex file) for the verify step")
     p.add_argument("--did", default=None, metavar="DID",
-                   help="pin the key by DID instead of a file (did:key / did:web)")
+                   help="pin the key by DID instead of a file (did:key / did:web; "
+                        "China-registry methods need --did-endpoint)")
+    p.add_argument("--did-endpoint", dest="did_endpoint", default=None, metavar="URL",
+                   help="registry base URL for the China-registry DID methods")
     p.add_argument("--revocation", default=None, metavar="FILE",
                    help="revocation.json overlay (governance.md section 3)")
     p.add_argument("--dispute", default=None, metavar="FILE",

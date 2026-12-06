@@ -1,18 +1,21 @@
-"""DID support for uibc-core: `did:key` (offline) and `did:web` (HTTPS).
+"""DID support for uibc-core: `did:key` (offline) and `did:web` (HTTPS), plus
+the six China-registry methods handled in `uibc_core.did_cn`.
 
-Why only these two methods
---------------------------
-They are the two whose resolution rules are public and stable, so a third party
-can check our binding without trusting us: `did:key` needs no network at all,
+Two groups, two rules
+---------------------
+`did:key` and `did:web` are resolved here: `did:key` needs no network at all,
 `did:web` resolves to a document the controller publishes under their own
-domain. Everything else is an adapter, not a resolver.
+domain, so a third party can check our binding without trusting us.
 
-Deliberately out of scope: `did:cn:agent` (the CAICT identity network's own
-method) and its announced aliases `did:ioa` / `did:wba`. As of 2026-11-20 none
-of them has a published specification -- 11 candidate document paths on the
-platform returned 401/404 -- so guessing the rule here would produce a
-resolver that *looks* authoritative and is wrong. When the spec arrives it
-becomes one more `resolve_*` branch, nothing else changes.
+The China-registry methods (`did:cn`, `did:ioa`, `did:cndid`, `did:ctid`,
+`did:oan`, `did:cndomain`) live in `did_cn.py`. Their specifications are public
+(see `docs/spec-sources/did-cn-specs.md` for URLs and byte counts, fetched
+2026-11-24), which is why the earlier "no published specification" note in this
+module is gone rather than softened -- a stale negative is still a false claim.
+Each of them is supported at the level its own text allows: identifier ABNF
+always, registry resolution only when the caller names the endpoint, and no
+guessed default URL anywhere. `did:wba` also has a public specification but is
+not wired here yet, so it still raises UnsupportedMethod.
 
 Scope of this module
 --------------------
@@ -24,7 +27,9 @@ canonicalisation of arbitrary documents.
 
 import base64
 import json
+import ipaddress
 import re
+import urllib.parse
 import urllib.request
 
 from . import signing
@@ -43,7 +48,7 @@ __all__ = [
     "SUPPORTED_METHODS",
 ]
 
-SUPPORTED_METHODS = ("key", "web")
+SUPPORTED_METHODS = ("key", "web", "jwk", "peer")
 
 # did:method:specific-id  (specific-id is intentionally loose: each method has
 # its own grammar and we validate per method below)
@@ -51,6 +56,8 @@ _DID_RE = re.compile(r"^did:([a-z0-9]+):([^:\s]+(?::[^:\s]+)*)$")
 
 # multibase + multicodec prefix for an Ed25519 public key: 0xed 0x01
 _ED25519_MULTICODEC = b"\xed\x01"
+# multicodec prefix for an X25519 public key: 0xec 0x01 (did:peer E elements)
+_X25519_MULTICODEC = b"\xec\x01"
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -60,6 +67,15 @@ class DIDError(ValueError):
 
 class UnsupportedMethod(DIDError):
     """Method is well-formed but this module refuses to guess its rule."""
+
+
+class NotSelfResolving(DIDError):
+    """Well-formed, but the document cannot be derived from the identifier alone.
+
+    The distinction is the whole point: a `did:peer:3` is not a malformed DID, it
+    is a DID whose document lives with the counterparty. Reporting it as INVALID
+    would be the third instance of the same collapse this project keeps catching.
+    """
 
 
 # --------------------------------------------------------------------------- #
@@ -73,6 +89,67 @@ def parse(did):
     if not m:
         raise DIDError("not a DID: %r" % (did,))
     return m.group(1), m.group(2)
+
+
+#: JWK members that only exist in a *private* key. A did:jwk that carries any of
+#: them is not a public identifier -- it is a key leak, and refusing it is the
+#: whole point of checking. `k` is listed because symmetric keys have no public
+#: half at all, so nothing in a DID document could be verified with it.
+_JWK_PRIVATE_MEMBERS = ("d", "p", "q", "dp", "dq", "qi", "oth", "k")
+
+#: A did:jwk bigger than this is not a plausible identifier; it is either a
+#: mistake or an attempt to make a resolver do work it did not agree to.
+_MAX_JWK_BYTES = 4096
+
+
+def did_jwk_document(did):
+    """Build the document for `did:jwk` from the identifier alone -- no network.
+
+    `did:jwk:<base64url(JWK)>` puts the key in the identifier, so "resolution" is
+    decoding, not fetching. Two refusals matter:
+
+    1. **Private key material.** Members like `d`/`p`/`q`/`k` never belong in an
+       identifier. If present we refuse instead of silently publishing them in a
+       document -- a resolver is the last place that should launder a key leak.
+    2. **Size.** The JWK is capped so an over-long string cannot turn a local
+       decode into an unbounded workspace.
+
+    Nothing here claims the key is *controlled* by anyone: the document is the
+    identifier, so the binding is arithmetic, not a registry statement. That is
+    why this method can reach VERIFIED while the registry methods cannot.
+    """
+    method, ident = parse(did)
+    if method != "jwk":
+        raise UnsupportedMethod("did_jwk_document() only accepts did:jwk, got did:%s" % method)
+    if not ident:
+        raise DIDError("did:jwk has an empty JWK segment")
+    blob = _b64url_decode(ident)
+    if len(blob) > _MAX_JWK_BYTES:
+        raise DIDError("did:jwk JWK is %d bytes, over the %d-byte cap"
+                       % (len(blob), _MAX_JWK_BYTES))
+    try:
+        jwk = json.loads(blob.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise DIDError("did:jwk segment is not a UTF-8 JSON object: %s" % (exc,)) from None
+    if not isinstance(jwk, dict):
+        raise DIDError("did:jwk segment must decode to a JSON object")
+    if not isinstance(jwk.get("kty"), str) or not jwk.get("kty"):
+        raise DIDError("did:jwk JWK has no 'kty' member")
+    leaked = sorted(k for k in _JWK_PRIVATE_MEMBERS if k in jwk)
+    if leaked:
+        raise DIDError("did:jwk carries private key members %s; a DID is a public "
+                       "identifier and must never be built from a private key"
+                       % ", ".join(leaked))
+    return {
+        "@context": ["https://www.w3.org/ns/did/v1"],
+        "id": did,
+        "verificationMethod": [{
+            "id": did + "#0",
+            "type": "JsonWebKey2020",
+            "controller": did,
+            "publicKeyJwk": jwk,
+        }],
+    }
 
 
 def did_web_url(did):
@@ -174,21 +251,113 @@ def did_key_document(public_key, did=None):
     }
 
 
+MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
+"""Cap on a fetched DID document. A DID document is a key and some service
+entries; 2 MiB is generous for that and small enough that a hostile or
+misconfigured host cannot make the resolver hold an arbitrary amount of memory."""
+
+_DENIED_HOSTNAMES = {"localhost", "localhost.localdomain", "ip6-localhost"}
+
+
+def assert_public_host(url):
+    """Refuse a did:web fetch target that is not a public host.
+
+    Three limits, each stated rather than implied:
+
+    * a literal IP that is loopback, private, link-local, multicast, reserved
+      or unspecified is refused -- `did:web:127.0.0.1` must not make the
+      resolver talk to a service on the caller's own machine;
+    * `localhost` and `*.local` names are refused by name, since they resolve
+      to the same place without looking like an address;
+    * domain names are *not* additionally DNS-resolved here. Resolution would
+      add a network round trip and a time-of-check/time-of-use gap that this
+      layer cannot close, so DNS-rebinding is not solved by this function.
+      Saying so is better than a check that reads stronger than it is.
+    """
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise DIDError("did:web must resolve over https, got %r" % (parsed.scheme or ""))
+    host = parsed.hostname
+    if not host:
+        raise DIDError("did:web target has no host: %r" % url)
+    host = host.lower()
+    if host in _DENIED_HOSTNAMES or host.endswith(".local"):
+        raise DIDError("did:web target %r is a local host and is refused" % host)
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return  # a domain name; see the third limit above
+    if (ip.is_loopback or ip.is_private or ip.is_link_local
+            or ip.is_multicast or ip.is_reserved or ip.is_unspecified):
+        raise DIDError("did:web target %r is not a public address" % host)
+
+
+def enforce_size(content_length, body):
+    """Refuse a DID document above ``MAX_DOCUMENT_BYTES``.
+
+    Both checks are kept: a declared Content-Length is refused before the body
+    is read, and the body is refused after reading one byte past the cap, since
+    a host is free to declare nothing or declare a small number and send more.
+    """
+    if content_length is not None:
+        try:
+            declared = int(content_length)
+        except (TypeError, ValueError):
+            declared = None
+        if declared is not None and declared > MAX_DOCUMENT_BYTES:
+            raise DIDError("did:web document declares %d bytes, over the %d-byte cap"
+                           % (declared, MAX_DOCUMENT_BYTES))
+    if len(body) > MAX_DOCUMENT_BYTES:
+        raise DIDError("did:web document exceeds the %d-byte cap" % MAX_DOCUMENT_BYTES)
+
+
+class _NoDowngradeRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only when they stay on https and stay public.
+
+    urllib follows redirects by default, including a 302 from https down to
+    plain http. For a resolver that is a silent downgrade of the whole
+    guarantee: the document would arrive unauthenticated on the wire. A
+    downgrade is refused rather than followed, and every hop is re-checked
+    against the same host rule as the first request.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = (newurl or "").strip()
+        # A Location header may be relative; urllib resolves it against the
+        # request URL after this returns, so resolve it here with the same rule
+        # before judging scheme and host. Judging the raw value would refuse a
+        # legitimate relative hop.
+        if target and not urllib.parse.urlsplit(target).scheme:
+            base = req.get_full_url() if req is not None else ""
+            target = urllib.parse.urljoin(base, target)
+        if not target.lower().startswith("https://"):
+            raise DIDError("did:web redirect to %r refused: not https" % target)
+        assert_public_host(target)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _fetch_json(url, timeout):
+    assert_public_host(url)
     request = urllib.request.Request(url, headers={
         "Accept": "application/did+ld+json, application/json",
         "User-Agent": "uibc-core-did/0.1",
     })
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310 - https only
-        body = response.read()
+    opener = urllib.request.build_opener(_NoDowngradeRedirect())
+    with opener.open(request, timeout=timeout) as response:  # nosec B310 - https enforced above
+        body = response.read(MAX_DOCUMENT_BYTES + 1)
+        enforce_size(response.headers.get("Content-Length"), body)
     try:
         return json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise DIDError("document at %s is not JSON: %s" % (url, exc)) from None
 
 
-def resolve(did, timeout=10, fetcher=None):
-    """Resolve a DID to a document. `fetcher(url, timeout)` is injectable for tests."""
+def resolve(did, timeout=10, fetcher=None, endpoint=None):
+    """Resolve a DID to a document.
+
+    `fetcher(url, timeout)` is injectable for tests. `endpoint` is used only by
+    the registry-resolved China methods, and is never defaulted.
+    """
     method, ident = parse(did)
     if method == "key":
         prefix, raw = _multibase_decode(ident)
@@ -198,20 +367,37 @@ def resolve(did, timeout=10, fetcher=None):
         if len(raw) != 32:
             raise DIDError("ed25519 did:key must carry 32 bytes, got %d" % len(raw))
         return did_key_document(raw, did)
+    if method == "jwk":
+        return did_jwk_document(did)
+    if method == "peer":
+        from . import did_peer  # local import: did_peer imports this module's helpers
+        return did_peer.resolve(did)
     if method == "web":
         url = did_web_url(did)
         if not url.startswith("https://"):
             raise DIDError("did:web must resolve over https")
+        # The host policy belongs to the resolution contract, not to the transport.
+        # It used to live only inside _fetch_json, so any caller that injected its
+        # own fetcher (tests, the bench's local-server cases, adapters) resolved
+        # did:web:127.0.0.1 happily -- the check applied or not depending on which
+        # code path carried the bytes. Same argument for the size cap below.
+        assert_public_host(url)
         document = (fetcher or _fetch_json)(url, timeout)
         if not isinstance(document, dict):
             raise DIDError("did:web document must be a JSON object")
+        if len(json.dumps(document).encode("utf-8")) > MAX_DOCUMENT_BYTES:
+            raise DIDError("did:web document exceeds the %d-byte cap (measured after transport)"
+                           % MAX_DOCUMENT_BYTES)
         if document.get("id") != did:
             raise DIDError("document id %r does not match %r"
                            % (document.get("id"), did))
         return document
+    from . import did_cn  # local import: did_cn imports this module's helpers
+    if method in did_cn.METHODS:
+        return did_cn.resolve(did, endpoint=endpoint, timeout=timeout, fetcher=fetcher)
     raise UnsupportedMethod(
         "did:%s has no published resolution rule in this build; supported: %s"
-        % (method, ", ".join("did:" + m for m in SUPPORTED_METHODS)))
+        % (method, ", ".join("did:" + m for m in SUPPORTED_METHODS + did_cn.METHODS)))
 
 
 def document_ed25519_key(document):
@@ -249,9 +435,10 @@ def document_ed25519_key(document):
     raise DIDError("no usable Ed25519 verification method in DID document")
 
 
-def resolve_ed25519_key(did, timeout=10, fetcher=None):
+def resolve_ed25519_key(did, timeout=10, fetcher=None, endpoint=None):
     """Resolve a DID and return its Ed25519 key as (public_key, kid)."""
-    return document_ed25519_key(resolve(did, timeout=timeout, fetcher=fetcher))
+    return document_ed25519_key(resolve(did, timeout=timeout, fetcher=fetcher,
+                                        endpoint=endpoint))
 
 
 def verify_seal_with_did(did, identity, manifest, sig_b64, lifecycle=None,
@@ -265,3 +452,4 @@ def verify_seal_with_did(did, identity, manifest, sig_b64, lifecycle=None,
     public_key, kid = resolve_ed25519_key(did, timeout=timeout, fetcher=fetcher)
     return signing.ed_seal_verify(public_key, identity, manifest, sig_b64,
                                   lifecycle=lifecycle), kid
+

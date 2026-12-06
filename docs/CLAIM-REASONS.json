@@ -1,0 +1,25 @@
+{
+  "about": "Locators behind the claims in docs/RELEASE-GATE.md and docs/ARCHIVE-GAP.md. Each reason names the file, line and exact substring it rests on; tools/audit_reasons.py re-reads the repository and refuses any that do not resolve. A reason here is addressable, not necessarily agreed with.",
+  "reasons": [
+    {
+      "code": "package-version",
+      "message": "the package version in development is read from [project] in pyproject.toml, not from the citation file",
+      "locator": {"path": "pyproject.toml", "line": 3, "needle": "version = \"0.5.8\""}
+    },
+    {
+      "code": "archived-version",
+      "message": "the citation file's version: field names the archived version, 0.5.5",
+      "locator": {"path": "CITATION.cff", "line": 27, "needle": "version: \"0.5.5\""}
+    },
+    {
+      "code": "archive-pin-stated",
+      "message": "the same file says in its own message that it pins the 0.5.5 archive, which is what makes version: 0.5.5 honest rather than a stale copy",
+      "locator": {"path": "CITATION.cff", "line": 4, "needle": "this entry pins the 0.5.5"}
+    },
+    {
+      "code": "archive-declaration",
+      "message": "the split between package and archive is declared in the repository, not inferred by the reader",
+      "locator": {"path": "docs/ARCHIVE-GAP.md", "line": 1, "needle": "归档缺口"}
+    }
+  ]
+}

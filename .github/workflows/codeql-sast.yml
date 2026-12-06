@@ -1,8 +1,10 @@
 name: codeql-sast
 
 on:
+  # Every branch, not just main: a commit that is never scanned is a commit whose
+  # findings arrive after the fact. OpenSSF Scorecard reads the triggers, and it
+  # says exactly that ("SAST tool detected but not run on all commits").
   push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "23 3 * * 1"
@@ -14,10 +16,10 @@ jobs:
   codeql:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: github/codeql-action/init@v3.38.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: python
-      - uses: github/codeql-action/analyze@v3.38.3
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           upload: false

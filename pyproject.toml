@@ -1,6 +1,6 @@
 [project]
 name = "uibc-core"
-version = "0.5.0"
+version = "0.5.8"
 description = "UIBC Core reference implementation - agent lifecycle evidence packaging and verification with three-valued verdicts and public Ed25519 seals. LGD: registry / evidence / gates."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,21 +28,30 @@ uibc-core = "uibc_core.mcp_server:main"
 [project.optional-dependencies]
 # The verification path uses these two; the core needs neither. CI installs this extra
 # so a green run means the real path was exercised, not a path with the hard parts skipped.
-verify = ["cryptography>=41", "asn1crypto>=1.5"]
+verify = ["cryptography>=41", "asn1crypto>=1.5", "securesystemslib>=1.6"]
+# SMT solver for tools/decision_kernel_smt.py, which proves the age rule and the
+# aggregation rather than sampling them. Pinned exactly: the proof receipt carries
+# a digest over the emitted scripts, and a different solver version prints them
+# differently, so "reproduces" would stop meaning anything.
+smt = ["z3-solver==5.4.1.0"]
 # External conformance corpus (Sankalp Gilda's AEE predicate vectors). Not a runtime
 # dependency: CI installs this extra to run the corpus harness against the
 # uibc_core.aee rail; the rail itself is stdlib-only.
 conformance = ["agent-evidence-vectors==0.36.3"]
 # Test runner only. Thirteen test modules import pytest at module level, so the
 # README's unittest entry cannot even collect them unless pytest is importable.
-test = ["pytest>=8"]
+# Floor is 9.0.3, not 8: PYSEC-2026-1845 ("pytest has vulnerable tmpdir handling",
+# fixed in 9.0.3) makes every earlier release a known-vulnerable runner, and
+# Scorecard flagged this repository for it. docker/verify-env.pins carries 9.2.0,
+# so CI and the container resolve to the same runner instead of two different ones.
+test = ["pytest>=9.0.3"]
 # Measured 2026-11-19: 15 of the 16 tests that CI was skipping were skipping only
 # because this extra was not installed. Installing it turns "527 OK (skipped=16)" into
 # "527 OK (skipped=2)", and the two that remain are deliberate (a self-seeding path that
 # is not taken when the corpus already exists, and a bare-environment control that is
 # skipped once langchain-core is present). CI runs this extra in `test-with-extras`.
 interop = [
-  "agent-action-capsule==0.17.0",
+  "agent-action-capsule==0.19.0",
   "langchain-core>=0.3",
   "opentimestamps-client>=0.7",
   "pynostr>=0.6",
@@ -65,3 +74,24 @@ include = ["uibc_core*"]
 # reader run the suite with a bare `pytest`, while the self-check stays runnable
 # directly:  python audit/20261121/p13_anchor_registry/test_anchor_registry.py
 norecursedirs = [".git", ".venv", "venv", "build", "dist", "*.egg", "audit"]
+
+[tool.ruff]
+# A gate, not a style campaign. The rule set is the one that finds bugs rather than
+# argues about layout: E9 is syntax-level, F is pyflakes (undefined names, unused
+# imports, redefinitions). Measured 2026-11-28 over the whole tree, F alone found
+# 167 findings, four of them undefined names - including a helper in tools/ that had
+# called an undefined KEY since it was written, and a test module that referenced
+# `pytest.skip` without importing pytest, so the skip path could only ever raise
+# NameError. All 167 are fixed below, so the gate starts at zero rather than at a
+# baseline nobody would ever drain. Line length is a ceiling, not a target; the
+# existing tree is not reflowed.
+target-version = "py310"
+line-length = 120
+extend-exclude = ["audit", ".ci-wheels", "dist", "build", "*.egg"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# A package __init__ exists to re-export; pyflakes reads a re-export as an unused import.
+"__init__.py" = ["F401"]

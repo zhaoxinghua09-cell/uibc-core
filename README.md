@@ -6,12 +6,29 @@
 It is **not** the clinical chemistry assay of the same acronym (unsaturated iron binding capacity),
 and it is unrelated to the UIBCDF computational-biology organisation.
 
-> **有人验过吗？先看 [EVIDENCE-INDEX.md](EVIDENCE-INDEX.md)** — 按 L1 自我复现／L2 异体审查／L3 第二实现／L3.5 外部语料／L4 外部节点分级；外部节点当前为 **1**（[EXTERNAL-NODE-001](external-review/EXTERNAL-NODE-001.md)：异体机、无特权、按 README 逐字跑，首跑即复现了我们自己报的 S4/S5 分歧），其余三行仍为 0。
+**Verdict scope travels with the verdict.** Every report carries `result_scope`
+(`anchored` / `unanchored` / `unattested`) and `result_label` (`PASS(unanchored)`).
+`unanchored` means the seal key came out of the package under test, so a
+substitution is internally consistent and indistinguishable (benchmark case M17);
+only `--pubkey` or `--key` — a channel the package does not control — earns
+`anchored`. Quoting a bare `PASS` without its scope is a misquote.
+
+> **有人验过吗？先看 [EVIDENCE-INDEX.md](EVIDENCE-INDEX.md)** — 按 L1 自我复现／L2 异体审查／L3 第二实现／L3.5 外部语料／L4 外部节点分级；外部节点当前为 **2**（[EXTERNAL-NODE-001](docs/external-review/EXTERNAL-NODE-001.md)：异体机、无特权、按 README 逐字跑，首跑即复现了我们自己报的 S4/S5 分歧；[EXTERNAL-NODE-002](docs/external-review/EXTERNAL-NODE-002.md)：macOS、回传 `external_node_result.json`、判 CONSISTENT、探针 3/3 拒），以 [docs/EXTERNAL-NODES.md](docs/EXTERNAL-NODES.md) 为唯一真源；其余等级仍为 0。
 >
 > **不知道从哪进？先看 [STRUCTURE.md](STRUCTURE.md)** — 五层地图（规范／实现／工具／验证／存证）与三条阅读路线。
 >
+> **RFC 9162 哈希树语料（63 条）** → **[docs/upstream-package/scitt-rfc9162/](docs/upstream-package/scitt-rfc9162/README.md)** — 每条负向量都有同形状正孪生、拒绝词表闭合、穷举到 512 叶且带收据；第三方库（pymerkle 6.0.0，RFC 6962 模式）独立重建真树根 49/49 一致，边界与不覆盖项写在 [docs/THIRD-PARTY-CROSSCHECK.md](docs/THIRD-PARTY-CROSSCHECK.md)。
+>
 > **想知道现在到底到哪一步？看 [STATUS.md](STATUS.md)** — 一页纸，每个数字都由 `python tools/status_page.py` 从仓库里算出来，
 > 它和仓库对不上时 `--check` 会红；六个维度的"我们缺什么"逐条列出，不留形容词。
+> **中文导读（五分钟）** → **[docs/zh-guide.md](docs/zh-guide.md)** — 三律在代码里落在哪、`PASS` 的确切含义、21 类篡改逐类结果、两台机器上的复核延迟，以及本仓现在还差什么（含红队的灰区）。每一句能对外说的话，钉到一条你能跑的命令上：**[docs/claims-register.md](docs/claims-register.md)**。
+
+## 获取 / 反馈 / 参与 / 安全
+
+- **获取**：`pip install uibc-core`（或用源码：`git clone --depth 1` 后 `pip install -e .`）；不装不克隆也能跑语料，见下一节。
+- **反馈**：缺陷、异议、可复现的分歧都走 [Issues](https://github.com/zhaoxinghua09-cell/uibc-core/issues)——可搜索、可按 URL 引用、不需要装任何客户端软件。
+- **参与**：流程写在 [CONTRIBUTING.md](CONTRIBUTING.md)（分支、PR、改动必须带测试、CI 全绿才合）；行为准则 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)，角色与决策 [GOVERNANCE.md](GOVERNANCE.md)。
+- **安全**：漏洞**不要开公开 issue**，按 [SECURITY.md](SECURITY.md) 报（邮箱 + 仓库已开启 GitHub 私密漏洞上报，5 个工作日内首次答复）。
 
 ## Verify it yourself — one command, no install, no account
 
@@ -28,17 +45,27 @@ Fetch it anonymously, without cloning (no login, no token — measured 2026-11-2
 
 ```bash
 curl -fL -o corpus.zip \
-  https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.5.0.zip
-sha256sum corpus.zip   # ad2b73ccdd8e5606364372350fc35134d8efe897f0382b36dd4ee65af341bfc0, 231,243 bytes
+  https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.5.8.zip
+sha256sum corpus.zip   # a5c0e5b703ee8dd9293844d759df9cf2fad2b865c9271c98c7548393ddf71ffc, 389,203 bytes
 unzip -q corpus.zip -d corpus && cd corpus && python run.py
 ```
 
-The release page also carries the same bytes, attached on 2026-11-20 by the release workflow:
-`https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/v0.5.0/uibc-conformance-0.5.0.zip`.
-Either URL serves this hash; the older `v0.4.0` asset is a **different** corpus (30 cases) and not
-this one. The build is deterministic for a given tree, but "rebuilding gives the same bytes" is true only from the tree the archive was built from: `0.4.1` came out of commit `d72c4f9`, and the runner template was fixed for the unstartable-verifier case afterwards, so rebuilding `0.4.1` from today's tree yields a different archive (`083c0dbc…`). The builder now refuses to overwrite a pinned archive and prints both hashes instead (measured 2026-11-20, exit 3).
+The release page does not carry it: the tag `v0.5.6` was frozen by the repository's immutable-release rule (`GET /releases/tags/v0.5.6` answers 404, measured 2026-11-27), so the raw URL above is the only path that serves this hash today; `0.5.8` has no release page yet. The older `v0.5.0` asset is a different corpus (36 cases) and the `v0.4.0` one a third (30 cases). Neither is this one. The build is deterministic for a given tree, but "rebuilding gives the same bytes" holds only from the tree the archive was built from: `0.4.1` came out of commit `d72c4f9`, and the runner template was fixed for the unstartable-verifier case afterwards, so rebuilding `0.4.1` from today's tree yields a different archive (`083c0dbc...`). The builder refuses to overwrite a pinned archive and prints both hashes instead (measured 2026-11-20, exit 3).
 
-No repository, no network, no `pip install`: the archive carries its own verifier as a single file (`uibc_core.pyz`), and `run.py` uses it. Expected tail `strict 36/36` in about six seconds, and a `receipt.json` you can publish. A verifier that answers PASS to everything scores **6/36**, so refusing nothing does not pass.
+No repository, no network, no `pip install`: the archive carries its own verifier as a single file (`uibc_core.pyz`), and `run.py` uses it. Expected tail `strict 58/58` in about six seconds, and a `receipt.json` you can publish. A verifier that answers PASS to everything scores **6/58**, so refusing nothing does not pass.
+
+#### Or one line in your own workflow — no clone, no install
+
+This repository now ships a composite action, so a package can be verified inside someone else's CI without them installing anything:
+
+```yaml
+- uses: zhaoxinghua09-cell/uibc-core@v0.5.6
+  with:
+    path: path/to/package        # the package directory to verify
+    strict: 'true'               # optional: fail on undeclared files under evidence/
+```
+
+Three outputs, read from the verifier's own JSON rather than from the process status: `verdict` (`PASS` / `FAIL` / `INCONCLUSIVE`), `exit_code` (0 / 2 / 3 / 4), and `report` (the path to the JSON). Only `PASS` is green — the action is fail-closed — but the log says which of the three it was and why, because a gate that cannot say why it went red is measuring the wrong thing. This exists so that "an outsider ran it" never again means "somebody clicked a button inside our own repository".
 
 #### Or the RFC 9162 vector set — 41 vectors, and seven of them isolate path structure
 
@@ -67,7 +94,14 @@ The number above is **our own run**. It becomes an external node report only whe
 
 **Seven machine reviews do exist, and they are not this number.** `docs/external-review/` holds seven receipts written on 2026-11-17 by an external model (DeepSeek-V3 via SiliconFlow) in four lenses (expert / process / adversary / outsider). Under `INDEPENDENCE.md` those are stage **S3m/S4m** machine reviews: they must be labelled `reviewer_type: machine`, and they may not be described as a third party, because no human and no separate administration stands behind them. Counted by category: human independent reproduction **2** (EXTERNAL-NODE-001 — third-party execution, requested, and he is a correspondent in the same working group, so not a disinterested auditor; EXTERNAL-NODE-002 — requested by us as well, run on his own Mac, returned file + sha256, and he maintains a related specification, so again execution not interest); external machine review 7; external document citing this repository 0; adoption by any group 0. Quoting any one of those four as "external 0" without saying which line is meant is the kind of collapse this repository exists to catch.
 
-**Three version numbers, and they disagree — read this before installing:** `main` is **0.4.0**, unreleased. PyPI carries **0.3.3** (2026-11-15). The archived citation snapshot is **0.2.1** (2026-09-17). If you `pip install uibc-core` you get the 0.3.3 verifier, which reports six checks on the clean package where `main` reports eight — S11 (strict serialization) and S12 (identifier strictness, `evidence_count`) came after that release. The measurement, with commands and timings, is in [docs/STRANGER-TRIAL.md](docs/STRANGER-TRIAL.md). Cite the snapshot, run `main`, and do not assume the PyPI build is the one these documents describe.
+**Version numbers, updated 2026-12-06:** `main` is **0.5.8**; PyPI's newest files are still **0.5.6** — both `uibc_core-0.5.6-py3-none-any.whl`, 226,327 B, `sha256:34eda43c…5699`, and the sdist, 3,940,189 B, `sha256:2b31e7af…0b80`, uploaded 2026-11-27 01:46 UTC; 0.5.7 and 0.5.8 were built and pinned but never uploaded, because the repository still has no trusted-publisher entry, and PyPI was unreachable from the editing host on 2026-12-06 so this clause is carried over rather than re-measured), and the archived citation snapshot is still **0.5.5**, because no deposit was made for 0.5.6 — Zenodo record `24551514`, version DOI `10.5281/zenodo.24551514`, published 2026-11-26, concept DOI `10.5281/zenodo.22821834` resolving to it. `CITATION.cff` pins `version: "0.5.5"` on purpose — bumping it without a deposit would claim a DOI covers bytes it never saw — keeps `doi` on the concept DOI (it cannot go stale), and lists the version DOI under `identifiers`. Earlier snapshots stay valid for their own content and must not be cited for 0.5.6 material: 0.2.1 (six checks, S1-S6) and 0.4.2 (predates the competitor parity table).
+
+Two things this paragraph will not hide, both measured:
+
+- **0.5.6 on PyPI carries no attestation either.** The bytes were uploaded with `twine` and a long-lived account token, not by trusted publishing: PyPI has no publisher entry for this repository's `pypi` environment, the lookup answers `invalid-publisher`, so no OIDC exchange happened and neither file has a provenance attestation. `python tools/check_pypi_provenance.py --pkg uibc-core --version 0.5.6` reports `2 of 2 file(s) lack provenance` (measured 2026-11-27). 0.5.0 through 0.5.5 share the defect. Until a publisher entry exists, "published" does not mean "attested"; a green publish job is not the signal, the provenance check is.
+- **the `v0.5.5` tag carries the 0.5.5 code but not the current citation.** Verified today by reading the tag through the API: `pyproject.toml` there says `version = "0.5.5"`, while `CITATION.cff` there still says `0.4.2`, because the 0.5.5 archive was published on 2026-11-26, after the tag was cut. Releases are immutable, so that file cannot be corrected retroactively; the current citation lives on `main`.
+
+So: `pip install uibc-core==0.5.6` gives you the verifier this README describes; the tags `v0.5.1`–`v0.5.3` do not name the code they shipped (that was fixed with `tools/check_release_readiness.py`, which now runs first on every `v*` tag). Cite the archived snapshot, install by version number, and do not treat a tag name as proof of what it contains.
 
 **External conformance, measured against someone else's corpus** — a different number from the one above, and a different kind of claim:
 
@@ -149,7 +183,7 @@ the right thing. Run it yourself; the whole demo leaves nothing behind but a tem
 | item | state | how you check it yourself |
 |---|---|---|
 | RFC 3161 external timestamp (Free TSA) | verified | `python tools/anchor_tsa.py --verify tests/fixtures/anchor/freetsa.tsr --data tests/fixtures/anchor/anchored_head.json --cabundle tests/fixtures/anchor/freetsa_ca.pem` — token, its CA bundle and the anchored file are all in the repo, so no network and no account |
-| OpenTimestamps second anchor | **pending calendar only — not a Bitcoin anchor** | `python tools/anchor_ots.py --verify tests/fixtures/anchor/anchored_head.json --proof tests/fixtures/anchor/ots_head.ots` prints `pending_calendar` and never a Bitcoin claim; a block attestation would have to appear in the proof for it to be an anchor |
+| OpenTimestamps second anchor | **pending calendar only — not a Bitcoin anchor** | `pip install -e ".[interop]"` (brings `opentimestamps-client`), then `python tools/anchor_ots.py --verify tests/fixtures/anchor/anchored_head.json --proof tests/fixtures/anchor/anchored_head.json.ots` prints `pending_calendar` from **three** calendars and never a Bitcoin claim; `ots --no-bitcoin verify -f tests/fixtures/anchor/anchored_head.json tests/fixtures/anchor/anchored_head.json.ots` says the same with the official client. **Use `anchored_head.json.ots`, not the bare `ots_head.ots` beside it** — the bare proof binds to nothing and the tool refuses it with `the proof has no standard header`; that refusal is documented in `docs/EXTERNAL-ANCHOR.md`, not a failure of the claim |
 | Rekor entry + SET signature | written and verified | `rekor-cli get --log-index 3944456520 --rekor_server https://rekor.sigstore.dev`, then check the SET with the log public key published in `tests/fixtures/anchor/rekor_log_pub.pem` — the verification needs only that public key, never Sigstore's private infrastructure |
 | Rekor **inclusion proof** | **does not verify** — ours and a third-party implementation both fail; published as-is | `python tools/anchor_rekor.py --verify tests/fixtures/anchor/rekor_entry.json --artifact …`; `python -m unittest tests.test_v13_rekor -v` shows the SET check passing and the inclusion proof not overclaimed. The failure is a defect we have not fixed, not a design choice |
 
@@ -202,9 +236,9 @@ other exists.
 
 > **万物互联，数智共生** —— Everything Connected, Digital-Intelligence Symbiosis.
 
-UIBC Core 参考实现 v0.3.3 —— Agent 生命周期证据包与验证器：三值裁决（PASS / FAIL / INCONCLUSIVE，未决不洗成通过）＋ Ed25519 公开封签（任何人可验、可钉住公钥）。
+UIBC Core 参考实现 v0.5.8 —— Agent 生命周期证据包与验证器：三值裁决（PASS / FAIL / INCONCLUSIVE，未决不洗成通过）＋ Ed25519 公开封签（任何人可验、可钉住公钥）。
 
-> 版本口径：PyPI 上已发布到 `0.3.3`；本仓 `zenodo_deposit/` 备好的存缴包是 **0.3.0** 那一版快照（419 项），两者不是同一份字节。
+> 版本口径（2026-12-06）：仓库为 `0.5.8`；PyPI 上最新的仍是 `0.5.6`（0.5.7 与 0.5.8 已构建并写入 pin、未上传，因本仓仍无 trusted publisher 条目；PyPI 当日于编辑主机不可达，此句为承接自 0.5.8 条目，非当日复测）——`0.5.6` 两件产物（`uibc_core-0.5.6-py3-none-any.whl` 226,327 B / `sha256:34eda43c…5699`，sdist 3,940,189 B / `sha256:2b31e7af…0b80`，2026-11-27 01:46 UTC 上传；两件均**无** provenance 证明）。Zenodo 归档仍是 `0.5.5`：record `24551514`（版本 DOI `10.5281/zenodo.24551514`，concept DOI `10.5281/zenodo.22821834`），本轮**未**为 0.5.6 存缴，故该 DOI 不覆盖 0.5.6 的内容。仓内 `zenodo_deposit/` 仍是 **0.3.0** 期的历史存缴包（419 项），是留存件、不是当前版本的字节，两者不可互相冒充。
 
 理念（LGD）：**有籍 · 有证 · 有门禁** → Registry（身份注册）/ Evidence（内容哈希证据 + 封签）/ Gates（生命周期状态机 + 验证门禁）。
 
@@ -259,11 +293,11 @@ python tools/corpus_selfcheck.py --receipt my-receipt.md
 | uibc 用词 | 上游用词（出处） | 关系 |
 |---|---|---|
 | 证据包 / package + manifest + 离线验证 | Package Digest（`draft-raskar-scitt-agent-provenance-00`）；AIVS bundle（`draft-stone-aivs-01`） | **同形态**。我们不加新格式，只在包上给出一个裁决 |
-| 三值裁决 PASS / FAIL / INCONCLUSIVE | EP-AEC-02 五档 `admissible / missing_evidence / stale / conflicted / unverifiable` | **粗化投影**：我们的 INCONCLUSIVE 覆盖后四档中的"判不了"，不细分 |
+| 三值裁决 PASS / FAIL / INCONCLUSIVE | EP-AEC 现行 `-08`（2026-10-04）的 `SATISFIED / UNSATISFIED`（早前 `-02` 的五档 `admissible / missing_evidence / stale / conflicted / unverifiable` 在该文中已消失，`-08` 中出现 0 次） | **不是粗化投影**：`-08` 把"验证"与"接受"分开，并用 bounded reason codes 区分失败原因，与我方三值不再一一对应。旧适配器 `tools/uibc_to_epaec.py` 仍按 `-02` 词汇输出，仅作历史对照，不得据此声称"对齐" |
 | （不做）决策结果 | GAR-08 `governance_decision` = ALLOW / DENY / ESCALATE / SUSPEND | **正交两维**：GAR 给"放不放行"，我们给"验不验得清"。我们不输出决策 |
 | `trust_level` = anchored / unanchored / unattested | 1F916 `witnessed`（独立见证人联署） | **子集**：`witnessed ⊃ anchored ⊃ unanchored`。我们没有见证人，故**永远不声称** witnessed |
 | `checkpoint_head`（S8 / S9） | RFC 6962 STH；1F916 5 分钟 checkpoint | **同类不同强度**：我们是"生命周期 head + 证据根 + 索引元数据 + 条数"的单哈希，无 Merkle 树、无一致性证明 |
-| 生命周期状态机（5 态） | 无直接对应 | 设备/agent 的生命周期状态；与 EP-AEC 的**证据分级**不是同一对象 |
+| 生命周期状态机（5 态） | 无直接对应 | 设备/agent 的生命周期状态；与 EP-AEC 的**证据组合判定**不是同一对象 |
 | `principal_type`、`sequence_number`、`policy_hash` | noa-01 逐字枚举；GAR-08 `cap_profile_hash` | **逐字复用**，一字段同时满足两家 |
 | 门禁 ALLOW / HOLD / DENY | APort(OAP) 的 pre-action authorization；COGITATOR 的 phantom entry | 同目的（执行前拦），我们的判据是"PASS + anchored 才放行" |
 
@@ -321,6 +355,8 @@ uibc verify demo.uibc                   # 开放模式：仅完整性检查
 ```bash
 pip install pytest ".[verify,interop,conformance]"   # 首次必须先装：下方命令会 import pytest
 python -m unittest discover -s tests -p "test_*.py"   # 全量套件（2026-11-22 外人复测的结果与确数都钉在 `docs/EVIDENCE-INDEX.md`，README 不抄数字。先 `pip install pytest` 并装齐 `.[verify,interop,conformance]`——13 个测试模块在顶层 import pytest，不装 pytest 会直接报 13 个 ImportError；未装 extras 则不只是多跳过，而是有失败。请用完整克隆，`git clone --depth 1` 会再跳一条，原因见 `docs/SKIPPED.md`；stress 7 场景单跑，见下条）
+> **Windows 平台说明（实测 2026-11-24，Python 3.13.18，HEAD 9dfd714）**：Windows 上全量套件会红 2 条 —— `tests/test_resolve_generated.py::TestItRefusesOutsideARebase::test_outside_a_rebase_it_touches_nothing` 与 `tests/test_verify_external_node_report.py::TestItRecomputes::test_quick_run_matches_the_receipt`，两者均报 `FileNotFoundError [WinError 2]`，原因是这些用例起子进程时依赖 POSIX shell；同轮其余 **1553 passed / 12 skipped / 118 subtests，484 s**。CI 的 Linux 与 macOS 矩阵不受影响。这不是产品缺陷，但 Windows 读者不该在看到红条时以为包坏了。
+
 python -m unittest tests.stress_test        # 压力 7 场景
 python independent_verifier/cross_check.py  # 独立第二实现交叉核验（70 项，0 分歧）
 ```
@@ -499,6 +535,28 @@ gate checks it against `--pubkey` — so a third party holding only the public k
 the owner really voided the package. HMAC-signed revocations still work for v0.2-era
 packages. Details: [`docs/assurance/REVOCATION-DEMO.md`](docs/assurance/REVOCATION-DEMO.md).
 
+## Test your own packages with this verifier
+
+If you have evidence packages of your own, you do not need our corpus, our case
+names or our archive layout. One directory per package plus one table saying what
+you expect:
+
+```bash
+python tools/bring_your_own.py --cases ./my-cases --expect ./my-expected.json \
+    --pyz uibc_core.pyz --out my-receipt.json --run-by "<your handle>"
+```
+
+The judging rules do not trust the exit code: an `accept` case fails when any
+check reports `FAIL`, and a `reject` case fails when the refusal names none of the
+checks you expected. A setup problem exits 3 and writes no receipt, so a run
+either happened or it did not. The receipt records `run_by` verbatim, and leaves
+it null when nobody signed.
+
+What this does **not** do is import a foreign corpus wholesale — that needs that
+corpus's own reader. `interop/CONSUMERS.json` is the machine-readable statement of
+what this project produces and consumes, including the formats it currently
+cannot read, e.g. the SCITT COSE vectors that this verifier still refuses.
+
 ## Reproduce the published numbers in one command
 
 If you do not want to take our arithmetic on trust, there is one command that re-derives it
@@ -534,6 +592,46 @@ people who ran it, and disagreements stay in the file.
 Timing on a laptop: ~30 s (21 s of that is the corpus hashing). If it ever takes much longer,
 the corpus or the fixtures have grown and the README claim is stale.
 
+## What each clause is judged on — and one command to re-check it
+
+The tables under [`docs/CROSSWALK-*.md`](docs/) map regulatory and standard clauses to what
+this package actually carries, one row per clause, each row with a state and a reason. Six
+sources are covered:
+
+| file | source |
+|---|---|
+| `crosswalk/eu-mdr-2017-745.json` | EU MDR 2017/745, Annex I and Annex II |
+| `crosswalk/21cfr11.json` | 21 CFR Part 11 (verbatim from eCFR) |
+| `crosswalk/iec-62304-2006-a1.json` | IEC 62304:2006+A1 |
+| `crosswalk/iso-14971-2019.json` | ISO 14971:2019 |
+| `crosswalk/nist-sp800-53r5-au.json` | NIST SP 800-53 Rev. 5, AU family (verbatim from the PDF) |
+| `crosswalk/tool-contract.json` | this repository's own tool contract |
+
+Re-check the whole table, offline, with one command:
+
+```
+python tools/recheck.py
+```
+
+It re-runs every probe, compares each fresh result with `tools/out/crosswalk-<name>.json`
+byte for byte, and prints one row per file plus the total. Exit codes: `0` clean, `1` a row
+claimed more than its evidence (OVERCLAIM), `2` a file could not be read, `3` a result no
+longer reproduces the committed one. `crosswalk-gate` in CI runs this same command, so the
+check you run and the check the build runs are not two different things.
+
+**What the states mean.** `COVERED` needs a declared probe that passes. `PARTIAL` and `GAP`
+need a written reason saying what is *not* carried. `GAP` is a declaration, not a failure
+that was hidden; the seven declared gaps are clauses this package does not claim to meet.
+As of this writing: **25 regulatory clauses = 15 PARTIAL / 8 GAP / 2 COVERED**, plus 4
+tool-contract rows (3 COVERED / 1 GAP). The two carried regulatory clauses are 21 CFR
+11.70 and NIST AU-10, both resting on the same executed record-binding probe.
+
+**What this is not.** A crosswalk is not a regulatory acceptance, a certification, or a
+QMS. It states, clause by clause, which requirements a record layer can carry and which
+belong to the deploying organisation (retention policy, validation of the surrounding
+system, risk management, software lifecycle). Claims to the contrary are exactly what the
+`OVERCLAIM` state exists to catch.
+
 ## Memory Migration Fixtures (UIBC-MEM)
 
 
@@ -549,6 +647,6 @@ the corpus or the fixtures have grown and the README claim is stale.
 
 ## Permanent Archive / 永久存档
 
-[![Software Heritage](https://archive.softwareheritage.org/badge/origin/save/https://github.com/zhaoxinghua09-cell/uibc-core/)](https://archive.softwareheritage.org/browse/origin/?origin_url=https%3A%2F%2Fgithub.com%2Fzhaoxinghua09-cell%2Fuibc-core%2F)
+[Software Heritage 永久存档（Visit ID 2559486）](https://archive.softwareheritage.org/browse/origin/?origin_url=https%3A%2F%2Fgithub.com%2Fzhaoxinghua09-cell%2Fuibc-core%2F) — 该 badge 端点在本仓无 origin 快照时返回 404（2026-11-24 实测），故改为直达原型页的文本链接。
 
 - **Software Heritage Visit ID**: `2559486` — 本仓已由 Software Heritage 永久存档（不可篡改证据），为该生态资产的长期可引用性提供基础设施级保证。

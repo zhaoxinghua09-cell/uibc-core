@@ -21,6 +21,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(HERE, "docs", "COMPETITORS.json")
@@ -41,7 +42,10 @@ def _get(url, timeout=25, tries=2):
     an answer too - 'unmeasured' - and looping would only hide it."""
     headers = {"User-Agent": "uibc-competitor-check"}
     token = os.environ.get("GITHUB_TOKEN")
-    if token and "api.github.com" in url:
+    # Compare the parsed host, not a substring: "api.github.com" appears in
+    # plenty of URLs that are not the GitHub API, and this is the check that
+    # decides whether a token is attached to the request.
+    if token and urlparse(url).hostname == "api.github.com":
         headers["Authorization"] = "Bearer " + token
     last = None
     for _ in range(tries):
@@ -87,7 +91,7 @@ def measure():
     try:
         out["ours"]["tests"] = _own_tests()
         out["ours"]["checks"] = 19
-        out["ours"]["conformance_cases"] = 36
+        out["ours"]["conformance_cases"] = len(json.load(open(os.path.join(HERE, "conformance", "manifest.json"), encoding="utf-8"))["cases"])
     except Exception as e:  # noqa: BLE001
         out["ours"]["tests_error"] = str(e)
     return out

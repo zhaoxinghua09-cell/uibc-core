@@ -12,6 +12,12 @@ a scan of `tests/`, the red-team mentions come off `tools/outsider_audit.py`.
 
     python3 tools/build_evidence_index.py            # human table
     python3 tools/build_evidence_index.py --json     # machine-readable
+    python3 tools/build_evidence_index.py --write     # update docs/EVIDENCE-INDEX.md
+
+`--write` exists because the page was maintained by redirecting stdout, so adding a
+single test left the committed count one behind and two tests failed on every round
+that touched the suite (twice by 2026-11-22). The page is prose that no builder
+regenerates, so it needs a writer that is a command, not a shell habit.
 
 The last section is the honest one: what has NO evidence, and why.
 """
@@ -151,8 +157,9 @@ def render(index):
     lines.append("# 证据索引（由 `tools/build_evidence_index.py` 生成）\n")
     lines.append("每条检查对应到：验证器里的定义、覆盖它的测试、指向它的红队攻击、以及"
                  "提到它的文档。**重新生成即可复核**，不会随记忆漂移。\n")
-    lines.append("**测试套件：%d 个用例**（本页由生成器现数，别处只引用本页，不再抄写这个数字）。"
-                 "\n" % suite_size())
+    lines.append("**测试套件：%d 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；"
+                 "这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条"
+                 "（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。\n" % suite_size())
     lines.append("")
     lines.append("| 检查 | 名称 | 出厂包是否走到 | 测试 | 红队 | 文档 |")
     lines.append("|---|---|---|---|---|---|")
@@ -183,18 +190,22 @@ def render(index):
     for line in [
         "提到 ≠ 覆盖：一个测试文件里出现 `S4` 不代表它真的构造了越界符号链接。",
         "「出厂包是否走到」只反映未签名包的路径；后面的检查由红队阶段的合成包覆盖，不在这里。",
-        "**外部第三方验证：0。** 本索引里的每一行都是我们自己产出的。",
+        "**外部第三方验证：2 次执行（不是利益独立）** —— 以 `docs/EXTERNAL-NODES.md` 为唯一真源；本索引其余各行都由我们自己产出。",
     ]:
         lines.append("- " + line)
     return "\n".join(lines) + "\n"
 
 
 def suite_size():
-    """How many test cases the suite actually contains, counted, not typed."""
-    import unittest
-    loader = unittest.TestLoader()
-    suite = loader.discover(os.path.join(_REPO, "tests"), pattern="test_*.py")
-    return suite.countTestCases()
+    """How many test cases the suite contains — counted statically, not typed.
+
+    Runtime discovery was the wrong instrument: the same commit counts 1157 on
+    Linux and 1156 on Windows, so whatever number the page carried was stale on
+    the other platform and two checks failed there. Static counting (def test_*
+    under tests/) imports nothing and is identical everywhere.
+    """
+    import suite_count
+    return suite_count.count_test_functions(_REPO)
 
 
 def main():
@@ -202,7 +213,44 @@ def main():
     if "--json" in sys.argv:
         print(json.dumps(index, indent=2, ensure_ascii=False))
         return 0
-    print(render(index), end="")
+    page = render(index)
+    known = {"--json", "--write", "--check"}
+    unknown = [a for a in sys.argv[1:] if a not in known]
+    if unknown:
+        # Until 2026-11-24 an unknown flag fell through to "print the page" and
+        # exited 0, so `--check` looked like a passing check on a stale file.
+        print("unknown argument(s): %s (known: --json --write --check)"
+              % " ".join(unknown), file=sys.stderr)
+        return 2
+    path = os.path.join(_REPO, "docs", "EVIDENCE-INDEX.md")
+    if "--write" in sys.argv:
+        # LF on purpose: the page is one line of diff when a number changes, and a
+        # CRLF blob turned that one line into forty-two on 2026-11-21.
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(page)
+        print("written: %s (%d bytes)" % (path, len(page.encode("utf-8"))))
+        return 0
+    if "--check" in sys.argv:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                current = fh.read().replace("\r\n", "\n")
+        except FileNotFoundError:
+            print("missing: %s" % path, file=sys.stderr)
+            return 1
+        if current == page:
+            print("current: %s" % path)
+            return 0
+        a, b = current.splitlines(), page.splitlines()
+        for i, (was, now) in enumerate(zip(a, b), 1):
+            if was != now:
+                print("stale at line %d of %d:\n  in file: %s\n  fresh:   %s"
+                      % (i, len(b), was[:200], now[:200]), file=sys.stderr)
+                break
+        else:
+            print("stale: file has %d lines, a fresh build has %d"
+                  % (len(a), len(b)), file=sys.stderr)
+        return 1
+    print(page, end="")
     return 0
 
 

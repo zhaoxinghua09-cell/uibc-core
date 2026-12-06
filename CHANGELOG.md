@@ -1,3 +1,638 @@
+## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
+
+- **为什么做这件事**：前八族的词表都是语料自带的；`refusal-reason-priority/v1` 不是——五个拒绝码、它们的**先后顺序**、两个开放问都出自 `draft-li-rttp-iqa-addressing-02`（ShaoBao Li, Aicent Stack，issue 453 提交，#492 里确认 rev 02），对方把 draft 原文与指纹 `02491c5a59d1…85044` 一并 vendored，并只**点名**两个自家一致性家族（`aicent-grant-ref`/`aicent-lease-boundary`）而不复述。所以这一族真正考的是**跨词表对齐**：同一个词在我们和第三方那里是不是同一件事。
+- **顺序就是全部题目**：`evidence_binding_mismatch → evidence_expired → authority_not_determined → authority_revoked → operation_not_permitted`，响应必须携带**第一个成立**的码。语料里最锋利的一例是"绑定不符和证据过期同时成立、却答了 `evidence_expired`"——那不是放行，是拒绝，因为 draft 该说 `evidence_binding_mismatch`。
+- **十道检查 + 两个开放问**（`uibc_core/refusal_reason.py`，仅 stdlib）：contractId → 记录形状/成员闭包/严格 JSON → reason 必须在场且属闭集 → 答案落在租约边界两种读法之一 → 有拒绝必须有条件 → 有条件却拒绝 → 发出的码必须是顺序欠的第一个 → 观察时刻不得晚于读它的时刻 → 诊断读不得把证据续到 grant 到期之后。`boundary_undeclared`（租约未声明边界）与 `declaration_contradicts_use`（声明与用法相反）判决为 `ambiguous`，CLI 退出 2——**不折进 PASS/FAIL**，折进去就是替 draft 做了它没做的决定。
+- **首轮 6/33 不符，全部一个原因**：成员白名单比记录窄——`reliedOnObservation` 还有 `asOfMs`、`leaseInstant` 还有 `frameAccepted`、`diagnosticRead` 还有 `asOfMs`/`successful`。放宽到记录实际成员后 33/33。这六例是**对答案键比对出来的，不是读散文读出来的**。
+- **三处只有逐条比对才看清的语义**：① `authority` 的 `unreachable` 与 `staleObservation` **共用** `authority_not_determined`；② `operationPermitted` 参考实现用 `is False`（字符串或句柄的 0 不触发），与其余三键真值语义不同；③ 续期只在"有诊断读、且 relied 不 fresh、且 `expiresAtMs > grantExpiresAtMs`"时成立，等号不算。
+- **自建立场三处（语料无用例，写进 docstring 并以测试固定）**：七级成员白名单（未知成员 → `malformed_record`，不静默忽略）；`facts` 必须是真布尔（字符串 `"false"` 会被 Python 真值判成"有效期"，归 `fact_not_a_boolean`）；`reliedOnObservation` 的 `present` 必需、`fresh` 可选（缺席即"不新鲜"）。
+- **报告形状第十种**：`interop/refusal-reason-report.schema.json`，首次引入 `PASS/FAIL/OPEN/ERROR` 四值 `result` 与 `retained{emitted,owed}`——只写 `later_value_emitted` 的读者看不出是哪两个码在打架。`tools/report_lint.py` 增判器 `refusal_problems` 与 finding 前缀表，把"结论与理由、理由与前缀、前缀与结算对"三对钉死；`tests/test_report_schema_families.py` 21 行 → 25 行、九形状 → 十一形状，并新增五条负例（开放问判成 conformant、OPEN 退 0、拒绝穿开放问、retained 缺 `owed`、ERROR 行带判决）。
+- **实测**：`corpora/vectors-refusal-reason-priority` 33 例，**33/33 与答案键在 decision、reason、retained 三项全同**，逐例 `record.json` 的 SHA-256 与 manifest 一致（`corpusDigest 372fe137…40ad65`，对方 HEAD `1ab5db7`）；分布与 manifest 的 counts 完全一致（15/15/3）。
+- **不建立的四件事**：事实是记录的断言；`unreachable`/`staleObservation` 合为一码是参考实现的读法而非 draft 强制；租约边界问题真的开放（33 例里 3 例只能答"文本没说"）；记录里没有任何签名可校验。
+
+## 未发布 — 2026-11-29（读得了对方的第九族：派发时刻的权限 14/14，把"批过字节"与"当时有权"分开）
+
+- **为什么做这件事**：`authority-at-dispatch/v1` 的 README 把问题写得很直白——批准只说明某人在某一刻同意过一次，**动作离开的那一刻**还成不成立是另一件事。语料把已批准的字节钉住，每次只变一件事：证据年龄、授权窗口、撤销时刻、跳间 scope、实际派发的字节/目标/工具。语料在 `agent-evidence-vectors` 的 `corpora/vectors-authority-at-dispatch`（14 例 = allow 4 / deny 10，`corpusDigest 6ca7ba7e…dff`），契约出自对方 `agent-evidence-observer` 的 `interop/authority-unreachable-2026-10-03/CONTRACT.md`。
+- **八道检查按语料 README 的顺序落地**（`uibc_core/authority_at_dispatch.py`，仅 stdlib）：contractId → 契约 id → 证据年龄与自身时刻自洽 → 年龄不超过上限 → 判定时刻前无撤销 → 判定时刻落在每份授权窗口 → 每跳 scope ⊆ 上一跳 → 派发字节/目标/工具与批准一致且工具在末跳 scope 内。首失败即判决。
+- **两个边界刻意放在宽的一侧，因为语料在量它们**：证据刚好等于上限算新鲜；撤销时刻等于判定时刻**已经生效**（`<=`），之后一秒不回推。后一条与 `delegator_right` 用同一个 token `grant_revoked`——两族说的是同一条规则，换成两个词就会让同一事实在两族里判出两种结果。
+- **拒绝要指名**：`finding` 写到跳、grantId、时刻或操作，如 `revoked_before_decision:grant-1:2026-10-03T11:58:00Z:2026-10-03T12:00:00Z`、`scope_widened:1:ticket.delete`、`tool_not_in_leaf_scope:ticket.delete`。只写"拒绝"对持有一张被拒派发单的人没有用。
+- **读者不能做的事写进模块**：它能判的是记录与自身一致、派发字节与批准的摘要一致；权威证据是否真实、撤销清单是否完整、副作用是否真的发生，它判不了——记录只是断言了这些。把断言当证明是本族最容易犯的错。
+- **语料来源可复算**：`corpusDigest` 由本地按 `gen_vectors.py` 的拼法（排序键 JSON + 换行后 SHA-256）从已提交文件重算，每例 `record.json` 与 `dispatched.bin` 的 SHA-256 逐条比对声明值；改一个字节在任何判决之前就报错。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `1ab5db7`，14 例 = allow 4 / deny 10）**：**14/14 与答案键全同**；拒绝分布 `dispatch_not_approved` 3，其余七个 token 各 1。任何"对所有成员给同一个答案"的读者最多得 4/14，测试把这条钉住。
+- **测试**：`tests/test_authority_at_dispatch.py` 24 项（两处边界的 ±1 秒、撤销落在判定时刻与之后一秒、到期恰在判定时刻、scope 放宽指名、工具在末跳 scope 内但非批准项、检查顺序两组、缺 payload / 非 JSON / 空链归"读不动"而不是"放行"）；`tests/test_authority_at_dispatch_corpus.py` 8 项（`UIBC_AUTHORITY_AT_DISPATCH_CORPUS` 门控，含改一个字节即报错、改 record 即被自身声明哈希拒、常量答案上限 4/14）。带 env **32 passed**，不带 env 24 passed / 8 skipped。
+- **本轮刻意不带的两件**：`verify-authority-at-dispatch` 子命令与 `uibc-authority-at-dispatch-report/1` 报告形状留到下一轮——报告形状的价值在于 `tools/report_lint.py` 能对它判定，只发 schema 不发判器，就是又一个"承诺了但验不了"的形状。读者与语料判据本轮完整。
+
+## 未发布 — 2026-11-29（读得了对方的第八族：委托权 26/26，把"签名+到期+收窄"之外的第四件事也判了）
+
+- **为什么做这件事**：`delegator-right/v1` 的 README 第一句就是冲着上一族来的——**只检查签名、到期与收窄的验证器会放行这里每一条 deny**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegator-right`（26 例 = allow 7 / deny 19，`corpusDigest 255ee8c8…ad1ed`），措辞出自 OWASP AIT Pillar 2 §5.1 L4（Tymofii Pidlisnyi 2026-10-22 的提案）。选它是因为它问的是前七族都没问的问题：**委托方当时到底有没有这项权利，以及源端的撤销有没有来得及传到执行点**。
+- **七道检查按语料 README 的顺序落地**（`uibc_core/delegator_right.py`，仅 stdlib）：contractId → 记录形状/类型/所有时刻带偏移 → 请求操作在末份 scope 且每份 scope ⊆ 上一份 → 每个非 root 的 grantor 在签发时持有委托该操作的 entitlement → 该 entitlement 未在判定前至少 `propagationLimitSeconds` 结束 → 链上任一 grant 未在源端移除该操作且已达限。首失败即判决。
+- **两种放行，第二种值得读两遍**：`entitled`；`within_propagation_limit`——源端**已经**撤销，但撤销在判定时刻还没传到执行点。那是缓存容差，不是"权利还在"。整族的分界就在这两者之间：把任何源端撤销当成瞬时生效的读者，会把语料里那 2 例容差内的 allow 判成 deny；只看链的读者，会把 19 例 deny 全放行。
+- **两处只有实跑才看清的边界**：① 契约有两个宿主——publisher 的 `identifiers.py` 明写 `probityai.github.io` 与 `probityai.org` 是同一契约、下一次发版会翻转；只认一个宿主的读者今天照样 26/26，翻转后会拒掉全部新记录，故按 scheme+host 逐字比较、两宿主都认，`http://`、尾斜杠、端口、大写、尾点一律不认；② 对方的 `strictjson.py` 拒重复成员、`NaN`/`Infinity`/溢出字面量，而 Python 的 `json` 保留最后一个重复成员、另一解析器可能保留第一个——所以这三类字节归 `malformed_record`，不交给解析器默认行为决定。
+- **三处"语料没有用例、但必须拒"的自建立场**：契约外成员不静默忽略（record/hop/narrowing/right 四级）；严格 JSON 三拒；时刻必须带偏移。逐条写在模块 docstring 里，并在测试里固定。
+- **两条刻意不做、写进 docstring 的边界**：记录的 `rights`/`narrowings`/`roots` 是生产方对源端事实的**断言**，撒谎的记录会过全部检查——没有源端自己的日志，任何读者都抓不住；`roots` 里的 grantor 被直接信任、不查 entitlement（`root_grantor_is_trusted` 测试点明这是契约最锋利处）。
+- **报告行带第三样东西**：除了 `reason`（语料 token，可比答案键）与 `finding`（指到具体跳/主体/时刻/操作，如 `entitlement_ended:1:2026-10-26T11:55:00Z`），还带 `propagation_limit_seconds`——同一个记录在 300 秒和 300 小时下是两个判决，行里不写限制，读的人就没法复算。实跑暴露的一处：语料有一例把限制写成负数并被判 `malformed_record`，行照原样回显 `-1`；schema 原写"非负"会把这行判不合格，改成"允负但仅出现在因此被拒的记录上、放行行必须非负"，判器同步。
+- **CLI 新增 `verify-delegator-right`**：`--case F` 判一份 `record.json`（退出 0 allow / 1 deny / 3 读不动），`--dir D` 逐条比对 `MANIFEST.json`，`--report` 追加 `uibc-delegator-right-report/1`，行里的 `exit` 跟判定走（不看是否与答案键一致），命令自身的退出码才表示是否全同。子命令总数 25，报告形状增至第九种。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `08f16c3`，26 例 = allow 7 / deny 19）**：**26/26 与答案键全同**，每条 `record.json` 的 SHA-256 都等于 manifest 声明值，`corpusDigest` 由本地重算并相符。拒绝分布：`delegator_not_entitled` 5、`malformed_record` 6、`delegation_right_removed` 2、`ancestor_scope_removed` 2、`delegate_exceeds_delegator` 2、`contract_id_missing` 1、`contract_id_unknown` 1。"全拒"得 19/26、"全收"得 7/26。
+- **测试**：`tests/test_delegator_right.py` 53 项（含 `until == issuedAt` 的严格小于边界、`until == deadline` 拒而 `deadline+1s` 允、narrowing 三时刻、契约 id 六种拼法、检查顺序四组互斥、严格 JSON 重复成员与四种非有限数）；`tests/test_delegator_right_corpus.py` 5 项（`UIBC_DELEGATOR_RIGHT_CORPUS` 门控，14 条精确 finding 逐例核对）；`tests/test_report_schema_families.py` 增至 21 行 / 九形状、新增 6 条本形状专属契约。带 env **58 passed**，不带 env 语料 5 项 skip。
+
+## 未发布 — 2026-11-28（读得了对方的第七族：授权链 20/20，且每次拒绝都指名是哪一跳、哪个成员）
+
+- **为什么做这件事**：`delegation-chain/v1` 问的是这一族里最难的一句话——**根授出的权，沿链传四手、每手都要比上一手更窄，传到末手时还包得住这个接收方吗**。语料在 `agent-evidence-vectors` 的 `corpora/vectors-delegation-chain`（20 例 = allow 3 / deny 17，`corpusDigest 25218b83…`），规范对应对方 `probity-records` 的 `grants.py`（`predicate/v1/capability-grant`）。选它不是因为体量，是因为它的断言最硬：链上任意一跳放宽一点，整条链就失去根的授权。
+- **十五道检查按语料 README 的顺序落地**（`uibc_core/delegation_chain.py`，仅 stdlib）：contractId → 记录形状与时刻偏移 → 每份签名在自身 `issuerKey` 下验通 → 首份 issuer 是钉住的根、后份 issuer 是上一份 holder → 首份无 parent、后份 parent 等于上一份 body 的 digest → 判定时刻落在每份窗口内 → `maxDepth` 每跳至少降 1 → tools 子集 → 每个参数名与取值收缩 → audience 子集 → 到期不晚于父 → 预算不大于父 → 链上无吊销 digest → receiver 在末份 audience。
+- **parent 与吊销都靠重算、不读记录自述**：parent 是 `SHA-256(JCS(父 body))` 现算出来的，`revoked` 列表里比对的也是现算的 digest——一份记录无法靠"写一个和自己拼法一致的 digest"蒙过去；签名域名是 `probity-grant-v1\0`，key id 是裸公钥的 SHA-256。
+- **报告行同时带两套词表**：`reason` 是语料自己的十五个 token（答案键拿它比对），`finding` 是本读者的话——`tool_added:2:admin`、`argument_widened:3:search.region:ap`、`issuer_not_parent_holder:2`、`outside_window:1`。只说 `widens_arguments` 而不说是哪个参数，重新发证的一方根本无从改。`tools/report_lint.py` 用一张前缀→token 的表把两套词表钉在一起：同一行把 `widens_arguments` 记成 `widens_tools` 会被判不合格，而不是发出去。
+- **三处"语料没有用例、但语义必须拒"的补充**（都在自建夹具里逐个验过）：① **子授权丢掉某个参数反而更宽**——语料的封闭世界参数约定下，不带该参数就回落到工具默认值，父级那段约束等于不存在；② 同理，丢掉 audience 也是更宽，而不是"没说就都行"；③ body 或 record 里出现契约没声明的成员（例如 `cnf`）直接拒，而不是静默忽略——签名过的字段若被忽略，就等于让生产者把含义越过每一个同样忽略它的读者。
+- **两处只有实跑才看清的边界**：① 对方 `grants.py` 的 `validate_body` 会校验 `cnf`、approval、quorum 这些**本契约不带**的成员，直接把我们的记录喂给它会全拒，所以文档形状必须照契约来、不能照实现来；② 语料有一例空链，正是 `malformed_record` 的来源，说明"链长至少 1"这条得在形状检查里，不能等跑到第 4 步再靠索引越界。
+- **CLI 新增 `verify-delegation-chain`**：`--case F` 判一份 `record.json`（退出 0 allow / 1 deny / 3 读不动），`--dir D` 逐条比对 `MANIFEST.json` 的答案键，`--report` 追加 `uibc-delegation-chain-report/1`。子命令总数 24。
+- **实测（本机 Windows / Python 3.13，对 `agent-evidence-vectors` @ `08f16c3`，20 例 = allow 3 / deny 17）**：**20/20 与答案键全同**，且每条 `record.json` 的 SHA-256 都等于 manifest 声明的值——所以这一轮是对**对方发布的那串字节**判的，不是对本地改过的夹具判的。"全拒"的读者得 17/20、"全收"的得 3/20，两半分着报。
+- **测试**：`tests/test_delegation_chain.py` 54 项（测试期自签四跳链，不 vendor 对方文件）：每一族拒绝码逐个、签名/根/上一手 holder/parent/窗口/深度、五个收缩轴、吊销与接收方、以及 **8 组"两个错同时存在先报哪一个"的顺序测试**（签名先于任何收缩轴、授权先于 parent（拼接过的一跳可以带着正确 digest 却由外人签）、窗口先于深度、深度先于工具集、工具集先于参数集、参数先于 audience、audience 先于到期、到期先于预算、预算先于吊销、吊销先于 receiver）；`tests/test_delegation_chain_corpus.py` 5 项（`UIBC_DELEGATION_CHAIN_CORPUS` 门控，默认 skip），其中一条专门核对发布字节的 hash；`tests/test_report_schema_families.py` 从 20 项扩到 27 项（18 行 / 八种形状 / 新增 7 条负例）。
+- **边界**：这是我们读他们公开语料的自测，不是他们 harness 复跑；20/20 是"两边对同一份文件给出同一答案"，不是"我们的判法被他们认可"。三处补充拒绝（丢参数、丢 audience、契约外成员）语料里没有对应用例，覆盖只有我们的自建夹具。
+
+## 未发布 — 2026-11-28（读得了对方的第六族：吊销清单的 delta 形态 52/52，两种形态并存都读）
+
+
+- **为什么做这件事**：对方 `probity-records` 在 0.10.0 起把吊销清单改成 **delta**——每份只列它**新**吊销的条目，状态要靠按 `seq` 与 `previous` 折叠整条链。这不是"另一份清单"，是"同一份清单的另一种含义"：一份已按 v1 签发的清单仍按 v1 有效，所以只认一种形态的读者会拒掉流通中的一半。规范在 `packages/probity-records/src/probity_records/revocation.py`（读到全文 348 行），语料在**另一个仓库** `probityai/probity` 的 `packages/probity-records/vectors/shared/revocation.json`（52 例，`spec/predicates/REGISTRY.md` 只登记了类型名，顺着它找不到语料）。
+- **信封不变，含义变了**：域名仍是 `probity-revocation-v1\0`，签名仍是 Ed25519 over JCS(body)，根仍由带外钉住——因此**复用** v1 的 shape/base64/时间/标识符助手与 aee 的 JCS/Ed25519，而不是抄一份：两种形态对同一串字节必须给出同一判决，只有共用同一段代码才谈得上。
+- **五处只有把规范读完才做得对的规则**：① 条目只能出现一次，已在本链早先清单里吊销过的条目再出现即 `revocation_entry_repeated`（否则后一份清单能悄悄"解吊销"）；② **空条目表是合法的**（新序号+新签发时刻，什么都不新吊销，就是一次新鲜度声明）；③ `idp-key` 是第八种 kind，标识是 **RFC 7638 thumbprint**（43 位 base64url、末位只取 `AEIMQUYcgkosw048`）而非本格式的 64 位小写 hex；④ 类型名可在**两个宿主**下（`probityai.github.io` 与 `probityai.org`），按 scheme+host 逐字比较，`http://`、带端口、大写、尾点都不算；⑤ 根轮转 =（根集 ∪ 被本表吊销的根的 successor）− 已早吊销的 successor − 本表吊销的全部键。
+- **新增 `uibc_core/revocation_delta.py`**（仅 stdlib）：`verify_chain(roots, lists)` 按给定顺序折叠出 `RevocationState`（累计条目、根集、head、seq、签发时刻、链 id），10 个拒绝码按 **shape → signer_not_a_root → signature_unverified → other_chain → rollback → gap → previous_mismatch → time_reversed → entry_from_future → entry_repeated** 的顺序报首个失败；`judge_suite` / `load_suite` / `judge_case` / `judge_chain_file` 四个入口。
+- **两处只有实跑才暴露的坑**：① 语料里有一条 `seq` 超过 2^53 的用例，若走 v1 那条含整数范围检查的解析器，**整份语料**会被判成不可读（52 条全丢），所以 suite/chain 入口改走只做重名/浮点/深度/标量拒绝、不做整数范围检查的解析器，让那一条按 `revocation_list_shape` 正常拒绝；② 签名与 `issuerKey` 的"规范 base64"必须与**交付原串**逐字比较，先剥换行再比会把带换行的签名当成验通。
+- **一处按语料才看清的归属**：非规范 base64 的签名属于 `signature_unverified`（**不是** shape）——上游在验签的 try 块里因解码失败抛出，读者最该知道的是"这份清单认证不了"，而不是"这份清单拼错了"。原型首轮 51/52，唯一差异就是这一条（RL25），改后 52/52。
+- **CLI 新增 `verify-revocation-delta`**：`--suite F` 逐条比对答案键、`--suite F --case ID` 判一条、`--chain F` 折叠一份 `{"roots":[…],"lists":[…]}` 文档；退出码 0 接受 / 1 拒绝 / 3 读不动；`--report` 追加 `uibc-revocation-delta-report/1`。子命令总数 23。
+- **报告行把"接受之后的状态"写进去**：接受行带 `head`（`sha256:`+64 hex）与 `seq`，拒绝行的 `head`/`seq` 必须为 null——下一份清单要接的正是这两个值，写不出就没法把判定串成链。`tools/report_lint.py` 扩到**七种形状**，判两条 schema 表达不了的跨字段规则：接受行无 head、拒绝行带 head。
+- **实测（本机 Windows / Python 3.13，对 `probityai/probity` @ `c86b20c`，52 条 = accept 7 / reject 45，文件 sha256 `e9d4284d…ef00fc`）**：**52/52 与答案键全同**——7 条接受逐字段比整份折叠状态（head、签发时刻、链 id、八个吊销集合、根集、seq），45 条拒绝比对 token 与位置；拒绝码分布 shape 24、signer_not_a_root 6、signature_unverified 4、entry_repeated 3、gap 2、rollback 2、from_future 1、other_chain 1、previous_mismatch 1、time_reversed 1。"全拒"的读者能得 45/52、"全收"的得 7/52，所以语料测试把两半分着报。
+- **测试**：`tests/test_revocation_delta.py` 41 项（测试期用包内 Ed25519 从固定种子自签，不 vendor 对方文件）：折叠、空表新鲜度、八种 kind、10 个拒绝码逐个、11 个 shape 参数、两宿主类型、根轮转三例（同一表吊销 successor、早先已吊销的 successor 不再入根）、CLI 退出码与报告行、大 seq 仍可判；`tests/test_revocation_delta_corpus.py` 5 项（`UIBC_REVOCATION_DELTA_CORPUS` 门控，默认 skip），其中一条专门确认"表内轮转真的被折叠"而不是只对了退出码。
+- **边界**：这是我们读他们公开语料的自测，不是他们 harness 复跑；52/52 是"两边对同一文件给出同一答案"，不是"我们的判法被他们认可"。delta 形态目前只有这一份语料（在 records 包里而非 vectors 仓），所以"两种形态并存都读"的覆盖面就是这一份 + 我们自建夹具。
+
+## 未发布 — 2026-11-28（读得了对方的第五族：卡片回执 49/49，且把"读不懂吊销状态"判成拒绝）
+
+- **为什么做这件事**：对方 `agent-card-receipt/v1` 问的不是"证据包自洽吗"，而是"某张 A2A 卡片被外人跑过、评过，那份评分到此刻还算数吗"。它把三件事绑在一处：卡片的**规范化摘要**、评分的**有效期**、以及**吊销状态**。前四族的读法在这里都只对一半——卡片是浮点数合法的 JSON（本仓规范化器是 integers-only），摘要在**去掉顶层 `signatures`** 之后算，而吊销清单换了信封（DSSE、`application/vnd.agent-evidence.agent-card-receipt-revocations.v1+json`）。
+- **新增 `uibc_core/agent_card_receipt.py`**（仅 stdlib）：15 条规则按序报首个失败，16 个理由 token，唯一接受理由是 `receipt_current`；决策只有 accept/reject，退出码 0/1（读不动是 3）。
+- **卡片摘要三处细节，三处都成了语料里的案子**：排除的是**解析出的成员名**（`"signatur\u0065s"` 与 `"signatures"` 同待遇，按原始文本比对就会与所有合规实现分歧）；排除**只做一层**（扩展里的 `signatures` 留在被摘要的字节里）；只排除那一个成员（`additionalSignatures` 与目录默认成员照原文进摘要，不做剪裁）。
+- **本仓规范化器在本族不适用，因此另写了一份 RFC 8785 数字形态**：`0.93`、`1e-06` 在卡片里是普通值，而 `_jcs_float` 会直接拒绝非整数浮点。ECMAScript `Number::toString` 的形态在这里自实现（含 `-0 → "0"`、`1e-21` 边界、次正规数），并用 **RFC 8785 附录 B 的位数表**逐条从原始 bits 校验 25 条；另把成员排序仍按 UTF-16 code unit、字符串仍按 RFC 8785 转义。已有 `_jcs_dumps` 未改一行——四个既有 reader 的剖面没有被本族改写。
+- **吊销状态的四条拒绝就是本族的要点**：清单**缺失**（`revocation_list_absent`）、**不可读**（`revocation_list_malformed`）、**不是收据签名者那把钥匙签的**（`revocation_list_signature`）、**窗口不含检查时刻**（`revocation_list_stale`）一律判 reject。"我读不到"不是"它是好的"，这条口径与前四族一致，但在本族更容易被"没有清单就跳过"悄悄放过。
+- **CLI 新增 `verify-agent-card-receipt`**：`--case DIR` 判一个四件套目录（`card.json` / `statement.json` / `context.json` / 有则 `revocations.json`），最后一行 stdout `{"decision","reason","exit"}`；`--dir D` 逐条比对 `MANIFEST.json` 答案键；`--report` 追加 `uibc-agent-card-receipt-report/1`。子命令总数 22。
+- **报告行带上了自己算的摘要**：`subject_digest` 是校验器重算的 64 位小写 hex——复核者拿卡片自己再算一遍就能验算术，而不必信断言；`card_digest_mismatch` 那一行写的是"算出来的这个"，不是"收据说的那个"。
+- **实测（本机 Windows / Python 3.13，对 `corpora/vectors-agent-card-receipt` @ head `08f16c3`，49 条 = accept 13 / reject 36，`corpusDigest 4eab50c3…8e18`）**：**49/49 决策与理由全同**，且 16 个 token 的分布逐项与答案键一致（不是"总数对、个别错"）；`--dir` 打印 `49/49 members conform to the corpus answer key`、exit 0。`corpusDigest` 由文件字节重算（sha256 over 排序后的 entries JSON + `\n`）与声明相同，确认读的是同一版语料。
+- **红队（自建夹具，不 vendoring 对方文件）**：每个理由都有一条"只改一处"的夹具；另加三条**顺序**夹具（摘要不符先于过期、过期先于清单缺失、卡片读不动先于摘要比对），因为两个校验器对"看到了哪个故障"不一致就没法比较。`tests/test_agent_card_receipt.py` 63 项 + `tests/test_agent_card_receipt_corpus.py` 4 项（`UIBC_AGENT_CARD_RECEIPT_CORPUS` 门控，默认 skip）。
+- **边界**：这是**我们读他们公开语料**的自测，不是他们 harness 复跑；卡片摘要规则取自语料自带的语句，不是 A2A 一致性测试结论；回执里的 `result` 只被校验为词表内取值（`fail`/`degraded`/`pass_indirect`/`pass`），不校验它是否"真的"评对了——本族证明的是回执**有效且未吊销**，不是 agent 配得上那个 `pass`。本条未改版本、未重封归档。
+
+## 未发布 — 2026-11-28（三种报告格式补齐 JSON Schema，五种形状一个判器）
+
+- **为什么做这件事**：上一件收尾时，`uibc-mcp-authz-report/1`、`uibc-revocation-list-report/1`、`uibc-key-revocation-list-report/1` 只是"自描述"的 JSON——没有 schema，`tools/report_lint.py` 也不认它们。一个格式对外承诺了形状却没人能机器核，等于承诺只在自家脚本记得的时候成立。
+- **新增三份 draft 2020-12 schema**：`interop/mcp-authz-report.schema.json`、`interop/revocation-list-report.schema.json`、`interop/key-revocation-list-report.schema.json`，`additionalProperties: false`，把跨字段约束（schema 子集表达不了的那些）写成 `$comment`，并逐条落进判器。
+- **`tools/report_lint.py` 扩到五种形状**，按行的 `format` 分派，互不借用规则。判的正是三种套件最容易说错的地方：拒绝却 exit 0；`no_statement` 被记成 `not_revoked`；`rejected` 被归进 PASS；到了判决却不说依据哪条规则（`basis.rule`）；`ERROR` 行还带 verdict/reason/index。错误信息点名，不写"invalid line"。
+- **测试** `tests/test_report_schema_families.py` 11 项：正例用 CLI 自己的 `_mcp_authz_line` / `_revocation_list_line` / `_key_revocation_list_line` 生成（不手抄，字段改名时会一起动），九种行（每种形状 PASS/FAIL/ERROR 各一条）必须过判器；八条负例必须被点名拒绝；装了 `jsonschema` 时再把三份 schema 当 JSON Schema 校验一遍并对我们的行实跑。
+- **边界**：schema 只约束**我们产出的格式**（`uibc-*-report/1`），不是对方语料的形状；判器不替任何外部 producer 背书，判的是"这一行是否符合它自称的格式"。
+
+## 未发布 — 2026-11-28（读得了对方的整套吊销判定：13/13，五判决九理由）
+
+- **为什么做这件事**：上一件把 cumulative 吊销链读通了，但对方还有一族 `key-revocation-list/v1`——它问的不是"这份清单是否自洽"，而是"某个键在某个时刻是否被吊销"，并把答案分成五种：`revoked` / `not_revoked` / `no_statement` / `rejected` / `stale`，对外验证器契约是 exit 0/1/2/3/4。这一族的关键在于三处不易做对的边界：信任只能由**从键重算**的 thumbprint 决定（信封自称的那一串不算），已被看见的吊销不能被后来的清单抹掉，清单没覆盖的键只能答"没有陈述"而不是"未吊销"。
+- **新增 `uibc_core/key_revocation_list.py`**（仅标准库）：按对方四道检查的**同一顺序**判——签名键是否可信（重算 thumbprint）→ 清单签名是否验通 → 是否早于上一份已接受清单 → 时钟是否越过 `nextUpdate`；通过后再读：本地清单条目生效 ⇒ `revoked_in_list`，先前见过且生效 ⇒ `revoked_kept_from_earlier_list`，任一处有记录但未到期 ⇒ `revocation_not_yet_effective`，未覆盖 ⇒ `no_statement`，覆盖而无条目 ⇒ `not_revoked`。
+- **多写两条自己的拒绝**（对方是折叠、不报）：一是时间不是该套件比较所用的唯一 UTC 秒拼法（`key_revocation_list_shape:*`）——两种拼法按文本比较会答出不同结果，所以先拒而不比；二是同一个键两条记录给出不同生效时刻（`key_revocation_list_conflict:*`）——对方用 last-wins 字典，会答而说不出答的是哪一条。这两条都只在语料之外触发，13 条一条不受影响。
+- **CLI 新增 `verify-key-revocation-list`**：`--case F` 打印 `{"decision","reason","exit","basis","facts"}` 并以判决为退出码（0/1/2/3/4，正是该套件跑外部验证器的方式）；`--dir D` 逐条比对答案键并把四条结论（判决、理由、以及清单声明的两项签名事实）一起对；`--report` 追加 `uibc-key-revocation-list-report/1`。子命令总数 21。
+- **实测（本机 Windows / Python 3.13，对 `corpora/vectors-key-revocation-list` @ head `08f16c3`，`corpusDigest f790ade4…e77`，13 条）**：**13/13 判决与理由全同**，且两条 `retained` 事实（信封自称 thumbprint 是否诚实、签名是否在被携带的键下验通）逐条与 MANIFEST 声明一致；`--dir` 打印 `13/13 members conform to the corpus answer key`、exit 0。另用本仓自己重算 `corpusDigest`（按文件字节、不是按声明哈希）与 MANIFEST 相同，确认读的是同一版语料。
+- **一处只有按契约才看得见的差别**：四种不同故障都落在 `rejected`，报告若只写 `rejected` 就没法复核，因此每行同时带 `reason` 与 `basis`（`trusted_by_recomputed_thumbprint` / `signature` / `freshness` / `retained` / `absent` / `shape`），说明这条判决是哪条规则给的。
+- **测试**：`tests/test_key_revocation_list.py` 36 项——18 个夹具（固定种子签一次、base64 内嵌，测试期不产签名）、五判决与退出码契约、检查顺序（不可信签名者先于坏签名）、自称可信 thumbprint 不能换来信任、已见吊销在后续清单里存活、下一更新时刻仍是当前而晚一秒即 stale、两种时间拼法被拒、同键两时刻被拒、`retained` 由字节重算、CLI 以判决而非 pass/fail 退出；另 `tests/test_key_revocation_list_corpus.py` 两条语料门（`UIBC_KEY_REVOCATION_CORPUS` 门控，默认 skip），其中一条专测 `corpusDigest` 可由文件字节重算。
+- **边界**：这是**我们读他们公开语料**的自测，不是他们 harness 复跑；`uibc-key-revocation-list-report/1` 当时尚无 JSON Schema（同日补上，见上一条）；本族在对方语料之外没有夹具，key 覆盖面（`keysCovered` 之外键的"没有陈述"）只在语料那一条上验过。本条未改版本、未重封归档。
+
+## 未发布 — 2026-11-28（读得了对方的吊销清单，并把"折叠"本身当验收对象）
+
+- **为什么做这件事**：对方 11-27 新登记了 `predicate/v2/revocation-list`（delta 形态，只带本次新增吊销、靠序号与摘要链到上一条）与 `corpora/vectors-revocation-list`（87 条）。吊销是这类证据体系里唯一"必须能撤回"的语义：读不懂一条吊销链，就等于只能证明"曾经发生过什么"，不能证明"现在还算不算"。此前本仓 `revocation-list` 字样 0 处，自有 `revocation-digest` 是另一套口径，不冒充。
+- **新增 `uibc_core/revocation_list.py`**（仅 stdlib）：一条签名清单是 `{"body":BODY,"sig":base64(Ed25519 over "probity-revocation-v1\0" || JCS(BODY))}`；规范化与本仓证据层同一套（RFC 8785 的 integers-only I-JSON 剖面），验签同一套（RFC 8032，严格点解码），所以两边对同一串字节得出同一个判定。折叠按对方参考验证器的顺序实现：形状 → 签名者是否为钉住的根 → 签名 → 链号是否换链 → 序号是否回退 → 是否有空号 → 上一版摘要是否对上 → 签发时刻是否倒流 → 条目是否来自未来 → 是否丢了已发布条目。条目一经发布，后续清单必须逐字节保留，折叠时才带得走。
+- **十个拒收码与原样细节**：`revocation_list_shape`（27 种具名形状故障）、`_signer_not_a_root`、`_signature_unverified`、`_other_chain`、`_rollback:SEQ<=SEQ`、`_gap:SEQ>NEXT`、`_previous_mismatch`、`_time_reversed`、`revocation_entry_from_future`、`_drops_entry:KIND:ID[:12]`。回退与空号把两个数都写进拒理由，因为"哪一条被拒"与"当时手里是哪一版"是两件事。
+- **根的换代**：一条清单吊销某个根键时，若该条带 `successor`，新键在**本条生效前**加入钉住集合，随后被吊销的键一律移出——同一条里既给后代又吊销后代的，后代不留（顺序不能靠条目排序碰运气）。
+- **CLI 新增 `verify-revocation-list`**：`--case DIR` 判一个案（`roots.json` + 按序 `list-*.json`）并把 `{"verdict","reason","index"}` 作为最后一行 stdout 输出；`--dir DIR` 判整个语料并与 `MANIFEST.json` 答案键比对；`--report` 追加 `uibc-revocation-list-report/1` 行。
+- **实测（本机 Windows / Python 3.13，对 `corpora/vectors-revocation-list` @ head `1ab5db7`，`corpusDigest 87dfad7d…be95`，87 条 = accept 9 / reject 78）**：**87/87 五项字段全同**——decision、拒在第几条清单、`code:detail`、到该条为止的每份清单 `ListDigest`（读不动的记 `null`）、以及判决时手里的那一版（`head`/`seq`/`listId`/`issuedAt`/`roots`/七个类别的已吊销集合）。`--dir` 打印 `87/87 members conform to the corpus answer key`、exit 0；`--case` 对回退案打印 `revocation_list_rollback:1<=2 at list 2`。
+- **两处按实测改掉的真问题**：(1) 超出精确整数范围的 `seq`（`9007199254740992`）必须在**解析期**就判整份文件不可读（`signed_list_unreadable`），而不是晚一步说成 `shape:seq_not_a_positive_exact_integer`——前者是"这串字节不是我们能读的文档"，后者是"文档里这一项不合规"，两句话指向不同的责任；(2) 标准 base64 解码要像 Go 一样忽略行内换行，再由"重编码是否同字"给出 `not_canonical_base64`，否则一个带换行的键会把"非规范拼写"错记成"根本不是 base64"。
+- **测试**：`tests/test_revocation_list.py` 21 项，全部用**一次性签好、按 base64 嵌入的固定夹具**（固定种子，测试不携带签名器）：空首表在force、第二条带得走第一条的条目、回放判回退、跳号判空号、上一版不符、丢条目被点名、未钉住的键、签名篡改、根换代后交棒、换代前后两处各自被拒、七种形状故障、整份不可读、换 body 后签名失效、按目录判案。另 `tests/test_revocation_list_corpus.py` 一条语料门：设 `UIBC_REVOCATION_CORPUS` 指向对方语料目录时才跑全量比对，默认 skip——第三方语料不 vendoring 进本仓。
+- **边界（写在这里而不是脚注）**：这是**我们读他们公开语料**的自测，不是他们 harness 复跑；读的是 cumulative 链，`predicate/v2` 的 **delta 形态本身**（只带增量、需要把多条增量折进同一状态）仍未读；`uibc-revocation-list-report/1` 尚无 JSON Schema；本条未改版本、未重封归档。
+
+## 未发布 — 2026-11-28（读得了对方的 MCP 授权语料，且先证明自己没把"没检查"算成"失败"）
+
+- **为什么做这件事**：#766 里对方给了我们一个更硬的说法——"未检查不等于失败"，并公开了 AER-1 的 kit 与语料。#595 用那份 kit 照出我们自己的缺陷：`verify-dir` 把没有 `manifest.json` 的目录判 FAIL。改完那一处之后，新的一步是把对方新登记的 `corpora/vectors-mcp-authz`（11 条观测、1 accept / 10 reject）读进来。动机不是"再刷一个数"，而是：对方用**判定约定**（verifier 最后一行 stdout 输出 `{"verdict","codes"}`、reject 成员须 invalid 且命中它自己的码）把"读得懂"具体化成了可执行的东西，我们的读者若对不上，就等于在自己的口径之外另立一套。
+- **新增 `uibc_core/mcp_authz.py`**（仅 stdlib）：八个 surface 各自检查——受保护资源元数据（PRM 供体与 `resource` 逐字节相等、`authorization_servers` 非空且含本 AS、`header` 是唯一承载方式、不得出现 `offline_access`）、401 挑战（缺 `resource_metadata`、非 Bearer、`offline_access`、把 403 场景答成 401）、AS 元数据（非 JSON、缺 S256、缺 `code`、issuer 与本 AS/PRM 不符）、DPoP（`typ` 必须是 `dpop+jwt`、alg 必须非对称、私钥字段不得出现、`htm`/`htu`/`ath` 逐个比对、`jti` 重放、`cnf.jkt` 绑定）、工作负载联合（issuer 不在信任集、aud 不符、过期、subject 无绑定、scope 被放宽）、客户端元数据文档（`client_id` 必须是干净 https URL、文档自述 ID 必须相同、不得出现对称密钥、重定向必须登记、支持位必须已宣告）、身份断言授权（`typ`、aud、client、过期、`jti`）。`jwk_thumbprint` 按 RFC 7638 自算，`ath` = base64url(sha256(token)) 自算——不 import 任何共享实现。
+- **"没观测到"与"观测到缺失"分开**：surface 未出现在 `observed` 里就跳过，不产出"缺失"码。这直接来自 #595 的教训：把不可判定写成失败，比漏报更容易骗过自己的看板。
+- **CLI 新增 `verify-mcp-authz`**：`--file` 判一条并把 `{"verdict","codes"}` 作为最后一行 stdout 输出（对方 harness 读的就是这一行）、`--dir` 判整个语料并与 `MANIFEST.json` 的答案键逐条比对、`--report` 追加 `uibc-mcp-authz-report/1` 行。verdict 与 codes 一起走，没有 codes 的判定是意见。
+- **实测（本机 Windows / Python 3.13，对 `corpora/vectors-mcp-authz` @ `08f16c3`）**：**11/11 通过其判定约定**（1 accept 判 valid、10 reject 判 invalid，每条至少命中一个自己的码，期望码一条未漏）；`--dir` 模式打印 `11/11 members conform to the corpus answer key`、exit 0。附加码两条（`resource-metadata-defective` 上的 `as-issuer-not-in-prm`、`settings-inconsistent` 上的 `challenge-resource-metadata-missing`）**照报不吞**——条件成立就写出来，约定允许附加码。
+- **一处按实测改掉的真问题**：首轮 `Basic realm=` 的 401 既报 `challenge-scheme-not-bearer` 又报 `challenge-resource-metadata-missing`。RFC 6750 的 auth-params 只挂在 Bearer 上，从 Basic 头里读 `resource_metadata` 等于替服务器编造它没说过的字段；改成只有 `scheme=bearer` 才读参数，`challenge-defective` 仍在 Bearer 头里正确报出缺 `resource_metadata`。
+- **测试**：`tests/test_mcp_authz.py` 31 项，全部内联构造单 surface 故障（不 vendoring 别人的 fixtures——邻居改文件导致我们变红，教不会本仓任何事）；含"未观测≠缺失""Basic 头不产出 Bearer 参数"两条口径测试，以及 CLI 契约测试（最后一行可被 `json.loads` 成 `{"verdict","codes"}`、valid exit 0 / invalid exit 1）。
+- **边界**：这是**我们读他们的语料**的自测，不是他们 harness 复跑；`predicate/v1|v2/revocation-list`（含 delta 形态的序号+摘要链折叠）仍未实现；报告格式尚无 JSON Schema；本条未改版本、未重封归档。
+
+## 未发布 — 2026-11-27（能产出同一 profile 的语句，而不只是读别人的）
+
+- **为什么做这件事**：读者落地后互操作仍只有一半——对方的 rail 可以喂我们，我们却没有一条语句可供对方读。"读得懂别人"是审查别人的能力，"拿得出自己的"才是被审查的资格；缺后一半，任何"互操作"都只是单向取材。
+- **新增 `uibc_core/scitt_cose_emit.py`**：确定性 CBOR 沿用 `cose_min`，外壳加 CBOR tag 18；protected 头写 alg(-19)、kid、CWT Claims（只一次）、content-type、typ，观察位置在则**强制**写进 `crit`（不给"存在但不 critical"这个口子，因为那正是读者会拒的形状）；回执放 unprotected 的 394，每条 vds=1、inclusion proof 在 396/-1（内容为 `[tree_size, leaf_index, path]` 的 CBOR），并对"自己从证明里重算出的 root"签名——签名覆盖 root 而非条目，正是"回执针对别的叶"会被拒的原因。Merkle 树按 RFC 9162 §2.1.1 自建、审计路径按 §2.1.3.2（3 叶长度为 2/2/1、4 叶为 2/2/2/2，已写进测试固定下来）。
+- **CLI 新增 `emit-cose`**：`--out / --count / --at(必填) / --exp / --nbf / --detached-index`，两个 seed **必须显式传入**（不给默认值：一个能签名的默认种子，迟早会被当真用）。产出 `statements/*.json` 与 `MANIFEST.json`（带 `vectors` 列表，所以本仓的语料模式读得回自己产的东西），并在产出后**逐条用 `verify_transparent_statement` 读回**、打印、可选写 `uibc-scitt-cose-report/1` 行。产而不读的生成器等于没有验收。
+- **实测（本机 Windows 10 / Python 3.13）**：`emit-cose --count 3 --at 1785000000`（含 1 条 detached）→ 读回 **3/3 valid**，树 root `052d3ad994eb059c…199d`；再用 `verify-cose --manifest … --statements …` 的语料模式读同一批 → **3/3 与声明一致**。
+- **生产侧把读者的两个真缺陷照出来了（本次一并修掉）**：(1) `verificationTime` 若是整数，`_epoch` 只认 RFC 3339 字符串 → 返回 None → `exp`/`nbf` 整段被**静默跳过**，同一串字节在任何时刻都判 valid；(2) `sub` 若按 payload 字节的摘要计算，就与 payload 自述的 subject 摘要不符（读者正确地报 `subject-digest-mismatch`）。两条都改成显式处理：整数时刻直接用，`sub` 取自 payload 自述且不一致即抛错。
+- **回归**：修完重测对方 `vectors-scitt-cose` 27 条，**27/27**（witness 时刻 `1789041600`）与 **26/27**（各自 `verificationTime`）均未漂移。
+- **测试**：`tests/test_scitt_cose_emit.py` 15 项——单条与三条读回、同输入同字节、detached 有/无 payload、`sub` 不符抛错、过期与未生效被拒、kid 未知被拒、篡改 payload 导致签名失败、回执指向别的叶被拒、审计路径长度、剥掉 inclusion proof 被拒、观察位置必进 `crit` 且读回标为自报、CLI `emit-cose` → 语料模式回读全绿。
+- **边界（写在这里而不是脚注）**：`emit-cose` 只产"应当 valid"的语料，不产 reject 语料；归档未重封、版本未动；**对方 Go 侧 reader 是否接受我们产的语句未测**（本机无 Go 工具链），所以"对方能读我们"这句话目前不成立，也不进任何对外主张。
+
+## 未发布 — 2026-11-27（读得了对方的 SCITT/COSE 语句：外部 rail 点名的那半个缺口）
+
+- **为什么做这件事**：`probityai/agent-evidence-vectors` 的 external rail 把我们的验证器喂进 27 条 `vectors-scitt-cose` 成员，得到 27 执行 / 0 通过 / 27 失败 + 4 次 suite 级拒绝，点名 `external-output-absent`，理由是"exit 2 且不写报告行"。输出侧在 #584/#588 补上了（读不了也留一行、退 3）。真正剩下的那一半是**读不了**：那是带 CBOR tag 18 的 COSE_Sign1，protected 头里有 CWT claims、私有用途标签 -70001 的观察位置，unprotected 头里是 RFC 9942 回执与 inclusion proof——`cose_min.py` 的确定性 CBOR 子集没有 tag，算法只认 -8，故每条都只能答"读不了"。一个验证器读不懂国际 profile 点名的格式，就没有互操作可讲。
+- **新增 `uibc_core/scitt_cose.py`**：按 profile 第 6 节的顺序实现 8 个阶段——(1) tag 18 且 protected 头为 RFC 8949 4.2.1 确定性编码（最短形式、key 按自身编码字节序、无重复）；(2) crit 只点 protected 里有的标签、只点本 profile 定义的标签、观察位置在就必须进 crit；(3) 算法必须是 -19，-8 按标识符拒、-7 连同"算法混淆"一起拒；(4) kid 解析到唯一可信 key、detached payload 先接回再验签；(5) CWT claims 两个桶里只出现一次、iss/sub 齐全、sub 必须等于 payload 的 subject 摘要、iss 必须等于验签那把 key 绑定的身份；(6) exp/nbf 按给定的判定时刻；(7) 登记条目 = 去掉 label 394 的字节（**按原 span 重组，不重编码**，重编码会悄悄改掉回执证明覆盖的字节），每条回执 vds 必须为 1、必须带 inclusion proof、必须按自己重算出的 root 验签；(8) 至少一条回执走完第 7 阶段。观察位置照读不丢：`reachableByObserved=true` 的行里会明写"这是自报，不是外部观察"。
+- **inclusion root 自己重算**：按 RFC 9162 §2.1.3.2 逐行走，不 import `merkle.py`，也不读文件里给的 root。理由与对方 profile 第 9 节同构：与生产输入的那套算术共享实现，就无法与输入 disagree，共同缺陷在两处都看不见。
+- **实测（本机 Windows 10 / Python 3.13）**：`verify-cose --manifest MANIFEST.json --statements statements/ --at 1789041600` → **27/27 与语料自己声明的答案一致**（6 accept 全 valid、17 reject 逐条命中它声明的 code、4 indeterminate 命中任一 readings）。判在每条向量自带的 `verificationTime` 上是 **26/27**：差的那一条是过期成员，它的 `exp`（1789038000）晚于文件里写的 `verificationTime`（1788955200）、早于语料 witness 用的时钟（1789041600）——同一串字节在不同时刻两个答案，两个数都写出来，不挑好看的那个。27/27 是**我们自己读他们公开语料**的自测，不是他们的 rail 复跑。
+- **报告形状是第二种，不硬塞进第一种**：`interop/scitt-cose-report.schema.json`（`uibc-scitt-cose-report/1`：vector / verdict / codes / notes / conforms_to_expected / verifier 身份 / when / exit），因为包报告的 `checks_failed` 只收 `S` 号，而这个 profile 的拒理由是"回执没有 inclusion proof""算法已弃用"这类具名故障，没有 S 号可写。`tools/report_lint.py` 现在按 `format` 分派两套规则并说明自己用了哪套；投毒负控照旧：invalid 不带 code 被拒、valid 带 code 被拒、exit 与 verdict 不一致被拒。
+- **测试**：`tests/test_scitt_cose.py` 22 项，全部**自己构造**语句与 Merkle 树（不 vendor 对方语料，也不借对方的生成器）：1 条 accept、detached 一条、条目去回执后逐字节等于原语句、签名篡改、-8 弃用、-7 混淆、sub 不符、iss 不符、过期（两个判定时刻各判一次）、无 vdp、leaf_index 越界、回执针对别的条目、vds 未登记、label 15 两桶重复、观察位置不进 crit、crit 点到不在 protected 的标签、crit 点到本 profile 未定义的标签、protected 头非确定性顺序、字节不是 tag 18、没有回执；外加 CLI 两成员语料 2/2、indeterminate readings 的判定规则。
+- **`interop/CONSUMERS.json` 改写**：`scitt-cose-statement-vectors` 从 `not-consumed` 改为已实现，并写清两个数（27/27 与 26/27）与仍未闭合的那半步（对方 rail 未复跑）；新增 produce `uibc-scitt-cose-report`；`not_claimed` 增一条"能读懂别人语料不等于别人给你背书"。
+
+## 0.5.8 — 2026-11-27 构建（**未发布到 PyPI**：缺 trusted publisher）
+
+- **构建事实**：本机（Windows 10 / Python 3.13）`tools/build_conformance_bundle.py 0.5.8` → `conformance/uibc-conformance-0.5.8.zip` **389,203 B** / `sha256:a5c0e5b703ee8dd9293844d759df9cf2fad2b865c9271c98c7548393ddf71ffc`，pin `anchors/pins/uibc-conformance-0.5.8.sha256`；空目录 `python run.py` → `strict 58/58`，rc=0。**同一棵树在 Linux 上构建得到的是另一套字节（389,201 B / e57c052f…）**——归档并不跨操作系统逐字节相同，所以 pin 必须连"哪台机器构建"一起说。
+- **为什么不是把 0.5.7 升为正门**：0.5.7（389,197 B / `fd37e0f8…512a`）已公开、pin 已发布。升正门要改版本串 → `uibc_core.pyz` 变 → 必须重封 → 覆盖已公开字节，撞 `tests/test_published_bytes_are_never_rewritten.py`。一个版本号对应一套字节，所以另起 0.5.8。
+- **没有发布，是决定**：PyPI 上本仓仍无 trusted publisher 条目（0.5.0–0.5.6 都走 long-lived token，`tools/check_pypi_provenance.py` 报 `2 of 2 file(s) lack provenance`）。条目建好之前推 `v0.5.8` 只会再造一份无 provenance 的产物，故 **tag 未推、PyPI 未动**。
+- **换行这条写下来**：归档与回执必须在 **git 归一化之后的工作树**上产生。用 Git-data API 传 blob 不经过 `text=auto eol=lf`；而手动把整树刷成 LF 会改坏 `accept-binary` 这类本来就存 CRLF 的用例（58 → 57）。这次只改动了版本、文档与 pin 这几处文本，语料与 oracle 的字节一律不动。
+- **发布页读 pin 的读取器修了一处**：`tools/make_release_pin.py` 先试 `gh release view <tag> --json assets`，再退回两条 API 查询。第一次推 tag（run 45987858244，v0.5.8 的首个 tag）时两条 API 查询都以 `cannot read v0.5.8: cannot iterate over: null` 结束，页面上却明明有九个附件——于是发布页因缺自己的 pin 一直停在 draft。`gh release view` 对 draft 与公开页都能解析，不再拿 null 去迭代。
+- **生成器改了一处**：`tools/outsider_rerun.py` 写 `docs/outsider-rerun-receipt.json` 与 `docs/OUTSIDER-RERUN.md` 时显式 `newline="\n"`。此前在 Windows 上这两个文件按平台默认写成 CRLF，而仓库以 `* text=auto eol=lf` 归一化，于是同一棵树在两台机器上算出的摘要不同（实测 2,517 vs 2,521 文件、两套 tree 摘要）。改成 LF 之后，这类文件不再随构建主机漂移。
+- **别人拿自己的包来测这条入口已入仓**：`tools/bring_your_own.py` + `interop/CONSUMERS.json` + `interop/README.md` + `tests/test_bring_your_own.py`。判据不看退出码：`accept` 只要有一条检查报 FAIL 就算失败，`reject` 只要拒了却没点出你写的那条检查也算失败；setup 问题退 3 且**不写回执**；回执里的 `run_by` 原样记录，没签名、或者只给了空白，都留 null（`--run-by ""` 不会被当成一个空名字的署名）。实测：对随包 58 例 **58/58**（`--from-kit` 与 `--pyz <zip>:uibc_core.pyz` 两种取法都跑过），对项目外三个包 **3/3**。`CONSUMERS.json` 把「产什么、吃什么、还吃不下什么」写成机器可读：其中 SCITT COSE 向量明确记为 `not-consumed`（直喂 0/3，经外部 rail 27 条 0 通过）。
+- **逐条报告输出（互操作那条缺口的输出侧）**：`verify` 新增 `--report <jsonl>` 与 `--vector-id`，并新增 `verify-dir` 子命令，一个包一行：`vector / result / checks_failed / verifier_id / verifier_version / when_utc / exit`。`--report` 是追加而非重写，失败的包也照样留一行；空目录退 3 且不写文件（"什么都没判"不能读成"全过"）。对方 external rail 点名的 `external-output-absent` 就卡在这里——现在输出侧不再缺，缺的是 `scitt-cose-carriage-conformance` 的 reader。六条契约见 `tests/test_verify_report.py`。报告行的形状已发布为 JSON Schema（`interop/verify-report.schema.json`，draft 2020-12），配套 `tools/report_lint.py` 可离线校验任何生产者的 JSONL（不依赖第三方库）；契约测试在 `tests/test_report_schema.py`。补的第六条：**读不了的输入也必须留一行**——把单个 statement 文件当包喂进来，行里写 `result: ERROR` / `exit: 3` / 原因。"没有行" 与 "这个向量被悄悄丢掉" 在外部读来是同一件事，而对方 external rail 点名的 `external-output-absent` 正是这个。
+- **派生件**：`conformance/oracle` 30 例按 0.5.8 重发（与 main 逐字节只差版本串，往返不一致 0 处）；`conformance/MANIFEST.sha256` 795 条。
+
+## 0.5.6 — 2026-11-27 发布（格式 v2：未声明证据从「点名告警」升为「默认 FAIL」）
+
+- **发布事实（发版后补写，放在最前面，因为读者先要的是字节和哈希）**：PyPI `uibc-core 0.5.6` 于 2026-11-27 01:46 UTC 上传 —— `uibc_core-0.5.6-py3-none-any.whl` 226,327 B / `sha256:34eda43c…5699`，`uibc_core-0.5.6.tar.gz` 3,940,189 B / `sha256:2b31e7af…0b80`。一致性语料归档 `conformance/uibc-conformance-0.5.6.zip` 388,388 B / `sha256:31bbeff40e67…9d14`，pin 见 `anchors/pins/uibc-conformance-0.5.6.sha256`；同一棵树上重跑 `tools/build_conformance_bundle.py 0.5.6` 得到同字节（该工具有 `identical:` 分支）。
+- **语料没有跟着重封（这是决定，不是漏做）**：`conformance/cases` 仍是 0.5.5 时期封的那批，`min_verifier_version` 留在 `0.5.0`。原因是被 `Trusted verify (base-owned oracle)` 打出来的：用 0.5.6 重封 58 例会把每例门槛抬到 0.5.6，而那条 job 用**基线树**（本次 PR 的基线是 0.5.5）判 PR 的语料，读到高于自己的门槛就判 INCONCLUSIVE —— 6 个 accept 例当场全变 INCONCLUSIVE，job 记 MISMATCH。所以语料与验证器分两轮：这一轮升验证器、语料保持旧封；下一轮再重封，并事先接受"基线判不了"这个已知结果。`conformance/oracle` 的 30 例与本轮一致（`tools/oracle_check.py` → `ORACLE: PASS`）。
+- **两件 PyPI 产物都没有 provenance**：本轮仍走 long-lived token（`twine` + `__token__`），不是 trusted publishing；`python tools/check_pypi_provenance.py --pkg uibc-core --version 0.5.6` 报 `2 of 2 file(s) lack provenance`。0.5.0–0.5.5 同缺陷，未修。
+- **Zenodo 没有为 0.5.6 存缴**：`CITATION.cff` 因此仍钉 `0.5.5`（tests/test_archive_scope.py 把这条钉死）。拿 0.5.5 的 DOI 去引 0.5.6 的字节是错的，README 也这样写。
+
+- **release 页那句话是假的，本轮改掉（2026-11-27 复核时发现）**：README 与 `docs/AUDIT-KIT.md` 曾写 "release page carries the same bytes, attached on 2026-11-27"。实测 `GET /repos/zhaoxinghua09-cell/uibc-core/releases/tags/v0.5.6` → **404**：`v0.5.6` tag 被 `release-tags-immutable` 规则集冻住（tag 不可删、不可复用，第二个 release 报 `tag_name was used by an immutable release`，已上传的副本停在草稿里）。这一轮把两处改成"release 页不承载该归档、只从树内 raw URL 取"，`tools/check_outsider_entry.py` 改成"要么点名活资产、要么明写 release 页不承载"，并堵住"文档打印 404 链接"这一类；新增两条回归（`tests/test_outsider_entry.py`）。顺带修掉 `docs/AUDIT-KIT.md` 里 0.4.1 段把 36 例写成 `58/58` 的旧笔误。
+- **外部 AI 逐例复核的另一条发现（P1，未修）**：SiliconFlow `deepseek-ai/DeepSeek-V3` 独立跑完 58 例，54 例与期望一致；4 个 accept 例（02/03/04/05）被判拒，理由是它把"`evidence/` 下所有文件必须在 manifest 里声明"当硬规则，而本格式允许追加树/追加证据。共识率 93.1%，但这条说明**规范文字不足以让独立判读者推出"允许扩展"**，属下一轮要补的判定文本。
+
+- **上一轮留下的那句话，这一轮做掉**：0.5.5 把沉默改成点名（`warnings` + stderr 一行），但默认仍判 PASS。当时写明的理由是"这是格式版本问题，不是补丁"。现在按版本做：`uibc submit` 在 `manifest.json` 写 `format_version: 2`，验证器读到 2 即对 `evidence/` 下索引未声明的文件判 **S1 FAIL**，不必加 `--strict`。
+- **为什么不追溯收紧 v1 包**：一个 2026-11 之前封的包，封的时候规则是宽松的。事后把它判死，等于用今天的法判昨天的手续。v1 包（manifest 无该字段或为 1）行为完全不变：S1 PASS + `warnings` 点名它放过的文件，措辞里写明"本包为 format v1"。
+- **未知版本不按 v1 判**：`format_version: 3` 这类本验证器没实现的值，S1 判 `INCONCLUSIVE`，detail 点名版本号与"已知 1、2"。理由与 `min_verifier_version` 门槛同构——拿旧规则判新格式，会在自己没读过的字段上报 PASS。
+- **改动面**：`uibc_core/verify.py`（读 `format_version`、`evidence_complete = strict or fmt == 2`、S1 三态、报文新增顶层 `format_version`）；`uibc_core/cli.py`（`submit` 写 `format_version: 2`）；`__init__.py` 版本 0.5.5 → **0.5.6**；`docs/STRICT-MODE.md` 增 v2 一节与迁移说明。
+- **测试**：`tests/test_strict_mode.py` 8 → **15** 项，新增 7 条（v2 不传 flag 即 FAIL、v2 干净包 S1 PASS、v2 仍豁免格式结构件、v1 保持 note+warning、v3 判 INCONCLUSIVE、`.lock` 不算证据、点文件不能借 `.lock` 的豁免）。全量结果见文末实测行。
+- **改这一版时被自己的新规则打了一拳（记在这里，因为它比改动本身重要）**：v2 一上来，本仓自己刚封的包**全部 FAIL**——`uibc_core/locking.py` 往 `evidence/.lock` 写锁文件，而 v2 把 `evidence/` 下每个未声明文件都判死。处理方式不是"把 v2 放宽"，是**按名字豁免 .lock**（`_EVIDENCE_NOT_EVIDENCE`），并另加一条负控：`evidence/.payload` 这类点文件**仍然 FAIL**。按"任何点文件都豁免"会直接开出藏证据的口子。
+- **同一轮发现的第二个真缺陷（S13 覆盖率）**：`evidence/merkle.json` 删掉两个证明、size 与 root 仍描述整棵树时，**open 与 pinned 两档都 PASS**（corpus_erm E2 root-untouched）。原因：S13 只验证"递上来的证明"，从不问"每片叶子是否都有证明"——`size 5 / root X / 3 个 proof` 被读成一棵完整的树。已改为**必须覆盖每个索引文件**，缺一条即 FAIL。这条属判决口径变化，写在版本号里（0.5.6）。
+- **ERM 三族并进自测（D2）**：新增 `tools/corpus_erm.py` + `benchmarks/corpus/mutation-corpus-erm.json`（15 例）+ `tests/test_corpus_erm.py`（4 条）。族：`seal-encoding`（base64 等价写法，S6 拦 6/6）、`merkle-double`（删两叶证明，S13 拦 3/3）、`trunc-recompute`（截断并重算两个 head，S8 拦 3/3）、`evidence-dotfile`（点文件负控，S1 拦 3/3）。**不并进 500 例**：500 例的条数与族名被十余处断言钉住，重编号会让"同一批用例"失去可比性。
+- **一条预测被自己的语料推翻**：我原本把 `trunc-recompute` 预期为"存活"（包内没有东西能证明曾经更长），实测 **S8 三例全拦**。已按实测改写 docstring 与文档：自洽缩短拦得住，**回滚**（换成更旧的、自洽的包）才是只能靠外部钉 head 的那一类。
+- **500 例：重生成，结论不变**。`BASE` 现在由 0.5.6 产出（带 `format_version: 2`），重跑 `tools/mutation_corpus.py`：open **60/500 = 12.0%**、pinned **20/500 = 4.0%**、head-pinned **0/60**，与上一版逐字相同；变化的只是每族 `caught_by` 更全（`evidence-add` 现在也记 S1）。`docs/MUTATION-CORPUS.md` 由工具重生成（新增 ERM 一节），`tools/build_corpus_doc.py` 里写死的 `D:\lgd-work\uibc-core-r19` 改为**相对路径**——那是作者机器上的路径，外人克隆后跑不通。
+- **对 ERM 表的影响（诚实记账）**：本仓 `M06` 现在分两种情况——v2 包**必拦**，v1 包仍 PASS 但带点名告警。对外表格的"逃逸"格应改为"v1 包逃逸 / v2 包不逃逸"，而不是笼统写"已修"。
+
+## 未发布 — 2026-11-27（PASS 不再沉默：放过的文件要点名，而不是只藏在 S1 的 detail 里）
+
+- **起因（外部实测，不是自查）**：ERM（Escape-Rate Matrix）用与 proofbundle/proofline 同一套 12 族变异器打本仓，`M06 注入未声明文件`（往 `evidence/` 放一个 index 从未声明过的文件）在 open / `--pubkey` / `--expect-head` **三档都返回 PASS、退出码 0**。同一族对两家第三方验证器都是 FAIL。
+- **为什么不直接改默认**：`tests/test_strict_mode.py` 开头那句理由是真的——格式自己就往 `evidence/` 放树、链、锚点、策略件，把所有未声明文件判死会让现存包全灭。这是**版本问题**，不是补丁问题，所以默认仍 PASS。
+- **改的是"沉默"这一半**：`verify()` 的报文新增顶层 `warnings`。宽松模式下若 `evidence/` 下有 index 未声明的文件，`warnings` 里出现 `{code: "S1_UNCOMMITTED_EVIDENCE", detail: ...}` 并点名到文件；`--strict` 已经判 FAIL，故不再重复告警；干净包恒为空数组。CLI 把同样一句打到 **stderr**（`warning [S1_UNCOMMITTED_EVIDENCE]: …`），stdout 的 JSON 契约与退出码一个字节不动。
+- **为什么放在顶层而不是只写 detail**：detail 是给人读的字符串，机器无法门控。现在调用方可以写 `if report["warnings"]: 升级为人工复核`，不必解析中文括号。这一条同时把"我们量别人、不量自己"的口子堵上——ERM 表里本仓那一行的逃逸项附了修复状态。
+- **实测**：`tests/test_strict_mode.py` 8 passed（新增 4 条：宽松模式点名、严格模式不重复告警、干净包无告警、CLI 保留 `"strict": true`）；全量 `pytest tests` 2156 passed / 31 failed / 31 skipped——31 failed 为**先于本次改动即存在**的环境性失败（RFC3161 真令牌、发布者时间戳、thesis 表、JS 验证器），已用 `git stash` 在改动前后同一子集对比确认（5 failed / 21 passed 两次一致）。
+- **留待版本化**：`M18 root extra file`（包根未声明文件）本来就判 FAIL，未受影响；把"未声明证据"从告警升为默认 FAIL 仍应走 format version bump。
+
+
+- **为什么扩**：25 家是代表取样，评委最容易的攻击是"你挑了弱的"。这次按 org 分散补 15 家（`TBD54566975/ssi-sdk`、`TBD54566975/dwn-sdk-js`、`cheqd/cheqd-node`、`cheqd/sdk`、`kiltprotocol/kilt-node`、`iotaledger/identity.rs`、`digitalbazaar/jsonld-signatures`、`digitalbazaar/vc`、`transmute-industries/verifiable-data`、`alastria/alastria-identity`、`energywebfoundation/iam-client-lib`、`hyperledger/aries-framework-javascript`、`openwallet-foundation/acapy-plugins`、`blockchain-lab-um/masca`、`web3id/web3id`），同一组正则、同一 `score_one`、每家钉 commit。
+- **结果**：40 家，最好仍 **3/10**（现在 11 家并列 3 分），本仓 **10/10**；分布 0 分 **27** 家、1 分 1 家、2 分 1 家、3 分 11 家。**扩样没有把结论变小，也没有把差距变小**。
+- **门槛同步抬**：`MIN_REPOS` 25 → **40**、`tests/test_competitor_parity.py` 的仓数下限同步；样本只能变大，不能缩。
+- **两处真缺陷被扩样打出来**：① 解包器遇到上游 tar 的**绝对符号链接**（`iotaledger/identity.rs` 的 `bindings/wasm/.license_template`）整包失败 → 改为按成员逐个解（只写常规文件，链接跳过）；② 引用实测把**一次 TLS 抖动记成死链**（17 条 status=0）→ 加三次退避重试。重测：**40 条引用 0 死、9 条 301 且 9/9 在新名下仍 200**。
+## 未发布 — 2026-11-26（清单从收据里请出来：8 KB 的收据 + 一行一文件的账本）
+
+- **问题（自己上一轮留下的）**：上一轮把逐文件 sha256 塞进了 `docs/outsider-rerun-receipt.json`，收据从 8 KB 涨到 305 KB。功能对，但两件事变糟：一是只有机器愿意打开它，人翻不动；二是一个文件动了，diff 里显示的是一整行 300 KB 的 JSON 变红，看不出是哪一条。
+- **做法**：清单独立成 `docs/OUTSIDER-FILES.txt`，一行 `sha256  path`，按路径排序；收据里只留一个引用 `files_manifest: {path, sha256, entries}`。`--run` 两份一起写；`--check` 先验清单自身的 sha256 与条数（**清单被手改也会被抓**，`MANIFEST FILE: … was edited`），再逐文件比对点名 `DRIFT`。清单与收据、看板、生成页一起进摘要排除集（四件，测试里的断言跟着改）。
+- **实测**：收据 **2 097 B**、清单 **283 879 B**（2456 条）；`OUTSIDER OK: receipt matches this disk (2456 files, 30887a3b83bd, content f5e6e4af6dd1), 4 steps passed`；`INVENTORY OK (2460 paths, all present)`；`BOARD OK`；`tests/test_outsider_rerun.py + test_outsider_board.py` 22 passed / 1 skipped。
+- **边界**：拆开不改变任何一根轴（四件生成物照旧排在外面）；变化只在"人能读"和"git diff 认得出来"。断言 A37。
+
+## 未发布 — 2026-11-26（收据能点名"是哪个文件动了"，不再只说"有字节动了"）
+
+- **问题**：三根摘要只能回答"动不动"，回答不了"哪个"。上一轮把成员的来源钉死之后，剩下的失败信息仍然是一句 `CONTENT: receipt describes tree … but this tree hashes to …`——对一个外人来说，这句话没有下一步；对我们自己也是：跑完整套 `pytest` 会重写 `tools/out/mutation_benchmark.json` 里的 `meta.generated_at_utc`，于是重封前后摘要一定变，可是报告里看不出是这个文件。
+- **做法**：收据多一栏 `files_sha256`——每个成员一条 sha256（排除三件生成物）。`--check` 先按文件逐个比对，对不上的直接打 `DRIFT <path>: receipt <前 12 位> now <前 12 位>`（最多 8 条，多的报总数），再给结论。原来那句写死"可能是 mutation_benchmark.json"的提示换成"上面点名了"。
+- **代价与边界**：收据从 8 KB 变成约 230 KB（2455 条）。它本来就在摘要排除集里，所以三根轴一个数都没动；换来的是一句话：**换一台机器、不联网、不装 git，也能说出是哪一个文件的哪一个字节变了**。
+- **实测**：跑完整套 `pytest`（2162 条）之后 `--check` 现打 `DRIFT tools/out/mutation_benchmark.json: receipt … now …`；把该文件从提交里还原、再 `--run` 重封，`OUTSIDER OK: receipt matches this disk (2455 files, 86c05b15a2e8, content 904ddf75ae20), 4 steps passed`。
+- **通道对齐（同一轮内自查发现）**：清单必须取自**收据声称的那一条通道**。克隆里 `git cat-file` 的 blob 是存储字节，检出按 `.gitattributes` 规整成 LF——若清单固定从磁盘取，CI 每次都会把 83 个文件误报成 `DRIFT`。所以 `run()` 用提交视图时清单也从 blob 生成，`check()` 按命中的视图取；换行差异（`DELIVERY MATCH`）与坏名（`NAMES-ONLY`）这两种已解释的情况下不再打印 `DRIFT`，免得用一份真清单去回答另一个问题。
+- 断言 A36；`tests/test_outsider_rerun.py` 增 2 条（收据带每文件清单；改一个字节要点名到那个文件）。
+
+## 未发布 — 2026-11-26（收据的"成员"不再取决于这台机器上恰好有什么）
+
+- **起因（实测缺陷）**：同一棵树上先跑一遍测试、再 `--run`，收据写下了 **2819 个文件**；而陌生人从这里克隆或解包得到的是 **2453**。差的那 366 个是测试跑出来的草稿（`benchmark/corpus/cases/M01/evidence/.lock`、`files/action.log` 等），仓里从未提交。也就是说，收据把"作者机器上的残留"记成了"仓库的样子"——正是我们一直在找的那类问题：同一句话，两个人打开看到不同的数。
+- **为什么不能靠 `.gitignore`**：第一版按 `.gitignore` 排除，把 `dist/` 也排掉了——那是仓里**故意 force-add** 的发布件，`.gitignore` 写着忽略、git 却照样跟踪。猜不出"忽略"与"已跟踪"的差别，就会在另一头错。
+- **做法**：把成员**发布**出去。`docs/TRACKED-FILES.txt` 一行一个路径；`tracked_files()` 有 `.git` 时问 `git ls-files`、没有时读这份清单，不再"看见什么算什么"。写这份清单只有两条路：克隆里问 git，或一棵**新鲜归档**上显式 `--inventory-write --from-archive`（这是工具唯一无法自证、必须由调用者声明的一句）；跑过测试的树一律拒写。新增 `--inventory-check`：有 `.git` 时与 `git ls-files` 求对称差，差一条即 FAIL。
+- **实测**：故意塞入 `benchmark/corpus/cases/M99/evidence/scratch.log` 后 `--check` 仍是 `OUTSIDER OK: receipt matches this disk (2455 files, fdec7f0c32e7, content …), 4 steps passed`；`INVENTORY OK (2458 paths, all present)`。
+- **顺带修掉**：旧格式收据（只有 `tree_sha256`，无 `content/lf/delivery`）现在被按名字拒收，`VERDICT: STALE RECEIPT (4 field(s) missing)` 并附修法；看板 `--check` 同样给判决而不是 `KeyError`。
+- **已知副作用（不改代码，写在这里）**：跑完整的 `pytest` 会重写 `tools/out/mutation_benchmark.json`，差在一个 `meta.generated_at_utc` 时钟戳。它在成员清单里（克隆者也有这份文件），所以重封之后摘要会动；`--check` 现在在纯 `CONTENT` 失败时直接点名这件事和修法（从提交里还原，或重新 `--run`）。
+- 断言 A35；`tests/test_outsider_rerun.py` 增 3 条（草稿不动摘要、清单缺口点名、旧收据拒收），`tests/test_outsider_board.py` 增 1 条。
+
+## 未发布 — 2026-11-26（真装真跑 + 301 落到新名 + D3 区间进正表）
+
+- **真装真跑（`tools/parity_realrun.py`）**：把 `did-jwt`@`63663c1f` 和 `ethr-did-resolver`@`6e0bd477` 装到 `D:\realrun` 跑它们自己的套件。
+  - `did-jwt`：16 文件 / **506 用例全过** / 4.22 s / exit 0。额外探针 `pnpm run canary` 退出 1，原因是 `canary/unpack.mjs` 用 `new URL(import.meta.url).pathname`，在 Windows 上把路径算成 `D:\D:\realrun\did-jwt`——是脚本的 POSIX-only 缺陷，不是它的三层一致性不存在。
+  - `ethr-did-resolver`：19 文件 / 182 用例，**178 过 / 1 红 / 3 跳过** / 19.51 s / exit 1。红的那条是 `resolves on mainnet with versionId`，与实时主网状态深比较不一致，网络/链状态相关。原样 `pnpm -r test` 在 Windows 上直接失败（脚本写成 `HARDHAT_CONFIG=... vitest run`），设环境变量后才是上面这份结果。
+  - **纪律**：实跑记录 `docs/competitor-realrun.json` 里 `affects_score` 全为 false，`score_impact.changed_scores=0`；`--check` 有一个用例专门拒绝"声称改分"的记录。绿不等于本表的任何一维——它量的是"有没有可复算的变异证据"。
+- **301 必须落到新名（`tools/refs_check.py`）**：被 301 的引用不再只记一条 WARN。现在会解析 `Location`、用**同一个 sha** 去新仓再打一次：6 条全部 200（`hyperledger-aries/…`、`hyperledger-indy/…`、`openwallet-foundation/acapy`、`w3c-ccg/did-key-spec`、`decentralized-identity/sidetree`）。新名下的 sha 打不到 404 时 `--check` 红——"改名"只有在同一内容还能打开时才是无害的。
+- **D3 区间进正表**：`COMPETITOR-GATE-PARITY.md` 的结论行现在同时写两端（"严规则后最好的一家仍是 3/10，本仓库 10/10"），数字从 `docs/parity-d3-bracket.json` 读，不手写；区间记录里补了 `ours_broad/ours_strict`（由 `score_ours()` 现算，不是写死 10），并加了"本仓行必须与快照一致"的失败条件。
+- 测试：`tests/test_parity_realrun.py` 五条（固定 commit 一致、计数与退出码自洽、不许改分、页面必须自述、`--check` 拒绝改分记录）；`tests/test_refs_check.py` 加两条（301 必须在新名下活着、落到 404 必须红）。外人重跑收据的测试清单已并入 `test_parity_realrun.py`。
+
+## 未发布 — 2026-11-26（隐私验证与选择性披露：四个模块进主树，十七项检验进台子）
+
+- **问题**：包里有"已签、已封"，但"这个人该不该看到这一条"没有机制——撤回只能换新包，披露只能整包给出，既不能只给一个字段，也无法让第三方判两个日志是不是同一个历史。
+- **做法**：主树新增四个模块。`uibc_core/tlog.py` 是 RFC 6962 一致性证明与离线校验；`uibc_core/status_list.py` 是 131072 位状态表（`MY_INDEX=7`、见证 `k=5/n=3`、`HISTORY=4`）与状态 token；`uibc_core/witness.py` 给 `cosign` / `verify_cosignature`（封条公钥只出验签不出签）；`uibc_core/witness_registry.py` 的 `load_policy` / `verify_quorum` 返回 `(ok, detail)`。七档原型 0.1→0.7 留在 `phase28` 工作区，主树只收模块与文档。
+- **台子**：`uibc-bench` 的 `harness/s11_privacy_disclosure.py` 新增 P1–P17（含 P17 双运营方跨进程共签），基线由 157 增至 158，跑出 **15 PASS / 2 REFERENCE / 0 FAIL**。两个 REFERENCE 是"需外部条件"，不计作通过。
+- **双运营方 PoC**：`poc/dual_operator_witness.py` 把见证方拆成两个独立子进程、独立密钥目录、独立工作目录，2-of-3 策略下第三家只列入不出签；六类伪造（缺 quorum、重复见证、签名改一字节、陌生密钥、错 checkpoint、封条公钥冒充）全部拒绝。**边界写进产物**：两个运营方同机模拟，不是第三方。
+- **文档守卫顺手修红**：`docs/CHECKS-REFERENCE.md` 用 `tools/build_checks_reference.py` 的 `render(build())` 重生成（96 行变动），`paper/paper.md` 的 43 modules 改 47；此前两条守卫在 CI 上红，根因是数字手写、没跟着代码走。
+- **没做到的写清楚**：外部独立评审尚未闭合（三条免费通道全堵：OpenRouter `Request path cannot be relayed`、DashScope `AllocationQuota.FreeTierOnly`、硅基流动保险库里没有该 key），现经 `ai-seats-bridge` 投递 Muse 席待回执；真实第三方见证与状态运营方未启用。
+- **测试**：`tests/test_checks_reference.py`、`tests/test_doc_facts.py` 守住上面两条文档断言（无新增断言）；合入时 CI 为 21 success / 1 skipped / 0 failure。
+
+## 未发布 — 2026-11-26（把"超越在哪"搬上看板：同一把尺子，25 个仓，我们 10/10，最好竞品 3/10）
+
+- **问题**：`parity` 那一步的尾行已经写着 `25 repositories … best competitor 3/10, this repository 10/10`，但那一行只活在收据的 `tail` 里。读者要回答"凭什么说超越"，还得去开 `docs/competitor-parity.json`。
+- **做法**：看板从 `docs/competitor-parity.json` 现读五个维度（D1–D5，各 0–2 分）算总分，页面多一张表：被钉住的仓库数、维度数、最好竞品及其分数、本仓分数、零分仓库数；`--check` 要求页面上的 parity 数字与那份 JSON 现在算出来的完全一致。
+- **页面自检加两条**：本仓必须在自己这把尺子上拿满分；任何竞品不得高于本仓——这两条任一被改坏，打开页面就 `SELF-CHECK FAIL`。
+- **实测**：`repos 25 / dimensions 5 / best sphereon-opensource/ssi-sdk 3 / ours 10 / zero 15`；`BOARD OK`；断言 A34 增补。
+
+## 未发布 — 2026-11-26（外人打开一屏就够，而且这一屏会自己算一遍）
+
+- **问题**：十道门都在仓库里，但一个陌生人拿到仓之后，第一眼看到的是 README 和一堆 Markdown。数字散在收据、页面、测试里，他无法在一屏里看到"我拿到的是什么、能用什么核"。
+- **做法**：`tools/render_outsider_board.py` 生成 `docs/OUTSIDER-BOARD.html`——单文件、零外链、离线可开；把收据的三个摘要、文件数、投递方式、四个步骤和十道门列成一屏，并把快照内嵌在 `<script id="snap">` 里，页面打开时用自己的 JS 重算一遍结论（三个摘要必须 64 位小写十六进制、文件数必须为正、每步 ok、门数 10），不满足就打 `SELF-CHECK FAIL`。
+- **防抄错**：门名不是手写的，从 `stranger_own_check.py` 的 `CHECKS` 读出来生成，少一道门就会在 `--check` 里对不上。
+- **防外链**：`--check` 会扫页面里所有 `http(s)://`，有一个就红。
+- **自指问题**：页面内嵌摘要，所以它和收据、`OUTSIDER-RERUN.md` 一起列入摘要排除集（生产者与检查者用同一集合）。
+- **强制**：CI 在十门之后加一步 `python tools/render_outsider_board.py --check`。断言 A34。
+
+## 未发布 — 2026-11-26（收据比的是 HEAD，不是工作区）
+
+- **第二次红，原因不同**：加上折行轴后 CI 仍红。在 Linux 干净克隆上重跑十门是 `10 passed`，说明不是提交的问题——是**工作区**。同一条 job 里排在审计之前的步骤会往树里丢文件（重建的页面、临时产物），工作区因此不再是那个提交。拿工作区当基准，就得接受"别人刚跑过的树"与"这个提交"不是一回事。
+- **做法**：`commit_blobs()` 用 `git ls-tree -r` + `git cat-file --batch` 直接读 HEAD 的 blob，`digests_from_blobs()` 在内存里算三根轴；`all_digests()` 同时给两个视图（`commit`、`disk`），`--check` 依次比对，命中哪个就说哪个。`--run` 有 `.git` 时记 `delivery: commit`（与 `git archive` 的字节一致，因此克隆与解包终于对同一个数）。
+- **效果**：审计不再被同一 job 里别人的副作用弄红；同时保留了折行轴，解包的人仍可用 `DELIVERY MATCH` 判读。
+- **代价写清楚**：`commit` 视图要求 `.git` 与能跑通的 `git`；取不到时自动退回 `disk` 视图，收据里 `delivery` 记 `archive`/`worktree`，判定逻辑不变。
+
+## 未发布 — 2026-11-26（同一个提交、两条通道，两套字节：收据现在说得出来是哪一套）
+
+- **问题**：把 `outsider_rerun.py --check` 收进十门审计后，CI 红了，而红得很委屈——文件集 2437 个两边完全一样，`windows-clone-bytes` 步骤也报 `diverged: 0`。真相是**投递方式**：本仓有 83 个 blob 按 CRLF 存，`.gitattributes` 写的却是 `text=auto eol=lf`；`git archive`（codeload 包）发的是存储的 blob，Linux 检出按属性把行尾折成 LF。所以同一个提交，克隆的人和解包的人手里本来就是两套字节。
+- **做法**：`outsider_rerun.py` 加第三根轴 `content_lf_sha256`（每个文件先 CRLF→LF 再哈希），收据多记 `content_lf_sha256` 与 `delivery`（`worktree` / `archive`）。`--check` 四态：字节全同 → OK；仅名字坏 → `NAMES-ONLY` exit 2；**仅换行差 → `VERDICT: DELIVERY MATCH` exit 0**；真有字节动 → `CONTENT` exit 1。
+- **实测**：本仓 archive 树 `tree 07d6b0c5ca52 / content 94c43f5e3575 / lf f29a…`；把整棵树 98 个文件折成 LF 后 `--check` 打 `DELIVERY MATCH` 而不是红。
+- **不修的代价写清楚**：没有去改那 83 个 blob 的存储形态——那会动全仓摘要、既有快照与随仓语料的哈希；这根轴只负责让收据可判定，不负责抹平通道差异。断言 A32。
+- **测试**：`tests/test_outsider_rerun.py` 11 条（新增：折行只动内容摘要、单文件折行被判 DELIVERY MATCH 且严摘要仍不符）。
+
+## 未发布 — 2026-11-26（敏感性检验：把 D1 规则放松，"最好 3/10"会不会翻）
+
+- **为什么要做**：D1 的判据是"一行里同时出现断言和拒绝词"。这门规则是我们自己写的，所以"最好竞品只有 3/10"也可能是我们拼写方式的产物——这正是这类对照表最容易自欺的地方。
+- **做法**：`tools/parity_sensitivity.py` 用同一批固定 commit 的 tarball，把规则放宽成"断言行前后 ±2 行内出现拒绝词"，只加分不减分，逐家重算并写 `docs/parity-sensitivity.json` + `docs/PARITY-SENSITIVITY.md`。
+- **结果**：25 家里只有 1 家（`decentralized-identity/universal-resolver`）由 0→1，**最好仍是 3/10**，本仓 10/10。多个仓的断言行数翻倍（`did-jwt` 51→117、`ssi-sdk` 123→148），但都早已在 1 分之上，不改变排序。
+- **结论写死成判据**：`--check` 离线核对"放宽后最好分不得高于严格最好分"，一旦有竞品在宽松规则下拿到 4 分，直接输出 `withdraw the headline`——那时该撤的是主张，不是把规则改回去。
+- **`tests/test_parity_sensitivity.py` 五条**：记录必须覆盖快照全部仓库、放宽不得抬高最好分、只有 D1 可移动、放宽必须真的对至少一家有影响（否则不算敏感性检验）、页面必须写出结论。
+## 未发布 — 2026-11-26（看板：单文件、零外链、打开就自己算一遍，算错就红）
+- **顺手修红**：`tools/tree_digest_second_impl.py` 把成员清单交给 Python 侧（`tree_digest(root, files)`），但 `outsider_rerun.py` 的两个摘要函数只收 `root`，`second-implementation` 这条 CI 因此在 main 上是红的（`takes 1 positional argument but 2 were given`）。给两个函数加可选 `files=None`（省略时行为不变），本地 `--check` 得 `TREE OK`：Python 与 Node 在 2437 个文件上 `tree_sha256` / `content_sha256` 双轴一致。
+
+
+- **问题**：九门 S6 要的是"一屏看板、数字现读、单文件零外链、打开自检"。此前只有 PNG/SVG 和 Markdown 表——数字是生成那一刻刻进去的，读者无法分辨哪一行是被手改过的。
+- **做法**：`render_html()` 生成 `docs/parity-board.html`：快照 JSON 内嵌在 `<script id="snap">` 里，页面用自己的 JS 现场重算行数、最好竞品、本仓五维之和、谎报上限与最好竞品的大小关系、每家 40 位 commit，把每一条 PASS/FAIL 打在页面上，最后一行给 `SELF-CHECK PASS` / `FAIL — 本页不可信`。
+- **零外链是可测的**：全文不含 `http://` / `https://`，也没有任何 `src=`/`href=`（由测试断言），离线双击即可看。
+- **无浏览器也能验收**：`tools/board_check.js` 用五行 DOM 桩把页面自己的脚本跑一遍，页面说 PASS 才返回 0，并核对渲染出的行数 = 快照家数 + 1（本仓行）。
+- **两个真实 bug 是被这个验收抓出来的**（不是靠人眼）：① Python 模板里的转义被解释成真换行，写进 JS 单引号字符串，页面一打开就 `SyntaxError`；② 页面内嵌 JSON 里的 `<` 未转义会提前闭合块。
+- **`tests/test_parity_board.py` 四条**：单文件零外链、内嵌数字与快照逐项一致、页面必须自述"打开自检"且占位符已替换、有 node 时真跑页面脚本并必须 PASS（无 node 则跳过，不是假绿）。
+- **外人重跑的第四步顺手扩了**：pytest 列表加入 `test_parity_board.py` 与 `test_refs_check.py`，收据仍四步（不破坏 bench 对 steps=4 的断言），但外人现在连看板与引用一起验。
+## 未发布 — 2026-11-26（每一分指到哪一行；D3 从"一个数"改成"一个区间"）
+
+- **问题**：表里写"9 家断言拒绝、9 家有地址派生证据"，读者只能看到计数，看不到是哪一行；也就无法分辨那是真断言还是注释/字面量蹭到的词。
+- **做法一（证据行）**：`tools/parity_evidence_lines.py` 把每个计分维度背后的**原始命中行**印出来（`path:line` + 原文，每维最多 3 条），落 `docs/COMPETITOR-EVIDENCE-LINES.md` 与 `docs/competitor-evidence-lines.json`；`--check` 断言"凡是给分的维度，必须能指到至少一行"。
+- **顺手抓到一处范围错**：D4 是"跨层同一个退出码"，它的证据在**源码**里（`process.exit(1)`），不在测试文件里。第一版工具只在测试文件里找，`--check` 立刻红出 7 家——这正是"证据在哪儿"必须写死的地方。
+- **做法二（D3 区间）**：读证据行时看到 D3 的宽规则把 `publicKeyBase58: '...'` 这种字面量也算成"地址派生"。收紧成只认 `deriveAddress|addressFrom|publicKeyToAddress|toChecksumAddress` 后，**25 家里 9 家掉 1 分**（js-did、veramo、ethr-did-resolver、docknetwork、acapy、aries-framework-go、indy-sdk、indy-vdr、ssi-sdk）。
+- **但不许只给收紧后的数**：紧规则同样会冤枉"绑定了地址但没写 derive"的仓。所以 D3 改成**区间**：`docs/D3-BRACKET.md` 同时给宽/严两端的家数与最好分，`tools/parity_d3_bracket.py --check` 只校验"严规则不得高于宽规则"。
+- **结论口径因此收紧**：对外只能说"宽规则下最好 3/10、严规则下最好 3/10"——本轮实测两端都是 3，中游 9 家从 3 掉到 2。
+- **`tests/test_parity_audit.py` 七条**：每分必须有行、D4 的引用不得来自测试文件、证据条数有上限且可追溯、页面必须列出所有给分的仓、严规则不得高于宽规则、变更清单精确、页面必须自述"区间"。
+## 未发布 — 2026-11-26（敏感性检验：把 D1 规则放松，"最好 3/10"会不会翻）
+
+- **为什么要做**：D1 的判据是"一行里同时出现断言和拒绝词"。这门规则是我们自己写的，所以"最好竞品只有 3/10"也可能是我们拼写方式的产物——这正是这类对照表最容易自欺的地方。
+- **做法**：`tools/parity_sensitivity.py` 用同一批固定 commit 的 tarball，把规则放宽成"断言行前后 ±2 行内出现拒绝词"，只加分不减分，逐家重算并写 `docs/parity-sensitivity.json` + `docs/PARITY-SENSITIVITY.md`。
+- **结果**：25 家里只有 1 家（`decentralized-identity/universal-resolver`）由 0→1，**最好仍是 3/10**，本仓 10/10。多个仓的断言行数翻倍（`did-jwt` 51→117、`ssi-sdk` 123→148），但都早已在 1 分之上，不改变排序。
+- **结论写死成判据**：`--check` 离线核对"放宽后最好分不得高于严格最好分"，一旦有竞品在宽松规则下拿到 4 分，直接输出 `withdraw the headline`——那时该撤的是主张，不是把规则改回去。
+- **`tests/test_parity_sensitivity.py` 五条**：记录必须覆盖快照全部仓库、放宽不得抬高最好分、只有 D1 可移动、放宽必须真的对至少一家有影响（否则不算敏感性检验）、页面必须写出结论。
+## 未发布 — 2026-11-26（看板：单文件、零外链、打开就自己算一遍，算错就红）
+- **顺手修红**：`tools/tree_digest_second_impl.py` 把成员清单交给 Python 侧（`tree_digest(root, files)`），但 `outsider_rerun.py` 的两个摘要函数只收 `root`，`second-implementation` 这条 CI 因此在 main 上是红的（`takes 1 positional argument but 2 were given`）。给两个函数加可选 `files=None`（省略时行为不变），本地 `--check` 得 `TREE OK`：Python 与 Node 在 2437 个文件上 `tree_sha256` / `content_sha256` 双轴一致。
+
+
+- **问题**：九门 S6 要的是"一屏看板、数字现读、单文件零外链、打开自检"。此前只有 PNG/SVG 和 Markdown 表——数字是生成那一刻刻进去的，读者无法分辨哪一行是被手改过的。
+- **做法**：`render_html()` 生成 `docs/parity-board.html`：快照 JSON 内嵌在 `<script id="snap">` 里，页面用自己的 JS 现场重算行数、最好竞品、本仓五维之和、谎报上限与最好竞品的大小关系、每家 40 位 commit，把每一条 PASS/FAIL 打在页面上，最后一行给 `SELF-CHECK PASS` / `FAIL — 本页不可信`。
+- **零外链是可测的**：全文不含 `http://` / `https://`，也没有任何 `src=`/`href=`（由测试断言），离线双击即可看。
+- **无浏览器也能验收**：`tools/board_check.js` 用五行 DOM 桩把页面自己的脚本跑一遍，页面说 PASS 才返回 0，并核对渲染出的行数 = 快照家数 + 1（本仓行）。
+- **两个真实 bug 是被这个验收抓出来的**（不是靠人眼）：① Python 模板里的转义被解释成真换行，写进 JS 单引号字符串，页面一打开就 `SyntaxError`；② 页面内嵌 JSON 里的 `<` 未转义会提前闭合块。
+- **`tests/test_parity_board.py` 四条**：单文件零外链、内嵌数字与快照逐项一致、页面必须自述"打开自检"且占位符已替换、有 node 时真跑页面脚本并必须 PASS（无 node 则跳过，不是假绿）。
+- **外人重跑的第四步顺手扩了**：pytest 列表加入 `test_parity_board.py` 与 `test_refs_check.py`，收据仍四步（不破坏 bench 对 steps=4 的断言），但外人现在连看板与引用一起验。
+## 未发布 — 2026-11-26（收据的两个数有了第二种算法：Node 标准库，同一份名单）
+
+- **问题**：上一版给收据加了两根轴（`tree_sha256` / `content_sha256`），但两个数只有一种程序算得出来。一个只有一种程序能算的数，是那个程序的意见。
+- **做法**：`tools/verify-js/tree-digest.mjs` 用 Node 标准库把两个数重算一遍——不 import `uibc_core`、不跑 Python、不装 npm 包；`tools/tree_digest_second_impl.py` 把 Python 侧的**文件清单**（NUL 分隔）递过去，两边算的必须是同一批文件，所以它们不可能靠“对同一批别的文件得出同一个数”而通过。
+- **三个可能被怀疑的口径**：排序（Node 用 UTF-8 字节序，不是 JS 默认的 UTF-16 码元序，后者会把星形字符排错）、拼接（两边都是 `\n` 连接 + UTF-8 字节）、两个轴的含义（改名只动严摘要、翻字节两个都动）。
+- **强制**：CI `second-implementation` job 多一步 `python tools/tree_digest_second_impl.py --check`，两个实现任何一处单边改动都红。
+- **`tests/test_tree_digest_second_impl.py` 四条**：本树一致、名单递过去（子集就得出子集）、改名只动严摘要、翻一个字节两个都动。详见 `docs/TREE-DIGEST-SECOND-IMPL.md`，断言 A31。
+
+## 未发布 — 2026-11-26（引用逐条实测：25 条 0 死，6 条被上游改名后 301）
+
+- **问题**：表里每条引用都写成 `github.com/<repo>/tree/<sha>`，但"看起来能点"和"现在真能打开"是两件事。九门 S5 一直卡在"缺逐条 HTTP 三态"。
+- **做法**：新增 `tools/refs_check.py`，引用集合**从快照派生**（不手写清单），逐条 GET 并**禁止自动跟随重定向**（`_NoRedirect`），因此 200 / 301 / 404 / 超时四态都看得见；结果落 `docs/refs-report.json` 与 `docs/REFS-DIRECT.md`。
+- **实测（25 条竞品引用）**：200 **19** 条、301 **6** 条、**0** 条死。6 条不是死链而是**上游改名**，301 打到新仓：`decentralized-identity/sidetree-core`→`…/sidetree`、`hyperledger/aries-cloudagent-python`→`openwallet-foundation/acapy`、`hyperledger/aries-framework-go`→`hyperledger-aries/…`、`hyperledger/indy-sdk`、`hyperledger/indy-vdr`→`hyperledger-indy/…`、`w3c-ccg/did-method-key`→`…/did-key-spec`。
+- **口径**：301 记 `moved` 并在文档里点名去向，不记死；404/超时记死并让 `--check` 失败并点名仓库。本仓行在 tarball 里没有 `.git`（commit 只能是 `unknown`），**宁可不出现在引用表里也不写 `/tree/unknown`**，可用 `UIBC_COMMIT` 注入真实 sha 后再补。
+- **`tests/test_refs_check.py` 六条**：引用从快照派生且 URL 形状一致、绝不出现 `unknown`、报告集合与快照一一对应、404 必红并点名、301 记 moved 不记死、页面必须是生成页。
+- 生成文档"引用"一节改为指向 `docs/REFS-DIRECT.md`，并写明"不是看起来能点就算"。
+## 未发布 — 2026-11-26（本仓那一行不再手写：10/10 由证据算出来）
+
+- **问题**：整张表都在读别人仓里的证据，唯独本仓那五个 2 是 `build_ours()` 里写死的常量。作者给自己打分，这是这类对照表最致命的一处。
+- **做法**：`score_ours()` 改成从实跑结果推：三个探针是否在仓里、`mutation_gate.py --json` 的每层是否全过、文档层有没有 `25/25` 覆盖数与空静默集、二进制层有没有 `total=` 覆盖数、门是否一层一码、自证测试里是否有 ≥2 条"要求门失败"的用例。
+- **可被证伪**：删一个探针 → 对应维度掉到 0；拿走门 → 四个维度同时掉（因为三层覆盖率是门读出来的）；手改快照里的 `ours.dims` → `--check` 报"not what its artefacts produce"并点名。
+- **`tests/test_ours_score.py` 五条**：行等于现算、删探针掉分、删门掉 D4/三层维度、手写行被抓、文档要写明这一行是算出来的。
+- 生成文档新增一句："本仓库那一行不是手写"，指向 `score_ours()` 与四条反证。
+## 未发布 — 2026-11-26（校准门槛从 10 降到 5：阈值要能过"诚实的小仓"这一关）
+
+- 上一版把 `ASSERT_FLOOR` 定在 10，实测把两家**真有拒绝断言**的仓判成 0（`ethr-did-resolver` 6 行、`indy-vdr` 9 行）。阈值不是为了好看，是为了"堆词的 0 分、诚实的给分"，所以降到 **5**。
+- 重算后（25 家）：D1 **10** 家、D3 **10** 家、D4 **9** 家、D2 0 家、D5 0 家；最好仍 **3/10**（八家并列），本仓 **10/10**。
+- 校准不变：空仓 0、堆词仓 0、诚实仓 1；上限 0/10 < 最好竞品 3/10，`--check` 每次重算并比对。
+## 未发布 — 2026-11-26（给度量本身做校准：堆词能骗到几分，量出来是 0）
+
+- **问题**：竞品表数的是关键词，一个仓只要把词写进注释、什么都不测，也能拿分。此前的说法是"关键词检索有漏报"，那是辩解，不是数据。
+- **做法**：`calibrate()` 现造三棵合成仓库并按同一 `score_one` 打分——空仓必须 0；**注释里堆满关键词、测试里零断言**的"堆词仓"就是谎报上限；真有 12 条拒绝断言的仓必须拿到 D1。
+- **量出的上限**：堆词仓 **0/10**（不是 3、不是 4），因为四个计分维度现在都要求仓内**真断言行 ≥ `ASSERT_FLOOR`=10**（`ASSERT_LINE_RE`）。D1 另加"拒绝类词 ≥10"一条。
+- **上限写进快照、每次 `--check` 重算**：`calibration` 块与现算不一致就红；上限 ≥ 最好竞品（3/10）也红——那意味着表已经不能区分人和堆词，主张必须主动缩。
+- **重算后的分布（25 家）**：D1 8 家、D2 0 家、D3 8 家、D4 7 家、D5 0 家；最好仍 3/10，本仓 10/10。比上一口径更严，所以有 5 家从 13 掉到 8（它们只有词、断言密度不够）。
+- **`tests/test_parity_calibration.py` 六条**：快照校准与现算一致、空仓 0、堆词 0、诚实仓拿分、公开上限必须低于最好竞品、篡改上限被 `--check` 抓。
+
+
+
+- **第三批 8 家入库**：`WeBankBlockchain/WeIdentity`、`hyperledger/aries-framework-go`、`hyperledger/aries-cloudagent-python`、`decentralized-identity/did-jwt`、`docknetwork/sdk`、`ceramicnetwork/js-did`、`ontio/ontology-did`、`hyperledger/indy-sdk`。与前两批同一组正则、同一 `score_one`，HEAD 由 `/commits` 取定后记 sha + tarball sha256。
+- **25 家的结论**：逐位变异 0 家、门自证 0 家、跨层单一退出码 10 家、文档层拒绝断言 13 家；最好仍是 **3/10**（现在有 8 家并列），本仓库 **10/10**。
+- **`MIN_REPOS` 抬到 25**，删任何一家都会失败；`tests/test_competitor_parity.py` 同步 ≥25。
+- **新增两条反漂移测试**：文档里的家数必须等于快照家数、且每一行都在表里（防止"表长了、文没动"）；取样必须跨 ≥10 个组织并包含中国国内栈（`WeBankBlockchain`/`caict-4iot-dev`/`ontio`），防止样本变成一个厂商的自拍。
+- 推送脚本 `_gh_push_new.py` 新增 `UIBC_PARENT`（固定父提交）与 `UIBC_TREE_ROOT`（本地树文件数与父树不符时**拒绝推送**）——上一轮收据对不上树就是这一类错，现在由脚本先拦。
+
+## 未发布 — 2026-11-26（竞品对照扩到 17 家：结论的分母不再是 9）
+
+- **第二批 8 家入库**：`decentralized-identity/veramo`、`spruceid/ssi`、`spruceid/didkit`、`digitalbazaar/did-io`、`uport-project/ethr-did`、`hyperledger/indy-vdr`、`w3c-ccg/did-test-suite`、`sphereon-opensource/ssi-sdk`，全部按固定 commit 取 tarball、记 sha256，与第一批用同一组正则与同一套打分。
+- **结论随分母收紧**：17 家里，**逐位变异 0 家**、**门自证 0 家**；跨层单一退出码 5 家（记 1 的依据是仓内有 CLI 失败码，不是把多层证据收进一个码）；文档层拒绝断言 6 家。最好的一家仍是 **3/10**，本仓库 **10/10**。
+- **覆盖只许变大不许变小**：`check()` 加 `MIN_REPOS = 15`，快照被删回 9 家会直接失败并说明"覆盖缩水"；测试同步断言 ≥15。想删一家，必须在文档里说清楚。
+- **文档生成反过来算分母**：三条结论、D5 的口径、量不到的清单里的家数都从快照现算（`render_doc`），不再手写"九家/八家"，避免改表不改文。
+- 复跑：`--check` 离线重算 17 家分数与表格一致性；`--refresh` 按固定 sha 重新下载重算。
+
+## 未发布 — 2026-11-25（外人重跑：换目录、换环境、不带凭据，还成不成立）
+
+- **收据此前都是作者机器开的**，这是最弱的证人。`tools/outsider_rerun.py` 把证人做成机械的：整棵拷到临时目录（不含 `.git`、不含缓存）、用白名单变量的干净环境（不含任何 token）、在该目录下跑四个公开入口（`mutation_gate.py` / `competitor_gate_parity.py` / `demo_bid_binary.py` / 两个测试文件），逐步记退出码与输出末行，并把整棵树的 sha256 写进 `docs/outsider-rerun-receipt.json`。
+- **摘要排除它自己产出的两个文件**（receipt 与本页），生成与校验用同一套排除规则——所以收据不能在不改树的情况下被悄悄刷新。
+- `--check` 重算摘要并逐步判定：树被改一个字节、文件数变一个、某步没带自己的标记，都会失败并点名。
+- `tests/test_outsider_rerun.py` 五条：摘要稳定且排除自身产物、干净环境里没有凭据、收据与当前树一致、**在副本里多写一行注释摘要就对不上**、副本里没有 `.git`（无法借助作者的历史）。
+- 实测：4 步全过（gate 0.4s / parity 0.6s / demo 0.3s / tests 2.7s），树 `43f754c8137c`，2232 个文件。
+
+## 未发布 — 2026-11-25（竞品对照：把"我们更强"换成外人可复算的一张表）
+
+- **一个主张需要一个测量**：`tools/competitor_gate_parity.py` 审计九个 DID 解析/驱动仓库（官方 `did:bid` 解析与注册驱动、DIF universal-resolver、did-resolver、sidetree-core、ION、sidetree.js、did-method-key、ethr-did-resolver），全部按**固定 commit** 取 tarball，记录 tarball 的 sha256 与字节数。
+- **五个维度机械打分**（0 无证据 / 1 点状证据 / 2 系统性探针 + 可失败的门）：文档形状拒绝、位级报文变异、地址绑定重算、跨层单一退出码、门自证。分数由原始关键词计数重算（`score_one`），不靠人眼。
+- **结果**：最好的一家 **3/10**（ethr-did-resolver：有拒绝断言、地址派生测试、CLI 失败码），本仓库 **10/10**；九个仓库里 **0 家**有位级变异探针、**0 家**有跨层门、**0 家**有门自证。原因写在文档里：八家里没有二进制报文层可变异——RFC-011 在本轮之前没有公开实现。
+- **三种模式**：`--check` 离线校验（快照 schema、sha/摘要、分数是否由计数推出、表格与快照是否一致、本仓库门是否仍覆盖三层），`--refresh` 按固定 sha 重新下载重算，`--render` 从快照重生成表格与矩阵。`--check` 退出 0 才印 `PARITY OK`。
+- **不越界的说法**：文档写明"计数为 0 只说明源码文本里检索不到，不说明团队没做过"，并列出本表量不到的三类（关键词漏报、私有仓、质量差异）。对外只说一句：公开仓库里，三层变异证据收进一道可失败的门并随仓交付，目前只有本仓库。
+- `tests/test_competitor_parity.py` 五条：干净树通过；每家都被 sha 与摘要钉住；**分数与自身计数矛盾时点名报错**；**表格与快照漂移时报错**；文档仍写 10/10 且五个维度都在。
+- 矩阵图 `docs/COMPETITOR-GATE-PARITY.svg` 由快照生成（字节可复现），另可用 Pillow 出 PNG 供人眼验收。
+
+## 未发布 — 2026-11-25（变异探针：把"改这一点，谁会发现"变成可复跑的账本）
+
+- **同一套问法打三层**：一次只改一处，只看改完落在哪一类（refused / warned / silent / wrong-error）。`silent` 是唯一要盯的列——它是"协议禁止、实现吞掉"的形状。
+- **文档形状 `tools/mutate_document_shapes.py`**：31 个变异体，25 个是 §4.2.1 禁止的形状，**25/25 被拒，silent=0**。删 `id`、`publicKey` 换成对象、`id` 无 `#`、`id` 重复、`controller` 非 BID、`publicKeyHex` 非 hex、`authentication` 指向未定义键、`alsoKnownAs.type` 给 `true`（bool 是 int 子类）、`DIDSubResolver` 缺 `serviceEndpoint` 等逐条拒，报错都点名被改的字段。
+- **探针抓到一个真缺口**：删掉 `created` 曾能解析成功。协议 §4.2.1 第 9、10 项原文是"**9.created**：必填字段"、"**10.updated**：必填字段"，原实现只校验格式不校验存在。已改为缺字段即 raise，报错带 `§4.2.1 9.created is 必填 (required)`，`tests/test_mutation_probes.py` 钉住两条。
+- **一处合法沉默被下游兜住（实测而非假设）**：`publicKey.type` 写成 `RSA` 解析不报错（正文只说是 String，无枚举）；用 Ed25519 真签后把 type 改成 `RSA`，验签返回 `False`，理由"signature does not verify over the JCS form"。
+- **地址绑定 `tools/probe_address_binding.py`**：256 次单比特翻键 → 地址全部改变、**0 次撞回原地址、0 次相互相撞**、每次改 30 字符里的 26–30 个；1710 次单字符替换 → **全部被拒**；截短/补长/中间删一位 → 全部不匹配。用 SDK 夹具而不是 RFC-003 正文印的例子，因为后者在本实现下不复现（两套变体见 `docs/ADDRESS-DERIVATION.md`）。
+- 新增 `tests/test_mutation_probes.py` 9 条；`docs/MUTATION-PROBES.md` 记方法、数字、以及这套方法量不到的三处（签名块 ID、分片末片判据、真机样例）。
+- **把三个探针收成一道门 `tools/mutation_gate.py`**：一条命令、14 项检查、一个退出码（`GATE OK` / `GATE FAIL`）。门只保留"让数字有意义"的性质——被禁形状全拒且 `silent` 为空、缺 `created`/`updated` 的报错必须带 §4.2.1 项目号、未知字段必须被接受、改标类型必须由验签挡、每一位必被归类且盲位恰等于保留位、翻键必变且 0 相撞、单字符替换全拒。不联网、无额外依赖，单次不到两秒。
+- **门要能失败才算门**：`tests/test_mutation_gate.py` 五条，其中两条注入假断言，要求账本报 `failed` 并且失败项点名——证明它不是一个只会打印 OK 的脚本。常规 `pytest` 即门。
+
+- 二进制层沿用同一账本：196 字节 / 1568 位，refused 328 / changed 1226 / blind 14（`docs/BINARY-PROTOCOL.md` 三·十）。
+
+## 未发布 — 2026-11-25（RFC-011 编解码器：把"只能读"补成"能反算"）
+
+主题：一个只会解码的实现没有办法被反驳。这一轮把它做成编解码器，并先把"官方到底有没有实现"查清楚。
+
+- **先取证再动工**：`headerLength`/`replyCode`/`messageLength`/`0x2100` 在 `caict-4iot-dev` 全组织的 code search 命中数都是 **1**，唯一命中是 RFC-011 正文。公开默认分支上不存在参考编解码器（`docs/COMPETITOR-EVIDENCE.md` 附节记了查询与计数，并写明"看不到私有仓，不能推出官方没有"）。
+- **三层互逆**：`encode_units`（字节级、含非升序顺序）/ `encode_document`（语义幂等，规范序按容器内 ID 升序）/ `encode_message`（头+option+体）。文档层为什么只承诺语义，写在 `docs/BINARY-PROTOCOL.md` 三·五。
+- **六条推断成为参数而非注释**（`ASSUMPTIONS`）：`flag_bit_order`（msb/lsb）、`acsns_spelling`（3610/3601）、`integer_widths`（调用方给，不给就 defer）、`bid_document_collision`（启发式）、分片重组与签名 unit ID（未实现）。两条可翻转的都有"翻转后输出确实变了"的断言。
+- **宽度给了就严格**：`integer_widths` 与 payload 长度不符立刻 `raise`（`declared long=8 bytes but carries 4`）——真实样例到手时错宽度当场暴露，不会被读成错数。
+- **敌意输入**：2,000 组随机字节只许 `ValueError`；500 组随机 unit 序列解码后重编码语义必须一致。
+- 新增 `tests/test_bid_binary_codec.py` 31 条，连原 16 条共 47 条全绿。
+- **可运行 demo 与生成式布局图**：`tools/demo_bid_binary.py` 八幕（编→解→翻转假设→宽度硬校验→fuzz），末行 `ALL OK`、退出码 0；`tools/render_bid_binary_layout.py` 从模块常量生成 `docs/BID-BINARY-LAYOUT.svg`，生成器内断言各段字节和等于 `HEADER_MIN`，`tests/test_bid_binary_layout.py` 再拿生成结果与仓库那份做字节比较——手改图即红。新增 5 条测试，与解码/编解码合计 52 条。
+
+### 同一轮的硬化：把"解码器看不出来的改动"补掉
+
+- **逐位翻转探针** `tools/mutate_bid_binary.py`：对一条 196 字节 / 1568 位的有效报文逐位翻转，归成 rejected 328（20.9%）/ changed 1226（78.2%）/ blind 14（0.9%）。盲位只有 6 个未分配 flag 位和整个 `unUsed` 字节，**正文一位都不盲**。
+- **探针抓到的第一件事是我们自己的比较写错了**：只比较解出的文档，会把 `replyCode`、`transactionID` 也算成盲位（22 个改为比全部可观测状态后 15 个）。
+- **探针抓到的第二个是结构漏洞**：字段按绝对路径写入，容器改了名也解不出差别——把 `publicKey`(0x2110) 改成文档包装层 0x2100，文档一字不差。现在字段必须坐进 `FIELD_TABLE` 路径对应的容器（`documented_parent` 取最长前缀），协议 §5.2.2 的 `errResponse` 例外用 `CONTAINER_EXTRA_PATHS` 显式放行并在注释里引原文；宽容读法用 `strict_placement=False`，把错位记进 `misplaced` 而不是拒收。
+- **第二个真漏洞**：编码器把 `authentication` 包成 `0x2100 > 0x2100` 两层壳，示范报文 342 字节。改成裸 `0x2100` 叶子后 196 字节，`0x2100` 的双重身份仍按 payload 形状判别。
+- 新增 `tests/test_bid_binary_mutation.py` 5 条（含"盲位恰好是保留位"的断言，期望集合从 `_FLAG_BITS`/`_OPCODE_SHIFT` 推出，不手抄）；`tests/test_bid_binary_codec.py` 31 → 35 条；二进制四组合计 61 条。
+- demo 增两幕：`6b` 错容器被拒 + 宽容模式记账，`6c` 逐位翻转的统计；仍以 `ALL OK` 收尾。
+- `docs/BINARY-PROTOCOL.md` 增三·九（字段归属）与三·十（逐位翻转）。
+
+
+## 0.5.5 — 2026-11-25（把 0.5.4 那次发布补成一次干净的）
+
+主题：`0.5.4` 装上能用，但它的 sdist 里带的是一版之前的语料。这一版不新增能力，只把"发出去的东西"和"仓库里的树"重新对齐，并把产生那种错配的顺序固定下来。
+
+- **0.5.4 到底错在哪**：`v0.5.4` 切在 `be99eae`，那次改了版本串、重建了归档，**没有重 emit 语料**——59 个 `manifest.json`/`seal.json` 里仍写着 `0.5.3`。`oracle_check.py --emit` 从同一棵树能重新产出的字节与提交的对不上，所以 `sdist-self-check` 在 main 上红；也是为什么那次打的包是 359,714 字节，而正确的重建是 359,696 字节（它装的是旧语料，多出的字节就是那两处版本串的差）。
+- **这一版按顺序做**：`bump 0.5.5` → `oracle_check.py --emit`（`SOURCE_DATE_EPOCH=1794700800`，与 pin 同一锚点）→ `build_conformance_manifest.py`（792 文件）→ `build_conformance_bundle.py 0.5.5` → 写 pin → `status_page.py` → README/AUDIT-KIT 指向同一哈希。四者同源，`sdist-self-check` 与 `test_oracle_reproducible` 才有东西可对。
+- **发布资产**：`uibc-conformance-0.5.5.zip`，359,696 字节，456 例，sha256 `9cab24943117801ed4f02c8400a899916f237a1e2e668116eaac4accfb17932e`；pin 在 `anchors/pins/uibc-conformance-0.5.5.sha256`。
+- **顺序本身被写进流程**（`221d004`）：发布只在字节已经落在页面上之后才发生。这正是 `publish-mcp` 在 v0.5.3 上撞到的那类竞态——同一个 tag 触发，注册表先查 PyPI，而 PyPI 那时还没有文件（`files=0`），于是它把自己判成失败。重跑一次就过，但"要靠重跑才对"不是流程。
+- **门禁**：`check_release_readiness.py --version 0.5.5 --tag v0.5.5` → `READY`；`version_gate.py` → `GATE PASS`；`check_doc_facts.py` → 0 mismatch；`status_page.py --check` → `CURRENT`；`build_conformance_manifest.py --check` → 792 files；`recheck.py` → `29 / COVERED=5 / GAP=8 / PARTIAL=16 / bad=0`。
+- **对 0.5.4 的处置，如实写**：PyPI 上的 0.5.4 撤不回来（PyPI 不复用版本号），它的 sdist 就带着旧语料留着；`v0.5.4` 的 release 页为空资产，这一版不回头去补它，因为补上去的只会是那份旧归档。装上 0.5.4 的机器升到 0.5.5 即可，代码路径没有变化，变的是随包附带的语料与哈希。
+
+## 0.5.4 — 2026-11-25（条款级 crosswalk：29 行判词，机器可证伪）
+
+主题：竞品对照里"我们更全"是最容易说空的一句话。这一版把主张收窄到别人没发布的那一列——每个被监管条款对应一个判词，而判词可以被证伪。
+
+- **25 条法规条款 + 4 条工具契约 = 29 行**（`crosswalk/`）：COVERED 不是"我们实现了"，而是"有一个探针，曾经在该条款上被看见失败过"；PARTIAL / GAP 必须写理由；OVERCLAIM（声称覆盖但探针不存在）与 UNDECLARED（探针存在却没登记）直接 exit 1。
+- **`tools/recheck.py` 把公开表的每个数字回到字节**：六份 crosswalk 与 README 的声明同源，输出 `total clauses=29 COVERED=5 GAP=8 PARTIAL=16 bad=0`。CI 的 `crosswalk-gate` 与 `windows-probes` 都跑它；数字对不上就红，不靠人记。
+- **Windows 控制台的真缺陷**（`uibc_core/cli.py::_utf8_stdout`）：`verify` 在 cp1252 控制台抛 `UnicodeEncodeError`（position 564–587），stdout 为空，下游 `json.loads` 全挂——`windows-probes` 连红的真因。修法是在 `main()` 之前把 `sys.stdout/stderr` 重配成 UTF-8；新增 `tests/test_cli_stdout_encoding.py`，在 `PYTHONIOENCODING=cp1252` 下跑 `verify` 并要求输出可解析 JSON。这个场景在 Linux 上同样能复现，所以它不是 Windows 专属补丁。
+- **竞品节重写**（`docs/COMPETITORS.md`）：先承认 InSpec 的 control 确实带 `ref`/`url`/`tag cce:` 条款映射，不能写"他们没有"；再收窄到唯一可证伪的那一列，并自陈三条限制——29 行只是形式主张、InSpec 跑在活系统上、自家验证器的行在第二实现出现前仍是自评。基线 `COMPETITORS.json` 与图 `COMPETITORS.svg` 由脚本生成，改一次必须重跑一次；文档里写的命令都实跑过，没跑过的不写。
+- **发布资产**：`uibc-conformance-0.5.4.zip`，359,697 字节，456 例，sha256 `f0cb92932f1e10394343d55f530d534c1efe60860a4975ca49df7d0d4bba6a25`；pin 在 `anchors/pins/uibc-conformance-0.5.4.sha256`。
+- **本版是发布就绪门禁第一次真的拦人**（#445 引入的 `readiness` job）：`tools/check_release_readiness.py` 在 tag 上说四件事——三处版本串一致、tag 树里含自己版本的归档、归档内记录的版本一致、tag 名等于 `v<版本>`。它的由来是三连红：`v0.5.1/0.5.2/0.5.3` 各自切在自己的归档之前，于是 lab bundle 每次都在 tag 树上找不到自己那一版。负控制实测：把归档移开 → `NOT READY TO TAG`，rc=1，报的正是生产环境那句话。
+
+## 未发布 — 2026-11-25（§4.3 二进制解析：指针指空了，正文在隔壁）
+
+主题：此前把 §4.3 记成"正文未取到、只能明确拒绝"。这一轮把正文找到了，也把"缺什么"写成了清单。
+
+- **主协议 §4.3 的链接是空的**：它指向 `bif-rfcs` 的 `RFCs/3-ACCEPTED`，该目录只有一个 0 字节 `.gitkeep`。正文在 `RFCs/4-ADOPTED/星火链网RFC-011…md`（31,156 字节，commit `5d471fc1…`）。"协议没写"是误判，**是主文档的指针坏了**。
+- **能读的部分**（`uibc_core/bid_binary.py`）：16 字节消息头、单元树（ID 2B + 长度 2B + payload 可递归）、文档应答与错误应答的字符串字段；未知 unit 进 `unknown` 带原始字节；越界/长度不匹配/尾部残字节三类拒绝。
+- **不读的部分逐条给理由**：`Int`/`Long` 无字节宽度（整数进 `_deferred` 附原始字节）；消息签名三个 unit 的 ID 正文从未给出（`signature_units_detectable=False`）；分片重组无末片判据；flag 位序无编号（`FLAG_BIT_ORDER_IS_AN_ASSUMPTION`）。
+- **正文自身两处冲突**：`0x2100` 同时是 `bidDocument` 与 `authentication`（按 payload 形状判别，启发式写在 `KNOWN_ID_COLLISIONS`）；AC 号子字段 `0x3601/0x3602` 与 `0x3610/0x3620` 两套编号都收。
+- **两张返回码表不合并**：§4.2.5 `0=success` vs RFC-011 `1=success`（另有 11、255），合并会把 0 与 1 混成"成功"。
+- 测试 `tests/test_bid_binary.py` 16 条；`docs/BINARY-PROTOCOL.md` 记 commit/blob/字节数。
+
+## 未发布 — 2026-11-25（地址可复算：把 4 个大小写字母钉成规则）
+
+主题：上一版把 `did:bid` 地址判成"不透明、只能校验"。这一版把它算清楚，并记下标准与参考实现在同一处步骤上的分叉。
+
+- **根因是字母表**：`brdc-sjcl` 的 Base58 与比特币表只差 4 个字母（`b/B`、`u/U` 各自对调；前 9 位共享），见 `docs/ADDRESS-DERIVATION.md`。这解释了 7/50 的巧合，也让 50/50 成立。
+- **版本字节是开关不是默认**：RFC-003 §5.1 第三步要求前置 `0x01`，官方 SDK 注释掉了（`keypair/index.js` 60–62 行）。返回字典带 `version_byte`/`hash_hex`/`key_bytes`。
+- **RFC 示例瑕疵也钉住**：打印的 `did:bid:38VPR…` 省略算法与编码字母（应为 `did:bid:ef38VPR…`）；正文给的后缀 22–31 与实测 30–32 不符。
+- **语义边界**：地址推导只做自洽性检查，**不做准入**（解析仍按 ABNF 接受）。
+- 测试 `tests/test_bid_address.py` 13 条。
+
+## 未发布 — 2026-11-25（DID 对接：BID 协议层，按《星火·链网BID协议》正文实现）
+
+主题：上一版把 `did:bid` 的通路做通了（GET + errorCode + id 校验），但没有读懂回来的文档。读完协议正文后发现三处真缺口，这一版补齐，且每一处都对着条款写测试。
+
+- **§4.2.5 的 11 档响应码不再被压成一个异常**（`uibc_core/bid_protocol.py::BID_RESPONSE_CODES`）：协议给了 0–10 共 11 个码，旧实现把非 0 一律抛成同一句话，于是"没找到"（6，重试无益）和"服务器繁忙"（3，重试有效）在日志里长得一模一样，而"验签失败"（9）这个安全信号也被混进了传输错误。现在每个码带协议原文名字和一个处理类（ok/refused/protocol/transient/security/not_found），`retryable` 与 `not_found` 是可问的属性；未记载的码也保留数字，不假装认识。
+- **BID 文档不是 DID Core 文档，这一版把文档读懂**（`parse_bid_document`）：协议 §4.2.1 的文档带 `publicKey[]`（`publicKeyHex`/`controller`/`type`）、`authentication`、`alsoKnownAs{type:Int}`、`extension`（ttl/type/attributes/encrypt/acsns/verifiableCredentials）、`service`、`proof{creator,signatureValue}`。逐条校验：id 必须等于请求的 BID；`publicKey.id` 文档内唯一且必须带 `#`；`controller` 必须是 BID；`publicKeyHex` 必须是十六进制；`authentication` 不能引用未定义的键；`alsoKnownAs.type` 必须是 Int；`DIDSubResolver` 必须有 `serviceEndpoint` 且 `protocol ∈ 0..3`（附录一第 5 张表）；`ttl` 非负整数；`attribute.encrypt ∈ {0,1}`；时间戳必须是 ISO-8601；`proof.creator` 必须是本文档的键。附录一点名的码值之外的值只记 `warnings` 不拒收——附录自己写着"待扩展"。
+- **`to_did_core()` 单向投影**：DID Core 侧只认 `verificationMethod`/`authentication`/`service`/`alsoKnownAs`，而 BID 侧是 `publicKey`/`extension` 等；投影时 BID 自有字段全部保留在 `extension` 里，丢掉信息不如不投影。
+- **§5 签名真的能跑了**（`sign_bid_document` / `verify_bid_document`）：去 `proof` → 按 RFC 8785/JCS 规范化 → 签名 → Base58。JCS 用的就是仓里已有的 `canonical.canonicalize`（它已与 JS 实现逐字节对齐），所以第三方拿任意 JCS 工具就能重算待签字节；补了 Bitcoin 字母表 Base58（含前导零字节）。Ed25519 闭环自签自验；`proof.creator` 必须同时出现在 `authentication` 里，否则拒绝。SM2 **不做**：没有可独立复算的向量，宁可在文档里写明"此处不可验证"也不假装验过。
+- **§4.2.3 子链递归解析**（`resolve_bid_chain`）：主链文档里 `service.type=DIDSubResolver` 指向子链解析地址 → 再解析。带跳数预算和已访问端点集合，环会给 `cycle` 而不是转圈；端点必须是 HTTP(S)。
+- **§4.3 二进制解析明确拒绝**（`refuse_binary_resolution`）：用协议自己的 5（operation not supported），不猜格式。
+- **`did_cn.resolve()` 的 bid 分支改用同一套信封解析**：错误信息不再坍缩，仍以 `DIDCNError` 抛出以兼容既有调用方；需要码与可重试性的调用方用 `bid_protocol.resolve_bid`。
+- 测试 `tests/test_bid_protocol.py` 37 条，每条在名字里写明它钉的是哪一条款（§4.2.1 / §4.2.5 / §5 / 附录一 / §4.2.3）。
+- **跨实现核验（这是本轮最该被外人复查的一条）**：签名不是我们自己验自己。`tools/verify-js/bid.mjs` 用**另一套 RFC 8785 实现**（JS 里按 RFC 原文重写，未复用 Python 代码）规范化、用 **node/OpenSSL** 验 Ed25519，对 `fixtures/bid/signed_document.json` 给出 `signature-verified true`，并打印规范化字节的 sha256 与 Python 逐字符比对。两次实现算出同一个 sha256，才叫"第三方能重算"。夹具由 `tools/make_bid_fixture.py` 以固定种子生成（随机种子会让已提交的夹具无法复现，等于把可证伪性换成了一次性快照）。测试 `tests/test_bid_crossjs.py` 4 条：夹具仍能自验、node 能验、两侧 sha256 相同、改一个字段 node 必须拒。
+- **用官方 SDK 反查，抓到一个会让真实文档全部被拒的缺陷**：`bid-sdk-nodejs` 1.0.1（Caict 发布）对固定种子给出的 `encPublicKey` 是 `b0 65 66 || 32 字节`——**35 字节**，而协议 §5.4.1 的样例 `b06566f76733ae…` 正是这个形状。此前我们只认 `b0 || key`（33 字节），于是真实 BID 文档的 `publicKeyHex` 一律被当成 35 字节的非法长度，验签直接失败。现在前缀按 `b06566` → `b0` → 裸键三档剥离（`strip_key_prefix`），边长集合 64/70/66；夹具也改用真实编码，JS 侧同步。
+- **地址：先撤回一条被放大成"定律"的巧合，再把它算到底**。上一稿写过"`base58(sha256(pub)[10:])` 能复算出官方 SDK 打的同一个地址"，只在一个样本上成立；拿 50 个固定种子批量复算只有 **7/50** 一致，于是又写成"能校验、不能反推"。两句话错在同一处：**字母表用错了**。官方 SDK 走的是 `brdc-sjcl` 的 Base58，字母表与比特币表**只差 4 处**（位置 10 `b/B`、27 `u/U`、34 `B/b`、52 `U/u`，全是大小写对调）；前 9 位 `1`–`9` 相同，所以 7 个不含这 4 个字母的地址偶然相等。换表后 **50/50** 逐字节复现——地址是完全可推导的。
+- **新模块 `uibc_core/bid_address.py`**：`derive_did` / `address_matches` / `bitcoin_to_bid_suffix`。版本字节（RFC-003 §5.1 第三步 `0x01`）做成显式开关：RFC 的唯一示例用"带版本字节"精确复现出 `38VPR182Y4uTkq32fykXjbKBPdQZutH`，50 条现行地址用"不带"精确复现——标准文本与参考实现在这一步分叉了，不替任何一方选默认。
+- 现在钉住的四条性质（`tests/test_bid_address.py`）：50/50 精确复现；带版本字节时 0/50；用比特币字母表时恰好 7/50；SM2 走 SM3 且落在 ABNF 区间。
+- 证据（地址性质）：`tests/test_bid_address.py`（13 条）、`docs/ADDRESS-DERIVATION.md`、`tests/test_bid_address_rule.py`（55 条）、`tools/bid_sdk_address_batch.mjs`、`fixtures/bid/sdk_address_batch.json`；单样本记录 `fixtures/bid/sdk_address.json` 保留，只作"官方输出原样快照"，不再当作可复算的证据。
+- **§4.2.2 五个字段接口落地**（`resolve_public_keys` / `resolve_attributes` / `resolve_acsns` / `resolve_credentials` / `resolve_service`）：协议给了五个字段端点，其中 `public-keys` 返回数组而 `public-keys/{id}` 返回单个对象——这个**形状不对称是协议自己的**，调用方若假定"永远是列表"就会错。都按 §4.2.5 的码处理（3/7 重试、6 不重试），都校验 `data.id` 必须等于请求的 BID、`data.version` 必须是字符串，单键查询必须真的是一把键、服务查询必须真的问什么答什么。键 id 要百分号编码（`#` → `%23`），服务查询用半角 `?id=`（协议里印的是全角"？"）。测试 `tests/test_bid_fields.py` 15 条。
+- 证据：`uibc_core/bid_protocol.py`、`tests/test_bid_fields.py`
+- **§4.2.4 可信解析（`resolve_bid_trusted`）**：协议说可信解析要"对BID文档的公钥和签名内容进行可信验证"，"确保递归解析过程中每个经过的解析服务都是可信的"。最容易犯的错是把 `data.verify` 当结论——那等于把核查交给了被核查方。所以返回的是一个把三件事分开的对象：`server_verify`（解析服务自述，必须是 Bool 字面 `true`，字符串 `"true"` 直接拒）、`signature_ok`（我们自己按 §5 重验文档签名）、`delegate_state`（`extension.delegateSign` 第三方背书：`absent`/`verified`/`invalid`/`unchecked`）。`trusted` = 服务自述 **且** 我们自己验过；`fully_trusted` 还要求背书被核。**签名者公钥取不到时是 `unchecked` 而不是默认通过**——"没有证据"和"证据成立"必须能被区分。
+- **`extension.delegateSign` 真的能验**（`verify_delegate_sign`）：`signer` 必须是 BID 键 id，`signatureValue` 是 Base58 的 Ed25519 签名，待签字节是 `publicKey` 字段的 JCS 形式（§5.2 已把排序规则写死，所以这里不另立一套编码）。三方背书没写怎么规范化，这一层是**我们选的**，写进文档而不是留给读者猜。
+- **可运行 demo**（`tools/demo_bid_trusted.py`）：起一个真的 `http.server` 当解析服务，四种答法（诚实 / 说验过但文档被动过 / 说没验过 / 带背书），打印五条裁决。第 2 条是全部意义所在：只读 `data.verify` 的客户端在那里会打印 OK。
+- 测试 `tests/test_bid_trusted.py` 15 条（请求形如 `{url}/{bid}?verify=true`、服务撒谎必被抓、`"true"` 字符串必拒、`verify=false` 是答案不是异常、背书四态各一条）。
+- 证据：`uibc_core/bid_protocol.py::resolve_bid_trusted`、`tests/test_bid_trusted.py`、`tools/demo_bid_trusted.py`
+- **SM2 不再"此处不可验证"**：协议 §5 允许 Ed25519 与 SM2 两种，此前我们只做 Ed25519 并如实写明。这一轮把向量问题解决了——不是自己造，而是引国标自己的例题：GM/T 0003.5-2012（GB/T 32918.5）附录 A 给出曲线参数、`dA`、`PA`、`ZA`、`e`、`k`、`(x1,y1)`、`r`、`s` 全套数字，于是实现可以钉在**别人的**数字上。
+- 新增 `uibc_core/sm2.py`（纯 Python 大整数 + OpenSSL 的 SM3，无第三方依赖）：曲线运算、`ZA`、`e`、签名与验签。`tests/test_sm2.py` 18 条，逐项对上国标：`PA = [dA]G`、`ZA = b2e14c5c…a4f3`、`e = f0b43e94…8640`、`[k]G` 的 x 坐标、以及用国标给的 `k` 复算出**同一个** `r=F5A03B06…`、`s=B1B6AA29…`。
+- **一个自己抓到的错**：`s` 里的 `(1+d)^-1` 一开始用了模 `p` 的逆元，签出来的签名自己的验签器都不认——这正是"能签也能验"要一起实现的原因，只验不签复现不出国标的 r/s，也就发现不了这类错。
+- **接进 BID 文档验签**：`verify_bid_document` 见 `publicKey.type` 含 SM2 即走 SM2 路径（64 字节 `x||y`，可带 `b0`/`b06566` 头）。两处协议没规定的地方**明说不猜**：区分标识用 GM/T 默认 `1234567812345678`，成功理由里写出这一点；不同 ID 签的链会判不通过，而不是被当成"验过了"。
+- 证据：`uibc_core/sm2.py`、`tests/test_sm2.py`、`uibc_core/bid_protocol.py::_verify_sm2_key`
+- **竞品从"说法"变成"字节"**：`docs/COMPETITOR-EVIDENCE.md` 钉住 DIF Universal Resolver 的 did:bid 驱动（`caict-4iot-dev/uni-resolver-driver-did-bid`，commit `5a93365`，2022-11-09，Apache-2.0，324 行，`src/test` 无任何测试类），逐条给出行号：非零 `errorCode` 在 77–78 行坍缩成一句 `docuement not exist`、全文 `verify` 出现 0 次、`delegateSign` 9 行全部只做字段搬运（233–235 行）、174 行把 `proof` 原样塞进 metadata 不重算。
+- **这条主张自带反证工具**（`tools/audit_official_bid_driver.py`）：重新下载钉住的字节、重新算行号；**对方一旦修了其中任何一条，脚本退出码非 0**，文档必须跟着改。"他们没做 X"因此不再是一句可以烂在文档里的话。
+- 证据：`docs/COMPETITOR-EVIDENCE.md`、`tools/audit_official_bid_driver.py`
+
+## 0.5.3 — 2026-11-25（一致性语料 36→58，第二实现对齐）
+
+- **语料 36 → 58 条**：新增 `tools/redteam_scale.py`（22 条 scale 组变体）与 14 条补充变体（第二文件翻转/截断、第二条非法日期、第二条哈希截断、proof 索引偏移、截断 proof、清零 back-link、倒序 receipts）。期望值全部由实测 `failed_checks` 导出，不手填。
+- **6 条如实跳过**：`no check fired; not exportable as a vector`（未知 status、索引倒序、删 seal、砍 seal 签名、schema 拼错、媒体类型换标）。`tests/test_conformance.py` 由「skipped 必须为空」改为「每条 skipped 必须带规定 reason」——把静默跳过，而不是跳过，定义为缺陷。
+- **第二实现对齐 58/58**：`tools/verify-js/verify.mjs` 补「两条记录共用同一 evidence_id」与「逐条 created_at 存在但非法（`2026-11-31`）」两项检测；把两边检查编号不一致的 8 条按「一个缺陷一个编号」重划（S4 字节完整性 / S7 索引元数据 / S12 标识与日期 / S3 生命周期语义）。`python tools/assert_second_impl.py` → 58/58、18 检查、0 out of scope。
+- **覆盖 16/19**：S9 / S16 / S19 无直接用例，`conformance/coverage.json` 如实标注。
+- **发布资产**：`uibc-conformance-0.5.3.zip`，312,642 字节，sha256 `5f3a72cb277dac8f285cd50df304dd9befe762caf42f40b98b907bcfc20cce8c`；归档 = oracle（`SOURCE_DATE_EPOCH=1794700800` 重 emit）= MANIFEST（790 文件）= pin 四者同源。
+- **两处发布事故，如实记录**：`v0.5.1` 因先建非 draft release 再上传资产被 immutable 拒绝，删除重建又把 tag 名永久占用；`v0.5.2` 资产可下载，但 oracle 语料仍带旧版本串，不是本树语料。详见 `docs/KNOWN-LIMITS.md` 第 11–12 条。
+- **已知脱链**：`v0.5.3` 的 tag 指向 rebase 合入前的提交 `b60a2a00`，不在 `main` 祖先链；immutable release 使 tag 无法移动（422）。字节证明不受影响，但「tag 指向 main 某提交」这句话不成立。
+## 未发布 — 2026-11-25（DID 对接：补 did:peer）
+
+- **`did:peer` numalgo 0/2 支持，全离线**：文档由标识本身推导，不需要端点也不需要注册中心。`0z<multibase ed25519>` 与同键 `did:key` 的文档键材料一致（规范明说二者等价）；`2` 解析 `.A/.E/.V/.I/.D` 键元素与 `.S<base64url>` 服务元素，按规范把 `t/s/r/a`、`dm` 还原成全称。
+- **numalgo 1/3/4 报 `UNRESOLVED` 而不是 `INVALID`**：它们的文档不在标识里（1 是创世文档的哈希、3 是 numalgo-2 DID 的哈希、4 短形态是长形态的哈希），需要对方提供。新增 `NotSelfResolving` 异常，适配器单独接住——这是同一类"错误信息坍缩"的第三例（前两例是 RegistryEndpointRequired 与线上 did:cn 形态）。
+- 明确不声明 `keyAgreement`：从 Ed25519 公钥推 X25519 需要双有理映射，本实现没做，宁可不给也不给一个看起来对的错键。
+- 测试 `tests/test_did_peer.py` 24 条，向量取自 Peer DID 方法规范原文样例。
+
+## 未发布 — 2026-11-24（DID 对接：补 did:jwk / did:bid + 修线上 did:cn 误判）
+
+主题：把"身份无关"从口号变成能点名的清单。两件事，一件加能力，一件修错误结论。
+
+- **新增 `did:jwk`**（`uibc_core/did.py::did_jwk_document`）：离线解析（文档就是标识）。两条硬拒绝：JWK 里出现 `d/p/q/dp/dq/qi/oth/k` 一律拒绝（DID 是公开标识，解析器不该替人搬运私钥）；JWK 超过 4096 字节拒绝（不让一条长字符串把本地解码变成无界工作量）。ed25519 → `VERIFIED`，其它键型 → `INCONCLUSIVE`。测试 `tests/test_did_jwk.py` 15 条
+- **修 `did:cn` 线上形态被误判为 `INVALID`**：信通院线上平台发的 `did:cn:agent:<base58>` 不在已发布 ABNF 内，`validate()` 拒绝是对的，但适配器把这次拒绝说成了"标识写错了"——等于告诉一个分配正确的智能体它的标识非法。现改为 `UNRESOLVED` 并保留标签（形态可识别 ≠ 分配已确认），回归测试钉住。这是本仓第二次"错误信息坍缩"（第一次是 `RegistryEndpointRequired`）
+- **新增 `did:bid`**（`uibc_core/did_cn.py::_check_bid`）：星火·链网 BID，ABNF 两种形状——主链 `ef<base58>`（首字符加密算法、次字符编码算法，按规范两张表读出）与子链 `AC01:<suffix>`；`did:bid:byol` 作为规范明列的例外单独识别，不硬塞进正则。`read` 走 HTTP GET，`errorCode` 非 0 直接抛出，端点必须调用方给（不默认 URL）。测试 `tests/test_did_bid.py` 14 条
+- **记下一处规范间冲突**：BID 的 ABNF 允许 `acsn ":" 0*1(suffix)` 的空后缀形态（如 `did:bid:AC01:`），但 DID Core 的 `method-specific-id` 必须以 idchar 结尾；两者不能同时满足。我们按 DID Core 拒绝，冲突写在测试与 `docs/DID-LANDSCAPE.md` §4，不装作看不见
+- 新增 `docs/DID-LANDSCAPE.md`：DID 对接全景（9 种已接、主流方法矩阵、三档策略、与 Universal Resolver 的差距口径）
+- `docs/EVIDENCE-INDEX.md` 由生成器重算（静态用例数 1557），口径改为"静态计数 ≠ 运行期收集数（参数化会更多、平台跳过会更少）"；`check_doc_facts` 0 mismatch
+- 证据：`tests/test_did_jwk.py`、`tests/test_identity_adapter.py`、`docs/DID-LANDSCAPE.md`
+## The suite count, counted where it cannot drift
+
+- `docs/EVIDENCE-INDEX.md` carries one published number, and the tool that generates it (`suite_size()` in `tools/build_evidence_index.py`) asked `unittest` discovery how many cases the suite has. That number depends on **where** you run it: the same commit counts **1157 on Linux and 1156 on Windows**, because discovery imports modules and platform-gated imports differ. So the page was guaranteed to be stale on one platform, and `test_the_doc_in_the_repo_matches_a_fresh_build`, `check_says_what_it_means` and `test_index_number_matches_what_is_measured` failed there. This was found the honest way — `uibc-bench` D1 ("outsider runs the whole suite") failed on a clean Linux clone of main.
+- Fix: `tools/suite_count.py` counts `def test_*` (AST, including async) under `tests/`, importing nothing. `build_evidence_index.suite_size()` and `check_doc_facts.measure()` both call it. Same commit → same number on every platform and in every checkout: **1510** on Linux and on Windows, verified 2026-11-24.
+- The published line now says what it counts: static `def test_*` count, cross-platform, runtime discovery is slightly lower because of platform skips. Anything else still cites the page rather than retyping a number.
+- Note for the record: the previous 1156 had also gone stale against a later commit on its own platform (PR #423 added `tests/test_interop_*`), which is the same defect with a different cause — a single typed digit that nothing re-derives.
+- No version bump, same reason as above: the number is bound to a built archive.
+## Ten documents, two orderings, measured
+
+- Read all ten ACPs documents (`acps-specs/01`…`10`, each **v02.02**): `docs/ACPS-SPEC-MAP.md` maps what each is, how many times it names AIC, and which ones actually consume the code — ATR (certificate `CN`/`URI:acps://{AIC}`), AIA (mTLS peer check), ADP (`forwardChain`, loop detection), AAC (`agent:{aic}` subject IDs), AMP (logs, `kid` needed because AIC alone cannot pick a key).
+- **Contradiction found and measured**: `ACPs-spec-AIC` §3 puts the version arc at position 5; `ACPs-spec-overview` §5.2 puts it at position 9; `ACPs-spec-ATR` §3.1 follows the overview in words. Nine distinct ten-arc samples exist across the corpus; seven carry a checksum that recomputes under salt `0x1234`, and the two that do not are AIP's `…0JU1` / `…0JU2` — `0JU4` with the last character bumped, i.e. placeholders.
+- Consequence, stated rather than papered over: **the checksum is order-agnostic** (it hashes arcs 1-9 as text), so both orderings produce codes that verify. The defect is field naming, and it matters downstream (AAC subjects, ADP chains, ATR certificate matching) even though integrity is unaffected. We follow AIC §3, `scope` says so, and there is no invented crosswalk.
+- Four new tests pin the corpus measurements, including "both orderings verify" and "AIP's two trailers are placeholders". Conformance file: 21; cross-implementation: 17; with the reader tests, 56 passed across the three files.
+- Access recorded: `git clone --depth 1` works (1,937 files); the `contents` API rate-limits (429); `git/tree` returns zero entries. A Windows checkout differs from the API copy by CRLF only (8,149 vs 8,043 bytes, same `sha256:38242a01…23ab` after normalising).
+- **No version bump.** `pyproject.toml` stays 0.5.0: this repository's release chain is pinned by `anchors/pins/uibc-conformance-0.5.0.sha256`, a hash of a *built* archive, and `STATUS.md` plus the README digest quote that pin. Bumping the number without building and publishing a new archive broke `test_pin_resolvability`, `test_outward_receipt` and `test_status_page` — measured on a clean Linux tarball: 16 failed at 0.5.2, 49 passed at 0.5.0 across the same seven files. Everything here is recorded as unreleased until an archive exists.
+
+## The AIC text itself, and a checksum we can now decide
+
+- Found the document, not just a crate's copy of it: `ACPs-spec-AIC-v02.02` at `aip-pub/ACPs-community`, path `acps-specs/02-ACPs-spec-AIC/ACPs-spec-AIC.md`. Copy pinned by `sha256:38242a01…23ab` in `docs/ACPS-SPEC-IN-HAND.md`. The earlier "the ACPs repositories are empty" reading came from the `git/tree` endpoint; `contents` returns the tree.
+- `uibc_core/acps_identity_code.py`: spec references corrected v02.01 → v02.02; new `verify_acps_code(code, salt)` recomputes arc 10 (CRC-16/CCITT-FALSE over arcs 1-9 ++ salt, Base36 four chars) and returns `VERIFIED` / `INVALID` / `INCONCLUSIVE`. `VERIFIED` carries an evidence entry whose digest is the sha256 of the exact bytes hashed. Without a salt the answer is still "checksum NOT checked", never a guess.
+- The document's own worked example passes byte for byte: `salt 0x12 0x34` → `crc 0x646C` → arc 10 `0JU4` on `1.2.156.3088.1.1.34C2.478BDF.3GF546`; `0xFFFF → 1EKF` matches the range the text states for arc 10.
+- Third implementation as oracle: `aipub-protocols` 0.0.3 (crates.io, lib `protocols`) compiled unpatched on a Linux VM (cargo 1.100.0, 2026-11-24) and asked for checksums over 16 boundary cases (lowercase, salts 2→16 bytes, both ends of each segment range, ontology form, foreign prefixes). 16/16 agree; the answers are pinned in `tests/test_acps_cross_implementation.py` so they keep agreeing or fail loudly.
+- Tests: `tests/test_acps_spec_conformance.py` (21, built only from the text's example, its stated range, deliberate mutations and the other documents' samples) + the cross-implementation file (17). Together with the existing reader tests: 56 passed across the three files.
+- **No version bump**, and `CITATION.cff` stays 0.4.2 on purpose: it pins the Zenodo archive, not the working tree. `pyproject.toml` 0.5.0 → 0.5.1 was tried and reverted for the same reason as above — the number is bound to a built archive, not to a code change.
+
+## Anchor: a frozen root, four calendar receipts, no Bitcoin attestation yet
+
+- `docs/anchors/ROOT-28a23ff.txt` and `.ots`: the claims are frozen against commit `28a23ff` (tree `d4656d1`), `sha256(ROOT) = 20c8d31b07bd…bf72`, submitted 2026-11-24 18:30 +08:00 to four OpenTimestamps calendars.
+- `ots upgrade` answers `Pending confirmation in Bitcoin blockchain` on all four. So the proof establishes "existed no later than submission, witnessed by four calendars", and **not** "attested on Bitcoin".
+- RFC 3161 came back empty: `freetsa.org/tsr` 404, `timestamp.digicert.com` 400 (http) / timeout (https), `timestamp.sectigo.com` 404. The registry keeps `RFC3161 = rejection`; the row is not deleted.
+- `docs/ANCHOR.md` states both, and why the root also lives in the repository (GitHub as a second, weaker witness).
+## Measured numbers now have to name the commit they came from
+
+- `tests/test_measured_facts_are_pinned.py`: any doc quoting a measured constant (file count, executed test count, tarball size) must also name a commit, or the suite fails.
+- Reason, stated in the test itself: `check_doc_facts.py` can recompute everything derived from the tree, but "1,865 files" and "1471 passed" are properties of one commit on one machine. They go stale when `main` moves, and a stale number with no date is how a document starts lying without anyone editing it.
+- `docs/REPRODUCTION.md` now declares **Commit under test: `8a41372`**; `docs/COMPETITIVE-LANDSCAPE.md` pins its two counts to the same commit.
+- Two new tests; index rebuilt on this branch.
+## The other document: the ten-arc code, read on its own terms
+
+- `uibc_core/acps_identity_code.py`: a reader for `ACPs-spec-AIC-v02.01` — ten arcs, per-arc Base36 and length rules, prefix noted rather than pinned.
+- **The checksum is never judged.** The salt is per-ARSP and unpublished; a code with a deliberately wrong trailer returns `INCONCLUSIVE`, and `scope` says so. A salt-holder's check would be strictly stronger, and the document says that instead of hiding it.
+- Each reader refuses the other document's shape with an explicit reason instead of coercing it; `detect_profile()` labels which one a string belongs to. There is no crosswalk, because neither text contains one.
+- `docs/TWO-DOCUMENTS-ONE-CODE.md` puts the two texts side by side and states the consequence: "supports the national agent identity code" is ambiguous until the document is named.
+- 18 new tests. EVIDENCE-INDEX rebuilt on this branch; `paper/paper.md` module count updated 35 → 36.
+## The third-party implementation, executed in both directions
+
+- `docs/THIRD-PARTY-DIVERGENCE.md`: `aipmc-basic` 0.0.2 fetched from crates.io, built unmodified, and run against our parser — and our parser run against its examples.
+- Result: the two families **reject each other**. Its ten-arc form (declared alignment: `ACPs-spec-AIC-v02.01`) fails our parser with profile `aip-acps`; a GB/Z 185.2-shaped eight-arc code fails its `parse`.
+- Correction to `docs/COMPETITIVE-LANDSCAPE.md`: "deviates from the standard" was the wrong frame. It implements **a different document**, which makes this an interoperability question for the authors of both.
+- Two findings recorded rather than assumed: its `parse` does not verify the checksum (a deliberately wrong CRC still constructs, against its docs' "构造即校验"), and its spec example fails under the published default salt — which is how the private salt becomes visible.
+## From one public URL to a green suite, on a machine we did not author on
+
+- `docs/REPRODUCTION.md`: public tarball → fresh venv → `check_doc_facts.py` → `pytest` → `probe_reference_repos.py`, with the exact commands and the observed numbers.
+- Observed 2026-11-24 on a Linux host: tarball 200 / 2,568,257 bytes / 1,865 files; `check_doc_facts.py` → 0 mismatch; `pytest` → **1471 passed, 33 skipped, 105 subtests passed** in 426.73 s.
+- Two counts are stated side by side because they differ and both are real: 1,173 test functions in the evidence index, 1,471 executed after parametrisation.
+- Row 6 stays **partial**: this removes "only works on the author's machine", not "the author is judging the author". 33 skips are a skip, not a pass.
+## What the reference implementation lets an anonymous reader see
+
+- `tools/probe_reference_repos.py`: no account, no token, one API call per repo, prints what each default branch actually contains.
+- Result 2026-11-24: `ACPs-community` main → **0 files**; the other eight repositories → **README.md only**. The 16.45 K downloads on the landing page are not inspection.
+- Consequence recorded in `docs/COMPETITIVE-LANDSCAPE.md`: we may say we **read** its version history and protocol names, and we may not say we cross-checked against its code.
+- The same question put to this repository returns **1,865 files** anonymously, tarball 200 without a token. That contrast is the one place on this track where "ahead" means "inspectable", and it is measured rather than asserted.
+## The competitive table, with the rows we lose
+
+- `docs/COMPETITIVE-LANDSCAPE.md`: three tracks, every row carrying 标准 / 规范 / 实测 / 读码 as its basis.
+- Corrections it forces on us: the reference implementation is at **v2.2.0** (2026-08-31), not the v2.1.0 of the July release; it adopted the OID form in v2.0.0; and **AAC shipped in v2.2.0**, so it is not a concept we can claim to have introduced.
+- It also records that the reference repo's `main` currently returns an empty tree, so our cross-check is against its published changelog rather than its code — a partial, not a pass.
+- Eight "what best means" criteria scored: five pass, two partial, one zero. The zero is independent evaluation by a separate identity, and it stays zero until someone else does it.
+## The did:cn namespace the platform serves is not the one the README publishes
+
+- Measured on `agent.idfactory.cn`: every registered agent reads
+  `did:cn:agent:<base58>`, while the CN DID Method Specification fixes
+  `2DIGIT.3*5DIGIT.1*128DIGIT`. Until now our adapter refused **all** of them —
+  correct against the published ABNF, useless against the live namespace.
+- `validate()` is unchanged and still refuses the live form: loosening it would
+  mean the adapter no longer checks the document it claims to check.
+- `validate_live_agent_id()` is new: it recognises `did:cn:agent:<22-44 base58>`,
+  labels itself `published_abnf: False`, and states that shape proves nothing
+  about allocation. Two entry points, two labels, no silent merge.
+- `docs/TWO-CODES-DIFF.md` puts the two codes side by side across ten
+  dimensions, each row citing 标准 / 规范 / 实测. Three divergences are now
+  written down instead of inferred: the live namespace has no published ABNF;
+  `service` lives in the DID Document for `did:cn` but has no document at all
+  for the national code; and **neither track can answer "after revocation, is a
+  previously issued credential still valid"**.
+- 10 new tests.
+## Agent identity code: we read the shape, and stop there
+
+- `uibc_core/agent_identity_code.py` parses `GB/Z 185.2—2026` identity codes
+  (the national OID scheme, prefix `1.2.156.3088`) strictly by the published
+  clauses: five dot-separated parts over a four-arc prefix, version `1` of a
+  35-value range, provider and requester of 1–6 characters, sequence bounded at
+  19 (9 ontology + 10 instance, **derived and labelled as derived**).
+- **The ceiling is `INCONCLUSIVE`, by construction.** `_verdict()` has one
+  return value and no branch that produces `VERIFIED`: allocation belongs to a
+  registration service provider, and the standard defines no resolution
+  endpoint. A shape check that returned `VERIFIED` would be reporting "this
+  identity is real" on the strength of "this string is shaped correctly".
+- A reserved version is `UNSUPPORTED`, not `INVALID` — first real use of the
+  seven-state vocabulary on a national standard: *not implemented is not wrong*.
+- Found and documented a **third-party reading that adds two levels and a
+  checksum**: `aipmc-basic` (MIT, crates.io) reads ten arcs, separating ontology
+  and instance serials and appending a four-character Base36
+  CRC-16/CCITT-FALSE with a non-public salt. None of that is in the standard as
+  published, and we cannot recompute the checksum, so `detect_profile()` names
+  the profile and `parse_agent_code()` refuses it *with the reason attached*.
+  We do not silently accept a private convention, and we do not pretend to
+  verify it.
+- `duplicates()` exposes management requirement 6(d) (one code, one agent) as a
+  report rather than a decision.
+- 27 new tests; `docs/AGENT-IDENTITY-CODE.md` states the boundaries and the
+  remaining gaps (no issuer, no resolver, AIP reference implementation not yet
+  compared); module count 34 → 35 and the evidence index rebuilt.
 ### Where coverage stops, and why
 
 - `docs/COMPETITIVE-COVERAGE-AAC.md` gains a table of the classes we probed and
@@ -158,6 +793,41 @@ record carries.
   invalidate every package already sealed under it.
 
 ## [Unreleased]
+
+### Six China-registry DID methods, each at the level its own text allows (2026-11-24)
+
+- `uibc_core/did_cn.py` (new, standard library only) accepts `did:cn`, `did:ioa`,
+  `did:cndid`, `did:ctid`, `did:oan` and `did:cndomain` by their published ABNF,
+  and resolves the four that publish a channel — never with a guessed default URL:
+  `did:cn` via `GET {base}/did/resolve/<did>` (spec §3.2), `did:ioa` / `did:cndid`
+  via an `operation: "read"` envelope (§5.2), `did:cndomain` via HTTPS publication.
+  `did:ctid` (vendor SDK, SM2 keys) and `did:oan` (no HTTP read API in the spec)
+  are validated and then refused, with the reason stated per method in
+  `matrix()`.
+- `did.resolve()` gains `endpoint=None` and dispatches the six names to
+  `did_cn`; `UnsupportedMethod` now lists what is actually supported.
+- The "no published specification, 11 paths returned 401/404" sentence is
+  **deleted**, not reworded: all six methods (and `did:wba`) do have public text.
+  Replaced by `docs/spec-sources/did-cn-specs.md` (spec URLs, byte counts,
+  ABNF, per-method support matrix).
+- Recorded finding, in code comments and in the doc: an offline DID document
+  cannot be rebuilt from a `did:ioa` / `did:cndid` identifier. The suffix is capped
+  at 42 characters, leaving ≤40 for the key body, while a 32-byte Ed25519 key
+  needs 43–44 in base58 — the arithmetic, not our laziness, closes that door.
+- `tests/test_did_cn.py` (41 cases): spec examples accepted, out-of-grammar
+  neighbours refused, endpoint-never-defaulted, envelope shape, document-id
+  mismatch, matrix fields, the suffix-length arithmetic, and three CLI cases —
+  `register` refuses an `identifier_only` binding, requires `--did-endpoint` for a
+  registry method, and proves resolvability before writing the binding.
+  `tests/test_did.py`'s "refused not guessed" case is split accordingly: `did:wba`
+  and `did:lgd` still raise `UnsupportedMethod`; `did:cn` / `did:ioa` strings
+  outside the published grammar now raise `IdentifierError`.
+- CLI: `register` / `verify` / `gate` gain `--did-endpoint`; `register` resolves
+  the identifier once at write time rather than accepting a binding nobody can
+  check, and `resolve_ed25519_key()` passes the endpoint through.
+- No version bump in this entry: 0.5.1 would drag ~20 generated-artifact
+  consistency tests into red, so the change is booked here and the bump is a
+  separate job (regenerate first, then bump).
 
 - CI fix: `actions/checkout` now uses `fetch-depth: 0` in `ci.yml`. The test that
   recomputes the outsider's figures at `8a95747` needs that commit to exist in the
@@ -1409,3 +2079,16 @@ Initial proposal.
 ### Known issues at this version
 - No signatures ⇒ malicious forgery undetected.
 - No certificate, gate-decision, memory-migration or registry layer.
+
+
+## 未发布 — 2026-11-25（修 did:web 策略随传输路径漂移，s02b 三例根因）
+
+- **发现**：`assert_public_host`、禁降级 302、文档体积上限三处限制原先只写在 `_fetch_json` 里。
+  任何**自带 fetcher** 的调用方（测试替身、bench 的本地服务用例、适配器）从 `resolve()` 进来时，
+  `did:web:127.0.0.1` 会被正常解析——限制"生效与否"取决于哪条代码路径搬字节。这正是 issue #434
+  里三个用例 Linux PASS / Windows FAIL 的根因，不是平台差异。
+- **修法**：把主机策略与体积上限搬进 `resolve()` 的解析契约（loopback/私网/`.local` 一律拒；返回的文档按
+  UTF-8 序列化后超过 2 MiB 一律拒），传输层 `_fetch_json` 保留原检查作为纵深防御。
+- 降级 302 仍只能在传输层拒绝（注入 fetcher 时看不到重定向）；这一点在测试与文档里明说，不假装覆盖。
+- 新增 `tests/test_did_web_policy.py`（6 条）：注入 fetcher 的 loopback / 私网 / localhost 一律拒，
+  公网照常；2.2 MB 文档拒绝、1.5 MB 接受。

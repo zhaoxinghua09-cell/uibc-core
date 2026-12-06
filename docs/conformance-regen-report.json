@@ -1,0 +1,37 @@
+{
+ "generator": "tools/export_conformance.py",
+ "ruler": {
+  "tool": "tools/conformance_regen_report.py",
+  "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
+ },
+ "platform": "win32",
+ "repo_head": "1c02abf",
+ "changed_files": 6,
+ "newline_only_files": 0,
+ "content_files": 6,
+ "newline_only_paths": [],
+ "changed_paths": [
+  "conformance/cases/05-a-package-with-one-more-declared-evidence-file/manifest.json",
+  "conformance/cases/06-a-package-sealed-with-ed25519/manifest.json",
+  "conformance/cases/06-a-package-sealed-with-ed25519/signatures/seal.json",
+  "conformance/cases/36-flip-one-bit-in-an-ed25519-signature/manifest.json",
+  "conformance/cases/36-flip-one-bit-in-an-ed25519-signature/signatures/seal.json",
+  "conformance/manifest.json"
+ ],
+ "changed_fields": {
+  "format_version": {
+   "count": 3,
+   "example": "conformance/cases/05-a-package-with-one-more-declared-evidence-file/manifest.json"
+  },
+  "min_verifier_version": {
+   "count": 3,
+   "example": "conformance/cases/05-a-package-with-one-more-declared-evidence-file/manifest.json"
+  },
+  "signature": {
+   "count": 2,
+   "example": "conformance/cases/06-a-package-sealed-with-ed25519/signatures/seal.json"
+  }
+ },
+ "deterministic_two_runs": true,
+ "limit": "tree-only regeneration; the shipped archive and its digests are built separately, so this report cannot say whether a re-cut would pass"
+}

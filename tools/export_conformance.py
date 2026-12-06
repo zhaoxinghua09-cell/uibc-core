@@ -20,7 +20,6 @@ import shutil
 import sys
 import subprocess
 import tempfile
-import zipfile
 
 _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TOOLS = os.path.join(_REPO, "tools")
@@ -29,7 +28,7 @@ for p in (_REPO, TOOLS):
         sys.path.insert(0, p)
 
 import outsider_audit as oa  # noqa: E402
-from uibc_core.verify import verify  # noqa: E402
+import redteam_scale as rscale  # noqa: E402
 
 CLEAN = os.path.join(_REPO, "fixtures", "clean.uibc")
 OUT = os.path.join(_REPO, "conformance")
@@ -92,7 +91,7 @@ GROUPS = (
     ("extended", oa.EXT_RED_TEAM),
     ("checkpoint", oa.CKPT_RED_TEAM),
 )
-GROUPS = GROUPS + SEAL_GROUP
+GROUPS = GROUPS + SEAL_GROUP + (("scale", rscale.EXTRA_RED_TEAM),)
 
 
 def slug(name):
@@ -231,6 +230,20 @@ def export():
             "that refuses everything fails those.",
             "Every mutated case started from a correct package and then broke "
             "exactly one thing.",
+            # Measured 2026-11-24: an independent reviewer (SiliconFlow, blind, 36/36)
+            # refused case 05, hedged on 29 and then on 06. Each time the suite was at
+            # fault, not the reviewer: the rules did not say that declared growth is
+            # legitimate, that an unrecomputable root is a refusal, or that a shipped
+            # public key makes an asymmetric seal verifiable.
+            "A package may append evidence after sealing, provided every new file is "
+            "declared in the evidence index: that is growth, not tampering, and must "
+            "not be refused.",
+            "A package whose anchor points at a root this verifier cannot recompute "
+            "MUST be refused: 'cannot recompute' is a refusal condition, not an "
+            "unknown.",
+            "A package sealed with an asymmetric key whose public key ships inside the "
+            "package (and whose signature verifies against it) must not be refused: "
+            "'no key available' applies only when no public key is shipped.",
         ],
         "cases": cases,
         "skipped": skipped,
@@ -258,3 +271,4 @@ if __name__ == "__main__":
     print(json.dumps({"cases": len(m["cases"]), "skipped": m["skipped"]},
                      ensure_ascii=False, indent=2) if a.json
           else "exported %d cases, skipped %d" % (len(m["cases"]), len(m["skipped"])))
+

@@ -22,13 +22,25 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REGISTRY_NAMES = ("certificates", "revocations", "disputes")
 
+# The file name is looked up in this dict, never built by concatenation: a
+# request path can only ever select an existing key, so there is no string for
+# a traversal attempt to attach itself to. The mapping is written out rather
+# than derived so a reader can check it by eye.
+REGISTRY_FILES = {
+    "certificates": "certificates.jsonl",
+    "revocations": "revocations.jsonl",
+    "disputes": "disputes.jsonl",
+}
+
 
 def load_registry(registry_dir, name):
     """Read a JSONL registry file; return list of parsed entries.
     Empty/missing file -> empty list (a registry starts empty)."""
-    if name not in REGISTRY_NAMES:
-        raise ValueError("unknown registry: %s" % name)
-    path = os.path.join(registry_dir, name + ".jsonl")
+    try:
+        filename = REGISTRY_FILES[name]
+    except KeyError:
+        raise ValueError("unknown registry: %s" % name) from None
+    path = os.path.join(registry_dir, filename)
     entries = []
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:

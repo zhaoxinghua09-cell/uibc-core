@@ -1,0 +1,168 @@
+{
+  "format": "uibc-interop/consumers/1",
+  "note": "What this project produces that another project can consume, and what it currently consumes from others. Written so a reader does not have to reverse-engineer the repository to find out. Every 'measured' line is something that was run, with the date; every 'not-consumed' line is a real absence, not a plan.",
+  "project": "zhaoxinghua09-cell/uibc-core",
+  "updated": "2026-11-29",
+  "produces": [
+    {
+      "id": "uibc-conformance-archive",
+      "what": "a zip that unpacks into a runner, a verifier and 58 cases",
+      "where": "conformance/uibc-conformance-0.5.8.zip",
+      "how": "curl the raw URL, unpack, `python run.py` in a clean directory",
+      "measured": "2026-11-27: 389,203 bytes, sha256 a5c0e5b7...71ffc, 58/58 rc=0 on Windows and on Linux, anonymously fetched on both",
+      "caveat": "the archive is not byte-identical across operating systems: the same tree built on Linux gives 389,201 bytes / e57c052f..."
+    },
+    {
+      "id": "uibc-verify-report",
+      "what": "one JSON line per package, written by the verifier itself: vector, result, checks_failed, verifier identity, exit code",
+      "where": "uibc_core.pyz verify <pkg> --report <file.jsonl> --vector-id <id>, or uibc_core.pyz verify-dir <dir> --report <file.jsonl>; shape: interop/verify-report.schema.json (draft 2020-12); checker: tools/report_lint.py",
+      "measured": "2026-11-27: six contracts in tests/test_verify_report.py; on Linux, 58 shipped cases produced 58 lines and 52 of them named the failing check; an unreadable input (a single statement file) produced one ERROR line with exit 3; 2026-11-27 (later): six schema contracts plus an optional jsonschema validation pass",
+      "caveat": "the line carries our verdict vocabulary and our check ids; a consumer still has to map both. Lines are appended, so a harness must not assume one line per file"
+    },
+    {
+      "id": "uibc-scitt-cose-report",
+      "what": "one JSON line per SCITT/COSE Transparent Statement: verdict, the named ground for a refusal, the observer position, and the verifier identity",
+      "where": "uibc_core.pyz verify-cose --manifest M --statements DIR --report <file.jsonl>; shape: interop/scitt-cose-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-27: on probityai/agent-evidence-vectors corpora/vectors-scitt-cose (27 members, corpusDigest 79d651d3...) 27/27 answers conform to the answers the corpus declares, judged at the instant its own witnesses use (1789041600 = 2026-09-10T12:00Z); at each vector's own verificationTime 26/27, and the one that differs is the expiry member, whose exp (1789038000) is after the verificationTime that file carries (1788955200) and before the corpus' witness clock",
+      "caveat": "27/27 is a self-run of their published corpus with our own reader. Their rail has not been re-run against this build, so this is a measurement of our reading, not of their scoring"
+    },
+    {
+      "id": "uibc-emitted-scitt-cose-corpus",
+      "what": "a small aee-scitt-cose/v0.1 corpus of our own making: tag-18 COSE_Sign1 statements with CWT claims and RFC 9942 receipts, plus a manifest that lists them",
+      "where": "uibc_core.pyz emit-cose --out DIR --count N --at EPOCH --seed-hex ... --ts-seed-hex ... --kid-hex ... --ts-kid-hex ...",
+      "measured": "2026-11-27: emitted 3 statements over one Merkle tree (root 052d3ad994eb059c...199d), one of them carrying a detached payload; read back 3/3 valid by our own reader and 3/3 conforming in corpus mode",
+      "caveat": "the statements are produced and judged by the same project, and no foreign reader has been run against them; the emitter also only produces statements that should be valid, so it is not a corpus of refusals"
+    },
+    {
+      "id": "uibc-verifier-json",
+      "what": "one JSON object per package: result, checks with ids, and the reason for each",
+      "where": "uibc_core.pyz verify <package dir>",
+      "how": "run the pyz with a Python 3 interpreter; stdout is the JSON, stderr is the explanation",
+      "measured": "2026-11-27: on 58 shipped cases, and on 3 packages built by someone else, the verdict never disagreed with the expectation",
+      "caveat": "the verdict vocabulary is ours. A consumer expecting a boolean pass/fail has to map FAIL, INCONCLUSIVE and abstention onto its own scale, and that mapping is the consumer's claim, not ours"
+    },
+    {
+      "id": "uibc-revocation-delta-report",
+      "what": "one JSON line per delta-suite case: the decision, one of the ten suite tokens for a refusal, and for an acceptance the folded head and sequence a later list must extend",
+      "where": "uibc_core.pyz verify-revocation-delta --suite <file> [--case ID] --report <file.jsonl>, or --chain <file>; shape: interop/revocation-delta-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-28: tests/test_report_schema_families.py now carries eighteen emitted lines across the eight shapes, five contracts specific to this one (acceptance without a head, a head on a refusal, a rejection wearing in_force, a head that is not a list digest, and the optional jsonschema pass over the published schema), plus the CLI in tests/test_revocation_delta.py",
+      "caveat": "the token vocabulary is ours for the ten codes the suite names; a consumer expecting their exact refusal strings has to map them, and the mapping is the consumer's claim"
+    },
+    {
+      "id": "uibc-delegation-chain-report",
+      "what": "one JSON line per delegation-chain case: the decision, one of the fifteen suite tokens for a denial, the precise finding that names the grant, tool, argument or audience value behind it, and the digests the reader recomputed for the grants it could canonicalise",
+      "where": "uibc_core.pyz verify-delegation-chain --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/delegation-chain-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-28: tests/test_report_schema_families.py carries emitted lines for this shape and seven contracts of its own (an acceptance that names a refused grant, a finding belonging to another token, a finding no reader writes, a refusal past the digests it prints, a denial exiting 0, an ERROR line with digests, and a digest that is not lowercase hex); tests/test_delegation_chain.py covers the CLI and every exit code",
+      "caveat": "the finding vocabulary is ours; the fifteen tokens are the suite's. A consumer that reads only the token gets a comparable verdict, and one that reads only the finding cannot compare with an answer key - the line carries both for that reason"
+    },
+    {
+      "id": "uibc-delegator-right-report",
+      "what": "one JSON line per delegator-right case: the decision, one of the seven suite tokens for a denial, the precise finding that names the hop, principal, instant or operation behind it, the digest of the record it judged, and the propagation limit the decision was made under",
+      "where": "uibc_core.pyz verify-delegator-right --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/delegator-right-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-29: 26 of 26 members of corpora/vectors-delegator-right match the answer key on decision and reason, and every record digest matches the manifest; tests/test_report_schema_families.py carries emitted lines for this shape and six contracts of its own (a denial wearing `entitled`, a finding belonging to another token, an allowance under no limit, a denial exiting 0, an ERROR line with a digest, and the negative limit echoed from a record refused for stating it)",
+      "caveat": "the finding vocabulary is ours and the seven tokens are the suite's; the line carries both for that reason. More importantly, the record asserts the source's entitlements and removals and this reader cannot check that assertion - PASS means the delegation stays inside the rights the record *states*, not that the statement is true; a grantor named in `roots` is trusted without lookup",
+      "consumes": "delegator-right/v1",
+      "produces": "uibc-delegator-right-report"
+    },
+    {
+      "id": "uibc-refusal-reason-report",
+      "what": "one JSON line per refusal-reason case: the decision (`conformant`, `nonconformant` or `ambiguous`), the reason (the draft's five codes, one of the ten checks, one of the two open questions, or `response_follows_source`), the finding naming the codes that were emitted and owed, the emitted/owed pair itself, and the digest of the record it judged",
+      "where": "uibc_core.pyz verify-refusal-reason --case <record.json> [--report <file.jsonl>], or --dir; shape: interop/refusal-reason-report.schema.json; checker: tools/report_lint.py",
+      "measured": "2026-11-29: 33 of 33 members of corpora/vectors-refusal-reason-priority match the answer key on decision, reason and the retained pair, and every record digest matches the manifest; tests/test_report_schema_families.py carries emitted lines for this shape and five contracts of its own (an open case declared conformant, an open case exiting 0, a refusal wearing one of the two open questions, a retained pair missing `owed`, and an error line that still carries a verdict)",
+      "caveat": "the five codes and their order are a third party's draft (`draft-li-rttp-iqa-addressing-02`), not this suite's; the finding vocabulary is ours and only the `response_follows_source`/three-check names overlap. PASS means the response carried the first code the draft's order owes over the facts the record *asserts* - not that the facts are true. OPEN is a real answer: the draft settles neither boundary question, and this reader refuses to fold them into a pass or a refusal. Our three additions beyond the corpus are pinned but untested against any peer record: member closure, boolean-typed facts, and `present` required with `fresh` optional",
+      "consumes": "refusal-reason-priority/v1",
+      "produces": "uibc-refusal-reason-report"
+    },
+    {
+      "id": "uibc-receipt",
+      "what": "the record a kit run leaves behind: verifier version, case count, passed count, and who ran it",
+      "where": "receipt.json, written by run.py",
+      "measured": "2026-11-27: run_by is null in anonymous runs, so a receipt written by the author and one written by a stranger are distinguishable"
+    },
+    {
+      "id": "uibc-bring-your-own-receipt",
+      "what": "the record of testing someone else's packages with our verifier",
+      "where": "tools/bring_your_own.py --out <file>",
+      "measured": "2026-11-27: 58/58 against the shipped kit, and 3/3 against three packages written outside this project",
+      "caveat": "one person, one machine, one run. Not an audit, not a certification"
+    },
+    {
+      "id": "uibc-evidence-package",
+      "what": "the per-action evidence layout the verifier reads: identity, lifecycle, manifest, evidence files, one digest chain",
+      "where": "schemas/ and conformance/manifest.json",
+      "caveat": "documented at the file level, not as a normative specification with a versioned grammar"
+    }
+  ],
+  "consumes": [
+    {
+      "id": "key-revocation-list-v1",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the peer corpus corpora/vectors-key-revocation-list at head 08f16c3 (13 members, corpusDigest f790ade4...e77) our reader matched the answer key on every decision and reason for 13/13, and on both declarations the manifest makes about each list - that the claimed signer thumbprint is the honest one, and that the signature verifies under the key the envelope carries. The five decisions are revoked, not_revoked, no_statement, rejected and stale, and the process exits 0/1/2/3/4 by them, because that is the contract the suite runs external verifiers under.",
+      "blocked_by": "none for reading. Two states the reference reader answers by folding are refused here instead (an instant in a second spelling, and two records for one key that disagree); their harness has not been re-run against this build, so this is our reading of their files."
+    },
+    {
+      "id": "agent-card-receipt-v1",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the peer corpus corpora/vectors-agent-card-receipt at head 08f16c3 (49 members: 13 accept, 36 reject, corpusDigest 4eab50c3...8e18) our reader matched the answer key on decision and reason for 49/49, across all sixteen reason tokens and the fifteen rules they are reached by. There is one accepting reason, receipt_current. The subject digest is recomputed here as SHA-256 over the RFC 8785 form of the card without its top-level signatures, excluding that member by its parsed name and once only, with numbers in ECMAScript form (0.93 and 1e-06 are ordinary, and the number form was checked against RFC 8785 Appendix B's table from the raw bits). A missing, malformed, foreign-signed or stale revocation list is a refusal and never a clean pass.",
+      "blocked_by": "none for reading. Their harness has not been re-run against this build, so this is our reading of their files, not their scoring; and the A2A digest rule is read from the corpus' own statements, not from an A2A conformance run."
+    },
+    {
+      "id": "revocation-list-v1",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the peer corpus corpora/vectors-revocation-list at head 1ab5db7 (87 members: 9 accept, 78 reject, corpusDigest 87dfad7d...be95) our reader reproduced all five recorded fields - decision, the refused list's index, the reason as code:detail, the digests of every list up to the refused one, and the list in force at the verdict - for 87/87. Signatures are checked with this package's own Ed25519 verifier over RFC 8785 canonical bodies, and the chain is folded here rather than delegated to their harness.",
+      "blocked_by": "none for reading the cumulative chain. The delta form is read separately (see revocation-list-delta-v2). Their reference verifier has not been re-run against this build, so this is our reading of their files."
+    },
+    {
+      "id": "uibc-evidence-package",
+      "status": "implemented",
+      "measured": "2026-11-27: 58/58 shipped cases, plus 3 foreign packages accepted or refused as their authors expected"
+    },
+    {
+      "id": "scitt-cose-statement-vectors",
+      "status": "consumed (reader implemented 2026-11-27)",
+      "measured": "2026-11-27: our verifier now reads tagged COSE_Sign1 (tag 18) with CWT claims, the private-use observer position (label -70001) and RFC 9942 receipts; on the peer corpus' 27 members it agreed with the declared answer 27/27 at the corpus' witness instant and 26/27 at each vector's own verificationTime; the reader re-derives the RFC 9162 inclusion root itself instead of sharing the corpus' tree code",
+      "blocked_by": "none for reading. Remaining gap: their external rail has not run against this build, and their corpus' expiry member carries a verificationTime that contradicts its own declared verdict, which is recorded rather than smoothed over"
+    },
+    {
+      "id": "mcp-authz-observation-v1",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the peer corpus corpora/vectors-mcp-authz at head 08f16c3 (11 members: 1 accept, 10 reject) our reader reached 11/11 by the corpus' own convention - verdict matches and at least one of the member's declared codes is named; no declared code was missed. Two members carry one extra code each, reported rather than suppressed. The corpus was the peer's, not ours: this is our reading of their files, not their harness re-running us.",
+      "blocked_by": "none for reading. The finding vocabulary is ours, so a code-by-code comparison against their verifier has not been done"
+    },
+    {
+      "id": "revocation-list-delta-v2",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the shared vectors packages/probity-records/vectors/shared/revocation.json of probityai/probity at c86b20c (52 cases: 7 accept, 45 reject, file sha256 e9d4284d...ef00fc - a single file, not a manifest'd directory) our reader matched the answer key for 52/52, on all eight folded fields for the acceptances and on the token plus the position for the refusals (shape 24, signer_not_a_root 6, signature_unverified 4, entry_repeated 3, gap 2, rollback 2, entry_from_future 1, other_chain 1, previous_mismatch 1, time_reversed 1). Deltas are folded here, the eight kinds are checked including the RFC 7638 thumbprint form of idp-key, and both type hosts are accepted.",
+      "blocked_by": "none for reading. The suite lives in their records package rather than in the vectors repository, so a reader following spec/predicates/REGISTRY.md alone would not find it; one member carries a seq beyond 2^53 and the suite expects it refused as shape, which is matched, and their reader's integer-range rule is otherwise checked against our own cases rather than theirs; their reference verifier has not been re-run against this build."
+    },
+    {
+      "id": "delegator-right-v1",
+      "status": "consumed (reader implemented 2026-11-29)",
+      "measured": "2026-11-29: on the peer corpus corpora/vectors-delegator-right at head 08f16c3 (26 members: 7 allow, 19 deny, corpusDigest 255ee8c8...ad1ed) our reader matched the answer key for 26/26 on decision and reason, and every record.json SHA-256 equals the digest the manifest declares for it, so the pass is over the published bytes. Seven checks run in the suite's order: contract id, shape and strict JSON, the request against the leaf scope and each scope against its parent, the entitlement of every non-root grantor at issue, that entitlement against the propagation limit, and any removal of the operation on the chain. Two allowances are reported separately - entitled, and within_propagation_limit, which says the source had removed the right but the removal had not yet reached enforcement, never that the right survived.",
+      "blocked_by": "the record asserts the source's entitlements and removals and carries no signature or digest linking consecutive grants, so a record that lies about the source passes every check and no reader without that source's own log can catch it; a grantor named in roots is trusted and its entitlement is not looked up, which the suite's reference reader also does and which a test here pins rather than patches. Three refusals are ours where the corpus is silent - a member the contract does not name, strict JSON with repeated members or non-finite numbers, and an instant without an offset - and are covered by our own fixtures. The peer's identifier module declares two hosts for this contract (probityai.github.io and probityai.org, expected to flip), so we accept both and refuse http, ports, trailing slashes, upper case and trailing dots."
+    },
+    {
+      "id": "delegation-chain-v1",
+      "status": "consumed (reader implemented 2026-11-28)",
+      "measured": "2026-11-28: on the peer corpus corpora/vectors-delegation-chain at head 08f16c3 (20 members: 3 allow, 17 deny, corpusDigest 25218b83...) our reader matched the answer key for 20/20 on decision and reason, and every record.json SHA-256 equals the digest the manifest declares for it, so the pass is over the published bytes. The fifteen checks run in the suite's order, signatures verify under each grant's own issuerKey over 'probity-grant-v1\\0' plus the RFC 8785 body, parent links and revocation are SHA-256 of that canonical body recomputed here rather than read from the record, and the narrowing axes (tools, per-argument name and value set, audience, expiry, budget) are checked hop by hop. Each denial also names the grant and the member in a finding.",
+      "blocked_by": "none for reading. Three refusals are ours and the corpus has no case for them - an argument the child drops, an audience the child drops, and a body or record member the contract does not name - so they are covered by our own signed fixtures rather than by agreement with the peer; their grants.py also validates members this contract does not carry (cnf, approval, quorum), so its validate_body cannot be applied to these records; their reference verifier has not been re-run against this build."
+    },
+    {
+      "id": "json-canonicalisation-rfc8785",
+      "status": "consumed",
+      "measured": "2026-11-27: one cite of RFC 8785 across the 58 cases"
+    },
+    {
+      "id": "merkle-log-rfc9162",
+      "status": "consumed",
+      "measured": "2026-11-27: eleven cites of RFC 9162 across the 58 cases"
+    }
+  ],
+  "not_claimed": [
+    "that any of the consumed formats are conformant beyond the cases shipped here",
+    "that the verdict vocabulary matches any other project's",
+    "that a receipt from this project has been accepted by anyone else",
+    "that any third party has reproduced any run of this project",
+    "that a conforming reading of another project's corpus is an endorsement by that project"
+  ]
+}

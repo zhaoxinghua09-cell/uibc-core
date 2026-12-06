@@ -60,7 +60,7 @@ Extra surfaces in this mode:
 | `gateway/state` (RPC) | 6.1.3 | state snapshot + audit count |
 | `gateway/discover` / `GET /agents?q=` | 6.2.1, 6.2.2 a | lookup, enabled-only, ranking basis and score returned |
 | `GET /agent-record.json` | 7.2.1 b | Agent Card + registration merged into one record |
-| `X-AUIB-Trace-Id` & co. | 7.3.1 d, 9.1.2 a/d | inherited from upstream, generated when absent, echoed back |
+| `X-AUIB-Trace-Id` & co. | 7.3.1 d, 9.1.2 a/d | inherited from upstream, generated when absent, echoed back — except a value outside `[A-Za-z0-9._-]` or over 128 bytes, which is replaced whole because it is sent back in a header |
 | `gateway/transform` | 7.2.2 a/b/e | JSON ↔ XML with type markers and a round-trip gate; drift is refused, not forwarded |
 | `gateway/route` / `gateway/routes` | 8.1.1 a/b, 8.1.2 a/b | versioned route table with pointer rollback; routing decisions return threshold, candidates and score |
 | `gateway/specs` | 7.1.1 b | tool descriptor parse + validation (name, description, inputSchema, required) |
@@ -92,11 +92,15 @@ uibc verify ./pkg --did did:key:z6Mk...          # offline, no network
 uibc verify ./pkg --did did:web:medxpert.cn      # key fetched over https
 ```
 
-Supported: `did:key` (offline) and `did:web` (https). Deliberately **not**
-supported: `did:cn:agent`, `did:ioa`, `did:wba` - no published resolution rule
-exists for them as of 2026-11-20, and inventing one would produce a resolver
-that looks authoritative and is wrong. Binding an identity to a DID nobody
-else can resolve proves nothing about who controls it, so `register --did`
+Resolvable here: `did:key` (offline) and `did:web` (https). Also accepted by
+their published ABNF since 2026-11-24: the six China-registry methods
+(`did:cn`, `did:ioa`, `did:cndid`, `did:ctid`, `did:oan`, `did:cndomain`), of
+which four resolve only when the caller names the registry endpoint and two
+(`did:ctid`, `did:oan`) publish no read channel at all - see
+`docs/spec-sources/did-cn-specs.md`. Still refused: `did:wba` (public spec,
+resolver branch not written yet) and any method with no published rule. Binding
+an identity to a DID nobody else can resolve proves nothing about who controls
+it, so `register --did`
 refuses those methods at write time rather than failing mysteriously later.
 
 ## Trust model (**operator-trusted**, read-only)

@@ -13,6 +13,8 @@ Two constructions are available, selected by name:
     RFC 6962, the Certificate Transparency tree:
         leaf hash  = SHA-256(0x00 || leaf_bytes)
         node hash  = SHA-256(0x01 || left || right)
+        empty tree = SHA-256 of the empty input (e3b0c442...), per RFC 6962
+                     Section 2.1: MTH({}) = SHA-256()
         an unbalanced tail is promoted, not duplicated - duplicating it would
         make two different trees share a root, which is the classic mistake.
 
@@ -104,15 +106,20 @@ def _root_aer1(leaves):
 def root_hash(leaves, profile: str = DEFAULT_PROFILE) -> bytes:
     """Merkle root over already-hashed leaves.
 
-    rfc6962: empty tree -> all-zero digest (the historical convention here).
-    aer1:    empty tree -> SHA-256 of the empty input, per Section 8.1.
+    Both profiles define the empty tree as SHA-256 of the empty input:
+    RFC 6962 Section 2.1 states MTH({}) = SHA-256(), and draft-zambo-aer1
+    Section 8.1 states the same for AER-1. The all-zero digest this function
+    used to return for an empty rfc6962 tree was a local convention, not the
+    RFC's value, and it was contradicted by this module's own header; it
+    disagreed with any conforming implementation, which is the one thing a
+    Merkle root must never do.
     """
     _check_profile(profile)
     leaves = list(leaves)
     if profile == PROFILE_AER1:
         return _root_aer1(leaves)
     if not leaves:
-        return b"\x00" * 32
+        return hashlib.sha256(b"").digest()
     if len(leaves) == 1:
         return leaves[0]
     k = _largest_pow2_below(len(leaves))
@@ -169,11 +176,25 @@ def _verify_aer1(leaf: bytes, index: int, size: int, proof, root: bytes) -> bool
         return False
     r, idx = leaf, index
     for sibling in proof:
-        if not isinstance(sibling, (bytes, bytearray)) or len(sibling) != 32:
+        sb = _as_sibling(sibling)
+        if sb is None or len(sb) != 32:
             return False
+        sibling = sb
         r = node_hash(r, sibling, PROFILE_AER1) if idx % 2 == 0 else node_hash(sibling, r, PROFILE_AER1)
         idx //= 2
     return r == root
+
+
+def _as_sibling(x):
+    """Accept both bytes and lowercase hex - build_proof() emits hex."""
+    if isinstance(x, str):
+        try:
+            return bytes.fromhex(x)
+        except ValueError:
+            return None
+    if isinstance(x, (bytes, bytearray)):
+        return bytes(x)
+    return None
 
 
 def verify_inclusion(leaf: bytes, index: int, size: int, proof, root: bytes,
@@ -194,8 +215,10 @@ def verify_inclusion(leaf: bytes, index: int, size: int, proof, root: bytes,
             return _verify_aer1(leaf, index, size, proof, root)
         fn, sn, r = index, size - 1, leaf
         for sibling in proof:
-            if not isinstance(sibling, (bytes, bytearray)) or len(sibling) != 32:
+            sb = _as_sibling(sibling)
+            if sb is None or len(sb) != 32:
                 return False
+            sibling = sb
             if fn % 2 == 1 or fn == sn:
                 r = node_hash(bytes(sibling), r)
                 while fn % 2 == 0 and fn != 0:

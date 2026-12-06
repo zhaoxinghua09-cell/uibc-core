@@ -1,0 +1,2193 @@
+{
+ "audited_at": "2026-11-26",
+ "method": {
+  "fetcher": "codeload tar.gz at pinned commit, sha256 of the tarball recorded",
+  "patterns": {
+   "fuzz": "\\bfuzz(y|er|ing)?\\b|libfuzzer|atheris|go-fuzz|jazzer|jqf",
+   "mutation_testing": "\\bmutation test(ing)?\\b|mutmut|stryker|pitest|cosmic-ray|\\bmutant\\b",
+   "property_based": "hypothesis|quickcheck|jqwik|fast-check|proptest|property[- ]based",
+   "bit_level": "\\bbit-?flip|\\bbyte-?flip|bit_position|bitmask",
+   "address_derive": "base58|bs58|deriveAddress|derive_address",
+   "exit_code_gate": "process\\.exit\\(\\s*1|sys\\.exit\\(\\s*1|System\\.exit\\(\\s*[2-9]|os\\.exit\\(\\s*1",
+   "reject_assertion": "\\binvalid\\b|\\bmalformed\\b|\\bforbidden\\b|\\breject(s|ed|ion)?\\b"
+  },
+  "dimensions": [
+   {
+    "id": "D1",
+    "what": "rejected document shapes"
+   },
+   {
+    "id": "D2",
+    "what": "bit-level message sweep"
+   },
+   {
+    "id": "D3",
+    "what": "address binding under mutation"
+   },
+   {
+    "id": "D4",
+    "what": "one exit code across layers"
+   },
+   {
+    "id": "D5",
+    "what": "the gate is proven able to fail"
+   }
+  ],
+  "scores": "0 no evidence, 1 point evidence, 2 systematic sweep plus a gate that can fail"
+ },
+ "ours": {
+  "repo": "zhaoxinghua09-cell/uibc-core",
+  "commit": "fb727c6929cacfb3e180a6baf63d0a6891b5c33c",
+  "code_files": 2031,
+  "test_files": 284,
+  "test_text_kb": 1108,
+  "test_hits": {
+   "fuzz": 0,
+   "mutation_testing": 4,
+   "property_based": 0,
+   "bit_level": 1,
+   "address_derive": 42,
+   "exit_code_gate": 1,
+   "reject_assertion": 167
+  },
+  "nontest_hits": {
+   "fuzz": 143,
+   "mutation_testing": 33,
+   "property_based": 13,
+   "bit_level": 9,
+   "address_derive": 233,
+   "exit_code_gate": 79,
+   "reject_assertion": 2862
+  },
+  "dims": {
+   "D1": 2,
+   "D2": 2,
+   "D3": 2,
+   "D4": 2,
+   "D5": 2
+  },
+  "evidence": {
+   "D1": "tools/mutate_document_shapes.py",
+   "D2": "tools/mutate_bid_binary.py",
+   "D3": "tools/probe_address_binding.py",
+   "D4": "tools/mutation_gate.py",
+   "D5": "tests/test_mutation_gate.py"
+  }
+ },
+ "repos": [
+  {
+   "repo": "WeBankBlockchain/WeIdentity",
+   "sha": "2f8e4b5a7e208790af7e2697b061550c91560e98",
+   "tarball_sha256": "c1667cabf48267be6d3adcb612faf56be1e9e6c2dcc60db7de0970df900d8bcb",
+   "tarball_bytes": 5169271,
+   "code_files": 290,
+   "test_files": 97,
+   "test_lines": 16574,
+   "code_lines": 47141,
+   "test_text_kb": 713,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 26
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 23,
+    "exit_code_gate": 0,
+    "reject_assertion": 80
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "src/test/java/com/webank/weid/full/auth/TestAddIssuerIntoIssuerType.java",
+     "src/test/java/com/webank/weid/full/auth/TestQueryAuthorityIssuerInfo.java",
+     "src/test/java/com/webank/weid/full/auth/TestRegisterAuthorityIssuer.java"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "caict-4iot-dev/uni-registrar-driver-did-bid",
+   "sha": "68f69ec419c0f23c1a7faf95dd8d73aeb5ff30a4",
+   "tarball_sha256": "e6d56e97cc8d67f92695d6f17fd2110c0f07d377930a2c19c37332c5411e4605",
+   "tarball_bytes": 13169,
+   "code_files": 10,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 723,
+   "test_text_kb": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 5,
+    "exit_code_gate": 0,
+    "reject_assertion": 11
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "caict-4iot-dev/uni-resolver-driver-did-bid",
+   "sha": "5a933656eb9631bc65ba535f4bb69aa893d79a79",
+   "tarball_sha256": "9f02daf93c5d2fe932e97f4ba99db801fea1a0ace7661540d7565e9e50c517b4",
+   "tarball_bytes": 12276,
+   "code_files": 4,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 545,
+   "test_text_kb": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 20,
+    "exit_code_gate": 0,
+    "reject_assertion": 1
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "ceramicnetwork/js-did",
+   "sha": "def0a5fed152a42ffeef87bafb4619816f9954f6",
+   "tarball_sha256": "94f5e8974f8030c8b56ea114afc66fbee49e370a5e8374a3a1f2af2513f0eaaa",
+   "tarball_bytes": 437936,
+   "code_files": 307,
+   "test_files": 36,
+   "test_lines": 3406,
+   "code_lines": 36444,
+   "test_text_kb": 127,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 73,
+    "exit_code_gate": 0,
+    "reject_assertion": 53
+   },
+   "nontest_hits": {
+    "fuzz": 13,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 79,
+    "exit_code_gate": 0,
+    "reject_assertion": 78
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/did-session/test/lib.test.ts",
+     "packages/dids/test/jws-verification-behavior.test.ts",
+     "packages/dids/test/provider-behavior.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "packages/codecs/test/binary.test.ts",
+     "packages/did-session/test/lib.test.ts",
+     "packages/dids/test/jws-verification-behavior.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 28
+  },
+  {
+   "repo": "decentralized-identity/did-jwt",
+   "sha": "63663c1f40b4d6dd0d510847acfe5ae5ad230fd2",
+   "tarball_sha256": "bcc1284e11c9cf244f77746300f1d8e4fcdd3b1c02919a80b51c06700ca1cc45",
+   "tarball_bytes": 146903,
+   "code_files": 64,
+   "test_files": 18,
+   "test_lines": 5182,
+   "code_lines": 12574,
+   "test_text_kb": 219,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 55,
+    "exit_code_gate": 0,
+    "reject_assertion": 127
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 33,
+    "exit_code_gate": 3,
+    "reject_assertion": 28
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "src/__tests__/didkey.test.ts",
+     "src/__tests__/EdDSASigner.test.ts",
+     "src/__tests__/ES256KSigner.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "src/__tests__/ConditionalAlgorithm.test.ts",
+     "src/__tests__/ConditionalAlgorithmResolverHelper.ts",
+     "src/__tests__/EdDSASigner.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 51
+  },
+  {
+   "repo": "decentralized-identity/did-resolver",
+   "sha": "005411b26ac3002aa4f501673ee4e2ecc96b2a71",
+   "tarball_sha256": "9e643b02a61540583d3052dd9accde4e8651782fda87f63ac53f2d5809944eab",
+   "tarball_bytes": 50148,
+   "code_files": 14,
+   "test_files": 1,
+   "test_lines": 644,
+   "code_lines": 3528,
+   "test_text_kb": 21,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 3
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 1,
+    "exit_code_gate": 0,
+    "reject_assertion": 2
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "src/__tests__/resolver.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "decentralized-identity/ethr-did-resolver",
+   "sha": "6e0bd47702495d259674c6a53e8be3037069dcc1",
+   "tarball_sha256": "29608bc5b49406a3571c470fdf260d29f525b1cd46a1cadabafa5c08fa412d5d",
+   "tarball_bytes": 332063,
+   "code_files": 120,
+   "test_files": 44,
+   "test_lines": 28879,
+   "code_lines": 42962,
+   "test_text_kb": 1190,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 5,
+    "exit_code_gate": 0,
+    "reject_assertion": 62
+   },
+   "nontest_hits": {
+    "fuzz": 2,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 22,
+    "exit_code_gate": 3,
+    "reject_assertion": 41
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "examples/ethr-7702/test/batched-updates.test.ts",
+     "examples/ethr-7702/test/simple-update.test.ts",
+     "packages/ethr-did-resolver/src/__tests__/resolver.regression.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "examples/ethr-7702/test/cross-chain-sync.test.ts",
+     "examples/ethr-7702/test/delegation-lifecycle.test.ts",
+     "examples/ethr-7702/test/edge-cases.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 6
+  },
+  {
+   "repo": "decentralized-identity/ion",
+   "sha": "424ec87dda60c89c0b3c4e46c274eff3124fe484",
+   "tarball_sha256": "276c6bb8d8b55eafc5ad1fad04824b11fb97602f8f96d34e00f3183ae93ea349",
+   "tarball_bytes": 2677171,
+   "code_files": 67,
+   "test_files": 4,
+   "test_lines": 64,
+   "code_lines": 26922,
+   "test_text_kb": 1,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 1
+   },
+   "nontest_hits": {
+    "fuzz": 7,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 44,
+    "exit_code_gate": 3,
+    "reject_assertion": 153
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "tests/src/bitcoin.spec.ts"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "decentralized-identity/sidetree-core",
+   "sha": "bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
+   "tarball_sha256": "4f8b1b17472376685e6ccd46e580f29b4aa9a869a69d3eeee8c1485e2c586b67",
+   "tarball_bytes": 2916815,
+   "code_files": 62,
+   "test_files": 21,
+   "test_lines": 1325,
+   "code_lines": 30064,
+   "test_text_kb": 132,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 1,
+    "exit_code_gate": 0,
+    "reject_assertion": 20
+   },
+   "nontest_hits": {
+    "fuzz": 2,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 10,
+    "exit_code_gate": 0,
+    "reject_assertion": 17
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "docs/spec/patches.md"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "docs/spec/json-web-signatures.md",
+     "docs/spec/pof.md",
+     "docs/spec/processing.md"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "decentralized-identity/universal-resolver",
+   "sha": "99838d52a7a6c7424bf8c895d03d317dcd8cdb3a",
+   "tarball_sha256": "507aa5db7df0bd4b80e1f8dd188e23e158f96b84910fff791450924786e3d21b",
+   "tarball_bytes": 558922,
+   "code_files": 155,
+   "test_files": 20,
+   "test_lines": 752,
+   "code_lines": 10798,
+   "test_text_kb": 26,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 10
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 2,
+    "exit_code_gate": 0,
+    "reject_assertion": 31
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "ci/pr-check/test/application-yml.test.ts",
+     "ci/pr-check/test/cli.test.ts",
+     "ci/pr-check/test/dot-env.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 2
+  },
+  {
+   "repo": "decentralized-identity/veramo",
+   "sha": "ac953d9a28db1faa57266636de7c4ed891bf1b0b",
+   "tarball_sha256": "f9c459de87ee87518528d59884f7cbf68f09a730349760f340f1750785ac4385",
+   "tarball_bytes": 929905,
+   "code_files": 576,
+   "test_files": 99,
+   "test_lines": 21034,
+   "code_lines": 84274,
+   "test_text_kb": 771,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 32,
+    "exit_code_gate": 2,
+    "reject_assertion": 140
+   },
+   "nontest_hits": {
+    "fuzz": 18,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 55,
+    "exit_code_gate": 9,
+    "reject_assertion": 46
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/credential-ld/src/__tests__/golden-compat.test.ts",
+     "packages/credential-ld/src/__tests__/jws-detached-signature.test.ts",
+     "packages/credential-w3c/src/__tests__/message-handler.test.ts"
+    ],
+    "exit_code_gate": [
+     "__tests__/fixtures/esm-smoke.mjs"
+    ],
+    "reject_assertion": [
+     "packages/cli/src/__tests__/objectCreator.test.ts",
+     "packages/core/src/__tests__/agent.subscriber.test.ts",
+     "packages/core/src/__tests__/agent.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 66
+  },
+  {
+   "repo": "digitalbazaar/did-io",
+   "sha": "940555f002fbf69e081e4db5b44b3cd9e0234404",
+   "tarball_sha256": "a3dfe9be622d5938959dab396dfe7b36e06dd331d5b9c59eeca4859a53ad437b",
+   "tarball_bytes": 13408,
+   "code_files": 14,
+   "test_files": 3,
+   "test_lines": 280,
+   "code_lines": 1110,
+   "test_text_kb": 8,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "docknetwork/sdk",
+   "sha": "1eadcdc7a9c1dd7a28a2df5ff2b3b969a51427a6",
+   "tarball_sha256": "6370e574113a06f88f3e6deccf68706a70f5d78a7549f7a97a581752fd624d4e",
+   "tarball_bytes": 864936,
+   "code_files": 670,
+   "test_files": 119,
+   "test_lines": 15950,
+   "code_lines": 67321,
+   "test_text_kb": 490,
+   "test_hits": {
+    "fuzz": 1,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 78,
+    "exit_code_gate": 0,
+    "reject_assertion": 129
+   },
+   "nontest_hits": {
+    "fuzz": 1,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 181,
+    "exit_code_gate": 12,
+    "reject_assertion": 119
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "packages/credential-sdk/tests/ipfs/ipfs.test.disabled.js"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/credential-sdk/tests/base-x.test.js",
+     "packages/credential-sdk/tests/claim-deduction.test.js",
+     "packages/credential-sdk/tests/did.test.js"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "packages/ap2/tests/mandates.test.js",
+     "packages/ap2/tests/receipts.test.js",
+     "packages/ap2/tests/utils.test.js"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 15
+  },
+  {
+   "repo": "hyperledger/aries-cloudagent-python",
+   "sha": "daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77",
+   "tarball_sha256": "8cadfa637d62bf93f38b71a9ae22d606c4b79d9ed157f90f098bf4142517b5ac",
+   "tarball_bytes": 17256075,
+   "code_files": 1820,
+   "test_files": 698,
+   "test_lines": 135271,
+   "code_lines": 319984,
+   "test_text_kb": 5764,
+   "test_hits": {
+    "fuzz": 5,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 195,
+    "exit_code_gate": 0,
+    "reject_assertion": 102
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 124,
+    "exit_code_gate": 6,
+    "reject_assertion": 281
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "acapy_agent/anoncreds/tests/mock_objects.py",
+     "acapy_agent/ledger/merkel_validation/tests/test_data.py",
+     "acapy_agent/protocols/present_proof/dif/tests/test_data.py"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "acapy_agent/anoncreds/default/legacy_indy/tests/test_recover.py",
+     "acapy_agent/anoncreds/default/legacy_indy/tests/test_registry.py",
+     "acapy_agent/connections/models/diddoc/tests/test_diddoc.py"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "acapy_agent/admin/tests/test_admin_server.py",
+     "acapy_agent/admin/tests/test_oauth_validator.py",
+     "acapy_agent/anoncreds/revocation/tests/test_event_storage.py"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 22
+  },
+  {
+   "repo": "hyperledger/aries-framework-go",
+   "sha": "64dd8acc07506884f480719f7d9d960447d9a5ac",
+   "tarball_sha256": "28c247dd6134e065efa836d82ab84404ec9d1dbef1b862bdd7dd5bed9462a64c",
+   "tarball_bytes": 2090418,
+   "code_files": 1389,
+   "test_files": 125,
+   "test_lines": 29257,
+   "code_lines": 281831,
+   "test_text_kb": 1028,
+   "test_hits": {
+    "fuzz": 1,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 25,
+    "exit_code_gate": 2,
+    "reject_assertion": 59
+   },
+   "nontest_hits": {
+    "fuzz": 5,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 592,
+    "exit_code_gate": 4,
+    "reject_assertion": 1670
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "test/aries-js-worker/package-lock.json"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "test/aries-js-worker/karma.conf.js",
+     "test/aries-js-worker/test/presentproof/presentproof.js",
+     "test/aries-js-worker/test/vdr/vdr.js"
+    ],
+    "exit_code_gate": [
+     "test/bbs/src/wasm_exec.js"
+    ],
+    "reject_assertion": [
+     "test/aries-js-worker/init.js",
+     "test/aries-js-worker/fixtures/data/agent-startup-contexts.json",
+     "test/aries-js-worker/test/common.js"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 11
+  },
+  {
+   "repo": "hyperledger/indy-sdk",
+   "sha": "2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d",
+   "tarball_sha256": "768eadeb1bd39367ffcdd2bd084d1975ba4e8fd3cb322367ca9abaf95676d125",
+   "tarball_bytes": 52688186,
+   "code_files": 1566,
+   "test_files": 416,
+   "test_lines": 42814,
+   "code_lines": 253827,
+   "test_text_kb": 2084,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 9,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 73,
+    "exit_code_gate": 0,
+    "reject_assertion": 92
+   },
+   "nontest_hits": {
+    "fuzz": 3,
+    "mutation_testing": 0,
+    "property_based": 2,
+    "bit_level": 18,
+    "address_derive": 373,
+    "exit_code_gate": 14,
+    "reject_assertion": 1453
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [
+     "vcx/wrappers/java/src/test/java/com/evernym/sdk/vcx/ConnectionApiTest.java",
+     "vcx/wrappers/java/src/test/java/com/evernym/sdk/vcx/CredentialApiTest.java",
+     "vcx/wrappers/java/src/test/java/com/evernym/sdk/vcx/CredentialDefApiTest.java"
+    ],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "libindy/tests/anoncreds.rs",
+     "libindy/tests/crypto.rs",
+     "libindy/tests/did.rs"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "libindy/tests/anoncreds_demos.rs",
+     "libindy/tests/ledger.rs",
+     "libindy/tests/payments.rs"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 10
+  },
+  {
+   "repo": "hyperledger/indy-vdr",
+   "sha": "e4902fcd5638efb0aaded3a854a56e077f8b32f3",
+   "tarball_sha256": "862aff2938161c8a04ead4bbf94a44a50d0387b750454d64fe4438ef8c08ec9a",
+   "tarball_bytes": 331439,
+   "code_files": 254,
+   "test_files": 54,
+   "test_lines": 5401,
+   "code_lines": 33880,
+   "test_text_kb": 174,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 3,
+    "exit_code_gate": 0,
+    "reject_assertion": 21
+   },
+   "nontest_hits": {
+    "fuzz": 2,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 138,
+    "exit_code_gate": 1,
+    "reject_assertion": 121
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "libindy_vdr/tests/utils/crypto.rs",
+     "libindy_vdr/tests/utils/fixtures.rs"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "libindy_vdr/tests/attrib.rs",
+     "libindy_vdr/tests/author_agreement.rs",
+     "libindy_vdr/tests/genesis.rs"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 9
+  },
+  {
+   "repo": "ontio/ontology-did",
+   "sha": "9902c8f80f0610080008ddf0eb151dabb6340f2a",
+   "tarball_sha256": "dafedb46c972be90e9f993f9af2d9bf2ee00d94a71ab7a7f7a167d80f5fe2468",
+   "tarball_bytes": 1774459,
+   "code_files": 25,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 3686,
+   "test_text_kb": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 4,
+    "exit_code_gate": 0,
+    "reject_assertion": 3
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "sphereon-opensource/ssi-sdk",
+   "sha": "4f8b21c24659259843b4b802e4a68a635989a590",
+   "tarball_sha256": "e70a5d24a89faf1750c388fc794a687fc86bd3226a26b8db080e7a6d43b98fab",
+   "tarball_bytes": 8654837,
+   "code_files": 1448,
+   "test_files": 260,
+   "test_lines": 39379,
+   "code_lines": 239431,
+   "test_text_kb": 3678,
+   "test_hits": {
+    "fuzz": 63,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 111,
+    "exit_code_gate": 0,
+    "reject_assertion": 208
+   },
+   "nontest_hits": {
+    "fuzz": 21,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 4,
+    "address_derive": 98,
+    "exit_code_gate": 4,
+    "reject_assertion": 537
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "packages/data-store/src/__tests__/digitalCredential.entities.test.ts",
+     "packages/data-store/src/__tests__/digitalCredential.store.test.ts",
+     "packages/kms-rest/__tests__/mocks.ts"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/credential-vcdm/src/__tests__/message-handler.test.ts",
+     "packages/credential-vcdm-jsonld-provider/src/__tests__/diwala.test.ts",
+     "packages/credential-vcdm-jsonld-provider/src/__tests__/issue-verify-flow.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "packages/contact-manager/__tests__/shared/contactManagerAgentLogic.ts",
+     "packages/credential-design-manager/__tests__/shared/credentialDesignManagerAgentLogic.ts",
+     "packages/credential-store/__tests__/shared/credentialStoreAgentLogic.ts"
+    ]
+   },
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   },
+   "assertion_lines": 123
+  },
+  {
+   "repo": "spruceid/didkit",
+   "sha": "57a3b45111f8b1003ef1a50cf7cf21c81cd59cb1",
+   "tarball_sha256": "aabba57944bcacef9bc4af1b2f86983bcf1ca771458e0db1376d6879e663dafb",
+   "tarball_bytes": 546076,
+   "code_files": 132,
+   "test_files": 10,
+   "test_lines": 1139,
+   "code_lines": 15627,
+   "test_text_kb": 41,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 9,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 1,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 10
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "examples/java-springboot/src/test/java/VerifiablePresentationTests.java"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "spruceid/ssi",
+   "sha": "726f49e7fefbb726ff41deba331428088bfa782d",
+   "tarball_sha256": "73e217f694c8972072191ababfcc6b25f4916bc9300b9bd33e774300300ac4d9",
+   "tarball_bytes": 777082,
+   "code_files": 448,
+   "test_files": 59,
+   "test_lines": 5806,
+   "code_lines": 68113,
+   "test_text_kb": 424,
+   "test_hits": {
+    "fuzz": 9,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 34,
+    "exit_code_gate": 0,
+    "reject_assertion": 6
+   },
+   "nontest_hits": {
+    "fuzz": 8,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 314,
+    "exit_code_gate": 0,
+    "reject_assertion": 262
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "crates/claims/crates/data-integrity/tests/multi_proof_credential.json",
+     "tests/rsa2048-2020-08-25.json"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "crates/dids/core/tests/document.rs",
+     "crates/dids/core/tests/resolve.rs",
+     "crates/dids/core/tests/vectors/did-example-bar.json"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "crates/dids/core/tests/document.rs",
+     "crates/dids/methods/test/src/main.rs",
+     "tests/ucan-v0.9.0-invalid.json"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "transmute-industries/sidetree.js",
+   "sha": "0b17eb9ed7aa787230bfdeaff92cc7eca05d0e7e",
+   "tarball_sha256": "af6ff03f24ea57a6e6d9a1b8aaa462673c27b83038c0ae783d3a5dcbd69c7a10",
+   "tarball_bytes": 13343791,
+   "code_files": 500,
+   "test_files": 82,
+   "test_lines": 3320,
+   "code_lines": 221931,
+   "test_text_kb": 101,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 7,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 8,
+    "mutation_testing": 0,
+    "property_based": 5,
+    "bit_level": 0,
+    "address_derive": 130,
+    "exit_code_gate": 0,
+    "reject_assertion": 53
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/cas/src/tests/testSuite.ts",
+     "packages/crypto/src/__tests__/generate-key-fixture.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "uport-project/ethr-did",
+   "sha": "4bbd2ef539ba532731508198e5828657c169ff66",
+   "tarball_sha256": "444be8a6bc9d1bdd00245a6b87f6a5cbfa1d33b05b7b7babd0cf40bd5f317caa",
+   "tarball_bytes": 187343,
+   "code_files": 17,
+   "test_files": 4,
+   "test_lines": 1183,
+   "code_lines": 2302,
+   "test_text_kb": 43,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 9,
+    "exit_code_gate": 0,
+    "reject_assertion": 1
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 5,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "src/__tests__/index.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "src/__tests__/index.test.ts"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 1
+  },
+  {
+   "repo": "w3c-ccg/did-method-key",
+   "sha": "2cc490c38c5aacf58497a87fc0cf8794668bf716",
+   "tarball_sha256": "bc3af779f36c375ddf73e8c4719ec93c2c99cb0299a3f4114ad4e608f768597d",
+   "tarball_bytes": 19847,
+   "code_files": 4,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 346,
+   "test_text_kb": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "w3c-ccg/did-test-suite",
+   "sha": "addafb08c84ef3c4dd4a596ebe71f164daa4ceab",
+   "tarball_sha256": "194d0663fb6f82c394080e1b547b5da7012b370583294ad2b9aba93c61f9e93d",
+   "tarball_bytes": 16852,
+   "code_files": 21,
+   "test_files": 12,
+   "test_lines": 690,
+   "code_lines": 2095,
+   "test_text_kb": 21,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 1,
+    "exit_code_gate": 0,
+    "reject_assertion": 8
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 8,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "test/latest/testTitles.json"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "test/latest/10-identifier.js",
+     "test/latest/20-document.js",
+     "test/latest/testTitles.json"
+    ]
+   },
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   },
+   "assertion_lines": 0
+  },
+  {
+   "repo": "TBD54566975/ssi-sdk",
+   "sha": "5ff932dc6d35564a2be8d05d23657895c6c0c5f4",
+   "code_files": 257,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 30500,
+   "test_text_kb": 0,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 24,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 115,
+    "exit_code_gate": 15,
+    "reject_assertion": 123
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "tarball_sha256": "415ad57262300e186b52cdb4d29a9fcc61e12943b3ebd12879acdc8425b4fbd7",
+   "tarball_bytes": 1318336,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "TBD54566975/dwn-sdk-js",
+   "sha": "0e903014464388bcfcdcd42da74c40fdd902fd23",
+   "code_files": 244,
+   "test_files": 100,
+   "test_lines": 31036,
+   "code_lines": 53872,
+   "test_text_kb": 1562,
+   "assertion_lines": 6,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 183
+   },
+   "nontest_hits": {
+    "fuzz": 6,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 32
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "tests/core/protocol-authorization.spec.ts",
+     "tests/event-log/event-log.spec.ts",
+     "tests/features/author-delegated-grant.spec.ts"
+    ]
+   },
+   "tarball_sha256": "ac2589b864e2bc88f94b31d92891854b2c53b5523418d5814ae73bf927ddc3b0",
+   "tarball_bytes": 1293279,
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "cheqd/cheqd-node",
+   "sha": "ae52af92966eed4082ccb3a0e26f18039c0419e3",
+   "code_files": 605,
+   "test_files": 240,
+   "test_lines": 16911,
+   "code_lines": 268623,
+   "test_text_kb": 542,
+   "assertion_lines": 16,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 46,
+    "exit_code_gate": 0,
+    "reject_assertion": 70
+   },
+   "nontest_hits": {
+    "fuzz": 21,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 72,
+    "exit_code_gate": 4,
+    "reject_assertion": 522
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "tests/integration/cli_diddoc_test.go",
+     "tests/upgrade/integration/v2/generated/pre/create - diddoc/diddoc_indy_ed255192018.json",
+     "tests/upgrade/integration/v2/generated/pre/create - diddoc/diddoc_uuid_ed255192018.json"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "tests/integration/cli_diddoc_negative_test.go",
+     "tests/integration/cli_diddoc_pricing_negative_test.go",
+     "tests/integration/cli_resource_negative_test.go"
+    ]
+   },
+   "tarball_sha256": "f3c6e29351b2cc564058a3f99b1b087d28751eac63bc1a029d9b9ce8e07ac83a",
+   "tarball_bytes": 5958622,
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "cheqd/sdk",
+   "sha": "72e87f3918295b55e6eb1e7c36fbc20a1740d167",
+   "code_files": 72,
+   "test_files": 24,
+   "test_lines": 13682,
+   "code_lines": 42972,
+   "test_text_kb": 540,
+   "assertion_lines": 2,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 128,
+    "exit_code_gate": 0,
+    "reject_assertion": 90
+   },
+   "nontest_hits": {
+    "fuzz": 3,
+    "mutation_testing": 0,
+    "property_based": 1,
+    "bit_level": 0,
+    "address_derive": 50,
+    "exit_code_gate": 0,
+    "reject_assertion": 44
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "cjs/tests/signer.test.ts",
+     "cjs/tests/utils.test.ts",
+     "cjs/tests/modules/did.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "cjs/tests/signer.test.ts",
+     "cjs/tests/utils.test.ts",
+     "cjs/tests/modules/did.test.ts"
+    ]
+   },
+   "tarball_sha256": "6fb3dc4f7caa6b5e08d5095720bf40fbace1fda9d0339af5367219b8f8004785",
+   "tarball_bytes": 291845,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "kiltprotocol/kilt-node",
+   "sha": "2a3bd554a54c62adc7ca8fc31521803aa4f46219",
+   "code_files": 671,
+   "test_files": 177,
+   "test_lines": 32647,
+   "code_lines": 133056,
+   "test_text_kb": 1107,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 1
+   },
+   "nontest_hits": {
+    "fuzz": 12,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 27,
+    "exit_code_gate": 7,
+    "reject_assertion": 242
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "pallets/pallet-bonded-coins/src/tests/transactions/mint_into.rs"
+    ]
+   },
+   "tarball_sha256": "3fd65577ca7b009824dc1818c0683e290c6720cb19700393f0f4dff4c08d051e",
+   "tarball_bytes": 18775436,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "iotaledger/identity.rs",
+   "sha": "7dd527087b96bf26ea97d486225eff8278c9a89c",
+   "code_files": 30,
+   "test_files": 11,
+   "test_lines": 1086,
+   "code_lines": 2960,
+   "test_text_kb": 36,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 3
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 13
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "bindings/grpc/tests/api/domain_linkage.rs",
+     "bindings/grpc/tests/api/helpers.rs"
+    ]
+   },
+   "tarball_sha256": "dcb1bd428d89213e9fe01ce136567dd3dfb4cdf76be764fd6a70c62e6f2a608e",
+   "tarball_bytes": 832692,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "digitalbazaar/jsonld-signatures",
+   "sha": "4bbef4646d91ab17773594021652d237b3ab4a23",
+   "code_files": 24,
+   "test_files": 1,
+   "test_lines": 19,
+   "code_lines": 2238,
+   "test_text_kb": 0,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 2
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "tarball_sha256": "d4bf62121fbf18a9a3950f3f74afba43e6e92fb556a5aa9b3672239ee7d36e71",
+   "tarball_bytes": 24618,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "digitalbazaar/vc",
+   "sha": "7ddb985a67e42afeb24ef833a5b45ecb72d7771d",
+   "code_files": 28,
+   "test_files": 16,
+   "test_lines": 1790,
+   "code_lines": 4020,
+   "test_text_kb": 60,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 5,
+    "exit_code_gate": 0,
+    "reject_assertion": 17
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 2
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "test/10-verify.spec.js",
+     "test/mocks/mock.data.js"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "test/10-verify.spec.js",
+     "test/testDocumentLoader.js",
+     "test/contexts/index.js"
+    ]
+   },
+   "tarball_sha256": "46935a0d3a473e26c2a4254e528f73f5db8d2d4de0e06e43f8fefc2b3fd7fdaf",
+   "tarball_bytes": 33082,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "transmute-industries/verifiable-data",
+   "sha": "6e77985eb585897d1b7abd352ee688e51fc66a06",
+   "code_files": 1081,
+   "test_files": 393,
+   "test_lines": 18844,
+   "code_lines": 673062,
+   "test_text_kb": 496,
+   "assertion_lines": 2,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 94,
+    "exit_code_gate": 0,
+    "reject_assertion": 12
+   },
+   "nontest_hits": {
+    "fuzz": 210,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 272,
+    "exit_code_gate": 0,
+    "reject_assertion": 51
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/ed25519-key-pair/src/__tests__/Ed25519VerificationKey2018.test.ts",
+     "packages/ed25519-key-pair/src/__tests__/jose.interop.test.ts",
+     "packages/ed25519-key-pair/src/__tests__/ld-key-pair.conformance.test.ts"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "packages/ed25519-signature-2018/src/__tests__/dates/suiteConstructor.test.ts",
+     "packages/linked-data-proof/src/__tests__/1-comparison.test.ts",
+     "packages/vc-status-rl-2020/src/__tests__/integration.test.ts"
+    ]
+   },
+   "tarball_sha256": "b310526a391510186d2ce672da8fb7eb47ba1b8dd979bd949ffc2c4dc941547b",
+   "tarball_bytes": 5152933,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "alastria/alastria-identity",
+   "sha": "edffdfaaa0fbd70a52e23715849fa96d4508ee32",
+   "code_files": 51,
+   "test_files": 7,
+   "test_lines": 1980,
+   "code_lines": 24365,
+   "test_text_kb": 117,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 5
+   },
+   "nontest_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 18,
+    "exit_code_gate": 0,
+    "reject_assertion": 8
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "test/registry/AlastriaCredentialRegistry.js",
+     "test/registry/AlastriaPresentationRegistry.js"
+    ]
+   },
+   "tarball_sha256": "808b4cd38d91ced4e3ebeaa92fac4fd7970076f931e565dc17473e1a3fab6bb2",
+   "tarball_bytes": 4586259,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "energywebfoundation/iam-client-lib",
+   "sha": "14156ae0b22f3216e2069d43bdbb662889a886ef",
+   "code_files": 280,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 78291,
+   "test_text_kb": 0,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 6,
+    "mutation_testing": 0,
+    "property_based": 1,
+    "bit_level": 0,
+    "address_derive": 8,
+    "exit_code_gate": 1,
+    "reject_assertion": 78
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "tarball_sha256": "33aad2336d8420c3df1fe0558e723afae2e2f037a98785f5c8d76a45a5e9bacb",
+   "tarball_bytes": 1384333,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "hyperledger/aries-framework-javascript",
+   "sha": "06930296a96c02519b8c01c0d1822f2a08bde646",
+   "code_files": 2543,
+   "test_files": 624,
+   "test_lines": 133985,
+   "code_lines": 323393,
+   "test_text_kb": 5777,
+   "assertion_lines": 335,
+   "test_hits": {
+    "fuzz": 1,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 303,
+    "exit_code_gate": 1,
+    "reject_assertion": 1564
+   },
+   "nontest_hits": {
+    "fuzz": 28,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 7,
+    "address_derive": 128,
+    "exit_code_gate": 4,
+    "reject_assertion": 415
+   },
+   "test_hit_examples": {
+    "fuzz": [
+     "packages/core/src/modules/x509/__tests__/X509Service.test.ts"
+    ],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/anoncreds/src/formats/__tests__/anoncreds-format-services.test.ts",
+     "packages/askar/src/kms/__tests__/AskarKeyManagementService.test.ts",
+     "packages/core/src/crypto/__tests__/__fixtures__/didJwsz6Mkf.ts"
+    ],
+    "exit_code_gate": [
+     "tests/setup.ts"
+    ],
+    "reject_assertion": [
+     "packages/anoncreds/src/anoncreds-rs/__tests__/AnonCredsRsHolderService.test.ts",
+     "packages/anoncreds/src/formats/__tests__/AnonCredsDidCommRevocationNotificationFormatService.test.ts",
+     "packages/anoncreds/src/updates/0.4-0.5/__tests__/w3cCredentialRecordMigration.test.ts"
+    ]
+   },
+   "tarball_sha256": "01d8f8da163176e7be33b57683972d26ca73d380397022ecc8cdf11c4891e7a5",
+   "tarball_bytes": 3390924,
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 1,
+    "D4": 1,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "openwallet-foundation/acapy-plugins",
+   "sha": "8acf77865188073c6dcca648913d37eff8666746",
+   "code_files": 827,
+   "test_files": 254,
+   "test_lines": 36977,
+   "code_lines": 102285,
+   "test_text_kb": 1429,
+   "assertion_lines": 2,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 3,
+    "exit_code_gate": 3,
+    "reject_assertion": 42
+   },
+   "nontest_hits": {
+    "fuzz": 2,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 39,
+    "exit_code_gate": 0,
+    "reject_assertion": 213
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "cheqd/integration/tests/test_example.py",
+     "hedera/hedera/tests/did/test_resolver.py",
+     "hedera/integration/tests/test_hedera_did.py"
+    ],
+    "exit_code_gate": [
+     "test_acapy_version.py",
+     "oid4vc/keycloak/e2e/test_wallet.py"
+    ],
+    "reject_assertion": [
+     "cheqd/cheqd/did/tests/test_registrar.py",
+     "cheqd/cheqd/resolver/tests/test_resolver.py",
+     "cheqd/cheqd/tests/test_routes.py"
+    ]
+   },
+   "tarball_sha256": "2a29677cfc70cda8ca0b66a479045b6bf948a33c6b93345ee8d03020fc1300c7",
+   "tarball_bytes": 4455769,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "blockchain-lab-um/masca",
+   "sha": "fcfb07c9dd0995d4da0148f42051869cdbb16748",
+   "code_files": 428,
+   "test_files": 101,
+   "test_lines": 10362,
+   "code_lines": 67254,
+   "test_text_kb": 335,
+   "assertion_lines": 1,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 2,
+    "exit_code_gate": 0,
+    "reject_assertion": 31
+   },
+   "nontest_hits": {
+    "fuzz": 16,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 22,
+    "exit_code_gate": 1,
+    "reject_assertion": 114
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [
+     "packages/snap/tests/data/documentResolution/web.json"
+    ],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "libs/extended-verification/tests/Verification.service.spec.ts",
+     "packages/snap/tests/data/constants.ts",
+     "packages/snap/tests/e2e/createVerifiableCredential.spec.ts"
+    ]
+   },
+   "tarball_sha256": "87c2d9235ff7a5966e986eae63a48a8047a1bdfc39734cb66860e6091e9c01ca",
+   "tarball_bytes": 76734754,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "web3id/web3id",
+   "sha": "0f6f7bb0eb259bc2d64960a3e0a61ff1860bfac6",
+   "code_files": 34,
+   "test_files": 0,
+   "test_lines": 0,
+   "code_lines": 5188,
+   "test_text_kb": 0,
+   "assertion_lines": 0,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 0
+   },
+   "nontest_hits": {
+    "fuzz": 3,
+    "mutation_testing": 0,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 4
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": []
+   },
+   "tarball_sha256": "bfd377578998b383c55d2edc90329baf2497ff97baa65515a47634b35d8b2570",
+   "tarball_bytes": 5688751,
+   "dims": {
+    "D1": 0,
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0
+   }
+  },
+  {
+   "repo": "walt-id/waltid-identity",
+   "sha": "5bf2ca51be1f2e899b9276cf83aec514fcf371fc",
+   "code_files": 5230,
+   "test_files": 487,
+   "test_lines": 80149,
+   "code_lines": 656944,
+   "test_text_kb": 3754,
+   "assertion_lines": 100,
+   "test_hits": {
+    "fuzz": 0,
+    "mutation_testing": 14,
+    "property_based": 0,
+    "bit_level": 0,
+    "address_derive": 0,
+    "exit_code_gate": 0,
+    "reject_assertion": 445
+   },
+   "nontest_hits": {
+    "fuzz": 9,
+    "mutation_testing": 6,
+    "property_based": 0,
+    "bit_level": 2,
+    "address_derive": 96,
+    "exit_code_gate": 1,
+    "reject_assertion": 3174
+   },
+   "test_hit_examples": {
+    "fuzz": [],
+    "mutation_testing": [
+     "waltid-services/waltid-issuer-api/src/test/kotlin/id/walt/LocalIssuerApiTest.kt",
+     "waltid-services/waltid-issuer-api/src/test/kotlin/id/walt/OidcIssuanceTest.kt"
+    ],
+    "property_based": [],
+    "bit_level": [],
+    "address_derive": [],
+    "exit_code_gate": [],
+    "reject_assertion": [
+     "build-logic/src/test/kotlin/LicenseePoliciesTest.kt",
+     "build-logic/src/test/kotlin/WalletVisualVerificationTest.kt",
+     "build-logic/src/test/kotlin/X509CertificateGeneratorTest.kt"
+    ]
+   },
+   "tarball_sha256": "101d21d3ec8befe19742dd874029b3b3a420c37d3ee84f8247dc63e2abca0967",
+   "tarball_bytes": 59315841,
+   "dims": {
+    "D1": 1,
+    "D2": 0,
+    "D3": 0,
+    "D4": 1,
+    "D5": 0
+   }
+  }
+ ],
+ "calibration": {
+  "empty": 0,
+  "stuffed": 0,
+  "honest": 1,
+  "ceiling": 0
+ }
+}

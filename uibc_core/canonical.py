@@ -66,11 +66,28 @@ def _jcs_number_str(x) -> str:
     if isinstance(x, bool):
         raise TypeError("bool is not a JSON number")
     if isinstance(x, int):
-        if not (-(2 ** 53) + 1 <= x <= 2 ** 53 - 1):
+        if -(2 ** 53) + 1 <= x <= 2 ** 53 - 1:
+            return str(x)
+        # An integer beyond the safe range is still an acceptable JSON number
+        # when IEEE-754 can hold it exactly: `1e17` and `1e20` are exact doubles,
+        # and ECMAScript serialises them in the fixed form this class of value
+        # produces. Refusing them instead broke the canonical form's own
+        # fixpoint - `canonicalize(1e20)` emits 21 digits, and re-reading those
+        # digits yields an int that the old gate rejected, so the bytes the
+        # library produced could not be canonicalised by the library. Atheris
+        # found this on the first twenty-second run (2026-11-28).
+        #
+        # `2**53 + 1` is still refused, because no double equals it: the gate
+        # is about precision loss in the counterparty's parser, not about size.
+        try:
+            as_double = float(x)
+        except OverflowError:
+            as_double = math.inf
+        if as_double != x:
             raise ValueError(
-                "JCS: integer %r outside ECMAScript safe range "
-                "[-(2**53)+1, 2**53-1]" % (x,))
-        return str(x)
+                "JCS: integer %r outside ECMAScript safe range and not exactly "
+                "representable as an IEEE-754 double" % (x,))
+        return _jcs_number_str(as_double)
     if isinstance(x, float):
         if math.isnan(x) or math.isinf(x):
             raise ValueError("JCS: NaN/Infinity are not valid JSON numbers")
@@ -172,6 +189,26 @@ def evidence_root(content_hashes: list) -> str:
     verification report.
     """
     return sha256_hex(canonicalize(sorted(content_hashes)))
+
+
+def evidence_root_merkle(content_hashes: list) -> str:
+    """Evidence Root v0.2 (merkle-aer1-v1): Merkle root over content hashes.
+
+    Leaves are ``merkle.leaf_hash(bytes.fromhex(content_hash))`` sorted by
+    content hash, so the root is reproducible from the declared hashes alone
+    and one item can be proven with ``log2(n)`` sibling hashes.
+    """
+    from .merkle import leaf_hash, root_hash
+    leaves = [leaf_hash(bytes.fromhex(h)) for h in sorted(content_hashes)]
+    return root_hash(leaves).hex()
+
+
+def evidence_root_for(content_hashes: list, root_algorithm=None) -> str:
+    """Dispatch on ``manifest["root_algorithm"]``; unknown/absent -> legacy v0.1."""
+    alg = (root_algorithm or "").strip().lower()
+    if alg.startswith("merkle-aer1"):
+        return evidence_root_merkle(content_hashes)
+    return evidence_root(content_hashes)
 
 
 def index_metadata_digest(index: dict) -> str:

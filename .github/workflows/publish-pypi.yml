@@ -14,15 +14,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.4.0 # v4
-      - uses: actions/setup-python@v7.1.0 # v7.1.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Build sdist and wheel
         run: |
-          python -m pip install --upgrade pip build
+          python -m pip wheel --wheel-dir .ci-wheels build
+          python -m pip install --no-deps .ci-wheels/*.whl
           python -m build
-      - uses: actions/upload-artifact@v4.6.2 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -33,23 +34,32 @@ jobs:
     environment: pypi
     permissions:
       id-token: write
+      # Required to upload attestations. build-provenance.yml already says so:
+      # "id-token: write alone is NOT enough - attestations: write is the minimum
+      # additional permission". It was noted in the file that does not publish.
+      attestations: write
     env:
       UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
-      - uses: actions/checkout@v4.4.0 # v4
-      - uses: actions/download-artifact@v8.0.2 # v8.0.2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
       - name: Publish (Trusted Publishing)
         id: oidc
         continue-on-error: true
-        uses: pypa/gh-action-pypi-publish@v1.14.3 # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
       - name: Publish (API token fallback)
+        # Kept for now, but it is why 0.5.0 has no provenance: an upload through a
+        # long-lived token carries no attestation, and this path is silent
+        # (continue-on-error on both steps). Remove the fallback once OIDC is
+        # confirmed stable, then delete the secret.
         if: steps.oidc.outcome == 'failure' && env.UV_PUBLISH_TOKEN != ''
         continue-on-error: true
         run: |
-          python -m pip install --upgrade pip uv
+          python -m pip wheel --wheel-dir .ci-wheels uv
+          python -m pip install --no-deps .ci-wheels/*.whl
           uv publish --token "$UV_PUBLISH_TOKEN"
       - name: Verify the version is actually on PyPI
         if: always()
@@ -86,3 +96,23 @@ jobs:
           print("NOT ON PYPI: %s %s - the publish step reported success but published nothing" % (pkg, want))
           sys.exit(1)
           PY
+      - name: Verify provenance exists for every uploaded file
+        # The step above proves the version exists; it never proves the security
+        # signal exists. 0.5.0 passed that check while every provenance URL
+        # returned 404. A check that cannot fail on the property you care about is
+        # not a check, so this one asks PyPI for the attestation itself.
+        #
+        # The decision logic lives in tools/check_pypi_provenance.py instead of an
+        # inline heredoc, so it can be unit tested without network: a fake fetch
+        # stands in for PyPI and the four outcomes (all present, one missing, none
+        # present, no files) are asserted in tests/test_check_pypi_provenance.py.
+        if: always()
+        env:
+          PKG: uibc-core
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ver="${TAG#v}"
+          if [ -z "$ver" ]; then
+            ver=$(python -c "import re;print(re.search(r'^version\s*=\s*\"([^\"]+)\"', open('pyproject.toml', encoding='utf-8').read(), re.M).group(1))")
+          fi
+          python tools/check_pypi_provenance.py --pkg "$PKG" --version "$ver"

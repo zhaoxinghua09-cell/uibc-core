@@ -1,0 +1,415 @@
+{
+  "about": "Answers produced by this repository's own runner over the committed corpus. A parity target, not a truth claim: if our runner is wrong, this table is wrong the same way. Divergence is reported per case with both reason sets.",
+  "produced_by": "tools/run_conformance.py --json (python 3.13.18)",
+  "corpus": {
+    "manifest": "conformance/MANIFEST.sha256",
+    "manifest_sha256": "18b58930232d84f384132d276206f6f411aa78f23c75f2c2c5449cedc62052ec"
+  },
+  "totals": {
+    "cases": 58,
+    "passed": 58,
+    "refused": 52
+  },
+  "digest": "f241eee6c0b2cabf2485432454943d2f07334ab3f9794767f12bbee12de0bbb6",
+  "cases": [
+    {
+      "id": "01",
+      "verdict": "INCONCLUSIVE",
+      "reported": []
+    },
+    {
+      "id": "02",
+      "verdict": "INCONCLUSIVE",
+      "reported": []
+    },
+    {
+      "id": "03",
+      "verdict": "INCONCLUSIVE",
+      "reported": []
+    },
+    {
+      "id": "04",
+      "verdict": "INCONCLUSIVE",
+      "reported": []
+    },
+    {
+      "id": "05",
+      "verdict": "INCONCLUSIVE",
+      "reported": []
+    },
+    {
+      "id": "06",
+      "verdict": "PASS",
+      "reported": []
+    },
+    {
+      "id": "07",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "08",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "09",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "10",
+      "verdict": "FAIL",
+      "reported": [
+        "S5"
+      ]
+    },
+    {
+      "id": "11",
+      "verdict": "FAIL",
+      "reported": [
+        "S1"
+      ]
+    },
+    {
+      "id": "12",
+      "verdict": "FAIL",
+      "reported": [
+        "S11"
+      ]
+    },
+    {
+      "id": "13",
+      "verdict": "FAIL",
+      "reported": [
+        "S12",
+        "S3"
+      ]
+    },
+    {
+      "id": "14",
+      "verdict": "FAIL",
+      "reported": [
+        "S2"
+      ]
+    },
+    {
+      "id": "15",
+      "verdict": "FAIL",
+      "reported": [
+        "S5"
+      ]
+    },
+    {
+      "id": "16",
+      "verdict": "FAIL",
+      "reported": [
+        "S12",
+        "S5"
+      ]
+    },
+    {
+      "id": "17",
+      "verdict": "FAIL",
+      "reported": [
+        "S6"
+      ]
+    },
+    {
+      "id": "18",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "19",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "20",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "21",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "22",
+      "verdict": "FAIL",
+      "reported": [
+        "S17"
+      ]
+    },
+    {
+      "id": "23",
+      "verdict": "FAIL",
+      "reported": [
+        "S17"
+      ]
+    },
+    {
+      "id": "24",
+      "verdict": "FAIL",
+      "reported": [
+        "S14"
+      ]
+    },
+    {
+      "id": "25",
+      "verdict": "FAIL",
+      "reported": [
+        "S14"
+      ]
+    },
+    {
+      "id": "26",
+      "verdict": "FAIL",
+      "reported": [
+        "S15"
+      ]
+    },
+    {
+      "id": "27",
+      "verdict": "FAIL",
+      "reported": [
+        "S15"
+      ]
+    },
+    {
+      "id": "28",
+      "verdict": "FAIL",
+      "reported": [
+        "S15"
+      ]
+    },
+    {
+      "id": "29",
+      "verdict": "FAIL",
+      "reported": [
+        "S15"
+      ]
+    },
+    {
+      "id": "30",
+      "verdict": "FAIL",
+      "reported": [
+        "S18"
+      ]
+    },
+    {
+      "id": "31",
+      "verdict": "FAIL",
+      "reported": [
+        "S18"
+      ]
+    },
+    {
+      "id": "32",
+      "verdict": "FAIL",
+      "reported": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "id": "33",
+      "verdict": "FAIL",
+      "reported": [
+        "S10"
+      ]
+    },
+    {
+      "id": "34",
+      "verdict": "FAIL",
+      "reported": [
+        "S8"
+      ]
+    },
+    {
+      "id": "35",
+      "verdict": "FAIL",
+      "reported": [
+        "S10"
+      ]
+    },
+    {
+      "id": "36",
+      "verdict": "FAIL",
+      "reported": [
+        "S6"
+      ]
+    },
+    {
+      "id": "37",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "38",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "39",
+      "verdict": "FAIL",
+      "reported": [
+        "S12"
+      ]
+    },
+    {
+      "id": "40",
+      "verdict": "FAIL",
+      "reported": [
+        "S12"
+      ]
+    },
+    {
+      "id": "41",
+      "verdict": "FAIL",
+      "reported": [
+        "S12"
+      ]
+    },
+    {
+      "id": "42",
+      "verdict": "FAIL",
+      "reported": [
+        "S12",
+        "S4"
+      ]
+    },
+    {
+      "id": "43",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "44",
+      "verdict": "FAIL",
+      "reported": [
+        "S12"
+      ]
+    },
+    {
+      "id": "45",
+      "verdict": "FAIL",
+      "reported": [
+        "S2"
+      ]
+    },
+    {
+      "id": "46",
+      "verdict": "FAIL",
+      "reported": [
+        "S3"
+      ]
+    },
+    {
+      "id": "47",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "48",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "49",
+      "verdict": "FAIL",
+      "reported": [
+        "S12",
+        "S5"
+      ]
+    },
+    {
+      "id": "50",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "51",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "52",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "53",
+      "verdict": "FAIL",
+      "reported": [
+        "S12"
+      ]
+    },
+    {
+      "id": "54",
+      "verdict": "FAIL",
+      "reported": [
+        "S4"
+      ]
+    },
+    {
+      "id": "55",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "56",
+      "verdict": "FAIL",
+      "reported": [
+        "S13"
+      ]
+    },
+    {
+      "id": "57",
+      "verdict": "FAIL",
+      "reported": [
+        "S17"
+      ]
+    },
+    {
+      "id": "58",
+      "verdict": "FAIL",
+      "reported": [
+        "S17"
+      ]
+    }
+  ]
+}

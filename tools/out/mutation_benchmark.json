@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at_utc": "2026-11-20T10:20:32Z",
+    "generated_at_utc": "2026-12-03T10:33:45Z",
     "verifier": "uibc-core verify()",
     "package": "mb-agent-001",
     "base_open": "PASS",
@@ -296,6 +296,7 @@
         "open": {
           "verdict": "FAIL",
           "failed_checks": [
+            "S1",
             "S4",
             "S12",
             "S7",
@@ -306,6 +307,7 @@
         "pinned": {
           "verdict": "FAIL",
           "failed_checks": [
+            "S1",
             "S4",
             "S12",
             "S7",
@@ -322,6 +324,7 @@
         "open": {
           "verdict": "FAIL",
           "failed_checks": [
+            "S1",
             "S12",
             "S7",
             "S8",
@@ -332,6 +335,7 @@
         "pinned": {
           "verdict": "FAIL",
           "failed_checks": [
+            "S1",
             "S12",
             "S7",
             "S8",

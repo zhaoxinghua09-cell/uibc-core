@@ -4,7 +4,7 @@
 
 > **万物互联，数智共生** — Everything Connected, Digital-Intelligence Symbiosis.
 
-UIBC Core reference implementation v0.3.0 — agent lifecycle evidence
+UIBC Core reference implementation v0.5.8 — agent lifecycle evidence
 packages and a verifier, with three-valued verdicts (PASS / FAIL /
 INCONCLUSIVE — an undecided check is never washed into a PASS) and
 public Ed25519 seals anyone can verify, with optional key pinning.
@@ -16,6 +16,13 @@ plus verification gates.
 > ⚠️ Status: PROPOSAL, not a formal standard. Verification results are
 > **scoped proofs**: PASS only means "no violation found within the observed
 > evidence boundary" — it does not claim absolute trust.
+
+## Get it, tell us things, contribute, report a vulnerability
+
+- **Get it**: `pip install uibc-core`, or `git clone` and `pip install -e .`.
+- **Feedback**: bugs, disagreements and reproducible differences go to [Issues](https://github.com/zhaoxinghua09-cell/uibc-core/issues) — searchable, linkable by URL, no client software required.
+- **Contribute**: the process is in [CONTRIBUTING.md](CONTRIBUTING.md) — branch, pull request, tests required, CI must be green. Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Roles and decisions: [GOVERNANCE.md](GOVERNANCE.md).
+- **Security**: do **not** open a public issue for a vulnerability. Follow [SECURITY.md](SECURITY.md); private vulnerability reporting is enabled on this repository and first reply is within five business days.
 
 ## 5-minute quickstart
 
@@ -86,6 +93,41 @@ Every verification report must state: `scope`, `limitations`, `checked`,
 `not_checked`. v0.2 explicitly does NOT check: asymmetric/third-party
 signatures (Ed25519, v0.3 target), lifecycle event signatures, external
 timestamp anchoring, behavior evaluation, memory faithfulness/continuity.
+
+## What each clause is judged on — and one command to re-check it
+
+`docs/CROSSWALK-*.md` maps regulatory and standard clauses to what this package
+actually carries: one row per clause, each with a state and a reason. Six sources:
+
+| file | source |
+|---|---|
+| `crosswalk/eu-mdr-2017-745.json` | EU MDR 2017/745, Annex I and Annex II |
+| `crosswalk/21cfr11.json` | 21 CFR Part 11 (verbatim from eCFR) |
+| `crosswalk/iec-62304-2006-a1.json` | IEC 62304:2006+A1 |
+| `crosswalk/iso-14971-2019.json` | ISO 14971:2019 |
+| `crosswalk/nist-sp800-53r5-au.json` | NIST SP 800-53 Rev. 5, AU family (verbatim from the PDF) |
+| `crosswalk/tool-contract.json` | this repository's own tool contract |
+
+```
+python tools/recheck.py
+```
+
+Re-runs every probe offline, compares each fresh result with
+`tools/out/crosswalk-<name>.json` byte for byte, and prints one row per file plus
+the total. Exit codes: `0` clean, `1` a row claimed more than its evidence
+(OVERCLAIM), `2` unreadable, `3` a result no longer reproduces the committed one.
+CI runs this same command, so the check a reader runs and the check the build runs
+are not two different things.
+
+`COVERED` needs a declared probe that passes. `PARTIAL` and `GAP` need a written
+reason stating what is *not* carried — a gap is a declaration, not a failure that
+was hidden. Currently **25 regulatory clauses = 15 PARTIAL / 8 GAP / 2 COVERED**,
+plus 4 tool-contract rows (3 COVERED / 1 GAP); the two carried clauses are 21 CFR
+11.70 and NIST AU-10, both on the same executed record-binding probe.
+
+**What this is not**: not a regulatory acceptance, not a certification, not a QMS.
+It states where a record layer ends and where the deploying organisation begins
+(retention policy, system validation, risk management, software lifecycle).
 
 ## Known boundaries (the honest list)
 

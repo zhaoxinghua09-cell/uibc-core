@@ -107,3 +107,61 @@ class TestDirtyFlagInThisTree(unittest.TestCase):
         with open(os.path.join(_REPO, "pyproject.toml"), encoding="utf-8") as f:
             m = re.search(r'^version\s*=\s*"([^"]+)"', f.read(), re.M)
         self.assertEqual(lgd_eval.tree_version(), m.group(1))
+
+
+@unittest.skipUnless(_has_git(), "needs git on PATH")
+class TestTheReportIsNotItsOwnDirtyFlag(unittest.TestCase):
+    """A run writes its own report. If that write counts as a modification, then
+    `git_dirty` is true on every clean tree and the flag carries no information.
+    Worse, it would make a genuinely edited tree look the same as a clean one."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="lgddirty-")
+        for d in ("tools/out", "fixtures"):
+            os.makedirs(os.path.join(self.tmp, d), exist_ok=True)
+        with open(os.path.join(self.tmp, "pyproject.toml"), "w", encoding="utf-8") as f:
+            f.write('version = "0.0.1"\n')
+        with open(os.path.join(self.tmp, "tools", "out", "lgd_eval_result.json"),
+                  "w", encoding="utf-8") as f:
+            f.write("{}\n")
+        with open(os.path.join(self.tmp, "tools", "out", "other.json"), "w",
+                  encoding="utf-8") as f:
+            f.write("{}\n")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e")
+        for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+            subprocess.run(["git", "-C", self.tmp] + cmd, check=True,
+                           capture_output=True, env=env, timeout=60)
+        self._orig_root = lgd_eval.ROOT
+        lgd_eval.ROOT = self.tmp
+        self.env = env
+
+    def tearDown(self):
+        lgd_eval.ROOT = self._orig_root
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _write_report(self):
+        with open(os.path.join(self.tmp, "tools", "out", "lgd_eval_result.json"),
+                  "w", encoding="utf-8") as f:
+            f.write('{"meta": {"provenance": {}}}\n')
+
+    def test_writing_the_report_leaves_the_tree_clean(self):
+        self._write_report()
+        sha, dirty, why = lgd_eval.git_state()
+        self.assertIsNotNone(sha)
+        self.assertFalse(dirty, "the report's own write was counted as an edit")
+
+    def test_an_edit_elsewhere_is_still_caught(self):
+        self._write_report()
+        with open(os.path.join(self.tmp, "tools", "out", "other.json"), "w",
+                  encoding="utf-8") as f:
+            f.write('{"changed": true}\n')
+        sha, dirty, why = lgd_eval.git_state()
+        self.assertTrue(dirty, "an edited file must still show up")
+
+    def test_an_edit_to_the_source_is_still_caught(self):
+        self._write_report()
+        with open(os.path.join(self.tmp, "tools", "lgd_eval.py"), "w", encoding="utf-8") as f:
+            f.write("# local edit\n")
+        sha, dirty, why = lgd_eval.git_state()
+        self.assertTrue(dirty, "an edited source file must still show up")

@@ -68,11 +68,18 @@ def _git(*args):
 
 def git_state():
     """(commit, dirty) or (None, reason). `dirty` matters more than it looks:
-    a version string is identical for a measured tree and for an edited one."""
+    a version string is identical for a measured tree and for an edited one.
+
+    The report this tool writes is excluded from its own dirty check. Without
+    that, every run would see the file it just wrote and report `dirty: true`
+    for a tree where the only change is the report -- a flag that is always on
+    says nothing.
+    """
     sha, why = _git("rev-parse", "HEAD")
     if sha is None:
         return None, None, why
-    porcelain, why = _git("status", "--porcelain", "--", ".")
+    porcelain, why = _git("status", "--porcelain", "--", ".",
+                          ":(exclude)tools/out/lgd_eval_result.json")
     if porcelain is None:
         return sha, None, why
     return sha, bool(porcelain.strip()), None

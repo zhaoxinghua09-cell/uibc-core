@@ -13,8 +13,10 @@
 用法： python tools/lgd_eval.py
 产出： tools/out/lgd_eval_result.json
 """
+import hashlib
 import json
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +36,73 @@ def packages(base):
             yield name, d
 
 
+def tree_version():
+    """The version this tree declares, read the way the release gate reads it.
+
+    No tomllib: the project still supports 3.10 and the `test (3.10)` job is a
+    real gate, so a 3.11-only import would turn a report into a CI failure.
+    """
+    import re
+    with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    if not m:
+        raise RuntimeError("no version line in pyproject.toml")
+    return m.group(1)
+
+
+def _git(*args):
+    """git may be absent (tarball, container without git). That is a reason,
+    not a value: a null commit must not read like a recorded one."""
+    try:
+        cp = subprocess.run(["git", "-C", ROOT, *args], capture_output=True,
+                            text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, "git could not be run: %s" % type(e).__name__
+    if cp.returncode != 0:
+        first = (cp.stderr or cp.stdout or "").strip().splitlines()
+        return None, "git %s exited %d: %s" % (args[0], cp.returncode,
+                                               first[0][:120] if first else "no output")
+    return cp.stdout.strip(), None
+
+
+def git_state():
+    """(commit, dirty) or (None, reason). `dirty` matters more than it looks:
+    a version string is identical for a measured tree and for an edited one."""
+    sha, why = _git("rev-parse", "HEAD")
+    if sha is None:
+        return None, None, why
+    porcelain, why = _git("status", "--porcelain", "--", ".")
+    if porcelain is None:
+        return sha, None, why
+    return sha, bool(porcelain.strip()), None
+
+
+def manifest_digests(base):
+    out = {}
+    for name, d in packages(base):
+        p = os.path.join(d, "manifest.json")
+        with open(p, "rb") as f:
+            out[name] = hashlib.sha256(f.read()).hexdigest()
+    return out
+
+
+def provenance(base):
+    sha, dirty, why = git_state()
+    prov = {"uibc_core_version": tree_version(),
+            "input_manifests_sha256": manifest_digests(base)}
+    if sha is None:
+        prov["git_commit"] = None
+        prov["git_dirty"] = None
+        prov["git_commit_reason"] = why
+    else:
+        prov["git_commit"] = sha
+        prov["git_dirty"] = dirty
+        if dirty is None:
+            prov["git_commit_reason"] = why
+    return prov
+
+
 def main():
     fx = os.path.join(ROOT, "fixtures")
     rows = []
@@ -50,6 +119,7 @@ def main():
 
     total = len(rows)
     agree = sum(1 for r in rows if r["agree"])
+    prov = provenance(fx)
     doc = {
         "meta": {
             "what_this_is": "two-implementation cross-check, NOT an organization-level "
@@ -58,6 +128,7 @@ def main():
                         "author; only the code paths are separate.利益隔离未成立。",
             "packages": total, "agree": agree,
             "agreement_rate": round(agree / total, 3) if total else None,
+            "provenance": prov,
         },
         "rows": rows,
     }
@@ -70,6 +141,13 @@ def main():
         mark = "==" if r["agree"] else "!!"
         print("%-28s %-14s %-14s %s" % (r["package"], r["uibc_core"], r["independent"], mark))
     print("\n一致 %d/%d" % (agree, total))
+    if prov["git_commit"]:
+        print("measured: uibc-core %s @ %s%s" % (
+            prov["uibc_core_version"], prov["git_commit"][:12],
+            " (dirty: the measured source is not that commit)" if prov["git_dirty"] else ""))
+    else:
+        print("measured: uibc-core %s @ no commit (%s)" % (
+            prov["uibc_core_version"], prov["git_commit_reason"]))
     print("RESULT_JSON=" + p)
 
 

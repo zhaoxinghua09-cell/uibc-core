@@ -24,7 +24,7 @@
 | S15 | 锚定事件解析与根重算（本项目自定） | 无 | — |
 | S16 | 时间戳协议本体；「须覆盖本包链头」的判定自定 | 草案明文规定 | RFC 3161 |
 | S17 | 收据与摘要 | 草案明文规定 | draft-marques-asqav-compliance-receipts-01 |
-| S18 | 摘要须可解析 | 草案明文规定 | draft-marques-asqav-compliance-receipts-01 §4.2.4 |
+| S18 | 摘要须可解析 | 草案明文规定 | draft-marques-asqav-compliance-receipts-01 §4.2.2 |
 | S19 | 新鲜度只能由外部状态判定，签名不蕴含时间顺序；高水位记忆机制为本项目自定。机制并不新：draft-chang-delta1-settlement-00 §7.2/§12.4 已要求序号单调、拒绝重放；draft-maintainer-1f916-agent-record 用 checkpoint 加见证方；RFC 9162 的 STH 管的是日志侧。本项目做的是把这条放进离线验包器，作为可选的验证器侧状态，并给出三值裁决口径 | 思想来源（非直接规定） | draft-bailey-scitt-agent-session-receipt |
 
 注：依据类别按「草案或 RFC 明文规定」「思想来源」「本项目自定」三分；标为本项目自定的四项，其 citation 字段为空字符串，论文中不得补写条款号。

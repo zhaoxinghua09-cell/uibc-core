@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-06T22:52:02Z",
- "tree_sha256": "92ae5b2fbf51b7ecdd84a57ddb73801137e6a126e1a989f5221a8251552fcace",
+ "generated_at": "2026-12-06T22:52:26Z",
+ "tree_sha256": "72c4c8a441b50aecd450facd5efaf3d3fc6c84f095f225552fd89c5ab6506cd7",
  "files_hashed": 3785,
- "content_sha256": "90b5299c86c94d0cccad2bdee4614baf95f36d68b0909b08cc108fd7084e8da9",
+ "content_sha256": "60258d721f027ec9cf2a050064c6e2372ec48f1ebaa04c06ad795e288c18db6c",
  "content_files": 3785,
- "content_lf_sha256": "cfc3978c94b4dd40b2e1cacb68eda63505243805762f6d8063ad6ef653e65f9a",
+ "content_lf_sha256": "f44d571235c688996fef98157ed11ee6a10be71898598462a1efc7e221ab26fe",
  "delivery": "commit",
  "commit": {
-  "sha": "f940f9e3d353f186ea492b99dbc6d10f1b529430",
-  "tree": "5c5db2a623da7dbf651ae4abbfaae086f01e85bb"
+  "sha": "ff28bd716b95f2d2b6a9609996aefb13954d9be4",
+  "tree": "c5860120866b81145baa16f2729b1d2f24ac5457"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "eac56e39a267a1ec00af6504fb0b0115d81935bd038da7c293ed1a4a7218a133",
+  "sha256": "fb15e5a5ee4e55ba8c13312870f6b1e8d11bd09b1405e43c09e653e13999eb5d",
   "entries": 3785
  },
  "digest_excludes": [
@@ -109,7 +109,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -124,7 +124,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -139,9 +139,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.5,
+   "seconds": 1.6,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.20s"
+   "tail": "41 passed in 1.21s"
   }
  ],
  "ok": true

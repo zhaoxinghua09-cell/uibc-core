@@ -2936,6 +2936,7 @@ tests/test_did.py
 tests/test_did_bid.py
 tests/test_did_cn.py
 tests/test_did_cn_live_form.py
+tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_peer.py
 tests/test_did_web_hardening.py
@@ -3045,6 +3046,7 @@ tests/test_outsider_bundle.py
 tests/test_outsider_entry.py
 tests/test_outsider_loop.py
 tests/test_outsider_rerun.py
+tests/test_outsider_seal_preflight.py
 tests/test_outward_receipt.py
 tests/test_own_corpus_measure.py
 tests/test_packet_chain.py

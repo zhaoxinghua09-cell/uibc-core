@@ -61,6 +61,58 @@ GENERATED = {"docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md",
              "docs/outsider-rerun-receipt.json.ots"}
 OTS = os.path.join(HERE, "docs", "outsider-rerun-receipt.json.ots")
 
+# The one tracked artefact a test run legitimately rewrites, because its
+# `meta.generated_at_utc` is the clock. `tests/conftest.py` hands it back at the
+# end of a session - but a session that is killed never reaches that line, and a
+# seal taken over the rewritten file publishes a receipt for a tree nobody has.
+# That happened once (main went red on f06c859d); this is the guard against it.
+VOLATILE = ("tools/out/mutation_benchmark.json",)
+
+
+def dirty_volatile(root=HERE):
+    """The volatile artefacts whose bytes on disk differ from HEAD.
+
+    Only meaningful where there is a `.git`: an unpacked archive already carries
+    the bytes of exactly one commit, so there is nothing to compare against and
+    nothing to protect. Outside a repository this returns [] rather than
+    pretending it checked.
+    """
+    if not os.path.isdir(os.path.join(root, ".git")):
+        return []
+    dirty = []
+    for rel in VOLATILE:
+        try:
+            head = subprocess.run(["git", "-C", root, "show", "HEAD:" + rel],
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            continue          # no git, or the file is not tracked: not our call to make
+        try:
+            with open(os.path.join(root, rel.replace("/", os.sep)), "rb") as f:
+                disk = f.read()
+        except OSError:
+            disk = None
+        if disk != head:
+            dirty.append(rel)
+    return dirty
+
+
+def seal_preflight(root=HERE):
+    """Refuse to seal a checkout that already disagrees with its own HEAD."""
+    dirty = dirty_volatile(root)
+    if not dirty:
+        return 0
+    print("REFUSED TO SEAL: this checkout already differs from HEAD in")
+    for rel in dirty:
+        print(f"  {rel}")
+    print("")
+    print("A killed test run leaves that file rewritten; tests/conftest.py only hands it")
+    print("back when the session finishes. Sealing now would publish a receipt for a tree")
+    print("that exists only on this disk, and it would fail --check for the next reader.")
+    print("")
+    print("HOW TO FIX: `git checkout -- <file>` (or re-extract the archive), then seal again.")
+    return 3
+
 IGNORE = (".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
           "build", "*.egg-info",
           "node_modules", ".venv", "venv", "htmlcov", ".tox", ".nox",
@@ -1118,6 +1170,9 @@ def main():
             head = (rev.stdout or "").strip()
         rc = check_seal_lag(head=head)
     elif args.run:
+        rc = seal_preflight()
+        if rc != 0:
+            return rc
         out = run()
         rc = write_receipt(out["digest"], out["files"], out["results"],
                            content=out["content_digest"], content_files=out["content_files"],

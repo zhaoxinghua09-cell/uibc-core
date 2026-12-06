@@ -29,6 +29,7 @@ import base64
 import json
 import ipaddress
 import re
+import socket
 import urllib.parse
 import urllib.request
 
@@ -269,10 +270,10 @@ def assert_public_host(url):
       resolver talk to a service on the caller's own machine;
     * `localhost` and `*.local` names are refused by name, since they resolve
       to the same place without looking like an address;
-    * domain names are *not* additionally DNS-resolved here. Resolution would
-      add a network round trip and a time-of-check/time-of-use gap that this
-      layer cannot close, so DNS-rebinding is not solved by this function.
-      Saying so is better than a check that reads stronger than it is.
+    * domain names are *not* DNS-resolved here: this function judges the name as
+      written, so it stays offline and a test does not depend on a resolver.
+      The name is resolved in `_refuse_if_not_global`, which runs on the path
+      that is about to open a socket.
     """
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https":
@@ -311,6 +312,44 @@ def enforce_size(content_length, body):
         raise DIDError("did:web document exceeds the %d-byte cap" % MAX_DOCUMENT_BYTES)
 
 
+def _refuse_if_not_global(host):
+    """Resolve ``host`` and refuse it unless every address it answers with is public.
+
+    ``assert_public_host`` judges the *name*: it cannot see that
+    ``evil.example`` resolves to ``127.0.0.1``. This is the second chance, and it
+    is deliberately split out rather than folded into ``assert_public_host``:
+
+    * it is only called on the path that is about to open a socket, so the
+      purely syntactic tests stay offline and deterministic;
+    * a name that does not resolve is refused rather than allowed through --
+      "we could not look" is not "it is fine".
+
+    What this does *not* claim: the connection itself resolves the name again,
+    so a record that changes between this call and the connect (DNS rebinding)
+    is not caught here. Narrowing the gap to one syscall is the honest limit of
+    a check at this layer; closing it needs the connected peer address, which
+    belongs to the transport.
+    """
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except socket.gaierror as exc:
+        raise DIDError("did:web host %r does not resolve: %s" % (host, exc)) from None
+    if not infos:
+        raise DIDError("did:web host %r resolves to nothing" % host)
+    for info in infos:
+        text = str(info[4][0]).split("%")[0]
+        try:
+            address = ipaddress.ip_address(text)
+        except ValueError:
+            raise DIDError("did:web host %r resolved to %r, which is not an address"
+                           % (host, text)) from None
+        if (address.is_loopback or address.is_private or address.is_link_local
+                or address.is_multicast or address.is_reserved
+                or address.is_unspecified or not address.is_global):
+            raise DIDError("did:web host %r resolves to the non-public address %s"
+                           % (host, address))
+
+
 class _NoDowngradeRedirect(urllib.request.HTTPRedirectHandler):
     """Follow redirects only when they stay on https and stay public.
 
@@ -333,11 +372,13 @@ class _NoDowngradeRedirect(urllib.request.HTTPRedirectHandler):
         if not target.lower().startswith("https://"):
             raise DIDError("did:web redirect to %r refused: not https" % target)
         assert_public_host(target)
+        _refuse_if_not_global(urllib.parse.urlsplit(target).hostname or "")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _fetch_json(url, timeout):
     assert_public_host(url)
+    _refuse_if_not_global(urllib.parse.urlsplit(url).hostname or "")
     request = urllib.request.Request(url, headers={
         "Accept": "application/did+ld+json, application/json",
         "User-Agent": "uibc-core-did/0.1",

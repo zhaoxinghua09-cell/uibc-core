@@ -4,7 +4,22 @@
     "boundary": "both implementations live in the same repository and share an author; only the code paths are separate.利益隔离未成立。",
     "packages": 8,
     "agree": 8,
-    "agreement_rate": 1.0
+    "agreement_rate": 1.0,
+    "provenance": {
+      "uibc_core_version": "0.5.8",
+      "input_manifests_sha256": {
+        "clean.uibc": "c0af050edcf048e2d693e6e253587cad6db903a0825a97485e7051698d8aae54",
+        "deleted.uibc": "dc4209b8423167c37571c8f2152376fafd75abab3e7f20f6c370908b538b9900",
+        "duplicated.uibc": "bb607a99b748fd05a683445215bf5d6f84c1e4e3ff846237a204a2f086424c3d",
+        "malicious-keyswap.uibc": "8b556f60e68de04397dfa4afec995e50fa473b5d793c67f0885ae4286499375b",
+        "malicious.uibc": "88361582b471c76199904d8534b26fe72c073948e1dd0eb10383098d9e42c4a5",
+        "migrated.uibc": "e62b0b95fa70d60734ba51d427cd183e9effdc83ccc9e8f31a44f46cd765dafb",
+        "reordered.uibc": "b86703d594ecddecd3c45dc865955f39b35e156ff0d6ddef5f3d1cf466f171c5",
+        "tampered.uibc": "a6da042e266799cd21409d11d33a729f0480b837879a1e1d4f224dde9a91a8dd"
+      },
+      "git_commit": "b406e42eb8d06b616a64e25c00db386d1ddd9240",
+      "git_dirty": false
+    }
   },
   "rows": [
     {
@@ -16,7 +31,9 @@
         "S6:INCONCLUSIVE"
       ],
       "b_detail": [
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -32,7 +49,9 @@
       "b_detail": [
         "V4:FAIL",
         "V5:INCONCLUSIVE",
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -41,12 +60,15 @@
       "independent": "FAIL",
       "agree": true,
       "a_detail": [
+        "S12:FAIL",
         "S5:FAIL",
         "S6:INCONCLUSIVE"
       ],
       "b_detail": [
         "V5:FAIL",
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -58,7 +80,9 @@
         "S6:INCONCLUSIVE"
       ],
       "b_detail": [
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -70,7 +94,9 @@
         "S6:INCONCLUSIVE"
       ],
       "b_detail": [
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -84,7 +110,9 @@
       ],
       "b_detail": [
         "V5:FAIL",
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -98,7 +126,9 @@
       ],
       "b_detail": [
         "V3:FAIL",
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     },
     {
@@ -114,7 +144,9 @@
       "b_detail": [
         "V4:FAIL",
         "V5:INCONCLUSIVE",
-        "V6:INCONCLUSIVE"
+        "V6:INCONCLUSIVE",
+        "V8:INCONCLUSIVE",
+        "V9:INCONCLUSIVE"
       ]
     }
   ]

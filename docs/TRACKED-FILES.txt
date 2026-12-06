@@ -1179,6 +1179,7 @@ docs/DECISION-DESCRIPTION-RECONCILE.md
 docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DECISION-MANIFEST-RECONCILE.md
+docs/DECISION-PKG-IDENTITY-RECONCILE.md
 docs/DECISION-PKG-MEMBERS-RECONCILE.md
 docs/DECISION-PKG-PREFIX-RECONCILE.md
 docs/DECISION-SIDECAR-PREFIX-RECONCILE.md
@@ -2142,6 +2143,7 @@ tests/test_date_fields.py
 tests/test_decision_description_reconcile.py
 tests/test_decision_kernel_smt.py
 tests/test_decision_manifest_reconcile.py
+tests/test_decision_pkg_identity_reconcile.py
 tests/test_decision_pkg_members_reconcile.py
 tests/test_decision_pkg_prefix_reconcile.py
 tests/test_decision_receipt.py
@@ -2400,6 +2402,14 @@ tools/_mini_cose.py
 tools/accel_benchmark.py
 tools/admit_package.py
 tools/aep_to_uibc.py
+tools/aer1-verify/README.md
+tools/aer1-verify/aer1_chain.py
+tools/aer1-verify/aer1_extra7.py
+tools/aer1-verify/aer1_idanchor.py
+tools/aer1-verify/aer1_merkle.py
+tools/aer1-verify/aer1_misc.py
+tools/aer1-verify/aer1_verify.py
+tools/aer1-verify/aer1_verify_v2.py
 tools/aer1_corpus_matrix.py
 tools/aer1_crosswalk.py
 tools/aer1_interop_demo.py
@@ -2436,6 +2446,7 @@ tools/audit_coverage_uncovered_reconcile.py
 tools/audit_date_fields.py
 tools/audit_decision_description_reconcile.py
 tools/audit_decision_manifest_reconcile.py
+tools/audit_decision_pkg_identity_reconcile.py
 tools/audit_decision_pkg_members_reconcile.py
 tools/audit_decision_pkg_prefix_reconcile.py
 tools/audit_decision_sidecar_prefix_reconcile.py
@@ -2823,6 +2834,7 @@ uibc_core/coverage_uncovered_reconcile.py
 uibc_core/date_fields.py
 uibc_core/decision_description_reconcile.py
 uibc_core/decision_manifest_reconcile.py
+uibc_core/decision_pkg_identity_reconcile.py
 uibc_core/decision_pkg_members_reconcile.py
 uibc_core/decision_pkg_prefix_reconcile.py
 uibc_core/decision_sidecar_prefix_reconcile.py

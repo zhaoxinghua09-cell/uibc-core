@@ -1,0 +1,61 @@
+{
+  "builds": [
+    "/tmp/repro-build/b1",
+    "/tmp/repro-build/b2"
+  ],
+  "rows": [
+    {
+      "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+      "present_in_all": true,
+      "sha256": [
+        "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47",
+        "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47"
+      ],
+      "identical": true
+    },
+    {
+      "artefact": "uibc_core-0.5.9.tar.gz",
+      "present_in_all": true,
+      "sha256": [
+        "bbc6f7ac9033031fbde35766f9abefbcf3ccce3d515e01a0a9c7d5c40f3a841e",
+        "853381bd5dfd90cf2886a991c9639bf56d79b596d4e6acf852ceec1b1c27b82b"
+      ],
+      "identical": false,
+      "cause": "tar-member-metadata",
+      "detail": "844 of 4333 members carry the building checkout's own timestamp, not a pinned one (e.g. uibc_core-0.5.9: ['(1796564180, 493, 1234, 1234)', '(1796564301, 493, 1234, 1234)']); gzip header mtimes ['2026-12-06T13:36:20Z', '2026-12-06T13:38:21Z']. The file bytes are identical - what moves is the timestamp written into each archive header."
+    }
+  ],
+  "verdict": "REPRODUCIBLE",
+  "verdict_raw": "NOT_REPRODUCIBLE",
+  "after_pinning_clocks": [
+    {
+      "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+      "present_in_all": true,
+      "sha256": [
+        "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47",
+        "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47"
+      ],
+      "identical": true
+    },
+    {
+      "artefact": "uibc_core-0.5.9.tar.gz",
+      "present_in_all": true,
+      "sha256": [
+        "193d13a2554e384a0f94d5a8ad97920cfd0eeb7d15ae7da7d328313b4e52be21",
+        "193d13a2554e384a0f94d5a8ad97920cfd0eeb7d15ae7da7d328313b4e52be21"
+      ],
+      "identical": true
+    }
+  ],
+  "pinned_sample_sha256": {
+    "uibc_core-0.5.9-py3-none-any.whl": "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47",
+    "uibc_core-0.5.9.tar.gz": "193d13a2554e384a0f94d5a8ad97920cfd0eeb7d15ae7da7d328313b4e52be21"
+  },
+  "built": "2026-12-06",
+  "env_pins": {
+    "SOURCE_DATE_EPOCH": "0",
+    "PYTHONHASHSEED": "0",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  }
+}

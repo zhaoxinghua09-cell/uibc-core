@@ -217,13 +217,39 @@
       "checked": true,
       "reproduce": "python3 tools/identity_witness.py --spec docs/identity-witness-spec.json",
       "why": "their key-to-repository binding is CA-signed and can be wrong; ours cannot be wrong"
+    },
+    {
+      "axis": "rebuild the same bytes",
+      "ours": {
+        "claim": "as built: no. wheel identical (354,855 B) but sdist leaks 844 member mtimes + gzip header; pinning them makes both builds byte-identical",
+        "ref": {
+          "file": "docs/repro-build.json",
+          "pointer": "verdict_raw"
+        },
+        "checked": true,
+        "resolved": "NOT_REPRODUCIBLE",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "no competitor reading: we did not build sigstore/c2pa/in-toto from source",
+        "ref": null,
+        "checked": false,
+        "resolved": null,
+        "problem": "no pointer: this claim is quoted, not looked up"
+      },
+      "leader": "no-comparison",
+      "shown": "no-comparison",
+      "checked": false,
+      "reproduce": "python3 tools/repro_build.py --source . --builds 2 --normalize --write",
+      "why": "the wheel pip installs was already reproducible; the sdist was not, for timestamp reasons only"
     }
   ],
   "counts": {
     "theirs": 5,
     "UNVERIFIED-COMPARISON": 1,
     "tie": 1,
-    "ours": 1
+    "ours": 1,
+    "no-comparison": 1
   },
   "problems": [],
   "all_checked": false

@@ -12,15 +12,17 @@ Each row is looked up in the file it came from when this page is built. A row co
 | one changed byte, six mutants | 6 of 6 rejected | sigstore 6 of 6 rejected | tie | yes |
 | refuses with the network gone | refuses offline | sigstore cannot judge offline (TUFError) | ours | yes |
 | identity witness | publisher not verified; owner is a declared string | identity field is load-bearing (wrong repo fails) | theirs | yes |
+| rebuild the same bytes | as built: no. wheel identical (354,855 B) but sdist leaks 844 member mtimes + gzip header; pinning them makes both builds byte-identical | no competitor reading: we did not build sigstore/c2pa/in-toto from source | no-comparison | no |
 
 ## The tally
 
 - **ours**: 1
 - **theirs**: 5
 - **tie**: 1
+- **no-comparison**: 1
 - **UNVERIFIED-COMPARISON**: 1
 
-Tally as a map, not a score - ahead-of-us 5, ahead-of-them 1, tie 1, unverified 1.
+Tally as a map, not a score - ahead-of-us 5, ahead-of-them 1, tie 1, unverified 1, no-second-reading 1.
 
 Rows marked `no` are quoted from a reading that is not in this repository (a competitor's release page, a machine we do not own). They are shown so the gap is visible, and they are not counted as wins.
 
@@ -46,6 +48,7 @@ One axis: `offline refusal`. On a machine with no network our verifier still say
 - `one changed byte, six mutants` - python3 tools/tamper_matrix.py --artifact <file> --verify <cmd> --write   (per ecosystem; compare: docs/TAMPER-ACROSS-ECOSYSTEMS.md)
 - `refuses with the network gone` - python3 tools/offline_probe.py --spec docs/offline-refusal-spec.json
 - `identity witness` - python3 tools/identity_witness.py --spec docs/identity-witness-spec.json
+- `rebuild the same bytes` - python3 tools/repro_build.py --source . --builds 2 --normalize --write
 
 ## What this page does not say
 

@@ -425,3 +425,59 @@ def test_a_commit_receipt_that_names_no_commit_is_refused(tool, tmp_path, monkey
     out = capsys.readouterr().out
     assert rc == 1
     assert "names no commit" in out
+
+
+def _seal_repo(path):
+    """A repo with three commits, so HEAD, HEAD^ and HEAD~2 all exist."""
+    import subprocess
+    import shutil
+    if not shutil.which("git"):
+        pytest.skip("git is not installed here")
+    path.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=str(path), check=True)
+    for key, value in (("user.name", "t"), ("user.email", "t@t")):
+        subprocess.run(["git", "config", key, value], cwd=str(path), check=True)
+    shas = []
+    for i in range(3):
+        (pathlib.Path(path) / "f.txt").write_text(str(i), encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=str(path), check=True)
+        subprocess.run(["git", "commit", "-qm", f"c{i}"], cwd=str(path), check=True)
+        shas.append(subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(path),
+                                   capture_output=True, text=True, encoding="utf-8").stdout.strip())
+    return shas
+
+
+def _write_receipt_naming(root, sha):
+    docs = pathlib.Path(root) / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    (docs / "outsider-rerun-receipt.json").write_text(
+        json.dumps({"delivery": "commit", "commit": {"sha": sha, "tree": None}}), encoding="utf-8")
+
+
+def test_seal_lag_passes_at_head_and_at_head_parent(tool, tmp_path, monkeypatch, capsys):
+    shas = _seal_repo(tmp_path / "seal1")
+    monkeypatch.setattr(tool, "HERE", str(tmp_path / "seal1"))
+    _write_receipt_naming(tmp_path / "seal1", shas[2])
+    assert tool.check_seal_lag() == 0
+    _write_receipt_naming(tmp_path / "seal1", shas[1])
+    assert tool.check_seal_lag() == 0
+    capsys.readouterr()
+
+
+def test_seal_lag_refuses_a_receipt_two_commits_behind(tool, tmp_path, monkeypatch, capsys):
+    shas = _seal_repo(tmp_path / "seal2")
+    monkeypatch.setattr(tool, "HERE", str(tmp_path / "seal2"))
+    _write_receipt_naming(tmp_path / "seal2", shas[0])
+    rc = tool.check_seal_lag()
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "SEAL LAG" in out and shas[0][:12] in out
+
+
+def test_seal_lag_is_absent_not_wrong_without_history(tool, tmp_path, monkeypatch, capsys):
+    here = tmp_path / "norepo"
+    here.mkdir()
+    _write_receipt_naming(here, "a" * 40)
+    monkeypatch.setattr(tool, "HERE", str(here))
+    assert tool.check_seal_lag() == 0
+    assert "no history" in capsys.readouterr().out

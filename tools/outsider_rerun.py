@@ -720,6 +720,54 @@ def check_commit(receipt):
     return 0
 
 
+def check_seal_lag(named=None, head=None, parent=None):
+    """Is the receipt sealed at the commit that carries it, or at its parent?
+
+    The two-pass rule (--all, commit, --all, commit) is real but it lived only in
+    the documentation, so forgetting it produced a receipt that described an older
+    tree while every comparison still passed - measured twice on 2026-12-07.
+
+    This is the reminder that can fail: the receipt must name HEAD (sealed before
+    the commit that carries it existed, then carried by it) or HEAD's parent (the
+    same thing one commit later). Anything older means somebody edited a document
+    after the last seal, or resealed and then kept committing generated files.
+    """
+    receipt_path = os.path.join(HERE, "docs", "outsider-rerun-receipt.json")
+    if not os.path.exists(receipt_path):
+        print("FAIL no receipt; run --run first")
+        return 1
+    receipt = json.load(open(receipt_path, encoding="utf-8"))
+    if named is None:
+        named = (receipt.get("commit") or {}).get("sha")
+    if head is None:
+        here = head_commit(HERE)
+        if not here:
+            print("seal-lag: this tree has no history to check against (not a clone)")
+            return 0
+        head = here[0]
+    if parent is None:
+        out = subprocess.run(["git", "rev-parse", f"{head}^"], cwd=HERE, capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=60)
+        parent = (out.stdout or "").strip() if out.returncode == 0 else None
+    if not named:
+        print("FAIL the receipt names no commit, so it cannot be said to describe this one")
+        print("\nVERDICT: SEAL LAG UNKNOWN")
+        return 1
+    if named == head:
+        print(f"seal-lag: receipt names HEAD ({head[:12]}) - sealed before its carrier existed")
+        return 0
+    if parent and named == parent:
+        print(f"seal-lag: receipt names HEAD^ ({named[:12]}), HEAD is {head[:12]} - one commit later, as designed")
+        return 0
+    print(f"FAIL the receipt names {named[:12]}; HEAD is {head[:12]} and HEAD^ is "
+          f"{(parent or 'none')[:12]}")
+    print("  something was generated or edited after the last seal, or a reseal was committed")
+    print("  together with further generated output. Run tools/rebuild.py --all, commit, then")
+    print("  --all again and commit the reseal on its own.")
+    print("\nVERDICT: SEAL LAG")
+    return 1
+
+
 def check(verify_timestamp=True):
     if not os.path.exists(RECEIPT):
         print("FAIL no receipt; run --run first")
@@ -1016,6 +1064,11 @@ def main():
                     help="verify docs/TRACKED-FILES.txt against the tree and against git ls-files")
     ap.add_argument("--stamp", action="store_true",
                     help="submit the receipt to the OpenTimestamps calendars (writes .ots)")
+    ap.add_argument("--seal-check", action="store_true",
+                    help="is the receipt sealed at HEAD or at HEAD^?")
+    ap.add_argument("--as", dest="as_rev", default=None,
+                    help="with --seal-check: judge as if HEAD were this revision "
+                         "(exists so CI can show the check failing)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     if args.inventory_write:
@@ -1026,6 +1079,20 @@ def main():
         rc = check_inventory()
     elif args.stamp:
         rc = stamp_receipt()
+    elif args.seal_check:
+        head = parent = None
+        if args.as_rev:
+            rev = subprocess.run(["git", "rev-parse", args.as_rev], cwd=HERE, capture_output=True,
+                                 text=True, encoding="utf-8", errors="replace", timeout=60)
+            par = subprocess.run(["git", "rev-parse", f"{args.as_rev}^"], cwd=HERE,
+                                 capture_output=True, text=True, encoding="utf-8",
+                                 errors="replace", timeout=60)
+            if rev.returncode != 0:
+                print(f"FAIL --as {args.as_rev} does not resolve here")
+                return 2
+            head = (rev.stdout or "").strip()
+            parent = (par.stdout or "").strip() if par.returncode == 0 else None
+        rc = check_seal_lag(head=head, parent=parent)
     elif args.run:
         out = run()
         rc = write_receipt(out["digest"], out["files"], out["results"],

@@ -66,6 +66,21 @@ jobs:
           cp /tmp/index.bak docs/EVIDENCE-INDEX.md
           python tools/rebuild.py --check
 
+      - name: The receipt is sealed at the commit that carries it
+        # The two-pass rule: --all, commit, --all again, commit the reseal on its
+        # own. In prose it was forgotten twice on 2026-12-07; here it can fail.
+        run: python tools/outsider_rerun.py --seal-check
+
+      - name: And that check can fail
+        # Same shape as the step above it: judge as if HEAD were two commits back,
+        # where a receipt naming HEAD^ is a seal lag, and require the refusal.
+        run: |
+          if python tools/outsider_rerun.py --seal-check --as HEAD~2; then
+            echo "seal-lag check passed where it should have refused" >&2
+            exit 1
+          fi
+          echo "refused, as it should"
+
   lint:
     runs-on: ubuntu-latest
     steps:

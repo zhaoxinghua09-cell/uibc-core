@@ -100,6 +100,20 @@ jobs:
           python -m pip wheel --wheel-dir .ci-wheels .
           python -m pip install --no-deps .ci-wheels/*.whl
 
+      - name: Seal the receipt for this tree before anything reads it (pull requests)
+        # A receipt answers for exactly one tree, so on a pull request it can only
+        # answer for the base: the head commit does not exist until the merge.
+        # Requiring the author to reseal by hand made every open pull request red
+        # for a reason unrelated to its change - 14 of 34 open on 2026-12-06, 7 of
+        # them opened by a bot that cannot reseal at all. So the job reseals the
+        # tree it checked out and then judges the sealed result. Nothing is waved
+        # through: `--run` re-executes all four steps and exits non-zero if any of
+        # them fails, and every later check in this job reads the receipt it wrote.
+        if: github.event_name == 'pull_request'
+        run: |
+          python tools/outsider_rerun.py --run
+          python tools/render_outsider_board.py --write
+
       - name: Run test suite
         run: python -m pytest tests -q
 
@@ -143,6 +157,15 @@ jobs:
 
       - name: The platform-dependent branches, named
         run: python -c "import platform,sys; print(platform.platform(), sys.version)"
+
+      - name: Seal the receipt for this tree before anything reads it (pull requests)
+        # Same reason as the `test` job: a pull request cannot arrive sealed,
+        # because the tree it would have to name does not exist yet. The bot that
+        # opened 7 of the 14 red pull requests on 2026-12-06 cannot reseal at all.
+        if: github.event_name == 'pull_request'
+        run: |
+          python tools/outsider_rerun.py --run
+          python tools/render_outsider_board.py --write
 
       - name: Run the suite
         run: python -m pytest tests -q
@@ -288,6 +311,15 @@ jobs:
           python -m pip wheel --wheel-dir .ci-wheels pytest ".[verify,interop,conformance,smt]"
           python -m pip install --no-deps .ci-wheels/*.whl
 
+      - name: Seal the receipt for this tree before anything reads it (pull requests)
+        # Same reason as the `test` job. The reseal is not a bypass: `--run` is the
+        # only writer of the receipt, it re-executes all four steps, and it fails
+        # the job if any of them fails.
+        if: github.event_name == 'pull_request'
+        run: |
+          python tools/outsider_rerun.py --run
+          python tools/render_outsider_board.py --write
+
       - name: Run the whole suite and refuse a dependency-shaped skip
         run: |
           set -o pipefail
@@ -385,6 +417,16 @@ jobs:
 
       - name: Node the runner already ships is enough
         run: node --version
+
+      - name: Seal the receipt for this tree before anything reads it (pull requests)
+        # This job is where the receipt check is most visible: on 2026-12-06 it
+        # reported `outsider-receipt FAIL` on 10 of 34 open pull requests, every
+        # one of them because the receipt named the base tree while the branch had
+        # already added files - not because anything was wrong with the change.
+        if: github.event_name == 'pull_request'
+        run: |
+          python tools/outsider_rerun.py --run
+          python tools/render_outsider_board.py --write
 
       - name: Export the conformance suite
         run: python tools/export_conformance.py

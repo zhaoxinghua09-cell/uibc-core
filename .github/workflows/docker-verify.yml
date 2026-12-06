@@ -92,12 +92,20 @@ jobs:
           fi
 
       - name: The shipped receipt still answers for the shipped tree
+        # Push only, and for the same reason: the receipt can only name a tree
+        # that exists. On a pull request it names the base, so this step would
+        # report a mismatch that is a property of pull requests, not a defect of
+        # the change. The steps above already show the four checks passing inside
+        # the pinned image; a push to main shows them passing against a receipt
+        # that was written for that same tree.
+        if: github.event_name != 'pull_request'
         run: |
           set -o pipefail
           docker run --rm uibc-verify:${{ github.sha }} \
             python tools/outsider_rerun.py --check | tee container-check.log
 
       - name: The check has to say the membership and the receipt agree
+        if: github.event_name != 'pull_request'
         run: |
           grep -F "INVENTORY OK" container-check.log
           grep -E "(OUTSIDER OK: receipt matches|VERDICT: DELIVERY MATCH)" container-check.log

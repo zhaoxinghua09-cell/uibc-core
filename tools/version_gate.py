@@ -74,9 +74,12 @@ def _locked_refs(wf_dir: pathlib.Path) -> set[str]:
     return out
 
 
-def pin_problems() -> list[str]:
+def pin_problems(root: str | None = None, workflows: str | None = None) -> list[str]:
     """Every `uses:` must be pinned — either a full 40-character commit SHA, or a
     readable ref that `.github/workflows/actions.lock` records a commit for.
+
+    `root` and `workflows` exist so a test can hand it a throw-away tree: the rule
+    needs to be provable without editing this repository's own workflows.
 
     A floating tag (@v4, release/v1) not covered by the lockfile runs whatever that
     ref points at today, with this repository's token, and nothing reviews the move.
@@ -86,9 +89,11 @@ def pin_problems() -> list[str]:
     import re as _re
 
     bad: list[str] = []
-    wf_dir = None
-    probe = ROOT
+    wf_dir = pathlib.Path(workflows) if workflows else None
+    probe = pathlib.Path(root) if root else ROOT
     for _ in range(4):
+        if wf_dir is not None:
+            break
         cand = probe / ".github" / "workflows"
         if cand.is_dir():
             wf_dir = cand
@@ -105,6 +110,13 @@ def pin_problems() -> list[str]:
     via_lock = 0
     for p in wf_files:
         for lineno, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            # A pin checker fooled by prose is a pin checker that will one day sign
+            # off on an unpinned action. Measured 2026-12-07: a comment reading
+            # "the same extra the `test` job uses: without `asn1crypto` …" was
+            # parsed as `uses: without`, and the gate failed on a correctly pinned
+            # file. Comments are not YAML.
+            if line.lstrip().startswith("#"):
+                continue
             m = pat.search(line)
             if not m:
                 continue

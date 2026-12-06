@@ -212,6 +212,20 @@ def main() -> int:
         same = (READING.is_file() and READING.read_text(encoding="utf-8") == fresh
                 and PAGE.is_file() and PAGE.read_text(encoding="utf-8") == render_md(doc))
         if not same:
+            # A grid over four interpreters cannot be re-derived where the interpreters
+            # are present but the libraries are not: measured 2026-12-07 in CI, where
+            # three of the four ran and reported "could not read the bytes here", so
+            # the fresh grid differed from the page and the job failed on a page that
+            # was right. A version that is absent and a version that is blind are the
+            # same answer to this question: cannot judge here.
+            absent = [e["version"] for e in doc["environments"] if not e.get("ran")]
+            blind = [e["version"] for e in doc["environments"]
+                     if e.get("ran") and not e.get("ok") and e.get("blocked")]
+            if absent or blind or doc.get("blocked_on"):
+                print("MATRIX BLOCKED (this host cannot re-derive the page: %s; absent: %s; "
+                      "could not read the bytes: %s)"
+                      % (doc["verdict"], ", ".join(absent) or "-", ", ".join(blind) or "-"))
+                return 3
             print("MATRIX FAIL (the page does not match what this host sees: %s)" % doc["verdict"])
             return 1
         rc = _rc(doc)

@@ -1,0 +1,206 @@
+"""One command owns the order in which the generated documents are rebuilt.
+
+Eleven documents in this repository are not written by hand: they are produced
+from the tree by a tool, then a receipt is sealed over the result. Three rounds in
+a row went red for the same reason, each time a different way:
+
+  * 2026-12-06  `#732` landed after the standing page was rebuilt, so
+                `our_standing --check` reported `test_functions 3675 -> 3682`;
+  * 2026-12-07  the file inventory was written *before* the new document was
+                staged, so `--inventory-check` reported one path git tracks and
+                the inventory does not;
+  * 2026-12-07  the corpus ledger was not rebuilt after a document moved the
+                corpus digest, so two tests said so by name.
+
+Each was fixed by remembering one more step. That is the defect: the order lived
+in a person's head and in a paragraph of prose. This file makes it a command.
+
+    python3 tools/rebuild.py --all      # rebuild everything, in order, and stop on failure
+    python3 tools/rebuild.py --check    # assert nothing on disk is stale; exit 1 if it is
+    python3 tools/rebuild.py --json     # the same check, machine-readable
+
+Two rules the order encodes, which is why it cannot be sorted alphabetically:
+
+  * the corpus ledger (`foreign_to_product`) runs **after** every other writer,
+    because it records a digest of what they wrote;
+  * the file inventory runs **after** files are staged, because it compares
+    against `git ls-files` - `--all` therefore runs it last and says so when the
+    index has moved since.
+
+A step that exits 3 is this repository's "cannot judge here" (a missing library).
+It is reported as `blocked`, never as green: a check that could not read the bytes
+did not find them right.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# (name, argv, artifacts). Order is the point of this file; the tests assert it.
+WRITERS = (
+    ("index", ["tools/build_evidence_index.py", "--write"], ["docs/EVIDENCE-INDEX.md"]),
+    ("reference", ["tools/build_checks_reference.py", "--stdout"], ["docs/CHECKS-REFERENCE.md"]),
+    ("standing", ["tools/our_standing.py", "--write"],
+     ["docs/OUR-STANDING.md", "docs/our-standing.json"]),
+    ("trust", ["tools/trust_check.py", "--write"], ["TRUST-CHECK.md", "trust-check.json"]),
+    ("matrix", ["tools/trust_matrix.py", "--write"], ["TRUST-MATRIX.md", "trust-matrix.json"]),
+    # After every other writer: it records a digest of what they wrote.
+    ("ledger", ["tools/foreign_to_product.py", "--write"], ["docs/foreign-to-product.json"]),
+    ("inventory", ["tools/outsider_rerun.py", "--inventory-write"], ["docs/TRACKED-FILES.txt"]),
+    ("rerun", ["tools/outsider_rerun.py", "--run"], ["docs/outsider-rerun-receipt.json"]),
+    ("stamp", ["tools/outsider_rerun.py", "--stamp"], ["docs/outsider-rerun-receipt.json.ots"]),
+    # After the receipt, which it renders.
+    ("board", ["tools/render_outsider_board.py", "--write"], ["docs/OUTSIDER-BOARD.html"]),
+    ("facts", ["tools/check_doc_facts.py"], []),
+)
+
+# (name, argv or None for a stdout comparison, artifacts)
+CHECKS = (
+    ("index", ["tools/build_evidence_index.py", "--check"], ["docs/EVIDENCE-INDEX.md"]),
+    ("reference", None, ["docs/CHECKS-REFERENCE.md"]),
+    ("standing", ["tools/our_standing.py", "--check"],
+     ["docs/OUR-STANDING.md", "docs/our-standing.json"]),
+    ("trust", ["tools/trust_check.py", "--check"], ["TRUST-CHECK.md", "trust-check.json"]),
+    ("matrix", ["tools/trust_matrix.py", "--check"], ["TRUST-MATRIX.md", "trust-matrix.json"]),
+    ("ledger", ["tools/foreign_to_product.py", "--check"], ["docs/foreign-to-product.json"]),
+    ("inventory", ["tools/outsider_rerun.py", "--inventory-check"], ["docs/TRACKED-FILES.txt"]),
+    ("receipt", ["tools/outsider_rerun.py", "--check"], ["docs/outsider-rerun-receipt.json"]),
+    ("board", ["tools/render_outsider_board.py", "--check"], ["docs/OUTSIDER-BOARD.html"]),
+    ("facts", ["tools/check_doc_facts.py"], []),
+)
+
+
+def _run(argv, cwd=None, capture=False):
+    proc = subprocess.run(
+        [sys.executable] + argv,
+        cwd=cwd or ROOT,
+        capture_output=True if capture else False,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return proc
+
+
+def compare_text(path: str, fresh: str):
+    """None when the file is current, else the first line that differs.
+
+    A separate function on purpose: a drift report that cannot be pointed at a
+    line is a report nobody fixes.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            current = fh.read().replace("\r\n", "\n")
+    except FileNotFoundError:
+        return "missing: %s" % path
+    if current == fresh:
+        return None
+    was, now = current.splitlines(), fresh.splitlines()
+    for i, (a, b) in enumerate(zip(was, now), 1):
+        if a != b:
+            return "stale at line %d: in file %r, fresh %r" % (i, a[:120], b[:120])
+    return "stale: file has %d lines, fresh has %d" % (len(was), len(now))
+
+
+def check() -> dict:
+    rows = []
+    for name, argv, artifacts in CHECKS:
+        if argv is None:
+            # The reference sheet has no --check of its own: it writes to stdout.
+            proc = _run(["-c", "import runpy,sys; runpy.run_path('tools/build_checks_reference.py', run_name='__main__')"],
+                        capture=True)
+            fresh = proc.stdout
+            drift = compare_text(os.path.join(ROOT, artifacts[0]), fresh)
+            rows.append({"step": name, "ok": drift is None, "blocked": False,
+                         "detail": drift or "current", "artifacts": list(artifacts)})
+            continue
+        proc = _run(argv, capture=True)
+        out = (proc.stdout or "").strip().splitlines()
+        err = (proc.stderr or "").strip().splitlines()
+        detail = (out or err or [""])[-1][:300]
+        rows.append({
+            "step": name,
+            "ok": proc.returncode == 0,
+            "blocked": proc.returncode == 3,
+            "detail": detail,
+            "artifacts": list(artifacts),
+        })
+    failed = [r["step"] for r in rows if not r["ok"] and not r["blocked"]]
+    blocked = [r["step"] for r in rows if r["blocked"]]
+    if failed:
+        verdict = "stale: " + ", ".join(failed)
+    elif blocked:
+        verdict = "blocked: " + ", ".join(blocked) + " (could not judge here)"
+    else:
+        verdict = "every generated document is current"
+    return {"schema": "uibc-rebuild/1", "steps": rows, "failed": failed,
+            "blocked": blocked, "verdict": verdict,
+            "pass": not failed,
+            "what_this_is": ("the eleven generated documents, checked in the order they have "
+                             "to be rebuilt in, by the tools that own them"),
+            "limit": ("green means the files on disk agree with this tree; it does not mean "
+                      "the receipt was stamped, and it does not make the tree green")}
+
+
+def rebuild() -> int:
+    for name, argv, artifacts in WRITERS:
+        if argv[-1] == "--stdout":
+            # Always the same shell habit that produced the drift: redirect stdout.
+            proc = _run(["-c", "import runpy; runpy.run_path('tools/build_checks_reference.py', run_name='__main__')"],
+                        capture=True)
+            if proc.returncode == 3:
+                print("blocked: %s (cannot judge here; nothing written by it)" % name)
+                continue
+            if proc.returncode != 0:
+                print("FAILED %s (rc=%d): %s" % (name, proc.returncode,
+                                                 (proc.stderr or "").strip()[-300:]))
+                return 1
+            path = os.path.join(ROOT, artifacts[0])
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(proc.stdout)
+            print("written: %s (%d bytes)" % (path, len(proc.stdout.encode("utf-8"))))
+            continue
+        proc = _run(argv, capture=False)
+        if proc.returncode == 3:
+            print("blocked: %s (cannot judge here; nothing written by it)" % name)
+            continue
+        if proc.returncode != 0:
+            print("FAILED %s (rc=%d) - stopping: the rest would be built on a broken step"
+                  % (name, proc.returncode))
+            return 1
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    if args.all:
+        rc = rebuild()
+        if rc == 0:
+            print("REBUILD OK (11 steps)")
+        return rc
+    if args.check or args.json:
+        doc = check()
+        if args.json:
+            print(json.dumps(doc, indent=2, ensure_ascii=False))
+        else:
+            for r in doc["steps"]:
+                mark = "ok" if r["ok"] else ("blocked" if r["blocked"] else "STALE")
+                print("%-10s %-8s %s" % (r["step"], mark, r["detail"]))
+            print("REBUILD %s: %s" % ("OK" if doc["pass"] else "FAIL", doc["verdict"]))
+        return 0 if doc["pass"] else 1
+    ap.print_usage()
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,79 @@
+# Eleven documents, one order, and the peers who already had this gate
+
+## The three reds that were the same red
+
+| date | red | the one line that was missing |
+|---|---|---|
+| 2026-12-06 | `trust-chain` ×4 | the standing page was rebuilt **before** the merge that moved its numbers (`test_functions 3675 → 3682`) |
+| 2026-12-07 | `second-implementation` | the file inventory was written **before** the new document was staged |
+| 2026-12-07 | `test`, `test-with-extras`, `sdist-self-check` | the corpus ledger was not rebuilt after a document moved the digest it records |
+
+Each was fixed by remembering one more step, and each fix left the next one possible.
+The defect is not the three misses: it is that the order lived in prose.
+
+## The command
+
+```
+python3 tools/rebuild.py --all      # rebuild all eleven, in order, stop on failure
+python3 tools/rebuild.py --check    # assert nothing is stale; exit 1 and name the line
+```
+
+Two rules the order encodes, which is why it is not alphabetical:
+
+- the corpus ledger (`foreign_to_product`) runs **after** every other writer, because
+  it records a digest of what they wrote;
+- the file inventory runs **after** files are staged, because it compares against
+  `git ls-files`.
+
+A step that exits 3 is this repository's "cannot judge here" (a missing library, a
+host that has one of four interpreters). It is printed as `blocked`, and a blocked
+step is not green: a check that could not read the bytes did not find them right.
+
+`--check` names the line, not just the file:
+
+```
+stale at line 3: in file '…3692 个用例…', fresh '…3682 个用例…'
+```
+
+## What the peers do
+
+Measured 2026-12-07 by fetching every workflow file in each repository's
+`.github/workflows` and searching for a job that fails when a build changes tracked
+files (`git diff --exit-code`, `git diff-index --quiet`, `git status --porcelain`,
+`go generate`/`make generate`/`make codegen` followed by a diff).
+
+| repository | workflows scanned | with such a guard | the line |
+|---|---|---|---|
+| action-state-group/agent-action-capsule | 19 | **5** | `git status --porcelain` ×4, `git diff --exit-code` ×1 |
+| sigstore/rekor | 9 | 2 | `Ensure no files were modified as a result of the build` → `git diff-index --quiet HEAD --` |
+| aquasecurity/trivy | 21 | 2 | `git status --porcelain` |
+| sigstore/cosign | 17 | 0 | — |
+| slsa-framework/slsa-verifier | 14 | 0 | — |
+| in-toto/in-toto | 3 | 0 | — |
+| **this repository, before today** | 21 | **0** | — |
+| **this repository, after today** | 22 | **1** (`generated-in-sync`) | `python tools/rebuild.py --check` |
+
+The nearest peer holds this gate in five workflows; this repository held none, and
+three rounds of red are what its absence costs. That is the whole finding.
+
+Two honest qualifications, because a table like this invites overclaiming:
+
+- the peer's `git status --porcelain` is **broader** than ours — it also catches an
+  untracked file nobody declared — and **less specific**: it says "something
+  changed", never which document, at which line, or which tool owns it. Our gate
+  regenerates the eleven documents with the tools that produce them and compares
+  content; when it fails it names the line.
+- counting workflows is a proxy for a practice, not proof that any particular gate
+  has ever fired. What is proven for ours is the step beside it: the job breaks one
+  line of `docs/EVIDENCE-INDEX.md`, requires `rebuild.py --check` to fail, restores
+  the file and requires it to pass. A gate nobody has seen fail is decoration.
+
+## What this tool does not do
+
+- It does not make the tree green. Three tests remain red on this branch (the two
+  version-claim tests and one receipt-ordering test), and `trusted-verify` remains
+  red for the reason in `docs/PR-CI-FIRST-READING.md`.
+- It does not decide the order for a new document. A twelfth generated file has to
+  be added to both `WRITERS` and `CHECKS`, and the order test will then hold it.
+- It does not touch the OTS anchor. `--stamp` seals a fresh pending proof; turning
+  that into a Bitcoin-attested one is still a separate, daily, network job.

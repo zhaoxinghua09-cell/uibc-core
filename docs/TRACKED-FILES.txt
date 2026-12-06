@@ -1308,6 +1308,7 @@ docs/READINGS-TABLE.md
 docs/READOUT.md
 docs/REASON-COVERAGE.md
 docs/REASON-LOCATOR.md
+docs/REBUILD-ORDER.md
 docs/RECEIPT-FORMAT.md
 docs/RECEIPT-ONLY.md
 docs/REFS-DIRECT.md
@@ -3075,6 +3076,7 @@ tests/test_readme_version_claim.py
 tests/test_readout.py
 tests/test_reason_coverage.py
 tests/test_reason_locator.py
+tests/test_rebuild.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_only.py
 tests/test_receipt_view.py
@@ -3192,6 +3194,7 @@ tests/test_verify_js.py
 tests/test_verify_rekor_inclusion.py
 tests/test_verify_report.py
 tests/test_version_floor.py
+tests/test_version_gate_pins.py
 tests/test_vocabulary.py
 tests/test_witnesses.py
 tests/test_zambo_interop.py
@@ -3556,6 +3559,7 @@ tools/push_safe.py
 tools/pypi_provenance.py
 tools/quote_audit.py
 tools/readings_table.py
+tools/rebuild.py
 tools/recheck.py
 tools/record_arrival.py
 tools/redteam_robustness.py

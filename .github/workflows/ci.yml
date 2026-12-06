@@ -18,6 +18,54 @@ jobs:
   # these three could fail. ruff runs over the whole tree with E9+F only - the
   # rules that find bugs, not the ones that argue about layout - and the tree was
   # cleaned to zero before this job was added, so it starts green and stays green.
+  # 2026-12-07: eleven documents in this repository are generated, and three rounds
+  # went red in a row for the same reason, each time a different one - a standing
+  # page rebuilt before the merge that moved its numbers, a file inventory written
+  # before the file was staged, a corpus ledger not rebuilt after a document moved
+  # the digest it records. Every one was fixed by remembering one more step, which is
+  # the defect: the order lived in prose. tools/rebuild.py owns the order now, and
+  # this job is what refuses a stale or hand-edited copy of any of them.
+  generated-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `--inventory-check` compares against `git ls-files`, and the receipt
+          # names files from history rather than from one snapshot.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install what the generators import
+        # The same extra the `test` job uses: without `asn1crypto` the evidence index
+        # reports INDEX BLOCKED, which this job records as "could not judge" rather
+        # than green - so installing it is what makes the step mean anything.
+        run: |
+          python -m pip wheel --wheel-dir .ci-wheels pytest ".[verify]"
+          python -m pip install --no-deps .ci-wheels/*.whl
+
+      - name: No generated document is stale
+        run: python tools/rebuild.py --check
+
+      - name: And that check can fail
+        # A check nobody has seen fail is a decoration. Break one generated line in a
+        # throw-away copy of the file, require the tool to name it, then put it back.
+        run: |
+          cp docs/EVIDENCE-INDEX.md /tmp/index.bak
+          python - <<'PY'
+          import pathlib
+          p = pathlib.Path("docs/EVIDENCE-INDEX.md")
+          lines = p.read_text(encoding="utf-8").splitlines(True)
+          lines[0] = lines[0].replace("#", "# ", 1) if "#" in lines[0] else "x" + lines[0]
+          p.write_text("".join(lines), encoding="utf-8")
+          PY
+          ! python tools/rebuild.py --check
+          cp /tmp/index.bak docs/EVIDENCE-INDEX.md
+          python tools/rebuild.py --check
+
   lint:
     runs-on: ubuntu-latest
     steps:

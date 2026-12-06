@@ -1175,9 +1175,9 @@ docs/D3-BRACKET.md
 docs/DASHBOARD.svg
 docs/DATE-FIELD-EXCEPTIONS.json
 docs/DATE-FIELDS.md
-docs/DECISION-MANIFEST-RECONCILE.md
 docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
+docs/DECISION-MANIFEST-RECONCILE.md
 docs/DELEGATION.md
 docs/DIAGNOSTICS.md
 docs/DID-LANDSCAPE.md
@@ -1202,6 +1202,7 @@ docs/FIRST-ANCHOR.md
 docs/FORGERY-ENVELOPE.md
 docs/GATE-RESULTS.md
 docs/GROUNDS.md
+docs/GROUP-SEMANTICS-RECONCILE.md
 docs/ID-SPACES.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
@@ -2133,8 +2134,8 @@ tests/test_crosscheck_sigstore.py
 tests/test_crosswalk_probe.py
 tests/test_dashboard.py
 tests/test_date_fields.py
-tests/test_decision_manifest_reconcile.py
 tests/test_decision_kernel_smt.py
+tests/test_decision_manifest_reconcile.py
 tests/test_decision_receipt.py
 tests/test_decision_vectors.py
 tests/test_delegation.py
@@ -2185,6 +2186,7 @@ tests/test_gateway_transform.py
 tests/test_gh_api_redirect.py
 tests/test_grounds.py
 tests/test_grounds_page.py
+tests/test_group_semantics_reconcile.py
 tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
@@ -2409,13 +2411,12 @@ tools/attest_frozen_release.py
 tools/audit_ambient.py
 tools/audit_answer_schema.py
 tools/audit_basis_registry_reconcile.py
-tools/audit_decision_manifest_reconcile.py
 tools/audit_case_description_reconcile.py
 tools/audit_case_digest.py
-tools/audit_corpus_case_directory_reconcile.py
 tools/audit_claims_receipts.py
 tools/audit_cli_exit.py
 tools/audit_code_list_normalize.py
+tools/audit_corpus_case_directory_reconcile.py
 tools/audit_coverage_list_normalize.py
 tools/audit_coverage_manifest_reconcile.py
 tools/audit_coverage_sources.py
@@ -2423,7 +2424,9 @@ tools/audit_coverage_title_reconcile.py
 tools/audit_coverage_totals_reconcile.py
 tools/audit_coverage_uncovered_reconcile.py
 tools/audit_date_fields.py
+tools/audit_decision_manifest_reconcile.py
 tools/audit_expected_reconcile.py
+tools/audit_group_semantics_reconcile.py
 tools/audit_id_spaces.py
 tools/audit_manifest_expect_reconcile.py
 tools/audit_manifest_expectation_reconcile.py
@@ -2815,6 +2818,7 @@ uibc_core/expected_reconcile.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py
+uibc_core/group_semantics_reconcile.py
 uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py

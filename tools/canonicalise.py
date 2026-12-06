@@ -20,7 +20,6 @@ Exit 0 when every artefact is canonical and the second pass is a no-op,
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import pathlib
 import shutil

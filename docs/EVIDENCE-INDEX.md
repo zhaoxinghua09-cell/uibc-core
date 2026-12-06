@@ -14,8 +14,8 @@
 | S4 | evidence integrity | 是 | 36 | 3 | 55 |
 | S5 | evidence root | 是 | 15 | 3 | 39 |
 | S6 | seal signature | 是 | 29 | 1 | 44 |
-| S7 | evidence index metadata | 否 | 10 | 1 | 21 |
-| S8 | package checkpoint head | 否 | 13 | 2 | 35 |
+| S7 | evidence index metadata | 否 | 10 | 1 | 22 |
+| S8 | package checkpoint head | 否 | 13 | 2 | 36 |
 | S9 | head pinned out-of-band | 否 | 15 | 1 | 45 |
 | S10 | attestation closure declared | 否 | 6 | 2 | 15 |
 | S11 | strict serialization | 是 | 7 | 1 | 26 |

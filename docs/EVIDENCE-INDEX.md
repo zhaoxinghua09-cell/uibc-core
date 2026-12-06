@@ -2,31 +2,31 @@
 
 每条检查对应到：验证器里的定义、覆盖它的测试、指向它的红队攻击、以及提到它的文档。**重新生成即可复核**，不会随记忆漂移。
 
-**测试套件：2941 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
+**测试套件：3177 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
 
 
 | 检查 | 名称 | 出厂包是否走到 | 测试 | 红队 | 文档 |
 |---|---|---|---|---|---|
-| S0 | verifier robustness | 否 | 5 | 0 | 14 |
-| S1 | package structure | 是 | 23 | 1 | 39 |
-| S2 | identity consistency | 是 | 11 | 1 | 23 |
+| S0 | verifier robustness | 否 | 7 | 0 | 14 |
+| S1 | package structure | 是 | 34 | 1 | 39 |
+| S2 | identity consistency | 是 | 23 | 1 | 24 |
 | S3 | lifecycle state machine + semantics | 是 | 13 | 1 | 23 |
-| S4 | evidence integrity | 是 | 26 | 3 | 47 |
+| S4 | evidence integrity | 是 | 33 | 3 | 52 |
 | S5 | evidence root | 是 | 14 | 3 | 37 |
 | S6 | seal signature | 是 | 28 | 1 | 43 |
 | S7 | evidence index metadata | 否 | 7 | 1 | 20 |
 | S8 | package checkpoint head | 否 | 9 | 2 | 32 |
-| S9 | head pinned out-of-band | 否 | 12 | 1 | 43 |
+| S9 | head pinned out-of-band | 否 | 14 | 1 | 45 |
 | S10 | attestation closure declared | 否 | 6 | 2 | 13 |
 | S11 | strict serialization | 是 | 7 | 1 | 23 |
 | S12 | timestamp and identifier strictness | 是 | 13 | 2 | 23 |
 | S13 | merkle inclusion proofs | 否 | 10 | 4 | 16 |
 | S14 | strict base64 | 否 | 5 | 2 | 10 |
 | S15 | anchor event resolution | 否 | 7 | 4 | 15 |
-| S16 | external timestamp (RFC 3161) | 否 | 11 | 4 | 28 |
+| S16 | external timestamp (RFC 3161) | 否 | 11 | 4 | 29 |
 | S17 | linear receipt chain | 否 | 7 | 2 | 20 |
 | S18 | policy artefact resolution | 否 | 9 | 2 | 19 |
-| S19 | freshness state | 否 | 7 | 1 | 20 |
+| S19 | freshness state | 否 | 8 | 1 | 22 |
 
 出厂包判定：`INCONCLUSIVE`，走到 8/20 项（未签名的包停在 S6，后面不越过去）。
 

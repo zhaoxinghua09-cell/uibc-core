@@ -1,0 +1,25 @@
+{
+  "dist": "/tmp/out6",
+  "write": true,
+  "rows": [
+    {
+      "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+      "bytes": 354855,
+      "sha256_before": "a4ba2d71eac24ce0ada17927acd366e4008fd4fcc74734cb5c9c7fc5cfcdfd47",
+      "sha256_after": "4d4ffd272e4aa3ecfa6061aab78f579d0b2d971a1e1948e880274921dda79920",
+      "changed": true,
+      "sha256_second_pass": "4d4ffd272e4aa3ecfa6061aab78f579d0b2d971a1e1948e880274921dda79920",
+      "idempotent": true
+    },
+    {
+      "artefact": "uibc_core-0.5.9.tar.gz",
+      "bytes": 6171587,
+      "sha256_before": "99b5d42222510f2a558c05adbe757cd218dcc71392edc7c323a660d3a6009922",
+      "sha256_after": "7368c7b059fa0e1f375c3d31deedff0ed4668df4922aa84886f211efed529cca",
+      "changed": true,
+      "sha256_second_pass": "7368c7b059fa0e1f375c3d31deedff0ed4668df4922aa84886f211efed529cca",
+      "idempotent": true
+    }
+  ],
+  "all_idempotent": true
+}

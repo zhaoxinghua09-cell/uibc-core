@@ -10,6 +10,7 @@
 ## Order
 
 1. build: python -m build --outdir <dist>  (both files must appear above)
+1b. canonicalise: python3 tools/canonicalise.py --dist <dist> --write  (pins CRs, zip create_system/permissions, member timestamps, gzip header; running it twice changes nothing - see docs/CANONICALISE.md)
 2. judge locally: python3 tools/release_assets.py --dist <dist>  -> must say installable
 3. sign: generate a PEP 740 attestation for each uploaded file (needs the signing identity). Measured 2026-12-04: sigstore and c2pa-python attest every file on PyPI; we and in-toto attest none - see docs/PYPI-PROVENANCE.md
 4. publish to PyPI: twine upload <dist>/*  (this is the step that makes pip honest)

@@ -32,7 +32,7 @@ def project_version() -> str:
     return m.group(1)
 
 
-def plan(dist: pathlib.Path, tag: str, version: str) -> dict:
+def plan(dist: pathlib.Path, tag: str, version: str, require_canonical: bool = False) -> dict:
     names = sorted(p.name for p in dist.iterdir() if p.is_file()) if dist.is_dir() else []
     wheels = [n for n in names if n.endswith(".whl")]
     sdists = [n for n in names if n.endswith(".tar.gz")]
@@ -46,6 +46,21 @@ def plan(dist: pathlib.Path, tag: str, version: str) -> dict:
             blockers.append("%s does not carry version %s" % (n, version))
     if tag != "v" + version:
         blockers.append("tag %s is not v%s" % (tag, version))
+    if require_canonical:
+        try:
+            import canonicalise
+            reading = canonicalise.canonicalise(dist, write=False)
+        except Exception as exc:  # noqa: BLE001 - any failure here is a blocker, not a crash
+            blockers.append("could not canonicalise-check the dist: %s" % exc)
+        else:
+            for row in reading["rows"]:
+                if not row["idempotent"]:
+                    blockers.append("%s changes again on a second pass - not idempotent" % row["artefact"])
+                if row["changed"]:
+                    blockers.append("%s is not canonical yet (sha %s -> %s); run "
+                                    "tools/canonicalise.py --write" % (
+                                        row["artefact"], row["sha256_before"][:16],
+                                        row["sha256_after"][:16]))
     return {
         "schema": "uibc-publish-plan/1",
         "version": version,
@@ -56,6 +71,9 @@ def plan(dist: pathlib.Path, tag: str, version: str) -> dict:
         "ready": not blockers,
         "steps": [
             "1. build: python -m build --outdir <dist>  (both files must appear above)",
+            "1b. canonicalise: python3 tools/canonicalise.py --dist <dist> --write  "
+            "(pins CRs, zip create_system/permissions, member timestamps, gzip header; "
+            "running it twice changes nothing - see docs/CANONICALISE.md)",
             "2. judge locally: python3 tools/release_assets.py --dist <dist>  -> must say installable",
             "3. sign: generate a PEP 740 attestation for each uploaded file (needs the signing identity). Measured 2026-12-04: sigstore and c2pa-python attest every file on PyPI; we and in-toto attest none - see docs/PYPI-PROVENANCE.md",
             "4. publish to PyPI: twine upload <dist>/*  (this is the step that makes pip honest)",
@@ -100,12 +118,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dist", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--require-canonical", action="store_true",
+                    help="block unless every artefact is canonical and the step is idempotent")
     args = ap.parse_args(argv)
     dist = pathlib.Path(args.dist)
     if not dist.is_dir():
         print("no dist directory at %s - cannot judge (exit 3)" % dist)
         return 3
-    p = plan(dist, args.tag, project_version())
+    p = plan(dist, args.tag, project_version(), args.require_canonical)
     text = render(p)
     print(text)
     if args.write:

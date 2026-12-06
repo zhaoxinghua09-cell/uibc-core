@@ -2995,6 +2995,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_lgd_eval_provenance.py
 tests/test_mail_channel.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py

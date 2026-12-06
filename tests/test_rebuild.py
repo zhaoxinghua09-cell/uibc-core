@@ -115,3 +115,15 @@ def test_ci_actually_runs_the_check():
     assert "python tools/rebuild.py --check" in text
     # And the step that proves the check can fail has to stay beside it.
     assert "And that check can fail" in text
+
+def test_the_test_matrix_lets_every_leg_report():
+    """Measured 2026-12-07: one failing interpreter cancelled the other three legs.
+
+    A cancelled leg is not a passing leg and not a failing one, but in the run
+    summary it reads like an infrastructure hiccup. `fail-fast: false` turns
+    "cancelled" back into a verdict, and `trust-chain` already did this.
+    """
+    ci = (pathlib.Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml")
+    text = ci.read_text(encoding="utf-8")
+    assert "fail-fast: false" in text, "the test matrix still cancels its other legs"
+    assert text.count("fail-fast: false") >= 2, "only one matrix job opts out of fail-fast"

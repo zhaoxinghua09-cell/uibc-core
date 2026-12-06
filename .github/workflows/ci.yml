@@ -136,6 +136,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # fail-fast: false - measured on 2026-12-07: when 3.11 failed at 21:10:34,
+      # GitHub cancelled 3.10, 3.12 and 3.13 eighteen seconds later, inside their
+      # "Run test suite" step. The run then reported three legs as cancelled, which
+      # reads like an infrastructure hiccup and is actually a policy: one failing
+      # interpreter decides that nobody gets to know about the other three.
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:

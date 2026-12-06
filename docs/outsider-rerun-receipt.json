@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-06T04:47:34Z",
+ "generated_at": "2026-12-06T05:14:11Z",
  "tree_sha256": "af4b076861fbe8450a4eeac88dc6e9a5c930b829fe972bbec94bdd734f2a9340",
- "files_hashed": 2876,
+ "files_hashed": 2871,
  "content_sha256": "111708802cb55d229b3db5095b7d7477631d87ab08fab7a195edd4aa64603e46",
- "content_files": 2876,
+ "content_files": 2871,
  "content_lf_sha256": "fd90ba7ba124e90700d5253ffc82b549d25575c64850f94c4ebfc5ceb31d9aca",
- "delivery": "worktree",
+ "delivery": "archive",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
   "sha256": "ed7a7b8956c80942792169fd25794a6b8dbb0e4c5545a4b65dafd7ef9a39c366",
@@ -254,7 +254,7 @@
    "pypdf==5.9.0",
    "pypdfium2==5.6.0",
    "pyperclip==1.11.0",
-   "pytest==9.2.0",
+   "pytest==8.4.2",
    "python-dateutil==4.0.0",
    "python-discovery==1.9.5",
    "python-docx==1.2.0",
@@ -330,7 +330,7 @@
    "youtube-transcript-api==1.0.3",
    "zhdate==0.1"
   ],
-  "distributions_sha256": "bb6e9073987186fce143315fe893639a072a99ba89eb0a0ff083a7f9bdef6c31",
+  "distributions_sha256": "8f44371f6b123d2a7ef5390f25a27b333d27be82cd125e475f89b1869e7dcd25",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -387,9 +387,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.8,
+   "seconds": 2.2,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.21s"
+   "tail": "41 passed in 1.49s"
   }
  ],
  "ok": true

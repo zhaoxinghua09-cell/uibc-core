@@ -54,15 +54,59 @@ jobs:
         run: python -m build
 
       - name: Generate artifact attestation (build provenance)
+        # Narrowed from "dist/*" on 2026-12-04. dist/ is committed to the
+        # repository, so it also holds artifacts from earlier releases
+        # (uibc-core-0.2.1.zip among them). Attesting "dist/*" therefore signed a
+        # build-provenance statement for bytes this run did not build: the claim
+        # "this workflow produced this artifact from this commit" was false for
+        # them, and it was the widest claim in the file. What this run produces is
+        # the wheel and the sdist for the version in pyproject.toml, nothing else.
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: "dist/*"
+          subject-path: "dist/uibc_core-*"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
+
+      # Generating an attestation and never reading it back leaves one question
+      # untested: can a consumer verify it? That is exactly the command the
+      # outsider invite tells people to run, so the pipeline runs it first. A
+      # green run here means the sentence "verify it with gh attestation verify"
+      # has been executed at least once by the side that wrote it.
+      - name: Read the attestation back the way a consumer would
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          # Same set the attestation step signs. Verifying a wider set than was
+          # attested would pass on older dist/ files that carry their own
+          # attestations from earlier runs, which hides whether this run's own
+          # artifacts are readable back.
+          subjects=(dist/uibc_core-*)
+          if [ ${#subjects[@]} -lt 2 ]; then
+            echo "::error::expected at least a wheel and an sdist, found ${#subjects[@]}"
+            exit 1
+          fi
+          for f in "${subjects[@]}"; do
+            for attempt in 1 2 3 4 5; do
+              if gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"; then
+                echo "verified: $f"
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "::error::a consumer cannot verify the attestation for $f"
+                exit 1
+              fi
+              # A just-created attestation can be briefly unreadable; that is a
+              # propagation delay, not a pass. Retrying is what tells them apart.
+              echo "verify attempt $attempt failed for $f; retrying in 10s"
+              sleep 10
+            done
+          done
 
   # The outsider is told to download one file: the pinned conformance archive.
   # Provenance for it is a different claim from provenance for a wheel — this
@@ -89,3 +133,24 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: "conformance/uibc-conformance-0.7.0.zip"
+
+      # The outsider is told to download this one file and verify it. If this
+      # step never runs, that instruction is untested on our side.
+      - name: Read the attestation back the way a consumer would
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          f=conformance/uibc-conformance-0.7.0.zip
+          for attempt in 1 2 3 4 5; do
+            if gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"; then
+              echo "verified: $f"
+              exit 0
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "::error::a consumer cannot verify the attestation for $f"
+              exit 1
+            fi
+            echo "verify attempt $attempt failed for $f; retrying in 10s"
+            sleep 10
+          done

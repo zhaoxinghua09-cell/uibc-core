@@ -17,6 +17,7 @@ Contracts:
 import importlib.util
 import json
 import os
+import pathlib
 
 import pytest
 
@@ -185,14 +186,27 @@ def test_a_delivery_difference_is_named_and_not_called_a_blood_edit(tool, tmp_pa
     receipt = json.load(open(tool.RECEIPT, encoding="utf-8"))
     copy = tmp_path / "repo"
     tool.copy_tree(str(copy))
+    # Search the tree for a stored blob that still carries CRLF instead of naming
+    # three files and hoping. Measured 2026-12-07: on a tarball of main neither
+    # CHANGELOG.md nor README.md carries CRLF in its first 4 KiB, so the list
+    # always skipped and the assertion below never ran anywhere -- a test that
+    # names a condition and then never reaches it.
     victim = None
-    for rel in ("CHANGELOG.md", "README.md", "docs/README.md"):
-        p = copy / rel
-        if p.exists() and b"\r\n" in p.read_bytes()[:4096]:
-            victim = p
+    for root, dirs, names in os.walk(str(copy)):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__", ".pytest_cache"))
+        for name in sorted(names):
+            cand = pathlib.Path(root) / name
+            try:
+                head = cand.read_bytes()[:4096]
+            except OSError:
+                continue
+            if b"\r\n" in head:
+                victim = cand
+                break
+        if victim is not None:
             break
     if victim is None:
-        pytest.skip("no CRLF text file in this extraction; nothing to fold")
+        pytest.skip("no CRLF blob in this extraction; nothing to fold")
     victim.write_bytes(victim.read_bytes().replace(b"\r\n", b"\n"))
     monkeypatch.setattr(tool, "HERE", str(copy))
     rc = tool.check()

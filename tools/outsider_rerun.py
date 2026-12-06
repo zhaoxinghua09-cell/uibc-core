@@ -720,7 +720,7 @@ def check_commit(receipt):
     return 0
 
 
-def check_seal_lag(named=None, head=None, parent=None):
+def check_seal_lag(named=None, head=None):
     """Is the receipt sealed at the commit that carries it, or at its parent?
 
     The two-pass rule (--all, commit, --all, commit) is real but it lived only in
@@ -745,22 +745,43 @@ def check_seal_lag(named=None, head=None, parent=None):
             print("seal-lag: this tree has no history to check against (not a clone)")
             return 0
         head = here[0]
-    if parent is None:
-        out = subprocess.run(["git", "rev-parse", f"{head}^"], cwd=HERE, capture_output=True,
-                             text=True, encoding="utf-8", errors="replace", timeout=60)
-        parent = (out.stdout or "").strip() if out.returncode == 0 else None
     if not named:
         print("FAIL the receipt names no commit, so it cannot be said to describe this one")
         print("\nVERDICT: SEAL LAG UNKNOWN")
         return 1
-    if named == head:
-        print(f"seal-lag: receipt names HEAD ({head[:12]}) - sealed before its carrier existed")
-        return 0
-    if parent and named == parent:
-        print(f"seal-lag: receipt names HEAD^ ({named[:12]}), HEAD is {head[:12]} - one commit later, as designed")
-        return 0
-    print(f"FAIL the receipt names {named[:12]}; HEAD is {head[:12]} and HEAD^ is "
-          f"{(parent or 'none')[:12]}")
+    # On a pull_request run the forge does not check out the branch tip. It builds a
+    # synthetic commit whose parents are the base branch and the pull request head,
+    # so HEAD is scaffolding that exists for one run and the receipt can never name
+    # it. Judge the tips this commit actually carries instead: measured on
+    # 2026-12-07, a receipt naming the head-branch tip 44794c85 was called a lag
+    # because HEAD was the merge 01e42f89 and HEAD^ the base b406e42e. The check was
+    # right about git and wrong about what it was looking at.
+    out = subprocess.run(["git", "rev-list", "--parents", "-n", "1", head], cwd=HERE,
+                         capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         timeout=60)
+    parents = (out.stdout or "").strip().split()[1:] if out.returncode == 0 else []
+    # Only a merge commit gets the wider rule. Relaxing it for ordinary history would
+    # let a receipt that is genuinely two commits behind through, which is exactly
+    # what this check exists to stop (test_seal_lag_refuses_a_receipt_two_commits_behind).
+    tips = [head] + parents if len(parents) >= 2 else [head]
+    for tip in tips:
+        if named == tip:
+            print(f"seal-lag: receipt names {tip[:12]} - sealed before its carrier existed")
+            return 0
+        pout = subprocess.run(["git", "rev-parse", f"{tip}^"], cwd=HERE, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=60)
+        tip_parent = (pout.stdout or "").strip() if pout.returncode == 0 else None
+        if tip_parent and named == tip_parent and (tip == head or len(parents) >= 2):
+            print(f"seal-lag: receipt names {named[:12]}, one commit before tip {tip[:12]}"
+                  " - one commit later, as designed")
+            return 0
+    print(f"FAIL the receipt names {named[:12]}; HEAD is {head[:12]}"
+          + (" (a merge of " + ", ".join(p[:12] for p in parents) + ")" if parents else "")
+          + "; the tips here are " + ", ".join(t[:12] for t in tips) + " and their parents "
+          + ", ".join(((subprocess.run(["git", "rev-parse", f"{t}^"], cwd=HERE,
+                                        capture_output=True, text=True, encoding="utf-8",
+                                        errors="replace", timeout=60).stdout or "none"
+                        ).strip() or "none")[:12] for t in tips))
     print("  something was generated or edited after the last seal, or a reseal was committed")
     print("  together with further generated output. Run tools/rebuild.py --all, commit, then")
     print("  --all again and commit the reseal on its own.")
@@ -1080,19 +1101,15 @@ def main():
     elif args.stamp:
         rc = stamp_receipt()
     elif args.seal_check:
-        head = parent = None
+        head = None
         if args.as_rev:
             rev = subprocess.run(["git", "rev-parse", args.as_rev], cwd=HERE, capture_output=True,
                                  text=True, encoding="utf-8", errors="replace", timeout=60)
-            par = subprocess.run(["git", "rev-parse", f"{args.as_rev}^"], cwd=HERE,
-                                 capture_output=True, text=True, encoding="utf-8",
-                                 errors="replace", timeout=60)
             if rev.returncode != 0:
                 print(f"FAIL --as {args.as_rev} does not resolve here")
                 return 2
             head = (rev.stdout or "").strip()
-            parent = (par.stdout or "").strip() if par.returncode == 0 else None
-        rc = check_seal_lag(head=head, parent=parent)
+        rc = check_seal_lag(head=head)
     elif args.run:
         out = run()
         rc = write_receipt(out["digest"], out["files"], out["results"],

@@ -481,3 +481,50 @@ def test_seal_lag_is_absent_not_wrong_without_history(tool, tmp_path, monkeypatc
     monkeypatch.setattr(tool, "HERE", str(here))
     assert tool.check_seal_lag() == 0
     assert "no history" in capsys.readouterr().out
+
+
+def test_seal_lag_judges_the_branch_tip_inside_a_forge_merge(tool, tmp_path, monkeypatch, capsys):
+    """A pull_request checkout is a synthetic merge commit, not the branch tip.
+
+    Measured on 2026-12-07: CI checked out 01e42f89 (parents b406e42e base, and the
+    pull request head), the receipt named the head branch's tip 44794c85, and the
+    check called that a lag although nothing had been edited after the seal. The
+    tips a merge commit carries are the tips that have to be judged.
+    """
+    import subprocess
+    import shutil
+    if not shutil.which("git"):
+        pytest.skip("git is not installed here")
+    root = tmp_path / "sealmerge"
+    root.mkdir()
+    run = lambda *a: subprocess.run(list(a), cwd=str(root), check=True, capture_output=True,
+                                    text=True, encoding="utf-8")
+    run("git", "init", "-q")
+    run("git", "config", "user.name", "t")
+    run("git", "config", "user.email", "t@t")
+    (root / "f.txt").write_text("base", encoding="utf-8")
+    run("git", "add", "-A")
+    run("git", "commit", "-qm", "base")
+    base = run("git", "rev-parse", "HEAD").stdout.strip()
+    run("git", "checkout", "-q", "-b", "feat")
+    (root / "g.txt").write_text("head", encoding="utf-8")
+    run("git", "add", "-A")
+    run("git", "commit", "-qm", "head")
+    head_tip = run("git", "rev-parse", "HEAD").stdout.strip()
+    run("git", "checkout", "-q", "master")
+    run("git", "merge", "-q", "--no-ff", "-m", "synthetic merge", "feat")
+    merge = run("git", "rev-parse", "HEAD").stdout.strip()
+
+    monkeypatch.setattr(tool, "HERE", str(root))
+    _write_receipt_naming(root, head_tip)
+    assert tool.check_seal_lag() == 0
+    out = capsys.readouterr().out
+    assert "sealed before its carrier existed" in out or "one commit before tip" in out
+
+    _write_receipt_naming(root, merge)
+    assert tool.check_seal_lag() == 0
+    capsys.readouterr()
+
+    _write_receipt_naming(root, base)
+    assert tool.check_seal_lag() == 0
+    capsys.readouterr()

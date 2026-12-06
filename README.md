@@ -206,6 +206,8 @@ other exists.
 ## 许可说明 · License Notice
 
 - **权利状态**：本仓库以 **Apache-2.0** 许可发布，可依该许可证条款自由使用、修改与再分发。
+- **引用、复用，不必事先征得同意 / Citing and reuse — no permission needed**：引用、引用其中的片段、复用、直接跑，都不需要先问我们。按通常格式署名即可（作者、标题、DOI 或仓库提交、日期）；代码依 Apache-2.0（保留许可证声明），引用快照以其 DOI 为准。除此之外没有任何条件。
+  *You do not need to ask us to cite, quote, or reuse this work. Attribution in the usual form — author, title, DOI or repository commit, and date — is appreciated; the code is Apache-2.0 (keep the licence notice) and the citation snapshot is cited by its DOI. There is no other condition.*
 - **引用建议**：引用时请标注仓库名与原文链接 `https://github.com/zhaoxinghua09-cell/uibc-core`
   与权利人「赵兴华 / Steven Zhao·China」。
 - **品牌状态限定**：MedXpert、SynomosAI、LGD 等为相关项目标识，

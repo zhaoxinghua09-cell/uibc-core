@@ -1150,6 +1150,7 @@ docs/CONCURRENCY.md
 docs/CONFIG-CONTROL.md
 docs/CONFORMANCE.md
 docs/CONTRIBUTION-FALSIFIABILITY.md
+docs/CORPUS-CASE-DIRECTORY-RECONCILE.md
 docs/CORPUS-DISCIPLINE.md
 docs/CORPUS-METAMORPHIC.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
@@ -2107,6 +2108,7 @@ tests/test_conformance_package.py
 tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
 tests/test_contribution.py
+tests/test_corpus_case_directory_reconcile.py
 tests/test_corpus_erm.py
 tests/test_corpus_metamorphic.py
 tests/test_corpus_snapshots.py
@@ -2410,6 +2412,7 @@ tools/audit_basis_registry_reconcile.py
 tools/audit_decision_manifest_reconcile.py
 tools/audit_case_description_reconcile.py
 tools/audit_case_digest.py
+tools/audit_corpus_case_directory_reconcile.py
 tools/audit_claims_receipts.py
 tools/audit_cli_exit.py
 tools/audit_code_list_normalize.py
@@ -2789,6 +2792,7 @@ uibc_core/cli_exit.py
 uibc_core/code_list_normalize.py
 uibc_core/compliance.py
 uibc_core/composition.py
+uibc_core/corpus_case_directory_reconcile.py
 uibc_core/corpus_metamorphic.py
 uibc_core/cose_min.py
 uibc_core/coverage_audit.py

@@ -2784,12 +2784,6 @@ uibc-bench-run-20261124/s02b_results.json
 uibc-bench-run-20261124/s03_results.json
 uibc-bench-run-20261124/s07_results.json
 uibc-bench-run-20261124/summary.json
-uibc_core.egg-info/PKG-INFO
-uibc_core.egg-info/SOURCES.txt
-uibc_core.egg-info/dependency_links.txt
-uibc_core.egg-info/entry_points.txt
-uibc_core.egg-info/requires.txt
-uibc_core.egg-info/top_level.txt
 uibc_core/__init__.py
 uibc_core/absence.py
 uibc_core/acps_identity_code.py

@@ -98,7 +98,22 @@ def test_a_blocked_step_is_not_a_failure(monkeypatch):
     assert rebuild.rebuild() == 0
 
 
+def _checkout():
+    """Skip on an unpacked sdist: these tests describe a checkout, not the package.
+
+    Measured 2026-12-07: sdist-self-check went red on three tests that read
+    `.github/workflows/ci.yml` and on one that asks whether the generated documents
+    in *this* tree are current. None of those questions have an answer inside a
+    tarball, and a failure there says the tests are wrong, not the tree.
+    """
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if not (root / ".github" / "workflows" / "ci.yml").exists():
+        pytest.skip("unpacked sdist, not a checkout: no .github/workflows/ci.yml")
+    return root
+
+
 def test_the_committed_tree_is_current():
+    _checkout()
     # The real assertion: in this checkout, nothing on disk is stale. A step that
     # cannot judge here (a missing library, a single-interpreter host) is reported
     # as blocked and is not red - but nothing may be `stale`.
@@ -109,7 +124,7 @@ def test_the_committed_tree_is_current():
 
 def test_ci_actually_runs_the_check():
     # A command nobody calls is the same as the paragraph of prose it replaced.
-    ci = pathlib.Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
+    ci = _checkout() / ".github" / "workflows" / "ci.yml"
     text = ci.read_text(encoding="utf-8")
     assert "generated-in-sync:" in text
     assert "python tools/rebuild.py --check" in text
@@ -123,7 +138,7 @@ def test_the_test_matrix_lets_every_leg_report():
     summary it reads like an infrastructure hiccup. `fail-fast: false` turns
     "cancelled" back into a verdict, and `trust-chain` already did this.
     """
-    ci = (pathlib.Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml")
+    ci = _checkout() / ".github" / "workflows" / "ci.yml"
     text = ci.read_text(encoding="utf-8")
     assert "fail-fast: false" in text, "the test matrix still cancels its other legs"
     assert text.count("fail-fast: false") >= 2, "only one matrix job opts out of fail-fast"

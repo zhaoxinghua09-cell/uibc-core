@@ -396,8 +396,14 @@ def copy_tree(dest):
     shutil.copytree(HERE, dest, ignore=shutil.ignore_patterns(*IGNORE))
 
 
-def head_commit(root=HERE):
+def head_commit(root=None):
     """(sha, tree) of HEAD, or None when this is not a clone.
+
+    `root` is resolved when the function runs, not when it is defined. A default of
+    `HERE` is bound at import time and quietly ignores a monkeypatched HERE - which
+    is how `test_a_receipt_from_another_history_is_refused` passed for a day: it
+    passed only because the surrounding directory happened to be a clone, and in an
+    unpacked sdist it answered "no history" instead of refusing the foreign commit.
 
     The receipt has always hashed the *commit* channel and never said which
     commit. On 2026-12-07 that cost an hour: after merging main the receipt
@@ -405,6 +411,7 @@ def head_commit(root=HERE):
     said current, and the only thing that noticed was one test. A receipt that
     cannot name the commit it measured cannot be argued with.
     """
+    root = HERE if root is None else root
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                              text=True, encoding="utf-8", errors="replace", timeout=60)
@@ -689,7 +696,7 @@ def check_commit(receipt):
         # cannot be resolved here - that is "not judgeable", not "wrong".
         print(f"commit: receipt names {named[:12]}; this tree has no history to check it against")
         return 0
-    head = head_commit()
+    head = head_commit(HERE)
     if not head:
         print(f"commit: receipt names {named[:12]} but this tree has no history to check it against")
         return 0

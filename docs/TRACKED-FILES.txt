@@ -1161,6 +1161,7 @@ docs/CORPUS-METAMORPHIC.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/COVERAGE-LEDGER.md
 docs/COVERAGE-SOURCES.md
+docs/CROSS-PLATFORM-SEAL.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
 docs/CROSSWALK-AER1.md
@@ -1402,6 +1403,7 @@ docs/conformance/pixit.json
 docs/conformance/reports/aee-288-20261124.json
 docs/conformance/vectors.json
 docs/coverage-ledger.json
+docs/cross-platform-seal.json
 docs/decision-kernel-mutants.json
 docs/decision-kernel-smt-receipt.json
 docs/didcn-probe.json
@@ -2789,6 +2791,7 @@ tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_stdout_encoding.py
 tests/test_combinations.py
+tests/test_compare_readings.py
 tests/test_compare_sut_results.py
 tests/test_competitor_corpus_sweep.py
 tests/test_competitor_defects.py
@@ -3206,6 +3209,7 @@ tools/ci_observed.py
 tools/ci_repro_workflow_check.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
+tools/compare_readings.py
 tools/compare_sut_results.py
 tools/competitor_gate_parity.py
 tools/compose_demo.py

@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "subject": "uibc-core 0.5.9 under our own seal",
+      "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+      "bytes": 354855,
+      "mode": "package",
+      "verdict": "ALL_MUTANTS_KILLED",
+      "control_exit": 0,
+      "killed": 6,
+      "tested": 6,
+      "survived": 0,
+      "unclear": 0,
+      "read_at": "2026-12-06T12:58:59Z"
+    },
+    {
+      "subject": "sigstore 4.6.0 wheel, PyPI PEP 740 bundle verified by pypi-attestations 0.0.32",
+      "artefact": "sigstore-4.6.0-py3-none-any.whl",
+      "bytes": 116700,
+      "mode": "file",
+      "verdict": "ALL_MUTANTS_KILLED",
+      "control_exit": 0,
+      "killed": 6,
+      "tested": 6,
+      "survived": 0,
+      "unclear": 0,
+      "read_at": "2026-12-06T12:57:51Z"
+    },
+    {
+      "subject": "c2pa-python 0.39.1 wheel, PyPI PEP 740 bundle verified by pypi-attestations 0.0.32",
+      "artefact": "c2pa_python-0.39.1-py3-none-macosx_10_9_universal2.whl",
+      "bytes": 17100583,
+      "mode": "file",
+      "verdict": "ALL_MUTANTS_KILLED",
+      "control_exit": 0,
+      "killed": 6,
+      "tested": 6,
+      "survived": 0,
+      "unclear": 0,
+      "read_at": "2026-12-06T12:59:03Z"
+    },
+    {
+      "subject": "in-toto 3.1.0 wheel, PyPI PEP 740 (none published)",
+      "artefact": "in_toto-3.1.0-py3-none-any.whl",
+      "bytes": 75177,
+      "mode": "file",
+      "verdict": "CANNOT_JUDGE",
+      "control_exit": 1,
+      "killed": 0,
+      "tested": 0,
+      "survived": 0,
+      "unclear": 0,
+      "read_at": "2026-12-06T13:00:32Z"
+    }
+  ],
+  "scored": 3,
+  "all_killed": [
+    "uibc-core 0.5.9 under our own seal",
+    "sigstore 4.6.0 wheel, PyPI PEP 740 bundle verified by pypi-attestations 0.0.32",
+    "c2pa-python 0.39.1 wheel, PyPI PEP 740 bundle verified by pypi-attestations 0.0.32"
+  ],
+  "with_survivors": [],
+  "not_scored": [
+    "in-toto 3.1.0 wheel, PyPI PEP 740 (none published)"
+  ]
+}

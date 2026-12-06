@@ -1,0 +1,81 @@
+{
+  "verdict": "ALL_MUTANTS_KILLED",
+  "exit": 0,
+  "reason": "every one of 6 mutants was rejected by the same verifier that passed the control",
+  "killed": 6,
+  "survived": 0,
+  "unclear": 0,
+  "skipped": [],
+  "clean": {
+    "exit": 0,
+    "marker_required": true,
+    "marker_seen": false,
+    "output_tail": [
+      "      \"detail\": \"index metadata matches evidence_index_digest\","
+    ]
+  },
+  "mutants": [
+    {
+      "mutation": "flip_first_byte",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    },
+    {
+      "mutation": "flip_middle_byte",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    },
+    {
+      "mutation": "flip_last_byte",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    },
+    {
+      "mutation": "truncate_one_byte",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    },
+    {
+      "mutation": "append_one_byte",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    },
+    {
+      "mutation": "swap_first_two_bytes",
+      "exit": 1,
+      "marker_required": true,
+      "marker_seen": true,
+      "output_tail": [
+        "      \"detail\": \"1 entries checked; hash mismatch on 'files/uibc_core-0.5.9-py3-none-any.whl'\","
+      ]
+    }
+  ],
+  "artefact": "uibc_core-0.5.9-py3-none-any.whl",
+  "bytes": 354855,
+  "sha256": "d3b28b6a1b81faf806f179bf5817eacb6d6d061c5455f0e29673969b83cfb05c",
+  "mode": "package",
+  "verify": "/tmp/f10/bin/uibc verify {pkg} --pubkey /tmp/selfseal/seal.key.pub",
+  "fail_marker": "FAIL",
+  "started_utc": "2026-12-06T12:58:59Z",
+  "subject": "uibc-core 0.5.9 under our own seal"
+}

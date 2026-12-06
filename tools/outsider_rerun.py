@@ -396,6 +396,28 @@ def copy_tree(dest):
     shutil.copytree(HERE, dest, ignore=shutil.ignore_patterns(*IGNORE))
 
 
+def head_commit(root=HERE):
+    """(sha, tree) of HEAD, or None when this is not a clone.
+
+    The receipt has always hashed the *commit* channel and never said which
+    commit. On 2026-12-07 that cost an hour: after merging main the receipt
+    described the pre-merge tree, `--check` compared it with the working tree and
+    said current, and the only thing that noticed was one test. A receipt that
+    cannot name the commit it measured cannot be argued with.
+    """
+    try:
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+                             text=True, encoding="utf-8", errors="replace", timeout=60)
+        tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=root, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=60)
+    except Exception:                                                # noqa: BLE001
+        return None
+    out = (sha.stdout or "").strip()
+    if sha.returncode != 0 or len(out) != 40:
+        return None
+    return out, (tree.stdout or "").strip()
+
+
 def run(steps_only=None):
     name, (digest, cdigest, lfdigest, count) = all_digests(HERE)[0]
     blobs = commit_blobs(HERE) if name == "commit" else None
@@ -517,7 +539,8 @@ def read_manifest(root):
 
 
 def write_receipt(digest, files, results, content=None, content_files=None,
-                  content_lf=None, delivery=None, files_manifest=None, distributions=None):
+                  content_lf=None, delivery=None, files_manifest=None, distributions=None,
+                  commit=None):
     receipt = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tree_sha256": digest,
@@ -526,6 +549,10 @@ def write_receipt(digest, files, results, content=None, content_files=None,
         "content_files": content_files,
         "content_lf_sha256": content_lf,
         "delivery": delivery,
+        "commit": ({"sha": commit[0], "tree": commit[1]} if commit
+                   else {"sha": None, "tree": None,
+                         "note": "not a clone: the steps ran on an extracted tree with no "
+                                 "history, so there is no commit to name"}),
         "files_manifest": {
             "path": MANIFEST,
             "sha256": write_manifest(files_manifest) if files_manifest else None,
@@ -635,6 +662,64 @@ def write_receipt(digest, files, results, content=None, content_files=None,
     return 0 if receipt["ok"] else 1
 
 
+def check_commit(receipt):
+    """Does the receipt name a commit, and is it one of ours?
+
+    Not fatal when the named commit is simply older than HEAD: the receipt is
+    always sealed before the commit that carries it, so it is behind by at least
+    one, and saying so is the honest reading. Fatal when the commit it names is
+    not in this history at all - a receipt from another lineage, a rebase that
+    threw its subject away, or a receipt for a tree nobody can check out again.
+    """
+    named = (receipt.get("commit") or {}).get("sha")
+    delivery = receipt.get("delivery")
+    if not named:
+        if delivery == "commit":
+            print("FAIL the receipt says its channel is `commit` and names no commit")
+            print("\nHOW TO FIX: tools/outsider_rerun.py --run on the clone; the receipt then")
+            print("carries the sha and the tree it hashed.")
+            print("\nVERDICT: RECEIPT NAMES NO COMMIT")
+            return 1
+        print("commit: none - this receipt was sealed on an extracted tree with no history")
+        return 0
+    repo = subprocess.run(["git", "rev-parse", "--git-dir"], cwd=HERE, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", timeout=60)
+    if repo.returncode != 0:
+        # The copy the steps ran in has no `.git`. The receipt's commit then
+        # cannot be resolved here - that is "not judgeable", not "wrong".
+        print(f"commit: receipt names {named[:12]}; this tree has no history to check it against")
+        return 0
+    head = head_commit()
+    if not head:
+        print(f"commit: receipt names {named[:12]} but this tree has no history to check it against")
+        return 0
+    if len(named) != 40:
+        print(f"FAIL the receipt names {named!r}, which is not a 40-character commit")
+        print("\nVERDICT: MALFORMED COMMIT")
+        return 1
+    kind = subprocess.run(["git", "cat-file", "-t", named], cwd=HERE, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", timeout=60)
+    if (kind.stdout or "").strip() != "commit":
+        print(f"FAIL the receipt names {named[:12]}, which is not a commit in this tree - "
+              f"not in this history")
+        print("\nVERDICT: RECEIPT NAMES AN UNKNOWN COMMIT")
+        return 1
+    anc = subprocess.run(["git", "merge-base", "--is-ancestor", named, head[0]], cwd=HERE,
+                         capture_output=True, text=True, timeout=60)
+    if anc.returncode != 0:
+        print(f"FAIL the receipt describes {named[:12]}, which is not in this history "
+              f"(HEAD {head[0][:12]})")
+        print("  a receipt cannot answer for a commit that cannot be checked out from here;")
+        print("  this is the 2026-12-07 failure with a name on it - reseal with --run")
+        print("\nVERDICT: RECEIPT DESCRIBES ANOTHER HISTORY")
+        return 1
+    behind = subprocess.run(["git", "rev-list", "--count", f"{named}..{head[0]}"], cwd=HERE,
+                            capture_output=True, text=True, timeout=60)
+    n = (behind.stdout or "?").strip()
+    print(f"commit: receipt describes {named[:12]} (HEAD {head[0][:12]}, {n} commit(s) behind)")
+    return 0
+
+
 def check(verify_timestamp=True):
     if not os.path.exists(RECEIPT):
         print("FAIL no receipt; run --run first")
@@ -651,6 +736,9 @@ def check(verify_timestamp=True):
         print("delivery tag on the tree in front of you; then tools/render_outsider_board.py --write")
         print(f"\nVERDICT: STALE RECEIPT ({len(missing)} field(s) missing)")
         return 1
+    named_rc = check_commit(receipt)
+    if named_rc:
+        return named_rc
     fails = []
     receipt_content = receipt.get("content_sha256")
     receipt_lf = receipt.get("content_lf_sha256")
@@ -944,7 +1032,8 @@ def main():
                            content=out["content_digest"], content_files=out["content_files"],
                            content_lf=out["content_lf_digest"], delivery=out["delivery"],
                            distributions=out.get("distributions"),
-                           files_manifest=out.get("files_manifest") or file_manifest(HERE))
+                           files_manifest=out.get("files_manifest") or file_manifest(HERE),
+                           commit=head_commit() if out["delivery"] == "commit" else None)
     else:
         rc = check()
     if args.json:

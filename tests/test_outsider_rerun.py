@@ -366,3 +366,62 @@ def test_receipt_states_an_output_digest_per_step(tool):
     env = receipt["environment"]
     assert len(env.get("distributions_sha256") or "") == 64
     assert env["distributions_sha256"] == tool.distributions_digest(env["distributions"])
+
+
+def _git_repo(path, name="x"):
+    """A throw-away repo with one commit, so a commit sha exists to lie about."""
+    import shutil
+    import subprocess
+    if not shutil.which("git"):
+        pytest.skip("git is not installed here")
+    path.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=str(path), check=True)
+    (pathlib.Path(path) / f"{name}.txt").write_text(name, encoding="utf-8")
+    for key, value in (("user.name", "t"), ("user.email", "t@t")):
+        subprocess.run(["git", "config", key, value], cwd=str(path), check=True)
+    subprocess.run(["git", "add", "-A"], cwd=str(path), check=True)
+    subprocess.run(["git", "commit", "-qm", "one"], cwd=str(path), check=True)
+    out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(path), capture_output=True,
+                         text=True, encoding="utf-8")
+    return out.stdout.strip()
+
+
+def test_the_receipt_names_the_commit_it_hashed(tool):
+    """A receipt sealed on a clone must say which commit, and pass that check.
+
+    Before 2026-12-07 it did not, and after a merge the receipt described the
+    pre-merge tree while `--check` still said current.
+    """
+    _require_full_tree()
+    receipt = json.load(open(os.path.join(ROOT, "docs", "outsider-rerun-receipt.json"),
+                             encoding="utf-8"))
+    named = (receipt.get("commit") or {}).get("sha")
+    if receipt.get("delivery") != "commit":
+        pytest.skip("this receipt was sealed on an extracted tree")
+    assert named and len(named) == 40, "the receipt does not name the commit it hashed"
+    assert (receipt.get("commit") or {}).get("tree"), "the receipt names no tree"
+    assert tool.check_commit(receipt) == 0
+
+
+def test_a_receipt_from_another_history_is_refused(tool, tmp_path, monkeypatch, capsys):
+    other = _git_repo(tmp_path / "other", "other")
+    here = tmp_path / "here"
+    here.mkdir()
+    _git_repo(here, "here")
+    monkeypatch.setattr(tool, "HERE", str(here))
+    rc = tool.check_commit({"delivery": "commit", "commit": {"sha": other, "tree": None}})
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "not in this history" in out
+    assert other[:12] in out
+
+
+def test_a_commit_receipt_that_names_no_commit_is_refused(tool, tmp_path, monkeypatch, capsys):
+    here = tmp_path / "here2"
+    here.mkdir()
+    _git_repo(here, "here2")
+    monkeypatch.setattr(tool, "HERE", str(here))
+    rc = tool.check_commit({"delivery": "commit", "commit": {"sha": None}})
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "names no commit" in out

@@ -1,0 +1,50 @@
+name: Repro build
+
+# The claim this repository makes loudest is that its release bytes can be
+# rebuilt. Until now that claim lived in a tool run by hand. This job builds the
+# tree twice, canonicalises both builds the same way, and fails if the two
+# disagrees - which is the only version of the claim a stranger can check
+# without trusting us.
+#
+# It deliberately does not compare against a sha256 pinned in the repository:
+# every commit that adds a file changes the sdist, so a pinned number would go
+# red on unrelated work and teach everyone to ignore it. For a tagged release,
+# run `tools/repro_gate.py --expect docs/release-sha256.json` by hand.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  two-builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned so the two builds inside this job share one toolchain. A different
+      # setuptools can still move the bytes; that is stated in docs/REPRO-BUILD.md
+      # and is not something this job claims to have solved.
+      - name: Toolchain
+        run: |
+          python -m pip install --upgrade "pip>=24"
+          python -m pip install "build==1.6.1" "setuptools==84.2.1" "wheel==0.46.3"
+          python -c "import build, setuptools, wheel; print('build', build.__version__, 'setuptools', setuptools.__version__, 'wheel', wheel.__version__)"
+
+      - name: Two builds, one pair of sha256
+        run: python tools/repro_gate.py --builds 2
+
+      - name: The gate can fail
+        # A gate that has never seen a failure is decoration. Break one byte inside
+        # a built wheel and the comparison must notice; if this step ever passes,
+        # the step above means nothing.
+        run: python tools/repro_gate.py --self-test

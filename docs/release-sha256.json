@@ -1,0 +1,15 @@
+{
+  "schema": "uibc-release-sha256/1",
+  "version": "0.5.9",
+  "source": "git archive HEAD 40288587",
+  "env_pins": {
+    "SOURCE_DATE_EPOCH": "0",
+    "PYTHONHASHSEED": "0",
+    "TZ": "UTC",
+    "LC_ALL": "C"
+  },
+  "sha256": {
+    "uibc_core-0.5.9-py3-none-any.whl": "4d4ffd272e4aa3ecfa6061aab78f579d0b2d971a1e1948e880274921dda79920",
+    "uibc_core-0.5.9.tar.gz": "a664367603fcadcf00ff73e1a461d5c43a8b2386362b155ed36734928611a91d"
+  }
+}

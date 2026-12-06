@@ -2275,6 +2275,7 @@ tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
+tests/test_readme_version_claim.py
 tests/test_readout.py
 tests/test_reason_coverage.py
 tests/test_reason_locator.py

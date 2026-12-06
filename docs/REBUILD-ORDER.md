@@ -77,3 +77,21 @@ Two honest qualifications, because a table like this invites overclaiming:
   be added to both `WRITERS` and `CHECKS`, and the order test will then hold it.
 - It does not touch the OTS anchor. `--stamp` seals a fresh pending proof; turning
   that into a Bitcoin-attested one is still a separate, daily, network job.
+
+## A rule the fixed order cannot satisfy, learned by watching it fail
+
+Measured 2026-12-07 on the merge of `main@f8d5f726` into this branch. After the merge
+`rebuild.py --all` reported OK and `--check` reported OK, and
+`tests/test_outsider_rerun.py::test_a_delivery_difference_is_named_and_not_called_a_blood_edit`
+failed with `.github/workflows/build-provenance.yml: receipt d6e70d71 now 9e86ec8b`.
+
+The receipt is not built from the working tree. `outsider_rerun --run` archives
+**HEAD** and hashes the blobs, because its `delivery` channel is `commit` - so before
+the merge commit existed, the receipt described the tree *before* the merge, and every
+generated writer that ran afterwards kept describing that older commit. The manifest
+then aged into something the checker could still call current, because the checker
+compares against the working tree, not against the commit the receipt names.
+
+So the order is not a single pass. `--all` must run, then a commit must exist, then
+`--all` again so the receipt describes the commit that will hold it, then that second
+state is committed. Found by running the tool, not by reading it.

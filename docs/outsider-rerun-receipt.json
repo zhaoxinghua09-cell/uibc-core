@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T23:02:59Z",
+ "generated_at": "2026-12-06T23:03:23Z",
  "tree_sha256": "8f531ed7de61f3737f017ae6c1f5002c9c510a49d6f43d576710247b571e84a0",
  "files_hashed": 3788,
  "content_sha256": "9f1101ca0a024c641d0dd72d7383f5661268f3919bef0157390afe850d3c9e42",
@@ -7,8 +7,8 @@
  "content_lf_sha256": "480f90ae3b7def964bd1ae0d7e5bc2e4c5ae52905c220b6c403e3a09f25eb1bd",
  "delivery": "commit",
  "commit": {
-  "sha": "4395d64abf3f7baa4c09b41f3f601e325f234151",
-  "tree": "81ee8455a379c5480ce3c0581d79e8b6b6a38100"
+  "sha": "4c092e34ee19d8fe5b4b4e81b0b0040e00b7a43e",
+  "tree": "af15408dc7142ae6e07da7544f9e97c45103b417"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
@@ -109,7 +109,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -139,9 +139,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.6,
+   "seconds": 1.5,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.25s"
+   "tail": "41 passed in 1.20s"
   }
  ],
  "ok": true

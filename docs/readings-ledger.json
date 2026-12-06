@@ -1,0 +1,189 @@
+{
+  "schema": "uibc-readings-ledger/1",
+  "built": "2026-12-06",
+  "rows": [
+    {
+      "axis": "release page installable",
+      "ours": {
+        "claim": "not installable (9 assets, 0 wheel, 0 sdist)",
+        "ref": {
+          "file": "docs/release-assets.json",
+          "pointer": "verdict"
+        },
+        "value": "not installable from the release page"
+      },
+      "theirs": {
+        "claim": "sigstore / c2pa / in-toto all ship a wheel and an sdist"
+      },
+      "leader": "theirs",
+      "reproduce": "python3 tools/release_assets.py --repo <owner/name> --tag <tag> --write   (readings for the three competitors are in docs/RELEASE-ASSETS.md)",
+      "why": "our 0.5.8 release page carries anchors and a zip, nothing pip can install"
+    },
+    {
+      "axis": "PyPI provenance present",
+      "ours": {
+        "claim": "0 of 2 files attested",
+        "ref": {
+          "file": "docs/pypi-provenance.json",
+          "pointer": "readings[project=uibc-core].attested_files"
+        },
+        "value": 0
+      },
+      "theirs": {
+        "claim": "sigstore 2 of 2 attested",
+        "ref": {
+          "file": "docs/pypi-provenance.json",
+          "pointer": "readings[project=sigstore].attested_files"
+        },
+        "value": 2
+      },
+      "leader": "theirs",
+      "reproduce": "python3 tools/pypi_provenance.py --project uibc-core --version 0.5.8",
+      "why": "0.5.8 was uploaded without PEP 740; 0.5.9 is built and not published"
+    },
+    {
+      "axis": "attestation binds the bytes",
+      "ours": {
+        "claim": "no subject to compare",
+        "ref": {
+          "file": "docs/provenance-binding.json",
+          "pointer": "files[project=uibc-core].verdict"
+        },
+        "value": "no subject to compare"
+      },
+      "theirs": {
+        "claim": "sigstore wheel binds",
+        "ref": {
+          "file": "docs/provenance-binding.json",
+          "pointer": "files[project=sigstore].verdict"
+        },
+        "value": "binds"
+      },
+      "leader": "theirs",
+      "reproduce": "python3 tools/provenance_binds.py --project sigstore --version 4.6.0",
+      "why": "their statement names the exact wheel; ours has no statement at all"
+    },
+    {
+      "axis": "verified by the ecosystem's own verifier",
+      "ours": {
+        "claim": "nothing to verify",
+        "ref": {
+          "file": "docs/ecosystem-verify.json",
+          "pointer": "files[project=uibc-core].verdict"
+        },
+        "value": "nothing to verify"
+      },
+      "theirs": {
+        "claim": "sigstore bundle accepted against the trust root",
+        "ref": {
+          "file": "docs/ecosystem-verify.json",
+          "pointer": "files[project=sigstore].verdict"
+        },
+        "value": "verified by the ecosystem's verifier"
+      },
+      "leader": "theirs",
+      "reproduce": "python3 tools/ecosystem_verify.py --project sigstore --version 4.6.0",
+      "why": "a third-party verifier is a stronger reader than our own tool"
+    },
+    {
+      "axis": "two machines, same seal",
+      "ours": {
+        "claim": "agree on all eight fields (Linux 3.12 / Windows 3.13)",
+        "ref": {
+          "file": "docs/cross-platform-seal.json",
+          "pointer": "verdict"
+        },
+        "value": "agree"
+      },
+      "theirs": {
+        "claim": "no published cross-OS reading of their own seal"
+      },
+      "leader": "ours",
+      "reproduce": "python3 tools/compare_readings.py --a <linux-reading.json> --b <windows-reading.json>",
+      "why": "we ran it; they have not published it; not comparable from files we hold"
+    },
+    {
+      "axis": "one changed byte, six mutants",
+      "ours": {
+        "claim": "6 of 6 rejected",
+        "ref": {
+          "file": "docs/tamper-matrix.json",
+          "pointer": "killed"
+        },
+        "value": 6
+      },
+      "theirs": {
+        "claim": "sigstore 6 of 6 rejected",
+        "ref": {
+          "file": "docs/tamper-across-ecosystems.json",
+          "pointer": "rows[subject~sigstore].killed"
+        },
+        "value": 6
+      },
+      "leader": "tie",
+      "reproduce": "python3 tools/tamper_matrix.py --artifact <file> --verify <cmd> --write   (per ecosystem; compare: docs/TAMPER-ACROSS-ECOSYSTEMS.md)",
+      "why": "both refuse every mutant; the axis does not separate the leaders"
+    },
+    {
+      "axis": "refuses with the network gone",
+      "ours": {
+        "claim": "refuses offline",
+        "ref": {
+          "file": "docs/offline-refusal.json",
+          "pointer": "rows[subject~own seal].verdict"
+        },
+        "value": "REFUSES_OFFLINE"
+      },
+      "theirs": {
+        "claim": "sigstore cannot judge offline (TUFError)",
+        "ref": {
+          "file": "docs/offline-refusal.json",
+          "pointer": "rows[subject~sigstore].verdict"
+        },
+        "value": "CANNOT_JUDGE"
+      },
+      "leader": "ours",
+      "reproduce": "python3 tools/offline_probe.py --spec docs/offline-refusal-spec.json",
+      "why": "self-containedness only; a networked verifier is not weaker for being networked"
+    },
+    {
+      "axis": "identity witness",
+      "ours": {
+        "claim": "publisher not verified; owner is a declared string",
+        "ref": {
+          "file": "docs/identity-claim.json",
+          "pointer": "publisher_verified"
+        },
+        "value": false
+      },
+      "theirs": {
+        "claim": "identity field is load-bearing (wrong repo fails)",
+        "ref": {
+          "file": "docs/identity-witness.json",
+          "pointer": "load_bearing"
+        },
+        "value": true
+      },
+      "leader": "theirs",
+      "reproduce": "python3 tools/identity_witness.py --spec docs/identity-witness-spec.json",
+      "why": "their key-to-repository binding is CA-signed and can be wrong; ours cannot be wrong"
+    }
+  ],
+  "open_decisions": [
+    {
+      "what": "0.5.9 是否发布",
+      "why": "wheel 354,855 B、sdist 已在本地构建；tag、release、twine 三步未做",
+      "cost": "公开且不可逆；发布后 PyPI 0.5.8 将成为历史版本"
+    },
+    {
+      "what": "PR #636 是否合并",
+      "why": "301 个提交、必需检查 trusted-verify 设计内红",
+      "cost": "合并即把 12 轮读数带入 main；不合并则 main 读者看不到"
+    },
+    {
+      "what": "身份绑定走哪条路",
+      "why": "owner=self 只是字符串，没有任何见证",
+      "cost": "三条路都要对外承诺一个身份：Sigstore/Fulcio、DNS 或仓库公告、人工副署"
+    }
+  ]
+}

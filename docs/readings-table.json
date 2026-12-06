@@ -1,0 +1,230 @@
+{
+  "rows": [
+    {
+      "axis": "release page installable",
+      "ours": {
+        "claim": "not installable (9 assets, 0 wheel, 0 sdist)",
+        "ref": {
+          "file": "docs/release-assets.json",
+          "pointer": "verdict"
+        },
+        "checked": true,
+        "resolved": "not installable from the release page",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore / c2pa / in-toto all ship a wheel and an sdist",
+        "ref": null,
+        "checked": false,
+        "resolved": null,
+        "problem": "no pointer: this claim is quoted, not looked up"
+      },
+      "leader": "theirs",
+      "shown": "theirs",
+      "checked": false,
+      "reproduce": "python3 tools/release_assets.py --repo <owner/name> --tag <tag> --write   (readings for the three competitors are in docs/RELEASE-ASSETS.md)",
+      "why": "our 0.5.8 release page carries anchors and a zip, nothing pip can install"
+    },
+    {
+      "axis": "PyPI provenance present",
+      "ours": {
+        "claim": "0 of 2 files attested",
+        "ref": {
+          "file": "docs/pypi-provenance.json",
+          "pointer": "readings[project=uibc-core].attested_files"
+        },
+        "checked": true,
+        "resolved": 0,
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore 2 of 2 attested",
+        "ref": {
+          "file": "docs/pypi-provenance.json",
+          "pointer": "readings[project=sigstore].attested_files"
+        },
+        "checked": true,
+        "resolved": 2,
+        "problem": null
+      },
+      "leader": "theirs",
+      "shown": "theirs",
+      "checked": true,
+      "reproduce": "python3 tools/pypi_provenance.py --project uibc-core --version 0.5.8",
+      "why": "0.5.8 was uploaded without PEP 740; 0.5.9 is built and not published"
+    },
+    {
+      "axis": "attestation binds the bytes",
+      "ours": {
+        "claim": "no subject to compare",
+        "ref": {
+          "file": "docs/provenance-binding.json",
+          "pointer": "files[project=uibc-core].verdict"
+        },
+        "checked": true,
+        "resolved": "no subject to compare",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore wheel binds",
+        "ref": {
+          "file": "docs/provenance-binding.json",
+          "pointer": "files[project=sigstore].verdict"
+        },
+        "checked": true,
+        "resolved": "binds",
+        "problem": null
+      },
+      "leader": "theirs",
+      "shown": "theirs",
+      "checked": true,
+      "reproduce": "python3 tools/provenance_binds.py --project sigstore --version 4.6.0",
+      "why": "their statement names the exact wheel; ours has no statement at all"
+    },
+    {
+      "axis": "verified by the ecosystem's own verifier",
+      "ours": {
+        "claim": "nothing to verify",
+        "ref": {
+          "file": "docs/ecosystem-verify.json",
+          "pointer": "files[project=uibc-core].verdict"
+        },
+        "checked": true,
+        "resolved": "nothing to verify",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore bundle accepted against the trust root",
+        "ref": {
+          "file": "docs/ecosystem-verify.json",
+          "pointer": "files[project=sigstore].verdict"
+        },
+        "checked": true,
+        "resolved": "verified by the ecosystem's verifier",
+        "problem": null
+      },
+      "leader": "theirs",
+      "shown": "theirs",
+      "checked": true,
+      "reproduce": "python3 tools/ecosystem_verify.py --project sigstore --version 4.6.0",
+      "why": "a third-party verifier is a stronger reader than our own tool"
+    },
+    {
+      "axis": "two machines, same seal",
+      "ours": {
+        "claim": "agree on all eight fields (Linux 3.12 / Windows 3.13)",
+        "ref": {
+          "file": "docs/cross-platform-seal.json",
+          "pointer": "verdict"
+        },
+        "checked": true,
+        "resolved": "agree",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "no published cross-OS reading of their own seal",
+        "ref": null,
+        "checked": false,
+        "resolved": null,
+        "problem": "no pointer: this claim is quoted, not looked up"
+      },
+      "leader": "ours",
+      "shown": "UNVERIFIED-COMPARISON",
+      "checked": false,
+      "reproduce": "python3 tools/compare_readings.py --a <linux-reading.json> --b <windows-reading.json>",
+      "why": "we ran it; they have not published it; not comparable from files we hold"
+    },
+    {
+      "axis": "one changed byte, six mutants",
+      "ours": {
+        "claim": "6 of 6 rejected",
+        "ref": {
+          "file": "docs/tamper-matrix.json",
+          "pointer": "killed"
+        },
+        "checked": true,
+        "resolved": 6,
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore 6 of 6 rejected",
+        "ref": {
+          "file": "docs/tamper-across-ecosystems.json",
+          "pointer": "rows[subject~sigstore].killed"
+        },
+        "checked": true,
+        "resolved": 6,
+        "problem": null
+      },
+      "leader": "tie",
+      "shown": "tie",
+      "checked": true,
+      "reproduce": "python3 tools/tamper_matrix.py --artifact <file> --verify <cmd> --write   (per ecosystem; compare: docs/TAMPER-ACROSS-ECOSYSTEMS.md)",
+      "why": "both refuse every mutant; the axis does not separate the leaders"
+    },
+    {
+      "axis": "refuses with the network gone",
+      "ours": {
+        "claim": "refuses offline",
+        "ref": {
+          "file": "docs/offline-refusal.json",
+          "pointer": "rows[subject~own seal].verdict"
+        },
+        "checked": true,
+        "resolved": "REFUSES_OFFLINE",
+        "problem": null
+      },
+      "theirs": {
+        "claim": "sigstore cannot judge offline (TUFError)",
+        "ref": {
+          "file": "docs/offline-refusal.json",
+          "pointer": "rows[subject~sigstore].verdict"
+        },
+        "checked": true,
+        "resolved": "CANNOT_JUDGE",
+        "problem": null
+      },
+      "leader": "ours",
+      "shown": "ours",
+      "checked": true,
+      "reproduce": "python3 tools/offline_probe.py --spec docs/offline-refusal-spec.json",
+      "why": "self-containedness only; a networked verifier is not weaker for being networked"
+    },
+    {
+      "axis": "identity witness",
+      "ours": {
+        "claim": "publisher not verified; owner is a declared string",
+        "ref": {
+          "file": "docs/identity-claim.json",
+          "pointer": "publisher_verified"
+        },
+        "checked": true,
+        "resolved": false,
+        "problem": null
+      },
+      "theirs": {
+        "claim": "identity field is load-bearing (wrong repo fails)",
+        "ref": {
+          "file": "docs/identity-witness.json",
+          "pointer": "load_bearing"
+        },
+        "checked": true,
+        "resolved": true,
+        "problem": null
+      },
+      "leader": "theirs",
+      "shown": "theirs",
+      "checked": true,
+      "reproduce": "python3 tools/identity_witness.py --spec docs/identity-witness-spec.json",
+      "why": "their key-to-repository binding is CA-signed and can be wrong; ours cannot be wrong"
+    }
+  ],
+  "counts": {
+    "theirs": 5,
+    "UNVERIFIED-COMPARISON": 1,
+    "tie": 1,
+    "ours": 1
+  },
+  "problems": [],
+  "all_checked": false
+}

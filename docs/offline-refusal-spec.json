@@ -1,0 +1,20 @@
+[
+  {
+    "subject": "uibc-core 0.5.9, own seal",
+    "clean": "/tmp/f10/bin/uibc verify /tmp/selfseal/pkg --pubkey /tmp/selfseal/seal.key.pub",
+    "broken": "/tmp/f10/bin/uibc verify /tmp/broken10 --pubkey /tmp/selfseal/seal.key.pub",
+    "refusal_marker": "\"result\": \"FAIL\""
+  },
+  {
+    "subject": "sigstore 4.6.0, PEP 740 via pypi-attestations",
+    "clean": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/sigstore-4.6.0-py3-none-any.whl /tmp/sigstore-prov.json sigstore/sigstore-python release.yml",
+    "broken": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/m01/sigstore-4.6.0-py3-none-any.whl /tmp/sigstore-prov.json sigstore/sigstore-python release.yml",
+    "refusal_marker": "FAIL"
+  },
+  {
+    "subject": "c2pa-python 0.39.1, PEP 740 via pypi-attestations",
+    "clean": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/c2pa_python-0.39.1-py3-none-macosx_10_9_universal2.whl /tmp/c2pa-python-prov.json contentauth/c2pa-python build.yml",
+    "broken": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/c2pa_broken.whl /tmp/c2pa-python-prov.json contentauth/c2pa-python build.yml",
+    "refusal_marker": "FAIL"
+  }
+]

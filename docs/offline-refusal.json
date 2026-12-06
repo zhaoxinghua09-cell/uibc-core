@@ -1,0 +1,51 @@
+{
+  "rows": [
+    {
+      "subject": "uibc-core 0.5.9, own seal",
+      "clean_exit": 0,
+      "broken_exit": 1,
+      "clean_tail": [
+        "      \"result\": \"PA"
+      ],
+      "broken_tail": [
+        "      \"name\": \"timestamp and identifier s"
+      ],
+      "verdict": "REFUSES_OFFLINE",
+      "why": "clean passed and the broken copy was refused, with no network"
+    },
+    {
+      "subject": "sigstore 4.6.0, PEP 740 via pypi-attestations",
+      "clean_exit": 1,
+      "broken_exit": 1,
+      "clean_tail": [
+        "FAIL: TUFError: Failed to refresh TUF metadata"
+      ],
+      "broken_tail": [
+        "FAIL: TUFError: Failed to refresh TUF metadata"
+      ],
+      "verdict": "CANNOT_JUDGE",
+      "why": "the clean run did not pass offline, so nothing follows"
+    },
+    {
+      "subject": "c2pa-python 0.39.1, PEP 740 via pypi-attestations",
+      "clean_exit": 1,
+      "broken_exit": 1,
+      "clean_tail": [
+        "FAIL: TUFError: Failed to refresh TUF metadata"
+      ],
+      "broken_tail": [
+        "FAIL: ValidationError: 1 validation error for Distribution name   Value error, Invalid wheel filename (wrong number of parts): 'c2pa_broken' [type=value_error, input_value='c2pa_broken.whl', input_type=str]     For further"
+      ],
+      "verdict": "CANNOT_JUDGE",
+      "why": "the clean run did not pass offline, so nothing follows"
+    }
+  ],
+  "refuses_offline": [
+    "uibc-core 0.5.9, own seal"
+  ],
+  "cannot_judge": [
+    "sigstore 4.6.0, PEP 740 via pypi-attestations",
+    "c2pa-python 0.39.1, PEP 740 via pypi-attestations"
+  ],
+  "not_refused": []
+}

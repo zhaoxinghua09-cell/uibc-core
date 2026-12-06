@@ -1308,6 +1308,9 @@ docs/STRANGER-TRIAL.md
 docs/STRATEGIC-EXPANSION-BOARD.md
 docs/STRICT-MODE.md
 docs/STRICTER-THAN-VECTORS.md
+docs/TAMPER-ACROSS-ECOSYSTEMS.md
+docs/TAMPER-MATRIX-NOTES.md
+docs/TAMPER-MATRIX.md
 docs/TERMINOLOGY.md
 docs/TEST-CASE-late-evidence-reevaluation.md
 docs/THESIS-CH5-EXTERNAL-REPRO.md
@@ -2124,6 +2127,8 @@ docs/spec-sources/rfc3161.txt
 docs/standing-formula.json
 docs/supply-chain-pinning.md
 docs/sweep-receipt-512.json
+docs/tamper-across-ecosystems.json
+docs/tamper-matrix.json
 docs/thesis/00-topic-and-abstract.md
 docs/thesis/01-introduction.md
 docs/thesis/02-standard-basis.md
@@ -3023,6 +3028,7 @@ tests/test_strict_mode.py
 tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
+tests/test_tamper_matrix.py
 tests/test_thesis_tables.py
 tests/test_third_language.py
 tests/test_thresholds.py
@@ -3424,6 +3430,7 @@ tools/stress_verify.py
 tools/suite_count.py
 tools/sweep_competitor_corpus.py
 tools/sweep_mutation_control.py
+tools/tamper_matrix.py
 tools/third_language.py
 tools/third_party/NOTICE.md
 tools/third_party/go-merklecheck/go.mod

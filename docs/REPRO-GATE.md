@@ -39,6 +39,45 @@ $ python3 tools/repro_gate.py --self-test
 self-test: one flipped byte made uibc_core-0.5.9-py3-none-any.whl differ, as it should
 ```
 
+## It ran, on GitHub's runner
+
+Run `47662722154`, 14:45:18Z → 14:45:55Z (37 s), on `ccd5e1b1`:
+
+```
+2. actions/checkout           success
+3. actions/setup-python       success
+4. Toolchain                  success
+5. Two builds, one pair of sha256   success
+6. The gate can fail               success
+```
+
+Both steps ran; neither was skipped. The self-test in CI broke a byte in a wheel
+built by the runner and the comparison noticed, which is the only part of that job
+that proves the green means anything.
+
+That commit builds to wheel `4d4ffd272e4aa3ec…` and sdist `4dde3f77447b3890…` here;
+the wheel hash is the same one this project produced before the workflow existed,
+which is expected — the container normalisation is not supposed to depend on which
+tree it is handed. The sdist moves on every commit that adds a file, which is why the
+pin names its commit.
+
+## Why the trigger is `push: branches: ["**"]`
+
+`refs/pull/636/merge` exists (`4a4feef8`) and has **zero** check runs. So has every
+`pull_request` workflow for that branch, across 306 commits. A `pull_request`-only
+gate here would have been a file nobody runs.
+
+The cause is not exotic: `#636` is `dirty`. GitHub cannot build a merge commit it
+will not merge, so the `pull_request` event is never dispatched, and everything in
+this repository that listens only to pull requests has been silent on this branch
+the whole time. The `trusted-verify` successes visible near our commits belong to
+PR #725 (`d718ee18`, "docs: README said `main` is 0.5.6…") — not to ours.
+
+This also corrects fifteen rounds of readings. They asked
+`/commits/<branch sha>/check-runs`, which returns only push-triggered checks, and
+concluded "nothing ran here". The measurement was pointed at the wrong sha: for
+`pull_request` runs the API reports the **merge commit**, not the branch head.
+
 ## What this does not fix
 
 - The toolchain is pinned inside the job (`build 1.6.1`, `setuptools 84.2.1`,

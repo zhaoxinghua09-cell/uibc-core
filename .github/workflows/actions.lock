@@ -17,7 +17,7 @@ workflows:
         - 'actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874'
     '.github/workflows/codeql-sast.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'github/codeql-action@9f759ee644a3e7c15c1390abf49868036c00067b'
+        - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
     '.github/workflows/differential-nightly.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
@@ -117,9 +117,9 @@ dependencies:
         commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
         owner_id: 44036562
         repo_id: 192625955
-    'github/codeql-action@9f759ee644a3e7c15c1390abf49868036c00067b':
-        ref: 'v3.38.3'
-        commit: 'sha1-9f759ee644a3e7c15c1390abf49868036c00067b'
+    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
+        ref: 'v4.39.5'
+        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
     'ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5':

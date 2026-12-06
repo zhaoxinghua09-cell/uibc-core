@@ -42,6 +42,11 @@ class TestReadmeVersionClaim(unittest.TestCase):
                          "README.md says main is %s, pyproject says %s" % (m.group(1), self.version))
 
     def test_the_one_line_banner_says_the_same_version(self):
+        if not os.path.exists(os.path.join(_REPO, "README.en.md")):
+            # The sdist ships README.md (pyproject `readme =`) and not the English
+            # mirror. Running from an unpacked archive is a supported way to run
+            # this suite, so the banner assertion applies to the source tree only.
+            self.skipTest("README.en.md is not part of the sdist")
         text = _read("README.en.md")
         m = re.search(r"reference implementation v(\d+\.\d+\.\d+)", text)
         self.assertIsNotNone(m)

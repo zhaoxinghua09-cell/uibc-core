@@ -2213,6 +2213,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_lgd_eval_provenance.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py
 tests/test_manifest_path_prefix_reconcile.py
@@ -2275,6 +2276,7 @@ tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
 tests/test_readme_crosswalk_counts.py
+tests/test_readme_version_claim.py
 tests/test_readout.py
 tests/test_reason_coverage.py
 tests/test_reason_locator.py
@@ -2783,12 +2785,6 @@ uibc-bench-run-20261124/s02b_results.json
 uibc-bench-run-20261124/s03_results.json
 uibc-bench-run-20261124/s07_results.json
 uibc-bench-run-20261124/summary.json
-uibc_core.egg-info/PKG-INFO
-uibc_core.egg-info/SOURCES.txt
-uibc_core.egg-info/dependency_links.txt
-uibc_core.egg-info/entry_points.txt
-uibc_core.egg-info/requires.txt
-uibc_core.egg-info/top_level.txt
 uibc_core/__init__.py
 uibc_core/absence.py
 uibc_core/acps_identity_code.py

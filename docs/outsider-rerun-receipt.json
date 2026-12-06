@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-06T20:57:42Z",
- "tree_sha256": "e5b12bd1d51004bd7ccb9b992670d33ca45666a68fdf2bc667a05cb4cfe85fba",
+ "generated_at": "2026-12-06T21:02:08Z",
+ "tree_sha256": "2ba0ec17ea12cd0c076c4190d068a17f15d54fb83c779ccad30b8a1504d4cfee",
  "files_hashed": 2907,
- "content_sha256": "794be5f70da21485e4fade24c599a149dbe77fc5c104a2e9703ed9d0901b56a6",
+ "content_sha256": "31136d873894dfa5b07d3e664e0e7354ca845292fe3fba4d24d481416ac0d5f9",
  "content_files": 2907,
- "content_lf_sha256": "47019155d0eb8dc33b3f9700fb444b9bb21357a13524a24eb665f8d873253775",
+ "content_lf_sha256": "f8c2759ac4a2fbdb69e797670a0e6fc65e6f50745e71f2d302b551d1b85d2f5b",
  "delivery": "archive",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "c6bc1d8715468fee998a08c95adc8eb735f6fb8806cd59d8db1fe8316c6314a3",
+  "sha256": "afe583cbb17a5b473e2b93c733fb5d8829b89b0aad70ec1fc7f80e88a91c533a",
   "entries": 2907
  },
  "digest_excludes": [
@@ -387,9 +387,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 2.2,
+   "seconds": 2.1,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.59s"
+   "tail": "41 passed in 1.52s"
   }
  ],
  "ok": true

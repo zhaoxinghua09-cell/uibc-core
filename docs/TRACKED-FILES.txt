@@ -1980,6 +1980,9 @@ miao29-wimsey-run.html
 paper/paper.bib
 paper/paper.md
 partOfEcosystem.json
+proposals/tri_state_revocation/README.md
+proposals/tri_state_revocation/test_tri_state.py
+proposals/tri_state_revocation/tri_state.py
 pyproject.toml
 registry/README.md
 registry/certificates.jsonl

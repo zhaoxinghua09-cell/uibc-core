@@ -1,0 +1,40 @@
+{
+  "package": "/tmp/selfseal/pkg",
+  "fields": {
+    "key_id": {
+      "value": "0fa5672541e856330078ba3b41a1c4d14cf432d8ec123092f68b1595fac99fad",
+      "level": "self-signed",
+      "why": "the key_id sits next to the key it names, in the same file"
+    },
+    "key_fingerprint": {
+      "value": "f7433c2d8f158c81",
+      "level": "self-signed",
+      "why": "computed from the public key in the seal"
+    },
+    "agent_id": {
+      "value": "uibc-release",
+      "level": "declared",
+      "why": "a string in identity.json, signed by nobody"
+    },
+    "owner": {
+      "value": "self",
+      "level": "declared",
+      "why": "a string in identity.json, signed by nobody"
+    },
+    "agent_type": {
+      "value": "SERVICE",
+      "level": "declared",
+      "why": "a string in identity.json, signed by nobody"
+    }
+  },
+  "witnessed_fields": [],
+  "publisher_verified": false,
+  "bytes_vs_key": true,
+  "allowed_sentence": "These bytes were signed by the key with fingerprint f7433c2d8f158c81. Nothing in this package says who holds that key.",
+  "forbidden": [
+    "verified publisher",
+    "the publisher is",
+    "owned by",
+    "released by <a named person or organisation>"
+  ]
+}

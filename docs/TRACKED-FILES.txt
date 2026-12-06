@@ -1232,6 +1232,7 @@ docs/NATIONAL-ID-METHODS.json
 docs/NATIONAL-ID-METHODS.md
 docs/NEGATIVE-CONTROL.md
 docs/NOSTR-ANCHOR.md
+docs/OFFLINE-REFUSAL.md
 docs/ONE-CLICK.md
 docs/ONE-COMMAND-AUDIT.md
 docs/ONE-PAGER.html
@@ -1268,6 +1269,7 @@ docs/REASON-LOCATOR.md
 docs/RECEIPT-FORMAT.md
 docs/RECEIPT-ONLY.md
 docs/REFS-DIRECT.md
+docs/REFUSAL-RECEIPT.md
 docs/REGISTRY-CENSUS.json
 docs/REGISTRY-CENSUS.md
 docs/REKOR-INCLUSION-2026-11-21.md
@@ -2071,6 +2073,8 @@ docs/independent-runs/TEMPLATE.json
 docs/index-install.json
 docs/mail-channel.json
 docs/mutant-corpus.json
+docs/offline-refusal-spec.json
+docs/offline-refusal.json
 docs/our-standing.json
 docs/outsider-bundle.json
 docs/outsider-bundle.zip
@@ -2110,6 +2114,7 @@ docs/pypi-0.3.0-release.md
 docs/pypi-provenance-payload.json
 docs/pypi-provenance.json
 docs/refs-report.json
+docs/refusal-receipt.json
 docs/release-artifact-0.5.9.json
 docs/release-assets-payload.json
 docs/release-assets.json
@@ -2924,6 +2929,7 @@ tests/test_neutral_anchor.py
 tests/test_newest_release_is_the_one_checked.py
 tests/test_nightly_covers_the_documents.py
 tests/test_nostr_anchor.py
+tests/test_offline_probe.py
 tests/test_oracle.py
 tests/test_oracle_reproducible.py
 tests/test_ots_container.py
@@ -2976,6 +2982,7 @@ tests/test_records_surface.py
 tests/test_refs_check.py
 tests/test_refusal_reason.py
 tests/test_refusal_reason_corpus.py
+tests/test_refusal_receipt.py
 tests/test_register_row.py
 tests/test_registry_census.py
 tests/test_registry_server.py
@@ -3293,6 +3300,7 @@ tools/mutation_corpus.py
 tools/mutation_gate.py
 tools/national_methods_snapshot.py
 tools/nostr_anchor.py
+tools/offline_probe.py
 tools/open_pr.py
 tools/oracle_check.py
 tools/ots_container.py
@@ -3388,6 +3396,7 @@ tools/redteam_robustness.py
 tools/redteam_scale.py
 tools/redteam_suite.py
 tools/refs_check.py
+tools/refusal_receipt.py
 tools/registry_census.py
 tools/release_answer.py
 tools/release_assets.ps1

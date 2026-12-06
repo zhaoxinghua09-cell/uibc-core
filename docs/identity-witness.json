@@ -1,0 +1,49 @@
+{
+  "load_bearing": true,
+  "rows": [
+    {
+      "name": "publisher as built (sigstore/sigstore-python, release.yml)",
+      "expect": "pass",
+      "cmd": [
+        "/tmp/att10/bin/python",
+        "/tmp/att10/verify_pep740.py",
+        "/tmp/sigstore-4.6.0-py3-none-any.whl",
+        "/tmp/sigstore-prov.json",
+        "sigstore/sigstore-python",
+        "release.yml"
+      ],
+      "exit": 0,
+      "last_line": "PASS: 1 attestation(s)"
+    },
+    {
+      "name": "a different repository (sigstore/wrong-repo)",
+      "expect": "fail",
+      "cmd": [
+        "/tmp/att10/bin/python",
+        "/tmp/att10/verify_pep740.py",
+        "/tmp/sigstore-4.6.0-py3-none-any.whl",
+        "/tmp/sigstore-prov.json",
+        "sigstore/wrong-repo",
+        "release.yml"
+      ],
+      "exit": 1,
+      "last_line": "FAIL: VerificationError: Verification failed: Certificate's OIDCSourceRepositoryURI does not match (got https://github.com/sigstore/sigstore-python, expected https://github.com/sigstore/wrong-repo)"
+    },
+    {
+      "name": "a different workflow (other.yml)",
+      "expect": "fail",
+      "cmd": [
+        "/tmp/att10/bin/python",
+        "/tmp/att10/verify_pep740.py",
+        "/tmp/sigstore-4.6.0-py3-none-any.whl",
+        "/tmp/sigstore-prov.json",
+        "sigstore/sigstore-python",
+        "other.yml"
+      ],
+      "exit": 1,
+      "last_line": "FAIL: VerificationError: Verification failed: Certificate's Build Config URI (<Extension(oid=<ObjectIdentifier(oid=1.3.6.1.4.1.57264.1.18, name=Unknown OID)>, critical=False, value=<UnrecognizedExtension(oid=<ObjectIdentifier"
+    }
+  ],
+  "right_identity_passed": true,
+  "wrong_identities_refused": true
+}

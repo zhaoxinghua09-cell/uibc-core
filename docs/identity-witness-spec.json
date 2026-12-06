@@ -1,0 +1,8 @@
+[
+  {"name": "publisher as built (sigstore/sigstore-python, release.yml)", "expect": "pass",
+   "cmd": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/sigstore-4.6.0-py3-none-any.whl /tmp/sigstore-prov.json sigstore/sigstore-python release.yml"},
+  {"name": "a different repository (sigstore/wrong-repo)", "expect": "fail",
+   "cmd": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/sigstore-4.6.0-py3-none-any.whl /tmp/sigstore-prov.json sigstore/wrong-repo release.yml"},
+  {"name": "a different workflow (other.yml)", "expect": "fail",
+   "cmd": "/tmp/att10/bin/python /tmp/att10/verify_pep740.py /tmp/sigstore-4.6.0-py3-none-any.whl /tmp/sigstore-prov.json sigstore/sigstore-python other.yml"}
+]

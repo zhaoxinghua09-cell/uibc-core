@@ -9,11 +9,15 @@ name: Repro build
 # It deliberately does not compare against a sha256 pinned in the repository:
 # every commit that adds a file changes the sdist, so a pinned number would go
 # red on unrelated work and teach everyone to ignore it. For a tagged release,
-# run `tools/repro_gate.py --expect docs/release-sha256.json` by hand.
+# run `tools/repro_gate.py --rev <sha> --expect docs/release-sha256.json` by hand.
 
+# Every branch, not just main. This repository's pull request has never had a
+# pull_request event dispatched for it (refs/pull/636/merge exists but carries zero
+# runs), so a gate that only listened to `main` or to pull requests would never have
+# run on the branch that needs it. A push trigger works wherever the branch is.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 

@@ -133,6 +133,40 @@ jobs:
       - name: Rule freeze
         run: python tools/axis_rule.py --check docs/axis-rule-v1.json
 
+  docs-claims:
+    # 2026-12-07: the documentation claims had no job of their own. When README said
+    # `main` is 0.5.8 and pyproject said 0.5.9, seven legs went red on one sentence -
+    # four Python versions, macOS, extras and the sdist - and the matrix made the
+    # single cause hard to see. The claims themselves are text assertions; running
+    # them on one interpreter is enough, and a failure here names the sentence.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+      - name: Documentation claims
+        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py -q
+      # A green run proves the assertions agree with today's documents. It does not
+      # prove they can disagree: a test that never fails is decoration. So bump the
+      # version out from under the README and require this same file to go red.
+      - name: Negative control (a wrong version must fail)
+        run: |
+          cp pyproject.toml pyproject.toml.bak
+          python -c 'import re,pathlib;p=pathlib.Path("pyproject.toml");s=p.read_text(encoding="utf-8");p.write_text(re.sub(r"(?m)^version = \"[^\"]+\"", "version = \"0.0.0\"", s, count=1), encoding="utf-8")'
+          grep -n '^version' pyproject.toml
+          if python -m pytest tests/test_readme_version_claim.py -q; then
+            echo "the version assertion passed while pyproject said 0.0.0 - it cannot fail"
+            exit 1
+          fi
+          mv pyproject.toml.bak pyproject.toml
+          python -m pytest tests/test_readme_version_claim.py -q
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -184,7 +218,7 @@ jobs:
           python tools/render_outsider_board.py --write
 
       - name: Run test suite
-        run: python -m pytest tests -q
+        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py
 
       - name: The status page still matches its sources
         # STATUS.md is generated; this step is what keeps it from drifting into a claim.
@@ -245,7 +279,7 @@ jobs:
           python tools/render_outsider_board.py --write
 
       - name: Run the suite
-        run: python -m pytest tests -q
+        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py
 
       - name: The lock, on this platform
         # The only code that differs between Linux and macOS here is the file lock.

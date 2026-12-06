@@ -1303,6 +1303,7 @@ docs/SEP2828-CARRIAGE.md
 docs/SETTLEMENT-BOUNDARY.json
 docs/SETTLEMENT-BOUNDARY.md
 docs/SINGLE-CASE-REPEAT.md
+docs/SKIPPED-LIST-RECONCILE.md
 docs/SKIPPED.md
 docs/SOURCE-CHECK-TITLE-RECONCILE.md
 docs/SPEC-MUST-INDEX.md
@@ -2318,6 +2319,7 @@ tests/test_sep2828_carriage.py
 tests/test_serve_verify.py
 tests/test_settlement_boundary.py
 tests/test_single_case_repeat.py
+tests/test_skipped_list_reconcile.py
 tests/test_sm2.py
 tests/test_source_check_title_reconcile.py
 tests/test_sources.py
@@ -2451,6 +2453,7 @@ tools/audit_row_note_reconcile.py
 tools/audit_row_ok_reconcile.py
 tools/audit_sealed_release.py
 tools/audit_single_case_repeat.py
+tools/audit_skipped_list_reconcile.py
 tools/audit_source_check_title_reconcile.py
 tools/audit_verdict_reconcile.py
 tools/axis_registry.py
@@ -2866,6 +2869,7 @@ uibc_core/scitt_cose.py
 uibc_core/scitt_cose_emit.py
 uibc_core/signing.py
 uibc_core/single_case_repeat.py
+uibc_core/skipped_list_reconcile.py
 uibc_core/sm2.py
 uibc_core/source_check_title_reconcile.py
 uibc_core/status_list.py

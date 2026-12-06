@@ -35,9 +35,10 @@ def build_sdist(src, outdir):
     """--no-isolation: use the setuptools already installed, so this needs no network.
 
     Builds from a copy, not from the working tree: `python -m build` rewrites
-    uibc_core.egg-info/ in place, and that directory is tracked - the first run of this
-    tool committed 276 lines of SOURCES.txt alongside its real payload. A build
-    artefact must not be able to enter a commit through the tool that inspects it.
+    uibc_core.egg-info/ in place. That directory *was* tracked until 2026-12-07, and the
+    first run of this tool committed 276 lines of SOURCES.txt alongside its real payload.
+    It is now untracked and ignored; the copy is kept anyway, because a build artefact
+    must not be able to enter a commit through the tool that inspects it.
     """
     cp = subprocess.run([sys.executable, "-m", "build", "--sdist", "--no-isolation", "--outdir", str(outdir)],
                         cwd=src, capture_output=True, text=True)

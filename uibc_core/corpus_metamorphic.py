@@ -79,6 +79,7 @@ def _run(root: pathlib.Path, manifest: dict, only: bool = False) -> list[dict]:
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return [{"id": r["id"], "verdict": r.get("verdict", "?"), "ok": bool(r.get("ok")),
+             "reported": sorted(r.get("reported") or []),
              "note": r.get("note", "")} for r in result["rows"]]
 
 

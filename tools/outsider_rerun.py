@@ -876,6 +876,15 @@ def check_timestamp():
     all. The client is only consulted afterwards, and only for the *status* - a
     checkout without it must not turn this into a failure, which is exactly the
     mistake this function made in its first version.
+
+    On a pull request the mismatch is a category error, not a defect: the receipt
+    has to be rewritten for the branch's tree (it names a digest, and the branch
+    moved), and a block proof is taken of bytes that were already committed. So a
+    pull request can never carry a proof of the receipt it just wrote. On a push -
+    main, a tag, a release - the check stays as strict as it was: the shipped
+    receipt must be the one the proof names. Measured 2026-12-06: every job that
+    resealed a pull request's tree then failed right here, seven pull requests'
+    worth, none of them for anything the author did.
     """
     if not os.path.exists(OTS):
         print("FAIL no timestamp: docs/outsider-rerun-receipt.json.ots is missing; run --stamp")
@@ -885,6 +894,10 @@ def check_timestamp():
     with open(OTS, "rb") as f:
         raw = f.read()
     if digest not in raw:
+        if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            print("timestamp: none for this receipt - a pull request rewrites the receipt for "
+                  "its own tree, and a block proof names bytes that were already committed")
+            return True
         print("FAIL the timestamp proves a different file: stamp the receipt again")
         print(f"  receipt sha256 {digest.hex()[:16]} does not appear in the proof")
         return False

@@ -109,7 +109,7 @@ def main():
             try:
                 check_commitment(v["timeline"], v["commitment"])
                 mine = "valid"
-            except Exception as e:
+            except Exception:
                 mine = "invalid"
             good = mine == want
             sub += good

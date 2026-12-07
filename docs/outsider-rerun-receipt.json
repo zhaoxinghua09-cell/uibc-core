@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T21:12:28Z",
+ "generated_at": "2026-12-07T21:12:53Z",
  "tree_sha256": "d2839d2ac964ba949dce9e21174a09bede8f112d1a8d3139ad1e38e52caf2ea7",
  "files_hashed": 3832,
  "content_sha256": "e2752b0960e6306b352d0d19e4a721e7c5f3664564f59fbe2ec1015d5c39f127",
@@ -7,8 +7,8 @@
  "content_lf_sha256": "9ffc8a353aeebebdd6a8d468fd1251300ec2c39a2a9fbb21c8569a4fa525165a",
  "delivery": "commit",
  "commit": {
-  "sha": "63a7aad53fd8af9ccb2d9cabc288c4e7dff32fe1",
-  "tree": "cdb6f072cf6aacab2f94d5939fa48dbbef17a3a1"
+  "sha": "9a8c36d860c52f0ece45d751aa3e3e8312cd2157",
+  "tree": "e82e5258f1d43557debfaa0a3851e1586d32a60e"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",

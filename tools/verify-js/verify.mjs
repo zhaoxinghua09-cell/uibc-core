@@ -568,16 +568,37 @@ function verify(pkg, opts = {}) {
       const index = readJson(join(pkg, "evidence/index.json"));
       const declared = manifest.evidence_index_digest || index.evidence_index_digest;
       if (declared) {
-        const meta = (index.entries || []).map((e) => ({
-          path: String(e.path || ""), type: e.type, note: e.note,
-          action_digest: e.action_digest ?? null,
-        }));
-        meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-        const got = "sha256:" + sha256(canonicalBytes(meta));
-        if (got !== declared) {
-          const c = checks.find((x) => x.id === "S7");
+        // Two scopes, same as the Python verifier. v1.2 (what sealing writes
+        // today) binds evidence_id, media_type and created_at; v1.1 did not,
+        // and a package sealed then is answered with INFO rather than PASS --
+        // the three fields could be rewritten today and that digest would not
+        // notice (UIBC/vectors D-002). A digest matching neither scope FAILs.
+        const v12Only = ["evidence_id", "media_type", "created_at"];
+        const digestFor = (scope) => {
+          const meta = (index.entries || []).map((e) => {
+            const row = {
+              path: String(e.path || ""), type: e.type, note: e.note,
+              action_digest: e.action_digest ?? null,
+            };
+            if (scope === "v1.2") {
+              for (const f of v12Only) row[f] = e[f] ?? null;
+            }
+            return row;
+          });
+          meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+          return "sha256:" + sha256(canonicalBytes(meta));
+        };
+        const got12 = digestFor("v1.2");
+        const c = checks.find((x) => x.id === "S7");
+        if (declared === got12) {
+          // PASS stands; nothing to change.
+        } else if (declared === digestFor("v1.1")) {
+          c.result = "INFO";
+          c.detail = "index metadata matches the v1.1 scope only; " +
+                     v12Only.join(", ") + " are NOT bound by this seal";
+        } else {
           c.result = "FAIL";
-          c.detail = "metadata digest does not re-derive";
+          c.detail = "metadata digest does not re-derive under v1.2 or v1.1";
         }
       }
     } catch { /* S7 already reported what it could read */ }

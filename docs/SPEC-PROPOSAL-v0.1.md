@@ -3,6 +3,17 @@
 > 状态：PROPOSED（对应总档案 §35 Protocol 标尺 P0-P1）。本文档是工程摘录的最小可执行子集，
 > 不是正式规范。变更遵循 SemVer + 向后兼容原则（行动计划·协议发布规范）。
 
+> **规范用语（2026-12-07 补）**：本文档中的 `MUST` / `MUST NOT` / `SHOULD` / `SHOULD NOT` / `MAY`
+> 按 RFC 2119（https://www.rfc-editor.org/rfc/rfc2119 ）与 RFC 8174（https://www.rfc-editor.org/rfc/rfc8174 ）解释。
+>
+> **本文档的地位**：这是英文 I-D 形态文本 `drafts/draft-zhao-uibc-evidence-chain-00.md` 的中文最小子集摘要，
+> 不是规范正文。该 I-D 尚未投递 datatracker、未取得任何标准地位；两份文本都不是已批准规范，
+> 读者不应把任何一份当作 approved specification。
+>
+> `docs/SPEC-MUST-INDEX.md` 只扫 `docs/*.md`，且按生成器 docstring 有意排除 `drafts/`（草案措辞还会变）。
+> 因此该表里「SHOULD / MAY 为 0」描述的是本目录语料的现状，不是本协议的约束分级；
+> draft 正文已在使用 SHOULD（多后端提交、按目录披露等）。要谈分级，须先定哪份文本是 normative。
+
 ## 1. 范围
 
 定义 submission.uibc 包的最小结构、生命周期状态机规则、证据哈希完整性检查、

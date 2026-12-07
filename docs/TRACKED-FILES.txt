@@ -3056,6 +3056,7 @@ tests/test_outsider_entry.py
 tests/test_outsider_loop.py
 tests/test_outsider_rerun.py
 tests/test_outsider_seal_preflight.py
+tests/test_outsider_stamp_guard.py
 tests/test_outward_receipt.py
 tests/test_own_corpus_measure.py
 tests/test_packet_chain.py

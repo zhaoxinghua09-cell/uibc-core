@@ -12,8 +12,6 @@ import os
 import subprocess
 import sys
 
-import pytest
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "conflict_policy.py")
 sys.path.insert(0, os.path.join(ROOT, "tools"))

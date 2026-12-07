@@ -61,6 +61,13 @@ GENERATED = {"docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md",
              "docs/outsider-rerun-receipt.json.ots"}
 OTS = os.path.join(HERE, "docs", "outsider-rerun-receipt.json.ots")
 
+# The serialized tag of `BitcoinBlockHeaderAttestation` in the OpenTimestamps
+# serialization: a 0x05 varbytes length prefix, then `88 96 0d 73 d7 19 01`.
+# Fixed by the format, so a proof can be asked "does it name a block" as bytes,
+# without the client installed - the same reason `check_timestamp` looks for the
+# receipt's digest inside the proof rather than parsing it.
+BLOCK_TAG = bytes.fromhex("0588960d73d71901")
+
 # The one tracked artefact a test run legitimately rewrites, because its
 # `meta.generated_at_utc` is the clock. `tests/conftest.py` hands it back at the
 # end of a session - but a session that is killed never reaches that line, and a
@@ -869,15 +876,56 @@ def check_inventory():
     return 0
 
 
-def stamp_receipt():
+def proof_carries_block(path=None):
+    """Does this proof already name a Bitcoin block, and does it name this receipt?
+
+    Both halves matter, and neither needs the OpenTimestamps client. The
+    serialized `BitcoinBlockHeaderAttestation` tag is eight fixed bytes (a 0x05
+    varbytes length prefix then `88960d73d71901`), so its presence answers "was a
+    block ever found for this digest" by reading the file. The receipt's own
+    sha256 is already in there as 32 raw bytes - `check_timestamp` relies on the
+    same fact - so its presence answers "is that block about the bytes on disk".
+
+    Returns `(has_block, names_this_receipt)`; a missing proof is `(False, False)`.
+    """
+    path = path or OTS
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+    except OSError:
+        return False, False
+    with open(RECEIPT, "rb") as f:
+        digest = hashlib.sha256(f.read()).digest()
+    return BLOCK_TAG in raw, digest in raw
+
+
+def stamp_receipt(restamp=False):
     """Submit the receipt to the calendars; the proof lands next to it as `.ots`.
 
     The tree is checked *without* the timestamp, because a receipt that has just
     been re-sealed is precisely the case where the old proof is stale - refusing
     here would make the stale proof impossible to replace.
+
+    The case that guard does *not* cover is the opposite one: the receipt has not
+    moved, and the proof already carries a block. Stamping then replaces an
+    on-chain anchor with a fresh pending proof, prints a success line, and the
+    only visible trace is the status word going backwards - measured 2026-12-07
+    on a throwaway copy of `f12d43c3`: 1705 B with `BitcoinBlockHeaderAttestation(979115)`
+    became 740 B pending, exit 0, no warning. Getting the block back costs the
+    calendar's aggregation window, and the old block still witnesses bytes that
+    are no longer published. Refusing is the safe default; `--restamp` is the
+    explicit way to say the block is genuinely unwanted.
     """
     if check(verify_timestamp=False) != 0:
         print("refusing to stamp: the receipt does not match this tree")
+        return 1
+    has_block, names_this = proof_carries_block()
+    if has_block and names_this and not restamp:
+        print("refusing to stamp: this proof already carries a Bitcoin block attestation")
+        print(f"  {os.path.relpath(OTS, HERE)} is {os.path.getsize(OTS)} bytes and names this "
+              f"receipt; stamping would replace the block with a pending proof")
+        print("  and move the tree back from bitcoin_attested to pending_calendar,")
+        print("  for the same bytes; pass --restamp if the old block is really unwanted")
         return 1
     proc = subprocess.run([sys.executable, os.path.join(HERE, "tools", "anchor_ots.py"),
                            "--stamp", RECEIPT, "--json"], cwd=HERE, capture_output=True,
@@ -952,6 +1000,8 @@ def main():
                     help="verify docs/TRACKED-FILES.txt against the tree and against git ls-files")
     ap.add_argument("--stamp", action="store_true",
                     help="submit the receipt to the OpenTimestamps calendars (writes .ots)")
+    ap.add_argument("--restamp", action="store_true",
+                    help="with --stamp: replace a proof that already names a Bitcoin block")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     if args.inventory_write:
@@ -961,7 +1011,7 @@ def main():
     elif args.inventory_check:
         rc = check_inventory()
     elif args.stamp:
-        rc = stamp_receipt()
+        rc = stamp_receipt(restamp=args.restamp)
     elif args.run:
         rc = seal_preflight()
         if rc != 0:

@@ -128,13 +128,36 @@ def test_content_digest_ignores_names(tool, tmp_path):
 
 
 def test_names_only_mismatch_is_named_as_such(tool, tmp_path, monkeypatch, capsys):
-    """A receipt whose strict digest is stale but whose bytes match says NAMES-ONLY."""
-    _require_full_tree()
-    receipt = json.load(open(tool.RECEIPT, encoding="utf-8"))
-    forged = dict(receipt)
-    forged["tree_sha256"] = "0" * 64
+    """A receipt whose strict digest is stale but whose bytes match says NAMES-ONLY.
+
+    Built on a synthetic tree, like the rename test beside it: the assertion is
+    about the order the checker asks its questions in, not about this checkout.
+
+    The real tree cannot answer it honestly. A receipt sealed from the commit
+    carries the stored blobs; a clone carries the checkout, and `.gitattributes`
+    (`* text=auto eol=lf`) rewrites every text blob that was stored with CRLF.
+    So a clone's `content_sha256` differs from the receipt's while
+    `content_lf_sha256` agrees - the checker reaches DELIVERY on the folded axis
+    before it ever compares bytes, and the verdict is 0. That is the correct
+    verdict for a clone (the bytes are the same file, delivered another way), and
+    the old version of this test asserted 2 on that same tree and went red on
+    main for exactly this reason (CI 47878030982).
+    """
+    t = tmp_path / "t"
+    (t / "a").mkdir(parents=True)
+    (t / "a" / "one.txt").write_text("one\n", encoding="utf-8")
+    content, _ = tool.content_digest(str(t))
+    lf, _ = tool.content_lf_digest(str(t))
+    forged = {
+        "tree_sha256": "0" * 64,
+        "content_sha256": content,
+        "content_lf_sha256": lf,
+        "delivery": "commit",
+        "files_hashed": 1,
+    }
     path = tmp_path / "receipt.json"
     path.write_text(json.dumps(forged), encoding="utf-8")
+    monkeypatch.setattr(tool, "HERE", str(t))
     monkeypatch.setattr(tool, "RECEIPT", str(path))
     rc = tool.check()
     out = capsys.readouterr().out

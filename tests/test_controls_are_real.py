@@ -14,8 +14,19 @@ import os
 import re
 import unittest
 
+import pytest
+
 _REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 _PAGE = os.path.join(_REPO, "docs", "CONTROLS.md")
+_CI = os.path.join(_REPO, ".github", "workflows", "ci.yml")
+
+# The sdist carries the package and the tests, not the workflows or every docs
+# page. Measuring the page from an archive that never held it would report a
+# missing control where the truth is a missing file - the same mistake that put
+# 'sdist-self-check' red on 2026-12-07 with this file newly added.
+if not (os.path.exists(_PAGE) and os.path.exists(_CI)):
+    pytest.skip("the controls page or the workflow is not in this tree (sdist)",
+                allow_module_level=True)
 
 _ROW = re.compile(r"^\|\s*(\d+)\s*\|(.+?)\|(.+?)\|(.+?)\|(.+?)\|\s*$")
 

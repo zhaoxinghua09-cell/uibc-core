@@ -20,3 +20,20 @@ python tools/foreign_vectors_crossrun.py --vectors docs/foreign-vectors/chirindo
 
 - `jcs_canonicalization`：12 条，其中 10 条带 `sha256`，逐条比哈希；`V8`/`V9` 的 `sha256` 是 `null`（它们要的是"必须拒"，没有字节可比），本工具不算它们，也不假装算过。
 - `strict_parse`、`negative`：需要收据级判器，不在本工具范围内。
+
+---
+
+## 每个家族是什么，以及有没有读数
+
+| 家族 | 是什么 | 有读数吗 |
+|---|---|---|
+| `chirindo-vectors-v1.json` | 别人发布的一份单文件向量表（见上文） | 有：`docs/foreign-vectors-crossrun.json`，只比可比的 10 条 |
+| `ccs-canonicalization-v1` | 2 个用例目录，各带 `expected.json`、`canonical.jcs`、`signature.sig` | 有：`docs/ccs-canonicalization-crossrun.json`，20/20 断言 |
+| `ccs-v140-conformance` | 66 个用例目录，覆盖允许、拒绝、链、篡改、跨字段 | 有：`docs/ccs-v140-receipts-crossrun.json`，66/66 一致 |
+| `ccs-detached-sig-v1` | 分离签名：允许、缺签名、载荷被改、签名被改，各一份 | **没有读数**。字节在这里，用来给"拒绝要拒绝得对"留素材；谁读它、读到什么程度，没有任何文件写过 |
+| `ccs-mustfail-v1` | 必须失败的用例集合 | **没有读数**。同上 |
+| `agent-receipts-v0.1` | 从 npm 包 `agent-receipts@0.1.0` 取的第三方语料（其仓库不公开） | **没有读数**。只有出处与许可 |
+
+最后三行是这份清单里唯一诚实的地方：**它们在这里，但没有任何读数证明它们被跑过**。写下来的目的是让"没有读数"成为一个已知状态，而不是一个默认假设。`tests/test_foreign_vector_cases_match_their_readings.py` 会检查前三个家族的用例目录与读数**双向一致**（新加一个用例目录而不出读数 → 红），并检查这三行里点到的家族确实被本页点到。
+
+口径：向量是他们的，期望结果也是他们的，跑的人是我们。这证明"我们算出的字节与他们的期望一致"，不证明他们跑过我们的实现，也不是第三方对我们的测试。

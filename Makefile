@@ -30,7 +30,8 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan proofs
+.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
+        ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -63,6 +64,57 @@ lint:
 	 else \
 	   echo "FAIL lint: $(LINT) is present but did not answer --version; this is a broken linter, not a missing one." >&2; \
 	   $(LINT) --version; exit 1; fi
+
+# --- the CI legs, each behind one target -------------------------------------
+#
+# Round 34. Round 33 measured how many CI steps call the tools directly instead of going
+# through this file: 36 of 36 here, 0 of 36 in five of the six projects compared. The
+# consequence is not style. `make check` and the pipeline are two copies of the same
+# commands, and a copy drifts: round 32 shipped a `make check` that did not run the linter
+# while CI did, and nobody noticed until CI went red on someone else's branch.
+#
+# These targets hold the commands; the workflow calls the target. `tools/ci_entry_parity.py`
+# counts what is still inline, and `docs/CI-ENTRY-POINTS.md` carries the written reason for
+# each job that is not behind a target yet.
+ci-generated-check:
+	$(PYTHON) tools/rebuild.py --check
+
+ci-seal-check:
+	$(PYTHON) tools/outsider_rerun.py --seal-check
+
+ci-recheck:
+	$(PYTHON) tools/recheck.py
+
+ci-evidence-index:
+	$(PYTHON) tools/build_evidence_index.py --check
+
+# The doc-claim files the docs-claims job judges, on one interpreter. Kept as a variable
+# so the job and this target cannot list different files.
+DOC_TESTS := tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py \
+             tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py \
+             tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py \
+             tests/test_citation_years.py tests/test_citation_files_agree.py \
+             tests/test_proposal_runbook.py tests/test_limits_pages_are_named.py \
+             tests/test_limits_pages_say_something.py tests/test_absence_orphans_table_is_true.py \
+             tests/test_proof_inventory_matches_the_tool.py \
+             tests/test_every_shipped_anchor_version_is_checkable.py \
+             tests/test_foreign_vector_cases_match_their_readings.py
+
+# A register row must be reproducible from what it states; one line, one place.
+ci-register:
+	$(PYTHON) tools/check_register_row.py --register REPRODUCTION-REGISTER.md
+
+# The three trust commands, in the order the page says. They read the same tree and the
+# same standing page; running them from one target is what keeps their order from being
+# a thing somebody remembers.
+ci-trust:
+	$(PYTHON) tools/trust_check.py --all
+	$(PYTHON) tools/trust_check.py --check
+	$(PYTHON) tools/trust_negative.py --all
+
+ci-docs-claims:
+	$(PYTHON) tools/reseal_plan_gate.py
+	$(PYTEST) $(DOC_TESTS) -q
 
 # The inventory of shipped proof bytes. A reading, not a gate: the point of splitting the
 # denominator is to see which class nobody checks, and turning a class into a failure would

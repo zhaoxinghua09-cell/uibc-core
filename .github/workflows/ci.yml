@@ -48,7 +48,7 @@ jobs:
           python -m pip install --no-deps .ci-wheels/*.whl
 
       - name: No generated document is stale
-        run: python tools/rebuild.py --check
+        run: make ci-generated-check
 
       - name: And that check can fail
         # A check nobody has seen fail is a decoration. Break one generated line in a
@@ -69,7 +69,7 @@ jobs:
       - name: The receipt is sealed at the commit that carries it
         # The two-pass rule: --all, commit, --all again, commit the reseal on its
         # own. In prose it was forgotten twice on 2026-12-07; here it can fail.
-        run: python tools/outsider_rerun.py --seal-check
+        run: make ci-seal-check
 
       - name: And that check can fail
         # Same shape as the step above it: judge as if HEAD were two commits back,
@@ -97,7 +97,9 @@ jobs:
           python -m pip wheel --wheel-dir .ci-wheels ruff==0.17.6
           python -m pip install --no-deps .ci-wheels/*.whl
       - name: Lint
-        run: ruff check .
+        # The same target a person runs. Round 32 found this leg red while `make check`
+        # was green; the fix is one command in one place, not two that agree today.
+        run: make lint
 
       # 2026-12-2: the score gate, at last, runs in CI. Until today it was a tool
       # somebody had to remember to call, which is the same as not having it: the
@@ -155,10 +157,12 @@ jobs:
       # plan that no job looks at is a plan nobody follows. This step reads it and speaks;
       # it does not fail. Staleness is normal between a change and its reseal, and blocking
       # a merge on it would make the reseal commit the only way to land anything.
-      - name: Reseal plan (speaks, does not block)
-        run: python tools/reseal_plan_gate.py
+      # The reseal-plan reading now lives inside `make ci-docs-claims`, so it runs once
+      # per job instead of once per job plus a stray step nobody could place.
       - name: Documentation claims
-        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py tests/test_proposal_runbook.py tests/test_limits_pages_are_named.py tests/test_limits_pages_say_something.py tests/test_absence_orphans_table_is_true.py tests/test_proof_inventory_matches_the_tool.py tests/test_every_shipped_anchor_version_is_checkable.py -q
+        # One target, and the file list lives in the Makefile: two lists that must agree
+        # are two lists that will disagree.
+        run: make ci-docs-claims
       # A green run proves the assertions agree with today's documents. It does not
       # prove they can disagree: a test that never fails is decoration. So bump the
       # version out from under the README and require this same file to go red.
@@ -548,7 +552,7 @@ jobs:
           python -m pytest tests/test_register_row.py -q
 
       - name: Every row in the shipped register is well formed
-        run: python tools/check_register_row.py --register REPRODUCTION-REGISTER.md
+        run: make ci-register
 
   second-implementation:
     runs-on: ubuntu-latest
@@ -772,10 +776,10 @@ jobs:
         # first differing line when they disagree (byte counts alone did not say
         # which field moved the first time this failed on Linux). A failing probe
         # on any non-gap row is OVERCLAIM; drift is exit 3.
-        run: python tools/recheck.py
+        run: make ci-recheck
 
       - name: The evidence index matches its sources
-        run: python tools/build_evidence_index.py --check
+        run: make ci-evidence-index
 
   # The eight rules added between 124 and 132 each have a `--check`, and until this
   # job existed nothing in CI ran them: they were green on one machine, in one shell,
@@ -812,16 +816,10 @@ jobs:
           python -m pip install --no-deps .ci-wheels/*.whl
 
       - name: The whole chain, in order
-        run: python tools/trust_check.py --all
-
-      - name: The recorded run matches what this checkout does
-        run: python tools/trust_check.py --check
-
-      - name: A planted failure is still caught on this interpreter
-        # The grid above says the chain does not crash here. This breaks one number
-        # in a throw-away copy and requires exactly `channels` to go red - a version
-        # where every step returns 0 for its own reasons would otherwise look green.
-        run: python tools/trust_negative.py --all
+        # One target for the three commands. The order is part of the claim (the grid,
+        # then the recorded run, then the planted failure), and an order that lives in
+        # a YAML file is an order that gets reshuffled by the next person editing it.
+        run: make ci-trust
 
   # TC-4 says probe strings are handed to the platform shell, so quoting and path
   # rules differ between POSIX sh and cmd.exe. `crosswalk-gate` above runs the

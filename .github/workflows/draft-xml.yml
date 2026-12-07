@@ -1,0 +1,40 @@
+name: draft-xml
+
+# The XML in drafts/ is generated from the Markdown beside it. A generated file
+# that nobody regenerates stops being a copy and becomes a second, silent source
+# of truth -- the same failure this repository spends its checks on. So: rebuild
+# it here and diff. If they differ, the commit that changed the Markdown is the
+# one that must also contain the regenerated XML.
+
+on:
+  push:
+    paths: ["drafts/**", "tools/md2rfc.py", ".github/workflows/draft-xml.yml"]
+  pull_request:
+    paths: ["drafts/**", "tools/md2rfc.py", ".github/workflows/draft-xml.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: python -m pip install --disable-pip-version-check "xml2rfc==3.35.0"
+      - name: regenerate from Markdown
+        run: python tools/md2rfc.py /tmp/regen.xml
+      - name: the committed XML must equal the regenerated one
+        run: |
+          if ! diff -u drafts/draft-zhao-uibc-evidence-chain-00.xml /tmp/regen.xml; then
+            echo "::error file=drafts/draft-zhao-uibc-evidence-chain-00.xml::out of sync with the Markdown; run tools/md2rfc.py"
+            exit 1
+          fi
+      - name: the XML must still be accepted by xml2rfc
+        run: xml2rfc --v3 --text --out /tmp/regen.txt drafts/draft-zhao-uibc-evidence-chain-00.xml
+      - name: reports render nothing large
+        run: test -s /tmp/regen.txt && wc -c /tmp/regen.txt

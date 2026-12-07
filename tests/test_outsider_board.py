@@ -103,3 +103,19 @@ def test_a_stale_receipt_is_named_not_crashed(tool, tmp_path, monkeypatch, capsy
     assert tool.check() == 1
     out = capsys.readouterr().out
     assert "STALE RECEIPT" in out
+
+
+def test_the_page_promises_only_status_words_the_verifier_prints(tool):
+    """The page used to say a confirmed proof reads `confirmed`; nothing prints that.
+
+    `tools/anchor_ots.py` prints `pending_calendar`, `bitcoin_attested` or
+    `still_pending_calendar`. A reader who greps the documented word finds nothing,
+    and a page that invents a status word is a claim the code cannot back.
+    """
+    _require_board()
+    page = open(os.path.join(HERE, "docs", "OUTSIDER-RERUN.md"), encoding="utf-8").read()
+    verifier = open(os.path.join(HERE, "tools", "anchor_ots.py"), encoding="utf-8").read()
+    for word in ("pending_calendar", "bitcoin_attested", "still_pending_calendar"):
+        assert "status=" + word in verifier
+    assert "bitcoin_attested" in page
+    assert "`confirmed`" not in page

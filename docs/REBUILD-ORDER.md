@@ -123,3 +123,21 @@ The sequence that satisfies it:
 Step 2 is the one that is easy to skip when the run also produces the receipt in a
 single pass. Skipping it is not a race and not flakiness: the receipt is *correct*
 about the commit it names, and the commit it names is the wrong one.
+
+## The step that only appears when files are added, 2026-12-07 (same day, second lesson)
+
+The five-step sequence above is right and was not enough on the commit that added
+`docs/CONTROLS.md`, its test and the `Makefile`. After write → commit → stamp → commit,
+`--check` still said `receipt describes tree a3fb2363be91 but this tree hashes to
+0a90fb1a178e`, `file count moved: receipt 3793, tree 3798`.
+
+Reason: the receipt's file list is HEAD's file list, and HEAD at stamp time does not
+yet hold the five files the receipt writes or will write (the receipt itself, its `.ots`,
+the board, and the two files the inventory and ledger steps rewrite). When the tree gains
+new paths, the gap is visible as a count; when it does not, the counts happen to agree
+and one stamp looks sufficient.
+
+So: **a commit that adds tracked paths needs one extra stamp pass** - stamp, commit,
+stamp again, commit. Cheaper than reasoning about it: run `rebuild.py --check` after the
+reseal commit, and if it names `file count moved`, stamp once more. Two consecutive
+`--check`s that agree is the real finish line, not one.

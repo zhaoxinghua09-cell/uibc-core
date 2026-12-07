@@ -16,13 +16,10 @@ decide, not turn a pull request red for writing prose.
 """
 
 import json
-import os
 import pathlib
 import re
 import subprocess
 import sys
-
-import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 

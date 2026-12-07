@@ -15,6 +15,9 @@
 
 PYTHON ?= python3
 PYTEST ?= $(PYTHON) -m pytest
+# := and not ?= - make ships a built-in default LINT = lint for C files, and ?=
+# does not override it, so the guard below was running `lint --version`.
+LINT := $(PYTHON) -m ruff
 
 IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_doc_facts.py \
@@ -27,9 +30,10 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help check test controls reseal reseal-check reseal-plan sdist-check anchor-replan
+.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan
 
 help:
+	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
 	@echo "make check        - everything CI judges that a single machine can judge"
 	@echo "make test         - the CI test leg itself: sync, suite, status page, entry point"
 	@echo "make controls     - the places we break something and demand red (docs/CONTROLS.md)"
@@ -39,11 +43,25 @@ help:
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 
-# The same two things the generated-in-sync and test jobs judge, in the order that
+# The same things the generated-in-sync, lint and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.
-check:
+#
+# lint was added in round 32, after a green `make check` pushed a red `lint` leg: the
+# entry point did not run the linter at all, so "everything a single machine can judge"
+# was not what the file claimed. The skip branch exists because a stranger may not have
+# ruff; it is a spoken skip, not a silent pass, and it is only taken when the command is
+# genuinely missing - a linter that runs and fails still fails.
+check: lint
 	$(PYTHON) tools/rebuild.py --stable
 	$(PYTEST) tests -q
+
+lint:
+	@if $(LINT) --version >/dev/null 2>&1; then $(LINT) check .; \
+	 elif $(LINT) --version 2>&1 | grep -qiE "no module named|command not found|not found|not recognized|no such file"; then \
+	   echo "SKIP lint: $(LINT) is not installed here. CI runs 'ruff check .' on this tree, so a green make check without it is not the lint verdict."; \
+	 else \
+	   echo "FAIL lint: $(LINT) is present but did not answer --version; this is a broken linter, not a missing one." >&2; \
+	   $(LINT) --version; exit 1; fi
 
 # The CI test leg, exactly. The matrix job calls this with PYTHON=python so the
 # interpreter that installed the wheels is the one that runs them; the doc-claim

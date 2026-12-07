@@ -37,17 +37,26 @@ would ever read it back without that test. Rows 3–5 are the
 demonstration workflows, where the point of the job is to show the gate refusing
 something. Rows 6–8 are the tools, where the refusal is the product.
 
-Not covered, and named so it is not mistaken for covered:
+## What this mechanism does not cover
+
+Named here so it is not mistaken for covered, and checked by
+`tests/test_controls_are_real.py` - a limit nobody re-reads is a limit that quietly
+disappears from the page:
 
 - **No third-party mutation runner.** There is a hand-built mutation corpus
   (`benchmarks/corpus/mutation-corpus-*.json`, `docs/MUTATION-PROBES.md`), but no
-  `mutmut` / `cosmic-ray` / `stryker` integration. The corpus is ours, which makes it
-  easier to keep aligned with our claims and harder to trust as an independent judge.
-- **Row coverage is not assertion coverage.** Ten controls over a suite of ~3,700
-  test functions is a statement about eight facts, not about the suite.
-- **The refusal strings can be satisfied by accident.** Rows 6–8 assert that a
+  `mutmut` / `cosmic-ray` / `stryker` integration. The corpus is ours, which keeps it
+  aligned with our claims and makes it harder to trust as an independent judge.
+- **Row coverage is not assertion coverage.** Ten controls over a suite of roughly
+  four thousand test functions is a statement about ten facts, not about the suite.
+- **The refusal strings can be satisfied by accident.** Rows 6-8 assert that a
   particular phrase exists in a tool; they do not prove the phrase is reached on every
   path. That gap is why row 4 exists: to attack the attribution itself.
+- **The base-side oracle fix is a proposal, not a control.** Its shape lives in
+  `docs/proposals/trusted-oracle-min-verifier.patch` and it is deliberately not applied
+  here, so `trusted-verify` stays red and `CANNOT JUDGE` is not live today.
+- **Nothing here is third-party evidence.** Every drill in this page was run by the
+  same operator who wrote the control; `independent_party_runs` is 0.
 
 ## How to run one row by hand
 

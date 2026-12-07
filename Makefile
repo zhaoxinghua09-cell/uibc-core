@@ -22,7 +22,8 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_readme_crosswalk_counts.py \
           --ignore=tests/test_readme_version_claim.py \
           --ignore=tests/test_discipline_docs.py \
-          --ignore=tests/test_nightly_covers_the_documents.py
+          --ignore=tests/test_nightly_covers_the_documents.py \
+          --ignore=tests/test_proposal_runbook.py
 
 .PHONY: help check test controls reseal reseal-check
 
@@ -43,7 +44,7 @@ check:
 # interpreter that installed the wheels is the one that runs them; the doc-claim
 # files are ignored here because docs-claims judges them on one interpreter.
 test:
-	$(PYTHON) tools/rebuild.py --check
+	$(PYTHON) tools/rebuild.py --stable
 	$(PYTEST) tests -q $(IGNORES)
 	$(PYTHON) tools/status_page.py --check
 	$(PYTHON) tools/check_outsider_entry.py

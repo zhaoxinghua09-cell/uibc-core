@@ -151,7 +151,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
       - name: Documentation claims
-        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py -q
+        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py tests/test_proposal_runbook.py -q
       # A green run proves the assertions agree with today's documents. It does not
       # prove they can disagree: a test that never fails is decoration. So bump the
       # version out from under the README and require this same file to go red.
@@ -316,7 +316,7 @@ jobs:
           python tools/render_outsider_board.py --write
 
       - name: Run the suite
-        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py --ignore=tests/test_citation_years.py
+        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py --ignore=tests/test_citation_years.py --ignore=tests/test_proposal_runbook.py
 
       - name: The lock, on this platform
         # The only code that differs between Linux and macOS here is the file lock.

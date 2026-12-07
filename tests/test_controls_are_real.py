@@ -67,6 +67,51 @@ class TestControlsAreReal(unittest.TestCase):
                 missing.append("%d: %r is not in %s" % (r["n"], r["string"], r["where"]))
         self.assertEqual(missing, [], "the page names controls that are gone: %s" % missing)
 
+    def test_the_page_says_what_this_mechanism_does_not_cover(self):
+        """A page of controls without a list of limits reads as a completeness claim.
+
+        The section is required, has to carry at least four items, and each item has
+        to say enough to be argued with - a placeholder bullet is how a limits section
+        turns into decoration. Two of the items must point at a file, so a reader can
+        go and check the gap instead of taking it on faith.
+        """
+        with open(_PAGE, encoding="utf-8") as fh:
+            text = fh.read()
+        heading = "## What this mechanism does not cover"
+        self.assertIn(heading, text, "the page lost its limits section")
+        section = text.split(heading, 1)[1]
+        for stop in ("\n## ", "\n<!-- controls: end -->"):
+            if stop in section:
+                section = section.split(stop, 1)[0]
+        # Bullets wrap: a limit that fits in one line cannot say much, so join the
+        # continuation lines before measuring length. Counting lines instead of items
+        # is how a limits section passes while saying nothing.
+        bullets, current = [], None
+        for line in section.splitlines():
+            if line.strip().startswith("- **"):
+                if current:
+                    bullets.append(current)
+                current = line.strip()
+            elif current and line.startswith("  ") and line.strip():
+                current += " " + line.strip()
+            elif current:
+                bullets.append(current)
+                current = None
+        if current:
+            bullets.append(current)
+        self.assertGreaterEqual(len(bullets), 4, bullets)
+        short = [b[:60] for b in bullets if len(b) < 100]
+        self.assertEqual(short, [], "these limit items say too little to be argued with: %s" % short)
+        withfile = [b for b in bullets if ".md" in b or ".patch" in b or ".json" in b]
+        self.assertGreaterEqual(len(withfile), 2,
+                                "no limit item points at a file a reader could check")
+        # Named limits, not just a count: a section that keeps four items but drops the
+        # uncomfortable one has improved its own scorecard, which is the failure this
+        # whole page exists to prevent.
+        for word in ("mutation runner", "assertion coverage", "by accident",
+                     "independent_party_runs", "proposal, not a control"):
+            self.assertIn(word, section, "the limits section no longer names %r" % word)
+
     def test_every_inline_control_still_demands_a_failure(self):
         """A control that no longer insists on a red run is just a step.
 
@@ -90,10 +135,3 @@ class TestControlsAreReal(unittest.TestCase):
             self.assertIn("exit 1", block,
                           "%s no longer turns a green run into a red one" % name)
 
-    def test_the_page_says_what_is_not_covered(self):
-        """A controls page that lists only wins is marketing."""
-        with open(_PAGE, encoding="utf-8") as fh:
-            text = fh.read()
-        self.assertIn("Not covered", text)
-        for word in ("mutation runner", "assertion coverage", "by accident"):
-            self.assertIn(word, text, "the limits section no longer names %r" % word)

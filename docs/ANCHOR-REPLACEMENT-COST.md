@@ -63,3 +63,22 @@ that re-anchored on its own would replace "we have a proof of this moment" with 
 a proof of some other moment" and say nothing about it.
 
 The one thing it cannot do is make the wait shorter. Cost 2 is a block, not a check.
+
+## The replaced proof is filed, not deleted
+
+Round 32 hit the same choice again: `main` moved to `f12d43c3`, whose only change was
+PR #747 - `docs/outsider-rerun-receipt.json.ots` upgraded to a bitcoin attestation at
+block **979115**. Merging takes `--ours` on this branch's receipt, so that proof cannot
+describe the receipt here.
+
+Instead of dropping it, it is filed in `docs/anchor-history/` beside a record naming the
+block, the sha256 of the proof file, the sha256 of the receipt bytes it commits to, and
+the reason it is not the current proof. `tests/test_anchor_history.py` re-parses the
+proof offline and checks all three against the record, so the archive cannot drift into
+decoration.
+
+The reason that matters: a proof commits to one receipt file's exact bytes. This branch's
+receipt describes 3,802 files; the mainline one described 2,912. Carrying the proof across
+would make `--verify` fail, and describing it as covering the newer receipt would be a
+claim about a stamp nobody took. Deleting it would be worse - a block cannot be re-mined,
+and a missing file cannot be told apart from a file that never existed.

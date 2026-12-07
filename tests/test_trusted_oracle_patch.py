@@ -52,5 +52,19 @@ class TestTheProposalApplies(unittest.TestCase):
         self.assertIn("sys.exit(3)", text)
 
 
+    def test_the_patch_explains_its_own_failure(self):
+        """A red job that nobody can read is a red job that gets ignored.
+
+        The annotation step lives in the patch, not in the workflow: editing the door
+        that grades this branch is exactly the move this branch refuses. So the test
+        guards the patch's ability to explain itself, and nothing else.
+        """
+        body = open(PATCH, encoding="utf-8").read()
+        self.assertIn("how to read a CANNOT JUDGE", body)
+        self.assertIn("if: failure()", body)
+        self.assertIn("CANNOT JUDGE    the case declares a newer verifier than the base carries", body)
+
+
+
 if __name__ == "__main__":
     unittest.main()

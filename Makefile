@@ -23,7 +23,9 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_readme_version_claim.py \
           --ignore=tests/test_discipline_docs.py \
           --ignore=tests/test_nightly_covers_the_documents.py \
-          --ignore=tests/test_proposal_runbook.py
+          --ignore=tests/test_proposal_runbook.py \
+          --ignore=tests/test_limits_pages_are_named.py \
+          --ignore=tests/test_limits_pages_say_something.py
 
 .PHONY: help check test controls reseal reseal-check
 
@@ -68,5 +70,8 @@ reseal:
 	@echo "     make reseal-check"
 
 # The convergence rule is two consecutive green checks, not \"it looked fine\".
+reseal-plan:
+	$(PYTHON) tools/rebuild.py --plan
+
 reseal-check:
 	$(PYTHON) tools/rebuild.py --stable

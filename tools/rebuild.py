@@ -245,14 +245,64 @@ def release_lock(fh) -> None:
         fh.close()
 
 
+def plan(head=None):
+    """Print the sequence a human has to run, and what is stale right now.
+
+    The order is the part people get wrong: the receipt reads blobs from HEAD, so the
+    documents must be committed before the receipt is stamped, and a new tracked path
+    needs one extra stamp after that. Printed, not performed - a tool that commits on
+    its own is a tool that can hide what it changed.
+    """
+    doc = check()
+    stale = [r["step"] for r in doc["steps"] if not r["ok"] and not r["blocked"]]
+    blocked = [r["step"] for r in doc["steps"] if r["blocked"]]
+    # Only stale steps: a blocked step is one this machine cannot judge, and listing its
+    # files as "would change" would promise a write that will not happen.
+    moved = [a for r in doc["steps"] if not r["ok"] and not r["blocked"] for a in r.get("artifacts", [])]
+    print("REBUILD PLAN (nothing is written by this command)")
+    print("  head            %s" % (head or _head_sha()))
+    print("  stale now       %s" % (", ".join(stale) if stale else "none"))
+    print("  blocked here    %s" % (", ".join(blocked) if blocked else "none"))
+    print("  artefacts that would change:")
+    for a in dict.fromkeys(moved):
+        print("    %s" % a)
+    print("  then, by hand:")
+    print("    1  %s tools/rebuild.py --all" % _python())
+    print("       git add -A && git commit -m \"docs: rebuild (<what moved>)\"")
+    print("    2  %s tools/rebuild.py --all        # the receipt names the commit above" % _python())
+    print("       git add -A && git commit -m \"chore: reseal after the file count moved\"")
+    print("    3  %s tools/rebuild.py --stable      # two consecutive green checks, or UNSTABLE" % _python())
+    print("  if step 3 says the receipt is stale, a tracked path moved: repeat step 2 once.")
+    return 0
+
+
+def _head_sha():
+    import subprocess
+
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).decode().strip()
+    except Exception:
+        return "(unknown)"
+
+
+def _python():
+    import sys
+
+    return os.path.basename(sys.executable) if sys.executable else "python3"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--plan", action="store_true",
+                    help="print the reseal sequence and what is stale; writes nothing")
     ap.add_argument("--stable", action="store_true",
                     help="run --check twice; two consecutive green runs are the convergence rule")
     args = ap.parse_args()
+    if args.plan:
+        return plan()
     if args.all:
         lock = acquire_lock()
         if lock is None:

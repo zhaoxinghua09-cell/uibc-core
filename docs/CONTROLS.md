@@ -55,6 +55,10 @@ disappears from the page:
 - **The base-side oracle fix is a proposal, not a control.** Its shape lives in
   `docs/proposals/trusted-oracle-min-verifier.patch` and it is deliberately not applied
   here, so `trusted-verify` stays red and `CANNOT JUDGE` is not live today.
+- **The absence report is a reading, not a gate.** `tools/absence_report.py` lists the
+  sentences where a page admits a limit and shows which of those pages the limits section
+  here cites. It does not fail on a gap, because a gate over prose would be a claim that
+  the prose is complete - which is the mistake this section exists to prevent.
 - **Nothing here is third-party evidence.** Every drill in this page was run by the
   same operator who wrote the control; `independent_party_runs` is 0.
 

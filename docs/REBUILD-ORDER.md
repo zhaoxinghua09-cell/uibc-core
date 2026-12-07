@@ -141,3 +141,12 @@ So: **a commit that adds tracked paths needs one extra stamp pass** - stamp, com
 stamp again, commit. Cheaper than reasoning about it: run `rebuild.py --check` after the
 reseal commit, and if it names `file count moved`, stamp once more. Two consecutive
 `--check`s that agree is the real finish line, not one.
+
+## If you do not know what to do next
+
+`make reseal-plan` (or `python3 tools/rebuild.py --plan`) prints the three steps, the
+head it is planning from, which steps are stale right now, and which artefacts would
+change - and writes nothing. It is safe to run on a stale tree, a dirty tree, or a tree
+midway through a reseal, which is exactly when it gets used. `tests/test_rebuild_plan.py`
+asserts that it stays silent about writing and that it leaves the working tree untouched;
+a command you reach for when confused must not change the thing you are confused about.

@@ -1405,6 +1405,8 @@ docs/aitb-example-report.html
 docs/aitb-example-report.json
 docs/anchor-history/979115-uibc-core-main.json
 docs/anchor-history/979115-uibc-core-main.ots
+docs/anchor-history/979132-uibc-core-main.json
+docs/anchor-history/979132-uibc-core-main.ots
 docs/anchor-history/README.md
 docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots

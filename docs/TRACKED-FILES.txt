@@ -1292,6 +1292,7 @@ docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
 docs/PR-CI-FIRST-READING.md
+docs/PROOF-INVENTORY.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PROVENANCE-BINDING.md
 docs/PUBLISH-PLAN.md
@@ -2781,6 +2782,7 @@ tests/test_a2a_adapter.py
 tests/test_aac_emit.py
 tests/test_absence.py
 tests/test_absence_content_orphans.py
+tests/test_absence_orphans_table_is_true.py
 tests/test_absence_report.py
 tests/test_account_gate.py
 tests/test_acps_cross_implementation.py
@@ -2874,6 +2876,7 @@ tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ci_repro_workflow.py
+tests/test_citation_files_agree.py
 tests/test_citation_years.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
@@ -2958,6 +2961,7 @@ tests/test_ecosystem_verify.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
+tests/test_every_shipped_anchor_version_is_checkable.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
 tests/test_expected_reconcile.py
@@ -3077,6 +3081,7 @@ tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
+tests/test_proof_inventory_matches_the_tool.py
 tests/test_proposal_runbook.py
 tests/test_prove_kernel_mutants.py
 tests/test_provenance_binds.py
@@ -3132,6 +3137,7 @@ tests/test_repro_build.py
 tests/test_repro_gate.py
 tests/test_reproduce.py
 tests/test_reproduce_gate_guard.py
+tests/test_reseal_plan_gate.py
 tests/test_resolve_generated.py
 tests/test_revocation_delta.py
 tests/test_revocation_delta_corpus.py
@@ -3574,6 +3580,7 @@ tools/probe_platform_matrix.py
 tools/probe_record_binding.py
 tools/probe_reference_repos.py
 tools/probe_retention.py
+tools/proof_inventory.py
 tools/prove_kernel_mutants.py
 tools/prove_quorum_mutants.py
 tools/provenance_binds.py
@@ -3607,6 +3614,7 @@ tools/repro_axis.py
 tools/repro_build.py
 tools/repro_gate.py
 tools/reproduce_gate.py
+tools/reseal_plan_gate.py
 tools/resolve_generated.py
 tools/reverify.ps1
 tools/run_absence.py

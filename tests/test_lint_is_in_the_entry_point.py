@@ -62,7 +62,11 @@ def test_the_lint_target_runs_the_same_command_as_the_workflow():
         pytest.skip("an sdist carries no .github/; the workflow comparison is a checkout check")
     makefile = _makefile()
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    assert "ruff check ." in workflow, "the CI lint leg no longer runs 'ruff check .'"
+    # The lint leg may spell ruff out or call `make lint`; since 2026-12-07 it calls the
+    # target, which is the point of an entry point existing. Either way what must hold is
+    # that ruff runs over the tree on the CI side, wherever it is written down.
+    assert "ruff check ." in workflow or "make lint" in workflow, (
+        "the CI lint leg neither runs 'ruff check .' nor calls 'make lint'")
 
     recipe = re.search(r"(?m)^lint:\n((?:\t.*\n)+)", makefile)
     assert recipe, "no lint recipe"

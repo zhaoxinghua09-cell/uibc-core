@@ -11,6 +11,7 @@ Two things are asserted, and the difference between them is the whole point:
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -71,7 +72,16 @@ def test_the_steps_are_printed_so_the_log_is_actionable(tmp_path):
 def test_the_workflow_actually_calls_it():
     """A gate that no job runs is the defect this round set out to fix, one level up."""
     text = open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8").read()
-    assert "python tools/reseal_plan_gate.py" in text
+    # Since 2026-12-07 the reading is reached through `make ci-docs-claims`, so the yml no
+    # longer spells the tool out. Both spellings are the same promise; a third one - a
+    # step that re-implements the reading - is what the second assertion rejects.
+    if "python tools/reseal_plan_gate.py" not in text:
+        makefile = open(os.path.join(ROOT, "Makefile"), encoding="utf-8").read()
+        assert "make ci-docs-claims" in text, (
+            "no CI step calls the reseal-plan reading, by either spelling")
+        target = re.search(r"(?m)^ci-docs-claims:\n((?:\t.*\n)+)", makefile)
+        assert target and "tools/reseal_plan_gate.py" in target.group(1), (
+            "ci-docs-claims does not run tools/reseal_plan_gate.py")
     runs = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("run:")]
     offending = [r for r in runs if "--plan --json" in r or "python - <<" in r]
     assert not offending, (

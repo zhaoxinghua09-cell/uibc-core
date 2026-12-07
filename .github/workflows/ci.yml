@@ -166,6 +166,20 @@ jobs:
           fi
           mv pyproject.toml.bak pyproject.toml
           python -m pytest tests/test_readme_version_claim.py -q
+      # The version is one kind of fact. The published numbers are another: the
+      # README says how many tests, checks and cases there are, and a page that
+      # carries the marker is supposed to keep saying the truth. Bump one
+      # measured number by one and require the doc-facts test to notice.
+      - name: Negative control (a wrong published number must fail)
+        run: |
+          cp paper/paper.md paper/paper.md.bak
+          python -c 'import sys,pathlib;sys.path.insert(0,"tools");import check_doc_facts as c;m=c.measure()["modules"];p=pathlib.Path("paper/paper.md");s=p.read_text(encoding="utf-8");old=str(m)+" modules";assert old in s,old;s=s.replace(old,str(m+1)+" modules",1);p.write_text(s,encoding="utf-8");print("bumped",old,"to",str(m+1)+" modules")'
+          if python -m pytest tests/test_doc_facts.py -q; then
+            echo "a published number was wrong and the doc-facts test stayed green"
+            exit 1
+          fi
+          mv paper/paper.md.bak paper/paper.md
+          python -m pytest tests/test_doc_facts.py -q
 
   test:
     runs-on: ubuntu-latest

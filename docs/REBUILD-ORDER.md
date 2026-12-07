@@ -95,3 +95,31 @@ compares against the working tree, not against the commit the receipt names.
 So the order is not a single pass. `--all` must run, then a commit must exist, then
 `--all` again so the receipt describes the commit that will hold it, then that second
 state is committed. Found by running the tool, not by reading it.
+
+## Why the rule has three steps and not two, measured again 2026-12-07
+
+The paragraph above says `--all`, commit, `--all`, commit. It is easy to read that as
+"two rebuilds around one commit" and commit the content and the receipt together,
+which is what happened while moving the ci job: a single `--all`, one commit holding
+both the rewritten documents and the receipt, and `--check` answered `stale: receipt`
+with `receipt describes tree c601538bf0aa but this tree hashes to e35ecb1fb81e`.
+
+The mechanism is in `commit_blobs()`: `--run` reads every tracked file out of
+**HEAD blobs** (`git ls-tree` + `git cat-file`), never off the disk, because a CI
+checkout legitimately carries files a developer did not commit. So a receipt stamped
+while the regenerated documents are still uncommitted describes the commit *before*
+them, by construction. It cannot be fixed by running `--all` twice in a row on the
+same HEAD.
+
+The sequence that satisfies it:
+
+1. write: `--all` (the writers change documents on disk);
+2. commit the documents, so they exist as blobs in HEAD;
+3. stamp: `--all` again, so the receipt hashes those blobs;
+4. commit the receipt and the board it renders;
+5. `--check` is the proof, and it is allowed to say the receipt names the parent
+   commit (that is what step 4 does).
+
+Step 2 is the one that is easy to skip when the run also produces the receipt in a
+single pass. Skipping it is not a race and not flakiness: the receipt is *correct*
+about the commit it names, and the commit it names is the wrong one.

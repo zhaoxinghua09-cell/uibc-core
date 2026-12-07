@@ -23,7 +23,15 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MAKE = shutil.which("make")
 
-pytestmark = pytest.mark.skipif(MAKE is None, reason="make is not installed here")
+pytestmark = [
+    pytest.mark.skipif(MAKE is None, reason="make is not installed here"),
+    pytest.mark.skipif(
+        not (ROOT / "Makefile").is_file(),
+        reason="this tree carries no Makefile (an archive built before it shipped)",
+    ),
+]
+
+WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 
 
 def _makefile():
@@ -50,8 +58,10 @@ def test_check_depends_on_lint():
 
 
 def test_the_lint_target_runs_the_same_command_as_the_workflow():
+    if not WORKFLOW.is_file():
+        pytest.skip("an sdist carries no .github/; the workflow comparison is a checkout check")
     makefile = _makefile()
-    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    workflow = WORKFLOW.read_text(encoding="utf-8")
     assert "ruff check ." in workflow, "the CI lint leg no longer runs 'ruff check .'"
 
     recipe = re.search(r"(?m)^lint:\n((?:\t.*\n)+)", makefile)

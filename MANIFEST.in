@@ -13,6 +13,11 @@
 # than guessing which ones matter.
 
 include README.md LICENSE NOTICE NOTICE.md CITATION.cff CITATION.bib codemeta.json
+# The entry point ships with the archive. A reader who unpacks this and finds tests/
+# but no Makefile has the checks without the line that runs them - and in round 32 the
+# opposite mistake showed up in the other direction: four tests read the Makefile from
+# an archive that did not carry it.
+include Makefile
 # The register is part of what the package says about itself, and a test reads it
 # from the archive. Shipping tests/ without the file a test opens is the same
 # failure class as the .github gap that made main red between #288 and #294.

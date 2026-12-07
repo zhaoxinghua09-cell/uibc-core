@@ -1105,6 +1105,7 @@ docs/AITB-OPEN.md
 docs/AMBIENT.md
 docs/ANCHOR-CHAIN.md
 docs/ANCHOR-CHANNEL.md
+docs/ANCHOR-REPLACEMENT-COST.md
 docs/ANCHOR-SECOND-IMPL.md
 docs/ANCHOR.md
 docs/ANCHORING.md
@@ -2167,6 +2168,7 @@ docs/peer-snapshots/aac-20261203/IMPLEMENTATIONS.md
 docs/peer-snapshots/aac-20261203/INTEROP.md
 docs/peer-snapshots/aac-20261203/PYPI.json
 docs/prepush-sdist-report.json
+docs/proposals/README.md
 docs/proposals/trusted-oracle-min-verifier.patch
 docs/provenance-binding-payload.json
 docs/provenance-binding.json
@@ -3071,6 +3073,7 @@ tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
+tests/test_proposal_runbook.py
 tests/test_prove_kernel_mutants.py
 tests/test_provenance_binds.py
 tests/test_publish_plan.py

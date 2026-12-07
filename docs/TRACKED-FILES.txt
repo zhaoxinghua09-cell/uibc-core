@@ -38,6 +38,7 @@
 .github/workflows/version-gate.yml
 .gitignore
 .nojekyll
+.rebuild.lock
 .well-known/ai.json
 .well-known/uibc-ownership.json
 .zenodo.json
@@ -2870,6 +2871,7 @@ tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ci_repro_workflow.py
+tests/test_citation_years.py
 tests/test_ckpt_red_team.py
 tests/test_claims_against_receipts.py
 tests/test_cli_exit.py
@@ -3086,6 +3088,7 @@ tests/test_readout.py
 tests/test_reason_coverage.py
 tests/test_reason_locator.py
 tests/test_rebuild.py
+tests/test_rebuild_lock.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_only.py
 tests/test_receipt_view.py

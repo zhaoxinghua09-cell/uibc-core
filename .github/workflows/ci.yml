@@ -694,3 +694,29 @@ jobs:
       - name: Fuzz the canonicaliser for 30 seconds
         run: python fuzz/fuzz_jcs.py -max_total_time=30 -print_final_stats=1
 
+
+  # 2026-12-7: `main` went red on a pull request whose own checks were all green.
+  # PR #750 added eleven lines to docs/SPEC-PROPOSAL-v0.1.md; the merge commit
+  # 97a1625b then failed test (3.11), test-macos, test-with-extras,
+  # second-implementation and docker-verify within minutes, all of them reading
+  # `receipt describes tree a9d31786facd but this tree hashes to 163cb31f59ab`.
+  # One cause, five jobs: the receipt answers for the tree by content, so any
+  # edit to a hashed file unfreezes it. The coupling was known and written down
+  # nowhere, so the person editing a document could not see it from inside the
+  # edit. This job names it while it is still cheap -- on the pull request, not
+  # on main afterwards. It does not re-seal and does not judge the re-seal
+  # (tests/test_outsider_rerun.py owns that); it asks only whether the tree
+  # change and the receipt arrived together.
+  reseal-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: A tree change must arrive with a re-sealed receipt
+        run: python tools/assert_reseal.py

@@ -2431,6 +2431,7 @@ tools/anchor_ots.py
 tools/anchor_rekor.py
 tools/anchor_release_digests.py
 tools/anchor_tsa.py
+tools/assert_reseal.py
 tools/assert_second_impl.py
 tools/attest.py
 tools/attest_frozen_release.py

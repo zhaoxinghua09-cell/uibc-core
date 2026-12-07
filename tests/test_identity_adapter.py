@@ -36,7 +36,7 @@ def test_a_registry_method_without_an_endpoint_is_unresolved():
 
 def test_a_certificate_parses_but_stops_at_inconclusive():
     if not os.path.exists(CA_PEM):
-        pytest.skip("CA fixture absent")
+        pytest.skip("the CA certificate fixture is not in this checkout, so nothing parses")
     with open(CA_PEM, encoding="utf-8") as fh:
         pem = fh.read()
     rec = ia.check(pem)

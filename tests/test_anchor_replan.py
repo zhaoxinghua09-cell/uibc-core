@@ -73,7 +73,7 @@ def test_the_page_and_the_command_agree():
     assert "make anchor-replan" in page
     if not (REPO / "Makefile").is_file():
         # The Makefile is how the repository is built, not what it ships.
-        pytest.skip("no Makefile in this tree")
+        pytest.skip("this tree has no Makefile, and the make targets are what the plan reads")
     makefile = (REPO / "Makefile").read_text(encoding="utf-8")
     assert "anchor-replan:" in makefile
     assert "tools/anchor_ots.py --plan" in makefile

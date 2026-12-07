@@ -92,11 +92,11 @@ def test_a_redirect_is_moved_not_dead(refs):
 def test_a_move_must_be_live_at_the_new_name(refs):
     """301 alone is not enough: the pinned sha has to answer under the new name."""
     if not refs.os.path.exists(refs.REPORT):
-        pytest.skip("no report")
+        pytest.skip("the report this reads was never produced in this tree")
     report = json.load(open(refs.REPORT, encoding="utf-8"))
     moves = [e for e in report["entries"] if refs.moved(e)]
     if not moves:
-        pytest.skip("this report has no moves")
+        pytest.skip("this report records no moves, so there is no renamed citation to check")
     for e in moves:
         f = e.get("followed") or {}
         assert f.get("repo_now"), (e["repo"], "moved without recording where to")
@@ -106,11 +106,11 @@ def test_a_move_must_be_live_at_the_new_name(refs):
 def test_a_moved_citation_that_lands_on_404_fails(refs, capsys, tmp_path, monkeypatch):
     """The WARN about a rename must not paper over a citation that is really gone."""
     if not refs.os.path.exists(refs.REPORT):
-        pytest.skip("no report")
+        pytest.skip("the report this reads was never produced in this tree")
     report = json.load(open(refs.REPORT, encoding="utf-8"))
     idx = next((i for i, e in enumerate(report["entries"]) if refs.moved(e)), None)
     if idx is None:
-        pytest.skip("this report has no moves")
+        pytest.skip("this report records no moves, so there is no renamed citation to check")
     report["entries"][idx]["followed"] = {"repo_now": "nowhere/renamed", "url": "u",
                                           "status": 404, "error": "", "final_url": ""}
     copy = tmp_path / "refs-report.json"

@@ -62,6 +62,9 @@ WRITERS = (
     ("stamp", ["tools/outsider_rerun.py", "--stamp"], ["docs/outsider-rerun-receipt.json.ots"]),
     # After the receipt, which it renders.
     ("board", ["tools/render_outsider_board.py", "--write"], ["docs/OUTSIDER-BOARD.html"]),
+    # 2026-12-08: the page of every place the suite decides not to run. A skip and a pass
+    # print the same word; this writes down which is which, from the test tree's own AST.
+    ("skips", ["tools/skip_ledger.py", "--write"], ["docs/SKIP-LEDGER.md"]),
     ("facts", ["tools/check_doc_facts.py"], []),
 )
 
@@ -77,6 +80,7 @@ CHECKS = (
     ("inventory", ["tools/outsider_rerun.py", "--inventory-check"], ["docs/TRACKED-FILES.txt"]),
     ("receipt", ["tools/outsider_rerun.py", "--check"], ["docs/outsider-rerun-receipt.json"]),
     ("board", ["tools/render_outsider_board.py", "--check"], ["docs/OUTSIDER-BOARD.html"]),
+    ("skips", ["tools/skip_ledger.py", "--check"], ["docs/SKIP-LEDGER.md"]),
     ("facts", ["tools/check_doc_facts.py"], []),
 )
 

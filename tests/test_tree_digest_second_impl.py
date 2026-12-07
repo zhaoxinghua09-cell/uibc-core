@@ -38,7 +38,7 @@ def tool():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     if not (os.environ.get("NODE") or shutil.which("node")):
-        pytest.skip("no node binary on PATH")
+        pytest.skip("node is not on PATH, so the second implementation of the tree digest cannot run")
     return mod
 
 

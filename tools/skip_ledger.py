@@ -1,0 +1,253 @@
+"""Every way this suite decides not to run something, in one table.
+
+The defect: a skipped guard and a passing guard print the same word, `ok`. The suite
+reports `63 skipped` next to `4142 passed`, and the reader has no way to tell whether
+the skips are "this archive has no .github/" (honest) or "this check kept failing so
+somebody marked it skip" (a hole). Round 37 added thirteen skips in one commit; that
+is the kind of change that should show up somewhere a person reads.
+
+This tool enumerates the skip sites statically, from the AST, so it needs no run and
+works in an unpacked sdist too. Each site records:
+
+  * file and line
+  * scope: module (decides the whole file), test (one test), marker (a condition)
+  * the reason string, verbatim, or `None` when the code passed no reason
+  * the condition, as source text, for `skipif`
+
+Then `--check` holds the page to the tool, and the page to three rules:
+
+  * no site may have an empty reason, and no reason may be shorter than 25 characters -
+    "no CI" is not a reason, it is a shrug;
+  * every file with a skip must appear on the page;
+  * the totals on the page must be the totals the tool counts.
+
+What this does not do: decide whether a reason is honest. That is a judgement, and this
+project does not put judgements behind a gate. It only refuses silence.
+"""
+import argparse
+import ast
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TESTS = os.path.join(ROOT, "tests")
+PAGE = os.path.join(ROOT, "docs", "SKIP-LEDGER.md")
+MIN_REASON = 25
+
+ROW = re.compile(r"^\|\s*`(?P<file>[^`]+)`\s*\|\s*(?P<line>\d+)\s*\|\s*(?P<scope>[a-z]+)\s*\|\s*"
+                 r"(?P<reason>.*?)\s*\|$")
+
+
+def _reason(call, positional=False):
+    """The reason as it is written, including the formatted ones.
+
+    A first version only accepted a string constant, and reported 45 sites as having
+    no reason because their reason was an f-string or a `%`-format. That is not a
+    finding about the code, it is a finding about the extractor: the text is there, the
+    reader can see it, so the ledger must print it as source rather than call it absent.
+    """
+    if positional and call.args:
+        v = call.args[0]
+        if isinstance(v, ast.Constant) and isinstance(v.value, str):
+            return v.value, False
+        try:
+            return ast.unparse(v), True
+        except Exception:                                  # noqa: BLE001
+            return "<unparseable reason>", True
+    for kw in call.keywords:
+        if kw.arg != "reason":
+            continue
+        v = kw.value
+        if isinstance(v, ast.Constant) and isinstance(v.value, str):
+            return v.value, False
+        try:
+            return ast.unparse(v), True
+        except Exception:                                  # noqa: BLE001
+            return "<unparseable reason>", True
+    return None, False
+
+
+def _cond(call):
+    if not call.args:
+        return ""
+    try:
+        return ast.unparse(call.args[0])
+    except Exception:                                      # noqa: BLE001
+        return "<unparseable>"
+
+
+def _call_name(node):
+    f = node.func
+    parts = []
+    while isinstance(f, ast.Attribute):
+        parts.append(f.attr)
+        f = f.value
+    if isinstance(f, ast.Name):
+        parts.append(f.id)
+    return ".".join(reversed(parts))
+
+
+def sites_in(path):
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            name = _call_name(node)
+            if name == "pytest.skip":
+                scope = "module" if node.col_offset == 0 else "test"
+                reason, dyn = _reason(node, positional=True)
+                out.append({"file": rel, "line": node.lineno, "scope": scope,
+                            "reason": reason, "dynamic": dyn, "cond": ""})
+            elif name in ("pytest.mark.skipif", "pytest.mark.skip"):
+                reason, dyn = _reason(node)
+                out.append({"file": rel, "line": node.lineno, "scope": "marker",
+                            "reason": reason, "dynamic": dyn, "cond": _cond(node)})
+        elif isinstance(node, ast.Assign):
+            v = node.value
+            if isinstance(v, ast.Call) and _call_name(v) in ("pytest.mark.skipif", "pytest.mark.skip"):
+                reason, dyn = _reason(v)
+                out.append({"file": rel, "line": node.lineno, "scope": "module",
+                            "reason": reason, "dynamic": dyn, "cond": _cond(v)})
+    return out
+
+
+def census():
+    rows = []
+    for dirpath, _dirs, files in os.walk(TESTS):
+        for name in sorted(files):
+            if name.endswith(".py"):
+                rows.extend(sites_in(os.path.join(dirpath, name)))
+    rows.sort(key=lambda r: (r["file"], r["line"]))
+    return rows
+
+
+def reading():
+    rows = census()
+    by_file = {}
+    for r in rows:
+        by_file.setdefault(r["file"], []).append(r)
+    return {"sites": len(rows), "files": len(by_file),
+            "module_scoped": sum(1 for r in rows if r["scope"] == "module"),
+            "marker": sum(1 for r in rows if r["scope"] == "marker"),
+            "test_scoped": sum(1 for r in rows if r["scope"] == "test"),
+            "rows": rows, "by_file": by_file}
+
+
+def render(r):
+    head = [
+        "# 跳过账：每一个「不跑」的决定，和它说的理由",
+        "",
+        "生成：`python tools/skip_ledger.py --write`。核验：`--check`（`make check` 里跑）。",
+        "",
+        "一个被跳过的检查和一个通过的检查，在终端里看起来是一回事——都算「没红」。"
+        "这份账把每一次「决定不跑」摊开：在哪个文件、第几行、决定的是一整个文件还是一个用例、"
+        "当时写的理由是哪句话。",
+        "",
+        "**它不判理由对不对。**「sdist 不带 `.github/`」和「这个检查老红先跳过」在这张表里长得一样；"
+        "区别只能由读的人判断。它只拒绝沉默：没有理由、或理由短于 %d 个字符的跳过，`--check` 直接红。" % MIN_REASON,
+        "",
+        "## 总量",
+        "",
+        "- 跳过点 **%d** 个，分布在 **%d** 个文件里。" % (r["sites"], r["files"]),
+        "- 其中整文件级 **%d** 个（一个条件让整个模块不跑），装饰器级 **%d** 个，用例级 **%d** 个。"
+        % (r["module_scoped"], r["marker"], r["test_scoped"]),
+        "",
+        "## 逐条",
+        "",
+        "| 文件 | 行 | 范围 | 理由（原文） |",
+        "| --- | ---: | --- | --- |",
+    ]
+    body = []
+    for r0 in r["rows"]:
+        reason = "（没有写理由）" if not r0["reason"] else r0["reason"].replace("|", "\\|")
+        body.append("| `%s` | %d | %s | %s |" % (r0["file"], r0["line"], r0["scope"], reason))
+    tail = [
+        "",
+        "## 怎么读这张表",
+        "",
+        "- `module` 的意思是：条件不满足时，这个文件里一条测试都不会跑。它们最容易变成"
+        "「整个文件从此没人验」，因为文件仍然存在、import 仍然成功、套件仍然绿。",
+        "- 同一句理由在多处出现是正常的（例如每个仓外工具都写同一句 `sdist does not ship ...`）。"
+        "重复不扣分；**没有理由**才扣。",
+        "- 这张表由 AST 数出来，不做运行。因此它数的是「代码里有多少个决定」，"
+        "不是「这次跑了几个跳过」；后者由 `pytest -rs` 在跑的时候报。",
+        "",
+        "## 与它配套的东西",
+        "",
+        "- `tools/rebuild.py` 的 `WRITERS`：生成件清单，用来判合并冲突该不该由人手工解。",
+        "- `docs/CONTROLS.md`：控制页，说明这些门各自防的是什么。",
+        "",
+    ]
+    return "\n".join(head + body + tail)
+
+
+def problems(rows, page_text=None, counts=None):
+    """The rule, as a function of rows, so a test can hand it a fake ledger."""
+    bad = []
+    for row in rows:
+        reason = (row["reason"] or "").strip()
+        if not reason:
+            bad.append("%s:%d has no reason" % (row["file"], row["line"]))
+        elif len(reason) < MIN_REASON:
+            bad.append("%s:%d reason is %d chars, under %d: %r"
+                       % (row["file"], row["line"], len(reason), MIN_REASON, reason))
+    if page_text is None:
+        if not os.path.exists(PAGE):
+            return ["page missing; run --write"]
+        page_text = open(PAGE, encoding="utf-8").read()
+    text = page_text
+    named = set()
+    for line in text.splitlines():
+        m = ROW.match(line.strip())
+        if m:
+            named.add(m.group("file"))
+    by_file = {}
+    for row in rows:
+        by_file.setdefault(row["file"], []).append(row)
+    missing = sorted(set(by_file) - named)
+    if missing:
+        bad.append("these files skip something and are not on the page: %r" % missing)
+    m_sites = re.search(r"跳过点 \*\*(\d+)\*\* 个，分布在 \*\*(\d+)\*\* 个文件里", text)
+    if not m_sites:
+        bad.append("the totals line is gone from the page")
+    elif (int(m_sites.group(1)), int(m_sites.group(2))) != (len(rows), len(by_file)):
+        bad.append("page says %s sites in %s files; the tool counts %d in %d"
+                   % (m_sites.group(1), m_sites.group(2), len(rows), len(by_file)))
+    return bad
+
+
+def check():
+    r = reading()
+    bad = problems(r["rows"])
+    if bad:
+        print("SKIP-LEDGER FAIL: %d problem(s)" % len(bad))
+        for b in bad:
+            print("  " + b)
+        return 1
+    print("SKIP-LEDGER OK: %d sites in %d files, every one with a stated reason"
+          % (r["sites"], r["files"]))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    if a.write:
+        os.makedirs(os.path.dirname(PAGE), exist_ok=True)
+        with open(PAGE, "w", encoding="utf-8") as f:
+            f.write(render(reading()) + "\n")
+        print("wrote %s" % os.path.relpath(PAGE, ROOT))
+        return 0
+    if a.check:
+        return check()
+    print(render(reading()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

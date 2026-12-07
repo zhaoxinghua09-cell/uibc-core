@@ -32,7 +32,7 @@ def _git(root, *args):
 @pytest.fixture()
 def repo(tmp_path):
     if not shutil_which("git"):
-        pytest.skip("no git on PATH")
+        pytest.skip("git is not on PATH here; the seal preflight shells out to git")
     root = str(tmp_path)
     _git(root, "init", "-q")
     _git(root, "config", "user.email", "t@example.invalid")

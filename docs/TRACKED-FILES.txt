@@ -1308,6 +1308,7 @@ docs/REASON-LOCATOR.md
 docs/REBUILD-ORDER.md
 docs/RECEIPT-FORMAT.md
 docs/RECEIPT-ONLY.md
+docs/RECEIPT-PROMISE.md
 docs/REFS-DIRECT.md
 docs/REFUSAL-RECEIPT.md
 docs/REFUSED-FLAG-RECONCILE.md
@@ -3111,6 +3112,7 @@ tests/test_rebuild_plan_json.py
 tests/test_rebuild_receipt_hint.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_only.py
+tests/test_receipt_promise_matches_the_receipt.py
 tests/test_receipt_view.py
 tests/test_recheck.py
 tests/test_records_surface.py

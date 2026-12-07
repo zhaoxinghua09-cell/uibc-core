@@ -52,7 +52,7 @@ def _js(d):
     return (lines[0].split(":")[1].strip() if lines else None), r.returncode
 
 
-@unittest.skipIf(NODE is None, "node is not installed")
+@unittest.skipIf(NODE is None, "node is not installed here, so the second implementation cannot be compared")
 class TestAnchorSecondImplementation(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="anchor-js-")

@@ -46,7 +46,7 @@ def _run(cmd):
     return (lines[0].split(":", 1)[1].strip() if lines else None), r.returncode
 
 
-@unittest.skipIf(NODE is None, "node is not installed")
+@unittest.skipIf(NODE is None, "node is not installed here, so the chain second implementation cannot run")
 class TestChainSecondImplementation(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="chain2-")

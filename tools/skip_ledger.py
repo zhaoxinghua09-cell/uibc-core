@@ -30,7 +30,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("SKIP_LEDGER_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS = os.path.join(ROOT, "tests")
 PAGE = os.path.join(ROOT, "docs", "SKIP-LEDGER.md")
 MIN_REASON = 25
@@ -39,32 +39,64 @@ ROW = re.compile(r"^\|\s*`(?P<file>[^`]+)`\s*\|\s*(?P<line>\d+)\s*\|\s*(?P<scope
                  r"(?P<reason>.*?)\s*\|$")
 
 
-def _reason(call, positional=False):
-    """The reason as it is written, including the formatted ones.
+def _module_strings(tree):
+    """`SKIP_WHY = "third-party Go check unavailable: ..."` is a reason, so read it.
 
-    A first version only accepted a string constant, and reported 45 sites as having
-    no reason because their reason was an f-string or a `%`-format. That is not a
-    finding about the code, it is a finding about the extractor: the text is there, the
-    reader can see it, so the ledger must print it as source rather than call it absent.
+    Half the suite states its reason through a module-level constant. A tool that
+    insisted on a literal in the decorator would report those as silence - which is
+    the same defect that made the first version call 45 formatted reasons absent.
     """
-    if positional and call.args:
-        v = call.args[0]
-        if isinstance(v, ast.Constant) and isinstance(v.value, str):
-            return v.value, False
-        try:
-            return ast.unparse(v), True
-        except Exception:                                  # noqa: BLE001
-            return "<unparseable reason>", True
+    out = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            t = node.targets[0]
+            if isinstance(t, ast.Name) and isinstance(node.value, ast.Constant) \
+                    and isinstance(node.value.value, str):
+                out[t.id] = node.value.value
+    return out
+
+
+def _resolve(node, consts):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value, False
+    if isinstance(node, ast.Name) and node.id in consts:
+        return consts[node.id], False
+    try:
+        return ast.unparse(node), True
+    except Exception:                                      # noqa: BLE001
+        return "<unparseable reason>", True
+
+
+def _reason(call, positional=False, consts=None, name=""):
+    """The reason as it is written, wherever the idiom puts it.
+
+    `pytest.skip(msg)` carries it first; `unittest.skipIf(cond, msg)` carries it second;
+    `pytest.mark.skipif(cond, reason=msg)` carries it by keyword. All three are reasons;
+    a reader that only accepts one of them reports the other two as silence.
+    """
+    consts = consts or {}
+    # The keyword wins: `skipif(cond, reason="...")` puts the condition first, and a
+    # reader that takes the first positional argument reports the condition as the
+    # reason - `not CI.is_file()` is a condition, not an explanation.
     for kw in call.keywords:
-        if kw.arg != "reason":
-            continue
-        v = kw.value
-        if isinstance(v, ast.Constant) and isinstance(v.value, str):
-            return v.value, False
-        try:
-            return ast.unparse(v), True
-        except Exception:                                  # noqa: BLE001
-            return "<unparseable reason>", True
+        if kw.arg == "reason" and isinstance(kw.value, (ast.Constant, ast.Name)):
+            text, dyn = _resolve(kw.value, consts)
+            if not dyn or len(text) > 10:
+                return text, dyn
+    cands = []
+    # `skip`/`skipIf` split the arguments differently: skip(msg), skipIf(cond, msg).
+    takes_condition = name.endswith("skipIf") or name.endswith("skipUnless")
+    if takes_condition and len(call.args) > 1:
+        cands.append(call.args[1])
+    elif call.args:
+        # skip(msg) and pytest.skip(msg): the message is the first argument, and a
+        # decorator that passed it positionally must not be read as silence.
+        cands.append(call.args[0])
+    elif not positional and len(call.args) > 1:
+        cands.append(call.args[1])
+    for v in cands:
+        text, dyn = _resolve(v, consts)
+        return text, dyn
     return None, False
 
 
@@ -92,23 +124,27 @@ def sites_in(path):
     rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
+    consts = _module_strings(tree)
     out = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             name = _call_name(node)
             if name == "pytest.skip":
                 scope = "module" if node.col_offset == 0 else "test"
-                reason, dyn = _reason(node, positional=True)
+                reason, dyn = _reason(node, positional=True, consts=consts)
                 out.append({"file": rel, "line": node.lineno, "scope": scope,
                             "reason": reason, "dynamic": dyn, "cond": ""})
-            elif name in ("pytest.mark.skipif", "pytest.mark.skip"):
-                reason, dyn = _reason(node)
+            elif name in ("pytest.mark.skipif", "pytest.mark.skip",
+                          "unittest.skipIf", "unittest.skipUnless", "unittest.skip"):
+                reason, dyn = _reason(node, consts=consts, name=name)
                 out.append({"file": rel, "line": node.lineno, "scope": "marker",
                             "reason": reason, "dynamic": dyn, "cond": _cond(node)})
         elif isinstance(node, ast.Assign):
             v = node.value
-            if isinstance(v, ast.Call) and _call_name(v) in ("pytest.mark.skipif", "pytest.mark.skip"):
-                reason, dyn = _reason(v)
+            if isinstance(v, ast.Call) and _call_name(v) in (
+                    "pytest.mark.skipif", "pytest.mark.skip",
+                    "unittest.skipIf", "unittest.skipUnless", "unittest.skip"):
+                reason, dyn = _reason(v, consts=consts, name=_call_name(v))
                 out.append({"file": rel, "line": node.lineno, "scope": "module",
                             "reason": reason, "dynamic": dyn, "cond": _cond(v)})
     return out

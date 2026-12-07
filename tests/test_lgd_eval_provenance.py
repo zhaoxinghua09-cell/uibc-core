@@ -109,7 +109,7 @@ class TestDirtyFlagInThisTree(unittest.TestCase):
         self.assertEqual(lgd_eval.tree_version(), m.group(1))
 
 
-@unittest.skipUnless(_has_git(), "needs git on PATH")
+@unittest.skipUnless(_has_git(), "git is not on PATH here, and the provenance check reads history through git")
 class TestTheReportIsNotItsOwnDirtyFlag(unittest.TestCase):
     """A run writes its own report. If that write counts as a modification, then
     `git_dirty` is true on every clean tree and the flag carries no information.

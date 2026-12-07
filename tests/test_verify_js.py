@@ -92,7 +92,7 @@ class TestCaseExtractionIsNotRepeated(unittest.TestCase):
         self.assertLessEqual(len(_CASES_TMPS), 1, "each call started a new unpack")
 
 
-@unittest.skipUnless(NODE, "node is not installed")
+@unittest.skipUnless(NODE, "node is not installed here, so the JavaScript verifier cannot be exercised")
 class TestJavaScriptVerifier(unittest.TestCase):
     def test_a_sound_package_is_inconclusive_rather_than_pass(self):
         report = js(os.path.join(cases_root(), "01-the-shipped-package-untouched"))

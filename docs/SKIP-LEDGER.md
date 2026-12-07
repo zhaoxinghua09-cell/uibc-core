@@ -8,16 +8,20 @@
 
 ## 总量
 
-- 跳过点 **104** 个，分布在 **61** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **41** 个，用例级 **45** 个。
+- 跳过点 **126** 个，分布在 **80** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **63** 个，用例级 **45** 个。
 
 ## 逐条
 
 | 文件 | 行 | 范围 | 理由（原文） |
 | --- | ---: | --- | --- |
+| `tests/test_aac_emit.py` | 63 | marker | pip install agent-action-capsule |
+| `tests/test_aac_emit.py` | 69 | marker | pip install agent-action-capsule |
+| `tests/test_aee_rail.py` | 50 | marker | agent_evidence_vectors corpus not installed |
 | `tests/test_agent_card_receipt_corpus.py` | 26 | module | set UIBC_AGENT_CARD_RECEIPT_CORPUS to the corpus directory to read it |
 | `tests/test_agent_card_receipt_corpus.py` | 26 | marker | set UIBC_AGENT_CARD_RECEIPT_CORPUS to the corpus directory to read it |
 | `tests/test_anchor_replan.py` | 76 | test | this tree has no Makefile, and the make targets are what the plan reads |
+| `tests/test_anchor_second_impl.py` | 55 | marker | node is not installed here, so the second implementation cannot be compared |
 | `tests/test_archive_carries_its_verifier.py` | 43 | marker | needs a published archive |
 | `tests/test_archive_carries_its_verifier.py` | 66 | marker | needs a published archive |
 | `tests/test_authority_at_dispatch_corpus.py` | 31 | module | set UIBC_AUTHORITY_AT_DISPATCH_CORPUS to the corpus directory to read it |
@@ -29,6 +33,7 @@
 | `tests/test_bid_crossjs.py` | 25 | module | node is not installed; the cross-check cannot run |
 | `tests/test_bid_crossjs.py` | 25 | marker | node is not installed; the cross-check cannot run |
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
+| `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 99 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 115 | marker | sdist does not ship .github/workflows; repo-only guard |
@@ -40,6 +45,8 @@
 | `tests/test_competitor_sigstore_inclusion.py` | 47 | test | an sdist carries no docs/ receipts |
 | `tests/test_conformance_regen.py` | 97 | marker | needs .git (the generator walks tracked files) and a reading taken on this platform |
 | `tests/test_controls_are_real.py` | 28 | test | the controls page or the workflow is not in this tree (sdist) |
+| `tests/test_crosscheck_go.py` | 24 | marker | third-party Go check unavailable: no go toolchain on this runner's PATH |
+| `tests/test_crosscheck_pymerkle.py` | 34 | marker | third-party cross-check unavailable: pymerkle absent from this interpreter |
 | `tests/test_decision_kernel_smt.py` | 20 | marker | z3-solver is not installed; proofs cannot run here |
 | `tests/test_decision_kernel_smt.py` | 33 | marker | z3-solver is not installed; proofs cannot run here |
 | `tests/test_delegation_chain_corpus.py` | 33 | module | set UIBC_DELEGATION_CHAIN_CORPUS to the corpus directory to read it |
@@ -48,6 +55,8 @@
 | `tests/test_delegator_right_corpus.py` | 31 | marker | set UIBC_DELEGATOR_RIGHT_CORPUS to the corpus directory to read it |
 | `tests/test_every_shipped_anchor_version_is_checkable.py` | 71 | test | '%s ships no ATTESTATION.json; nothing to cross-check' % version.name |
 | `tests/test_every_shipped_anchor_version_is_checkable.py` | 82 | test | '%s records no sha256 at all; the shape of this file changed' % version.name |
+| `tests/test_external_crypto.py` | 30 | marker | cryptography is not installed; no third party to compare against |
+| `tests/test_f6_rotation_revocation.py` | 132 | marker | needs a POSIX shell: two subprocess tests fail with FileNotFoundError [WinError 2] on Windows (declared in the README note of PR #425). F6 item (4) stays PARTIAL. |
 | `tests/test_family_coverage.py` | 20 | module | tools/ is not shipped in every archive; this guard runs in a checkout |
 | `tests/test_family_coverage.py` | 20 | marker | tools/ is not shipped in every archive; this guard runs in a checkout |
 | `tests/test_family_coverage.py` | 36 | marker | the map is a docs-side artefact |
@@ -55,13 +64,19 @@
 | `tests/test_foreign_runner.py` | 111 | marker | node is not installed here |
 | `tests/test_identity_adapter.py` | 39 | test | the CA certificate fixture is not in this checkout, so nothing parses |
 | `tests/test_index_digest_scope.py` | 142 | test | no published anchor in this tree |
+| `tests/test_iverify_pubkey_pin.py` | 39 | marker | mutation benchmark packages not on disk |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
+| `tests/test_lab_bundle.py` | 147 | marker | set UIBC_SLOW=1 to run the full release script |
+| `tests/test_langchain_live.py` | 36 | marker | langchain-core not installed |
+| `tests/test_lgd_eval_provenance.py` | 112 | marker | git is not on PATH here, and the provenance check reads history through git |
 | `tests/test_lint_is_in_the_entry_point.py` | 27 | marker | make is not installed here |
 | `tests/test_lint_is_in_the_entry_point.py` | 28 | marker | this tree carries no Makefile (an archive built before it shipped) |
 | `tests/test_lint_is_in_the_entry_point.py` | 62 | test | an sdist carries no .github/; the workflow comparison is a checkout check |
 | `tests/test_nightly_covers_the_documents.py` | 26 | module | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
 | `tests/test_nightly_covers_the_documents.py` | 26 | marker | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
+| `tests/test_nostr_anchor.py` | 91 | marker | coincurve is not installed here, so the libsecp256k1 cross-check cannot run |
+| `tests/test_nostr_anchor.py` | 132 | marker | pynostr is not installed here, so the reference implementation cannot run |
 | `tests/test_outsider_board.py` | 28 | test | the board has not been generated in this extraction |
 | `tests/test_outsider_entry.py` | 150 | marker | no curl to exercise the reader's path |
 | `tests/test_outsider_rerun.py` | 232 | test | no CRLF blob in this extraction; nothing to fold |
@@ -81,12 +96,15 @@
 | `tests/test_proof_inventory_matches_the_tool.py` | 21 | test | not a git checkout; the inventory counts tracked files |
 | `tests/test_prove_kernel_mutants.py` | 19 | marker | z3-solver is not installed; proofs cannot run here |
 | `tests/test_prove_kernel_mutants.py` | 32 | marker | z3-solver is not installed; proofs cannot run here |
+| `tests/test_published_anchor.py` | 29 | marker | no published anchor in this tree |
+| `tests/test_published_anchor.py` | 53 | marker | node is not installed here |
 | `tests/test_reach_ladder_svg.py` | 18 | test | 'artefact not built in this checkout: %s' % os.path.basename(path) |
 | `tests/test_readme_crosswalk_counts.py` | 31 | test | committed crosswalk results are not shipped inside the sdist |
 | `tests/test_rebuild.py` | 113 | test | unpacked sdist, not a checkout: no .github/workflows/ci.yml |
 | `tests/test_receipt_node_parity.py` | 65 | marker | node is not installed on this machine |
 | `tests/test_recheck.py` | 37 | test | committed crosswalk results are not shipped inside the sdist |
 | `tests/test_recheck.py` | 43 | test | committed crosswalk results are not shipped inside the sdist |
+| `tests/test_records_surface.py` | 116 | marker | agent_evidence_vectors corpus not installed |
 | `tests/test_refs_check.py` | 95 | test | the report this reads was never produced in this tree |
 | `tests/test_refs_check.py` | 99 | test | this report records no moves, so there is no renamed citation to check |
 | `tests/test_refs_check.py` | 109 | test | the report this reads was never produced in this tree |
@@ -105,6 +123,7 @@
 | `tests/test_revocation_delta_corpus.py` | 26 | module | set UIBC_REVOCATION_DELTA_CORPUS to the shared vectors file to read it |
 | `tests/test_revocation_delta_corpus.py` | 26 | marker | set UIBC_REVOCATION_DELTA_CORPUS to the shared vectors file to read it |
 | `tests/test_revocation_list_corpus.py` | 19 | marker | set UIBC_REVOCATION_CORPUS to a checkout of corpora/vectors-revocation-list |
+| `tests/test_robustness.py` | 31 | marker | the clean fixture is required |
 | `tests/test_same_ruler_svg.py` | 33 | test | '%s is not in this distribution' % os.path.relpath(path, ROOT) |
 | `tests/test_sdist_commands_agree.py` | 35 | test | this comparison needs the repository, not the archive |
 | `tests/test_stranger_own_check.py` | 87 | test | an sdist carries no docs/ receipts |
@@ -112,11 +131,14 @@
 | `tests/test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py` | 22 | marker | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
 | `tests/test_tree_digest_second_impl.py` | 31 | test | 'not the full source tree, missing ' + ', '.join(missing) |
 | `tests/test_tree_digest_second_impl.py` | 41 | test | node is not on PATH, so the second implementation of the tree digest cannot run |
+| `tests/test_trusted_oracle_patch.py` | 30 | marker | patch application needs git and a work tree (absent in the sdist) |
 | `tests/test_upstream_corpus_watch.py` | 36 | test | '%s is not in this distribution' % os.path.relpath(path, ROOT) |
 | `tests/test_upstream_ledger.py` | 18 | test | ledger receipt not built in this checkout |
 | `tests/test_upstream_ledger.py` | 57 | test | an sdist carries no docs/ receipts |
+| `tests/test_v14_ots_anchor.py` | 83 | marker | opentimestamps not installed; the verifier itself stays dependency-free, so this proof check is skipped, not failed |
 | `tests/test_vendored_corpus.py` | 20 | module | docs/ is not shipped in the sdist; the vendored corpus lives there |
 | `tests/test_vendored_corpus.py` | 20 | marker | docs/ is not shipped in the sdist; the vendored corpus lives there |
+| `tests/test_verify_js.py` | 95 | marker | node is not installed here, so the JavaScript verifier cannot be exercised |
 | `tests/test_verify_report.py` | 47 | module | fixtures directory absent |
 | `tests/test_verify_report.py` | 47 | marker | fixtures directory absent |
 

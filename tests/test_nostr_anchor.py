@@ -88,7 +88,7 @@ class Bip340Vectors(unittest.TestCase):
         flipped[0] ^= 1
         self.assertFalse(nostr.schnorr_verify(nostr.pubkey_of(sk), msg, bytes(flipped)))
 
-    @unittest.skipIf(CCPrivateKey is None, "coincurve not installed")
+    @unittest.skipIf(CCPrivateKey is None, "coincurve is not installed here, so the libsecp256k1 cross-check cannot run")
     def test_cross_check_against_libsecp256k1(self):
         sk = bytes.fromhex(SECKEEY)
         msg = bytes.fromhex(MESSAGE)
@@ -129,7 +129,7 @@ class Events(unittest.TestCase):
                                       event["kind"], event["tags"], '{"root":"abd"}')
         self.assertFalse(nostr.verify_event(forged))
 
-    @unittest.skipIf(PyEvent is None, "pynostr not installed")
+    @unittest.skipIf(PyEvent is None, "pynostr is not installed here, so the reference implementation cannot run")
     def test_cross_check_against_pynostr(self):
         ours = nostr.build_event(bytes.fromhex(SECKEEY), '{"root":"abc"}',
                                  kind=1, tags=[["t", "uibc-anchor"]],

@@ -152,7 +152,7 @@ def test_the_pr_gated_writer_rule_is_not_vacuous():
     assert _pr_gated_writers(fake) == ["Seal the receipt for this tree (pull requests)"]
 
 
-# --- the four ways this could be wrong# --- the four ways this could be wrong --------------------------------------
+# --- the four ways this could be wrong --------------------------------------
 
 def test_negative_control_a_job_with_no_entry_and_no_reason_fails():
     jobs = {"lint": ["make lint"], "mystery": ["pytest tests -q"]}

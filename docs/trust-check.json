@@ -1,10 +1,8 @@
 {
   "blocked": [],
-  "failed": [
-    "loop"
-  ],
+  "failed": [],
   "limit": "green here means the steps agree with each other on this interpreter; it does not mean a stranger ran anything, and independent_party_runs stays 0",
-  "pass": false,
+  "pass": true,
   "schema": "uibc-trust-check/1",
   "steps": [
     {
@@ -37,10 +35,10 @@
     },
     {
       "blocked": false,
-      "line": "LOOP FAIL (closed=False)",
-      "ok": false,
+      "line": "LOOP OK (closed=True)",
+      "ok": true,
       "step": "loop",
-      "why_not": "LOOP FAIL (closed=False)"
+      "why_not": ""
     },
     {
       "blocked": false,
@@ -64,6 +62,6 @@
       "why_not": ""
     }
   ],
-  "verdict": "red: loop",
+  "verdict": "all steps agree",
   "what_this_is": "the chain run in dependency order on one machine: bundle, arrivals, the provider window, the slot, the loop, the formula, the two channels, the standing page"
 }

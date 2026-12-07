@@ -1,7 +1,15 @@
 name: CI
 on:
+  # 2026-12-07: `pull_request` alone is not a trigger, it is a hope. While a pull
+  # request conflicts with main, GitHub creates no pull_request run at all, so a
+  # branch can be pushed for days and never be measured. Two heads in a row
+  # (825c4101, d0b41cad) had zero CI runs, while three unrelated workflows went green
+  # on the very same push - from the outside that is indistinguishable from "green".
+  # A push run on the feature branches closes it: the reading exists whether or not
+  # the pull request can be merged. main keeps its own trigger; nothing below the
+  # `on:` key changed, so the twelve jobs and their commands are the same twelve.
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
 
 permissions:

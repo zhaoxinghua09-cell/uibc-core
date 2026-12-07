@@ -6,8 +6,10 @@ name: Vector package
 # A package whose integrity is verified by memory is a package that drifts.
 
 on:
+  # 2026-12-07: same gap as CI - a conflicted pull request produces no run, so the
+  # vector set went unverified on the branch that was touching it. Nothing else changed.
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
 
 permissions:

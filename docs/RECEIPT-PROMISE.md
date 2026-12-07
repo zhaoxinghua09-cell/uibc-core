@@ -12,10 +12,19 @@
 | `files_hashed` | 参与上面那个摘要的文件个数。它不是"仓库里所有文件"，是"被这份回执覆盖的文件"。 |
 | `content_sha256` | 同一批文件的**字节**摘要，`commit` 通道；与 `tree_sha256` 的差别来自 blob 与检出字节不同（本仓有文件按 CRLF 存、`.gitattributes` 要求 LF）。 |
 | `content_lf_sha256` | 上一行的换行归一化版本。三根轴分开记，是为了把"有人改了字节"与"只是换行不同"分开。 |
+| `content_files` | 参与上面两条字节摘要的文件数。它与 `files_hashed` 应当相等；不等就是这棵树里有东西走不过检出。 |
 | `commit.sha` | 被量的那个提交。**它永远是携带这份回执的提交的父提交**——提交不能包含自己的哈希，这不是滞后，是算术。 |
+| `commit.tree` | 那个提交的树对象名，git 自己算的，算法与 `tree_sha256` 不同。两者同时给出，是为了让"按 git 算"与"按回执自己的算法算"能互相印证。 |
 | `files_manifest.path` / `files_manifest.sha256` / `files_manifest.entries` | 逐文件清单的位置、它的摘要、它列了多少行。清单本身是可读的纯文本，读者不用信摘要也能看。 |
 | `runner.python` / `runner.machine` / `runner.system` | 跑这四步的解释器版本、机器架构、内核。 |
-| `environment.*` | `PYTHONHASHSEED=0`、`PYTHONNOUSERSITE=1`、`PYTHONPATH` 清空，以及当时第三方包的 `name==version` 排序后的摘要。环境不同，字样不一致是可以解释的。 |
+| `environment.python_implementation` | 解释器实现（`CPython`）。PyPy 或别的实现下少数行为不同，所以记下来而不是假设。 |
+| `environment.python_hash_seed` | `PYTHONHASHSEED`。固定成 `0`，集合与字典的遍历顺序就不会自己变——否则同一棵树两次跑出的字样可能不同。 |
+| `environment.user_site` | `PYTHONNOUSERSITE`。关掉，意思是作者自己 pip 装的包不能替陌生人做决定。 |
+| `environment.pythonpath` | `PYTHONPATH`，清空。理由同上：导入路径里多一条，跑的就是另一份代码。 |
+| `environment.distributions_sha256` | 当时这台机器上第三方包的 `name==version` 排序后的摘要。换台机器装出不同的包版本，这个值就不同——它解释"为什么字样可能不一样"，而不是拿来判对错。 |
+| `environment.distributions` | 上面那个摘要所概括的全表，逐行 `name==version`。摆出原表是为了让读者不必相信摘要：排序一遍、取 sha256，看是不是同一个值。 |
+| `environment.variables_kept` | 干净环境里**保留**了哪些变量名。只保留这些、其余一律不传，是"作者机器上的东西不能替陌生人做决定"这句话的具体形状；保留 macOS/Windows 的路径类变量是必需的，因为解释器要靠它们启动。 |
+| `environment.note` | 一句话声明：这次跑没有带 token、没有云凭证、没有作者机器上的任何东西。它是文字，不是机器可判的，读者只能对照 `steps` 自己看。 |
 | `steps` | 四步逐条：命令、必须出现的字样、退出码、结果、耗时。记字样而不只记退出码，是因为 `rc=0` 只说明进程没崩。 |
 | `ok` | 四步都退出 0 **且**都印出了该印的字样。仅此。 |
 | `generated_at` | 这台机器写下这行字的时间。**不是**任何第三方时间源的证明。 |

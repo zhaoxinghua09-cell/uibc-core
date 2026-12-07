@@ -5,8 +5,11 @@ name: Case record schema
 # that accepts everything passes every suite put in front of it.
 
 on:
+  # 2026-12-07: `pull_request` is silent while the pull request conflicts with main,
+  # so a branch was never validated. The comment above says "every push"; this makes it
+  # true for the feature branches too. Nothing else in this file changed.
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
 
 permissions:

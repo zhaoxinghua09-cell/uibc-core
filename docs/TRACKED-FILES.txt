@@ -2167,6 +2167,7 @@ docs/peer-snapshots/aac-20261203/IMPLEMENTATIONS.md
 docs/peer-snapshots/aac-20261203/INTEROP.md
 docs/peer-snapshots/aac-20261203/PYPI.json
 docs/prepush-sdist-report.json
+docs/proposals/trusted-oracle-min-verifier.patch
 docs/provenance-binding-payload.json
 docs/provenance-binding.json
 docs/push-guard-payload.json
@@ -3089,6 +3090,7 @@ tests/test_reason_coverage.py
 tests/test_reason_locator.py
 tests/test_rebuild.py
 tests/test_rebuild_lock.py
+tests/test_rebuild_receipt_hint.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_only.py
 tests/test_receipt_view.py
@@ -3171,6 +3173,7 @@ tests/test_trust_matrix.py
 tests/test_trust_negative.py
 tests/test_trust_state.py
 tests/test_trusted_oracle_gap.py
+tests/test_trusted_oracle_patch.py
 tests/test_trusted_verify.py
 tests/test_uibc_core.py
 tests/test_unresolved_search.py

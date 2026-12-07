@@ -150,3 +150,10 @@ change - and writes nothing. It is safe to run on a stale tree, a dirty tree, or
 midway through a reseal, which is exactly when it gets used. `tests/test_rebuild_plan.py`
 asserts that it stays silent about writing and that it leaves the working tree untouched;
 a command you reach for when confused must not change the thing you are confused about.
+
+`--plan --json` is the same plan for a script: `head`, `ok`, `stale`, `blocked`,
+`would_change`, the three steps, and `writes: false` stated rather than implied. The two
+renderings are held to each other by `tests/test_rebuild_plan_json.py`: `stale` is
+non-empty exactly when `--check` is not ok, and the head and stale lists in the text and
+in the json must be the same lists. Two renderings of one state is how a project acquires
+two truths, and the one that is wrong is always the one you read.

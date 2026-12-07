@@ -245,7 +245,7 @@ def release_lock(fh) -> None:
         fh.close()
 
 
-def plan(head=None):
+def plan(head=None, as_json=False):
     """Print the sequence a human has to run, and what is stale right now.
 
     The order is the part people get wrong: the receipt reads blobs from HEAD, so the
@@ -259,6 +259,29 @@ def plan(head=None):
     # Only stale steps: a blocked step is one this machine cannot judge, and listing its
     # files as "would change" would promise a write that will not happen.
     moved = [a for r in doc["steps"] if not r["ok"] and not r["blocked"] for a in r.get("artifacts", [])]
+    if as_json:
+        # The same plan, for a machine. `writes` is stated rather than implied: a caller
+        # that pipes this into something must be able to see that the plan made no writes.
+        # `stale` and `blocked` stay separate for the same reason they do in the text: a
+        # blocked step is one this machine cannot judge, and calling it stale would invite
+        # someone to "fix" a step that was never wrong.
+        print(json.dumps({
+            "head": head or _head_sha(),
+            "ok": all(r["ok"] for r in doc["steps"]),
+            "stale": stale,
+            "blocked": blocked,
+            "would_change": list(dict.fromkeys(moved)),
+            "steps": [
+                {"order": 1, "run": "%s tools/rebuild.py --all" % _python(),
+                 "then": 'git add -A && git commit -m "docs: rebuild (<what moved>)"'},
+                {"order": 2, "run": "%s tools/rebuild.py --all" % _python(),
+                 "then": 'git add -A && git commit -m "chore: reseal after the file count moved"'},
+                {"order": 3, "run": "%s tools/rebuild.py --stable" % _python(),
+                 "then": "two consecutive green checks, or UNSTABLE"},
+            ],
+            "writes": False,
+        }, indent=1))
+        return 0
     print("REBUILD PLAN (nothing is written by this command)")
     print("  head            %s" % (head or _head_sha()))
     print("  stale now       %s" % (", ".join(stale) if stale else "none"))
@@ -302,7 +325,7 @@ def main() -> int:
                     help="run --check twice; two consecutive green runs are the convergence rule")
     args = ap.parse_args()
     if args.plan:
-        return plan()
+        return plan(as_json=args.json)
     if args.all:
         lock = acquire_lock()
         if lock is None:

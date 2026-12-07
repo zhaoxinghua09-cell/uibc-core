@@ -234,6 +234,65 @@ def upgrade(proof_path, calendar=None, timeout=30):
             "calendars_asked": tried}
 
 
+RECEIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "docs", "outsider-rerun-receipt.json")
+
+
+def _plan():
+    """Describe the re-anchor, and submit nothing.
+
+    Re-anchoring is the one operation here that costs a wait nobody can shorten: the
+    calendar answers in seconds, Bitcoin answers in about an hour, and the proof is not
+    evidence of a time until it does. A command that did this on its own would be a
+    command that turns "we have a proof" into "we have a proof of some other moment",
+    silently. So `--plan` reads the current state offline and prints the sequence; the
+    actual stamp needs `--stamp` typed by a person.
+    """
+    print("RE-ANCHOR PLAN (this command submits nothing to any calendar)")
+    if not os.path.exists(RECEIPT):
+        print("  receipt        %s\n  status         absent" % RECEIPT)
+    else:
+        print("  receipt        %s" % RECEIPT)
+        print("  sha256         %s" % _digest(RECEIPT).hex()[:16])
+        proof = RECEIPT + ".ots"
+        if not os.path.exists(proof):
+            print("  proof          absent - nothing is anchored here")
+        else:
+            print("  proof          %s (%d bytes)" % (signal_name(proof), os.path.getsize(proof)))
+            try:
+                kinds = [a["kind"] for a in inspect(proof, RECEIPT)]
+                bitcoin = [k for k in kinds if k == "BitcoinBlockHeaderAttestation"]
+                print("  attestations   %s" % (", ".join(kinds) or "(none)"))
+                print("  status         %s" % ("bitcoin_attested" if bitcoin
+                                               else "pending_calendar (no block header in the proof)"))
+                if bitcoin:
+                    print("  note           a proof of a time is a proof of the bytes it names;")
+                    print("                 if the receipt moved, the old proof still proves the old file")
+            except Exception as exc:  # a proof we cannot read is a fact, printed not raised
+                print("  status         unreadable: %s" % str(exc)[:120])
+    print("  what a re-anchor costs:")
+    print("    calendar answer   seconds        (three calendars, in order)")
+    print("    bitcoin attest    ~1 block       (about an hour; not shortenable)")
+    print("    bytes to re-commit  the .ots only - the receipt is unchanged")
+    print("  the sequence, by hand:")
+    print("    1  %s tools/anchor_ots.py --stamp docs/outsider-rerun-receipt.json" % _python())
+    print("    2  wait for a block, then: %s tools/anchor_ots.py --upgrade docs/outsider-rerun-receipt.json.ots" % _python())
+    print("    3  %s tools/anchor_ots.py --verify docs/outsider-rerun-receipt.json --proof docs/outsider-rerun-receipt.json.ots" % _python())
+    print("  step 2 is also what turns pending_calendar into bitcoin_attested; until then the")
+    print("  receipt's timestamp status stays pending, and saying otherwise would be a claim")
+    print("  about a clock nobody has read.")
+    return 0
+
+
+def signal_name(path):
+    return os.path.relpath(path, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _python():
+    import sys as _s
+    return os.path.basename(_s.executable) if _s.executable else "python3"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--stamp", metavar="FILE")
@@ -246,6 +305,8 @@ def main(argv=None):
     ap.add_argument("--wrap", metavar="BARE_PROOF",
                     help="wrap a bare tree in the standard container: needs --proof and --out")
     ap.add_argument("--out", metavar="FILE", help="where --wrap writes")
+    ap.add_argument("--plan", action="store_true",
+                    help="say what a re-anchor of the receipt would cost; submits nothing")
     args = ap.parse_args(argv)
 
     if args.wrap:
@@ -272,6 +333,9 @@ def main(argv=None):
             print("internal error: the wrapper did not produce a bound proof")
             return 3
         return 0
+
+    if args.plan:
+        return _plan()
 
     if args.stamp:
         cal_list = (args.calendar,) if args.calendar else CALENDARS

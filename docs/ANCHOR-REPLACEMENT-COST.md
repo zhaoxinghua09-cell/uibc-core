@@ -44,3 +44,22 @@ Whether to pay these costs is not decided here. The alternatives that exist —
 merge and re-anchor, keep `main`'s anchor and re-stamp this branch's receipt to it, or
 leave #734 unmerged — are not ranked on this page, because ranking them would be a
 recommendation wearing a table's clothes.
+
+## One command now prints the price, and still refuses to pay it
+
+Round 31 paid cost 1 for real: merging `main` (`5f3c8734`) took `--ours` on
+`docs/outsider-rerun-receipt.json.ots`, so `main`'s anchor is no longer at the tip of
+this branch. The merge message says so. Nothing has been re-anchored.
+
+```
+make anchor-replan        # == tools/anchor_ots.py --plan
+```
+
+It reads the receipt and its proof offline and prints: the digest being anchored, the
+attestations the proof actually carries, the status that follows from them
+(`pending_calendar` or `bitcoin_attested`), the three waits, and the three commands a
+person would type. **It submits nothing to any calendar and writes no file** - a command
+that re-anchored on its own would replace "we have a proof of this moment" with "we have
+a proof of some other moment" and say nothing about it.
+
+The one thing it cannot do is make the wait shorter. Cost 2 is a block, not a check.

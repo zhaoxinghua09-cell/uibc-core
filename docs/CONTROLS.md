@@ -59,6 +59,12 @@ disappears from the page:
   sentences where a page admits a limit and shows which of those pages the limits section
   here cites. It does not fail on a gap, because a gate over prose would be a claim that
   the prose is complete - which is the mistake this section exists to prevent.
+- **Seven pages carry three or more admissions and no test names them.** The reading is
+  `content_orphans` in `tools/absence_report.py`; the decision for each page is written in
+  `docs/ABSENCE-ORPHANS.md`. One of the seven is an outside reviewer's own receipt, and the
+  table says so rather than exempting it quietly. This stays a reading: a new page with
+  three admissions does not turn a pull request red, it turns up in a number for someone to
+  decide about.
 - **Nothing here is third-party evidence.** Every drill in this page was run by the
   same operator who wrote the control; `independent_party_runs` is 0.
 

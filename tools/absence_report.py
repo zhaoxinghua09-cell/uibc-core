@@ -79,6 +79,42 @@ def limits_text():
     return text.split(SECTION, 1)[1]
 
 
+def pages_named_by_a_test():
+    """Which markdown pages does some test file mention at all?
+
+    A page is "named" when a `tests/test_*.py` mentions its path or its basename. This is
+    a weaker thing than being asserted on - a test can name a page in a comment - and it
+    is deliberately weak: the point of the reading below is to find the pages that nothing
+    in `tests/` has ever heard of, not to grade the tests that do.
+    """
+    named = set()
+    tdir = os.path.join(REPO, "tests")
+    for name in sorted(os.listdir(tdir)) if os.path.isdir(tdir) else []:
+        if not (name.startswith("test_") and name.endswith(".py")):
+            continue
+        try:
+            with open(os.path.join(tdir, name), encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        for rel in tracked_pages():
+            if rel in text or os.path.basename(rel) in text:
+                named.add(rel)
+    return named
+
+
+# Three is the threshold at which a page is saying something about scope in more than
+# passing: one admission can be a hedge inside a paragraph, three is a page whose job is
+# to admit things. Reported, not enforced - a gate here would demand that every page be
+# interesting to a test, which is a rule about taste dressed as a rule about evidence.
+CONTENT_ORPHAN_THRESHOLD = 3
+
+
+def content_orphans(pages, named):
+    return {p: v["n"] for p, v in pages.items()
+            if v["n"] >= CONTENT_ORPHAN_THRESHOLD and p not in named}
+
+
 def collect():
     section = limits_text().lower()
     rows, seen = [], set()
@@ -117,9 +153,14 @@ def main() -> int:
         pages[r["page"]]["n"] += 1
         pages[r["page"]]["cited"] = pages[r["page"]]["cited"] or r["page_cited_in_limits"]
     cited = {p: v for p, v in pages.items() if v["cited"]}
+    named = pages_named_by_a_test()
+    orphans = content_orphans(pages, named)
     if args.json:
         print(json.dumps({"admissions": len(rows), "pages_with_admissions": len(pages),
                           "pages_cited_in_limits": len(cited),
+                          "pages_named_by_a_test": len(named),
+                          "content_orphan_threshold": CONTENT_ORPHAN_THRESHOLD,
+                          "content_orphans": orphans,
                           "by_page": pages, "rows": rows}, indent=1, ensure_ascii=False))
         return 0
     print("ABSENCE REPORT (a reading, not a gate)")
@@ -127,11 +168,18 @@ def main() -> int:
     print("  admissions found       %d" % len(rows))
     print("  pages carrying them    %d" % len(pages))
     print("  of those, cited in the limits section  %d" % len(cited))
+    print("  pages any test names at all            %d" % len(named))
+    print("  content orphans (>= %d admissions, no test names the page)  %d"
+          % (CONTENT_ORPHAN_THRESHOLD, len(orphans)))
     top = sorted(pages.items(), key=lambda kv: (-kv[1]["n"], kv[0]))
     print("  the pages that admit the most:")
     for p, v in top[:12]:
         mark = "cited" if v["cited"] else "     "
         print("    %-4s %-40s %d" % (mark, p, v["n"]))
+    if orphans:
+        print("  the content orphans, by admissions:")
+        for p, n in sorted(orphans.items(), key=lambda kv: (-kv[1], kv[0]))[:12]:
+            print("    %-4d %s" % (n, p))
     print("  A page that is not cited there is not a defect: some admissions belong to the page")
     print("  that owns the fact. The report makes the omission a decision instead of an oversight.")
     return 0

@@ -27,7 +27,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help check test controls reseal reseal-check sdist-check
+.PHONY: help check test controls reseal reseal-check reseal-plan sdist-check anchor-replan
 
 help:
 	@echo "make check        - everything CI judges that a single machine can judge"
@@ -35,6 +35,9 @@ help:
 	@echo "make controls     - the places we break something and demand red (docs/CONTROLS.md)"
 	@echo "make reseal       - rewrite the generated documents and re-stamp the receipt"
 	@echo "make reseal-check - two consecutive green checks, or it says UNSTABLE"
+	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
+	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
+	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 
 # The same two things the generated-in-sync and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.
@@ -77,9 +80,19 @@ sdist-check:
 	mkdir -p /tmp/sdist-check
 	tar xzf dist/uibc_core-*.tar.gz -C /tmp/sdist-check
 	cd /tmp/sdist-check/uibc_core-* && $(PYTHON) -m pytest tests -q
+	# The archive-carried-the-suite assertion CI makes: a suite that quietly collected
+	# fewer tests would still be green, so the count is checked here too.
+	cd /tmp/sdist-check/uibc_core-* && n=$$($(PYTHON) -m pytest tests --collect-only -q 2>&1 | grep -c "::" || true); \
+	  echo "collected: $$n"; test "$$n" -ge 500
 
 reseal-plan:
 	$(PYTHON) tools/rebuild.py --plan
 
 reseal-check:
 	$(PYTHON) tools/rebuild.py --stable
+
+# The one operation here that cannot be shortened: a calendar answers in seconds, Bitcoin
+# in about an hour. Printing the sequence submits nothing, which is the only safe default
+# for a step whose result is a claim about a clock.
+anchor-replan:
+	$(PYTHON) tools/anchor_ots.py --plan

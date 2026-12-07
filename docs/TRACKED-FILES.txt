@@ -1071,16 +1071,6 @@ deploy/.dockerignore
 deploy/Dockerfile
 deploy/README.md
 deploy/nginx-gateway.conf
-dist/README.md
-dist/deposit-response.json
-dist/deposit-v021.json
-dist/public-verify.json
-dist/publish-response.json
-dist/uibc-core-0.2.1.zip
-dist/uibc-core-0.2.1.zip.cosign.bundle
-dist/uibc-core-0.2.1.zip.ots
-dist/uibc-core-0.2.1.zip.sha256
-dist/upload-response.json
 docker/Dockerfile
 docker/base-image.pin
 docker/install-pinned.py

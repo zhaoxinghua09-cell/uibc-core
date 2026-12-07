@@ -1,0 +1,18 @@
+{
+ "block_height": 979132,
+ "chain": "bitcoin",
+ "proof_file": "979132-uibc-core-main.ots",
+ "proof_file_sha256": "ae75ff8296dd5ba8306372c342e30b5a047fadd30ae4a6c7a5b21c54dc742a30",
+ "attested_file_sha256": "91bcbed820e6b04104711d8501800973dac503025b0da3bc0056f1c6d6baf528",
+ "attested_what": "docs/outsider-rerun-receipt.json as it stood on main at 76ef7992 (PR #754)",
+ "attested_receipt": {
+  "files_hashed": 2913,
+  "tree_sha256": "a9d31786facd",
+  "content_sha256": "030d7b946db8",
+  "generated_at": "2026-12-07T07:03:58Z"
+ },
+ "why_not_the_current_receipt": "this branch's receipt describes 3808 files, not 2913; the proof commits to the main-side receipt's bytes, so carrying it over this branch's receipt would fail --verify and would claim a stamp nobody took",
+ "superseded_by": "the branch rebuilds its own receipt and stamps its own proof; see docs/ANCHOR-REPLACEMENT-COST.md",
+ "kept_because": "a deleted proof is indistinguishable from a proof that never existed; block 979132 cannot be re-mined",
+ "verified_offline": "the .ots parses, its file digest equals attested_file_sha256, and its bitcoin attestation names 979132"
+}

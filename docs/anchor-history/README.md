@@ -18,6 +18,10 @@ and the digest it actually covers.
 | proof | block | attests | status |
 | --- | --- | --- | --- |
 | `979115-uibc-core-main.ots` | 979115 | the mainline receipt at `f12d43c3` (PR #747): 2,912 files, tree `4a6f88b3c61b`, content `f684dbf94856`, generated `2026-12-07T04:17:54Z` | superseded - this branch rebuilds its own receipt |
+| `979132-uibc-core-main.ots` | 979132 (and a second attestation at 979129) | the mainline receipt at `76ef7992` (PR #754): 2,913 files, tree `a9d31786facd`, content `030d7b946db8`, generated `2026-12-07T07:03:58Z` | superseded - same reason, one hour later |
+
+Two entries in one afternoon is not a backlog; it is the rate at which the mainline
+re-seals. The directory is designed so that rate costs one file and one record per event.
 
 ## The rule
 

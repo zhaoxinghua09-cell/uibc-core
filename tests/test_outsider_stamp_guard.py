@@ -73,34 +73,48 @@ def test_stamping_over_a_live_block_is_refused(tmp_path, monkeypatch, capsys):
 
 def test_restamp_says_the_block_is_unwanted(tmp_path, monkeypatch):
     tool = load_tool()
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
     monkeypatch.setattr(tool, "check", lambda **kw: 0)
 
     def fake_run(cmd, **kw):
-        proof.write_bytes(b"OTS\x00pending")
+        # a real proof carries the sha256 of the receipt it was taken of, and
+        # stamp_receipt refuses to claim a stamp otherwise
+        proof.write_bytes(b"OTS\x00" + hashlib.sha256(receipt.read_bytes()).digest())
 
         class R:
             stdout = "status=pending_calendar"
             stderr = ""
+            # stamp_receipt decides on the return code, not on the file (2026-12-03: the
+            # calendars answered nothing, the old proof was still there, and the tool
+            # printed "stamped" anyway). A fake process has to model that attribute, or
+            # the test is asserting against a process no real tool would accept.
+            returncode = 0
         return R()
 
     monkeypatch.setattr(tool.subprocess, "run", fake_run)
     assert tool.stamp_receipt(restamp=True) == 0
-    assert proof.read_bytes() == b"OTS\x00pending"
+    assert proof.read_bytes() == b"OTS\x00" + hashlib.sha256(receipt.read_bytes()).digest()
 
 
 def test_a_block_about_a_stale_receipt_is_replaced_without_ceremony(tmp_path, monkeypatch):
     """A re-sealed receipt needs a fresh proof; the old block names other bytes."""
     tool = load_tool()
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=False)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=False)
     monkeypatch.setattr(tool, "check", lambda **kw: 0)
 
     def fake_run(cmd, **kw):
-        proof.write_bytes(b"OTS\x00pending")
+        # a real proof carries the sha256 of the receipt it was taken of, and
+        # stamp_receipt refuses to claim a stamp otherwise
+        proof.write_bytes(b"OTS\x00" + hashlib.sha256(receipt.read_bytes()).digest())
 
         class R:
             stdout = "status=pending_calendar"
             stderr = ""
+            # stamp_receipt decides on the return code, not on the file (2026-12-03: the
+            # calendars answered nothing, the old proof was still there, and the tool
+            # printed "stamped" anyway). A fake process has to model that attribute, or
+            # the test is asserting against a process no real tool would accept.
+            returncode = 0
         return R()
 
     monkeypatch.setattr(tool.subprocess, "run", fake_run)

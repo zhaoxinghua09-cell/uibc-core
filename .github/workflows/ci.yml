@@ -150,8 +150,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest
+      # 2026-12-07 (round 33): `tools/rebuild.py --plan --json` existed since round 32 with a
+      # test saying it may not drift from `--check`, and nothing in the pipeline read it - a
+      # plan that no job looks at is a plan nobody follows. This step reads it and speaks;
+      # it does not fail. Staleness is normal between a change and its reseal, and blocking
+      # a merge on it would make the reseal commit the only way to land anything.
+      - name: Reseal plan (speaks, does not block)
+        run: python tools/reseal_plan_gate.py
       - name: Documentation claims
-        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py tests/test_proposal_runbook.py tests/test_limits_pages_are_named.py tests/test_limits_pages_say_something.py -q
+        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py tests/test_proposal_runbook.py tests/test_limits_pages_are_named.py tests/test_limits_pages_say_something.py tests/test_absence_orphans_table_is_true.py tests/test_proof_inventory_matches_the_tool.py tests/test_every_shipped_anchor_version_is_checkable.py -q
       # A green run proves the assertions agree with today's documents. It does not
       # prove they can disagree: a test that never fails is decoration. So bump the
       # version out from under the README and require this same file to go red.

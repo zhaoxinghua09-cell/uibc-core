@@ -115,6 +115,55 @@ def content_orphans(pages, named):
             if v["n"] >= CONTENT_ORPHAN_THRESHOLD and p not in named}
 
 
+ADJUDICATION_PAGE = "docs/ABSENCE-ORPHANS.md"
+ROW = re.compile(r"^\|\s*`(?P<page>[^`]+)`\s*\|\s*(?P<n>\d+)\s*\|")
+
+
+def adjudications():
+    """The decision table, read back as data: page -> the admission count it claims.
+
+    The table says what will be done about each orphan. Until this existed, it was prose:
+    a row could name a page that had been deleted, quote a count that had moved, or keep
+    sitting there for a page that had stopped being an orphan. Those three are facts about
+    the table, not tastes about the pages, so they are reading, not decoration.
+    """
+    path = os.path.join(REPO, ADJUDICATION_PAGE)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return parse_adjudication(fh.read())
+    except OSError:
+        return {}
+
+
+def parse_adjudication(text):
+    rows = {}
+    for line in text.splitlines():
+        m = ROW.match(line.strip())
+        if m:
+            rows[m.group("page").strip()] = int(m.group("n"))
+    return rows
+
+
+def adjudication_findings(pages, named, table=None):
+    if table is None:
+        table = adjudications()
+    orphans = content_orphans(pages, named)
+    exists = {p: os.path.exists(os.path.join(REPO, p)) for p in table}
+    return {
+        "page": ADJUDICATION_PAGE,
+        "rows": len(table),
+        "orphans_without_a_decision": sorted(p for p in orphans if p not in table),
+        "decisions_pointing_at_nothing": sorted(p for p, ok in exists.items() if not ok),
+        "decisions_quoting_a_wrong_count": sorted(
+            p for p in table if p in pages and pages[p]["n"] != table[p]),
+        "decisions_whose_reason_is_gone": sorted(
+            p for p in table if p in pages and pages[p]["n"] < CONTENT_ORPHAN_THRESHOLD
+            or (p in table and p in named)),
+        "counts": {p: {"claimed": table[p], "measured": pages[p]["n"] if p in pages else None}
+                   for p in sorted(table)},
+    }
+
+
 def collect():
     section = limits_text().lower()
     rows, seen = [], set()
@@ -155,12 +204,14 @@ def main() -> int:
     cited = {p: v for p, v in pages.items() if v["cited"]}
     named = pages_named_by_a_test()
     orphans = content_orphans(pages, named)
+    adj = adjudication_findings(pages, named)
     if args.json:
         print(json.dumps({"admissions": len(rows), "pages_with_admissions": len(pages),
                           "pages_cited_in_limits": len(cited),
                           "pages_named_by_a_test": len(named),
                           "content_orphan_threshold": CONTENT_ORPHAN_THRESHOLD,
                           "content_orphans": orphans,
+                          "adjudication": adj,
                           "by_page": pages, "rows": rows}, indent=1, ensure_ascii=False))
         return 0
     print("ABSENCE REPORT (a reading, not a gate)")
@@ -176,6 +227,11 @@ def main() -> int:
     for p, v in top[:12]:
         mark = "cited" if v["cited"] else "     "
         print("    %-4s %-40s %d" % (mark, p, v["n"]))
+    print("  the decision table (%s): %d row(s)" % (adj["page"], adj["rows"]))
+    print("    orphans with no decision      %d" % len(adj["orphans_without_a_decision"]))
+    print("    decisions pointing at nothing %d" % len(adj["decisions_pointing_at_nothing"]))
+    print("    decisions quoting a wrong count %d" % len(adj["decisions_quoting_a_wrong_count"]))
+    print("    decisions whose reason is gone  %d" % len(adj["decisions_whose_reason_is_gone"]))
     if orphans:
         print("  the content orphans, by admissions:")
         for p, n in sorted(orphans.items(), key=lambda kv: (-kv[1], kv[0]))[:12]:

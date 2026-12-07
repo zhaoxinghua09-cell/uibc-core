@@ -30,7 +30,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan
+.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan proofs
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -42,6 +42,7 @@ help:
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
+	@echo "make proofs       - what proof bytes we ship, and who is supposed to check each kind"
 
 # The same things the generated-in-sync, lint and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.
@@ -62,6 +63,12 @@ lint:
 	 else \
 	   echo "FAIL lint: $(LINT) is present but did not answer --version; this is a broken linter, not a missing one." >&2; \
 	   $(LINT) --version; exit 1; fi
+
+# The inventory of shipped proof bytes. A reading, not a gate: the point of splitting the
+# denominator is to see which class nobody checks, and turning a class into a failure would
+# only teach people to stop adding files to it.
+proofs:
+	$(PYTHON) tools/proof_inventory.py
 
 # The CI test leg, exactly. The matrix job calls this with PYTHON=python so the
 # interpreter that installed the wheels is the one that runs them; the doc-claim

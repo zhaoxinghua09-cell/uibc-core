@@ -1129,6 +1129,7 @@ docs/CHALLENGE-LEDGER.md
 docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
+docs/CI-ENTRY-POINTS.md
 docs/CI-OBSERVED.md
 docs/CITATION-REACHABILITY.md
 docs/CITES.md
@@ -2872,6 +2873,7 @@ tests/test_channel.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
+tests/test_ci_entry_parity.py
 tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
@@ -2978,6 +2980,7 @@ tests/test_foreign_container.py
 tests/test_foreign_negative_receipts.py
 tests/test_foreign_runner.py
 tests/test_foreign_to_product.py
+tests/test_foreign_vector_cases_match_their_readings.py
 tests/test_foreign_vectors_crossrun.py
 tests/test_framework_adapters.py
 tests/test_freshness.py
@@ -3413,6 +3416,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/ci_entry_parity.py
 tools/ci_fetch.ps1
 tools/ci_fetch_repro.ps1
 tools/ci_fetch_repro.py

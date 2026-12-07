@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-07T09:31:12Z",
- "tree_sha256": "88e1e43253dc2d806665be43c8b54b389f477f24956ed5ff1b367eb595e945f2",
+ "generated_at": "2026-12-07T11:17:39Z",
+ "tree_sha256": "e727621d09c88deabd409e2f25d657b397c4872e4d1b7b5e8d1d4d2ff7535b32",
  "files_hashed": 2913,
- "content_sha256": "60eb271d294c93840f2e1d069dc67a21755003530d453e3cc2f96d1e77ac3ff1",
+ "content_sha256": "5240be45f31d8b4b71b1c30bc818516d67a8390687e13d501aa0ba7b3cc0fff5",
  "content_files": 2913,
- "content_lf_sha256": "bf6a28c587e668f7dab1c2dc9a92c5239e5545d95a2be12a87334c6bedb8e948",
+ "content_lf_sha256": "36dc5bf927093cdafcce226080c7a99f218f0badede37fd81c5a053d342a7f86",
  "delivery": "archive",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "8c6d383d99271407cecfb65ac8fbeaf7825be05a91545d80f52c9f4b387af14f",
+  "sha256": "1ddc6c2b3cd60aca5259b5ea8787e1713b7024cd7cb09429f4c65923242bf606",
   "entries": 2913
  },
  "digest_excludes": [
@@ -46,6 +46,7 @@
    "GitPython==3.2.1",
    "PySocks==1.7.1",
    "Pygments==2.21.0",
+   "asn1crypto==1.5.1",
    "gitdb==4.0.12",
    "iniconfig==2.3.1",
    "opentimestamps-client==0.8.0",
@@ -58,7 +59,7 @@
    "python-bitcoinlib==0.12.2",
    "smmap==5.0.3"
   ],
-  "distributions_sha256": "cb5dc5a5440567bcb179dd9d9f3228bcbe79357345247c65d8b72d525ad59cdc",
+  "distributions_sha256": "0f562141e5d3176acf762f5b98fffb854693e78f8c2cf7a303d7ce812bed2bb3",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -115,9 +116,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 2.1,
+   "seconds": 2.6,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.34s"
+   "tail": "41 passed in 1.52s"
   }
  ],
  "ok": true

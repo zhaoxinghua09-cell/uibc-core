@@ -3,6 +3,12 @@
 > 状态：PROPOSED（对应总档案 §35 Protocol 标尺 P0-P1）。本文档是工程摘录的最小可执行子集，
 > 不是正式规范。变更遵循 SemVer + 向后兼容原则（行动计划·协议发布规范）。
 
+> **规范用语（2026-12-07 补）**：本文档中的 `MUST` / `MUST NOT` / `SHOULD` / `SHOULD NOT` / `MAY`
+> 按 RFC 2119 与 RFC 8174 解释（https://www.rfc-editor.org/rfc/rfc2119 ，https://www.rfc-editor.org/rfc/rfc8174 ）。
+> 截至本版本，正文只出现 `MUST` 与 `MUST NOT`，`SHOULD` / `MAY` 为 0 —— 这是
+> `docs/SPEC-MUST-INDEX.md`「已知问题 1」记录的缺陷，不是有意的严格性声明；
+> 逐条降级属于语义变更，须单独批准后另行提交。
+
 ## 1. 范围
 
 定义 submission.uibc 包的最小结构、生命周期状态机规则、证据哈希完整性检查、

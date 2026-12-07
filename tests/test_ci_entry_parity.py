@@ -24,6 +24,13 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "ci_entry_parity.py")
 DOC = os.path.join(ROOT, "docs", "CI-ENTRY-POINTS.md")
+# The sdist does not ship .github/workflows: in an unpacked archive there is no
+# workflow to parse, and a guard that fails for absence is a guard that gets deleted.
+# Everything this module asserts is about a checkout, so it is skipped outside one.
+if not os.path.isfile(os.path.join(ROOT, ".github", "workflows", "ci.yml")):
+    pytest.skip("sdist does not ship .github/workflows; repo-only guard",
+                allow_module_level=True)
+
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ci_entry_parity as cep  # noqa: E402
 

@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(ROOT, "tools", "reseal_plan_gate.py")
 
@@ -69,6 +71,9 @@ def test_the_steps_are_printed_so_the_log_is_actionable(tmp_path):
     assert "next 2: python3 tools/rebuild.py --stable" in r.stdout
 
 
+@pytest.mark.skipif(
+    not os.path.isfile(os.path.join(ROOT, ".github", "workflows", "ci.yml")),
+    reason="sdist does not ship .github/workflows; repo-only guard")
 def test_the_workflow_actually_calls_it():
     """A gate that no job runs is the defect this round set out to fix, one level up."""
     text = open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8").read()

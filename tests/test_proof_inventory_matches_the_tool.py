@@ -15,6 +15,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs" / "PROOF-INVENTORY.md"
 ROW = re.compile(r"^\|\s*`(?P<cls>[a-z\-]+)`\s*\|\s*(?P<files>\d+)\s*\|\s*(?P<base>\d+)\s*\|"
                  r"\s*(?P<path>\d+)\s*\|\s*(?P<who>.+?)\s*\|\s*$")
+# The tool counts the bytes a checkout carries; an unpacked sdist carries a subset,
+# so the page (written for the repository) cannot agree with it there. Checkout-only.
+if not (ROOT / ".git").exists():
+    pytest.skip("not a git checkout; the inventory counts tracked files",
+                allow_module_level=True)
+
 TOTALS = [re.compile(r"files shipped outside `tests/`:\s*\*\*(?P<n>\d+)\*\*"),
           re.compile(r"\*\*basename\*\* somewhere:\s*\*\*(?P<n>\d+)\*\*"),
           re.compile(r"\*\*full path\*\*:\s*\*\*(?P<n>\d+)\*\*")]

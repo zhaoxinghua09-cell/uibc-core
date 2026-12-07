@@ -79,3 +79,35 @@ def test_the_page_is_regenerated_by_the_rebuild_and_not_by_hand():
     text = open(os.path.join(ROOT, "tools", "rebuild.py"), encoding="utf-8").read()
     assert '"docs/SKIP-LEDGER.md"' in text
     assert "skip_ledger.py" in text
+
+
+# --- the mechanism classification -------------------------------------------
+
+def test_a_guard_is_classified_by_what_is_missing():
+    """`path`, `environment` and `interpreter` are not the same finding.
+
+    A whole-file guard about `.github/` is honest for anyone installing from an sdist;
+    a guard about `UIBC_..._CORPUS` is a material we did not hand out; `which('node')`
+    is a program that happens not to be installed. Collapsing them into one row would
+    hide which of the three is worth fixing.
+    """
+    assert skip_ledger.mechanism("not os.path.isfile(WORKFLOW)") == "path"
+    assert skip_ledger.mechanism("not os.path.isdir(CORPUS)") == "environment"  # named by a variable
+    assert skip_ledger.mechanism("not CORPUS") == "environment"
+    assert skip_ledger.mechanism("not os.environ.get('UIBC_X')") == "environment"
+    assert skip_ledger.mechanism("shutil.which('node') is None") == "interpreter"
+    assert skip_ledger.mechanism("") == "other"
+    assert skip_ledger.mechanism("1 == 1") == "other"
+
+
+def test_the_mechanism_table_on_the_page_must_match_the_tool():
+    """Negative control: a page that undercounts one mechanism is a failure.
+
+    The page is generated, so this catches the case where a guard changes class and the
+    page is not regenerated - the counts are the only thing that would look stale.
+    """
+    rows = [{"file": "tests/test_skip_ledger_refuses_silence.py", "line": 7, "scope": "module",
+             "reason": "x" * 30, "dynamic": False, "cond": "not os.path.isfile(WORKFLOW)"}]
+    page = "| `path` | 0 | 0 | m | c |\n"
+    bad = skip_ledger.problems(rows, page_text=page)
+    assert any("mechanism row for 'path'" in b or "page says path has" in b for b in bad), bad

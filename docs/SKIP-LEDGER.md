@@ -36,6 +36,16 @@
 | `tests/test_vendored_corpus.py` | `not os.path.isdir(CORPUS)` | 6 | docs/ is not shipped in the sdist; the vendored corpus lives there |
 | `tests/test_verify_report.py` | `not os.path.isdir(FIXTURES)` | 7 | fixtures directory absent |
 
+## 整文件级按机制分：挡的是「材料」还是「环境」
+
+同一句「条件不满足」，背后的东西不一样：有的是**仓库里有、压缩包里没有**（`.github/`、`tools/`、`interop/`），装 sdist 的人本来就看不到；有的是**机器上没设那个变量**，在 CI 里也不一定设。三档数字如下，文件清单跟着列，方便判断「这一档该不该在 CI 里补」。
+
+| 机制 | 文件 | 用例（静态数） | 意思 | 文件清单 |
+| --- | ---: | ---: | --- | --- |
+| `path` | 9 | 93 | material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/) | `test_family_coverage.py`、`test_nightly_covers_the_documents.py`、`test_pre_push_hook.py`、`test_release_bytes_are_per_tag.py`、`test_release_chain_is_wired.py`、`test_report_schema.py`、`test_report_schema_families.py`、`test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py`、`test_verify_report.py` |
+| `environment` | 8 | 40 | a directory or file named by an environment variable, unset on this machine | `test_agent_card_receipt_corpus.py`、`test_authority_at_dispatch_corpus.py`、`test_delegation_chain_corpus.py`、`test_delegator_right_corpus.py`、`test_key_revocation_list_corpus.py`、`test_refusal_reason_corpus.py`、`test_revocation_delta_corpus.py`、`test_vendored_corpus.py` |
+| `interpreter` | 1 | 4 | a program that has to be on PATH (node) | `test_bid_crossjs.py` |
+
 ## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）
 
 | 文件 | 行 | 范围 | 理由（原文） |

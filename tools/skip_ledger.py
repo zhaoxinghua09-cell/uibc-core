@@ -150,6 +150,35 @@ def tests_in(path):
     return n
 
 
+MECHANISMS = {
+    "path": "material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/)",
+    "environment": "a directory or file named by an environment variable, unset on this machine",
+    "interpreter": "a program that has to be on PATH (node)",
+    "other": "a guard this reader cannot classify from the condition text",
+}
+
+
+def mechanism(cond):
+    """Which kind of missing thing a whole-file guard is about.
+
+    This is a reading of the condition, not a run: `isfile`/`isdir`/`exists` mean the
+    file is not there, `which(` means the interpreter is not on PATH, `environ` means a
+    variable is unset, and anything else is `other`. Mixed conditions take the most
+    specific reading, in that order - so `not CORPUS or not os.path.isfile(...)`
+    counts as `path`, because the skip is about material, not about the variable name.
+    """
+    c = cond or ""
+    if re.search(r"\bCORPUS\b", c) or "environ" in c:
+        return "environment"
+    if re.search(r"(isfile|isdir|exists)\(", c):
+        return "path"
+    if re.search(r"\bwhich\(", c):
+        return "interpreter"
+    if "environ" in c:
+        return "environment"
+    return "other"
+
+
 def sites_in(path):
     rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     with open(path, encoding="utf-8") as f:
@@ -242,6 +271,32 @@ def render(r):
                 for x in mod_rows]
     head += mod_body + [
         "",
+        "## 整文件级按机制分：挡的是「材料」还是「环境」",
+        "",
+        "同一句「条件不满足」，背后的东西不一样：有的是**仓库里有、压缩包里没有**"
+        "（`.github/`、`tools/`、`interop/`），装 sdist 的人本来就看不到；"
+        "有的是**机器上没设那个变量**，在 CI 里也不一定设。三档数字如下，"
+        "文件清单跟着列，方便判断「这一档该不该在 CI 里补」。",
+        "",
+        "| 机制 | 文件 | 用例（静态数） | 意思 | 文件清单 |",
+        "| --- | ---: | ---: | --- | --- |",
+    ]
+    mod_rows = [x for x in r["rows"] if x["scope"] == "module"]
+    by_mech = {}
+    for x in mod_rows:
+        by_mech.setdefault(mechanism(x.get("cond", "")), []).append(x)
+    mech_body = []
+    for name in ("path", "environment", "interpreter", "other"):
+        xs = by_mech.get(name)
+        if not xs:
+            continue
+        mech_body.append("| `%s` | %d | %d | %s | %s |" % (
+            name, len(xs),
+            sum(tests_in(os.path.join(ROOT, x["file"])) for x in xs),
+            MECHANISMS[name],
+            "、".join("`%s`" % os.path.basename(x["file"]) for x in xs)))
+    head += mech_body + [
+        "",
         "## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）",
         "",
         "| 文件 | 行 | 范围 | 理由（原文） |",
@@ -297,6 +352,20 @@ def problems(rows, page_text=None, counts=None):
     missing = sorted(set(by_file) - named)
     if missing:
         bad.append("these files skip something and are not on the page: %r" % missing)
+    mod_rows = [row for row in rows if row["scope"] == "module"]
+    want = {}
+    for row in mod_rows:
+        want.setdefault(mechanism(row.get("cond", "")), []).append(row)
+    for name, xs in want.items():
+        m_mech = re.search(r"^\| `%s` \| (\d+) \| (\d+) \|" % name, text, re.M)
+        if not m_mech:
+            bad.append("the mechanism row for %r is gone from the page" % name)
+            continue
+        got_files, got_tests = int(m_mech.group(1)), int(m_mech.group(2))
+        exp_tests = sum(tests_in(os.path.join(ROOT, row["file"])) for row in xs)
+        if (got_files, got_tests) != (len(xs), exp_tests):
+            bad.append("page says %s has %d files / %d tests; the tool counts %d / %d"
+                       % (name, got_files, got_tests, len(xs), exp_tests))
     m_sites = re.search(r"跳过点 \*\*(\d+)\*\* 个，分布在 \*\*(\d+)\*\* 个文件里", text)
     if not m_sites:
         bad.append("the totals line is gone from the page")

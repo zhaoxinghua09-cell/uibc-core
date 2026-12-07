@@ -26,8 +26,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CI = ROOT / ".github" / "workflows" / "ci.yml"
+MAKEFILE = ROOT / "Makefile"
 
 CMD = re.compile(r"^\s*run:\s+(python\s+tools/[^\s|>]+(?:\s+[^|>]+)?)\s*$")
+# 2026-12-07: the test leg's gates moved into `make test`, so ci.yml no longer spells
+# them out. That is the point of the change - one definition instead of two - but it
+# would silently empty this guard, which exists to run CI's commands here verbatim.
+# So the Makefile is read as a second source, in the same normalised shape.
+MAKE_CMD = re.compile(r"^\t\$\(PYTHON\)\s+(tools/[^\s]+(?:\s+[^#]+?)?)\s*$")
 
 # Measured today. A check tool that starts writing, or a generator that stops, is a
 # change worth failing on rather than a detail to discover later.
@@ -45,6 +51,32 @@ def ci_gate_commands():
             if cmd not in out:  # ci.yml runs recheck.py twice; once here is enough
                 out.append(cmd)
     return out
+
+
+def makefile_gate_commands():
+    """The `tools/...` lines inside the Makefile `test` target, as `python tools/...`."""
+    if not MAKEFILE.is_file():
+        return []
+    out, inside = [], False
+    for line in MAKEFILE.read_text(encoding="utf-8").splitlines():
+        if re.match(r"^test:\s*$", line):
+            inside = True
+            continue
+        if inside and line and not line.startswith("\t"):
+            inside = False
+        if inside:
+            m = MAKE_CMD.match(line)
+            if m and not any(m.group(1).startswith(x) for x in ()):
+                out.append("python " + m.group(1).strip())
+    return out
+
+
+def all_gate_commands():
+    seen = []
+    for cmd in ci_gate_commands() + makefile_gate_commands():
+        if cmd not in seen:
+            seen.append(cmd)
+    return seen
 
 
 def _tracked_changes(tree):
@@ -72,7 +104,7 @@ def test_ci_actually_spells_out_its_gates():
     this marker the shape check runs against [] and fails where ci.yml simply is not
     (measured: sdist-self-check red on 3cf3ab3, 1 failed / 2690 passed).
     """
-    cmds = ci_gate_commands()
+    cmds = all_gate_commands()
     assert len(cmds) >= 5, cmds
     assert any("--gate docs/repro-axis-snapshot.json" in c for c in cmds)
     assert any("--verify-provenance" in c for c in cmds)
@@ -83,13 +115,13 @@ def test_ci_actually_spells_out_its_gates():
 @pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
 def test_the_collected_commands_never_include_the_suite_itself():
     """ci.yml runs `python -m pytest` on purpose - that is the suite. The runner takes `tools/` only."""
-    for cmd in ci_gate_commands():
+    for cmd in all_gate_commands():
         assert "-m pytest" not in cmd, cmd
         assert "tools/" in cmd, cmd
 
 
 @pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
-@pytest.mark.parametrize("cmd", ci_gate_commands())
+@pytest.mark.parametrize("cmd", all_gate_commands())
 def test_the_ci_form_of_the_command_passes_and_only_the_generator_writes(cmd, copy_tree):
     """The exact string runs, exits 0, and leaves behind what this file expects."""
     before = _tracked_changes(copy_tree)

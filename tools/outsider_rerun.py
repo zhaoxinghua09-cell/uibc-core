@@ -623,8 +623,11 @@ def write_receipt(digest, files, results, content=None, content_files=None,
     page += ["", "**收据还带一枚时间戳**：`docs/outsider-rerun-receipt.json.ots`（OpenTimestamps，同一份字节同时提交给三个日历）。"
              "它证明的是「这些字节在提交那一刻就已经是这些字节」——不是我们事后补的。核验："
              "`python tools/anchor_ots.py --verify docs/outsider-rerun-receipt.json`。"
-             "区块确认之前状态写 `pending_calendar`，确认后变成 `confirmed`；两者都说明提交已经发生，"
-             "区别只是 Bitcoin 区块有没有把它记下来。"]
+             "`--verify` 只会印这几个词：`pending_calendar`（日历收下了，区块还没把它记下来）、"
+             "`bitcoin_attested`（证明里有区块头证实）、`still_pending_calendar`（升级还没拿到）。"
+             "它**不**替你核对区块头，所以 `bitcoin_attested` 之后还要拿证明里算出的 merkle root "
+             "去和区块浏览器上该高度的 merkle root 逐字节比一次，比中了才叫锚定。"
+             "本页刻意不写死区块号：每次重封都会换一枚新证明，写死的号会跟着过期；以 `--verify` 当下印出的状态为准。"]
     page += ["", "**归档的来历也签了名**：`build-provenance` 作业在每次 main 推送时，用本仓库自己的 OIDC 身份，"
              "为 `dist` 下的 sdist、wheel 和你下载的那只归档各签一份构建来源证明（SLSA build provenance）。核验："
              "`gh attestation verify conformance/uibc-conformance-0.7.0.zip --repo zhaoxinghua09-cell/uibc-core`。"

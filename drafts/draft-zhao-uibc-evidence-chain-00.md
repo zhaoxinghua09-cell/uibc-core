@@ -13,7 +13,7 @@ Document name : draft-zhao-uibc-evidence-chain-00
 Intended status: Informational (proposed only)
 Author        : X. Zhao
 Version       : 00 (local, 2026-11-18)
-Reference impl: https://github.com/zhaoxinghua09-cell/uibc-core
+Reference impl: https://github.com/UIBC/uibc-core
 ```
 
 ---

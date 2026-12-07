@@ -44,3 +44,24 @@
 ## 与第 33 轮那条轴的关系
 
 第 33 轮的轴 C 是跨仓的读数（本仓 0/36）。本轮之后，同一条轴在本仓变成 **7 个 job 走目标、7 个有书面理由、0 个内联**。对六家做同样的分类需要一个判官去读它们的 workflow，那是下一轮的事，不是这一轮的数。
+
+## 这一轮自己撞的墙（2026-12-07，同一个提交内）
+
+把 `crosswalk-gate` 的那步从 `python tools/recheck.py` 换成 `make ci-recheck` 之后，`make check` 红了 6 条，其中两条不是"测试写死了旧字符串"这么简单：
+
+`crosswalk/tool-contract.json` 的 **TC-4** 子句探针**就是** `tools/probe_platform_matrix.py`，而那个探针判的是"同一个命令在两个平台上都跑得到"。它比的是**步骤文本**，所以 Ubuntu 改写后它报 FAIL → 交叉表重跑把这一行读成 OVERCLAIM → `tool-contract` 的 `verdict_sha256` 变了 → `recheck` 退出码 3。
+
+也就是说：**一次纯排版性的 YAML 改动，能改掉一个已发布交叉表的裁决摘要。** 这不是测试太严，是这个耦合一直存在，只是直到入口被统一才被走到。
+
+处置不是把 Ubuntu 改回字面量（Windows 那条腿存在的理由就是跑 cmd.exe，假定它有 `make` 是新增的未声明依赖），而是让探针**顺着 `make` 解析**：读到 `make ci-recheck` 就去 `Makefile` 里看这个目标是否真的跑到 `tools/recheck.py`，并把每条腿的写法打印出来。同时把断言**从"同一个字符串"降级为"同一个工具"**，并在输出里写明降级：
+
+```
+same-tool: PASS
+spelling ubuntu-latest: make ci-recheck
+spelling windows-latest: python tools/recheck.py
+not asserted: that the two shells execute the same string, only the same tool
+```
+
+降级之后 `recheck` 回到 0，交叉表字节不变——**没有重新生成任何已发布结果**，因为要改的是"谁在跑它"，不是"它得出什么"。
+
+同时被这一改动撞出来的还有三条写死旧字符串的测试（`test_lint_is_in_the_entry_point`、`test_reseal_plan_gate::test_the_workflow_actually_calls_it`、`test_ci_gate_commands` 的两条参数），都改成"允许字面量或允许 `make <target>`，再回查目标体里有没有那个工具"。只放宽到能识别这一种间接，不放宽到"随便有个 make 就算数"。

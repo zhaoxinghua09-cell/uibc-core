@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-12-07T05:45:45Z",
- "tree_sha256": "671535aedbdb010e27980407336a9aebfc74793daf61db7408910bda93dbc978",
- "files_hashed": 3802,
- "content_sha256": "d55d2c61d5d163e8fe3fbd0ad8094e70fc08c5a0d53ff2d6e455bad6e8a17b09",
- "content_files": 3802,
- "content_lf_sha256": "6684058d3b1b72f7df5990f30445bfaee5951e4cdde38b251e49bbbeca6e7334",
+ "generated_at": "2026-12-07T06:52:04Z",
+ "tree_sha256": "7a0f2593cd96ecdfa08dea3e1fc70f04154e39714e2ac5d3ba1d57948014853d",
+ "files_hashed": 3806,
+ "content_sha256": "2eaf4e554a4d90ed24d27d042f90dd2c8f26017e90a5e1cdf86b618d1082c378",
+ "content_files": 3806,
+ "content_lf_sha256": "259e5e7ace0f40ba2076c1d7492d64507247da254c80fd939216e80fd83dc175",
  "delivery": "commit",
  "commit": {
-  "sha": "b2462630a044d054983b39653c153f878c9e8818",
-  "tree": "0b0f97b3fe42c7fd27f84d0bbd6fc5f21a671f88"
+  "sha": "3915236779e71086513b58648ef07941050655e7",
+  "tree": "65d493300ba6f692a877536461b4526aa2b88ac4"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "8fdd4bb6a46d38a18741e977341a01deedc24e8781ddc1b53c4f9bb8d60edcac",
-  "entries": 3802
+  "sha256": "4bcce5a7526aff31ca7ceaeae1ed605a1c9bf86cba591a2616f1f4166207b8a6",
+  "entries": 3806
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -109,7 +109,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -139,9 +139,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.5,
+   "seconds": 7.1,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.22s"
+   "tail": "41 passed in 6.76s"
   }
  ],
  "ok": true

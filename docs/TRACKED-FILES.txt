@@ -1403,6 +1403,9 @@ docs/aitb-example-no-endpoint.html
 docs/aitb-example-no-endpoint.json
 docs/aitb-example-report.html
 docs/aitb-example-report.json
+docs/anchor-history/979115-uibc-core-main.json
+docs/anchor-history/979115-uibc-core-main.ots
+docs/anchor-history/README.md
 docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots
 docs/api-scope.md
@@ -2802,6 +2805,7 @@ tests/test_anchor_chain.py
 tests/test_anchor_chain_head.py
 tests/test_anchor_check.py
 tests/test_anchor_fallback.py
+tests/test_anchor_history.py
 tests/test_anchor_release.py
 tests/test_anchor_replan.py
 tests/test_anchor_second_impl.py

@@ -153,6 +153,13 @@ def test_names_only_mismatch_is_named_as_such(tool, tmp_path, monkeypatch, capsy
         "content_sha256": content,
         "content_lf_sha256": lf,
         "delivery": "commit",
+        # This test came from main (#761), where a receipt could say its channel was
+        # `commit` and name no commit. This branch added the rule that such a receipt is
+        # refused before any digest is compared, so the fixture names a commit the
+        # synthetic tree cannot resolve - which the checker reports as "not judgeable"
+        # rather than "wrong". Without the field the test would measure the newer
+        # refusal, not the ladder it was written for.
+        "commit": {"sha": "0" * 40, "tree": "0" * 40},
         "files_hashed": 1,
     }
     path = tmp_path / "receipt.json"

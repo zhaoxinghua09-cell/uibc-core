@@ -14,10 +14,10 @@
 
 一个 step 算"判决步"，当且仅当它有一行真的在跑工具；`pip install`、`tar xzf`、`mkdir`、`git config` 这些是安装与解包，不算。
 
-## 本轮读数，2026-12-07
+## 本轮读数，2026-12-08（`main` 的 `reseal-gate` 到达之后重读）
 
-- job **14**
-- 在目标后面 **7**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`trust-chain`、`register-self-check`
+- job **15**
+- 在目标后面 **8**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`trust-chain`、`register-self-check`、`reseal-gate`
 - 豁免 **7**，理由见下表
 - 内联判决步 **0**
 
@@ -32,6 +32,8 @@
 | `windows-clone-bytes` | 用 Git-for-Windows 的默认 `autocrlf` 重新检出，再逐文件比工作树与 blob 的差异。没有人在自己的机器上这么跑。 |
 | `windows-probes` | 把 probe 字符串交给平台 shell，验的是引号与路径。Windows 专属。 |
 | `fuzz-smoke` | 驱动 libFuzzer 跑 30 秒。它是定时器，不是判决。 |
+
+`reseal-gate` **不在**豁免表里，尽管它是从 `main` 来的：它的整个 job 只有一句工具调用，写成豁免就等于承认「一句命令也可以各写一份」。它现在跑 `make reseal-check`，与人在本地跑的是同一行。这条改写不改变 CI 执行的东西，只改变它经过哪个入口。
 
 这七行的共同点：**它们不是一个人在本地会重复的那条命令**。它们是一次实验、一个平台、或一个计时器。收进目标不会减少分叉，只会让"`make X`"这个名字变得不可信。
 

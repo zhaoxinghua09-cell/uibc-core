@@ -22,7 +22,7 @@ def test_the_declared_order_is_the_order():
     # Alphabetical, or "the order I happened to run them in", is how this broke.
     assert [s[0] for s in rebuild.WRITERS] == [
         "index", "reference", "standing", "trust", "matrix", "ledger",
-        "inventory", "rerun", "stamp", "board", "facts",
+        "inventory", "rerun", "stamp", "board", "skips", "facts",
     ]
 
 

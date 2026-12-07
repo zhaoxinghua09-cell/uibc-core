@@ -150,6 +150,13 @@ controls:
 
 # Writes. Three steps, in this order, because the receipt hashes HEAD blobs:
 # write, commit the documents, stamp, commit the receipt.
+# main added the `reseal-gate` job on 2026-12-08 (#757) while the entry-point rule was
+# only on this branch: a job whose whole body was one tool call with no target behind it.
+# Rather than exempt it by hand - which is how the seven waivers came to exist - the job
+# calls this target, so what CI runs and what a person can run are the same line.
+reseal-check:
+	$(PYTHON) tools/assert_reseal.py
+
 reseal:
 	$(PYTHON) tools/rebuild.py --all
 	@echo "Now: git add -A && git commit  (the documents)"

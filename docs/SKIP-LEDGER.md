@@ -79,11 +79,11 @@
 | `tests/test_nostr_anchor.py` | 132 | marker | pynostr is not installed here, so the reference implementation cannot run |
 | `tests/test_outsider_board.py` | 28 | test | the board has not been generated in this extraction |
 | `tests/test_outsider_entry.py` | 150 | marker | no curl to exercise the reader's path |
-| `tests/test_outsider_rerun.py` | 232 | test | no CRLF blob in this extraction; nothing to fold |
-| `tests/test_outsider_rerun.py` | 399 | test | git is not installed here |
-| `tests/test_outsider_rerun.py` | 423 | test | this receipt was sealed on an extracted tree |
-| `tests/test_outsider_rerun.py` | 458 | test | git is not installed here |
-| `tests/test_outsider_rerun.py` | 520 | test | git is not installed here |
+| `tests/test_outsider_rerun.py` | 239 | test | no CRLF blob in this extraction; nothing to fold |
+| `tests/test_outsider_rerun.py` | 406 | test | git is not installed here |
+| `tests/test_outsider_rerun.py` | 430 | test | this receipt was sealed on an extracted tree |
+| `tests/test_outsider_rerun.py` | 465 | test | git is not installed here |
+| `tests/test_outsider_rerun.py` | 527 | test | git is not installed here |
 | `tests/test_outsider_seal_preflight.py` | 35 | test | git is not on PATH here; the seal preflight shells out to git |
 | `tests/test_own_corpus_measure.py` | 35 | test | '%s is not in this distribution' % os.path.relpath(path, ROOT) |
 | `tests/test_own_corpus_measure.py` | 64 | test | the vector package is not in this distribution |

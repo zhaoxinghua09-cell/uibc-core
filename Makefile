@@ -30,7 +30,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
+.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
         ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register
 
 help:
@@ -38,12 +38,20 @@ help:
 	@echo "make check        - everything CI judges that a single machine can judge"
 	@echo "make test         - the CI test leg itself: sync, suite, status page, entry point"
 	@echo "make controls     - the places we break something and demand red (docs/CONTROLS.md)"
+	@echo "make merge-check  - in a merge: a generated file may not be resolved by hand"
 	@echo "make reseal       - rewrite the generated documents and re-stamp the receipt"
 	@echo "make reseal-check - two consecutive green checks, or it says UNSTABLE"
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 	@echo "make proofs       - what proof bytes we ship, and who is supposed to check each kind"
+
+# Not in `check`, and not in CI. The state this judges - an unresolved merge - does not
+# exist by the time CI reads the tree, so a job running it would always print "not in a
+# merge" and pass, which is worse than not having it. It is a target for the one person
+# who is in the merge.
+merge-check:
+	$(PYTHON) tools/conflict_policy.py --check
 
 # The same things the generated-in-sync, lint and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.

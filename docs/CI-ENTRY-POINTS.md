@@ -65,3 +65,11 @@ not asserted: that the two shells execute the same string, only the same tool
 降级之后 `recheck` 回到 0，交叉表字节不变——**没有重新生成任何已发布结果**，因为要改的是"谁在跑它"，不是"它得出什么"。
 
 同时被这一改动撞出来的还有三条写死旧字符串的测试（`test_lint_is_in_the_entry_point`、`test_reseal_plan_gate::test_the_workflow_actually_calls_it`、`test_ci_gate_commands` 的两条参数），都改成"允许字面量或允许 `make <target>`，再回查目标体里有没有那个工具"。只放宽到能识别这一种间接，不放宽到"随便有个 make 就算数"。
+
+## 第三类：有的入口 CI 根本不该跑
+
+`make merge-check` 判的是「合并中，冲突的文件是不是生成件」。合并一旦完成提交，`MERGE_HEAD` 就没了，CI 读到的树永远不在这个状态里——所以一个在 CI 里跑它的 job，每次都会打印「not in a merge」然后通过。**一个永远通过的 job 比没有这个 job 更糟**，因为它会让看板显示绿色。
+
+于是它不进 `make check`、不进 `ci.yml`，只做给人用的目标。这是本页的第三个类别：不是「在目标后面」，不是「豁免」，而是**它判的状态在 CI 里不存在**。
+
+这条也解释了为什么这一轮之前没发现它：前两个类别都是「命令写在哪里」，这一类是「这条命令有没有意义」。

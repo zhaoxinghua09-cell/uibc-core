@@ -157,3 +157,20 @@ renderings are held to each other by `tests/test_rebuild_plan_json.py`: `stale` 
 non-empty exactly when `--check` is not ok, and the head and stale lists in the text and
 in the json must be the same lists. Two renderings of one state is how a project acquires
 two truths, and the one that is wrong is always the one you read.
+
+## 合并时的处置：生成件冲突不是冲突
+
+2026-12-07 实测：本分支每轮重封的五个文件，`main` 的 #755 也重封了同样五个，于是 PR 变 `dirty`，`changed_files` 1267，而代码一行分歧都没有。
+
+处置不是手工编辑（那等于手写一份回执，正是回执要防的事），而是：
+
+```
+git checkout --theirs -- <冲突的生成件>
+git add -A && git commit -m "merge: take the incoming copies, then reseal"
+make reseal
+make check     # 两遍
+```
+
+`tools/conflict_policy.py --check` 把这件事变成判决：**冲突文件全在 `rebuild.py` 的 `WRITERS` 清单里 → 退出 0 并打印 `make reseal`；只要有一个不在 → 退出 1，且明确说「这个要人来定」。** 清单是 `import rebuild` 读的，不是抄的第二份。
+
+本仓有 13 个这样的文件。六家竞品里没有一家用合并驱动（`.gitattributes` 的 `merge=`）保护自己的生成件，也没有一家把生成件排除出版本库——所以这条冲突类别对所有人都是敞开的，只是大多数量小到没撞上。

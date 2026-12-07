@@ -6,10 +6,9 @@ Measured 2026-12-07 on a throwaway copy of `f12d43c3`: the published proof carri
 word going backwards. These tests keep the guard in place.
 """
 
+import hashlib
 import importlib.util
 import os
-
-import pytest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,7 +25,7 @@ def _proof(tool, tmp_path, monkeypatch, carries_block, names_receipt):
     """Build a receipt + proof pair on disk and point the tool at them."""
     receipt = tmp_path / "receipt.json"
     receipt.write_bytes(b'{"tree_sha256": "deadbeef"}')
-    digest = __import__("hashlib").sha256(receipt.read_bytes()).digest()
+    digest = hashlib.sha256(receipt.read_bytes()).digest()
     raw = bytearray(b"OTS\x00header")
     if carries_block:
         raw += tool.BLOCK_TAG

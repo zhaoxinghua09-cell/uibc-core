@@ -36,7 +36,7 @@ help:
 # The same two things the generated-in-sync and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.
 check:
-	$(PYTHON) tools/rebuild.py --check
+	$(PYTHON) tools/rebuild.py --stable
 	$(PYTEST) tests -q
 
 # The CI test leg, exactly. The matrix job calls this with PYTHON=python so the

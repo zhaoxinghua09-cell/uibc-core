@@ -1,0 +1,72 @@
+diff --git a/.github/workflows/trusted-verify.yml b/.github/workflows/trusted-verify.yml
+index 16e60ed6..0b387270 100644
+--- a/.github/workflows/trusted-verify.yml
++++ b/.github/workflows/trusted-verify.yml
+@@ -38,12 +38,35 @@ jobs:
+         run: |
+           python - <<'PY'
+           import json, os, sys
++          import uibc_core
+           from uibc_core.verify import verify
+ 
++          # A case may declare the verifier it needs. Before 2026-12-07 this field was
++          # written by the case and read by nobody, so a case saying "judge me with at
++          # least 0.5.9" was judged by 0.5.8 and failed for the version it declared.
++          # That is not a verdict, and printing it as FAIL lets a version gap look like
++          # a defective case. It is now its own bucket: CANNOT JUDGE (named, counted,
++          # and still red - this step has no way to turn a refusal into a pass).
++          base_version = getattr(uibc_core, "__version__", "unknown")
++
++          def vtuple(text):
++              out = []
++              for part in str(text).split("."):
++                  try:
++                      out.append(int(part))
++                  except ValueError:
++                      out.append(0)
++              return tuple(out)
++
+           manifest = json.load(open("pr-data/conformance/manifest.json", encoding="utf-8"))
+           cases = manifest["cases"]
+-          fails = []
++          fails, cannot = [], []
+           for c in cases:
++              needs = c.get("min_verifier_version")
++              if needs and vtuple(needs) > vtuple(base_version):
++                  print(f"{c['id']} {'CANNOT JUDGE':12} case needs verifier {needs}, base has {base_version}")
++                  cannot.append({"id": c["id"], "needs": needs})
++                  continue
+               pkg = os.path.join("pr-data/conformance", c["path"])
+               rep = verify(pkg)  # lenient mode: the conformance manifest is defined in it (case 05 carries an uncommitted evidence/.lock)
+               want = c.get("expected_result")
+@@ -53,11 +76,29 @@ jobs:
+               print(f"{c['id']} {rep['result']:12} expected {want:12} {'OK' if ok else 'MISMATCH'}")
+               if not ok:
+                   fails.append(c["id"])
+-          print(f"\n{len(cases) - len(fails)}/{len(cases)} cases agree with the base verifier")
++          judged = len(cases) - len(cannot)
++          print(f"\n{judged - len(fails)}/{judged} judged cases agree with base verifier {base_version}")
++          if cannot:
++              print("CANNOT JUDGE - the base verifier is older than these cases declare they need:")
++              for item in cannot:
++                  print(f"  {item['id']}: needs {item['needs']}, base has {base_version}")
+           if fails:
+               print("cases the base verifier does not accept:", fails)
+               sys.exit(1)
++          if cannot:
++              # Exit 3 is this repository's "could not judge", never a pass. The job
++              # stays red; what changes is that the red now names its reason.
++              sys.exit(3)
+           PY
++      - name: how to read a CANNOT JUDGE
++        if: failure()
++        run: |
++          echo "A red here has two possible reasons and they are not the same:"
++          echo "  MISMATCH        the base verifier judged the case and disagrees"
++          echo "  CANNOT JUDGE    the case declares a newer verifier than the base carries"
++          echo "The second is a version gap on the base side, not a defect in the case."
++          echo "The fix belongs in a base-side pull request that moves the verifier forward;"
++          echo "relaxing verify() inside the pull request cannot affect this environment."
+       # The step above fails with a case list and nothing else. This prints why, per
+       # case, using the same base tree: the checks that said FAIL and the version of
+       # the verifier that said them. It never decides the job - the oracle above does.

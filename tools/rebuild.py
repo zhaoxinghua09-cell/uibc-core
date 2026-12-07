@@ -108,6 +108,24 @@ def compare_text(path: str, fresh: str):
     return "stale: file has %d lines, fresh has %d" % (len(was), len(now))
 
 
+def receipt_hint(blob: str) -> str:
+    """The rule that cost three rounds, said at the place the failure is read.
+
+    A receipt hashes HEAD blobs rather than the working tree, so adding one tracked
+    path moves `file count` and the next stamp is a pass short. That was written in
+    a document and skipped by a person three times; it is appended to the failure
+    line now. Empty string when the failure is something else - a hint that shows up
+    on every red is noise, and noise is how the real one gets skipped.
+    """
+    if "file count moved" in blob:
+        return (" | next step: one extra `rebuild.py --all` after committing - a tracked path moved, "
+                "and the receipt counts paths from HEAD")
+    if "receipt describes" in blob:
+        return (" | next step: commit the documents, then `rebuild.py --all` again - the receipt names "
+                "a commit, not the disk")
+    return ""
+
+
 def check() -> dict:
     rows = []
     for name, argv, artifacts in CHECKS:
@@ -124,6 +142,8 @@ def check() -> dict:
         out = (proc.stdout or "").strip().splitlines()
         err = (proc.stderr or "").strip().splitlines()
         detail = (out or err or [""])[-1][:300]
+        if proc.returncode != 0 and name == "receipt":
+            detail = detail + receipt_hint("\n".join(out + err))
         rows.append({
             "step": name,
             "ok": proc.returncode == 0,

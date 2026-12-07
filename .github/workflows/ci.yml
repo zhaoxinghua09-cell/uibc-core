@@ -195,6 +195,21 @@ jobs:
           fi
           mv CITATION.bib.bak CITATION.bib
           python -m pytest tests/test_citation_years.py -q
+      # The three controls above all break a fact in a document. This one breaks the
+      # control page itself: delete the string a row says must exist, and the page's
+      # own checker must notice. Without this, docs/CONTROLS.md could rot into a list
+      # of claims about controls that no longer exist, and every other row would keep
+      # passing because they name files rather than the page.
+      - name: Negative control (a control page that lies must fail)
+        run: |
+          cp docs/CONTROLS.md docs/CONTROLS.md.bak
+          python -c 'import pathlib;p=pathlib.Path("docs/CONTROLS.md");s=p.read_text(encoding="utf-8");needle="`stale:`";assert needle in s,needle;p.write_text(s.replace(needle,"`stale:NOT-REAL`",1),encoding="utf-8");print("row 8 now names a string that is not in rebuild.py")'
+          if python -m pytest tests/test_controls_are_real.py -q; then
+            echo "a row named a string that is gone and the page checker stayed green"
+            exit 1
+          fi
+          mv docs/CONTROLS.md.bak docs/CONTROLS.md
+          python -m pytest tests/test_controls_are_real.py -q
 
   test:
     runs-on: ubuntu-latest

@@ -67,17 +67,26 @@ class TestControlsAreReal(unittest.TestCase):
                 missing.append("%d: %r is not in %s" % (r["n"], r["string"], r["where"]))
         self.assertEqual(missing, [], "the page names controls that are gone: %s" % missing)
 
-    def test_the_two_inline_controls_still_demand_a_failure(self):
-        """A control that no longer insists on a red run is just a step."""
+    def test_every_inline_control_still_demands_a_failure(self):
+        """A control that no longer insists on a red run is just a step.
+
+        Written against the name pattern rather than a list of two names: on
+        2026-12-07 a third and a fourth negative control were added, and a guard
+        that names its subjects silently covers fewer of them each time one is
+        added. Every step called "Negative control (...)" must fence the run with
+        `if python -m pytest` and exit non-zero when it passes.
+        """
         with open(os.path.join(_REPO, ".github", "workflows", "ci.yml"),
                   encoding="utf-8") as fh:
             ci = fh.read()
-        for name in ("Negative control (a wrong version must fail)",
-                     "Negative control (a wrong published number must fail)"):
+        names = re.findall(r"- name: (Negative control \([^)]*\))", ci)
+        self.assertGreaterEqual(len(names), 4, names)
+        for name in names:
             start = ci.index(name)
-            block = ci[start:start + 1200]
+            block = ci[start:start + 1600]
             self.assertIn("if python -m pytest", block,
                           "%s no longer guards a failing run" % name)
+            self.assertIn("exit 1", block, "%s no longer exits non-zero" % name)
             self.assertIn("exit 1", block,
                           "%s no longer turns a green run into a red one" % name)
 

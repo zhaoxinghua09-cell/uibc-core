@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T02:40:23Z",
+ "generated_at": "2026-12-07T03:02:45Z",
  "tree_sha256": "cd260a639c2f84bacce3d9e33e233e08c0ffcd7f28b167ad16871d17f31e635d",
  "files_hashed": 3796,
  "content_sha256": "f885d58869b1b165c455a8f7e597700b980f5b482c8210cf4947e06188d86867",
@@ -7,8 +7,8 @@
  "content_lf_sha256": "498ffed4bb1098095f8f5fcf2caa8ac99408cd466060fbf05b11a3398a88a730",
  "delivery": "commit",
  "commit": {
-  "sha": "5e3613590bc46a139353d12905f7d6f793bb8ad0",
-  "tree": "21b7d95fc953c24013fa95f6da8c2a2367d76bca"
+  "sha": "5db6ea86f09b17686f28eccdd497e35439194bc5",
+  "tree": "709857fb9ef587d1b4e8764b50ebb92eaaa77758"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
@@ -139,9 +139,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 5.5,
+   "seconds": 6.4,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 5.20s"
+   "tail": "41 passed in 6.06s"
   }
  ],
  "ok": true

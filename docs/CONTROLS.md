@@ -24,6 +24,7 @@ that would show the claim's check is capable of failing.
 | 7 | the receipt-versus-commit binding | `tools/outsider_rerun.py` | `sealed before its carrier existed` | a receipt that names a commit after the tip must be refused |
 | 8 | a generated document | `tools/rebuild.py` | `stale:` | a document that no longer matches what its generator would write must be reported stale, not silently accepted |
 | 9 | a citation year | `.github/workflows/ci.yml` | `Negative control (a wrong citation year must fail)` | one `year = {…}` in `CITATION.bib` is set to 2019; `tests/test_citation_years.py` must FAIL; restored, it must PASS |
+| 10 | this page | `.github/workflows/ci.yml` | `Negative control (a control page that lies must fail)` | row 8 is edited so it names a string that is not in `rebuild.py`; `tests/test_controls_are_real.py` must FAIL; restored, it must PASS |
 <!-- controls: end -->
 
 ## What is covered, and what is not
@@ -42,7 +43,7 @@ Not covered, and named so it is not mistaken for covered:
   (`benchmarks/corpus/mutation-corpus-*.json`, `docs/MUTATION-PROBES.md`), but no
   `mutmut` / `cosmic-ray` / `stryker` integration. The corpus is ours, which makes it
   easier to keep aligned with our claims and harder to trust as an independent judge.
-- **Row coverage is not assertion coverage.** Nine controls over a suite of ~3,700
+- **Row coverage is not assertion coverage.** Ten controls over a suite of ~3,700
   test functions is a statement about eight facts, not about the suite.
 - **The refusal strings can be satisfied by accident.** Rows 6–8 assert that a
   particular phrase exists in a tool; they do not prove the phrase is reached on every
@@ -75,7 +76,7 @@ cp /tmp/CITATION.bib.bak CITATION.bib
 python -m pytest tests/test_citation_years.py -q           # must pass
 ```
 
-Rows 1–2 and 9 were last proved by hand on 2026-12-07 (results recorded in
+Rows 1–2, 9 and 10 were last proved by hand on 2026-12-07 (results recorded in
 `docs/OUTSIDER-RERUN.md`'s sibling round notes and in the `docs-claims` job's own
 steps). Rows 6–8 are exercised by the suite every run; the phrase check in
 `tests/test_controls_are_real.py` only guarantees the control is still where this page

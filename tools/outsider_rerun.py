@@ -885,6 +885,12 @@ def check(verify_timestamp=True):
     delivery_only = False
     matched = None
     strict = False
+    # The verdict is a property of the receipt, not of the order the views happen
+    # to arrive in. Ask every view for an exact match before asking any of them for
+    # a weaker one: strict, then names-only, then line endings. Searching view by
+    # view let a folded match in the commit view wave a receipt through as
+    # DELIVERY before the checkout view could say the bytes were identical and
+    # only the names had moved - which is exactly what a forged tree digest is.
     for name, (d, c, l, n) in views:
         if receipt.get("tree_sha256") == d:
             matched = (name, d, c, l, n)
@@ -899,6 +905,8 @@ def check(verify_timestamp=True):
                     "NAMES-ONLY: the paths differ but every byte matches "
                     f"(content_sha256 {c[:12]} agrees, tree_sha256 {d[:12]} does not, seen as {name})")
                 break
+    if matched is None:
+        for name, (d, c, l, n) in views:
             if receipt_lf and receipt_lf == l:
                 delivery_only = True
                 matched = (name, d, c, l, n)
@@ -907,12 +915,12 @@ def check(verify_timestamp=True):
                     f"(content_lf_sha256 {l[:12]} agrees on both sides); the receipt names "
                     f"delivery {receipt.get('delivery')!r}, this tree is another one ({name})")
                 break
-        if matched is None:
-            name, (d, c, l, n) = views[-1]
-            fails.append(f"CONTENT: receipt describes tree {str(receipt.get('tree_sha256'))[:12]} "
-                         f"but this tree hashes to {d[:12]} (content_sha256 "
-                         f"{str(receipt_content)[:12]} vs {c[:12]})")
-            matched = (name, d, c, l, n)
+    if matched is None:
+        name, (d, c, l, n) = views[-1]
+        fails.append(f"CONTENT: receipt describes tree {str(receipt.get('tree_sha256'))[:12]} "
+                     f"but this tree hashes to {d[:12]} (content_sha256 "
+                     f"{str(receipt_content)[:12]} vs {c[:12]})")
+        matched = (name, d, c, l, n)
     view_name, digest, cdigest, lfdigest, count = matched
     # The strict digest already encodes the file set: every path and every
     # content hash is in it. The count is a second opinion worth asking when the

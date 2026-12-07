@@ -53,7 +53,12 @@ WRITERS = (
     # After every other writer: it records a digest of what they wrote.
     ("ledger", ["tools/foreign_to_product.py", "--write"], ["docs/foreign-to-product.json"]),
     ("inventory", ["tools/outsider_rerun.py", "--inventory-write"], ["docs/TRACKED-FILES.txt"]),
-    ("rerun", ["tools/outsider_rerun.py", "--run"], ["docs/outsider-rerun-receipt.json"]),
+    # 2026-12-08: `--run` writes three files, not one. The page and the manifest were
+    # missing from this list, so `conflict_policy` called them "not generated" and told a
+    # human to decide about two files that `make reseal` rewrites anyway. A writer list
+    # that under-claims sends exactly the wrong question to a person.
+    ("rerun", ["tools/outsider_rerun.py", "--run"],
+     ["docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md", "docs/OUTSIDER-FILES.txt"]),
     ("stamp", ["tools/outsider_rerun.py", "--stamp"], ["docs/outsider-rerun-receipt.json.ots"]),
     # After the receipt, which it renders.
     ("board", ["tools/render_outsider_board.py", "--write"], ["docs/OUTSIDER-BOARD.html"]),

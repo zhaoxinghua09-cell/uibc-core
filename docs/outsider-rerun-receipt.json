@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-12-07T06:52:38Z",
- "tree_sha256": "1c49b6fd6342212d7a59e36c00e8c6ecd69054a30e6f89955b795bcf6e7f2833",
- "files_hashed": 3806,
- "content_sha256": "bbec4e05565bc552e9aa79e6b657f63aa49c09fa84b9f1183095d0def1e33346",
- "content_files": 3806,
- "content_lf_sha256": "15c5f0c3e111a89b3d729fb34d48ec1d9326031dde417bad93b85000f477a76f",
+ "generated_at": "2026-12-07T08:38:04Z",
+ "tree_sha256": "b05ac937e99e40a45e1c004b4071808192bcc77165ee6ba5bd65858bb987598a",
+ "files_hashed": 3807,
+ "content_sha256": "6276dd480e03a4a1a2f9db1e2a8c78915733199afbfd61fde72c435173fd6fe6",
+ "content_files": 3807,
+ "content_lf_sha256": "bc3dec69c3f77ad2f69c5e444dccc32980ca50aa3810648cc594d238f6996a42",
  "delivery": "commit",
  "commit": {
-  "sha": "2b7f5d3b12e3374993539a0529b180198481500b",
-  "tree": "56043e68666944c849731e6fb417f744b45c7268"
+  "sha": "08f4ccb851ad1ee993a892c30a417f4a22738ef0",
+  "tree": "d1aff56915fdb855eda494a4e7831826df431769"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "be07f59756e0302c38d84d1f7bee08415c9bb3733870cc070fc27f52b47739f0",
-  "entries": 3806
+  "sha256": "6bec302748884d81a149488357e570fb82629a043d4cb39da77d65b771500e3d",
+  "entries": 3807
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -72,13 +72,14 @@
    "python-bitcoinlib==0.12.2",
    "referencing==0.37.0",
    "rpds-py==2026.9.1",
+   "ruff==0.17.6",
    "securesystemslib==1.6.0",
    "setuptools==84.2.1",
    "smmap==5.0.3",
    "typing_extensions==4.16.0",
-   "wheel==0.46.3"
+   "wheel==0.48.0"
   ],
-  "distributions_sha256": "163ccf7da2e7dc789a65e46145cdff70b8e60993ca67da671177d40cd44d0dd4",
+  "distributions_sha256": "461ae865ee63bd61285e8399b0ae97ae47404d24d343f571c6644a92819c706e",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -139,9 +140,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.6,
+   "seconds": 1.9,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.25s"
+   "tail": "41 passed in 1.59s"
   }
  ],
  "ok": true

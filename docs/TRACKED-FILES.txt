@@ -1077,6 +1077,7 @@ docker/install-pinned.py
 docker/node.pin
 docker/support.pin
 docker/verify-env.pins
+docs/ABSENCE-ORPHANS.md
 docs/ABSENCE.md
 docs/ACCEPT-REFUSE-BOUNDARY.md
 docs/ACCOUNT-GATE.md
@@ -2774,6 +2775,7 @@ tests/stress_test.py
 tests/test_a2a_adapter.py
 tests/test_aac_emit.py
 tests/test_absence.py
+tests/test_absence_content_orphans.py
 tests/test_absence_report.py
 tests/test_account_gate.py
 tests/test_acps_cross_implementation.py
@@ -2801,6 +2803,7 @@ tests/test_anchor_chain_head.py
 tests/test_anchor_check.py
 tests/test_anchor_fallback.py
 tests/test_anchor_release.py
+tests/test_anchor_replan.py
 tests/test_anchor_second_impl.py
 tests/test_anchor_token_names_its_subject.py
 tests/test_anchors_json_paths.py
@@ -3087,6 +3090,7 @@ tests/test_reason_locator.py
 tests/test_rebuild.py
 tests/test_rebuild_lock.py
 tests/test_rebuild_plan.py
+tests/test_rebuild_plan_json.py
 tests/test_rebuild_receipt_hint.py
 tests/test_receipt_node_parity.py
 tests/test_receipt_only.py
@@ -3138,6 +3142,7 @@ tests/test_same_ruler_svg.py
 tests/test_scitt_cose.py
 tests/test_scitt_cose_emit.py
 tests/test_scitt_crosswalk.py
+tests/test_sdist_commands_agree.py
 tests/test_seal_own_artifact.py
 tests/test_seal_v03.py
 tests/test_semantics_freeze.py

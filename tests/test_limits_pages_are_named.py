@@ -37,7 +37,7 @@ def limits_pages():
     return out
 
 
-def test_sources():
+def page_sources():
     if not os.path.isdir(TESTS):
         return {}
     out = {}
@@ -58,7 +58,7 @@ class TestEveryLimitsPageIsNamedByATest(unittest.TestCase):
         self.assertGreaterEqual(len(limits_pages()), 4, [os.path.basename(p) for p in limits_pages()])
 
     def test_no_limits_page_is_an_orphan(self):
-        sources = test_sources()
+        sources = page_sources()
         orphans = []
         for path in limits_pages():
             base = os.path.basename(path)

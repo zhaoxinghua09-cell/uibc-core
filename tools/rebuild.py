@@ -267,7 +267,11 @@ def plan(head=None, as_json=False):
         # someone to "fix" a step that was never wrong.
         print(json.dumps({
             "head": head or _head_sha(),
-            "ok": all(r["ok"] for r in doc["steps"]),
+            # `ok` means what `--check` returning 0 means: every step this machine can
+            # judge is up to date. A blocked step is one it cannot judge, so it is not a
+            # reason to call the tree stale - the first version of this field called it
+            # not ok while --check exited 0, and the json was the one that was wrong.
+            "ok": not stale,
             "stale": stale,
             "blocked": blocked,
             "would_change": list(dict.fromkeys(moved)),

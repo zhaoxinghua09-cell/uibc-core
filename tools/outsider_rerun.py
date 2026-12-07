@@ -979,6 +979,19 @@ def check(verify_timestamp=True):
         print(f"\nOUTSIDER FAIL ({len(fails)} problem(s), names only - bytes are intact)")
         return 2
     if delivery_only:
+        # The folded verdict is still a verdict about a tree, and the two questions
+        # the strict path asks do not become optional because the bytes arrived
+        # through the other channel: is the published membership still the one this
+        # tree has, and does the timestamp still name this receipt? Skipping them
+        # here is how a receipt that answers only for line endings could pass as
+        # "the receipt still answers" in the container, which is the channel a
+        # stranger actually gets. Asked first, so a failure is reported before the
+        # weaker verdict is printed as if it had passed.
+        if verify_timestamp and not check_timestamp():
+            return 1
+        if check_inventory() != 0:
+            print("\nVERDICT: MEMBERSHIP DISAGREES (this tree is not the published membership)")
+            return 1
         print("\nOK BY DELIVERY: this is the same commit seen through the other channel. `git archive`")
         print("ships the stored blob; a checkout applies `.gitattributes` (text=auto eol=lf), and")
         print("this repository stores some blobs with CRLF. The strict digest names the channel it")

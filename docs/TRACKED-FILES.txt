@@ -2896,6 +2896,7 @@ tests/test_competitors.py
 tests/test_composed_forgery.py
 tests/test_concurrency_and_build.py
 tests/test_config_change.py
+tests/test_conflict_policy.py
 tests/test_conformance.py
 tests/test_conformance_archive_070.py
 tests/test_conformance_archive_pin.py
@@ -3429,6 +3430,7 @@ tools/compare_sut_results.py
 tools/competitor_gate_parity.py
 tools/compose_demo.py
 tools/composed_forgery.py
+tools/conflict_policy.py
 tools/conformance_bundle_README.md
 tools/conformance_bundle_run.py
 tools/conformance_check.py

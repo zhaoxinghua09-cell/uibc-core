@@ -27,7 +27,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help check test controls reseal reseal-check
+.PHONY: help check test controls reseal reseal-check sdist-check
 
 help:
 	@echo "make check        - everything CI judges that a single machine can judge"
@@ -70,6 +70,14 @@ reseal:
 	@echo "     make reseal-check"
 
 # The convergence rule is two consecutive green checks, not \"it looked fine\".
+sdist-check:
+	# The same three lines CI runs, so an archive-only failure is found here first.
+	$(PYTHON) -m build --sdist
+	rm -rf /tmp/sdist-check
+	mkdir -p /tmp/sdist-check
+	tar xzf dist/uibc_core-*.tar.gz -C /tmp/sdist-check
+	cd /tmp/sdist-check/uibc_core-* && $(PYTHON) -m pytest tests -q
+
 reseal-plan:
 	$(PYTHON) tools/rebuild.py --plan
 

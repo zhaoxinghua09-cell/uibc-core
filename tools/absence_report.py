@@ -54,8 +54,13 @@ def tracked_pages():
         out = b""
     paths = [p for p in out.decode().splitlines() if p.endswith(".md")]
     if not paths:
+        # No git here - an sdist, an unpacked archive, a copy someone made. The docs walk
+        # alone would silently drop the root README, which is the page with the most
+        # readers, so it is added explicitly rather than assumed to be inside docs/.
         for root, _dirs, files in os.walk(os.path.join(REPO, "docs")):
             paths += [os.path.relpath(os.path.join(root, f), REPO) for f in files if f.endswith(".md")]
+        if os.path.exists(os.path.join(REPO, "README.md")):
+            paths.append("README.md")
     return sorted(paths)
 
 

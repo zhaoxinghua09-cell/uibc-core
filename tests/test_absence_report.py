@@ -50,11 +50,21 @@ class TestAbsenceReport(unittest.TestCase):
         for phrase in ("admissions found", "pages carrying them", "cited in the limits section"):
             self.assertIn(phrase, r.stdout)
 
-    def test_it_finds_admissions_in_the_readme(self):
-        r = self.run_tool("--json")
-        doc = json.loads(r.stdout)
+    def test_it_finds_admissions_across_pages(self):
+        """The count is the claim, not one particular filename.
+
+        The first version asserted that `README.md` was among the pages. It passed in the
+        checkout and failed in the sdist, which does not ship the root README - the same
+        shape of mistake as the module that read `.github/` from an archive that has no
+        `.github`. What the tool promises is coverage of whatever pages exist here.
+        """
+        doc = json.loads(self.run_tool("--json").stdout)
         self.assertGreater(doc["admissions"], 20)
-        self.assertIn("README.md", doc["by_page"])
+        self.assertGreaterEqual(doc["pages_with_admissions"], 10)
+        # When the README is present it must be among them: it has the most readers and is
+        # the page most likely to hide a limitation behind optimistic prose.
+        if os.path.exists(os.path.join(REPO, "README.md")):
+            self.assertIn("README.md", doc["by_page"])
 
     def test_it_writes_nothing(self):
         if self.status_before is None:

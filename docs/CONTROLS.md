@@ -23,12 +23,16 @@ that would show the claim's check is capable of failing.
 | 6 | a mutated corpus | `tools/tamper_matrix.py` | `rejected without the expected words` | every mutant must be rejected, and rejected for the stated reason; a rejection for the wrong reason is counted as unclear, not as a pass |
 | 7 | the receipt-versus-commit binding | `tools/outsider_rerun.py` | `sealed before its carrier existed` | a receipt that names a commit after the tip must be refused |
 | 8 | a generated document | `tools/rebuild.py` | `stale:` | a document that no longer matches what its generator would write must be reported stale, not silently accepted |
+| 9 | a citation year | `.github/workflows/ci.yml` | `Negative control (a wrong citation year must fail)` | one `year = {…}` in `CITATION.bib` is set to 2019; `tests/test_citation_years.py` must FAIL; restored, it must PASS |
 <!-- controls: end -->
 
 ## What is covered, and what is not
 
-Covered by rows 1–2: the two kinds of fact a stranger checks first — what version
-this is, and how many things the paper says the project has. Rows 3–5 are the
+Covered by rows 1–2 and 9: the three kinds of fact a stranger checks first — what
+version this is, how many things the paper says the project has, and what year the
+citation kit claims. Row 9 is the only one whose fact lives outside the build: the
+BibTeX entry is copied into other people's papers, so nothing in this repository
+would ever read it back without that test. Rows 3–5 are the
 demonstration workflows, where the point of the job is to show the gate refusing
 something. Rows 6–8 are the tools, where the refusal is the product.
 
@@ -38,7 +42,7 @@ Not covered, and named so it is not mistaken for covered:
   (`benchmarks/corpus/mutation-corpus-*.json`, `docs/MUTATION-PROBES.md`), but no
   `mutmut` / `cosmic-ray` / `stryker` integration. The corpus is ours, which makes it
   easier to keep aligned with our claims and harder to trust as an independent judge.
-- **Row coverage is not assertion coverage.** Eight controls over a suite of ~3,700
+- **Row coverage is not assertion coverage.** Nine controls over a suite of ~3,700
   test functions is a statement about eight facts, not about the suite.
 - **The refusal strings can be satisfied by accident.** Rows 6–8 assert that a
   particular phrase exists in a tool; they do not prove the phrase is reached on every
@@ -62,9 +66,16 @@ python tools/outsider_rerun.py --seal-check --as HEAD    # refuses a receipt tha
 
 # row 8
 python tools/rebuild.py --check                          # names the document, never silently rewrites it
+
+# row 9
+cp CITATION.bib /tmp/CITATION.bib.bak
+python -c 'import pathlib,re;p=pathlib.Path("CITATION.bib");s=p.read_text();p.write_text(re.sub(r"(?m)^(\s*year\s*=\s*\{)\d{4}(\})",r"\g<1>2019\g<2>",s,count=1))'
+python -m pytest tests/test_citation_years.py -q           # must fail
+cp /tmp/CITATION.bib.bak CITATION.bib
+python -m pytest tests/test_citation_years.py -q           # must pass
 ```
 
-Rows 1–2 were last proved by hand on 2026-12-07 (results recorded in
+Rows 1–2 and 9 were last proved by hand on 2026-12-07 (results recorded in
 `docs/OUTSIDER-RERUN.md`'s sibling round notes and in the `docs-claims` job's own
 steps). Rows 6–8 are exercised by the suite every run; the phrase check in
 `tests/test_controls_are_real.py` only guarantees the control is still where this page

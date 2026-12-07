@@ -2,10 +2,12 @@
 #
 # The repository has always been reproducible (tools/rebuild.py --check plus the
 # suite). It was not discoverable: a stranger had to read docs/REBUILD-ORDER.md
-# to learn the two commands, and docs/REBUILD-ORDER.md is a page about ordering,
-# not an entry point. Three of the six projects we compare against ship a Makefile
-# or a tox.ini whose `test` target is the same set of checks their CI runs; this
-# is that target.
+# to learn the two commands, and that page is about ordering, not an entry point.
+#
+# 2026-12-07: a Makefile that CI does not call is a second description of the
+# checks, not the entry point. Three of the six projects we compare against run
+# their own entry point from CI; this file now has the target CI calls (`test`),
+# so a stranger and a runner execute the same lines.
 #
 # Deliberately not here: the cross-OS matrix (cannot be judged on one machine),
 # the OTS anchor (needs the network), and anything that writes to a receipt.
@@ -14,12 +16,22 @@
 PYTHON ?= python3
 PYTEST ?= $(PYTHON) -m pytest
 
-.PHONY: help check controls reseal
+IGNORES = --ignore=tests/test_doc_claims.py \
+          --ignore=tests/test_doc_facts.py \
+          --ignore=tests/test_doc_facts_cite.py \
+          --ignore=tests/test_readme_crosswalk_counts.py \
+          --ignore=tests/test_readme_version_claim.py \
+          --ignore=tests/test_discipline_docs.py \
+          --ignore=tests/test_nightly_covers_the_documents.py
+
+.PHONY: help check test controls reseal reseal-check
 
 help:
-	@echo "make check     - everything CI judges that a single machine can judge"
-	@echo "make controls  - the eight places we break something and demand red (docs/CONTROLS.md)"
-	@echo "make reseal    - rewrite the generated documents and re-stamp the receipt"
+	@echo "make check        - everything CI judges that a single machine can judge"
+	@echo "make test         - the CI test leg itself: sync, suite, status page, entry point"
+	@echo "make controls     - the places we break something and demand red (docs/CONTROLS.md)"
+	@echo "make reseal       - rewrite the generated documents and re-stamp the receipt"
+	@echo "make reseal-check - two consecutive green checks, or it says UNSTABLE"
 
 # The same two things the generated-in-sync and test jobs judge, in the order that
 # avoids a stale receipt being reported as a document failure.
@@ -27,13 +39,23 @@ check:
 	$(PYTHON) tools/rebuild.py --check
 	$(PYTEST) tests -q
 
+# The CI test leg, exactly. The matrix job calls this with PYTHON=python so the
+# interpreter that installed the wheels is the one that runs them; the doc-claim
+# files are ignored here because docs-claims judges them on one interpreter.
+test:
+	$(PYTHON) tools/rebuild.py --check
+	$(PYTEST) tests -q $(IGNORES)
+	$(PYTHON) tools/status_page.py --check
+	$(PYTHON) tools/check_outsider_entry.py
+
 controls:
-	@echo "Read docs/CONTROLS.md. Then, for the two inline controls:"
+	@echo "Read docs/CONTROLS.md. Then, for the inline controls:"
 	@echo "  cp pyproject.toml /tmp/pyproject.bak"
-	@echo "  $(PYTHON) -c 'import re,pathlib;p=pathlib.Path(\"pyproject.toml\");s=p.read_text();p.write_text(re.sub(r\"(?m)^version = \\\"[^\\\"]+\\\"\",\"version = \\\"0.0.0\\\"\",s,count=1))'"
+	@echo "  python -c 'import re,pathlib;p=pathlib.Path(\"pyproject.toml\");s=p.read_text();p.write_text(re.sub(r\"(?m)^version = \\\"[^\\\"]+\\\"\",\"version = \\\"0.0.0\\\"\",s,count=1))'"
 	@echo "  $(PYTEST) tests/test_readme_version_claim.py -q   # must fail"
 	@echo "  cp /tmp/pyproject.bak pyproject.toml"
 	@echo "  $(PYTEST) tests/test_readme_version_claim.py -q   # must pass"
+	@echo "  see the same page for the citation-year control (row 9)"
 
 # Writes. Three steps, in this order, because the receipt hashes HEAD blobs:
 # write, commit the documents, stamp, commit the receipt.
@@ -42,4 +64,8 @@ reseal:
 	@echo "Now: git add -A && git commit  (the documents)"
 	@echo "     $(PYTHON) tools/rebuild.py --all"
 	@echo "     git add -A && git commit  (the receipt and the board)"
-	@echo "     $(PYTHON) tools/rebuild.py --check"
+	@echo "     make reseal-check"
+
+# The convergence rule is two consecutive green checks, not \"it looked fine\".
+reseal-check:
+	$(PYTHON) tools/rebuild.py --stable

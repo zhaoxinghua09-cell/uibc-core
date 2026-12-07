@@ -177,17 +177,83 @@ def rebuild() -> int:
     return 0
 
 
+LOCK_NAME = ".rebuild.lock"
+
+
+def acquire_lock(path: str = LOCK_NAME):
+    """Only one writer at a time. Returns the open handle, or None if taken.
+
+    Reads never lock: `--check` only compares bytes, and two readers cannot
+    corrupt each other. Writers do: on 2026-12-07 a full suite and a `--all`
+    ran side by side, the suite read a half-written page, and the run was
+    reported as a repository defect rather than as two commands sharing one
+    working tree.
+
+    The lock is advisory and per working tree. It says nothing about another
+    clone on another machine - the project has no shared filesystem to lock.
+    """
+    fh = open(path, "w")
+    try:
+        if os.name == "nt":  # Windows: byte-range lock, same contract
+            import msvcrt
+
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fh.close()
+        return None
+    return fh
+
+
+def release_lock(fh) -> None:
+    if fh is None:
+        return
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    finally:
+        fh.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--stable", action="store_true",
+                    help="run --check twice; two consecutive green runs are the convergence rule")
     args = ap.parse_args()
     if args.all:
-        rc = rebuild()
+        lock = acquire_lock()
+        if lock is None:
+            print("REBUILD BUSY: another rebuild holds %s - one writer per working tree" % LOCK_NAME)
+            return 4
+        try:
+            rc = rebuild()
+        finally:
+            release_lock(lock)
         if rc == 0:
             print("REBUILD OK (11 steps)")
         return rc
+    if args.stable:
+        for attempt in (1, 2):
+            doc = check()
+            print("stable pass %d: %s" % (attempt, doc["verdict"]))
+            if not doc["pass"]:
+                print("REBUILD UNSTABLE: pass %d failed; two consecutive green runs are required" % attempt)
+                return 1
+        print("REBUILD STABLE: two consecutive checks green")
+        return 0
     if args.check or args.json:
         doc = check()
         if args.json:

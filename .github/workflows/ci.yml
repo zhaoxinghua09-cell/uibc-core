@@ -151,7 +151,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
       - name: Documentation claims
-        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py -q
+        run: python -m pytest tests/test_doc_claims.py tests/test_doc_facts.py tests/test_doc_facts_cite.py tests/test_readme_crosswalk_counts.py tests/test_readme_version_claim.py tests/test_discipline_docs.py tests/test_nightly_covers_the_documents.py tests/test_citation_years.py -q
       # A green run proves the assertions agree with today's documents. It does not
       # prove they can disagree: a test that never fails is decoration. So bump the
       # version out from under the README and require this same file to go red.
@@ -180,6 +180,21 @@ jobs:
           fi
           mv paper/paper.md.bak paper/paper.md
           python -m pytest tests/test_doc_facts.py -q
+      # A version and a published number are two kinds of fact. A citation is a
+      # third: it is the line a stranger copies into a paper, it lives outside the
+      # build, and nothing reads it back. The year in CITATION.bib must be the year
+      # CITATION.cff says this kit pins. Change one year and require the same file
+      # to notice - a citation that can say any year is not a citation.
+      - name: Negative control (a wrong citation year must fail)
+        run: |
+          cp CITATION.bib CITATION.bib.bak
+          python -c 'import pathlib,re;p=pathlib.Path("CITATION.bib");s=p.read_text(encoding="utf-8");new,n=re.subn(r"(?m)^(\s*year\s*=\s*\{)(\d{4})(\})", r"\g<1>2019\g<3>", s, count=1);assert n==1,"no year field to break";p.write_text(new,encoding="utf-8");print("broke one citation year to 2019")'
+          if python -m pytest tests/test_citation_years.py -q; then
+            echo "a citation year was wrong and the citation test stayed green"
+            exit 1
+          fi
+          mv CITATION.bib.bak CITATION.bib
+          python -m pytest tests/test_citation_years.py -q
 
   test:
     runs-on: ubuntu-latest
@@ -231,19 +246,12 @@ jobs:
           python tools/outsider_rerun.py --run
           python tools/render_outsider_board.py --write
 
-      - name: Run test suite
-        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py
-
-      - name: The status page still matches its sources
-        # STATUS.md is generated; this step is what keeps it from drifting into a claim.
-        # Exit 0 current, 1 stale, 3 a source unreadable - all three fail the job.
-        run: python tools/status_page.py --check
-
-      - name: The documented way in still points at the pinned archive
-        # Measured 2026-11-20: the "run it without cloning" paragraph named no URL, and
-        # the only release carries a different archive. --probe needs the network and
-        # runs by hand; here the local pin and the documents are held together.
-        run: python tools/check_outsider_entry.py
+      - name: The CI test leg, as the Makefile defines it
+        # 2026-12-07: these three steps used to be spelled out here, so the Makefile
+        # and the runner were two descriptions of the same checks and could drift
+        # apart without either one being wrong. `make test` is the definition now;
+        # PYTHON=python pins the interpreter that installed the wheels above.
+        run: make test PYTHON=python
 
   # Measured 2026-11-19: 15 of the 16 skipped tests were skipping for one reason only -
   # `.[verify]` does not carry agent-action-capsule, langchain-core, opentimestamps-client,
@@ -293,7 +301,7 @@ jobs:
           python tools/render_outsider_board.py --write
 
       - name: Run the suite
-        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py
+        run: python -m pytest tests -q --ignore=tests/test_doc_claims.py --ignore=tests/test_doc_facts.py --ignore=tests/test_doc_facts_cite.py --ignore=tests/test_readme_crosswalk_counts.py --ignore=tests/test_readme_version_claim.py --ignore=tests/test_discipline_docs.py --ignore=tests/test_nightly_covers_the_documents.py --ignore=tests/test_citation_years.py
 
       - name: The lock, on this platform
         # The only code that differs between Linux and macOS here is the file lock.

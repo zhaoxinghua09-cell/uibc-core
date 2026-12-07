@@ -188,6 +188,17 @@ reseal-plan:
 reseal-check:
 	$(PYTHON) tools/rebuild.py --stable
 
+# 2026-12-08 (round 39): a pull request cannot reseal. A receipt answers for one tree and
+# has to be born with the commit that carries it - that is the push legs' job and what
+# `make check` does before a push. Measured on run 47902907358: the old PR step resealed
+# in place and the very next command, `rebuild.py --stable`, answered `stale: receipt` on
+# all six test legs, because the reseal had just rewritten three tracked files. The two
+# rules contradict each other, so the runner was red about itself.
+# What a pull request can still prove: the receipt travelling with this tree answers for
+# this tree. That is a read, and it is the same read the push legs make.
+receipt-of-this-tree:
+	$(PYTHON) tools/outsider_rerun.py --check
+
 # The one operation here that cannot be shortened: a calendar answers in seconds, Bitcoin
 # in about an hour. Printing the sequence submits nothing, which is the only safe default
 # for a step whose result is a claim about a clock.

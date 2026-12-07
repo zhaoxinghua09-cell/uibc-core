@@ -73,13 +73,86 @@ def test_the_doc_states_the_counts_the_tool_takes():
 
 
 def test_every_exemption_row_has_a_reason_longer_than_a_shrug():
+    """A row says "no target can own this job", so the table must name exactly the jobs
+    that are not behind one.
+
+    Until round 39 this test carried `len(rows) >= 5` as a floor against shrinking the
+    table to hide jobs. That floor was a guess about the count, and a guess goes stale
+    silently: round 39 moved three jobs (`test-macos`, `test-with-extras`,
+    `second-implementation`) behind `make receipt-of-this-tree` and the floor failed
+    while the property it was protecting still held. The property is an identity, so
+    state it as one: table == jobs without a `make` step. A job that gains a target
+    must lose its row; a job with neither a target nor a row is already a failure
+    (`inline`), so the two rules together cover every job exactly once.
+    """
     rows = cep.exemptions()
-    assert len(rows) >= 5
+    jobs = cep._jobs()
+    behind = set(cep.reading()["behind_a_target"])
+    assert sorted(rows) == sorted(set(jobs) - behind), (
+        sorted(rows), sorted(set(jobs) - behind))
     for job, why in rows.items():
         assert len(why) > 30, "%s is exempted in fewer than 30 characters: %r" % (job, why)
 
 
-# --- the four ways this could be wrong --------------------------------------
+WRITERS = ("--run", "render_outsider_board.py --write", "rebuild.py --all",
+           "skip_ledger.py --write", "> docs/")
+
+
+def _pr_gated_writers(lines):
+    """Steps gated on `pull_request` whose run body runs a writer. Static, narrow."""
+    out, name, cond, body, in_run = [], None, "", [], False
+    for raw in lines:
+        s = raw.strip()
+        if s.startswith("- name:"):
+            if name and "pull_request" in cond and any(w in b for b in body for w in WRITERS):
+                out.append(name)
+            name, cond, body, in_run = s[7:].strip(), "", [], False
+            continue
+        if s.startswith("if:"):
+            cond = s
+            continue
+        if s.startswith("run:"):
+            in_run = True
+            continue
+        if in_run and s and not s.startswith("- "):
+            body.append(s)
+        elif in_run and s.startswith("- "):
+            in_run = False
+    if name and "pull_request" in cond and any(w in b for b in body for w in WRITERS):
+        out.append(name)
+    return out
+
+
+def test_no_pull_request_step_rewrites_a_tracked_file_before_judging_it():
+    """The defect of round 39, pinned.
+
+    A PR step that reseals the tree is followed by `rebuild.py --stable`, which compares
+    the disk with the head commit; the reseal itself has just made the two different.
+    The step and the rule contradict each other, so the runner can only be red about
+    itself - measured on run 47902907358, six legs, one head, all `stale: receipt`.
+    A receipt has to be born with the commit that carries it, which a pull request never
+    has. So no step gated on `pull_request` may run a writer.
+    """
+    real = _pr_gated_writers(open(os.path.join(ROOT, ".github", "workflows", "ci.yml"),
+                                  encoding="utf-8").read().splitlines())
+    assert real == [], real
+
+
+def test_the_pr_gated_writer_rule_is_not_vacuous():
+    """Negative control: the scanner must catch the step this round deleted."""
+    fake = [
+        "      - name: Seal the receipt for this tree (pull requests)",
+        "        if: github.event_name == 'pull_request'",
+        "        run: |",
+        "          python tools/outsider_rerun.py --run",
+        "          python tools/render_outsider_board.py --write",
+        "      - name: Next",
+        "        run: make test",
+    ]
+    assert _pr_gated_writers(fake) == ["Seal the receipt for this tree (pull requests)"]
+
+
+# --- the four ways this could be wrong# --- the four ways this could be wrong --------------------------------------
 
 def test_negative_control_a_job_with_no_entry_and_no_reason_fails():
     jobs = {"lint": ["make lint"], "mystery": ["pytest tests -q"]}

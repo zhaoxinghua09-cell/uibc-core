@@ -120,10 +120,42 @@ def _call_name(node):
     return ".".join(reversed(parts))
 
 
+def _guard(lines, lineno, col):
+    """The `if` a module-level skip sits under, as source text.
+
+    A module-level `pytest.skip(...)` is the *body* of a guard, not the guard itself:
+    the skip call's first argument is the reason, and the condition lives one level out.
+    Reading the source upward is the only way to recover it without parent links.
+    """
+    for i in range(lineno - 2, -1, -1):
+        text = lines[i]
+        if not text.strip() or text.lstrip().startswith("#"):
+            continue
+        indent = len(text) - len(text.lstrip())
+        if indent < col:
+            stripped = text.strip()
+            if stripped.startswith(("if ", "elif ")) and stripped.endswith(":"):
+                return stripped[:-1]
+            return ""
+    return ""
+
+
+def tests_in(path):
+    """How many `def test_` this file declares - a static count, not a collection."""
+    n = 0
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.lstrip().startswith("def test_"):
+                n += 1
+    return n
+
+
 def sites_in(path):
     rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     with open(path, encoding="utf-8") as f:
-        tree = ast.parse(f.read())
+        text = f.read()
+    tree = ast.parse(text)
+    lines = text.splitlines()
     consts = _module_strings(tree)
     out = []
     for node in ast.walk(tree):
@@ -133,7 +165,8 @@ def sites_in(path):
                 scope = "module" if node.col_offset == 0 else "test"
                 reason, dyn = _reason(node, positional=True, consts=consts)
                 out.append({"file": rel, "line": node.lineno, "scope": scope,
-                            "reason": reason, "dynamic": dyn, "cond": ""})
+                            "reason": reason, "dynamic": dyn,
+                            "cond": _guard(lines, node.lineno, node.col_offset) if scope == "module" else ""})
             elif name in ("pytest.mark.skipif", "pytest.mark.skip",
                           "unittest.skipIf", "unittest.skipUnless", "unittest.skip"):
                 reason, dyn = _reason(node, consts=consts, name=name)
@@ -191,7 +224,25 @@ def render(r):
         "- 其中整文件级 **%d** 个（一个条件让整个模块不跑），装饰器级 **%d** 个，用例级 **%d** 个。"
         % (r["module_scoped"], r["marker"], r["test_scoped"]),
         "",
-        "## 逐条",
+        "## 整文件级：一个条件挡住了什么",
+        "",
+        "装饰器和用例级的跳过让一条测试不跑；整文件级的让**一个文件里所有用例都不跑**。"
+        "文件还在、import 还成功、套件还是绿的，所以单独列出来：条件是哪一句、"
+        "本文件写了多少条用例（静态数 `def test_`，不是收集数，也不含夹具驱动的参数化）。",
+        "",
+        "| 文件 | 守卫条件（源码原文） | 本文件用例 | 理由 |",
+        "| --- | --- | ---: | --- |",
+    ]
+    mod_rows = [x for x in r["rows"] if x["scope"] == "module"]
+    mod_body = ["| `%s` | %s | %d | %s |" % (
+                    x["file"],
+                    ("`%s`" % x["cond"]) if x["cond"] else "（未能从源码取到守卫）",
+                    tests_in(os.path.join(ROOT, x["file"])),
+                    (x["reason"] or "（没有写理由）").replace("|", "\\|"))
+                for x in mod_rows]
+    head += mod_body + [
+        "",
+        "## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）",
         "",
         "| 文件 | 行 | 范围 | 理由（原文） |",
         "| --- | ---: | --- | --- |",

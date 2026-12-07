@@ -11,7 +11,32 @@
 - 跳过点 **126** 个，分布在 **80** 个文件里。
 - 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **63** 个，用例级 **45** 个。
 
-## 逐条
+## 整文件级：一个条件挡住了什么
+
+装饰器和用例级的跳过让一条测试不跑；整文件级的让**一个文件里所有用例都不跑**。文件还在、import 还成功、套件还是绿的，所以单独列出来：条件是哪一句、本文件写了多少条用例（静态数 `def test_`，不是收集数，也不含夹具驱动的参数化）。
+
+| 文件 | 守卫条件（源码原文） | 本文件用例 | 理由 |
+| --- | --- | ---: | --- |
+| `tests/test_agent_card_receipt_corpus.py` | `not CORPUS or not os.path.isfile(os.path.join(CORPUS or '', 'MANIFEST.json'))` | 4 | set UIBC_AGENT_CARD_RECEIPT_CORPUS to the corpus directory to read it |
+| `tests/test_authority_at_dispatch_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 8 | set UIBC_AUTHORITY_AT_DISPATCH_CORPUS to the corpus directory to read it |
+| `tests/test_bid_crossjs.py` | `shutil.which('node') is None` | 4 | node is not installed; the cross-check cannot run |
+| `tests/test_delegation_chain_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 5 | set UIBC_DELEGATION_CHAIN_CORPUS to the corpus directory to read it |
+| `tests/test_delegator_right_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 5 | set UIBC_DELEGATOR_RIGHT_CORPUS to the corpus directory to read it |
+| `tests/test_family_coverage.py` | `not os.path.isfile(TOOL)` | 4 | tools/ is not shipped in every archive; this guard runs in a checkout |
+| `tests/test_key_revocation_list_corpus.py` | `not CORPUS or not os.path.isfile(os.path.join(CORPUS or '', 'MANIFEST.json'))` | 2 | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
+| `tests/test_nightly_covers_the_documents.py` | `not os.path.isfile(WORKFLOW)` | 6 | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
+| `tests/test_pre_push_hook.py` | `not os.path.exists(HOOK)` | 7 | .githooks/ ships with the repository, not with the sdist |
+| `tests/test_refusal_reason_corpus.py` | `not CORPUS` | 5 | UIBC_REFUSAL_REASON_CORPUS is not set |
+| `tests/test_release_bytes_are_per_tag.py` | `not os.path.isfile(_WORKFLOW) or not os.path.isfile(_ARCHIVE)` | 6 | needs the workflow file and a published archive; an sdist has neither |
+| `tests/test_release_chain_is_wired.py` | `not all((os.path.isfile(p) for p in (WORKFLOW, os.path.join(REPO, 'docs', 'LAB-PROTOCOL.md'), os.path.join(REPO, 'docs', 'COMPETITIVE-STATE.md'), os.path.join(REPO, 'tools', 'anchor_release_digests.py'))))` | 13 | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
+| `tests/test_report_schema.py` | `not (os.path.isdir(FIXTURES) and os.path.exists(SCHEMA) and os.path.exists(LINT))` | 6 | interop/ and fixtures/ are repository material, not sdist payload; run this from a checkout |
+| `tests/test_report_schema_families.py` | `not (os.path.exists(LINT) and all((os.path.exists(p) for p in SCHEMAS.values())))` | 38 | interop/ and tools/ are repository material, not sdist payload; run this from a checkout |
+| `tests/test_revocation_delta_corpus.py` | `not CORPUS or not os.path.isfile(CORPUS or '')` | 5 | set UIBC_REVOCATION_DELTA_CORPUS to the shared vectors file to read it |
+| `tests/test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py` | `not os.path.isfile(CI)` | 6 | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
+| `tests/test_vendored_corpus.py` | `not os.path.isdir(CORPUS)` | 6 | docs/ is not shipped in the sdist; the vendored corpus lives there |
+| `tests/test_verify_report.py` | `not os.path.isdir(FIXTURES)` | 7 | fixtures directory absent |
+
+## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）
 
 | 文件 | 行 | 范围 | 理由（原文） |
 | --- | ---: | --- | --- |

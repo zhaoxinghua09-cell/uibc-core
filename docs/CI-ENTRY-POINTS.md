@@ -17,25 +17,26 @@
 ## 本轮读数，2026-12-08（`main` 的 `reseal-gate` 到达之后重读）
 
 - job **15**
-- 在目标后面 **8**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`trust-chain`、`register-self-check`、`reseal-gate`
-- 豁免 **7**，理由见下表
+- 在目标后面 **11**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`
+- 豁免 **4**，理由见下表
 - 内联判决步 **0**
+
+第 39 轮（2026-12-08）从豁免里撤下三行，原因不是它们改好了，是它们原先自己抄的那句命令**根本不需要抄**：四处 PR 步骤原来都写「就地封回执」（`outsider_rerun.py --run` + 重渲染板页），而下一条命令是 `rebuild.py --stable`——前一步改写了三个受跟踪文件，后一步就拿这份没人提交的磁盘去比 HEAD，答案必然是 `stale: receipt`。run 47902907358 上六条测试腿就是这样一起红的，红的原因与改动无关。
+
+现在这四处改为 `make receipt-of-this-tree`（一次读：`outsider_rerun.py --check`）。回执与提交同生这件事，由 push 腿和推送前的 `make check` 负责。
 
 ## 豁免表
 
 | Job | 为什么不收进目标 |
 | --- | --- |
 | `sdist-self-check` | 它做的是一次**平台实验**：把档案解到 `/tmp/sd`，在解开的树里装依赖、跑套件、再单独断言收集到的用例数 ≥500。`make sdist-check` 做的是同一件事的另一半（在本地建、解、跑），两者的差异正是这轮不想抹掉的那部分——"档案里到底有没有整套测试"是这台机器上验不出来的。 |
-| `second-implementation` | 驱动的是**另一个实现**：装 node、导出 conformance 包、跑红队脚本、再把两份读数的每个字段对齐。这些命令的组合只在这个 job 里有意义，写成目标等于给一次实验起个会被人当命令用的名字。 |
-| `test-macos` | 平台矩阵的一半，且**故意**换了忽略集（doc-claim 文件在 `docs-claims` 里单独判）。收进 `make test` 会让两处共用一份忽略清单，而它们本就该不同。 |
-| `test-with-extras` | 同上，只是装的是 `.[verify,interop,conformance,smt]` 这组 extras。 |
 | `windows-clone-bytes` | 用 Git-for-Windows 的默认 `autocrlf` 重新检出，再逐文件比工作树与 blob 的差异。没有人在自己的机器上这么跑。 |
 | `windows-probes` | 把 probe 字符串交给平台 shell，验的是引号与路径。Windows 专属。 |
 | `fuzz-smoke` | 驱动 libFuzzer 跑 30 秒。它是定时器，不是判决。 |
 
 `reseal-gate` **不在**豁免表里，尽管它是从 `main` 来的：它的整个 job 只有一句工具调用，写成豁免就等于承认「一句命令也可以各写一份」。它现在跑 `make reseal-check`，与人在本地跑的是同一行。这条改写不改变 CI 执行的东西，只改变它经过哪个入口。
 
-这七行的共同点：**它们不是一个人在本地会重复的那条命令**。它们是一次实验、一个平台、或一个计时器。收进目标不会减少分叉，只会让"`make X`"这个名字变得不可信。
+这四行的共同点：**它们不是一个人在本地会重复的那条命令**。它们是一次实验、一个平台、或一个计时器。收进目标不会减少分叉，只会让"`make X`"这个名字变得不可信。
 
 ## 这条规则不管什么
 

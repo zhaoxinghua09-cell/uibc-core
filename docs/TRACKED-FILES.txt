@@ -2965,6 +2965,7 @@ tests/test_ecosystem_verify.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
+tests/test_every_receipt_field_has_a_promise.py
 tests/test_every_shipped_anchor_version_is_checkable.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
@@ -3184,6 +3185,7 @@ tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
 tests/test_tamper_matrix.py
+tests/test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py
 tests/test_thesis_tables.py
 tests/test_third_language.py
 tests/test_thresholds.py

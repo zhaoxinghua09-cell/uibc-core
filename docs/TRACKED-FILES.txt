@@ -61,6 +61,7 @@ INTEROP-REGISTRY.md
 LICENSE
 LICENSE-TEXT
 MANIFEST.in
+Makefile
 NOTICE
 NOTICE.md
 PULL_REQUEST_TEMPLATE.md
@@ -1165,6 +1166,7 @@ docs/CONCURRENCY.md
 docs/CONFIG-CONTROL.md
 docs/CONFORMANCE.md
 docs/CONTRIBUTION-FALSIFIABILITY.md
+docs/CONTROLS.md
 docs/CORPUS-CASE-DIRECTORY-RECONCILE.md
 docs/CORPUS-DISCIPLINE.md
 docs/CORPUS-METAMORPHIC.md
@@ -2893,6 +2895,7 @@ tests/test_conformance_package.py
 tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
 tests/test_contribution.py
+tests/test_controls_are_real.py
 tests/test_corpus_case_directory_reconcile.py
 tests/test_corpus_erm.py
 tests/test_corpus_metamorphic.py

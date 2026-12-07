@@ -926,4 +926,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: A tree change must arrive with a re-sealed receipt
-        run: make reseal-check
+        run: make assert-reseal

@@ -31,7 +31,8 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_say_something.py
 
 .PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
-        ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register
+        ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
+        assert-reseal
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -41,6 +42,7 @@ help:
 	@echo "make merge-check  - in a merge: a generated file may not be resolved by hand"
 	@echo "make reseal       - rewrite the generated documents and re-stamp the receipt"
 	@echo "make reseal-check - two consecutive green checks, or it says UNSTABLE"
+	@echo "make assert-reseal- the CI gate main added in #757, run here"
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
@@ -148,13 +150,16 @@ controls:
 	@echo "  $(PYTEST) tests/test_readme_version_claim.py -q   # must pass"
 	@echo "  see the same page for the citation-year control (row 9)"
 
-# Writes. Three steps, in this order, because the receipt hashes HEAD blobs:
-# write, commit the documents, stamp, commit the receipt.
 # main added the `reseal-gate` job on 2026-12-08 (#757) while the entry-point rule was
 # only on this branch: a job whose whole body was one tool call with no target behind it.
 # Rather than exempt it by hand - which is how the seven waivers came to exist - the job
 # calls this target, so what CI runs and what a person can run are the same line.
-reseal-check:
+#
+# Not named `reseal-check`: that name already means "two consecutive green checks" here,
+# and a second target with the same name makes make keep one recipe and warn about the
+# other. That is what happened on the first attempt - `make` said "ignoring old recipe
+# for target 'reseal-check'" and ran mine, quietly replacing the convergence rule.
+assert-reseal:
 	$(PYTHON) tools/assert_reseal.py
 
 reseal:

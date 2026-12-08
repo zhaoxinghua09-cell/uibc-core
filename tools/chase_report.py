@@ -39,13 +39,19 @@ ARTEFACTS = [
     "docs/OUTSIDER-RERUN.md",
 ]
 
-# --fast leaves three writers out (rerun runs the whole suite, stamp asks a timestamp
-# service, board renders the receipt). What is left still has eleven documents' worth
-# of claims: the index, the reference sheet, standing, the trust grid, the matrix,
-# the ledger, the inventory and the skip ledger. Judging those is a smaller claim,
-# stated as such - it says nothing about the receipt, because the receipt is not
-# rebuilt in this mode at all.
-FAST_SKIP = ("rerun", "stamp", "board")
+# --fast leaves five writers out, for three different reasons:
+#   rerun   runs the whole suite (about ten minutes here)
+#   stamp   asks a timestamp service (network)
+#   board   renders the receipt the fast mode does not build
+#   matrix  depends on which interpreters the runner happens to have (measured 2026-12-09:
+#           the CI runner reported 3 of 4 versions green where this machine reported 4,
+#           so its output is a fact about the machine, not about the tree)
+#   ledger  records `reading_sha256` of that matrix, so it inherits the same dependence
+#
+# What is left is the writers whose output is a function of the tree alone: the index,
+# the reference sheet, standing, the trust check, the inventory and the skip ledger.
+# Judging those is a smaller claim and the mode says so in its first line.
+FAST_SKIP = ("rerun", "stamp", "board", "matrix", "ledger")
 FAST_ARTEFACTS = [
     "docs/EVIDENCE-INDEX.md",
     "docs/CHECKS-REFERENCE.md",
@@ -53,9 +59,6 @@ FAST_ARTEFACTS = [
     "docs/our-standing.json",
     "TRUST-CHECK.md",
     "trust-check.json",
-    "TRUST-MATRIX.md",
-    "trust-matrix.json",
-    "docs/foreign-to-product.json",
     "docs/TRACKED-FILES.txt",
     "docs/SKIP-LEDGER.md",
 ]
@@ -173,8 +176,9 @@ def main(argv):
     judged = FAST_ARTEFACTS if fast else ARTEFACTS
     skip = FAST_SKIP if fast else ()
     if fast:
-        print("CHASE --fast: rebuild the nine cheap writers and name what moved "
-              "(receipt, page and timestamp are not rebuilt; this says nothing about them)")
+        print("CHASE --fast: rebuild the writers that depend on the tree alone and name "
+              "what moved (receipt, page, timestamp, matrix and ledger are not rebuilt; "
+              "this says nothing about them)")
     else:
         print("CHASE: run tools/rebuild.py --all once more on this tree and name what moved")
     first = snapshot(judged)

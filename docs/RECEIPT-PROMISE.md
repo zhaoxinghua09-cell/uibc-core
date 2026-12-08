@@ -58,8 +58,10 @@ python tools/outsider_rerun.py --check   # 只判"回执是不是这棵树"，�
 ## 它在 CI 里只跑一半，并且自称一半
 
 `make chase` 要跑整套测试与时间戳服务（本机 640 s + 网络），所以进不了 CI。`make chase-fast`
-把它拆开：跳过 `rerun`、`stamp`、`board` 三个写入者，只问"另外九个生成器再跑一遍会不会动字节"，
-16 s、不联网。它因此在 `generated-in-sync` job 里成了一条真门，也因此在输出第一行就写明
+把它拆开：跳过 `rerun`、`stamp`、`board`、`matrix`、`ledger` 五个写入者，只问"其余七个生成器再跑一遍
+会不会动字节"，16 s、不联网。其中 `matrix` 与 `ledger` 是 2026-12-09 第一次进 CI 时被读出来的：
+同一棵树在 CI runner 上报 4 个解释器里 3 个绿，在本机上报 4 个绿，而 `ledger` 记录的正是那份矩阵的
+`reading_sha256`——它们描述的是**跑在什么机器上**，不是树。它因此在 `generated-in-sync` job 里成了一条真门，也因此在输出第一行就写明
 **"receipt, page and timestamp are not rebuilt; this says nothing about them"**——一个把范围说小的
 检查，比一个假装覆盖全部的检查有用。反例也在 CI 里：手工往 `docs/EVIDENCE-INDEX.md` 追一行，
 `make chase-fast` 必须判红并点名字段。

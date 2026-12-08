@@ -72,13 +72,18 @@ def test_restore_puts_the_measured_over_bytes_back(tmp_path, monkeypatch):
 
 
 def test_fast_judges_the_cheap_writers_and_says_nothing_about_the_receipt():
-    """The honest claim is smaller: nine writers, no receipt, no timestamp, no network."""
+    """The honest claim is smaller: writers that depend on the tree alone.
+
+    Measured 2026-12-09 in CI: the matrix writer reported 3 of 4 versions green where
+    this machine reported 4, and the ledger records that matrix's digest - so both
+    describe the runner, not the tree, and both are out of the fast mode.
+    """
     judged = chase_report.FAST_ARTEFACTS
     assert "docs/outsider-rerun-receipt.json" not in judged
     assert "docs/OUTSIDER-RERUN.md" not in judged
     assert "docs/EVIDENCE-INDEX.md" in judged
-    assert set(chase_report.FAST_SKIP) == {"rerun", "stamp", "board"}
-    assert len(judged) >= 9
+    assert set(chase_report.FAST_SKIP) == {"rerun", "stamp", "board", "matrix", "ledger"}
+    assert len(judged) >= 7
 
 
 def test_the_fast_run_reruns_only_the_writers_it_did_not_skip(monkeypatch):
@@ -96,7 +101,7 @@ def test_the_fast_run_reruns_only_the_writers_it_did_not_skip(monkeypatch):
     monkeypatch.setattr(chase_report.subprocess, "run", fake_run)
     chase_report.run_rebuild(1, chase_report.FAST_SKIP)
     assert seen and "--skip" in seen[0]
-    assert seen[0][seen[0].index("--skip") + 1] == "rerun,stamp,board"
+    assert seen[0][seen[0].index("--skip") + 1] == "rerun,stamp,board,matrix,ledger"
 
 
 def test_snapshot_reads_what_it_judges(tmp_path, monkeypatch):

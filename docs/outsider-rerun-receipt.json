@@ -1,15 +1,17 @@
 {
- "generated_at": "2026-12-08T02:15:05Z",
- "tree_sha256": "290b65de99abfb958735d3447464128d8861e12547c8e48d837cce0bd4edcc5f",
- "files_hashed": 2919,
- "content_sha256": "3f6b64d235a59742f9c62c44f8951069e00edbcee90c0c7f7b133f450bd2ad9c",
- "content_files": 2919,
- "content_lf_sha256": "626e46d67e583bbdff281f36d0b8a76067da5d2cfb5c9841b6c75049748550a5",
+ "_type": "https://in-toto.io/Statement/v1",
+ "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
+ "generated_at": "2026-12-08T03:06:41Z",
+ "tree_sha256": "a9115193865fdf7d49521e7b176489fc80859c28c58a47569cb7b553290ad9b3",
+ "files_hashed": 2920,
+ "content_sha256": "2932c96f7cee3c632f464ad1fba1802b1e795cf6cad9c304b1349fd6920fc6fb",
+ "content_files": 2920,
+ "content_lf_sha256": "0dcdb6f05d4c303f29739386951f7731cac17cc378984b468e1f031796901530",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "bc48e8d5e37ba695991af58204c63ea2b3cfa5be554051b924c7285276b8e25a",
-  "entries": 2919
+  "sha256": "aec1cabae1da0227c8046e8ef6e6b8d413b8853b02090f5c54359b99a7707f9f",
+  "entries": 2920
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -47,8 +49,6 @@
    "PySocks==1.7.1",
    "Pygments==2.21.0",
    "asn1crypto==1.5.1",
-   "cffi==2.1.1",
-   "cryptography==51.0.1",
    "gitdb==4.0.12",
    "iniconfig==2.3.1",
    "opentimestamps-client==0.8.0",
@@ -56,16 +56,12 @@
    "packaging==26.4",
    "platformdirs==4.14.9",
    "pluggy==1.7.0",
-   "pycparser==3.12",
    "pycryptodomex==3.24.2",
-   "pytest==9.2.0",
+   "pytest==8.4.2",
    "python-bitcoinlib==0.12.2",
-   "ruff==0.17.6",
-   "securesystemslib==1.6.0",
-   "smmap==5.0.3",
-   "z3-solver==5.4.1.0"
+   "smmap==5.0.3"
   ],
-  "distributions_sha256": "f4d77b2a590c625b9637296b18731ee114f52c4de6e4117b1fbba1a62527be42",
+  "distributions_sha256": "0f562141e5d3176acf762f5b98fffb854693e78f8c2cf7a303d7ce812bed2bb3",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -94,7 +90,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -108,7 +104,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -122,9 +118,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.7,
+   "seconds": 2.8,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.38s"
+   "tail": "41 passed in 1.25s"
   }
  ],
  "ok": true

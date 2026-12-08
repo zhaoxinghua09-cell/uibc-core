@@ -561,6 +561,11 @@ def read_manifest(root):
 def write_receipt(digest, files, results, content=None, content_files=None,
                   content_lf=None, delivery=None, files_manifest=None, distributions=None):
     receipt = {
+        # in-toto Statement v1 framing. The predicate URI lives under this repository
+        # on purpose: a stranger can resolve it to the tool that produced the body
+        # without trusting a domain we do not own yet.
+        "_type": "https://in-toto.io/Statement/v1",
+        "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tree_sha256": digest,
         "files_hashed": files,
@@ -1009,6 +1014,64 @@ def check_timestamp():
     return True
 
 
+def timestamp_summary():
+    """What the proof can and cannot say, read from the proof itself."""
+    if not os.path.exists(OTS):
+        return {"proof_present": False, "proves_this_receipt": False, "status": "missing"}
+    with open(RECEIPT, "rb") as f:
+        digest = hashlib.sha256(f.read()).digest()
+    with open(OTS, "rb") as f:
+        raw = f.read()
+    proves = digest in raw
+    heights = []
+    try:
+        from opentimestamps.core.timestamp import DetachedTimestampFile
+        from opentimestamps.core.serialize import BytesDeserializationContext
+        detached = DetachedTimestampFile.deserialize(BytesDeserializationContext(raw))
+
+        def walk(ts):
+            for att in ts.attestations:
+                height = getattr(att, "height", None)
+                if isinstance(height, int):
+                    heights.append(height)
+            for sub in ts.ops.values():
+                walk(sub)
+
+        walk(detached.timestamp)
+    except Exception:                                            # noqa: BLE001
+        heights = []
+    return {"proof_present": True, "proves_this_receipt": proves, "proof_bytes": len(raw),
+            "bitcoin_blocks": sorted(heights),
+            "status": ("bitcoin_attested" if heights else "pending_calendar") if proves
+            else "proves_a_different_file"}
+
+
+def json_summary(rc, mode):
+    """One object a CI step can read without parsing the human report.
+
+    It states facts: the receipt's own numbers, every view this tree hashes to, and
+    what the timestamp can say. It does not restate a verdict it did not compute -
+    `ok`/`exit` are the same rc the process returns.
+    """
+    out = {"ok": rc == 0, "exit": rc, "mode": mode, "root": HERE}
+    try:
+        receipt = json.load(open(RECEIPT, encoding="utf-8"))
+    except Exception:                                            # noqa: BLE001
+        receipt = None
+    if receipt:
+        out["receipt"] = {k: receipt.get(k) for k in
+                          ("_type", "predicateType", "generated_at", "delivery",
+                           "tree_sha256", "content_sha256", "content_lf_sha256", "files_hashed")
+                          if k in receipt}
+    try:
+        out["views"] = [{"name": n, "tree_sha256": d, "content_sha256": c, "files": k}
+                        for n, (d, c, l, k) in all_digests(HERE)]
+    except Exception as exc:                                     # noqa: BLE001
+        out["views_error"] = str(exc)
+    out["timestamp"] = timestamp_summary()
+    print(json.dumps(out, ensure_ascii=False))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run", action="store_true", help="copy the tree and rerun every entry point")
@@ -1046,7 +1109,11 @@ def main():
     else:
         rc = check()
     if args.json:
-        print(json.dumps({"ok": rc == 0, "exit": rc}, ensure_ascii=False))
+        mode = ("inventory-write" if args.inventory_write else
+                "inventory-check" if args.inventory_check else
+                "stamp" if args.stamp else
+                "run" if args.run else "check")
+        json_summary(rc, mode)
     return rc
 
 

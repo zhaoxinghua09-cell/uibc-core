@@ -153,6 +153,25 @@ def _conclude(proof_ok: bool, sig_state) -> tuple[str, str]:
                             "(cryptography missing or log key unavailable)")
 
 
+def _entry_from(data):
+    """Find the entry in whatever shape the log handed us, or return None.
+
+    Three shapes are accepted on purpose (they all occur in real responses and in
+    saved files): the entry itself; a mapping of uuid -> entry; a mapping of
+    something -> entry where the first value carries `verification`. Anything
+    else -- an empty object, a list of numbers, a string -- is *no entry*, and
+    the caller answers 2 rather than inventing a verdict.
+    """
+    if isinstance(data, dict):
+        if "verification" in data:
+            return data
+        if data:
+            first = next(iter(data.values()))
+            if isinstance(first, dict) and "verification" in first:
+                return first
+    return None
+
+
 def _exit_for(rec: dict) -> int:
     """0=verified / 1=failed / 3=inconclusive（与 docs/EXIT-CODES 对齐）"""
     c = rec.get("conclusion")
@@ -478,9 +497,17 @@ def main(argv: list[str] | None = None) -> int:
         print("could not read the entry: %s" % exc, file=sys.stderr)
         return 2
 
-    entry = next(iter(data.values())) if isinstance(data, dict) and "verification" not in data else data
-    if "verification" not in entry:
-        entry = next(iter(data.values()))
+    entry = _entry_from(data)
+    if entry is None:
+        # A JSON document with no entry in it is not a verdict about inclusion:
+        # there is nothing to judge. Measured 2026-12-09: `{}` used to fall
+        # through to StopIteration and exit 1 with a traceback, i.e. "could not
+        # read the input" was reported as "the proof failed" -- the same defect
+        # class as verify.mjs printing FAIL and exiting 0.
+        print("no log entry in this document (expected an object with "
+              "'verification.inclusionProof', or a mapping whose values are one)",
+              file=sys.stderr)
+        return 2
     if "inclusionProof" not in entry.get("verification", {}):
         print("entry carries no inclusion proof", file=sys.stderr)
         return 2

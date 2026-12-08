@@ -29,18 +29,22 @@
  "engine_version": "0.5.1"}
 ```
 
-## 三、两个实现的落点
+## 三、三个实现的落点
 
 | 实现 | 位置 | 当前状态 |
 |---|---|---|
-| `tools/verify_rekor_inclusion.py` | `conclusion` + `_exit_for()` | 已改为三值（0/1/3），实测通过 |
+| `tools/verify_rekor_inclusion.py` | `conclusion` + `_exit_for()`；读不到输入 → **2** | 判定三值（0/1/3）成立；**读不到/没有条目 → 2**，此前 `{}` 走成未捕获的 `StopIteration`、**退出 1 并打 traceback**（2026-12-09 实测，已修） |
 | `ls/scripts/evaluate.py`（LGD-Eval） | `sys.exit(2)` for INVALID_SUBJECT / no_executable_surface | 已改（2），评分不因"没内容"给出分数 |
 | `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → **3**（并照常写一行报告） | 与 §一 的"路径不存在 → 2"有意不同，理由见下 |
 | `tools/verify-js/verify.mjs` | `PASS→0 / FAIL→1 / INCONCLUSIVE→3 / INVALID_INPUT→2 / 抛出→6`；路径不存在 → 3 | **已改**：此前任何判定都退出 0，FAIL 也不例外 |
 
-两个实现的第二、三行是本轮加的。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对两个实现的可达码逐条实测，不一致即非零退出。
+第二、三、四行都是 2026-12-08/09 加的（"三个"而非"两个"，见上表）。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。第一行同一天被同一个判器抓到另一处：`{}` 让 `next(iter(...))` 抛 `StopIteration`，于是"读不到输入"被报成"证明不成立"（退出 1 + traceback）。两者是同一类缺陷——**把没有判定当成判定**。
 
-**一处有意的偏离，写清楚比藏起来好。** §一 把"路径不存在"列在 `2 INVALID_INPUT`。两个实现都返回 `3`，理由：参数矛盾（`--did` 与 `--pubkey` 同时给）才是输入无效；"要判定的东西不在这里"是"无法判定"，而且 CLI 在这种情况下仍会写一行报告给 harness——`tests/test_verify_report.py::test_an_unreadable_input_still_gets_a_line` 钉的就是这个形状，"exit 2 且没有行"正是外来 rail 曾报过的 external-output-absent。要改回 2 的话，需要同时改契约、两个实现与 harness 的消费方式，不能只改一处。
+改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对**三个**实现的可达码逐条实测（11 行），不一致即非零退出。
+
+**一处有意的偏离，写清楚比藏起来好。** §一 把"路径不存在"列在 `2 INVALID_INPUT`。`uibc verify` 与 `verify.mjs` 都返回 `3`，理由：参数矛盾（`--did` 与 `--pubkey` 同时给）才是输入无效；"要判定的东西不在这里"是"无法判定"，而且 CLI 在这种情况下仍会写一行报告给 harness——`tests/test_verify_report.py::test_an_unreadable_input_still_gets_a_line` 钉的就是这个形状，"exit 2 且没有行"正是外来 rail 曾报过的 external-output-absent。要改回 2 的话，需要同时改契约、两个实现与 harness 的消费方式，不能只改一处。
+
+**为什么 `verify_rekor_inclusion.py` 在这一行上不跟着偏离、仍判 2**：它的参数是**一个要读的输入文件**，不是一个要判的包；读不到就没有任何东西可判，也没有报告行要交给谁。`uibc verify` 的偏离靠的是"harness 仍需一行"这个具体需求，这里不存在这个需求，跟着改成 3 只会让"文件写错了"变成"需要人看一眼"。矩阵里这两类行是分开记的，正是为了让这个差别在读数里可见。
 
 ## 四、兼容性说明（必须随发布写进 CHANGELOG）
 

@@ -11,11 +11,12 @@ That rule is worth nothing unless something exercises it. This matrix runs a
 real command for each code the local toolchain can reach, and compares the
 number it got against the number the document promises.
 
-Both implementations are in here, because they are the two things a stranger
-might wire into a gate:
+All three programs that speak this contract are in here, because any of them is
+something a stranger might wire into a gate:
 
   * the Python CLI (`uibc verify`)
   * the JavaScript verifier (`tools/verify-js/verify.mjs`)
+  * the Rekor inclusion verifier (`tools/verify_rekor_inclusion.py`)
 
 Until this file existed, the second one printed `"result": "FAIL"` for a
 tampered package and exited **0**. A pipeline that keys on the exit code -- which
@@ -103,6 +104,24 @@ def main(argv):
                      py_cli("verify", os.path.join(parent, "no-such-dir"))))
         rows.append((2, "py", "usage error (unknown subcommand)", py_cli("no-such-verb")))
 
+        # The third program. Its own docstring promises 2 for "the entry could
+        # not be read", and it keeps that: the argument here is an input file to
+        # read, not a package to judge, so there is no verdict to report and
+        # nothing for a harness to collect. That is why it differs from the two
+        # above, which both answer 3 for an absent path.
+        bad = os.path.join(tmp, "no-entry.json")
+        with open(bad, "w", encoding="utf-8") as fh:
+            fh.write("{}\n")
+        rows.append((2, "rekor", "entry file does not exist",
+                     run([sys.executable, os.path.join("tools", "verify_rekor_inclusion.py"),
+                          "--file", os.path.join(tmp, "no-such-entry.json")])))
+        rows.append((2, "rekor", "a JSON document with no entry in it (was: traceback, exit 1)",
+                     run([sys.executable, os.path.join("tools", "verify_rekor_inclusion.py"),
+                          "--file", bad])))
+        rows.append((2, "rekor", "usage error (--consistency without --from)",
+                     run([sys.executable, os.path.join("tools", "verify_rekor_inclusion.py"),
+                          "--consistency"])))
+
         mjs = os.path.join("tools", "verify-js", "verify.mjs")
         if shutil.which("node"):
             rows.append((1, "node", "tampered package is refused",
@@ -144,6 +163,9 @@ def main(argv):
             print("not exercised here: 4 EXPIRED, 5 REVOKED, 6 ERROR -- they need fixtures "
                   "this matrix does not build, and inventing them would be the failure "
                   "mode the contract forbids")
+            print("also not exercised: rekor 0 and 1 (they need a log entry this matrix "
+                  "does not ship); the two malformed-input rows are the ones that used "
+                  "to crash")
             print(f"FAILURES: {failures}")
         return 1 if failures else 0
     finally:

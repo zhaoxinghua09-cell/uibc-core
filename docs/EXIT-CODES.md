@@ -35,6 +35,10 @@
 |---|---|---|
 | `tools/verify_rekor_inclusion.py` | `conclusion` + `_exit_for()` | 已改为三值（0/1/3），实测通过 |
 | `ls/scripts/evaluate.py`（LGD-Eval） | `sys.exit(2)` for INVALID_SUBJECT / no_executable_surface | 已改（2），评分不因"没内容"给出分数 |
+| `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → 2 | 已改：路径不存在原为 3，按 §一 归入 INVALID_INPUT |
+| `tools/verify-js/verify.mjs` | `PASS→0 / FAIL→1 / INCONCLUSIVE→3 / INVALID_INPUT→2 / 抛出→6` | **已改**：此前任何判定都退出 0，FAIL 也不例外 |
+
+第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对两个实现的可达码逐条实测，不一致即非零退出。
 
 ## 四、兼容性说明（必须随发布写进 CHANGELOG）
 

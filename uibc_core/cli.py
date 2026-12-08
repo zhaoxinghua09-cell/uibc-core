@@ -759,8 +759,12 @@ def cmd_verify(args):
         sys.exit(code)
 
     if not os.path.isdir(pkg):
+        # A path that does not exist is not "we could not decide" (3) -- there
+        # is nothing to decide about. docs/EXIT-CODES.md §1 puts a missing path
+        # under INVALID_INPUT, and a downstream gate that retries on 3 would
+        # retry a typo forever.
         print(f"error: package dir not found: {pkg}", file=sys.stderr)
-        _report_and_exit(3, error="package dir not found: %s" % pkg)
+        _report_and_exit(2, error="package dir not found: %s" % pkg)
     key = _load_key(args.key) if args.key else None
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     # A DID pins the key as a file would -- but the key travels with the DID

@@ -2864,6 +2864,7 @@ tests/test_blocked_is_not_a_verdict.py
 tests/test_bound_packet.py
 tests/test_branch_policy.py
 tests/test_bring_your_own.py
+tests/test_build_from_commit.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
 tests/test_candidate_score.py

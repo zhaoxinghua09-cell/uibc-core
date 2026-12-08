@@ -86,9 +86,9 @@
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 99 | marker | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 115 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 107 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 123 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 131 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_claims_against_receipts.py` | 17 | test | an sdist carries no docs/claims-register.md |
 | `tests/test_claims_against_receipts.py` | 52 | test | an sdist carries no docs/ receipts |
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |

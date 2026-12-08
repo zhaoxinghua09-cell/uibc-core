@@ -1,8 +1,9 @@
 {
-  "schema": "uibc-core/0.2.2-proposal",
+  "schema": "uibc-core/0.3.3-proposal",
   "events": [
     {
-      "event_id": "ec88621a-7a7d-4e00-939c-5b707ec5f829",
+      "event_id": "2cc73d37-c26e-5c5a-a65f-5f05d1f39e78",
+      "sequence_number": 0,
       "event_type": "REGISTER",
       "agent_id": "sample-support-agent",
       "timestamp": "2026-11-10T08:15:39Z",
@@ -12,13 +13,14 @@
       "signature": null
     },
     {
-      "event_id": "33447788-ba65-433d-be26-6fa51421c520",
+      "event_id": "fe68bdcd-ae56-5d1b-8a94-8f31ae5fe4d8",
+      "sequence_number": 1,
       "event_type": "ACTIVATE",
       "agent_id": "sample-support-agent",
       "timestamp": "2026-11-10T08:15:39Z",
       "actor": "sample-owner",
       "payload_hash": null,
-      "previous_event": "ec88621a-7a7d-4e00-939c-5b707ec5f829",
+      "previous_event": "2cc73d37-c26e-5c5a-a65f-5f05d1f39e78",
       "signature": null
     }
   ]

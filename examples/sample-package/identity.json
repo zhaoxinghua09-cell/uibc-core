@@ -1,5 +1,5 @@
 {
-  "schema": "uibc-core/0.2.2-proposal",
+  "schema": "uibc-core/0.3.3-proposal",
   "agent_id": "sample-support-agent",
   "agent_type": "software-agent",
   "owner": "sample-owner",

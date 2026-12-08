@@ -8,7 +8,6 @@ but wired to nothing shows up as an empty recipe rather than as a silent no-op.
 """
 import os
 import subprocess
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

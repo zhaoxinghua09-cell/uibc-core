@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-08（跑但不设成必需的检查等于建议，当天红过三次）
+
+- **证据**：同一天，`#776` 带着红的 `sdist-self-check` 合进了 main——版本门开始读 `COMPATIBILITY.md`，而 sdist 从来没装过这一页——因为 main 当时只把 `test (3.13)` 与 `second-implementation` 设成必需检查；随后 `#787`、`#790` 改动了被哈希的文件却没有重封收据，也照合，main 在 `test (3.13)`、`test-with-extras`、`second-implementation`、`container-check` 上一起红（三个 job 的报错都是同一句：收据描述的树与这棵树对不上）。一个会跑、但不在必需列表里的 job 只是**建议**：它可以在合并提交上红，合并照过。
+- **必需检查 2 → 4**：`test (3.13)`、`second-implementation`、`container-check`、`sdist-self-check`，`strict` 不变。这条是用 `PUT /repos/UIBC/uibc-core/branches/main/protection` 落到仓库上的，不是只写进文件。
+- **但一个只在它喜欢的路径上才报告的检查，不能被设成必需**：`container-check` 原来只在 pull request 碰到 `docker/**` 等文件时才跑，其余 PR 上它根本不出现——设成必需会挡住所有合并，不设成必需则容器宣称恰好在最容易破它的改动上没人验。所以 `docker-verify.yml` 的 `pull_request` 触发去掉了路径过滤，每个 PR 都跑，再把它设成必需。
+- **判器跟着改**（`tools/check_branch_policy.py`）：`PROMISED_CONTEXTS` 从"两个名字"变成"名字 + 它守的承诺"，缺哪个就点名哪个承诺会漏——`sdist-self-check` 缺了，原话是 "the package an installer receives being able to check itself can be red on the merge commit and the merge still goes through"。反过来也判：必需列表里出现一个没写进 `PROMISED_CONTEXTS` 的名字，同样报错——要么它守的承诺该写进来，要么它在没有理由地挡合并。
+- **测试**：`tests/test_branch_policy.py` 6 项 → 7 项，新增"必需但没有承诺"的漂移案例，`GOOD` 载荷改成今天真实生效的四项。
+
 ## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
 
 - **为什么做这件事**：前八族的词表都是语料自带的；`refusal-reason-priority/v1` 不是——五个拒绝码、它们的**先后顺序**、两个开放问都出自 `draft-li-rttp-iqa-addressing-02`（ShaoBao Li, Aicent Stack，issue 453 提交，#492 里确认 rev 02），对方把 draft 原文与指纹 `02491c5a59d1…85044` 一并 vendored，并只**点名**两个自家一致性家族（`aicent-grant-ref`/`aicent-lease-boundary`）而不复述。所以这一族真正考的是**跨词表对齐**：同一个词在我们和第三方那里是不是同一件事。

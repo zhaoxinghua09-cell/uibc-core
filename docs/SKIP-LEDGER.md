@@ -157,7 +157,7 @@
 | `tests/test_published_anchor.py` | 53 | marker | node is not installed here |
 | `tests/test_reach_ladder_svg.py` | 18 | test | 'artefact not built in this checkout: %s' % os.path.basename(path) |
 | `tests/test_readme_crosswalk_counts.py` | 31 | test | committed crosswalk results are not shipped inside the sdist |
-| `tests/test_rebuild.py` | 113 | test | unpacked sdist, not a checkout: no .github/workflows/ci.yml |
+| `tests/test_rebuild.py` | 116 | test | unpacked sdist, not a checkout: no .github/workflows/ci.yml |
 | `tests/test_receipt_node_parity.py` | 65 | marker | node is not installed on this machine |
 | `tests/test_recheck.py` | 37 | test | committed crosswalk results are not shipped inside the sdist |
 | `tests/test_recheck.py` | 43 | test | committed crosswalk results are not shipped inside the sdist |

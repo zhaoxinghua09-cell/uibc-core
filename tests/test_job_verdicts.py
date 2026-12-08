@@ -50,13 +50,24 @@ def test_a_skip_needs_to_be_named():
     undeclared = job_verdicts.verdicts([job("pin-recompute", "skipped")], [])
     assert undeclared["code"] == 1, "a silent skip is a skip nobody agreed to"
     declared = job_verdicts.verdicts([job("pin-recompute", "skipped")], ["pin-recompute"])
-    assert declared["code"] == 3
-    assert declared["rows"][0]["verdict"] == "not-judged"
+    # Declared, so it is not a gap - but it is still not a pass, and the line says so.
+    assert declared["code"] == 0
+    assert declared["rows"][0]["verdict"] == "declared-skip"
 
 
 def test_everything_green_exits_zero():
     doc = job_verdicts.verdicts([job("a", "success", "x"), job("b", "success", "y")], [])
     assert doc["code"] == 0 and doc["counts"] == {"green": 2}
+
+
+def test_a_declared_skip_does_not_make_a_green_run_red_or_unjudged():
+    # Run 48181356801: 20 success and the three design skips. That is a run a person
+    # may call green, as long as the three are counted as "not a pass".
+    doc = job_verdicts.verdicts([job("test", "success", "4"), job("reseal-gate", "skipped")],
+                                ["reseal-gate"])
+    assert doc["code"] == 0
+    assert doc["counts"] == {"green": 1, "declared-skip": 1}
+    assert "not a pass" in job_verdicts.render(doc)
 
 
 def test_a_job_still_running_cannot_be_judged():

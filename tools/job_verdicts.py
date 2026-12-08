@@ -11,7 +11,8 @@ evidence of either a pass or a regression. This tool reads the jobs JSON (the an
 from `/actions/runs/<id>/jobs`) and sorts every job into one of:
 
   green            success
-  not-judged       skipped, or cancelled without ever having a runner
+  declared-skip    skipped, and named on the command line as a skip by design
+  not-judged       cancelled without ever having a runner, or no conclusion yet
   red              failure / timed_out, or cancelled after a runner had it
   unjustified-skip skipped without being named on the command line
 
@@ -89,7 +90,7 @@ def verdicts(jobs: list, expected_skips: list) -> dict:
     for job in jobs:
         verdict, why = classify(job)
         if verdict == "unjustified-skip" and job.get("name") in expected_skips:
-            verdict, why = "not-judged", "skip declared on the command line"
+            verdict, why = "declared-skip", "skip declared on the command line"
         rows.append({"job": job.get("name"), "conclusion": job.get("conclusion"),
                      "runner": (job.get("runner_name") or "") or None,
                      "verdict": verdict, "why": why})
@@ -110,14 +111,16 @@ def render(doc: dict) -> str:
     head = "JOB-VERDICTS: %d job(s) - %s" % (
         doc["jobs"], ", ".join("%s %d" % (k, v) for k, v in sorted(doc["counts"].items())))
     if doc["code"] == 0:
-        head += " | every job passed"
+        head += " | every job passed%s" % (
+            "" if not doc["counts"].get("declared-skip")
+            else " (and %d skipped by declaration, which is not a pass)" % doc["counts"]["declared-skip"])
     elif doc["code"] == 3:
         head += " | cannot judge: something was skipped or never got a machine"
     else:
         head += " | RED: at least one job failed or was skipped without a reason"
     lines = [head]
     for r in doc["rows"]:
-        if r["verdict"] in ("green",):
+        if r["verdict"] in ("green", "declared-skip"):
             continue
         lines.append("  %-16s %-12s %s%s" % (r["verdict"], r["conclusion"] or "-", r["job"],
                                              (" - " + r["why"]) if r["why"] else ""))

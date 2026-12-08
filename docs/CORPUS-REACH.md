@@ -65,6 +65,16 @@ Does not prove: that these run in CI (they do not — CI mounts nothing), that t
 seventh agrees (it has not been run), or that an independent party has repeated
 this. The run was ours; `independent_party_runs` remains 0.
 
-Repeating it takes a clone and six variables. `tests/test_corpus_reach.py` keeps this
+Repeating it is now one command:
+
+```
+make corpus-run                          # clones into a temp dir, runs, reports
+python tools/mount_corpora.py --dir /x    # use a clone already on disk
+python tools/mount_corpora.py --plan      # print the mapping, touch nothing
+```
+
+`tools/mount_corpora.py` prints one line per corpus: `ok` with the number that passed,
+`FAIL` with the number that failed, or `----` for the one it cannot reach. Its mapping
+is held equal to the ledger's seven variable names by `tests/test_mount_corpora.py`. `tests/test_corpus_reach.py` keeps this
 page from drifting: every variable above must still be named here, and the totals
 must still add up to 34.

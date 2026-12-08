@@ -30,7 +30,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
+.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \ corpus-run
         ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
         assert-reseal
 
@@ -198,6 +198,14 @@ reseal-check:
 # this tree. That is a read, and it is the same read the push legs make.
 receipt-of-this-tree:
 	$(PYTHON) tools/outsider_rerun.py --check
+
+# 2026-12-08 (round 44): the seven corpora are not in this repository, on purpose, so their
+# 34 tests skip everywhere. Round 43 mounted them by hand - six variables and a long
+# command line - and 29 passed. This is that command, so the next reading is one line and
+# has the same shape: it prints what it mounted, what it ran, and what it could not reach.
+# It touches nothing in the tree and clones into a temporary directory.
+corpus-run:
+	$(PYTHON) tools/mount_corpora.py --clone
 
 # The one operation here that cannot be shortened: a calendar answers in seconds, Bitcoin
 # in about an hour. Printing the sequence submits nothing, which is the only safe default

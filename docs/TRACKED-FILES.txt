@@ -3143,6 +3143,7 @@ tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
+tests/test_project_control_page.py
 tests/test_promote_candidate.py
 tests/test_proof_inventory_matches_the_tool.py
 tests/test_proposal_runbook.py

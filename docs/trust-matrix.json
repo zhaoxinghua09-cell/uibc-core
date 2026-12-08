@@ -66,15 +66,10 @@
     },
     {
       "blocked": false,
-      "line": "red: loop",
-      "ok": false,
+      "line": "all steps agree",
+      "ok": true,
       "ran": true,
-      "reasons": [
-        {
-          "line": "LOOP FAIL (closed=True)",
-          "step": "loop"
-        }
-      ],
+      "reasons": [],
       "steps": [
         {
           "ok": true,
@@ -93,7 +88,7 @@
           "step": "slot"
         },
         {
-          "ok": false,
+          "ok": true,
           "step": "loop"
         },
         {
@@ -208,7 +203,7 @@
   "limit": "this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0",
   "ran_count": 4,
   "schema": "uibc-trust-matrix/1",
-  "verdict": "red on 3.11",
+  "verdict": "could not judge on 3.13 (bundle on 3.13: BUNDLE BLOCKED: 01-allow, 04-tampered could not be checked here (missing library: cryptography is not installed in this interpreter; pip install -r requirements.txt); nothing was written and no verdict is claimed), green on 3 of 4 versions",
   "versions": [
     "3.10",
     "3.11",

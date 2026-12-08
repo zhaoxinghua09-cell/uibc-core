@@ -14,8 +14,6 @@ that edit is the right place to find out, not a reviewer six weeks later.
 from __future__ import annotations
 
 import importlib.util
-import json
-import tempfile
 import unittest
 from pathlib import Path
 

@@ -86,6 +86,14 @@ graft verify-node
 graft docker
 include .dockerignore
 
+# Twelfth pass, 2026-12-08. The task ledger arrived in governance/, and
+# tests/test_ledger_check.py opens governance/tasks.json to prove the shipped
+# ledger is clean. Not grafted, so the sdist carried the test and not the file it
+# reads -- the same failure class as COMPATIBILITY.md, schemas/, crosswalk/,
+# vectors/, benchmarks/, verify-node/ and docker/ above, caught by
+# sdist-self-check on this branch rather than by a user.
+graft governance
+
 # Built output and byte-code never belong in a source distribution.
 prune tools/out
 prune build

@@ -146,7 +146,7 @@ def test_the_test_matrix_lets_every_leg_report():
     assert text.count("fail-fast: false") >= 2, "only one matrix job opts out of fail-fast"
 
 
-def test_skip_leaves_the_named_writers_out_and_says_so(monkeypatch, capsys):
+def test_skip_leaves_the_named_writers_out_and_says_so(monkeypatch, capsys, tmp_path):
     """A silent skip is the failure mode: the caller must be able to read what it lost."""
     calls = []
 
@@ -160,6 +160,16 @@ def test_skip_leaves_the_named_writers_out_and_says_so(monkeypatch, capsys):
         return _Proc()
 
     monkeypatch.setattr(rebuild, "_run", fake_run)
+    # 2026-12-09: this test used to let the (fake) reference writer write into ROOT, and
+    # its empty stdout became a 0-byte docs/CHECKS-REFERENCE.md in the working tree -
+    # twice in one afternoon, with the tree then looking edited and no tool admitting it.
+    # A fake writer belongs in a fake tree.
+    monkeypatch.setattr(rebuild, "ROOT", str(tmp_path))
+    for _name, _argv, arts in rebuild.WRITERS:
+        for rel in arts:
+            path = tmp_path / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("seed\n", encoding="utf-8")
     assert rebuild.rebuild(("rerun", "stamp")) == 0
     names = [w[0] for w in rebuild.WRITERS]
     out = capsys.readouterr().out

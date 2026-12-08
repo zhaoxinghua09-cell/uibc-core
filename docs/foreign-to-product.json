@@ -554,7 +554,7 @@
       "kind": "outsider_loop",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 120
     },
     {
@@ -572,7 +572,7 @@
       "kind": "bundle_binding",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 121
     },
     {
@@ -686,7 +686,7 @@
       "kind": "challenge_ledger",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 125
     },
     {
@@ -704,7 +704,7 @@
       "kind": "challenge_timing",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 126
     },
     {
@@ -722,7 +722,7 @@
       "kind": "arrival",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 127
     },
     {
@@ -758,7 +758,7 @@
       "kind": "arrival_count",
       "landed_in_product": false,
       "reading": "docs/outsider-loop.json",
-      "reading_sha256": "ab4a40e58197044db048b84c8500ba42c71f3a91d375b0b28bcf11fb4229ec66",
+      "reading_sha256": "af49f9b3905b20dc0edce37bbed5ef53d4eba88ef536d13e0df8e5e12749d86d",
       "round": 129
     },
     {
@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "1acefa7fcbc001f86e4308ec8156a47dac1295b3c0c540e2c158def364aacfc1",
+      "reading_sha256": "47da277795f7ef8911de8a9bd995711b34e08cc7e9fc37bd5f9daba4190cf687",
       "round": 132
     },
     {
@@ -852,7 +852,7 @@
       "kind": "matrix",
       "landed_in_product": false,
       "reading": "docs/trust-matrix.json",
-      "reading_sha256": "d0506a93fd30fe3eb7fcf13910f985b2b543aa0252e53655308bf69d062e9d93",
+      "reading_sha256": "0e2cd1c821976f013ccf37bd476792b2d7fcac82c51805bf724f848f3c4783e5",
       "round": 134
     },
     {

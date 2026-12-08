@@ -1245,6 +1245,7 @@ docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
 docs/MAIL-CHANNEL.md
+docs/MAIN-CADENCE.md
 docs/MANIFEST-EXPECT-RECONCILE.md
 docs/MANIFEST-EXPECTATION-RECONCILE.md
 docs/MANIFEST-PATH-PREFIX-RECONCILE.md
@@ -2855,6 +2856,7 @@ tests/test_bid_protocol.py
 tests/test_bid_trusted.py
 tests/test_bid_vectors.py
 tests/test_binding_note.py
+tests/test_blocked_is_not_a_verdict.py
 tests/test_bound_packet.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
@@ -3032,6 +3034,7 @@ tests/test_limits_pages_are_named.py
 tests/test_limits_pages_say_something.py
 tests/test_lint_is_in_the_entry_point.py
 tests/test_mail_channel.py
+tests/test_main_cadence_page.py
 tests/test_makefile_parses.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py

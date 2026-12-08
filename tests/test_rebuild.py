@@ -22,7 +22,10 @@ def test_the_declared_order_is_the_order():
     # Alphabetical, or "the order I happened to run them in", is how this broke.
     assert [s[0] for s in rebuild.WRITERS] == [
         "index", "reference", "standing", "trust", "matrix", "ledger",
-        "inventory", "rerun", "stamp", "board", "skips", "facts",
+        # Round 61: `volatile` renders the table two other tools read. It reads no
+        # generated document, so it sits anywhere before the final judge; declared here
+        # so that "where it runs" is a decision, not an accident of insertion.
+        "inventory", "rerun", "stamp", "board", "skips", "volatile", "facts",
     ]
 
 

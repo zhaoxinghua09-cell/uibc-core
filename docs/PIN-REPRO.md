@@ -67,3 +67,45 @@ since we recorded it", not as "you can make this file".
 It says nothing about whether the archives are *correct* — `tools/verify_corpus.py` checks
 their contents against the tree manifest, and 0.5.5 fails that for 12 of 456 cases because
 the corpus moved after it was packed. This page is only about bytes being reproducible.
+
+## The other half: a channel that makes the next pin rebuildable
+
+A measurement that ends in "zero of ten" leaves the next archive with the same hole. So the
+builder grew a path that removes the working directory from the question:
+
+```
+git archive <commit> | tar -x -C DIR
+SOURCE_DATE_EPOCH=0 python tools/build_conformance_bundle.py 0.5.10 --from-commit <commit>
+```
+
+`--from-commit <sha>` materialises that commit, builds inside it, adopts the archive, and
+writes `anchors/pins/uibc-conformance-<v>.BUILT-FROM` next to the pin: the resolved commit,
+the archive digest, and the two commands above. A pin alone still says "these bytes"; a pin
+plus a `BUILT-FROM` says "these bytes, from this tree, by this command" — which is the
+sentence an outsider can act on.
+
+It refuses two things on purpose: `--from-commit` together with `--replace` (they answer
+different questions), and a version that is already pinned with different bytes (a pin is a
+publication decision, not a build flag).
+
+**Proved 2026-12-08 on a scratch version, never published.** `9.9.9` was built with
+`--from-commit HEAD` on a throwaway branch, pinned to its own digest, and then measured:
+
+```
+pin b134bed5604b9617
+source commit 99e11c53
+rebuild rc=0  cases: 456  size: 591612  sha256: b134bed5604b96…
+RECOMPUTED: rebuilding in this commit produces the pin, byte for byte.
+```
+
+That is the first archive in this repository's history that a stranger holding one commit
+can rebuild to the byte — and it is a scratch branch, deleted afterwards, so nothing was
+published by proving the mechanism. The ten real pins are still 0/10; the difference is that
+now the next one does not have to be.
+
+## Where this runs
+
+`make pin-recompute` by hand. In CI it is a `workflow_dispatch` job (`pin-recompute`), not a
+push trigger: it materialises ten commits and rebuilds an archive in each, about ten minutes,
+and it judges published artefacts rather than this tree. It exits non-zero while any pin is
+unreproducible — a red run there is the measurement speaking, not a broken build.

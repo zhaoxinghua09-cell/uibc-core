@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,9 +44,19 @@ def parse_args(argv):
     because the version was taken from argv with no check at all.
     """
     if any(a in ("-h", "--help") for a in argv):
-        return None, False
-    positional = [a for a in argv if not a.startswith("--")]
-    unknown = [a for a in argv if a.startswith("--") and a != "--replace"]
+        return None, False, None
+    from_commit = None
+    rest = list(argv)
+    if "--from-commit" in rest:
+        i = rest.index("--from-commit")
+        if i + 1 >= len(rest):
+            raise SystemExit("--from-commit needs a commit after it\n\n%s" % USAGE)
+        from_commit = rest[i + 1]
+        rest = rest[:i] + rest[i + 2:]
+    if from_commit is not None and "--replace" in rest:
+        raise SystemExit("--from-commit and --replace answer different questions; pick one")
+    positional = [a for a in rest if not a.startswith("--")]
+    unknown = [a for a in rest if a.startswith("--") and a != "--replace"]
     if unknown:
         raise SystemExit("unknown option %s\n\n%s" % (unknown[0], USAGE))
     version = positional[0] if positional else "0.4.1"
@@ -55,7 +66,7 @@ def parse_args(argv):
         raise SystemExit(
             "'%s' is not a version. It must look like 0.4.2, and nothing is built "
             "from a value this does not validate.\n\n%s" % (version, USAGE))
-    return version, "--replace" in argv
+    return version, "--replace" in rest, from_commit
 
 
 def pin_path(version):
@@ -160,10 +171,91 @@ def write_kit_manifest(out, version):
 
 
 def main():
-    version, replace = parse_args(sys.argv[1:])
+    version, replace, from_commit = parse_args(sys.argv[1:])
     if version is None:
         print(USAGE)
         return 0
+    if from_commit:
+        return build_from_commit(version, from_commit)
+    return _build(version, replace)
+
+
+def build_from_commit(version, commit):
+    """Build only from a committed tree, and record which commit that was.
+
+    Measured 2026-12-08 (`tools/pin_recompute.py`): ten pinned archives, zero of which
+    rebuild from the commit that publishes them, because every one was packed in a
+    working directory and then carried forward. The recipe existed; the tree it ran in
+    did not, so nobody else could repeat it. This path takes the working directory out
+    of the question: the tree is `git archive <commit>`, the build runs there, and the
+    commit travels next to the pin.
+
+    It writes the archive and `anchors/pins/<archive>.BUILT-FROM`, holding the commit
+    and the kit digests. It does not write a pin: a pin is a publication decision.
+    """
+    import shutil
+    import tempfile
+    global REPO, CONF
+    real_repo = REPO
+    tmp = tempfile.mkdtemp(prefix="uibc-fromcommit-")
+    try:
+        tar = subprocess.run(["git", "archive", "--format=tar", commit],
+                             cwd=real_repo, capture_output=True)
+        if tar.returncode != 0:
+            raise SystemExit("git archive failed for %s: %s"
+                             % (commit, tar.stderr.decode("utf-8", "replace").strip()))
+        extract = subprocess.run(["tar", "-x", "-C", tmp], input=tar.stdout, capture_output=True)
+        if extract.returncode != 0:
+            raise SystemExit("tar failed: %s" % extract.stderr.decode("utf-8", "replace"))
+        REPO, CONF = tmp, os.path.join(tmp, "conformance")
+        rc = _build(version, replace=False)
+        if rc != 0:
+            print("nothing was adopted: the build in %s returned %d" % (commit[:8], rc))
+            return rc
+        built = os.path.join(tmp, "conformance", "uibc-conformance-%s.zip" % version)
+        if not os.path.isfile(built):
+            print("the build wrote no archive; nothing to adopt")
+            return 3
+        REPO, CONF = real_repo, os.path.join(real_repo, "conformance")
+        target = os.path.join(CONF, "uibc-conformance-%s.zip" % version)
+        digest = hashlib.sha256(read(built)).hexdigest()
+        pinned = os.path.isfile(pin_path(version))
+        if os.path.isfile(target):
+            old = hashlib.sha256(read(target)).hexdigest()
+            if old != digest and pinned:
+                print("refused: %s is pinned and the build from %s has different bytes"
+                      % (target, commit[:8]))
+                print("  on disk %s" % old)
+                print("  this run %s" % digest)
+                return 3
+        shutil.copyfile(built, target)
+        write_kit_manifest(target, version)
+        sidecar = os.path.join(REPO, "anchors", "pins",
+                               "uibc-conformance-%s.BUILT-FROM" % version)
+        with open(sidecar, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# Which commit this archive was built from, and how to repeat it.\n")
+            fh.write("commit %s\n" % _resolve(commit, real_repo))
+            fh.write("archive uibc-conformance-%s.zip\n" % version)
+            fh.write("sha256 %s\n" % digest)
+            fh.write("build  git archive %s | tar -x -C DIR && (cd DIR && "
+                     "SOURCE_DATE_EPOCH=0 python tools/build_conformance_bundle.py %s)\n"
+                     % (commit[:12], version))
+        print("adopted %s from %s (%s)" % (target, commit[:8], digest))
+        print("wrote %s" % sidecar)
+        return 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _resolve(commit, repo):
+    r = subprocess.run(["git", "rev-parse", "--verify", "%s^{commit}" % commit],
+                       cwd=repo, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else commit
+
+
+def _build(version, replace=False):
+    if True:
+        pass
     out = os.path.join(CONF, "uibc-conformance-%s.zip" % version)
     manifest_raw = read(os.path.join(CONF, "manifest.json"))
     manifest = json.loads(manifest_raw.decode("utf-8"))

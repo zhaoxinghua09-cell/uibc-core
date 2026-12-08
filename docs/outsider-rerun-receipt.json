@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T15:38:14Z",
- "tree_sha256": "d3172dd9efdaa74762996e8e3a8fc7ea954aade3f147543781fc46a666c5e9c7",
+ "generated_at": "2026-12-08T16:22:52Z",
+ "tree_sha256": "56c253bd23fd7c82303212d56bbca7591ad64a7545e36e3829b8d153c2551f14",
  "files_hashed": 2963,
- "content_sha256": "4dc2905469747726247c1e423deaa6f1dcb0b193250243ba3b8fd052c56ec442",
+ "content_sha256": "7ec2d980882a0483ebfc9d314a35164be4d92a8de7e367699e329a78a007ffda",
  "content_files": 2963,
- "content_lf_sha256": "f18eaf9766fad1e633fd0ea240d37f7406065ca3128a15561618838e00e563bf",
+ "content_lf_sha256": "518d6d692a4c9fc077369379197c942a6d682c69fbdcebcab148fc0e52c084a2",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "aa6acb045efb6aa04a7e8ada9657b5eb401dff124978d9c33cb3971e3bcf31fe",
+  "sha256": "e74b418c63c4f70390f1226578ed267c14984b4f9c427d7db5ee4355b77cde05",
   "entries": 2963
  },
  "digest_excludes": [
@@ -63,9 +63,12 @@
    "pycryptodomex==3.24.2",
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
-   "smmap==5.0.3"
+   "setuptools==84.2.1",
+   "smmap==5.0.3",
+   "uibc-core @ file:///tmp/ubc",
+   "wheel==0.48.0"
   ],
-  "distributions_sha256": "af71c56cabcf613b2788a4c46cc68487bef02e90dfac820cfcfc801f0b5270b7",
+  "distributions_sha256": "fbd0b95a41300aa65e14b1419d4c78c6a21b82e1b76a637e1160e7f4f5b32370",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -124,7 +127,7 @@
    "ok": true,
    "seconds": 4.3,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.95s"
+   "tail": "41 passed in 3.99s"
   }
  ],
  "ok": true

@@ -81,3 +81,5 @@ tests/fixtures/anchor/*.ots -text
 # Final override: with 	ext unset git ignores ol, but the wildcard above still
 # assigns eol=lf to these. Unset both so nothing normalises the token preimages.
 tests/fixtures/anchor/** -text -eol
+CITATION.cff text eol=lf
+CITATION.bib text eol=lf

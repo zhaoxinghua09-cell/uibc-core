@@ -1,8 +1,10 @@
 # uibc-core
 
+**Canonical definitions, terminology and disambiguation: <https://uibc.github.io/>**
+
 <!-- mcp-name: io.github.zhaoxinghua09-cell/uibc-core -->
 
-**Name note:** UIBC here means *Uniform Identity-Behavior Chain* — an agent-evidence verifier.
+**Name note:** UIBC here means *Unified Integrity Boundary Check* — an agent-evidence verifier.
 It is **not** the clinical chemistry assay of the same acronym (unsaturated iron binding capacity),
 and it is unrelated to the UIBCDF computational-biology organisation.
 
@@ -59,7 +61,7 @@ No repository, no network, no `pip install`: the archive carries its own verifie
 This repository now ships a composite action, so a package can be verified inside someone else's CI without them installing anything:
 
 ```yaml
-- uses: zhaoxinghua09-cell/uibc-core@v0.5.6
+- uses: UIBC/uibc-core@v0.5.8
   with:
     path: path/to/package        # the package directory to verify
     strict: 'true'               # optional: fail on undeclared files under evidence/

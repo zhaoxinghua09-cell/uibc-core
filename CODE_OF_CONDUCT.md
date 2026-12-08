@@ -39,7 +39,7 @@ when an individual is representing the project in public.
 
 ## Enforcement
 
-Report unacceptable behaviour to **zhaoxinghua09@gmail.com**.
+Report unacceptable behaviour privately: open the repository **Security** tab → *Report a vulnerability* and mark the report as a conduct report in its title. That form is private and reaches the maintainer directly.
 
 Reports are handled by the maintainer. Responses will be proportionate:
 a private clarification, a formal warning, temporary suspension, or a permanent

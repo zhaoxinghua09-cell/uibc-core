@@ -2248,6 +2248,7 @@ tests/test_neutral_anchor.py
 tests/test_newest_release_is_the_one_checked.py
 tests/test_nightly_covers_the_documents.py
 tests/test_nostr_anchor.py
+tests/test_offline_verify.py
 tests/test_oracle.py
 tests/test_oracle_case_directory_reconcile.py
 tests/test_oracle_expected_reconcile.py

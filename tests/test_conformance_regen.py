@@ -34,11 +34,15 @@ import conformance_regen_report as crr  # noqa: E402
 
 # Both platforms, one head, one ruler. sys.platform keys: platform.system().lower()
 # says "windows", which is no key at all - that cost one failed run to find out.
-# Raised 6 -> 11 and 170 -> 175 in the commit that let the sealer write the v1.2
-# index digest: the same five artefacts gain checkpoint_head and
-# evidence_index_digest on both platforms, and both rows were re-taken at 1e99f788
-# with the ruler above rather than derived by adding five to the old pair.
-EXPECTED = {"win32": 11, "linux": 175}
+# 6 -> 11 and 170 -> 175 when the sealer learned to write the v1.2 index digest;
+# then 11/175 -> 0/0 on 2026-12-08, because the merge with main re-emitted the corpus
+# from the tool: a stale set is now a fresh one, and the number the tool reports for a
+# tree in sync is zero. Both rows were re-taken (linux on the build host, win32 on the
+# credential host) at head 13453bba rather than inferred from the old pair. The pin
+# going to zero is not the pin being softened: a nonzero number here now means the
+# committed suite disagrees with the generator, which is the failure this file exists
+# to make loud - it just used to be the normal state, and no longer is.
+EXPECTED = {"win32": 0, "linux": 0}
 
 
 def test_the_committed_report_adds_up():
@@ -46,6 +50,9 @@ def test_the_committed_report_adds_up():
     assert d["changed_files"] == len(d["changed_paths"])
     assert d["changed_files"] == d["newline_only_files"] + d["content_files"]
     assert d["generator"] == "tools/export_conformance.py"
+    # Taken with --twice: two copies run, the second agreeing with the first. It is True
+    # even when nothing changed, because "both copies changed nothing identically" is a
+    # measurement, not a default - the tool leaves it None only when --twice is absent.
     assert d["deterministic_two_runs"] is True
 
 
@@ -63,10 +70,21 @@ def test_the_report_names_its_ruler():
     assert d["platform"] in EXPECTED
 
 
-def test_the_report_names_what_moved_in_the_schema():
+def test_the_report_names_what_moved_or_says_nothing_moved():
+    """The report's field table has to describe the run that produced it.
+
+    Until 2026-12-08 this asserted that `format_version` and `min_verifier_version`
+    were in it - the 0.5.0 manifests gaining format v2 was the gap. The gap is closed
+    by re-emitting, so the same test now holds the other direction: when the tool
+    reports nothing rewritten, it must report no fields either. A table that lists
+    fields while claiming zero changed files would be the two halves disagreeing.
+    """
     d = json.loads(REPORT.read_text(encoding="utf-8"))
-    assert "format_version" in d["changed_fields"], "the 0.5.0 manifests gaining format_version 2 is the gap"
-    assert "min_verifier_version" in d["changed_fields"]
+    if d["changed_files"] == 0:
+        assert not d["changed_fields"], d["changed_fields"]
+    else:
+        assert "format_version" in d["changed_fields"]
+        assert "min_verifier_version" in d["changed_fields"]
 
 
 def test_the_index_output_is_not_counted_as_generator_drift():

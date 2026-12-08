@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T22:59:56Z",
- "tree_sha256": "771855984ff6b6ab13e546bd30f14ae7ec1513278e07e3aade1a7c872694d67a",
+ "generated_at": "2026-12-08T23:02:51Z",
+ "tree_sha256": "6a2757ab25e1c5f998661ca7ce30caad2524bc7be1a1d859e1145dd646c2943a",
  "files_hashed": 2985,
- "content_sha256": "62a1b75f54f304fdf6db2b9a6a1a4e6ddc2544474231dbee0711994220b37067",
+ "content_sha256": "1312a8c47fe51e1bb886af82b3b78261a9b134c14a550af259cbe7f998f6ed18",
  "content_files": 2985,
- "content_lf_sha256": "71f98113439546b6bf2f11a99bbb080f89c5f6d2ed3817f0e90377f38122717f",
+ "content_lf_sha256": "e5a91c87b8f545551891f33b04ada803cb10dedc4e20c38a0753feed4f987ec8",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "61ecc2547bf85a86c5827fd758b718fb18a83213954e85d8e78b6e122a85550a",
+  "sha256": "c0383d6e50eb7cd1fd8a3757f31302a0faf94ff855e4c6dc455adc096731c68d",
   "entries": 2985
  },
  "digest_excludes": [
@@ -89,7 +89,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.7,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -104,7 +104,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 1.0,
    "stdout_sha256": "c708a39138628d8c76c99883efa12d71c20cf001e99171d2ed29d40f18a469a2",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -118,7 +118,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.3,
+   "seconds": 0.4,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -132,9 +132,9 @@
    ],
    "missing": [],
    "ok": false,
-   "seconds": 5.9,
-   "stdout_sha256": "3ecdb9c824ff62a6fd9e499cc33507a29182efe41f81e964c8ca2b1e00d69586",
-   "tail": "1 failed, 40 passed in 5.27s"
+   "seconds": 7.8,
+   "stdout_sha256": "4d6b25904faee8cbc2f74cd84c87abb9435462cf005aa8058ad9369724f644e4",
+   "tail": "1 failed, 40 passed in 6.87s"
   }
  ],
  "ok": false

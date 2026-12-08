@@ -233,6 +233,53 @@ def debt(as_json=False):
     return 0 if not unclaimed else 1
 
 
+CAND = os.path.join("anchors", "candidates")
+
+
+def candidates(as_json=False):
+    """Re-derive every claim in `anchors/candidates/`, one commit and one build each.
+
+    A candidate is a claim without bytes: "commit X rebuilds to digest D". Nobody agreed to
+    release anything to write one, so this is the first rebuildable record in this repository
+    that did not require a publication decision. Verifying it costs a build per candidate.
+    """
+    import json as _json
+    base = os.path.join(REPO, CAND)
+    if not os.path.isdir(base):
+        print("no candidates: nothing claimed, nothing to verify")
+        return 2
+    rows = []
+    for name in sorted(os.listdir(base)):
+        if not name.endswith(".candidate.json"):
+            continue
+        with open(os.path.join(base, name), encoding="utf-8") as fh:
+            doc = _json.load(fh)
+        if "not a release" not in doc.get("label", ""):
+            rows.append({"file": name, "verdict": "UNLABELLED"})
+            continue
+        tmp = tempfile.mkdtemp(prefix="uibc-cand-")
+        try:
+            materialise(doc["commit"], tmp)
+            r = rebuild_in(tmp, doc["version"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        verdict = "RECOMPUTED" if r["built"] == doc["sha256"] else (
+            "NO BYTES" if r["built"] is None else "DIFFERS")
+        rows.append({"file": name, "version": doc["version"], "commit": doc["commit"],
+                     "claimed": doc["sha256"], "rebuild": r["built"], "verdict": verdict})
+    if as_json:
+        print(_json.dumps({"candidates": rows}, indent=1))
+    else:
+        print("%-10s %-18s %-10s %s" % ("version", "verdict", "claimed", "rebuild"))
+        for r in rows:
+            print("%-10s %-18s %-10s %s" % (r.get("version", "-"), r["verdict"],
+                                            (r.get("claimed") or "-")[:16],
+                                            (r.get("rebuild") or "-")[:16]))
+        ok = sum(1 for r in rows if r["verdict"] == "RECOMPUTED")
+        print("%d of %d candidate(s) rebuild from the commit they name." % (ok, len(rows)))
+    return 0 if rows and all(r["verdict"] == "RECOMPUTED" for r in rows) else 1
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     global REPO
@@ -249,6 +296,8 @@ def main(argv=None):
         return sweep(as_json)
     if version == "--debt":
         return debt(as_json)
+    if version == "--candidates":
+        return candidates(as_json)
     pin = read_pin(version)
     if pin is None:
         print("no pin for %s (%s) - nothing to recompute" % (version, pin_file(version)))

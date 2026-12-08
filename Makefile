@@ -225,3 +225,8 @@ pin-recompute:
 pin-debt:
 	$(PYTHON) tools/pin_recompute.py --debt
 
+# Re-derive every candidate claim (one build each). Cheap enough to keep next to the
+# measurement, and the only rebuildable thing in this repository that needed no release.
+pin-candidates:
+	$(PYTHON) tools/pin_recompute.py --candidates
+

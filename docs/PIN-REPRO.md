@@ -130,3 +130,20 @@ While writing it, the sweep turned out to have been printing `-` in the rebuild 
 every row, from a line that read `os.path.getsize(...) if False else None`: the size was
 measured after the temporary tree had already been deleted, so it was never measured at all.
 The column now carries the real 589,967 and the sha `27cb8826…` for all ten.
+
+## A rebuildable record that needed no release decision
+
+Cutting a new version to exercise the from-commit channel is a publication, and a
+publication is somebody's decision. `anchors/candidates/` is the way out: one small file per
+version that claims *this commit rebuilds to this digest, by this command* and says in its own
+`label` that it is not a release. No archive lands in `conformance/`, no pin is written.
+
+```
+python tools/build_candidate.py 0.5.10 --from-commit <commit>   # writes the claim
+python tools/pin_recompute.py --candidates                      # re-derives it, one build
+```
+
+Measured 2026-12-08: `0.5.10` claimed from `aa993f46` -> 591,612 bytes, 456 cases,
+`b134bed5…`; `--candidates` reads **1 of 1 candidate(s) rebuild from the commit they name.**
+That is the first rebuildable record in this repository, and the first time the answer did not
+depend on anyone agreeing to ship something. The ten pins above are still 0/10.

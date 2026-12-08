@@ -1,0 +1,10 @@
+{
+ "version": "0.5.10",
+ "label": "candidate, not a release: no archive is published under this version",
+ "commit": "aa993f469d226699c8b0bed3d0e78d173fc9f433",
+ "sha256": "b134bed5604b9617258488167dbd919ff1c43a852e69fdd6d89790379538a4b1",
+ "bytes": 591612,
+ "cases": 456,
+ "build": "git archive aa993f469d22 | tar -x -C DIR && (cd DIR && SOURCE_DATE_EPOCH=0 python tools/build_conformance_bundle.py 0.5.10)",
+ "verify": "python tools/pin_recompute.py --candidates"
+}

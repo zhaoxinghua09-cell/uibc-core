@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.zhaoxinghua09-cell/uibc-core -->
 
-**Name note:** UIBC here means *Uniform Identity-Behavior Chain* — an agent-evidence verifier.
+**Name note:** UIBC here means *Unified Integrity Boundary Check* — an agent-evidence verifier.
 It is **not** the clinical chemistry assay of the same acronym (unsaturated iron binding capacity),
 and it is unrelated to the UIBCDF computational-biology organisation.
 

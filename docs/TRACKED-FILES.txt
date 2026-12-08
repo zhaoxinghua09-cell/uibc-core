@@ -1164,6 +1164,7 @@ docs/CONTROLS.md
 docs/CORPUS-CASE-DIRECTORY-RECONCILE.md
 docs/CORPUS-DISCIPLINE.md
 docs/CORPUS-METAMORPHIC.md
+docs/CORPUS-REACH.md
 docs/CORPUS-REPLAYABILITY-SAME-RULER.svg
 docs/COVERAGE-LEDGER.md
 docs/COVERAGE-LIST-NORMALIZE.md
@@ -2912,6 +2913,7 @@ tests/test_controls_are_real.py
 tests/test_corpus_case_directory_reconcile.py
 tests/test_corpus_erm.py
 tests/test_corpus_metamorphic.py
+tests/test_corpus_reach.py
 tests/test_corpus_snapshots.py
 tests/test_cose_min.py
 tests/test_coverage_audit.py

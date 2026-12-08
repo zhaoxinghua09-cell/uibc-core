@@ -3199,6 +3199,7 @@ tests/test_same_ruler_svg.py
 tests/test_scitt_cose.py
 tests/test_scitt_cose_emit.py
 tests/test_scitt_crosswalk.py
+tests/test_sdist_blindspots.py
 tests/test_sdist_commands_agree.py
 tests/test_seal_own_artifact.py
 tests/test_seal_v03.py
@@ -3693,6 +3694,7 @@ tools/run_release_gate.py
 tools/run_thresholds.py
 tools/run_tlog_inclusion.py
 tools/score_candidate.py
+tools/sdist_blindspot.py
 tools/seal_own_artifact.py
 tools/sep2828_carriage.py
 tools/serve_verify.py

@@ -1090,6 +1090,7 @@ docs/ACCOUNT-GATE.md
 docs/ACPS-SPEC-IN-HAND.md
 docs/ACPS-SPEC-MAP.md
 docs/ADDRESS-DERIVATION.md
+docs/ADOPTION-FUNNEL.md
 docs/ADOPTION-MEASUREMENT.md
 docs/AER1-CROSSWALK-RESULT.md
 docs/AER1-EMIT-RESULT.md
@@ -1951,6 +1952,7 @@ fixtures/tampered.uibc/manifest.json
 fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
+governance/adoption.json
 governance/tasks.json
 icon.svg
 independent_verifier/CHECK-MAP.md
@@ -2039,6 +2041,7 @@ tests/test_acps_spec_conformance.py
 tests/test_actor_attribution.py
 tests/test_admit_package.py
 tests/test_adoption.py
+tests/test_adoption_report.py
 tests/test_adoption_state.py
 tests/test_aee_rail.py
 tests/test_aep_conversion.py
@@ -2171,6 +2174,7 @@ tests/test_delegation_chain.py
 tests/test_delegation_chain_corpus.py
 tests/test_delegator_right.py
 tests/test_delegator_right_corpus.py
+tests/test_demo_artefacts.py
 tests/test_diagnostics_compare.py
 tests/test_did.py
 tests/test_did_bid.py
@@ -2430,6 +2434,7 @@ timestamps/uibc-core-0.2.1.zip.sha256
 tools/_mini_cose.py
 tools/accel_benchmark.py
 tools/admit_package.py
+tools/adoption_report.py
 tools/aep_to_uibc.py
 tools/aer1-verify/README.md
 tools/aer1-verify/aer1_chain.py

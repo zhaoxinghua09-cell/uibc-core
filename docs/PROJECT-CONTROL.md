@@ -1,6 +1,6 @@
 # 全生态项目总控：任务台账与验收门
 
-> 执行令八落地页。一句话：**台账有了、校验器有了、日/周报能生成了；台账自己的读数是 34 项任务、17 项证据就绪、0 项验收通过、12 项 P0 未结。**
+> 执行令八落地页。一句话：**台账有了、校验器有了、日/周报能生成了；台账自己的读数是 36 项任务、19 项证据就绪、0 项验收通过、13 项 P0 未结。**
 >
 > 那三个 0 不是失败，是这套系统第一次把"完成到什么程度"变成可查的数字。
 
@@ -33,28 +33,30 @@ python tools/weekly_report.py --since 2026-12-01 --until 2026-12-08
 ## 二、台账的第一次读数（2026-12-08）
 
 ```
-LEDGER  34 tasks across 12 modules
+LEDGER  36 tasks across 12 modules
 
-status     BACKLOG=1  READY=5  IN_PROGRESS=1  BLOCKED=10  IN_REVIEW=0  VERIFIED=17  ACCEPTED=0  REJECTED=0
-priority   P0=12  P1=17  P2=5  P3=0
+status     BACKLOG=1  READY=5  IN_PROGRESS=1  BLOCKED=10  IN_REVIEW=0  VERIFIED=19  ACCEPTED=0  REJECTED=0
+priority   P0=13  P1=18  P2=5  P3=0
 
-evidence   local=42 external=6 pending=1 missing=0
-open P0    12  AITB-003, BENCH-001, CORE-001, CORE-003, CORE-006, CORE-007, CORE-008,
-               CORE-009, CORE-010, ECO-002, EVAL-001, SEC-001
+evidence   local=46 external=6 pending=1 missing=0
+open P0    13  AITB-003, BENCH-001, CORE-001, CORE-003, CORE-006, CORE-007, CORE-008,
+               CORE-009, CORE-010, ECO-002, ECO-004, EVAL-001, SEC-001
 awaiting approval  CORE-007, CORE-009, ECO-002
-no reviewer        34 of 34
+no reviewer        36 of 36
 modules with no task  MED, SYNO
 
 VIOLATIONS: 0
 ```
 
+（首读是 34 项 / 17 VERIFIED；执行令九的 `ECO-004`、`ECO-005` 并入后为上面这组数，`ECO-004` 自己是一条 P0。）
+
 四件事值得单独说：
 
-**1. `ACCEPTED` 是 0，这条是真的。** 按 §3，`VERIFIED` 只说明证据到位，`ACCEPTED` 要有负责人以外的人签。这个项目目前只有一个人，所以 17 项停在 `VERIFIED`，一项也没有被验收。上一轮六问判定器 Q5 的 FAIL 是同一件事的另一个面。**把 0 写成 0，比把 17 写成 17 已验收要难**，因为前者看起来像没干活。
+**1. `ACCEPTED` 是 0，这条是真的。** 按 §3，`VERIFIED` 只说明证据到位，`ACCEPTED` 要有负责人以外的人签。这个项目目前只有一个人，所以 19 项停在 `VERIFIED`，一项也没有被验收。上一轮六问判定器 Q5 的 FAIL 是同一件事的另一个面。**把 0 写成 0，比把 19 写成 19 已验收要难**，因为前者看起来像没干活。
 
-**2. 34 项里 34 项没有复核人。** 不是忘了填，是没有第二个人可填。台账把这件事变成了一个每天都会出现的数字，而不是一段"未来将引入外部复核"的文字。
+**2. 36 项里 36 项没有复核人。** 不是忘了填，是没有第二个人可填。台账把这件事变成了一个每天都会出现的数字，而不是一段"未来将引入外部复核"的文字。
 
-**3. 12 项 P0 未结。** 按 §4，这 12 项不解决，就不该用新功能冲淡。`--gate` 现在必然退出 1，这是设计意图，不是待修的 bug。
+**3. 13 项 P0 未结。** 按 §4，这 13 项不解决，就不该用新功能冲淡。`--gate` 现在必然退出 1，这是设计意图，不是待修的 bug。
 
 **4. 6 个外部证据、1 个 pending。** 外部仓库的证据标 `external:`，本机核不了，所以它们永远不足以让一项任务变成 `VERIFIED`（L9）。这一条是为了挡住"引用了别人仓库的 README 就算有证据"。
 
@@ -148,7 +150,7 @@ CI 一节没有 `--checks` 时打印`未取`，不假设为绿；这正是 §6 �
 
 ## 十、本次实跑与"未做"
 
-实跑：`ledger_check.py` 34 项 0 违规；`weekly_report.py` 生成上表；新增 32 项用例通过；全量 `pytest` 结果见 PR 正文。
+实跑：`ledger_check.py` 36 项 0 违规；`weekly_report.py` 生成上表；新增 32 项用例通过；全量 `pytest` 结果见 PR 正文。
 
 未做，且不打算用文字补：
 

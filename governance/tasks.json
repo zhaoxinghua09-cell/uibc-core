@@ -525,6 +525,36 @@
       "status": "READY",
       "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
       "risk": "目前没有一个可称为采用的案例"
+    },
+    {
+      "task_id": "ECO-004",
+      "module": "ECO",
+      "task": "五分钟入口实测：新 venv 从 PyPI 走完 Quick Start，并修掉走不通的地方",
+      "priority": "P0",
+      "owner": "Xinghua Zhao",
+      "reviewer": "UNASSIGNED",
+      "dependency": [],
+      "baseline_sha": "f8328cb7",
+      "acceptance": "新 venv 里只照 Quick Start 走，三步各自的退出码与预期一致；不一致处修掉或写明原因",
+      "evidence": ["docs/ADOPTION-FUNNEL.md", "tests/test_demo_artefacts.py"],
+      "status": "VERIFIED",
+      "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
+      "risk": "PyPI 上的 0.5.8 仍是旧行为，陌生人装到的那份要等一次发布才修好"
+    },
+    {
+      "task_id": "ECO-005",
+      "module": "ECO",
+      "task": "采用指标按七级记账，禁止下载量顶替采用",
+      "priority": "P1",
+      "owner": "Xinghua Zhao",
+      "reviewer": "UNASSIGNED",
+      "dependency": [],
+      "baseline_sha": "f8328cb7",
+      "acceptance": "11 项指标各有数值、深度与依据；只有公开指标支撑的不得越过下载层",
+      "evidence": ["governance/adoption.json", "tools/adoption_report.py"],
+      "status": "VERIFIED",
+      "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
+      "risk": "试用及以上的指标为 0，这一层没有任何数"
     }
   ]
 }

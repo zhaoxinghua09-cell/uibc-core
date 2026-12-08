@@ -39,12 +39,20 @@ It builds a package, registers an agent, adds evidence, seals it with Ed25519, v
 
 ## 3. Verify something yourself
 
-The demo prints the package path. Then:
+The demo leaves three directories side by side under one temporary parent, and prints all three with the verdict each one should produce. From that block, copy the command as printed:
 
 ```bash
-python -m uibc_core.cli verify <demo-package-dir>                  # no key needed
-python -m uibc_core.cli verify <demo-package-dir>/forged --pubkey <demo-dir>/owner.key.pub
+# PASS - the pristine package, no key needed
+python -m uibc_core.cli verify <parent>/demo
+
+# FAIL - a line was appended behind the owner's back
+python -m uibc_core.cli verify <parent>/tampered
+
+# FAIL - key substitution, caught only because the owner's .pub is pinned
+python -m uibc_core.cli verify <parent>/forged --pubkey <parent>/owner.key.pub
 ```
+
+`tampered/` and `forged/` are **siblings** of `demo/`, not children of it — `<demo-package-dir>/forged` does not exist, and until 2026-12-08 this page told readers to look there.
 
 Exit code 0 = PASS. Non-zero = FAIL or INCONCLUSIVE — read the report, do not read the exit code alone.
 
@@ -108,12 +116,20 @@ python -m uibc_core.cli demo
 
 ## 3. 自己验一次
 
-Demo 会打印包路径：
+Demo 会在同一个临时父目录下留三个目录，并把三个命令连同各自应有的判定一起打印出来。照抄那段输出即可：
 
 ```bash
-python -m uibc_core.cli verify <demo 包目录>
-python -m uibc_core.cli verify <demo 包目录>/forged --pubkey <demo 目录>/owner.key.pub
+# PASS —— 原始包，不需要钥匙
+python -m uibc_core.cli verify <父目录>/demo
+
+# FAIL —— 有人在背后往证据里加了一行
+python -m uibc_core.cli verify <父目录>/tampered
+
+# FAIL —— 换钥匙，只有在钉住 owner.key.pub 时才抓得住
+python -m uibc_core.cli verify <父目录>/forged --pubkey <父目录>/owner.key.pub
 ```
+
+`tampered/` 与 `forged/` 是 `demo/` 的**同级目录**，不是它的子目录——`<demo 包目录>/forged` 不存在；2026-12-08 之前这一页让读者去那里找。
 
 退出码 0 = PASS；非 0 = FAIL 或 INCONCLUSIVE——**要看报告，不要只看退出码**。
 

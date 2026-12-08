@@ -2083,6 +2083,7 @@ tests/test_bid_trusted.py
 tests/test_bid_vectors.py
 tests/test_binding_note.py
 tests/test_bound_packet.py
+tests/test_branch_policy.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
@@ -2525,6 +2526,7 @@ tools/build_zipapp.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py
+tools/check_branch_policy.py
 tools/check_channel.py
 tools/check_citation_scope.py
 tools/check_citations.py

@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-07T21:35:11Z",
- "tree_sha256": "71f1bb6f360c6861bde29186e87940e591fb828dcaf4d738f6ac01538791a2b4",
- "files_hashed": 2914,
- "content_sha256": "e6dfcd572be6bab44126e140a518a0402ee8a479dea8463889173d26421ae65c",
- "content_files": 2914,
- "content_lf_sha256": "398aed0fa9405cd9051e58c3df2842759c15002d2f91770956c00e9fd107d77a",
+ "generated_at": "2026-12-08T00:47:21Z",
+ "tree_sha256": "1ecbe7435526b25d58031001bac6578b8f6dc32f3474dd6a08300f2d8162f8aa",
+ "files_hashed": 2917,
+ "content_sha256": "220582899ec08270aee44804e14dd5d85053f0070b6ec799ba95a906f04eccee",
+ "content_files": 2917,
+ "content_lf_sha256": "f7bc2d2bbe2c5ececf3f9597921b62ea43e87ba3c1dfed314e2d2952a2f9d2fd",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "b2fd961305290d940f1e0b3d33fe6590e6c6c75335ba81e04b16d13d1563b113",
-  "entries": 2914
+  "sha256": "a77cb9fcb065f72a0debe2b447270dfddbad45edfce189ca94b4a33905cce381",
+  "entries": 2917
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -61,9 +61,10 @@
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
    "securesystemslib==1.6.0",
-   "smmap==5.0.3"
+   "smmap==5.0.3",
+   "z3-solver==5.4.1.0"
   ],
-  "distributions_sha256": "ddf63d0bfb972ebc68f375a177aa8cd70eb37eb4f03969193563ae925ae9b09a",
+  "distributions_sha256": "9712ada42f4c26b136ad3ca4b4a840a548378d51aa8a96f28854300b32ada055",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -92,7 +93,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -120,9 +121,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.8,
+   "seconds": 1.6,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.52s"
+   "tail": "41 passed in 1.35s"
   }
  ],
  "ok": true

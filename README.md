@@ -350,9 +350,14 @@ uibc evidence demo.uibc --type ACTION --file report.txt --note "agent action log
 uibc submit demo.uibc --key owner.key
 
 # 6. 验证（门禁）：exit 0 = PASS
-uibc verify demo.uibc --key owner.key   # 严格模式：伪造/换钥包在 S6 被拦
-uibc verify demo.uibc                   # 开放模式：仅完整性检查
+uibc verify demo.uibc --key owner.key   # 严格模式：伪造/换钥包在 S6 被拦。exit 0
+uibc verify demo.uibc                   # 开放模式：不提供密钥，S6 无法判定
+                                        # -> result INCONCLUSIVE，exit 1，这是正确结果不是故障
 ```
+
+**第 6 行的两种退出码都要认。** 开放模式不拿钥匙，就只能算完整性，不能算封签；`submit` 写的是 HMAC 封签，对称密钥不给就没法判，所以它会如实输出 `"result": "INCONCLUSIVE"`、`S6 ... HMAC seal present but no verification key provided`，并以 **exit 1** 结束。`exit 1` 在这里的含义是"没查完"，不是"包坏了"——这个包同一时刻用 `--key` 跑是 exit 0。要让陌生人在没有你的私钥时也能判封签，用 Ed25519 并把公钥发出去（`uibc keygen` 出的 `.pub` 就是给这个用的，`uibc verify <pkg> --pubkey owner.key.pub`）；`python -m uibc_core.cli demo` 的第 8 步演示的正是这条：换了钥的包在钉住公钥时被判 FAIL。
+
+（2026-12-08 在 Windows 10 / Python 3.13.16 / PyPI `uibc-core==0.5.8` 上照上面逐行跑过：venv 7.1s，`pip install` 2.6s，六步合计 4.7s；第 6 行第一条 exit 0，第二条 exit 1 且原因如上。）
 
 ## 运行测试（外人复现三件套）
 

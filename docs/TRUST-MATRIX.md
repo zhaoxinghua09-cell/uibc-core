@@ -8,15 +8,16 @@ A green chain on one Python is a statement about one Python. This runs `tools/tr
 | arrivals | ok | ok | ok | blocked |
 | third_clock | ok | ok | ok | blocked |
 | slot | ok | ok | ok | blocked |
-| loop | ok | ok | ok | blocked |
+| loop | ok | RED | ok | blocked |
 | formula | ok | ok | ok | blocked |
 | channels | ok | ok | ok | blocked |
 | standing | ok | ok | ok | blocked |
 
-Verdict: **could not judge on 3.13 (bundle on 3.13: BUNDLE BLOCKED: 01-allow, 04-tampered could not be checked here (missing library: cryptography is not installed in this interpreter; pip install -r requirements.txt); nothing was written and no verdict is claimed), green on 3 of 4 versions**.
+Verdict: **red on 3.11**.
 
 Why a column is not green - each line is the step's own sentence:
 
+- Python 3.11, step `loop`: LOOP FAIL (closed=True)
 - Python 3.13, step `bundle`: BUNDLE BLOCKED: 01-allow, 04-tampered could not be checked here (missing library: cryptography is not installed in this interpreter; pip install -r requirements.txt); nothing was written and no verdict is claimed
 - Python 3.13, step `loop`: LOOP BLOCKED: 01-allow, 04-tampered could not be read here (missing library); the loop is neither closed nor broken on this interpreter
 

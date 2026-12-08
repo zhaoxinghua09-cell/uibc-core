@@ -81,6 +81,15 @@ graft verify-node
 graft docker
 include .dockerignore
 
+# Eleventh pass, 2026-12-08 (page version gate). `tools/version_gate.py` now reads
+# the version a page claims, so COMPATIBILITY.md stopped being a file only a browser
+# sees. It was never shipped, so in an sdist the gate's page is missing -- and a
+# gate that reports a missing page as a failure, which is the only way it can be
+# trusted, would fail every install. `sdist-self-check` said so on #776. Same
+# failure class as schemas/, crosswalk/, vectors/, benchmarks/, verify-node/ and
+# docker/ above: the test was shipped, the file it opens was not.
+include COMPATIBILITY.md
+
 # Built output and byte-code never belong in a source distribution.
 prune tools/out
 prune build

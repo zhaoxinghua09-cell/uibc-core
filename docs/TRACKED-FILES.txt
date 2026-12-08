@@ -1301,6 +1301,7 @@ docs/PUBLISH-PLAN.md
 docs/PUBLISHED-BASELINE.json
 docs/PUBLISHER-IDENTITY.md
 docs/PUSH-GUARD.md
+docs/PUSH-RUNBOOK.md
 docs/PYPI-PROVENANCE.md
 docs/READINGS-TABLE.md
 docs/READOUT.md
@@ -3101,6 +3102,7 @@ tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
 tests/test_push_guard.py
+tests/test_push_runbook.py
 tests/test_pypi_provenance.py
 tests/test_quickstart.py
 tests/test_rate_limit.py

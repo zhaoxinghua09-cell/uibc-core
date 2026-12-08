@@ -1,8 +1,6 @@
 {
-  "all_green": false,
-  "blocked_on": [
-    "3.13"
-  ],
+  "all_green": true,
+  "blocked_on": [],
   "ci_matrix": {
     "green_on": [
       "3.10",
@@ -149,23 +147,14 @@
       "version": "3.12"
     },
     {
-      "blocked": true,
-      "line": "blocked: bundle, loop (could not judge here)",
-      "ok": false,
+      "blocked": false,
+      "line": "all steps agree",
+      "ok": true,
       "ran": true,
-      "reasons": [
-        {
-          "line": "BUNDLE BLOCKED: 01-allow, 04-tampered could not be checked here (missing library: cryptography is not installed in this interpreter; pip install -r requirements.txt); nothing was written and no verdict is claimed",
-          "step": "bundle"
-        },
-        {
-          "line": "LOOP BLOCKED: 01-allow, 04-tampered could not be read here (missing library); the loop is neither closed nor broken on this interpreter",
-          "step": "loop"
-        }
-      ],
+      "reasons": [],
       "steps": [
         {
-          "ok": false,
+          "ok": true,
           "step": "bundle"
         },
         {
@@ -181,7 +170,7 @@
           "step": "slot"
         },
         {
-          "ok": false,
+          "ok": true,
           "step": "loop"
         },
         {
@@ -201,9 +190,22 @@
     }
   ],
   "limit": "this is not four platforms. It is one host, four interpreters. No stranger has run it, and independent_party_runs stays 0",
+  "pin": {
+    "absent": [],
+    "cannot_judge": [],
+    "must_run": [
+      "3.10",
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "ok": true,
+    "sha256": "74eaa940553666a031d2a0b7dc9f735a90d03c6eb1d77df83089d1e5e955115b",
+    "why": "docs/trust-matrix.json is committed, and docs/foreign-to-product.json records its reading_sha256. A grid written on a host that has three of these four produces different bytes than one written on a host that has four (measured 2026-12-09: CI run 48112446433 against a203091). The pin is the declaration of which host-set the committed grid answers for; a host that cannot run all four now says so and writes nothing."
+  },
   "ran_count": 4,
   "schema": "uibc-trust-matrix/1",
-  "verdict": "could not judge on 3.13 (bundle on 3.13: BUNDLE BLOCKED: 01-allow, 04-tampered could not be checked here (missing library: cryptography is not installed in this interpreter; pip install -r requirements.txt); nothing was written and no verdict is claimed), green on 3 of 4 versions",
+  "verdict": "green on 4 of 4 versions here",
   "versions": [
     "3.10",
     "3.11",

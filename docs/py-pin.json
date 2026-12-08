@@ -1,0 +1,6 @@
+{
+ "schema": "uibc-py-pin/1",
+ "must_run": ["3.10", "3.11", "3.12", "3.13"],
+ "why": "docs/trust-matrix.json is committed, and docs/foreign-to-product.json records its reading_sha256. A grid written on a host that has three of these four produces different bytes than one written on a host that has four (measured 2026-12-09: CI run 48112446433 against a203091). The pin is the declaration of which host-set the committed grid answers for; a host that cannot run all four now says so and writes nothing.",
+ "changed": "2026-12-09"
+}

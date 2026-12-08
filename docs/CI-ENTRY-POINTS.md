@@ -14,12 +14,14 @@
 
 一个 step 算"判决步"，当且仅当它有一行真的在跑工具；`pip install`、`tar xzf`、`mkdir`、`git config` 这些是安装与解包，不算。
 
-## 本轮读数，2026-12-08（`main` 的 `reseal-gate` 到达之后重读）
+## 本轮读数，2026-12-09（`chase-nightly` 到达之后重读）
 
-- job **16**
-- 在目标后面 **12**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`、`pin-recompute`
+- job **17**
+- 在目标后面 **13**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`、`pin-recompute`、`chase-nightly`
 - 豁免 **4**，理由见下表
 - 内联判决步 **0**
+
+第 59 轮（2026-12-09）加的那个 job 是 `chase-nightly`：它跑 `make chase` 的全档（十一个写入者、整套测试、一次时间戳请求），只在 `schedule` 上触发。它必须走目标，正因为"夜间跑的东西"是最容易被抄成另一份命令的那种——抄一份，白天和夜里的判据就会各说各话。
 
 第 39 轮（2026-12-08）从豁免里撤下三行，原因不是它们改好了，是它们原先自己抄的那句命令**根本不需要抄**：四处 PR 步骤原来都写「就地封回执」（`outsider_rerun.py --run` + 重渲染板页），而下一条命令是 `rebuild.py --stable`——前一步改写了三个受跟踪文件，后一步就拿这份没人提交的磁盘去比 HEAD，答案必然是 `stale: receipt`。run 47902907358 上六条测试腿就是这样一起红的，红的原因与改动无关。
 

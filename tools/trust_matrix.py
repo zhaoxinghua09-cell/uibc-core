@@ -23,6 +23,7 @@ from lfwrite import write_lf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 READING = ROOT / "docs" / "trust-matrix.json"
+PIN = ROOT / "docs" / "py-pin.json"
 PAGE = ROOT / "docs" / "TRUST-MATRIX.md"
 VERSIONS = ("3.10", "3.11", "3.12", "3.13")
 STEP_NAMES = ("bundle", "arrivals", "third_clock", "slot", "loop", "formula",
@@ -84,7 +85,43 @@ def ci_matrix() -> dict:
                      "check-runs for the pushed commit"}
 
 
-def build(override: dict[str, str], run: bool = True) -> dict:
+def read_pin(path: Path = None) -> dict:
+    """The set of interpreters this grid is allowed to be written on.
+
+    Measured 2026-12-09: the same tree produced two different `docs/trust-matrix.json`
+    on two hosts (CI reported three of four versions green, this machine four), and
+    `docs/foreign-to-product.json` records that reading's `reading_sha256` - so the
+    ledger inherited a fact about the runner. A grid that describes the machine cannot
+    be a committed artefact unless the machine is declared. This file is the declaration.
+    """
+    src = Path(path) if path else PIN
+    if not src.is_file():
+        return {"versions": list(VERSIONS), "must_run": list(VERSIONS), "sha256": None,
+                "why": "no pin on this tree; every version is required"}
+    doc = json.loads(src.read_text(encoding="utf-8"))
+    must = [str(v) for v in doc.get("must_run") or []]
+    raw = src.read_bytes()
+    import hashlib
+    return {"versions": must or list(VERSIONS), "must_run": must or list(VERSIONS),
+            "sha256": hashlib.sha256(raw).hexdigest(), "why": doc.get("why", ""),
+            "schema": doc.get("schema")}
+
+
+def pin_report(pin: dict, envs: list) -> dict:
+    """Which pinned versions this host cannot run. Empty list means the grid may be written."""
+    ran = {e["version"] for e in envs if e.get("ran")}
+    blind = {e["version"] for e in envs if e.get("ran") and (e.get("blocked") or e.get("ok") is False)}
+    absent = [v for v in pin["must_run"] if v not in ran]
+    # A column that ran and could not read the bytes is the same answer to "may this
+    # grid be written here?" as a column that is not installed: no. Otherwise two hosts
+    # with the same four interpreters and different site-packages write different bytes,
+    # which is the defect this pin exists to stop.
+    cannot = [v for v in pin["must_run"] if v in ran and v in blind]
+    return {"must_run": list(pin["must_run"]), "absent": absent, "cannot_judge": cannot,
+            "sha256": pin.get("sha256"), "ok": not absent and not cannot}
+
+
+def build(override: dict[str, str], run: bool = True, pin: dict = None) -> dict:
     envs = []
     for version in VERSIONS:
         exe = find_python(version, override)
@@ -123,7 +160,7 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         named = "; ".join(why) if why else "no step said why"
         verdict = ("could not judge on %s (%s), green on %d of %d versions"
                    % (", ".join(blocked), named, len(judged), len(VERSIONS)))
-    return {
+    doc = {
         "schema": "uibc-trust-matrix/1",
         "versions": list(VERSIONS),
         "environments": envs,
@@ -137,6 +174,11 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         "limit": ("this is not four platforms. It is one host, four interpreters. No stranger has "
                   "run it, and independent_party_runs stays 0"),
     }
+    pin = pin or read_pin()
+    doc["pin"] = pin_report(pin, envs)
+    doc["pin"]["sha256"] = pin.get("sha256")
+    doc["pin"]["why"] = pin.get("why", "")
+    return doc
 
 
 def render_md(doc: dict) -> str:
@@ -216,13 +258,27 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--python", action="append", metavar="VERSION=PATH")
+    ap.add_argument("--pin", metavar="PATH", help="the interpreter set to hold this grid to")
     args = ap.parse_args()
     overrides = parse_overrides(args.python)
     if not (args.all or args.write or args.check):
         print("usage: --all | --write | --check")
         return 2
-    doc = build(overrides)
+    doc = build(overrides, pin=read_pin(args.pin))
     if args.write:
+        if doc["pin"]["absent"] or doc["pin"]["cannot_judge"]:
+            # Fail closed and write nothing. A grid over a smaller set is a different
+            # claim, and the ledger records its digest: writing it silently is how the
+            # two hosts disagreed in the first place.
+            why = []
+            if doc["pin"]["absent"]:
+                why.append("does not have " + ", ".join(doc["pin"]["absent"]))
+            if doc["pin"]["cannot_judge"]:
+                why.append("cannot judge on " + ", ".join(doc["pin"]["cannot_judge"]))
+            print("MATRIX CANNOT WRITE: this host %s, which the pin (%s) requires; "
+                  "nothing written" % (" and ".join(why),
+                                       doc["pin"].get("sha256") or "none"))
+            return 3
         write_lf(READING, json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         write_lf(PAGE, render_md(doc))
         print("written: trust-matrix.json, TRUST-MATRIX.md (%s)" % doc["verdict"])

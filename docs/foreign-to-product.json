@@ -812,7 +812,7 @@
       "kind": "count_source",
       "landed_in_product": false,
       "reading": "docs/our-standing.json",
-      "reading_sha256": "3caadd39fff0229d0d66658b7e8630b3bdc5c2d13b507923b5ee766cfbaf867f",
+      "reading_sha256": "838cbfcc93762553267a82465785a2dd25235264c10a18003a36a767dc029fd9",
       "round": 132
     },
     {
@@ -841,7 +841,7 @@
         },
         {
           "claim": "all_green",
-          "value": false
+          "value": true
         },
         {
           "claim": "ci_observed",
@@ -852,7 +852,7 @@
       "kind": "matrix",
       "landed_in_product": false,
       "reading": "docs/trust-matrix.json",
-      "reading_sha256": "0e2cd1c821976f013ccf37bd476792b2d7fcac82c51805bf724f848f3c4783e5",
+      "reading_sha256": "ecb559889457e0f7b949a1e57b26df4d8f516163ddf0d51055508506f27b91e9",
       "round": 134
     },
     {

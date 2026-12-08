@@ -20,6 +20,14 @@ on:
   # main grew a merge queue; a merge_group run is the same tree CI already judged, so
   # keep the trigger rather than dropping it in the merge.
   merge_group:
+  # 2026-12-09: `generated-in-sync` judges the seven writers whose output is a function
+  # of the tree alone. The other five - the receipt pipeline, the timestamp, the board,
+  # the interpreter grid and the ledger that records it - cost ten minutes and a network
+  # call, which no pull request should pay. Skipping them on every push is fine only if
+  # something still looks: otherwise "not judged here" quietly becomes "not judged".
+  # Nightly on the default branch. A red here opens a question; it does not block a merge.
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -1001,3 +1009,25 @@ jobs:
           python-version: "3.12"
       - name: Does every pin rebuild from the commit that publishes it?
         run: make pin-recompute
+
+  # The other half of the convergence question, at the cost it actually has.
+  chase-nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install what the generators import
+        run: |
+          python -m pip wheel --wheel-dir .ci-wheels pytest ".[verify]"
+          python -m pip install --no-deps .ci-wheels/*.whl
+      - name: The whole pipeline again, and name what moved
+        # `make chase` runs `rebuild.py --all` once more - eleven writers, the whole
+        # suite, and a timestamp request - then compares. Exit 1 means something moved
+        # that is not on the declared list; that is the reading this job exists to keep.
+        run: make chase

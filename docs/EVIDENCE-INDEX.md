@@ -11,7 +11,7 @@
 | S1 | package structure | 是 | 34 | 1 | 39 |
 | S2 | identity consistency | 是 | 23 | 1 | 24 |
 | S3 | lifecycle state machine + semantics | 是 | 13 | 1 | 24 |
-| S4 | evidence integrity | 是 | 33 | 3 | 53 |
+| S4 | evidence integrity | 是 | 33 | 3 | 54 |
 | S5 | evidence root | 是 | 14 | 3 | 38 |
 | S6 | seal signature | 是 | 28 | 1 | 45 |
 | S7 | evidence index metadata | 否 | 8 | 1 | 20 |

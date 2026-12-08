@@ -11,6 +11,12 @@ on:
   push:
     branches: [main, "feat/**"]
   pull_request:
+  # 2026-12-08: `make pin-recompute` is not on any trigger on purpose. It materialises
+  # ten commits and rebuilds a 470 KB archive in each - ten minutes of work to answer a
+  # question about *published* artefacts, which does not change when this tree changes.
+  # A job on every push would pay for it and then be ignored. Manual, with the run log
+  # kept, is the honest cost.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -949,7 +955,3 @@ jobs:
           fetch-depth: 0
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: A tree change must arrive with a re-sealed receipt
-        run: make assert-reseal

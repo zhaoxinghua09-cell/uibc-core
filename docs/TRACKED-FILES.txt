@@ -3028,6 +3028,7 @@ tests/test_limits_pages_are_named.py
 tests/test_limits_pages_say_something.py
 tests/test_lint_is_in_the_entry_point.py
 tests/test_mail_channel.py
+tests/test_makefile_parses.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py
 tests/test_manifest_path_prefix_reconcile.py

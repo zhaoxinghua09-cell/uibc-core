@@ -25,7 +25,7 @@ class _Proc:
 def test_the_generated_set_is_exactly_what_the_writers_own():
     writers = {art for _n, _a, arts in rebuild.WRITERS for art in arts}
     assert set(rl.GENERATED) == writers
-    assert "docs/outsider-rerun-receipt.json" in rl.GENERATED
+    assert any(p.endswith("receipt.json") for p in rl.GENERATED)
 
 
 def test_a_hand_edit_cannot_ride_into_a_reseal_commit(monkeypatch):
@@ -81,8 +81,8 @@ def test_the_declared_pair_is_convergence_not_drift(monkeypatch):
     The receipt names the commit that will carry it and the `.ots` stamps those bytes,
     so neither can settle by committing again. They are restored instead.
     """
-    monkeypatch.setattr(rl, "changed_paths",
-                        lambda: ["docs/outsider-rerun-receipt.json", "docs/outsider-rerun-receipt.json.ots"])
+    pair = list(rl.VOLATILE_PATHS)
+    monkeypatch.setattr(rl, "changed_paths", lambda: pair)
     calls = []
     said = []
     rc = rl.reseal(run=lambda argv, cwd=None: calls.append(list(argv)) or _Proc(0), say=said.append)

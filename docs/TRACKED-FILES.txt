@@ -3263,6 +3263,7 @@ tests/test_version_floor.py
 tests/test_version_gate_pins.py
 tests/test_vocabulary.py
 tests/test_witnesses.py
+tests/test_workflows_are_loadable.py
 tests/test_zambo_interop.py
 tests/test_zipapp.py
 tests/verify_html_parity/.gitignore

@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-08T00:47:21Z",
- "tree_sha256": "1ecbe7435526b25d58031001bac6578b8f6dc32f3474dd6a08300f2d8162f8aa",
- "files_hashed": 2917,
- "content_sha256": "220582899ec08270aee44804e14dd5d85053f0070b6ec799ba95a906f04eccee",
- "content_files": 2917,
- "content_lf_sha256": "f7bc2d2bbe2c5ececf3f9597921b62ea43e87ba3c1dfed314e2d2952a2f9d2fd",
+ "generated_at": "2026-12-08T02:15:05Z",
+ "tree_sha256": "290b65de99abfb958735d3447464128d8861e12547c8e48d837cce0bd4edcc5f",
+ "files_hashed": 2919,
+ "content_sha256": "3f6b64d235a59742f9c62c44f8951069e00edbcee90c0c7f7b133f450bd2ad9c",
+ "content_files": 2919,
+ "content_lf_sha256": "626e46d67e583bbdff281f36d0b8a76067da5d2cfb5c9841b6c75049748550a5",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "a77cb9fcb065f72a0debe2b447270dfddbad45edfce189ca94b4a33905cce381",
-  "entries": 2917
+  "sha256": "bc48e8d5e37ba695991af58204c63ea2b3cfa5be554051b924c7285276b8e25a",
+  "entries": 2919
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -60,11 +60,12 @@
    "pycryptodomex==3.24.2",
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
+   "ruff==0.17.6",
    "securesystemslib==1.6.0",
    "smmap==5.0.3",
    "z3-solver==5.4.1.0"
   ],
-  "distributions_sha256": "9712ada42f4c26b136ad3ca4b4a840a548378d51aa8a96f28854300b32ada055",
+  "distributions_sha256": "f4d77b2a590c625b9637296b18731ee114f52c4de6e4117b1fbba1a62527be42",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -121,9 +122,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.6,
+   "seconds": 1.7,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.35s"
+   "tail": "41 passed in 1.38s"
   }
  ],
  "ok": true

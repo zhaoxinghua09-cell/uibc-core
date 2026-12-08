@@ -1022,21 +1022,59 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     # hashes alone cannot see an entry's type/note/action_digest being
     # rewritten; the index digest is carried in the sealed manifest.
     index_digest_field = manifest.get("evidence_index_digest")
+    # Which scope this package was sealed under. S8 recomputes the checkpoint
+    # over the index digest, so it has to use the same scope S7 just identified;
+    # otherwise an honest v1.1 package would fail S8 for the fix's own reason.
+    index_scope = "v1.2"
+    if not index_digest_field and manifest.get("checkpoint_head"):
+        # Sealed before this field existed: the manifest carries a checkpoint but
+        # no evidence_index_digest, so there is nothing to compare a digest with.
+        # The scope that was actually used is the one that reproduces the sealed
+        # head - the checkpoint is the authority here, not a default. Defaulting
+        # to v1.2 read every such package as "truncated, rolled back or replaced
+        # after sealing", including this repository's own anchors/001.
+        from .canonical import (checkpoint_head as _ch0,
+                                index_metadata_digest as _imd0,
+                                lifecycle_head as _lh0)
+        _lc0 = _lh0(events)
+        for _sc in ("v1.2", "v1.1"):
+            _cand = _ch0(_lc0, manifest.get("evidence_root"),
+                         _imd0(index, _sc), len(entries))
+            if _cand == manifest.get("checkpoint_head"):
+                index_scope = _sc
+                break
     if index_digest_field:
-        from .canonical import index_metadata_digest as _imd
-        actual_index_digest = _imd(index)
-        if actual_index_digest != index_digest_field:
+        from .canonical import (INDEX_DIGEST_V12_ONLY,
+                                index_metadata_digest as _imd)
+        v12 = _imd(index, "v1.2")
+        v11 = _imd(index, "v1.1")
+        if index_digest_field == v12:
+            checks.append({"id": "S7", "name": "evidence index metadata",
+                           "result": "PASS",
+                           "detail": "index metadata matches evidence_index_digest "
+                                     "(v1.2 scope: path, type, note, action_digest, "
+                                     "evidence_id, media_type, created_at)"})
+        elif index_digest_field == v11:
+            index_scope = "v1.1"
+            # Sealed before the scope widened. The package is not wrong - it is
+            # answering an older question - so this is INFO, not FAIL. It is
+            # also not PASS: the three fields below could be rewritten today and
+            # this digest would not notice (UIBC/vectors D-002).
+            checks.append({"id": "S7", "name": "evidence index metadata",
+                           "result": "INFO",
+                           "detail": "index metadata matches the v1.1 scope "
+                                     "only; %s are NOT bound by this seal and a "
+                                     "rewrite of any of them would go unseen"
+                                     % ", ".join(INDEX_DIGEST_V12_ONLY)})
+        else:
             ok = False
             checks.append({"id": "S7", "name": "evidence index metadata",
                            "result": "FAIL",
                            "detail": "evidence/index.json metadata does not match "
-                                     "the sealed evidence_index_digest "
+                                     "the sealed evidence_index_digest under either "
+                                     "scope (v1.2 or v1.1) "
                                      f"(expected {str(index_digest_field)[:20]}..., "
-                                     f"actual {actual_index_digest[:20]}...)"})
-        else:
-            checks.append({"id": "S7", "name": "evidence index metadata",
-                           "result": "PASS",
-                           "detail": "index metadata matches evidence_index_digest"})
+                                     f"v1.2 {v12[:20]}..., v1.1 {v11[:20]}...)"})
 
     # S10 attestation closure (draft-sharif-agent-audit-trail-03 Section 13.6).    # AAT's point is that any component left outside the attested set is a
     # forgery channel: weights, tokenizer, chat template, engine build, decoding
@@ -1081,7 +1119,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         actual_ckpt = _ch(actual_lc_head,
                           evidence_root_for(recomputed_hashes,
                                             manifest.get("root_algorithm")),
-                          _imd2(index), len(entries))
+                          _imd2(index, index_scope), len(entries))
     except Exception as e:
         # a NaN / non-ECMAScript number anywhere in the state we commit to
         actual_ckpt = "sha256:uncomputable"

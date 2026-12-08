@@ -2207,6 +2207,7 @@ tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
 tests/test_independent_value_level.py
+tests/test_index_digest_scope.py
 tests/test_interop_dsse_external.py
 tests/test_interop_intoto.py
 tests/test_interop_result.py
@@ -2646,6 +2647,7 @@ tools/out/anchor_freetsa_ca.pem
 tools/out/anchor_open-tsa.json
 tools/out/anchor_open-tsa.tsr
 tools/out/anchor_open-tsa_ca.pem
+tools/out/cal_date_probe.json
 tools/out/citations_result.json
 tools/out/composition_result.json
 tools/out/cose_sign1_result.json

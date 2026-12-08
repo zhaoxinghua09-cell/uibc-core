@@ -1,0 +1,47 @@
+{
+ "accepted_by_string_order": 4,
+ "refused_by_cal_date": 4,
+ "sites": [
+  {
+   "file": "revocation_delta.py",
+   "line": 305,
+   "op": "<",
+   "code": "if state.issued_at and body.issued_at < state.issued_at:",
+   "fields": [
+    "issued_at"
+   ],
+   "gate": "strict reader in module"
+  },
+  {
+   "file": "revocation_delta.py",
+   "line": 310,
+   "op": ">",
+   "code": "if e.revoked_at > body.issued_at:",
+   "fields": [
+    "issued_at"
+   ],
+   "gate": "strict reader in module"
+  },
+  {
+   "file": "revocation_list.py",
+   "line": 386,
+   "op": "<",
+   "code": "if state.issued_at and body.issued_at < state.issued_at:",
+   "fields": [
+    "issued_at"
+   ],
+   "gate": "strict reader in module"
+  },
+  {
+   "file": "revocation_list.py",
+   "line": 391,
+   "op": ">",
+   "code": "if e.revoked_at > body.issued_at:",
+   "fields": [
+    "issued_at"
+   ],
+   "gate": "strict reader in module"
+  }
+ ],
+ "justified": 4
+}

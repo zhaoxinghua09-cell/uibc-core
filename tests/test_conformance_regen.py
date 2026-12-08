@@ -34,7 +34,11 @@ import conformance_regen_report as crr  # noqa: E402
 
 # Both platforms, one head, one ruler. sys.platform keys: platform.system().lower()
 # says "windows", which is no key at all - that cost one failed run to find out.
-EXPECTED = {"win32": 6, "linux": 170}
+# Raised 6 -> 11 and 170 -> 175 in the commit that let the sealer write the v1.2
+# index digest: the same five artefacts gain checkpoint_head and
+# evidence_index_digest on both platforms, and both rows were re-taken at 1e99f788
+# with the ruler above rather than derived by adding five to the old pair.
+EXPECTED = {"win32": 11, "linux": 175}
 
 
 def test_the_committed_report_adds_up():

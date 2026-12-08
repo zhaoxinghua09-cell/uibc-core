@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **126** 个，分布在 **80** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **44** 个。
+- 跳过点 **129** 个，分布在 **82** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **47** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -84,11 +84,13 @@
 | `tests/test_bid_crossjs.py` | 25 | module | node is not installed; the cross-check cannot run |
 | `tests/test_bid_crossjs.py` | 25 | marker | node is not installed; the cross-check cannot run |
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
+| `tests/test_build_from_commit.py` | 24 | test | no git here: --from-commit is a question about a commit |
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 107 | marker | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 123 | marker | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 131 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 34 | test | this file runs a checkout's commands; an sdist has no HEAD |
+| `tests/test_ci_gate_commands.py` | 113 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 129 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_claims_against_receipts.py` | 17 | test | an sdist carries no docs/claims-register.md |
 | `tests/test_claims_against_receipts.py` | 52 | test | an sdist carries no docs/ receipts |
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |
@@ -192,6 +194,7 @@
 | `tests/test_verify_js.py` | 95 | marker | node is not installed here, so the JavaScript verifier cannot be exercised |
 | `tests/test_verify_report.py` | 47 | module | fixtures directory absent |
 | `tests/test_verify_report.py` | 47 | marker | fixtures directory absent |
+| `tests/test_workflows_are_loadable.py` | 22 | test | no workflows in this tree: an sdist does not ship .github/ |
 
 ## 怎么读这张表
 

@@ -16,6 +16,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 
+import pytest
+
+if not list(WORKFLOWS.glob("*.yml")) and not list(WORKFLOWS.glob("*.yaml")):
+    pytest.skip("no workflows in this tree: an sdist does not ship .github/",
+                allow_module_level=True)
+
 USES = re.compile(r"^\s*-\s*uses:\s+([^\s#]+)(\s*#\s*(.*))?$", re.M)
 SHA = re.compile(r"^[0-9a-f]{40}$")
 

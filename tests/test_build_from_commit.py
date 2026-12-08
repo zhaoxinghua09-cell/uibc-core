@@ -17,6 +17,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# `--from-commit` materialises a commit; without .git there is nothing to materialise, and
+# the sdist self-check runs this suite from an unpacked archive.
+if not (ROOT / ".git").exists():
+    pytest.skip("no git here: --from-commit is a question about a commit",
+                allow_module_level=True)
 TOOL = ROOT / "tools" / "build_conformance_bundle.py"
 PAGE = ROOT / "docs" / "PIN-REPRO.md"
 CI = ROOT / ".github" / "workflows" / "ci.yml"

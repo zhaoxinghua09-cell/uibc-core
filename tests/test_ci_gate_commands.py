@@ -28,6 +28,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 MAKEFILE = ROOT / "Makefile"
 
+if not (ROOT / ".git").exists():
+    # `rebuild --stable` compares the disk against HEAD and `ci.yml` is parsed above; in an
+    # unpacked sdist neither exists, and `inventory`/`receipt` are stale by construction.
+    pytest.skip("this file runs a checkout's commands; an sdist has no HEAD",
+                allow_module_level=True)
+
 CMD = re.compile(r"^\s*run:\s+(python\s+tools/[^\s|>]+(?:\s+[^|>]+)?)\s*$")
 # 2026-12-07: the test leg's gates moved into `make test`, so ci.yml no longer spells
 # them out. That is the point of the change - one definition instead of two - but it

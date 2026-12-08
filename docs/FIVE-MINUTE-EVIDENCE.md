@@ -94,3 +94,8 @@ python -m pytest tests/test_five_minute_check.py tests/test_exit_matrix.py -q
 ```
 
 要求 Node 在 `PATH` 上才能跑 F2/F7；没有 Node 时这两项记 `SKIP`，不记 PASS。
+## 七、这份读数和回执的边界
+
+`governance/five-minute.json` 记的是**这台机器的时钟**：`as_of` 是当天日期，每行 `seconds` 是这一次的耗时。所以它不进 `docs/outsider-rerun-receipt.json` 的字节摘要（`tools/outsider_rerun.py` 的 `GENERATED` 里明写了这条理由），否则回执描述的就是一台电脑，而不是一棵树；换台机器跑一遍，回执就会红给你看。**判据没有放宽**：七项是否 PASS、每项读到什么，仍由 `tests/test_five_minute_check.py` 逐条断言。
+
+这一轮同时修掉 F3 在 3.10 上的假红：3.10 没有 `tomllib`，原来那条 `if tomllib is not None` 会把"读不到依赖表"当成"有依赖"，七项里凭空少一项。现在按顺序试 `tomllib`、`tomli`（`test` extra 在 3.10 上装它），两个都没有就**记失败并说清楚是读不到**，不记 PASS。

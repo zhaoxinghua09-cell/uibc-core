@@ -16,6 +16,12 @@ BINARY_SUFFIXES = {".ots", ".tsr", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zi
                    ".whl", ".gz", ".tar", ".ico", ".woff", ".woff2", ".mp4", ".sig",
                    ".bin"}
 
+# `conformance/` is pinned evidence, not prose: `MANIFEST.sha256`, the case
+# digests and the regen ruler all hash its bytes. Its files are internally
+# consistent on each platform, and rewriting them to LF moved case 05 from FAIL
+# to INCONCLUSIVE - which is why this test leaves them alone.
+PINNED_PREFIXES = ("conformance/",)
+
 
 def tracked_files():
     out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True)
@@ -36,6 +42,8 @@ class LineEndings(unittest.TestCase):
         for rel in tracked_files():
             path = ROOT / rel
             if not path.is_file() or path.suffix.lower() in BINARY_SUFFIXES:
+                continue
+            if rel.replace("\\", "/").startswith(PINNED_PREFIXES):
                 continue
             body = path.read_bytes()
             if b"\r\n" not in body or marked_as_bytes(rel):

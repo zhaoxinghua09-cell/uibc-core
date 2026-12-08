@@ -44,7 +44,7 @@ conformance = ["agent-evidence-vectors==0.36.3"]
 # fixed in 9.0.3) makes every earlier release a known-vulnerable runner, and
 # Scorecard flagged this repository for it. docker/verify-env.pins carries 9.2.0,
 # so CI and the container resolve to the same runner instead of two different ones.
-test = ["pytest>=9.0.3"]
+test = ["pytest>=9.0.3", "tomli>=2; python_version < '3.11'"]
 # Measured 2026-11-19: 15 of the 16 tests that CI was skipping were skipping only
 # because this extra was not installed. Installing it turns "527 OK (skipped=16)" into
 # "527 OK (skipped=2)", and the two that remain are deliberate (a self-seeding path that

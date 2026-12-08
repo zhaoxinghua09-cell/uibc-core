@@ -58,7 +58,13 @@ GENERATED = {"docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md",
              "docs/OUTSIDER-BOARD.html", MANIFEST,
              # The timestamp is taken *of* the receipt, so it cannot be part of it:
              # otherwise every new proof would invalidate the file it proves.
-             "docs/outsider-rerun-receipt.json.ots"}
+             "docs/outsider-rerun-receipt.json.ots",
+             # `governance/five-minute.json` records *this machine's* clock and
+             # timings (`as_of`, per-item `seconds`), so digesting it would make
+             # the receipt describe one computer instead of the tree. The readings
+             # in it are still asserted by tests/test_five_minute_check.py; only
+             # the byte-digest skips it.
+             "governance/five-minute.json"}
 OTS = os.path.join(HERE, "docs", "outsider-rerun-receipt.json.ots")
 
 # The serialized tag of `BitcoinBlockHeaderAttestation` in the OpenTimestamps

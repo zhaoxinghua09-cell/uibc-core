@@ -97,17 +97,24 @@ def item_f3():
         return False, {"rc": rc, "detail": out.strip().splitlines()[-1:]}
     # An absent [project].dependencies and an empty one mean the same thing:
     # nothing is installed alongside the package. Read the table, not a regex.
+    # 3.10 has no tomllib; the test extra installs tomli there, and if neither is
+    # importable the item fails rather than guessing - an unread table is not a
+    # pass, it is a reading this machine could not take.
     try:
         import tomllib
     except ModuleNotFoundError:  # 3.10
-        tomllib = None
-    runtime_none = False
-    if tomllib is not None:
         try:
-            with open(os.path.join(ROOT, "pyproject.toml"), "rb") as fh:
-                runtime_none = not tomllib.load(fh).get("project", {}).get("dependencies")
-        except Exception:
-            runtime_none = False
+            import tomli as tomllib
+        except ModuleNotFoundError:
+            return False, {"import_rc": rc,
+                           "detail": "no TOML reader on this interpreter, so the "
+                                     "dependency table was not read"}
+    runtime_none = False
+    try:
+        with open(os.path.join(ROOT, "pyproject.toml"), "rb") as fh:
+            runtime_none = not tomllib.load(fh).get("project", {}).get("dependencies")
+    except Exception as exc:
+        return False, {"import_rc": rc, "detail": f"pyproject.toml unreadable: {exc}"}
     return runtime_none, {"import_rc": rc, "runtime_dependencies_empty": runtime_none}
 
 

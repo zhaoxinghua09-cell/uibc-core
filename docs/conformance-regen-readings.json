@@ -1,25 +1,42 @@
 {
  "generator": "tools/export_conformance.py",
- "ruler": {"tool": "tools/conformance_regen_report.py", "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"},
- "repo_head": "1c02abf",
- "taken": "2026-12-02",
- "purpose": "One number per platform, taken at one head with one ruler. Round 65 quoted a Linux figure from a version of the tool that had no ruler hash and did not yet exclude docs/EVIDENCE-INDEX.md - re-taken here so the two rows are comparable.",
+ "ruler": {
+  "tool": "tools/conformance_regen_report.py",
+  "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
+ },
+ "repo_head": "1e99f788",
+ "taken": "2026-12-08",
+ "purpose": "One number per platform, taken at one head with one ruler. Re-taken because the sealer in this branch writes the v1.2 index digest, which moves five artefacts on both platforms; the old pair (6 and 170) no longer describes this tree. The win32 row was taken on a working tree whose git tree object is 58a3c5492ad08c2736f1ea2a305e3afc87808860, byte for byte the tree of 1e99f788: all 2924 blobs were checked against that commit's tree through the API, and the 183 executable modes restored, before the measurement.",
  "readings": {
   "win32": {
-   "changed_files": 6,
+   "changed_files": 11,
    "newline_only_files": 0,
-   "content_files": 6,
+   "content_files": 11,
    "deterministic_two_runs": true,
-   "changed_fields": {"format_version": 3, "min_verifier_version": 3, "signature": 2},
-   "note": "real schema drift: three manifests gain format_version 2 and move min_verifier_version 0.5.0 -> 0.5.8, two signatures and the roots that hash them follow"
+   "changed_fields": {
+    "checkpoint_head": 8,
+    "evidence_index_digest": 8,
+    "format_version": 3,
+    "min_verifier_version": 3,
+    "signature": 2
+   },
+   "note": "Windows keeps the committed bytes, so this row is the schema drift itself: the six older artefacts plus the five that now carry the v1.2 index digest and a checkpoint over it"
   },
   "linux": {
-   "changed_files": 170,
+   "changed_files": 175,
    "newline_only_files": 1,
-   "content_files": 169,
+   "content_files": 174,
    "deterministic_two_runs": true,
-   "changed_fields": {"(non-json)": 45, "checkpoint_head": 1, "evidence_root": 1, "format_version": 3, "min_verifier_version": 3, "signature": 2},
-   "note": "one artefact: the committed fixtures carry CRLF and the evidence roots hash those bytes, so a Linux text-mode rewrite moves 169 of them; the six real drift files above are inside these 170"
+   "changed_fields": {
+    "(non-json)": 45,
+    "checkpoint_head": 8,
+    "evidence_index_digest": 8,
+    "evidence_root": 1,
+    "format_version": 3,
+    "min_verifier_version": 3,
+    "signature": 2
+   },
+   "note": "one artefact: the committed fixtures carry CRLF and the evidence roots hash those bytes, so a Linux text-mode rewrite moves 174 of them; the eleven real drift files above are inside these 175"
   }
  },
  "how_to_compare": "a row may only be quoted next to the ruler hash and the head it was taken at; the pinned test refuses a report whose ruler hash is not the tool in the tree",

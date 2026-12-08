@@ -1,13 +1,13 @@
 # 外人重跑：换一个目录、换一套环境，还成不成立
 
-生成时间 2026-12-08T00:41:26Z，运行环境 Python 3.12.11 / Linux。
+生成时间 2026-12-08T00:41:52Z，运行环境 Python 3.12.11 / Linux。
 
 做法：把仓库整棵拷到临时目录（不含 `.git`、不含任何缓存），用只保留白名单变量的干净环境，在该目录下跑四个公开入口；每一步记录退出码与输出末行；整棵树的 sha256 一并记下。
 
 | 步骤 | 命令 | 必须出现的字样 | 退出码 | 结果 | 耗时 |
 |---|---|---|---|---|---|
 | gate | `tools/mutation_gate.py` | `0 failed` | 0 | PASS | 0.2s |
-| parity | `tools/competitor_gate_parity.py` | `repositories pinned`；`re-scored` | 0 | PASS | 0.3s |
+| parity | `tools/competitor_gate_parity.py` | `repositories pinned`；`re-scored` | 0 | PASS | 0.2s |
 | demo | `tools/demo_bid_binary.py` | `ALL OK` | 0 | PASS | 0.1s |
 | tests | `-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q` | `passed` | 0 | PASS | 1.7s |
 

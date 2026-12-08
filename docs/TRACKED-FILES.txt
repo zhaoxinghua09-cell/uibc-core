@@ -1033,6 +1033,7 @@ conformance/uibc-conformance-0.4.1.zip
 conformance/uibc-conformance-0.5.0.zip
 conformance/uibc-conformance-0.5.3.zip
 conformance/uibc-conformance-0.5.4.zip
+conformance/uibc-conformance-0.5.5.ARCHIVE.sha256
 conformance/uibc-conformance-0.5.5.zip
 conformance/uibc-conformance-0.5.6.zip
 conformance/uibc-conformance-0.5.7.zip
@@ -2192,6 +2193,7 @@ tests/test_foreign_runner.py
 tests/test_framework_adapters.py
 tests/test_freshness.py
 tests/test_gate.py
+tests/test_gate_tools.py
 tests/test_gateway_backup.py
 tests/test_gateway_lifecycle.py
 tests/test_gateway_registry.py
@@ -2559,6 +2561,7 @@ tools/check_release_readiness.py
 tools/check_scitt_crosswalk.py
 tools/check_scitt_vectors_node.mjs
 tools/check_scitt_vectors_standalone.py
+tools/check_sdist_freshness.py
 tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
@@ -2773,6 +2776,7 @@ tools/verify-js/rfc3161.mjs
 tools/verify-js/tree-digest.mjs
 tools/verify-js/verify.mjs
 tools/verify_anchor_headers.py
+tools/verify_corpus.py
 tools/verify_decision.py
 tools/verify_external_node_report.py
 tools/verify_external_run_receipt.py

@@ -3,6 +3,6 @@
   "algorithm": "HMAC-SHA256",
   "key_id": "44319f2ffaf8659a7f89d22f9ae832c71c2147af2c1ca0bc2a879cfd6820bc59",
   "signed": "identity+manifest+lifecycle",
-  "signature": "QUKRlcNlw9DKG52vtd5ojJE+DmkX5fW97HCjDVdqSbk=",
+  "signature": "4F8wVn1Bserrjez5tWOPA1ZW8Zdcs/N4M8fMaPbWBg0=",
   "created_at": "2026-11-15T00:00:00Z"
 }

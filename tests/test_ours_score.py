@@ -99,9 +99,11 @@ def test_the_row_does_not_count_its_own_publication(parity):
     assert not (parity.measured_paths() & parity.SELF_OUTPUTS)
     with_publication = parity.survey_tree(parity.HERE, tracked)
     without = parity.survey_tree(parity.HERE, parity.measured_paths(), parity.SELF_OUTPUTS)
-    assert without["code_files"] == with_publication["code_files"] - 2, (
-        "two counted files (the .md and the .json) publish this table"
-    )
+    excluded = {p for p in (tracked & parity.SELF_OUTPUTS) if p.lower().endswith(parity.CODELIKE)}
+    assert without["code_files"] == with_publication["code_files"] - len(excluded), (
+        f"{len(excluded)} counted files publish or re-publish measurements; all of "
+        f"them have to be outside the set the row is measured over")
+    assert len(excluded) >= 2, "the table itself (.md and .json) is the minimum"
     assert without["nontest_hits"] != with_publication["nontest_hits"], (
         "excluding the publication changed nothing: the row would still be "
         "computed over its own last reading"

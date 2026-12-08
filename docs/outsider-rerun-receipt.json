@@ -1,20 +1,20 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T09:02:42Z",
- "tree_sha256": "ee45f8b11e900ca140cf7d63f8e8bd4f04dda1a43ee1d5beea95d1e4a2fb7506",
+ "generated_at": "2026-12-08T09:03:17Z",
+ "tree_sha256": "daca6889eae056c21287244d75a55a5f4167f18d67dded7e119611005b28da52",
  "files_hashed": 3865,
- "content_sha256": "62a2c73b69ff1074f1e5dc3822bf96a81e6ab629321b65992e5b642e77ac36cc",
+ "content_sha256": "4c0f66784a36ae6e5e51ba9c31cd590672a3fcc1ee8f16d029c12358f21dce50",
  "content_files": 3865,
- "content_lf_sha256": "ec195f02d1b565521fbe1d0b6a64e20b798c80b8128d0a1b907f15aa7be1dd7b",
+ "content_lf_sha256": "b616afd930c3be74d1cc26d65ce0cb2e434e0e9e571fe1c965d820e95d35c796",
  "delivery": "commit",
  "commit": {
-  "sha": "b20158d19586725337adf274cbc3fa57b54ae444",
-  "tree": "7b0ed41a691033c43f65bdff7bf050369c2ee4e9"
+  "sha": "b87a940e39d5642ee879f3def116ec5ef08f3a0a",
+  "tree": "040af073bf604ede8067e4993bccb9eaa8e04618"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "94453ead3a2f301c03d2c7dddb5aeb890959dc58a58bfe4bfd44a578f354c302",
+  "sha256": "060e3df3c27a2aa72c921cb3e37a96a1c69732bdbe3ab357b065e98e78500fc1",
   "entries": 3865
  },
  "digest_excludes": [
@@ -97,7 +97,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -113,7 +113,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -128,7 +128,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -143,9 +143,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 2.2,
+   "seconds": 1.9,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.76s"
+   "tail": "41 passed in 1.51s"
   }
  ],
  "ok": true

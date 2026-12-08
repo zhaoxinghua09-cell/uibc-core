@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **126** 个，分布在 **80** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **63** 个，用例级 **45** 个。
+- 跳过点 **125** 个，分布在 **79** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **63** 个，用例级 **44** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -94,7 +94,7 @@
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |
 | `tests/test_competitor_sigstore_inclusion.py` | 19 | test | receipt not built in this checkout |
 | `tests/test_competitor_sigstore_inclusion.py` | 47 | test | an sdist carries no docs/ receipts |
-| `tests/test_conformance_regen.py` | 97 | marker | needs .git (the generator walks tracked files) and a reading taken on this platform |
+| `tests/test_conformance_regen.py` | 92 | marker | needs .git (the generator walks tracked files) and a reading taken on this platform |
 | `tests/test_controls_are_real.py` | 28 | test | the controls page or the workflow is not in this tree (sdist) |
 | `tests/test_crosscheck_go.py` | 24 | marker | third-party Go check unavailable: no go toolchain on this runner's PATH |
 | `tests/test_crosscheck_pymerkle.py` | 34 | marker | third-party cross-check unavailable: pymerkle absent from this interpreter |
@@ -114,7 +114,6 @@
 | `tests/test_family_coverage.py` | 43 | marker | the map is a docs-side artefact |
 | `tests/test_foreign_runner.py` | 111 | marker | node is not installed here |
 | `tests/test_identity_adapter.py` | 39 | test | the CA certificate fixture is not in this checkout, so nothing parses |
-| `tests/test_index_digest_scope.py` | 142 | test | no published anchor in this tree |
 | `tests/test_iverify_pubkey_pin.py` | 39 | marker | mutation benchmark packages not on disk |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |

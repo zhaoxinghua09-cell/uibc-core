@@ -106,3 +106,11 @@ the base tree's verify applied to this tree's conformance cases, the same shape 
 red here is a fact about this tree against that base; it is not a claim that the case is wrong. A case added by this branch is expected to disagree until the base carries it, which is what merging changes. A declared floor explains the red; it does not clear it. The CI job's gate is still 'the base verifier accepts every case', and 04, 05, 06 are exactly the ones it refuses - so the job goes on exiting non-zero until the base reaches 0.5.9.
 
 In CI: the trusted-verify job checks the pull request into pr-data/ and the base into trusted/, with no checkout at the root, so the step calls pr-data/tools/trusted_verify.py --base-dir trusted; the first version called tools/... and died on a path that did not exist (run 47114958311). The pull request checkout is shallow, so the base cannot be git-archived by sha there, and a git archive of the pinned commit and the already checked-out tree of that commit produce the same reading, byte for byte.
+
+## 三道红共同的那一句：基座比包声明的门槛低一版
+
+04、05、06 三例的 `S1` 都是这样一句话：包声明 `min_verifier_version='0.5.9'`，而钉住的基座是 **0.5.8**，于是「低于门槛，这里的字段判不了」。`S7`/`S8` 在这三例里也都不对：基座重算出来的 `evidence_index_digest` 与 `checkpoint_head` 和清单里写的不是同一串。
+
+这意味着什么：**这三道红是「基座版本低于包自己声明的门槛」的读数，不是本分支把什么东西改坏了。** 证据是那句 `min_verifier_version='0.5.9'` 出现在基座的输出里，而基座版本写在本页开头（`0.5.8`）。
+
+这并不意味着它们可以不管：只要基座不升到 0.5.9，这三个 case 就永远不可能与清单一致，`trusted-verify` 在这个分支上就永远红。要么把钉住的 base 换成一个声明 0.5.9 的提交，要么把这三个 case 的期望写成「低于门槛时不判」——两者都是口径决定，不是修 bug。

@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **131** 个，分布在 **84** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **49** 个。
+- 跳过点 **132** 个，分布在 **85** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **50** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -170,6 +170,7 @@
 | `tests/test_release_bytes_are_per_tag.py` | 24 | marker | needs the workflow file and a published archive; an sdist has neither |
 | `tests/test_release_chain_is_wired.py` | 22 | module | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
 | `tests/test_release_chain_is_wired.py` | 22 | marker | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
+| `tests/test_release_preconditions.py` | 20 | test | this tree has no .github/workflows; the publish gate lives there |
 | `tests/test_report_schema.py` | 42 | module | interop/ and fixtures/ are repository material, not sdist payload; run this from a checkout |
 | `tests/test_report_schema.py` | 42 | marker | interop/ and fixtures/ are repository material, not sdist payload; run this from a checkout |
 | `tests/test_report_schema_families.py` | 37 | module | interop/ and tools/ are repository material, not sdist payload; run this from a checkout |

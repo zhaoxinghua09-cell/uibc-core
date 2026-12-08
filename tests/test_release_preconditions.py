@@ -9,8 +9,16 @@ import importlib.util
 import os
 import shutil
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF = os.path.join(ROOT, ".github", "workflows", "release-lab-bundle.yml")
+
+# The workflow and the checkout the guard reads are not in the sdist (no `.github`, no `.git`),
+# so this module skips there instead of reporting a red that has nothing to do with the guard.
+if not os.path.isfile(WF):
+    pytest.skip("this tree has no .github/workflows; the publish gate lives there",
+                allow_module_level=True)
 
 
 def mod():

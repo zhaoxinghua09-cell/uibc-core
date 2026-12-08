@@ -45,6 +45,7 @@ help:
 	@echo "make assert-reseal- the CI gate main added in #757, run here"
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
+	@echo "make sdist-blindspot - which test modules open a repository-only path with no guard"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 	@echo "make proofs       - what proof bytes we ship, and who is supposed to check each kind"
 
@@ -64,6 +65,7 @@ merge-check:
 # ruff; it is a spoken skip, not a silent pass, and it is only taken when the command is
 # genuinely missing - a linter that runs and fails still fails.
 check: lint
+	$(PYTHON) tools/sdist_blindspot.py
 	$(PYTHON) tools/rebuild.py --stable
 	$(PYTEST) tests -q
 

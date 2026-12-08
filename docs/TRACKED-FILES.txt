@@ -1132,6 +1132,7 @@ docs/CLAIM-REASONS.json
 docs/CLI-EXIT.md
 docs/CODE-LIST-NORMALIZE.md
 docs/COMBINATIONS.md
+docs/COMPARISON-CAPABILITY.md
 docs/COMPETITIVE-COVERAGE-AAC.md
 docs/COMPETITIVE-CROSSWALL-TOOLS-20261124.md
 docs/COMPETITIVE-LANDSCAPE.md
@@ -1329,6 +1330,7 @@ docs/SKIPPED.md
 docs/SOURCE-CHECK-TITLE-RECONCILE.md
 docs/SPEC-MUST-INDEX.md
 docs/SPEC-PROPOSAL-v0.1.md
+docs/STANDARDS-MATRIX.md
 docs/STRANGER-TRIAL.md
 docs/STRATEGIC-EXPANSION-BOARD.md
 docs/STRICT-MODE.md
@@ -1960,6 +1962,7 @@ fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/five-minute.json
+governance/standards.json
 governance/tasks.json
 icon.svg
 independent_verifier/CHECK-MAP.md
@@ -2377,6 +2380,7 @@ tests/test_skipped_list_reconcile.py
 tests/test_sm2.py
 tests/test_source_check_title_reconcile.py
 tests/test_sources.py
+tests/test_standards_report.py
 tests/test_state_collapse.py
 tests/test_status_page.py
 tests/test_stranger_competitor_check.py
@@ -2797,6 +2801,7 @@ tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py
+tools/standards_report.py
 tools/state_collapse.py
 tools/status_page.py
 tools/stranger_competitor_check.py

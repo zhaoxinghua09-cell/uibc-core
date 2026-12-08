@@ -11,7 +11,7 @@
       "item": "Quick Start",
       "what": "docs walkthrough executed end to end",
       "status": "PASS",
-      "seconds": 0.76,
+      "seconds": 0.73,
       "detail": {
         "demo": {
           "rc": 0,
@@ -32,7 +32,7 @@
       "item": "online demo",
       "what": "verify.html's verifier, headless (page not opened)",
       "status": "PASS",
-      "seconds": 0.4,
+      "seconds": 0.32,
       "detail": {
         "sound": 3,
         "tampered": 1,
@@ -55,7 +55,7 @@
       "item": "minimal SDK",
       "what": "one import, one canonical-JSON call",
       "status": "PASS",
-      "seconds": 0.12,
+      "seconds": 0.13,
       "detail": {
         "rc": 0,
         "canonical": "{'a': 2, 'b': 1}"
@@ -66,10 +66,10 @@
       "item": "sample project",
       "what": "examples/showcase.py",
       "status": "PASS",
-      "seconds": 0.29,
+      "seconds": 0.38,
       "detail": {
         "rc": 0,
-        "seconds": 0.29
+        "seconds": 0.38
       }
     },
     {
@@ -77,10 +77,10 @@
       "item": "error reference",
       "what": "every reachable documented exit code",
       "status": "PASS",
-      "seconds": 1.84,
+      "seconds": 2.39,
       "detail": {
         "rc": 0,
-        "seconds": 1.84,
+        "seconds": 2.39,
         "failures_line": [
           "FAILURES: 0"
         ]
@@ -91,10 +91,10 @@
       "item": "one-command report",
       "what": "tools/outsider_chain_audit.py",
       "status": "PASS",
-      "seconds": 1.53,
+      "seconds": 1.57,
       "detail": {
         "rc": 0,
-        "seconds": 1.53
+        "seconds": 1.56
       }
     }
   ]

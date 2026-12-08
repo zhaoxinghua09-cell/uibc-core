@@ -55,7 +55,11 @@ def test_digest_is_stable_and_ignores_its_own_output(tool):
     assert a == b
     assert a[1] > 1000            # a real tree, not an empty walk
     for rel in tool.GENERATED:
-        assert rel.startswith("docs/")
+        # Everything the tool itself writes lives under docs/. One file does not:
+        # governance/five-minute.json records the measuring machine's clock and
+        # timings, so digesting it would describe a computer rather than the tree.
+        # Its readings are still asserted, by tests/test_five_minute_check.py.
+        assert rel.startswith("docs/") or rel == "governance/five-minute.json", rel
 
 
 def test_clean_environment_carries_no_credentials(tool):

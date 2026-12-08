@@ -1244,6 +1244,7 @@ docs/MERGE-QUEUE.md
 docs/METAMORPHIC.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
+docs/MOATS-AND-STAGES.md
 docs/MUTATION-CORPUS.md
 docs/MUTATION-PROBES.md
 docs/NAME-COLLISIONS.md
@@ -1962,8 +1963,10 @@ fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/five-minute.json
+governance/moats.json
 governance/standards.json
 governance/tasks.json
+governance/test-assets.json
 icon.svg
 independent_verifier/CHECK-MAP.md
 independent_verifier/cross_check.py
@@ -2271,6 +2274,7 @@ tests/test_memory.py
 tests/test_memory_fixtures.py
 tests/test_merkle_consistency.py
 tests/test_metamorphic.py
+tests/test_moat_report.py
 tests/test_mutation_gate.py
 tests/test_mutation_probes.py
 tests/test_national_methods.py
@@ -2389,6 +2393,7 @@ tests/test_strict_mode.py
 tests/test_submission_plan.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
+tests/test_test_asset_audit.py
 tests/test_thesis_tables.py
 tests/test_thresholds.py
 tests/test_tlog_inclusion.py
@@ -2675,6 +2680,7 @@ tools/make_release_pin.py
 tools/mcp_gate_proxy.py
 tools/md2rfc.py
 tools/measure_own_corpus.py
+tools/moat_report.py
 tools/muse_review.py
 tools/mutate_bid_binary.py
 tools/mutate_document_shapes.py
@@ -2810,6 +2816,7 @@ tools/stress_verify.py
 tools/suite_count.py
 tools/sweep_competitor_corpus.py
 tools/sweep_mutation_control.py
+tools/test_asset_audit.py
 tools/third_party/NOTICE.md
 tools/third_party/go-merklecheck/go.mod
 tools/third_party/go-merklecheck/go.sum

@@ -32,7 +32,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
 
 .PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
         corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
-        assert-reseal chase chase-fast sdist-blindspot
+        assert-reseal chase chase-fast sdist-blindspot reseal-plan
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -166,12 +166,12 @@ controls:
 assert-reseal:
 	$(PYTHON) tools/assert_reseal.py
 
+# 2026-12-09: this target used to print the loop as advice. Measured that day: one change
+# took ten commits, eight of them `chore: reseal`, because a person executed the advice.
+# The loop is a command now, it bounds itself, and it refuses to commit anything that is
+# not a generated artifact - so a hand edit cannot ride in under a reseal message.
 reseal:
-	$(PYTHON) tools/rebuild.py --all
-	@echo "Now: git add -A && git commit  (the documents)"
-	@echo "     $(PYTHON) tools/rebuild.py --all"
-	@echo "     git add -A && git commit  (the receipt and the board)"
-	@echo "     make reseal-check"
+	$(PYTHON) tools/reseal_loop.py
 
 # The convergence rule is two consecutive green checks, not \"it looked fine\".
 chase:

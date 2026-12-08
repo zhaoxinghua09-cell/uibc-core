@@ -4,25 +4,39 @@
   "tool": "tools/conformance_regen_report.py",
   "sha256": "8d9ead97fcabcba2c9ce9a2e7737cb9ca1c8089754241f21d633c8fa36972669"
  },
- "repo_head": "de2fd53",
- "taken": "2026-12-03",
- "purpose": "One number per platform, taken at one head with one ruler. Re-taken after the fixtures were sealed at the repository's own version instead of whatever distribution was installed, so both rows are 0 and neither number depends on the machine that took it.",
+ "repo_head": "1e99f788",
+ "taken": "2026-12-08",
+ "purpose": "One number per platform, taken at one head with one ruler. Re-taken because the sealer in this branch writes the v1.2 index digest, which moves five artefacts on both platforms; the old pair (6 and 170) no longer describes this tree. The win32 row was taken on a working tree whose git tree object is 58a3c5492ad08c2736f1ea2a305e3afc87808860, byte for byte the tree of 1e99f788: all 2924 blobs were checked against that commit's tree through the API, and the 183 executable modes restored, before the measurement.",
  "readings": {
   "win32": {
-   "changed_files": 0,
+   "changed_files": 11,
    "newline_only_files": 0,
-   "content_files": 0,
+   "content_files": 11,
    "deterministic_two_runs": true,
-   "changed_fields": {},
-   "note": "measured in a Windows clone at de2fd53; two runs byte-identical"
+   "changed_fields": {
+    "checkpoint_head": 8,
+    "evidence_index_digest": 8,
+    "format_version": 3,
+    "min_verifier_version": 3,
+    "signature": 2
+   },
+   "note": "Windows keeps the committed bytes, so this row is the schema drift itself: the six older artefacts plus the five that now carry the v1.2 index digest and a checkpoint over it"
   },
   "linux": {
-   "changed_files": 0,
-   "newline_only_files": 0,
-   "content_files": 0,
+   "changed_files": 175,
+   "newline_only_files": 1,
+   "content_files": 174,
    "deterministic_two_runs": true,
-   "changed_fields": {},
-   "note": "measured in the Linux clone at de2fd53 after fetching the same head; two runs byte-identical"
+   "changed_fields": {
+    "(non-json)": 45,
+    "checkpoint_head": 8,
+    "evidence_index_digest": 8,
+    "evidence_root": 1,
+    "format_version": 3,
+    "min_verifier_version": 3,
+    "signature": 2
+   },
+   "note": "one artefact: the committed fixtures carry CRLF and the evidence roots hash those bytes, so a Linux text-mode rewrite moves 174 of them; the eleven real drift files above are inside these 175"
   }
  },
  "how_to_compare": "a row may only be quoted next to the ruler hash and the head it was taken at; the pinned test refuses a report whose ruler hash is not the tool in the tree",

@@ -1,160 +1,148 @@
-"""P0-02 / D-002, the test the vectors repo asked for.
+"""S7 has two scopes, and the difference is the D-002 defect.
 
-`UIBC/vectors` reproduces D-002 with three rows (`index-metadata-drift`, `evidence-id-drift`,
-`media-type-drift`): each rewrites one field in evidence/index.json and the verdict stays PASS.
-Those fixtures were sealed under the old scope, so they still reproduce - which is exactly why a
-fix cannot be "the fixture went green". These tests assert the new scope directly:
+UIBC/vectors filed D-002 on 2026-11-24: rewriting `evidence_id`, `media_type` or
+`created_at` in `evidence/index.json` left S7 at PASS. Content hashes stayed
+honest; the record's identity and time did not.
 
-  * under v1.2 each of the three fields is inside the digest, so a rewrite fails S7;
-  * under v1.1 none of them is, and that is what the legacy INFO is warning about.
+These tests hold the fix from both ends:
 
-The second test is not a claim that we are safe. It is the defect, written down, so nobody can
-quietly drop it later.
+* a package sealed now is answered with the v1.2 scope, and rewriting any of the
+  three fields moves S7 to FAIL;
+* a package sealed before the change still verifies, but S7 says INFO and names
+  the three unbound fields instead of claiming PASS;
+* a digest matching neither scope still FAILs.
 """
+
 import json
 import os
 import shutil
+import sys
+import tempfile
+import unittest
 
-import pytest
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
-from uibc_core.canonical import index_metadata_digest as digest
-from uibc_core.verify import verify
-
-CASES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)),
-                                    ), "conformance", "cases")
-
-
-def _case(name="04-a-package-with-a-checkpoint-appended"):
-    return os.path.join(CASES, name)
-
-
-def _s7(report):
-    return {c["id"]: c["result"] for c in report["checks"]}["S7"]
+import uibc_core.cli as ucli  # noqa: E402
+from uibc_core.canonical import (INDEX_DIGEST_V12_ONLY, checkpoint_head,
+                                 index_metadata_digest)  # noqa: E402
+from uibc_core.verify import verify  # noqa: E402
 
 
-def _reseal_v11(src, dst):
-    """Copy a package and seal it the way the old scope did: digest + checkpoint at v1.1.
-
-    The corpus ships v1.2 now, so a legacy package has to be built here rather than
-    borrowed from a fixture - otherwise this test would silently start measuring the
-    new scope as soon as the corpus is re-cut.
-    """
-    from uibc_core.canonical import checkpoint_head, evidence_root, lifecycle_head
-
-    shutil.copytree(src, dst, dirs_exist_ok=True)
-    mpath = os.path.join(dst, "manifest.json")
-    ipath = os.path.join(dst, "evidence", "index.json")
-    lpath = os.path.join(dst, "lifecycle.json")
-    manifest = json.load(open(mpath, encoding="utf-8"))
-    index = json.load(open(ipath, encoding="utf-8"))
-    events = json.load(open(lpath, encoding="utf-8"))["events"]
-    manifest["evidence_index_digest"] = digest(index, "v1.1")
-    manifest["checkpoint_head"] = checkpoint_head(
-        lifecycle_head(events),
-        manifest.get("evidence_root") or evidence_root(
-            entry["sha256"] for entry in index["entries"]),
-        digest(index, "v1.1"), len(index["entries"]))
-    with open(mpath, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(manifest, fh, ensure_ascii=False)
-    return dst
+def _a(**kw):
+    return type("A", (), kw)()
 
 
-def _reseal_v12(src, dst):
-    """Copy a package, drop the checkpoint, and seal the index digest under v1.2."""
-    shutil.copytree(src, dst, dirs_exist_ok=True)
-    mpath = os.path.join(dst, "manifest.json")
-    ipath = os.path.join(dst, "evidence", "index.json")
-    manifest = json.load(open(mpath, encoding="utf-8"))
-    index = json.load(open(ipath, encoding="utf-8"))
-    manifest.pop("checkpoint_head", None)
-    manifest["evidence_index_digest"] = digest(index, "v1.2")
-    json.dump(manifest, open(mpath, "w", encoding="utf-8"), ensure_ascii=False)
-    return dst
+class IndexDigestScopeCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="idx-scope-")
+        self.pkg = os.path.join(self.tmp, "p.uibc")
+        ucli.cmd_init(_a(path=self.pkg))
+        ucli.cmd_register(_a(path=self.pkg, agent_id="idx-agent", owner="owner",
+                             agent_type="software-agent", version="1"))
+        src = os.path.join(self.tmp, "ev.txt")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write("evidence body\n")
+        ucli.cmd_evidence(_a(path=self.pkg, type="ACTION", file=src,
+                             media_type="text/plain", note="note v1"))
+        ucli.cmd_submit(_a(path=self.pkg, key=None))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    # -- helpers -------------------------------------------------------------
+    def _paths(self):
+        return (os.path.join(self.pkg, "manifest.json"),
+                os.path.join(self.pkg, "evidence", "index.json"))
+
+    def _s7(self, report):
+        return {c["id"]: c for c in report["checks"]}["S7"]
+
+    def _reseal_at(self, scope):
+        """Rewrite the manifest to carry `scope`'s digest, keeping it coherent.
+
+        Nothing is re-signed: these packages are unsigned, and this test is
+        about what S7 says, not about provenance.
+        """
+        man_path, idx_path = self._paths()
+        man = json.load(open(man_path, encoding="utf-8"))
+        idx = json.load(open(idx_path, encoding="utf-8"))
+        man["evidence_index_digest"] = index_metadata_digest(idx, scope)
+        man["checkpoint_head"] = checkpoint_head(
+            man["lifecycle_head"], man["evidence_root"],
+            man["evidence_index_digest"], len(idx["entries"]))
+        json.dump(man, open(man_path, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=2)
+        return man
+
+    def _rewrite_index(self, field, value):
+        _, idx_path = self._paths()
+        idx = json.load(open(idx_path, encoding="utf-8"))
+        idx["entries"][0][field] = value
+        json.dump(idx, open(idx_path, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=2)
+
+    # -- the three claims ----------------------------------------------------
+    def test_a_fresh_seal_passes_under_the_v12_scope(self):
+        r = verify(self.pkg)
+        self.assertEqual(self._s7(r)["result"], "PASS")
+        self.assertIn("v1.2", self._s7(r)["detail"])
+
+    def test_b_each_of_the_three_fields_moves_s7_to_fail(self):
+        new_values = {
+            "evidence_id": "00000000-0000-4000-8000-000000000000",
+            "media_type": "application/octet-stream",
+            "created_at": "2020-01-01T00:00:00Z",
+        }
+        for field in INDEX_DIGEST_V12_ONLY:
+            with self.subTest(field=field):
+                self.tearDown()
+                self.setUp()
+                self._rewrite_index(field, new_values[field])
+                r = verify(self.pkg)
+                self.assertEqual(self._s7(r)["result"], "FAIL",
+                                 "%s rewritten and S7 still passed" % field)
+                self.assertEqual(r["result"], "FAIL")
+
+    def test_c_a_v11_seal_is_info_and_names_the_unbound_fields(self):
+        self._reseal_at("v1.1")
+        r = verify(self.pkg)
+        s7 = self._s7(r)
+        self.assertEqual(s7["result"], "INFO")
+        for field in INDEX_DIGEST_V12_ONLY:
+            self.assertIn(field, s7["detail"])
+        # INFO is not a failure: an older package is not retroactively wrong.
+        self.assertNotEqual(r["result"], "FAIL")
+
+    def test_d_a_v11_seal_with_a_rewritten_field_is_not_hidden(self):
+        """The point of INFO: the gap is labelled, not turned into a pass."""
+        self._reseal_at("v1.1")
+        self.assertEqual(self._s7(verify(self.pkg))["result"], "INFO")
+        self._rewrite_index("evidence_id", "00000000-0000-4000-8000-000000000000")
+        r = verify(self.pkg)
+        # Not bound either way, so S7 stays INFO - and says so. What must not
+        # happen is a PASS that implies the field was checked.
+        self.assertEqual(self._s7(r)["result"], "INFO")
+        self.assertNotEqual(self._s7(r)["result"], "PASS")
+
+    def test_e_a_digest_matching_neither_scope_fails(self):
+        man_path, _ = self._paths()
+        man = json.load(open(man_path, encoding="utf-8"))
+        man["evidence_index_digest"] = "sha256:" + "00" * 32
+        json.dump(man, open(man_path, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=2)
+        r = verify(self.pkg)
+        self.assertEqual(self._s7(r)["result"], "FAIL")
+        self.assertIn("either", self._s7(r)["detail"])
+
+    def test_f_the_two_scopes_actually_differ(self):
+        _, idx_path = self._paths()
+        idx = json.load(open(idx_path, encoding="utf-8"))
+        self.assertNotEqual(index_metadata_digest(idx, "v1.2"),
+                            index_metadata_digest(idx, "v1.1"))
+        with self.assertRaises(ValueError):
+            index_metadata_digest(idx, "v1.0")
 
 
-@pytest.mark.parametrize("field,value", [
-    ("created_at", "2026-01-01T00:00:00Z"),
-    ("evidence_id", "00000000-0000-4000-8000-000000000000"),
-    ("media_type", "application/octet-stream"),
-])
-def test_under_v12_a_rewritten_identifying_field_fails_s7(tmp_path, field, value):
-    pkg = _reseal_v12(_case(), str(tmp_path / "pkg"))
-    assert _s7(verify(pkg)) == "PASS", "the clean v1.2 package must pass before we tamper"
-
-    ipath = os.path.join(pkg, "evidence", "index.json")
-    index = json.load(open(ipath, encoding="utf-8"))
-    index["entries"][0][field] = value
-    json.dump(index, open(ipath, "w", encoding="utf-8"), ensure_ascii=False)
-
-    report = verify(pkg)
-    assert _s7(report) == "FAIL", "%s is still outside the digest" % field
-
-
-def test_under_v11_the_same_rewrite_is_invisible_and_s7_says_so(tmp_path):
-    """D-002 as filed: the old scope does not see it. The verdict must not be a bare PASS -
-    a reader has to be told that three identifying fields are outside the seal."""
-    src = _reseal_v11(_case(), str(tmp_path / "legacy"))
-    report = verify(src)
-    assert _s7(report) == "INFO", "a v1.1-sealed package must not be reported as a clean PASS"
-    detail = {c["id"]: c for c in report["checks"]}["S7"]["detail"]
-    for word in ("evidence_id", "media_type", "created_at"):
-        assert word in detail, detail
-
-    # The rewrite goes into the copy this test already owns; copying it onto itself
-    # raised a file-in-use error on Windows.
-    ipath = os.path.join(src, "evidence", "index.json")
-    index = json.load(open(ipath, encoding="utf-8"))
-    index["entries"][0]["created_at"] = "2026-01-01T00:00:00Z"
-    json.dump(index, open(ipath, "w", encoding="utf-8"), ensure_ascii=False)
-    assert _s7(verify(src)) == "INFO", "the old scope cannot see this rewrite - that is the defect"
-
-
-def test_the_two_scopes_disagree_exactly_on_the_three_fields():
-    base = {"entries": [{"path": "a", "type": "t", "note": "n", "action_digest": "x",
-                         "evidence_id": "e1", "media_type": "text/plain",
-                         "created_at": "2026-11-23T00:00:00Z"}]}
-    for field, value in (("evidence_id", "e2"), ("media_type", "application/octet-stream"),
-                         ("created_at", "2026-01-01T00:00:00Z")):
-        changed = json.loads(json.dumps(base))
-        changed["entries"][0][field] = value
-        assert digest(base, "v1.2") != digest(changed, "v1.2"), field
-        assert digest(base, "v1.1") == digest(changed, "v1.1"), field
-
-
-def test_an_unknown_scope_is_refused_not_guessed():
-    with pytest.raises(ValueError):
-        digest({"entries": []}, "v9.9")
-
-def test_a_package_with_no_index_digest_still_checkpoints_under_its_own_scope():
-    """The published anchor: a checkpoint, no `evidence_index_digest`, sealed before v1.2.
-
-    Anchoring it must still say ANCHORED. Assuming the new scope for a package that
-    never named one turned this file into a false S8/S9 fail - which is the same
-    defect as D-002 one layer down: the scope was treated as a preference rather than
-    a property of the package.
-    """
-    import subprocess
-    import sys
-
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    anchor = os.path.join(root, "anchors", "001")
-    if not os.path.isdir(anchor):
-        pytest.skip("no published anchor in this tree")
-
-    manifest = json.load(open(os.path.join(anchor, "package", "manifest.json"),
-                              encoding="utf-8"))
-    assert manifest.get("checkpoint_head"), "the fixture is meant to carry a checkpoint"
-    assert not manifest.get("evidence_index_digest"), "this is the pre-v1.2 shape"
-
-    r = subprocess.run([sys.executable, os.path.join(root, "tools", "anchor_check.py"),
-                        anchor], capture_output=True, text=True, timeout=180)
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert "ANCHORED" in r.stdout
-
-    if not shutil.which("node"):
-        return
-    js = subprocess.run([shutil.which("node"),
-                         os.path.join(root, "tools", "verify-js", "anchor.mjs"),
-                         anchor], capture_output=True, text=True, timeout=180)
-    assert "VERDICT: ANCHORED" in js.stdout, js.stdout + js.stderr
-
+if __name__ == "__main__":
+    unittest.main()

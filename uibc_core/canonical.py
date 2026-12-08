@@ -211,48 +211,47 @@ def evidence_root_for(content_hashes: list, root_algorithm=None) -> str:
     return evidence_root(content_hashes)
 
 
-INDEX_DIGEST_SCOPES = ("v1.1", "v1.2")
+INDEX_DIGEST_SCOPES = ("v1.2", "v1.1")
+
+# The three fields v1.2 binds and v1.1 left out. Named once, so the verifier's
+# INFO line and the tests cannot drift apart.
+INDEX_DIGEST_V12_ONLY = ("evidence_id", "media_type", "created_at")
 
 
 def index_metadata_digest(index: dict, scope: str = "v1.2") -> str:
     """SHA-256 over the evidence-index METADATA only (check S7).
 
-    v1.2 (default, this release) additionally binds the three fields D-002 left open:
-    `evidence_id`, `media_type` and `created_at`. Without them an entry keeps a valid
-    content hash while claiming a different identifier or a backdated timestamp - the
-    hash says the bytes did not change, not that the record is the record it says it is.
+    Two scopes, and the difference is exactly the defect UIBC/vectors filed as
+    D-002 on 2026-11-24: rewriting ``evidence_id``, ``media_type`` or
+    ``created_at`` in ``evidence/index.json`` left S7 at PASS. Content hashes
+    stayed honest; the record's identity and time did not.
 
-    v1.1 is kept so packages sealed before this change still verify; a package that only
-    matches v1.1 is reported as INFO by S7 (never PASS), because its three fields are
-    unbound and the reader deserves to be told.
+    * ``v1.2`` (default when sealing) binds those three fields as well.
+    * ``v1.1`` is still computable so packages sealed before this change keep
+      verifying. S7 calls a v1.1 match INFO, not PASS, and names the three
+      unbound fields - the gap is labelled, not papered over.
 
-    Scope is deliberate: content hashes are already covered twice (per-file
-    hash in S4, combined root in S5), so binding them here would add nothing and
-    would wrongly flag a harmless re-ordering of entries. What no check
-    covered before was the metadata that tells a reader what an artifact IS:
-    its path, its declared type, and its free-text note. A forged "reviewed and
-    approved" note or a retyped evidence kind passed every hash check.
-
-    Entries are sorted by path so the digest is order-independent, and
+    Scope stays metadata-only on purpose: content hashes are already covered
+    twice (per-file hash in S4, combined root in S5), so binding them here
+    would add nothing and would wrongly flag a harmless re-ordering of entries.
+    What no check covered was the metadata that tells a reader what an artifact
+    IS. Entries are sorted by path so the digest is order-independent, and
     "content_hash" is excluded on purpose.
     """
     if scope not in INDEX_DIGEST_SCOPES:
         raise ValueError("unknown index digest scope: %r" % (scope,))
     meta = []
     for e in index.get("entries", []):
-        m = {
+        row = {
             "path": str(e.get("path", "")),
             "type": e.get("type"),
             "note": e.get("note"),
             "action_digest": e.get("action_digest"),
         }
         if scope == "v1.2":
-            # Bound here rather than by a separate signature: the manifest already seals this
-            # digest, so binding a field here is enough to make a rewrite visible.
-            m["evidence_id"] = e.get("evidence_id")
-            m["media_type"] = e.get("media_type")
-            m["created_at"] = e.get("created_at")
-        meta.append(m)
+            for field in INDEX_DIGEST_V12_ONLY:
+                row[field] = e.get(field)
+        meta.append(row)
     meta.sort(key=lambda m: m["path"])
     return "sha256:" + sha256_hex(canonicalize(meta))
 

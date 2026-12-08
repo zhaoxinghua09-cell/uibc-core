@@ -9,7 +9,7 @@
   "evidence_index_digest": "sha256:d7c03bfa663355f45c2d3501926cb6b5bd1d10ac4174ee836414db7ee74bfa02",
   "lifecycle_head": "sha256:439359024e8eb281717d987c3dcd9dcf728709a6ba3c017898cc82a4697aea9e",
   "checkpoint_head": "sha256:76174e81eb31f90a8724d9b950b2c5c19fd4986431907153299c359ef1112729",
-  "min_verifier_version": "0.5.9",
+  "min_verifier_version": "0.5.8",
   "format_version": 2,
   "closure": {
     "model_weights": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",

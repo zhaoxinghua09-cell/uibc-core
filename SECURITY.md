@@ -44,7 +44,9 @@ Out of scope (by design, and documented as such):
 
 Please **do not open a public issue** for a security report.
 
-Email: **zhaoxinghua09@gmail.com** with the subject prefix `[uibc-security]`.
+Use GitHub private vulnerability reporting: [Report a vulnerability](https://github.com/UIBC/uibc-core/security/advisories/new) (repository **Security** tab → *Report a vulnerability*). It is private to the maintainer and creates a draft advisory, so the report and the fix can be published together.
+
+If that form is unavailable to you, open a normal issue that says only "I have a security report, please open a private channel" — no details — and a channel will be arranged in the thread.
 
 Include, as far as you can:
 

@@ -177,7 +177,7 @@ def check() -> dict:
                       "the receipt was stamped, and it does not make the tree green")}
 
 
-def rebuild(skip=()) -> int:
+def rebuild(skip=(), refuse_empty_stdout: bool = False) -> int:
     """Rebuild every writer, minus the names in `skip`.
 
     `skip` exists because two of the eleven steps cost what they cost for a reason
@@ -203,6 +203,16 @@ def rebuild(skip=()) -> int:
             if proc.returncode != 0:
                 print("FAILED %s (rc=%d): %s" % (name, proc.returncode,
                                                  (proc.stderr or "").strip()[-300:]))
+                return 1
+            if refuse_empty_stdout and not proc.stdout.strip():
+                # 2026-12-09: docs/CHECKS-REFERENCE.md was found at 0 bytes twice on one
+                # afternoon, both times with the suite running in the same tree. The
+                # writer had exited 0 and printed nothing, and the redirect below wrote
+                # that nothing over a 6407-byte tracked document - the tree then looked
+                # edited with no tool admitting it. A writer that prints nothing has not
+                # judged anything; refuse to record it.
+                print("REFUSED %s: it printed nothing, and an empty sheet is not a finding "
+                      "(nothing written)" % name)
                 return 1
             path = os.path.join(ROOT, artifacts[0])
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -386,7 +396,7 @@ def main() -> int:
             release_lock(lock)
             return 2
         try:
-            rc = rebuild(skip)
+            rc = rebuild(skip, refuse_empty_stdout=True)
         finally:
             release_lock(lock)
         return rc

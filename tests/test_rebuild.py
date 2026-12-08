@@ -177,3 +177,26 @@ def test_the_skip_names_are_real_writer_names():
                           capture_output=True, text=True, timeout=60)
     assert proc.returncode == 2
     assert "no-such-writer" in proc.stdout
+
+
+def test_a_writer_that_prints_nothing_is_refused_not_recorded(tmp_path):
+    """2026-12-09: a 6407-byte tracked sheet became 0 bytes, twice, exit code 0.
+
+    The stdout redirect in `rebuild` cannot tell "this step judged nothing" from
+    "this step judged the tree and printed an empty result" - they are the same
+    word on stdout, and writing the second over the first is how a generated
+    document disappears without any tool admitting it.
+    """
+    import rebuild as rb
+
+    def fake_run(argv, cwd=None, capture=False):
+        import subprocess
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    real = rb._run
+    rb._run = fake_run
+    try:
+        rc = rb.rebuild(refuse_empty_stdout=True)
+    finally:
+        rb._run = real
+    assert rc == 1

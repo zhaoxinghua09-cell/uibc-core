@@ -976,4 +976,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Does every pin rebuild from the commit that publishes it?
-        run: python tools/pin_recompute.py --all
+        run: make pin-recompute

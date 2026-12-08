@@ -34,7 +34,7 @@ def test_importing_the_builder_does_not_choose_a_version():
 
 
 def test_help_returns_usage_and_builds_nothing(builder):
-    version, replace = builder.parse_args(["--help"])
+    version, replace, from_commit = builder.parse_args(["--help"])
     assert version is None and replace is False
 
 
@@ -49,12 +49,12 @@ def test_a_flag_as_a_version_is_refused(builder):
 
 
 def test_the_default_is_the_current_version(builder):
-    version, replace = builder.parse_args([])
+    version, replace, from_commit = builder.parse_args([])
     assert version == "0.4.1" and replace is False
 
 
 def test_replace_is_the_only_flag(builder):
-    version, replace = builder.parse_args(["0.4.2", "--replace"])
+    version, replace, from_commit = builder.parse_args(["0.4.2", "--replace"])
     assert version == "0.4.2" and replace is True
 
 

@@ -16,8 +16,8 @@
 
 ## 本轮读数，2026-12-08（`main` 的 `reseal-gate` 到达之后重读）
 
-- job **15**
-- 在目标后面 **11**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`
+- job **16**
+- 在目标后面 **12**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`、`pin-recompute`
 - 豁免 **4**，理由见下表
 - 内联判决步 **0**
 

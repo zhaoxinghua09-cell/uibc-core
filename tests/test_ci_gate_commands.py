@@ -45,9 +45,7 @@ WRITERS = {"python tools/export_conformance.py"}
 # failure. Running it verbatim here would therefore fail this file for being correct.
 # Exempt, with the reason, and required to still be present in the workflow: a job that
 # quietly disappears is the failure this exemption must not hide.
-MEASUREMENTS = {"python tools/pin_recompute.py --all":
-                "0 of 10 pinned archives rebuild from the commit that publishes them "
-                "(docs/PIN-REPRO.md); the manual pin-recompute job is where it is re-taken"}
+MEASUREMENTS = {}
 
 
 def ci_gate_commands():
@@ -131,10 +129,11 @@ def test_the_collected_commands_never_include_the_suite_itself():
 
 
 @pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
-def test_the_measurement_is_still_in_the_workflow():
-    """An exemption with no command left behind is an exemption covering nothing."""
-    for cmd in MEASUREMENTS:
-        assert cmd in all_gate_commands(), "%s is exempt but no longer runs in CI" % cmd
+def test_the_measurement_still_runs_through_its_target():
+    """`make pin-recompute` is a measurement of published artefacts, about ten minutes, and
+    red on purpose (0 of 10 today). It is not collected here because this file runs every
+    command in a copy of the tree and demands rc=0; the job's existence is what is guarded."""
+    assert "make pin-recompute" in CI.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("cmd", [c for c in all_gate_commands() if c not in MEASUREMENTS])

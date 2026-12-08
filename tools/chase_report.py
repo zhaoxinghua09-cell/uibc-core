@@ -87,6 +87,8 @@ def moved_fields(before, after):
     """JSON leaves that differ, by name. Lines are compared whole when they are not JSON."""
     moved = []
     for rel in before:
+        if rel not in ARTEFACTS:
+            continue
         a, b = before[rel], after[rel]
         if a == b:
             continue

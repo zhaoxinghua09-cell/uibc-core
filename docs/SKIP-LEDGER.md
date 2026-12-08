@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **129** 个，分布在 **82** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **47** 个。
+- 跳过点 **131** 个，分布在 **84** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **49** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -85,6 +85,7 @@
 | `tests/test_bid_crossjs.py` | 25 | marker | node is not installed; the cross-check cannot run |
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
 | `tests/test_build_from_commit.py` | 24 | test | no git here: --from-commit is a question about a commit |
+| `tests/test_candidates.py` | 20 | test | sdist has no .git; the candidate claims need a checkout to rebuild |
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 34 | test | this file runs a checkout's commands; an sdist has no HEAD |
@@ -142,6 +143,7 @@
 | `tests/test_own_corpus_measure.py` | 64 | test | the vector package is not in this distribution |
 | `tests/test_own_corpus_measure.py` | 80 | test | the vector package is not in this distribution |
 | `tests/test_parity_board.py` | 57 | marker | node is not installed here, so the JavaScript half of the board check cannot run |
+| `tests/test_pin_gate.py` | 18 | test | this tree has no .github/workflows; the publish gate lives there |
 | `tests/test_platform_matrix.py` | 45 | test | the sdist does not graft .github/, so the repository workflow is absent |
 | `tests/test_platform_matrix.py` | 56 | test | the sdist does not graft .github/ |
 | `tests/test_pre_push_hook.py` | 29 | module | .githooks/ ships with the repository, not with the sdist |

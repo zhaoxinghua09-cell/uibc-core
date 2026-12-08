@@ -7,8 +7,16 @@ import hashlib
 import importlib.util
 import os
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF = os.path.join(ROOT, ".github", "workflows", "release-lab-bundle.yml")
+
+# The workflow file is not in the sdist (no `.github`), and neither is the checkout the
+# guard reads. Both need the tree, so this module skips rather than reporting a false red.
+if not os.path.isfile(WF):
+    pytest.skip("this tree has no .github/workflows; the publish gate lives there",
+                allow_module_level=True)
 
 
 def mod():

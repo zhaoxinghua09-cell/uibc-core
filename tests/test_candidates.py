@@ -11,7 +11,15 @@ import os
 import re
 import subprocess
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# An sdist has no `.git`: these checks build from commits and would report a false red.
+if not os.path.isdir(os.path.join(ROOT, ".git")):
+    pytest.skip("sdist has no .git; the candidate claims need a checkout to rebuild",
+                allow_module_level=True)
+
 CAND = os.path.join(ROOT, "anchors", "candidates")
 TOOL = os.path.join(ROOT, "tools", "build_candidate.py")
 

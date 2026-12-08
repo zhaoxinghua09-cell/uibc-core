@@ -188,6 +188,17 @@ jobs:
             --version "${{ steps.v.outputs.version }}" \
             --archive "release/uibc-conformance-${{ steps.v.outputs.version }}.zip"
 
+      # A pin without a tree is a rumour. The byte comparison above is only meaningful if
+      # the pin names what it is a digest of, and the ten legacy pins do not - that is why
+      # 0.5.4 was able to serve 359,714 bytes while its pin held 359,697. This refuses to
+      # publish a version whose pin names no commit, so the order is forced: build from the
+      # tag, write the pin and BUILT-FROM, commit, then publish.
+      - name: A pin without a tree is a rumour
+        run: |
+          python tools/release_preconditions.py \
+            --version "${{ steps.v.outputs.version }}" \
+            --archive "release/uibc-conformance-${{ steps.v.outputs.version }}.zip"
+
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

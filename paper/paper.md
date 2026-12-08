@@ -22,10 +22,11 @@ bibliography: paper.bib
 Autonomous AI agents are increasingly deployed across systems and service boundaries,
 yet the accountability question — *who did what, and on what evidence, after an agent
 moves between contexts* — lacks both a benchmark and a tooling baseline. `uibc-core`
-is a reference implementation of the Universal Identity & Behavior Credentials (UIBC)
+is a reference implementation of the Unified Integrity Boundary Check (UIBC)
 proposal [PROPOSAL, non-standard]: a registry for agent identity registration, an
 evidence layer binding content hashes to tamper-evident seals, and a gate layer
 enforcing lifecycle state transitions through machine-checkable validation rules.
+Naming note. Earlier drafts of this document expanded the acronym as "Universal Identity & Behavior Credentials"; that expansion is retired as of 8 December 2026 in favour of Unified Integrity Boundary Check. The technical content is unchanged. The canonical expansion, a terminology record, and a disambiguation against the other projects that also use the string UIBC are at https://uibc.github.io/ .
 
 The toolchain produces a structured evidence package (`.uibc` bundle) for each agent
 identity, runs four preservation checks plus injection-detection and anti-gaming

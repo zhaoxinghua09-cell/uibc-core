@@ -30,8 +30,8 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \ corpus-run
-        ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
+.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
+        corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
         assert-reseal
 
 help:

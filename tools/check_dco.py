@@ -95,7 +95,7 @@ def main(argv: list[str]) -> int:
     for sha, subject, email in unsigned:
         print(f"UNSIGNED {sha}  {subject}")
         print(f"    author {email} has no matching 'Signed-off-by:' trailer")
-        print(f"    fix: git commit --amend -s   (or: git rebase --signoff origin/main)")
+        print("    fix: git commit --amend -s   (or: git rebase --signoff origin/main)")
 
     print(f"DCO: {len(shas)} commit(s) checked, {len(shas) - len(unsigned) - exempt} signed, "
           f"{len(unsigned)} unsigned, {exempt} bot-exempt")

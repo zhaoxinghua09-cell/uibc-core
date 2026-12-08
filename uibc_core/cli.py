@@ -759,12 +759,13 @@ def cmd_verify(args):
         sys.exit(code)
 
     if not os.path.isdir(pkg):
-        # A path that does not exist is not "we could not decide" (3) -- there
-        # is nothing to decide about. docs/EXIT-CODES.md §1 puts a missing path
-        # under INVALID_INPUT, and a downstream gate that retries on 3 would
-        # retry a typo forever.
+        # 3, not 2. A harness that hands us a list of vectors needs a line per
+        # vector, and "I could not read this one" is not "this one contradicts
+        # itself"; a missing path is exactly the case where a human should look.
+        # docs/EXIT-CODES.md §三 records why this departs from the table's
+        # "path does not exist -> INVALID_INPUT" line.
         print(f"error: package dir not found: {pkg}", file=sys.stderr)
-        _report_and_exit(2, error="package dir not found: %s" % pkg)
+        _report_and_exit(3, error="package dir not found: %s" % pkg)
     key = _load_key(args.key) if args.key else None
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     # A DID pins the key as a file would -- but the key travels with the DID

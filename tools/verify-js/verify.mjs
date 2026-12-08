@@ -1347,12 +1347,16 @@ if (!existsSync(target) || !statSync(target).isDirectory()) {
   // Reference the target, then say plainly that there is nothing there. The
   // structural checks would otherwise report six failures about a directory
   // that does not exist -- a verdict, and the wrong one.
+  //
+  // 3, not 2, to match the CLI: "the thing I was asked to judge is not here"
+  // is something a human should look at, and 2 is kept for arguments that
+  // contradict each other. docs/EXIT-CODES.md §三 records the deviation.
   process.stdout.write(JSON.stringify({
-    result: "INVALID_INPUT", trust_level: "INVALID_INPUT", failed_checks: 0,
+    result: "INCONCLUSIVE", trust_level: "INCONCLUSIVE", failed_checks: 0,
     checks: [], reason: `not a package directory: ${target}`,
     implementation: "verify-js",
   }, null, 2) + "\n");
-  process.exit(2);
+  process.exit(3);
 }
 
 try {

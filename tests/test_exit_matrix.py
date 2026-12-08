@@ -62,10 +62,13 @@ class TheMatrixAgrees(unittest.TestCase):
 
 
 class ThePythonCli(unittest.TestCase):
-    def test_missing_path_is_invalid_input_not_inconclusive(self):
-        # 3 means "we could not decide". There is nothing to decide about here.
-        rc, _ = _cli("verify", os.path.join(tempfile.gettempdir(), "uibc-no-such-dir-2026"))
-        self.assertEqual(2, rc)
+    def test_missing_path_is_inconclusive_and_says_why(self):
+        # 3, with the reason written down in docs/EXIT-CODES.md §三: a harness
+        # still gets a line, and a human is told to look. 2 is for arguments
+        # that contradict themselves, not for a path that is simply absent.
+        rc, out = _cli("verify", os.path.join(tempfile.gettempdir(), "uibc-no-such-dir-2026"))
+        self.assertEqual(3, rc)
+        self.assertIn("package dir not found", out)
 
     def test_unknown_verb_is_invalid_input(self):
         rc, _ = _cli("no-such-verb")
@@ -92,8 +95,10 @@ class TheJavaScriptVerifier(unittest.TestCase):
         # This was 0. A gate keyed on the exit code let it through.
         self.assertEqual(1, self._node(os.path.join(self.parent, "tampered")))
 
-    def test_missing_directory_exits_two(self):
-        self.assertEqual(2, self._node(os.path.join(self.parent, "no-such-dir")))
+    def test_missing_directory_is_inconclusive_in_both_languages(self):
+        # Both implementations answer 3 here, and docs/EXIT-CODES.md §三 says why
+        # this departs from the family table (which files a missing path under 2).
+        self.assertEqual(3, self._node(os.path.join(self.parent, "no-such-dir")))
 
     def test_sound_package_is_inconclusive_not_verified(self):
         # The verifier judges structure, not signatures, so it must never claim 0.
@@ -110,3 +115,4 @@ class TheJavaScriptVerifier(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

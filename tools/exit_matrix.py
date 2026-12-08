@@ -99,7 +99,7 @@ def main(argv):
                      py_cli("verify", os.path.join(parent, "demo"))))
         rows.append((1, "py", "tampered package is refused",
                      py_cli("verify", os.path.join(parent, "tampered"))))
-        rows.append((2, "py", "path does not exist",
+        rows.append((3, "py", "path does not exist (a harness still gets a line)",
                      py_cli("verify", os.path.join(parent, "no-such-dir"))))
         rows.append((2, "py", "usage error (unknown subcommand)", py_cli("no-such-verb")))
 
@@ -107,7 +107,7 @@ def main(argv):
         if shutil.which("node"):
             rows.append((1, "node", "tampered package is refused",
                          node(mjs, os.path.join(parent, "tampered"))))
-            rows.append((2, "node", "path does not exist",
+            rows.append((3, "node", "path does not exist",
                          node(mjs, os.path.join(parent, "no-such-dir"))))
             rows.append((3, "node", "sound package, signatures out of scope",
                          node(mjs, os.path.join(parent, "demo"))))

@@ -177,8 +177,22 @@ def check() -> dict:
                       "the receipt was stamped, and it does not make the tree green")}
 
 
-def rebuild() -> int:
+def rebuild(skip=()) -> int:
+    """Rebuild every writer, minus the names in `skip`.
+
+    `skip` exists because two of the eleven steps cost what they cost for a reason
+    that is not about this file: `rerun` runs the whole test suite (about ten minutes
+    here), `stamp` asks a timestamp service over the network. A convergence question
+    ("does a second pass change anything?") does not need either to answer, and CI
+    cannot have neither. Skipping one of them is named loudly, never silent: the
+    caller prints what it left out.
+    """
+    ran = 0
     for name, argv, artifacts in WRITERS:
+        if name in skip:
+            print("skipped: %s (asked for by the caller; it does not run here)" % name)
+            continue
+        ran += 1
         if argv[-1] == "--stdout":
             # Always the same shell habit that produced the drift: redirect stdout.
             proc = _run(["-c", "import runpy; runpy.run_path('tools/build_checks_reference.py', run_name='__main__')"],
@@ -203,6 +217,7 @@ def rebuild() -> int:
             print("FAILED %s (rc=%d) - stopping: the rest would be built on a broken step"
                   % (name, proc.returncode))
             return 1
+    print("REBUILD OK (%d steps)" % ran)
     return 0
 
 
@@ -350,6 +365,8 @@ def main() -> int:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--skip", default="",
+                    help="comma-separated writer names to leave out of --all (e.g. rerun,stamp)")
     ap.add_argument("--plan", action="store_true",
                     help="print the reseal sequence and what is stale; writes nothing")
     ap.add_argument("--stable", action="store_true",
@@ -362,12 +379,16 @@ def main() -> int:
         if lock is None:
             print("REBUILD BUSY: another rebuild holds %s - one writer per working tree" % LOCK_NAME)
             return 4
+        skip = tuple(n.strip() for n in (args.skip or "").split(",") if n.strip())
+        unknown = [n for n in skip if n not in {w[0] for w in WRITERS}]
+        if unknown:
+            print("REBUILD FAIL: --skip names no writer: %s" % ", ".join(unknown))
+            release_lock(lock)
+            return 2
         try:
-            rc = rebuild()
+            rc = rebuild(skip)
         finally:
             release_lock(lock)
-        if rc == 0:
-            print("REBUILD OK (11 steps)")
         return rc
     if args.stable:
         blocked = []

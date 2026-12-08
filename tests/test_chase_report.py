@@ -69,3 +69,47 @@ def test_restore_puts_the_measured_over_bytes_back(tmp_path, monkeypatch):
     before = {"docs/a.json": b'{"n": 1}\n'}
     chase_report.restore(before)
     assert (doc / "a.json").read_text(encoding="utf-8") == '{"n": 1}\n'
+
+
+def test_fast_judges_the_cheap_writers_and_says_nothing_about_the_receipt():
+    """The honest claim is smaller: nine writers, no receipt, no timestamp, no network."""
+    judged = chase_report.FAST_ARTEFACTS
+    assert "docs/outsider-rerun-receipt.json" not in judged
+    assert "docs/OUTSIDER-RERUN.md" not in judged
+    assert "docs/EVIDENCE-INDEX.md" in judged
+    assert set(chase_report.FAST_SKIP) == {"rerun", "stamp", "board"}
+    assert len(judged) >= 9
+
+
+def test_the_fast_run_reruns_only_the_writers_it_did_not_skip(monkeypatch):
+    seen = []
+
+    class _Proc:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(argv, cwd=None, capture=False, **kw):
+        seen.append(argv)
+        return _Proc()
+
+    monkeypatch.setattr(chase_report.subprocess, "run", fake_run)
+    chase_report.run_rebuild(1, chase_report.FAST_SKIP)
+    assert seen and "--skip" in seen[0]
+    assert seen[0][seen[0].index("--skip") + 1] == "rerun,stamp,board"
+
+
+def test_snapshot_reads_what_it_judges(tmp_path, monkeypatch):
+    """Measured defect 2026-12-09: a view narrower than the question reported zero moves.
+
+    `--fast` judges nine writers; the snapshot only read the five the receipt pipeline
+    writes, so a hand-edited index never appeared in `before` and the check passed.
+    """
+    for rel in chase_report.FAST_ARTEFACTS:
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x\n", encoding="utf-8")
+    monkeypatch.setattr(chase_report, "ROOT", str(tmp_path))
+    snap = chase_report.snapshot(chase_report.FAST_ARTEFACTS)
+    assert "docs/EVIDENCE-INDEX.md" in snap
+    assert set(snap) >= set(chase_report.FAST_ARTEFACTS)

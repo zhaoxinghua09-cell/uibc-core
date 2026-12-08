@@ -54,3 +54,12 @@ python tools/outsider_rerun.py --check   # 只判"回执是不是这棵树"，�
 ## 为什么这一页是手写的
 
 生成页会随树变，承诺不能随树变。如果哪天要改这里的某条保证，改动会出现在 diff 里，而且下面这个测试会连同回执一起检查它是否还成立——**一句承诺被删掉，比一个字段被删掉更值得红。**
+
+## 它在 CI 里只跑一半，并且自称一半
+
+`make chase` 要跑整套测试与时间戳服务（本机 640 s + 网络），所以进不了 CI。`make chase-fast`
+把它拆开：跳过 `rerun`、`stamp`、`board` 三个写入者，只问"另外九个生成器再跑一遍会不会动字节"，
+16 s、不联网。它因此在 `generated-in-sync` job 里成了一条真门，也因此在输出第一行就写明
+**"receipt, page and timestamp are not rebuilt; this says nothing about them"**——一个把范围说小的
+检查，比一个假装覆盖全部的检查有用。反例也在 CI 里：手工往 `docs/EVIDENCE-INDEX.md` 追一行，
+`make chase-fast` 必须判红并点名字段。

@@ -32,7 +32,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
 
 .PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
         corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
-        assert-reseal chase sdist-blindspot
+        assert-reseal chase chase-fast sdist-blindspot
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -47,6 +47,7 @@ help:
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make sdist-blindspot - which test modules open a repository-only path with no guard"
 	@echo "make chase        - does one more rebuild change anything? names every field that moved"
+	@echo "make chase-fast   - same question for the nine writers that need no suite and no network"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 	@echo "make proofs       - what proof bytes we ship, and who is supposed to check each kind"
 
@@ -175,6 +176,11 @@ reseal:
 # The convergence rule is two consecutive green checks, not \"it looked fine\".
 chase:
 	$(PYTHON) tools/chase_report.py
+
+# The cheap half of the convergence question: nine writers, no test suite, no
+# timestamp service. 16 s here against 640 s for the run it leaves out.
+chase-fast:
+	$(PYTHON) tools/chase_report.py --fast
 
 sdist-blindspot:
 	$(PYTHON) tools/sdist_blindspot.py

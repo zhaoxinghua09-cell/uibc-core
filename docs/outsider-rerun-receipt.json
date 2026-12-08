@@ -10,8 +10,8 @@
  "content_lf_sha256": "2326a69dde6ca8b53a2e9bc8fa1d502dc03cc2080b45d8768bff70d00809db81",
  "delivery": "commit",
  "commit": {
-  "sha": "6e2a3fedfb5515d311dff93b4ec04d6aac0e23fe",
-  "tree": "34afc1e20224d9cb7a28bc121ff22b7659908362"
+  "sha": "8b1e613a38874c5f636d19d2bb48123b94e10cda",
+  "tree": "c8e5f6edc5e45dd7bf592f649dc7f29d6fd88015"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",

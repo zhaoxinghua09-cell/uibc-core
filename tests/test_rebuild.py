@@ -144,3 +144,36 @@ def test_the_test_matrix_lets_every_leg_report():
     text = ci.read_text(encoding="utf-8")
     assert "fail-fast: false" in text, "the test matrix still cancels its other legs"
     assert text.count("fail-fast: false") >= 2, "only one matrix job opts out of fail-fast"
+
+
+def test_skip_leaves_the_named_writers_out_and_says_so(monkeypatch, capsys):
+    """A silent skip is the failure mode: the caller must be able to read what it lost."""
+    calls = []
+
+    class _Proc:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(argv, cwd=None, capture=False):
+        calls.append(argv[0])
+        return _Proc()
+
+    monkeypatch.setattr(rebuild, "_run", fake_run)
+    assert rebuild.rebuild(("rerun", "stamp")) == 0
+    names = [w[0] for w in rebuild.WRITERS]
+    out = capsys.readouterr().out
+    assert "skipped: rerun" in out and "skipped: stamp" in out
+    assert len(calls) == len(names) - 2
+    assert "REBUILD OK (%d steps)" % (len(names) - 2) in out
+
+
+def test_the_skip_names_are_real_writer_names():
+    """`--skip rerun` must mean something; a typo would otherwise mean 'all eleven ran'."""
+    import subprocess
+
+    proc = subprocess.run([sys.executable, str(pathlib.Path(rebuild.__file__)),
+                           "--all", "--skip", "no-such-writer"],
+                          capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 2
+    assert "no-such-writer" in proc.stdout

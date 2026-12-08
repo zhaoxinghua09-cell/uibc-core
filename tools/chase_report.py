@@ -39,6 +39,27 @@ ARTEFACTS = [
     "docs/OUTSIDER-RERUN.md",
 ]
 
+# --fast leaves three writers out (rerun runs the whole suite, stamp asks a timestamp
+# service, board renders the receipt). What is left still has eleven documents' worth
+# of claims: the index, the reference sheet, standing, the trust grid, the matrix,
+# the ledger, the inventory and the skip ledger. Judging those is a smaller claim,
+# stated as such - it says nothing about the receipt, because the receipt is not
+# rebuilt in this mode at all.
+FAST_SKIP = ("rerun", "stamp", "board")
+FAST_ARTEFACTS = [
+    "docs/EVIDENCE-INDEX.md",
+    "docs/CHECKS-REFERENCE.md",
+    "docs/OUR-STANDING.md",
+    "docs/our-standing.json",
+    "TRUST-CHECK.md",
+    "trust-check.json",
+    "TRUST-MATRIX.md",
+    "trust-matrix.json",
+    "docs/foreign-to-product.json",
+    "docs/TRACKED-FILES.txt",
+    "docs/SKIP-LEDGER.md",
+]
+
 # Judged: the two above. Restored: every file the pipeline writes, or `restore` would
 # leave the board, the inventory and the timestamp dirty while claiming to clean up.
 RESTORED = ARTEFACTS + [
@@ -52,9 +73,12 @@ def _python():
     return os.path.basename(sys.executable) if sys.executable else "python3"
 
 
-def run_rebuild(times=1):
+def run_rebuild(times=1, skip=()):
+    argv = [_python(), "tools/rebuild.py", "--all"]
+    if skip:
+        argv += ["--skip", ",".join(skip)]
     for _ in range(times):
-        proc = subprocess.run([_python(), "tools/rebuild.py", "--all"], cwd=ROOT,
+        proc = subprocess.run(argv, cwd=ROOT,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=1800)
         if proc.returncode != 0:
@@ -62,10 +86,20 @@ def run_rebuild(times=1):
     return proc
 
 
-def snapshot():
+def snapshot(judged=None):
+    """Bytes of everything to restore, plus everything to judge.
+
+    Measured 2026-12-09: `snapshot` read only `RESTORED` (the five documents the receipt
+    pipeline writes) while `--fast` judges nine different ones, so `moved_fields` was
+    handed a dict that did not contain the index at all - and a hand-edited index passed
+    the check. A measuring tool whose view is narrower than its question reports zero
+    moves for a file it never opened.
+    """
     out = {}
-    for rel in RESTORED:
+    for rel in sorted(set(RESTORED) | set(judged or ARTEFACTS)):
         path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
         with open(path, "rb") as fh:
             out[rel] = fh.read()
     return out
@@ -83,14 +117,18 @@ def flatten(obj, prefix=""):
         yield prefix, obj
 
 
-def moved_fields(before, after):
+def moved_fields(before, after, judged=None):
     """JSON leaves that differ, by name. Lines are compared whole when they are not JSON."""
     moved = []
+    judged = judged or ARTEFACTS
     for rel in before:
-        if rel not in ARTEFACTS:
+        if rel not in judged:
             continue
-        a, b = before[rel], after[rel]
+        a, b = before.get(rel), after.get(rel)
         if a == b:
+            continue
+        if a is None or b is None:
+            moved.append(rel + ":bytes")
             continue
         try:
             ja = json.loads(a.decode("utf-8"))
@@ -131,18 +169,25 @@ def restore(before):
 
 def main(argv):
     keep = "--keep" in argv
-    print("CHASE: run tools/rebuild.py --all once more on this tree and name what moved")
-    first = snapshot()
-    proc = run_rebuild(1)
+    fast = "--fast" in argv
+    judged = FAST_ARTEFACTS if fast else ARTEFACTS
+    skip = FAST_SKIP if fast else ()
+    if fast:
+        print("CHASE --fast: rebuild the nine cheap writers and name what moved "
+              "(receipt, page and timestamp are not rebuilt; this says nothing about them)")
+    else:
+        print("CHASE: run tools/rebuild.py --all once more on this tree and name what moved")
+    first = snapshot(judged)
+    proc = run_rebuild(1, skip)
     if proc.returncode != 0:
         restore(first)
         print("CHASE FAIL: the first run did not finish clean")
         print((proc.stdout or "")[-800:])
         return 1
-    second = snapshot()
+    second = snapshot(judged)
     if not keep:
         restore(first)
-    moved = moved_fields(first, second)
+    moved = moved_fields(first, second, judged)
     if not moved:
         print("CHASE OK: 0 field(s) moved - a second rebuild is a no-op, so the reseal "
               "converges and one commit is enough")

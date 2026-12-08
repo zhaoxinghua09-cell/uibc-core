@@ -98,6 +98,27 @@ jobs:
           fi
           echo "refused, as it should"
 
+      - name: Nine writers converge in one pass
+        # 2026-12-08: one reseal cost five commits because four fields moved on every
+        # run. The full `make chase` answers that question in about 640 s (it runs the
+        # suite) and needs a timestamp service, so it cannot live here. `--fast` leaves
+        # rerun, stamp and board out and asks the same question of the other nine
+        # writers: 16 s, no network. The claim is smaller and says so in its own output.
+        run: make chase-fast
+
+      - name: And that check can fail
+        # A check nobody has seen fail is a decoration: break one line of the index,
+        # require chase to name the field, then put it back from git.
+        run: |
+          cp docs/EVIDENCE-INDEX.md /tmp/index-fast.bak
+          printf '\n<!-- hand edit: this line is not generated -->\n' >> docs/EVIDENCE-INDEX.md
+          if make chase-fast; then
+            echo "chase-fast passed a hand-edited index" >&2
+            exit 1
+          fi
+          cp /tmp/index-fast.bak docs/EVIDENCE-INDEX.md
+          make chase-fast
+
   lint:
     runs-on: ubuntu-latest
     steps:

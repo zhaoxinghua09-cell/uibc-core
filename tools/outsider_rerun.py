@@ -455,6 +455,57 @@ def copy_tree(dest):
     shutil.copytree(HERE, dest, ignore=shutil.ignore_patterns(*IGNORE))
 
 
+def seal_time(root=None):
+    """When the receipt says it was sealed, from a source a stranger can recompute.
+
+    Measured 2026-12-08: three fields moved on every rebuild of this receipt - the
+    clock stamp, each step's exact seconds, and the commit sha - so the tree never
+    came out "current" and one reseal cost five commits. The first two are not facts
+    about the tree at all; they are facts about the hour the tool happened to run.
+
+      $SOURCE_DATE_EPOCH, when set: one number, no clock;
+      else the committer date of HEAD, fixed for a given commit;
+      else the wall clock, and the receipt then says the source is the clock.
+
+    The third field is not fixed here on purpose: a receipt cannot name the commit
+    that will carry it. `check_commit` reports it as one commit behind instead.
+    """
+    root = HERE if root is None else root
+    epoch = (os.environ.get("SOURCE_DATE_EPOCH") or "").strip()
+    if epoch.isdigit():
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(epoch))), "SOURCE_DATE_EPOCH"
+    try:
+        proc = subprocess.run(["git", "show", "-s", "--format=%ct", "HEAD"], cwd=root,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=60)
+    except Exception:                                                # noqa: BLE001
+        proc = None
+    if proc is not None and proc.returncode == 0 and (proc.stdout or "").strip().isdigit():
+        return (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(proc.stdout.strip()))),
+                "head-committer-date")
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "clock"
+
+
+def seconds_bucket(seconds):
+    """Coarse enough to repeat across runs, specific enough to be worth reading.
+
+    Exact seconds inside the receipt made every run differ by a fraction of a
+    second, which is evidence of nothing except that the machine is fast or slow.
+    The exact number still goes to stdout for the person watching.
+    """
+    try:
+        s = float(seconds)
+    except (TypeError, ValueError):
+        return "unknown"
+    if s < 1:
+        return "lt1"
+    if s < 5:
+        return "1-5"
+    if s < 30:
+        return "5-30"
+    return "ge30"
+
+
 def head_commit(root=None):
     """(sha, tree) of HEAD, or None when this is not a clone.
 
@@ -527,10 +578,15 @@ def run(steps_only=None):
         results.append({"step": name, "cmd": " ".join(cmd[1:]), "rc": rc,
                         "expect": expect, "asserts": list(must), "missing": missing,
                         "ok": ok, "failure_class": failure_class,
-                        "seconds": round(time.time() - t0, 1),
+                        "seconds_bucket": seconds_bucket(time.time() - t0),
                         "stdout_sha256": hashlib.sha256(
                             stable_stdout(out).encode("utf-8")).hexdigest(),
-                        "tail": tail or err.strip().splitlines()[-1][:160]})
+                        # The tail is evidence a reader can compare across runs, so the
+                        # elapsed seconds pytest prints ("in 1.9s") come out of it for the
+                        # same reason they come out of `stdout_sha256`. Exact text stays on
+                        # stdout for whoever is watching.
+                        "tail": ((stable_stdout(out).strip().splitlines() or [""])[-1][:160]
+                                 or err.strip().splitlines()[-1][:160])})
         print(f"{'PASS' if ok else 'FAIL'} {name:6s} rc={rc} {round(time.time() - t0, 1)}s :: {tail}"
               + (f" | missing: {missing}" if missing else "")
               + (f" | {failure_class}: {reason}" if reason and not ok else ""))
@@ -606,14 +662,16 @@ def read_manifest(root):
 
 def write_receipt(digest, files, results, content=None, content_files=None,
                   content_lf=None, delivery=None, files_manifest=None, distributions=None,
-                  commit=None):
+                  commit=None, sealed=None):
+    sealed = sealed or seal_time()
     receipt = {
         # in-toto Statement v1 framing. The predicate URI lives under this repository
         # on purpose: a stranger can resolve it to the tool that produced the body
         # without trusting a domain we do not own yet.
         "_type": "https://in-toto.io/Statement/v1",
         "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "generated_at": sealed[0],
+        "generated_at_source": sealed[1],
         "tree_sha256": digest,
         "files_hashed": files,
         "content_sha256": content,
@@ -660,10 +718,11 @@ def write_receipt(digest, files, results, content=None, content_files=None,
             "在该目录下跑四个公开入口；每一步记录退出码与输出末行；整棵树的 sha256 一并记下。", "",
             "| 步骤 | 命令 | 必须出现的字样 | 退出码 | 结果 | 耗时 |", "|---|---|---|---|---|---|"]
     for r in results:
-        page.append("| {step} | `{cmd}` | {asserts} | {rc} | {ok} | {seconds}s |".format(
+        page.append("| {step} | `{cmd}` | {asserts} | {rc} | {ok} | {bucket} |".format(
             step=r["step"], cmd=r["cmd"],
             asserts="；".join("`%s`" % m for m in r.get("asserts") or []) or "—",
-            rc=r["rc"], ok="PASS" if r["ok"] else "FAIL", seconds=r["seconds"]))
+            rc=r["rc"], ok="PASS" if r["ok"] else "FAIL",
+            bucket=r.get("seconds_bucket") or seconds_bucket(r.get("seconds"))))
     page += ["", "**为什么记的是字样而不只是退出码**：`rc=0` 只说明进程没崩。每一步还记下它必须印出的"
              "几处字样（例如 `0 failed`、`repositories pinned`、`passed`），重跑时任何一处没出现，这一步就"
              "判 FAIL——所以陌生人不必相信 \"PASS\" 这个词，他可以看这几处字样自己有没有看见。"]

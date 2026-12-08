@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **132** 个，分布在 **85** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **50** 个。
+- 跳过点 **133** 个，分布在 **85** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **51** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -138,6 +138,7 @@
 | `tests/test_outsider_rerun.py` | 430 | test | this receipt was sealed on an extracted tree |
 | `tests/test_outsider_rerun.py` | 465 | test | git is not installed here |
 | `tests/test_outsider_rerun.py` | 527 | test | git is not installed here |
+| `tests/test_outsider_rerun.py` | 574 | test | this tree has no history; the fallback to the clock is the other path |
 | `tests/test_outsider_seal_preflight.py` | 35 | test | git is not on PATH here; the seal preflight shells out to git |
 | `tests/test_own_corpus_measure.py` | 35 | test | '%s is not in this distribution' % os.path.relpath(path, ROOT) |
 | `tests/test_own_corpus_measure.py` | 64 | test | the vector package is not in this distribution |

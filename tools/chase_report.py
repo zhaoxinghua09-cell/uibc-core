@@ -1,0 +1,137 @@
+"""Does a reseal converge, or does it chase its own tail?
+
+The defect this measures: on 2026-12-08 one reseal needed five commits. Each `rebuild.py
+--all` rewrote the same four documents, `git status` was never clean, and the fix looked
+like "commit again until it stops moving" - a habit, not a property, and one nobody could
+tell from "the tree is genuinely still changing".
+
+Three fields were moving: the clock stamp, each step's exact seconds, and the commit the
+receipt names. Two of those are not facts about the tree; they are facts about the hour
+the tool ran, and they are now derived from something a stranger can recompute
+(`$SOURCE_DATE_EPOCH`, else HEAD's committer date) or reported as a bucket instead of a
+fraction. The third cannot be fixed by any tool: a receipt cannot name the commit that
+will carry it.
+
+So run the pipeline twice on a clean tree and print what actually moved:
+
+    0 fields move   the reseal converges; one commit is enough
+    n fields move   the names, so the next reader does not have to guess
+
+Exit code 1 when anything moves that is not on the declared list. The list is short and
+argued for; adding to it is a claim, not a convenience.
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+# Values that a second run may legitimately change, and why. Everything else moving is
+# the thing this tool exists to catch.
+VOLATILE = {
+    "docs/outsider-rerun-receipt.json": ["commit.sha", "commit.tree"],
+}
+
+ARTEFACTS = [
+    "docs/outsider-rerun-receipt.json",
+    "docs/OUTSIDER-RERUN.md",
+]
+
+
+def _python():
+    return os.path.basename(sys.executable) if sys.executable else "python3"
+
+
+def run_rebuild(times=1):
+    for _ in range(times):
+        proc = subprocess.run([_python(), "tools/rebuild.py", "--all"], cwd=ROOT,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=1800)
+        if proc.returncode != 0:
+            return proc
+    return proc
+
+
+def snapshot():
+    out = {}
+    for rel in ARTEFACTS:
+        path = os.path.join(ROOT, rel)
+        with open(path, "rb") as fh:
+            out[rel] = fh.read()
+    return out
+
+
+def flatten(obj, prefix=""):
+    """Every leaf of a JSON document as `path=value`, so keys can be compared by name."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from flatten(v, prefix + ("." if prefix else "") + str(k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from flatten(v, prefix + "[%d]" % i)
+    else:
+        yield prefix, obj
+
+
+def moved_fields(before, after):
+    """JSON leaves that differ, by name. Lines are compared whole when they are not JSON."""
+    moved = []
+    for rel in before:
+        a, b = before[rel], after[rel]
+        if a == b:
+            continue
+        try:
+            ja = json.loads(a.decode("utf-8"))
+            jb = json.loads(b.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            moved.append(rel + ":bytes")
+            continue
+        fa = dict(flatten(ja))
+        fb = dict(flatten(jb))
+        for key in sorted(set(fa) | set(fb)):
+            if fa.get(key) != fb.get(key):
+                moved.append(rel + ":" + key)
+    return moved
+
+
+def unexplained(moved):
+    out = []
+    for item in moved:
+        rel, _, field = item.partition(":")
+        if field in VOLATILE.get(rel, []):
+            continue
+        out.append(item)
+    return out
+
+
+def main(argv):
+    print("CHASE: run tools/rebuild.py --all once more on this tree and name what moved")
+    first = snapshot()
+    proc = run_rebuild(1)
+    if proc.returncode != 0:
+        print("CHASE FAIL: the first run did not finish clean")
+        print((proc.stdout or "")[-800:])
+        return 1
+    second = snapshot()
+    moved = moved_fields(first, second)
+    if not moved:
+        print("CHASE OK: 0 field(s) moved - a second rebuild is a no-op, so the reseal "
+              "converges and one commit is enough")
+        return 0
+    bad = unexplained(moved)
+    for item in moved:
+        print(("  moved  " if item in bad else "  known  ") + item)
+    if bad:
+        print("CHASE FAIL: %d field(s) moved that are not declared volatile" % len(bad))
+        print("  each of these is either a tool that reads the clock, or a claim that "
+              "changed and should be named")
+        return 1
+    print("CHASE OK-WITH-NAMES: %d field(s) moved, all declared (the commit a receipt "
+          "cannot name before it is committed)" % len(moved))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

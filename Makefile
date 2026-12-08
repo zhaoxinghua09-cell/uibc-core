@@ -32,7 +32,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
 
 .PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
         corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
-        assert-reseal
+        assert-reseal chase sdist-blindspot
 
 help:
 	@echo "make lint         - the lint leg CI runs (E9+F); says so out loud if ruff is absent"
@@ -46,6 +46,7 @@ help:
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make sdist-blindspot - which test modules open a repository-only path with no guard"
+	@echo "make chase        - does one more rebuild change anything? names every field that moved"
 	@echo "make anchor-replan- what re-anchoring the receipt would cost (submits nothing)"
 	@echo "make proofs       - what proof bytes we ship, and who is supposed to check each kind"
 
@@ -172,6 +173,12 @@ reseal:
 	@echo "     make reseal-check"
 
 # The convergence rule is two consecutive green checks, not \"it looked fine\".
+chase:
+	$(PYTHON) tools/chase_report.py
+
+sdist-blindspot:
+	$(PYTHON) tools/sdist_blindspot.py
+
 sdist-check:
 	# The same three lines CI runs, so an archive-only failure is found here first.
 	$(PYTHON) -m build --sdist

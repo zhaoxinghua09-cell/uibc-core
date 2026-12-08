@@ -558,3 +558,36 @@ def test_seal_lag_judges_the_branch_tip_inside_a_forge_merge(tool, tmp_path, mon
     _write_receipt_naming(root, base)
     assert tool.check_seal_lag() == 0
     capsys.readouterr()
+
+
+def test_seal_time_takes_source_date_epoch_when_it_is_set(tool, monkeypatch):
+    """A pinned epoch is the whole point: same seconds in, same stamp out."""
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    stamp, source = tool.seal_time()
+    assert (stamp, source) == ("2023-11-14T22:13:20Z", "SOURCE_DATE_EPOCH")
+
+
+def test_seal_time_falls_back_to_head_committer_date(tool):
+    """In a clone the stamp follows the commit, so a second run cannot move it."""
+    head = tool.head_commit()
+    if head is None:
+        pytest.skip("this tree has no history; the fallback to the clock is the other path")
+    stamp, source = tool.seal_time()
+    assert source == "head-committer-date"
+    assert stamp.endswith("Z") and len(stamp) == 20
+
+
+def test_seal_time_says_clock_when_it_has_no_better_source(tool, tmp_path, monkeypatch):
+    """No epoch and no history: it may use the clock, but it must say so."""
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    monkeypatch.setattr(tool, "HERE", str(tmp_path))
+    stamp, source = tool.seal_time()
+    assert source == "clock"
+    assert stamp.endswith("Z")
+
+
+def test_seconds_are_reported_as_a_bucket_and_the_bucket_is_stable(tool):
+    """Exact seconds in the receipt moved on every run for no reason worth keeping."""
+    assert [tool.seconds_bucket(s) for s in (0.3, 2, 10, 60)] == ["lt1", "1-5", "5-30", "ge30"]
+    assert tool.seconds_bucket(0.3) == tool.seconds_bucket(0.9)
+    assert tool.seconds_bucket(None) == "unknown"

@@ -109,6 +109,21 @@ class TestTheGapIsClosed(unittest.TestCase):
         self.assertIn("不能背书什么", doc)
 
 
+    def test_the_gap_document_quotes_the_counts_the_tool_measures(self):
+        """One hand-typed line count in this document drifted 273 lines before
+        anyone looked. The counts that a run of the tool can produce are now
+        quoted from that run, so the next drift fails here instead."""
+        doc = text_of(os.path.join(_REPO, "docs", "ARCHIVE-GAP.md"))
+        r = ccs.build()
+        line = ("the tool measures %d declared ids, %d archived, "
+                "%d with no archived implementation"
+                % (len(r["current_checks"]), len(r["archived_checks"]),
+                   len(r["not_supported_by_the_doi"])))
+        self.assertIn(line, " ".join(doc.split()),
+                      "the counts in ARCHIVE-GAP.md no longer match the tool: "
+                      "expected %r" % line)
+
+
 def text_of(path):
     with open(path, encoding="utf-8") as f:
         return f.read()

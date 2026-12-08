@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **125** 个，分布在 **79** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **63** 个，用例级 **44** 个。
+- 跳过点 **126** 个，分布在 **80** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **44** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -114,6 +114,7 @@
 | `tests/test_family_coverage.py` | 43 | marker | the map is a docs-side artefact |
 | `tests/test_foreign_runner.py` | 111 | marker | node is not installed here |
 | `tests/test_identity_adapter.py` | 39 | test | the CA certificate fixture is not in this checkout, so nothing parses |
+| `tests/test_interop_dsse_external.py` | 37 | marker | securesystemslib/cryptography not installed (the `verify` extra); a missing third party is skipped, never counted as a passing one |
 | `tests/test_iverify_pubkey_pin.py` | 39 | marker | mutation benchmark packages not on disk |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |

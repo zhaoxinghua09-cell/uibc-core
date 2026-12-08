@@ -1038,6 +1038,7 @@ conformance/uibc-conformance-0.4.1.zip
 conformance/uibc-conformance-0.5.0.zip
 conformance/uibc-conformance-0.5.3.zip
 conformance/uibc-conformance-0.5.4.zip
+conformance/uibc-conformance-0.5.5.ARCHIVE.sha256
 conformance/uibc-conformance-0.5.5.zip
 conformance/uibc-conformance-0.5.6.zip
 conformance/uibc-conformance-0.5.7.zip
@@ -1193,6 +1194,7 @@ docs/DECISION-DESCRIPTION-RECONCILE.md
 docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DECISION-MANIFEST-RECONCILE.md
+docs/DECISION-PKG-IDENTITY-RECONCILE.md
 docs/DECISION-PKG-MEMBERS-RECONCILE.md
 docs/DECISION-PKG-PREFIX-RECONCILE.md
 docs/DECISION-SIDECAR-PREFIX-RECONCILE.md
@@ -2858,6 +2860,7 @@ tests/test_bid_vectors.py
 tests/test_binding_note.py
 tests/test_blocked_is_not_a_verdict.py
 tests/test_bound_packet.py
+tests/test_branch_policy.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
@@ -2906,6 +2909,7 @@ tests/test_concurrency_and_build.py
 tests/test_config_change.py
 tests/test_conflict_policy.py
 tests/test_conflict_policy_knows_the_other_writers.py
+tests/test_conflict_policy_sees_a_line_ending_twin.py
 tests/test_conformance.py
 tests/test_conformance_archive_070.py
 tests/test_conformance_archive_pin.py
@@ -2945,6 +2949,7 @@ tests/test_date_fields.py
 tests/test_decision_description_reconcile.py
 tests/test_decision_kernel_smt.py
 tests/test_decision_manifest_reconcile.py
+tests/test_decision_pkg_identity_reconcile.py
 tests/test_decision_pkg_members_reconcile.py
 tests/test_decision_pkg_prefix_reconcile.py
 tests/test_decision_receipt.py
@@ -2970,6 +2975,7 @@ tests/test_discipline_docs.py
 tests/test_doc_claims.py
 tests/test_doc_facts.py
 tests/test_doc_facts_cite.py
+tests/test_doc_version_gate.py
 tests/test_ecosystem_verify.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
@@ -2998,6 +3004,7 @@ tests/test_framework_adapters.py
 tests/test_freshness.py
 tests/test_gate.py
 tests/test_gate_plan.py
+tests/test_gate_tools.py
 tests/test_gateway_backup.py
 tests/test_gateway_lifecycle.py
 tests/test_gateway_registry.py
@@ -3189,6 +3196,7 @@ tests/test_skipped_list_reconcile.py
 tests/test_sm2.py
 tests/test_source_check_title_reconcile.py
 tests/test_sources.py
+tests/test_stability_is_not_a_verdict.py
 tests/test_standing_formula.py
 tests/test_state_collapse.py
 tests/test_status_page.py
@@ -3317,6 +3325,7 @@ tools/audit_coverage_uncovered_reconcile.py
 tools/audit_date_fields.py
 tools/audit_decision_description_reconcile.py
 tools/audit_decision_manifest_reconcile.py
+tools/audit_decision_pkg_identity_reconcile.py
 tools/audit_decision_pkg_members_reconcile.py
 tools/audit_decision_pkg_prefix_reconcile.py
 tools/audit_decision_sidecar_prefix_reconcile.py
@@ -3396,6 +3405,7 @@ tools/ccs_v140_repair.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py
+tools/check_branch_policy.py
 tools/check_channel.py
 tools/check_citation_scope.py
 tools/check_citations.py
@@ -3432,6 +3442,7 @@ tools/check_release_readiness.py
 tools/check_scitt_crosswalk.py
 tools/check_scitt_vectors_node.mjs
 tools/check_scitt_vectors_standalone.py
+tools/check_sdist_freshness.py
 tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
@@ -3699,6 +3710,7 @@ tools/verify-js/rfc3161.mjs
 tools/verify-js/tree-digest.mjs
 tools/verify-js/verify.mjs
 tools/verify_anchor_headers.py
+tools/verify_corpus.py
 tools/verify_decision.py
 tools/verify_external_node_report.py
 tools/verify_external_run_receipt.py
@@ -3766,6 +3778,7 @@ uibc_core/coverage_uncovered_reconcile.py
 uibc_core/date_fields.py
 uibc_core/decision_description_reconcile.py
 uibc_core/decision_manifest_reconcile.py
+uibc_core/decision_pkg_identity_reconcile.py
 uibc_core/decision_pkg_members_reconcile.py
 uibc_core/decision_pkg_prefix_reconcile.py
 uibc_core/decision_sidecar_prefix_reconcile.py

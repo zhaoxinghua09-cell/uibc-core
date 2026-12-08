@@ -230,7 +230,7 @@ def main(argv):
     metrics = measure(doc)
     found = check(doc, metrics)
     reached, blocked = stage(doc, metrics)
-    print(f"moats:      " + ", ".join(f"{m['id']}={m['level']}" for m in doc["moats"]))
+    print("moats:      " + ", ".join(f"{m['id']}={m['level']}" for m in doc["moats"]))
     print(f"indicators: {sum(1 for i in doc['indicators'] if indicator_value(i, metrics) != 'UNKNOWN')} "
           f"of {len(doc['indicators'])} counted, "
           f"{sum(1 for i in doc['indicators'] if indicator_value(i, metrics) == 'UNKNOWN')} unknown")

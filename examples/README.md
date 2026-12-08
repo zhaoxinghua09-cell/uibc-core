@@ -42,7 +42,13 @@ used for a real package. `uibc keygen --ed25519` generates a real one.
 (The seed file itself is not committed; `build_example.py` regenerates
 it alongside the package.)
 
-Rebuild the sample with `python examples/build_example.py`.
+Rebuild the sample with `python examples/build_example.py`. The rebuild is
+byte-identical to what is committed: the script pins `SOURCE_DATE_EPOCH` to the
+sample's own story date and sets `UIBC_REPRO_SEED`, so `created_at` and the ids
+come out the same every time. Pass `--epoch <unix seconds>` to move the clock,
+or `--out <dir>` to build somewhere other than `examples/`.
+`tests/test_example_is_reproducible.py` fails if the committed copy and a fresh
+build ever stop matching — the sample cannot silently drift again.
 
 ## A second worked example: the change-evidence pack
 

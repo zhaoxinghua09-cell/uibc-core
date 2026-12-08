@@ -1812,6 +1812,7 @@ examples/link3-handover-evidence/packages/received-swapped/manifest.json
 examples/link3-handover-evidence/packages/received-swapped/signatures/seal.json
 examples/mcp-quickstart/README.md
 examples/sample-owner.pub
+examples/sample-package/evidence/.lock
 examples/sample-package/evidence/files/_eval.txt
 examples/sample-package/evidence/files/_log.txt
 examples/sample-package/evidence/index.json
@@ -2205,6 +2206,7 @@ tests/test_emit_aer1_receipts.py
 tests/test_endpoint_census.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
+tests/test_example_is_reproducible.py
 tests/test_exit_matrix.py
 tests/test_expected_reconcile.py
 tests/test_external_crypto.py

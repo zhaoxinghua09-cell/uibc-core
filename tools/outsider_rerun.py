@@ -685,7 +685,7 @@ def write_receipt(digest, files, results, content=None, content_files=None,
     return 0 if receipt["ok"] else 1
 
 
-def check(verify_timestamp=True):
+def check(verify_timestamp=True, strict_channel=False):
     if not os.path.exists(RECEIPT):
         print("FAIL no receipt; run --run first")
         return 1
@@ -734,10 +734,21 @@ def check(verify_timestamp=True):
             if receipt_lf and receipt_lf == l:
                 delivery_only = True
                 matched = (name, d, c, l, n)
-                fails.append(
-                    "DELIVERY: the bytes differ only in line endings "
-                    f"(content_lf_sha256 {l[:12]} agrees on both sides); the receipt names "
-                    f"delivery {receipt.get('delivery')!r}, this tree is another one ({name})")
+                # A delivery difference is evidence, not a failure, and it must
+                # not be printed with the FAIL prefix: on the channel difference
+                # this returns 0 below, so a line starting with FAIL in a passing
+                # run is a false alarm for every log reader that greps for it.
+                # Measured 2026-12-08 on `16e7cd1e` (issue #580): the run exited
+                # 0 with `VERDICT: DELIVERY MATCH` and still printed
+                # `FAIL DELIVERY: ...` two lines above it.
+                # `strict_channel` keeps the old reading for a caller that wants
+                # a channel mismatch to be a failure; the wording then says why.
+                if strict_channel:
+                    fails.append(
+                        "DELIVERY: the bytes differ only in line endings "
+                        f"(content_lf_sha256 {l[:12]} agrees on both sides); the receipt names "
+                        f"delivery {receipt.get('delivery')!r}, this tree is another one ({name}); "
+                        "--strict-channel makes that a failure")
                 break
     if matched is None:
         name, (d, c, l, n) = views[-1]
@@ -802,7 +813,7 @@ def check(verify_timestamp=True):
         print("or on a POSIX host, then rerun --check; the tree digest will match unchanged.")
         print(f"\nOUTSIDER FAIL ({len(fails)} problem(s), names only - bytes are intact)")
         return 2
-    if delivery_only:
+    if delivery_only and not fails:
         # The folded verdict is still a verdict about a tree, and the two questions
         # the strict path asks do not become optional because the bytes arrived
         # through the other channel: is the published membership still the one this
@@ -816,6 +827,10 @@ def check(verify_timestamp=True):
         if check_inventory() != 0:
             print("\nVERDICT: MEMBERSHIP DISAGREES (this tree is not the published membership)")
             return 1
+        print("\nNOTE DELIVERY: the only difference is line endings, and the folded digest "
+              f"({lfdigest[:12]}) names the same text on both sides. The receipt says "
+              f"{receipt.get('delivery')!r}, this tree is {view_name!r}; the channel is "
+              "evidence, not the criterion. Pass --strict-channel to make it a failure.")
         print("\nOK BY DELIVERY: this is the same commit seen through the other channel. `git archive`")
         print("ships the stored blob; a checkout applies `.gitattributes` (text=auto eol=lf), and")
         print("this repository stores some blobs with CRLF. The strict digest names the channel it")
@@ -1087,6 +1102,9 @@ def main():
     ap.add_argument("--restamp", action="store_true",
                     help="with --stamp: replace a proof that already names a Bitcoin block")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--strict-channel", action="store_true",
+                    help="with --check: a receipt produced on one delivery channel and "
+                         "checked on the other is a failure, not a DELIVERY MATCH")
     args = ap.parse_args()
     if args.inventory_write:
         n = write_inventory(HERE, from_archive=args.from_archive)
@@ -1107,7 +1125,7 @@ def main():
                            distributions=out.get("distributions"),
                            files_manifest=out.get("files_manifest") or file_manifest(HERE))
     else:
-        rc = check()
+        rc = check(strict_channel=args.strict_channel)
     if args.json:
         mode = ("inventory-write" if args.inventory_write else
                 "inventory-check" if args.inventory_check else

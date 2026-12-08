@@ -239,6 +239,61 @@ def test_a_delivery_difference_is_named_and_not_called_a_blood_edit(tool, tmp_pa
     assert receipt["tree_sha256"] != tool.tree_digest(str(copy))[0]
 
 
+def _fold_one_blob(tool, tmp_path):
+    """Copy the tree to scratch and fold one CRLF-bearing blob to LF.
+
+    The result is the same text as the receipt describes, so the only difference
+    left is the delivery channel. Returns the copy, or None when this extraction
+    holds no CRLF blob at all.
+    """
+    _require_full_tree()
+    copy = tmp_path / "repo"
+    tool.copy_tree(str(copy))
+    for root, dirs, names in os.walk(str(copy)):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__", ".pytest_cache"))
+        for name in sorted(names):
+            cand = pathlib.Path(root) / name
+            try:
+                data = cand.read_bytes()
+            except OSError:
+                continue
+            if b"\r\n" in data:
+                cand.write_bytes(data.replace(b"\r\n", b"\n"))
+                return copy
+    return None
+
+
+def test_a_passing_delivery_match_prints_no_fail_line(tool, tmp_path, monkeypatch, capsys):
+    """Issue #580: exit 0 with a `FAIL` line above the verdict is a false alarm.
+
+    Measured on `16e7cd1e` before this test existed: the run printed
+    `FAIL DELIVERY: ...` and then `VERDICT: DELIVERY MATCH`, exit 0. Any reader
+    that greps the log for FAIL reports a broken tree that is intact.
+    """
+    copy = _fold_one_blob(tool, tmp_path)
+    if copy is None:
+        pytest.skip("no CRLF blob in this extraction; nothing to fold")
+    monkeypatch.setattr(tool, "HERE", str(copy))
+    rc = tool.check(verify_timestamp=False)
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert "DELIVERY MATCH" in out
+    assert "FAIL" not in out, out
+    assert "NOTE DELIVERY" in out
+
+
+def test_strict_channel_keeps_the_old_reading(tool, tmp_path, monkeypatch, capsys):
+    """`--strict-channel` restores "a channel mismatch is a failure", on request."""
+    copy = _fold_one_blob(tool, tmp_path)
+    if copy is None:
+        pytest.skip("no CRLF blob in this extraction; nothing to fold")
+    monkeypatch.setattr(tool, "HERE", str(copy))
+    rc = tool.check(verify_timestamp=False, strict_channel=True)
+    out = capsys.readouterr().out
+    assert rc == 1, out
+    assert "strict-channel" in out
+
+
 def test_without_git_the_commit_view_is_absent(tool, tmp_path):
     """No `.git`: the tool must say so and fall back, not guess."""
     t = tmp_path / "t"

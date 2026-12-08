@@ -55,14 +55,16 @@ Try it yourself: verify <parent>/demo     (no key needed - the seal is public)
 | # | 项 | 文件 | 本轮跑通 |
 |---|---|---|---|
 | F1 | Quick Start | `QUICKSTART.md` | ✅ 全程实走 |
-| F2 | 在线演示 | `verify.html` | ❌ 未在浏览器验证 |
+| F2 | 在线演示 | `verify.html` | ⚠ 页面验证器无头跑通，页面未在浏览器打开 |
 | F3 | 本地运行示例 | `docs/ZERO-INSTALL.md` | ✅ venv+pip+demo 实测 |
-| F4 | 最小 SDK | `pyproject.toml` | ✅ 干净进程 import 成功 |
-| F5 | 示例项目 | `examples/` | ❌ 未逐个跑 |
-| F6 | 常见错误说明 | `docs/EXIT-CODES.md` | ❌ 未按每条错误码造错 |
-| F7 | 一键生成测试报告 | `docs/ONE-COMMAND-AUDIT.md` | ❌ 未跑 |
+| F4 | 最小 SDK | `pyproject.toml` | ✅ 干净进程 import + 一次 canonical 调用 |
+| F5 | 示例项目 | `examples/` | ✅ `examples/showcase.py` rc=0，0.45s |
+| F6 | 常见错误说明 | `docs/EXIT-CODES.md` | ✅ 两个实现的可达码逐条造错 |
+| F7 | 一键生成测试报告 | `docs/ONE-COMMAND-AUDIT.md` | ✅ 实跑 rc=0，1.86s，`VERDICT: OK` |
 
-**7 项提供，3 项跑通。** 写"7/7 完成"是真话，但没有用。
+**7 项提供，7 项跑通**（2026-12-08 第二轮实测，`python tools/five_minute_check.py`）。上一轮是 3 项；差额不是文案改的，是四条命令跑出来的。F2 仍是半项：跑的是页面所用的验证模块，页面本身没有在浏览器里打开——这个差别写在 `governance/five-minute.json` 的 `detail.note` 里，并由一条用例钉住。
+
+逐项判据与输出见 `docs/FIVE-MINUTE-EVIDENCE.md`。**注意：7/7 不等于采用。** 跑通的是我们的入口，用的是我们的机器；深度仍停在「访问」。
 
 ## 五、七级尺子：11 项指标的真实读数
 
@@ -114,7 +116,7 @@ Try it yourself: verify <parent>/demo     (no key needed - the seal is public)
 
 **§4 贡献阶梯（七级）**：文档修复、测试案例、测试向量、SDK/适配器、独立验证器、核心协议、独立工作组——七级都有对应材料（`CONTRIBUTING.md`、`conformance/`、`vectors/`、`adapters/`、`tools/assert_second_impl.py`、`uibc_core/`、`GOVERNANCE.md`），**但七级上都没有出现过维护者以外的人**。
 
-**§5 任务市场**：仓库至今没有一条带完整验收标准的 Good First Issue。这一项可以在下一次直接补（八字段：问题、技能、工作量、仓库、复现、验收、是否需审批、是否资助），本轮未做。
+**§5 任务市场**：八字段（问题、技能、工作量、仓库、复现、验收、是否需审批、是否资助）的三条任务已发布为 #797 / #798 / #799，标签 `good first issue`。任务市场从"0 条"变成"3 条"，但**开单的仍是维护者，应单的外部开发者仍是 0**——这两件事分开记。
 
 **§6 第三方实现激励**：无资助、无语言实现矩阵。现有两套验证器同作者，`ecosystem_selfcheck.py` Q5 判 FAIL。
 
@@ -130,6 +132,6 @@ Try it yourself: verify <parent>/demo     (no key needed - the seal is public)
 
 ## 九、未做
 
-- 在线演示（F2）、示例项目（F5）、错误说明（F6）、一键报告（F7）的实跑；
-- Good First Issue 的发布；
+- 在线演示（F2）在真实浏览器里打开——本轮只跑了页面所用的验证模块；
+- 退出码 4 EXPIRED / 5 REVOKED / 6 ERROR 的夹具（已作为 #797 开出）；
 - 任何形式的外部招募——那不是提交能完成的事。

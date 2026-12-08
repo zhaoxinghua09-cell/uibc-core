@@ -35,6 +35,12 @@
 |---|---|---|
 | `tools/verify_rekor_inclusion.py` | `conclusion` + `_exit_for()` | 已改为三值（0/1/3），实测通过 |
 | `ls/scripts/evaluate.py`（LGD-Eval） | `sys.exit(2)` for INVALID_SUBJECT / no_executable_surface | 已改（2），评分不因"没内容"给出分数 |
+| `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → **3**（并照常写一行报告） | 与 §一 的"路径不存在 → 2"有意不同，理由见下 |
+| `tools/verify-js/verify.mjs` | `PASS→0 / FAIL→1 / INCONCLUSIVE→3 / INVALID_INPUT→2 / 抛出→6`；路径不存在 → 3 | **已改**：此前任何判定都退出 0，FAIL 也不例外 |
+
+两个实现的第二、三行是本轮加的。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对两个实现的可达码逐条实测，不一致即非零退出。
+
+**一处有意的偏离，写清楚比藏起来好。** §一 把"路径不存在"列在 `2 INVALID_INPUT`。两个实现都返回 `3`，理由：参数矛盾（`--did` 与 `--pubkey` 同时给）才是输入无效；"要判定的东西不在这里"是"无法判定"，而且 CLI 在这种情况下仍会写一行报告给 harness——`tests/test_verify_report.py::test_an_unreadable_input_still_gets_a_line` 钉的就是这个形状，"exit 2 且没有行"正是外来 rail 曾报过的 external-output-absent。要改回 2 的话，需要同时改契约、两个实现与 harness 的消费方式，不能只改一处。
 
 ## 四、兼容性说明（必须随发布写进 CHANGELOG）
 

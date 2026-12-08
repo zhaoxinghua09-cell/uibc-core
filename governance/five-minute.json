@@ -1,0 +1,103 @@
+{
+  "as_of": "2026-12-09",
+  "items_present": 7,
+  "items_run": 7,
+  "items_failed": 0,
+  "items_skipped": 0,
+  "note": "F2 is the page's verifier run headless; the page itself is not opened by this script",
+  "rows": [
+    {
+      "id": "F1",
+      "item": "Quick Start",
+      "what": "docs walkthrough executed end to end",
+      "status": "PASS",
+      "seconds": 0.33,
+      "detail": {
+        "demo": {
+          "rc": 0,
+          "want": 0
+        },
+        "tampered": {
+          "rc": 1,
+          "want": 1
+        },
+        "forged": {
+          "rc": 1,
+          "want": 1
+        }
+      }
+    },
+    {
+      "id": "F2",
+      "item": "online demo",
+      "what": "verify.html's verifier, headless (page not opened)",
+      "status": "PASS",
+      "seconds": 0.2,
+      "detail": {
+        "sound": 3,
+        "tampered": 1,
+        "note": "same module the page loads; the page was not opened in a browser"
+      }
+    },
+    {
+      "id": "F3",
+      "item": "local run, no install",
+      "what": "import + zero runtime dependencies",
+      "status": "PASS",
+      "seconds": 0.07,
+      "detail": {
+        "import_rc": 0,
+        "runtime_dependencies_empty": true,
+        "read_from": "distribution metadata",
+        "requirements": []
+      }
+    },
+    {
+      "id": "F4",
+      "item": "minimal SDK",
+      "what": "one import, one canonical-JSON call",
+      "status": "PASS",
+      "seconds": 0.04,
+      "detail": {
+        "rc": 0,
+        "canonical": "{'a': 2, 'b': 1}"
+      }
+    },
+    {
+      "id": "F5",
+      "item": "sample project",
+      "what": "examples/showcase.py",
+      "status": "PASS",
+      "seconds": 0.11,
+      "detail": {
+        "rc": 0,
+        "seconds": 0.11
+      }
+    },
+    {
+      "id": "F6",
+      "item": "error reference",
+      "what": "every reachable documented exit code",
+      "status": "PASS",
+      "seconds": 0.91,
+      "detail": {
+        "rc": 0,
+        "seconds": 0.91,
+        "failures_line": [
+          "FAILURES: 0"
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "item": "one-command report",
+      "what": "tools/outsider_chain_audit.py",
+      "status": "PASS",
+      "seconds": 0.77,
+      "detail": {
+        "rc": 0,
+        "seconds": 0.76
+      }
+    }
+  ]
+}

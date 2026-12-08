@@ -1323,12 +1323,56 @@ if (!target) {
   console.error("usage: node tools/verify-js/verify.mjs <package-dir> [--strict] [--expect-head <head>]");
   process.exit(2);
 }
-try {
-  process.stdout.write(JSON.stringify(verify(target, { expectHead, strict }), null, 2) + "\n");
-} catch (err) {
+// The verdict is what a human reads; the exit code is what a gate reads.
+// Until now this script printed FAIL and exited 0, so a CI step calling it
+// could not tell a tampered package from a sound one -- the exact failure the
+// project's own exit-code contract forbids ("0 only when the checks really ran
+// and really passed"). The mapping below is that contract, and nothing else:
+//
+//   0  PASS           the checks ran and nothing failed (this verifier can
+//                     reach 0 only for structure it fully judges; it never
+//                     calls a package verified, see the note above)
+//   1  FAIL           a check ran and failed
+//   3  INCONCLUSIVE   something needed to judge was missing
+//   2  INVALID_INPUT  there was no package to read
+//   6  ERROR          this verifier threw
+function exitFor(result) {
+  if (result === "PASS") return 0;
+  if (result === "FAIL") return 1;
+  if (result === "INCONCLUSIVE") return 3;
+  return 6;
+}
+
+if (!existsSync(target) || !statSync(target).isDirectory()) {
+  // Reference the target, then say plainly that there is nothing there. The
+  // structural checks would otherwise report six failures about a directory
+  // that does not exist -- a verdict, and the wrong one.
+  //
+  // 3, not 2, to match the CLI: "the thing I was asked to judge is not here"
+  // is something a human should look at, and 2 is kept for arguments that
+  // contradict each other. docs/EXIT-CODES.md §三 records the deviation.
   process.stdout.write(JSON.stringify({
-    result: "FAIL", trust_level: "FAIL", failed_checks: 1,
-    checks: [{ id: "S0", name: "verifier robustness", result: "FAIL", detail: String(err.message) }],
+    result: "INCONCLUSIVE", trust_level: "INCONCLUSIVE", failed_checks: 0,
+    checks: [], reason: `not a package directory: ${target}`,
     implementation: "verify-js",
   }, null, 2) + "\n");
+  process.exit(3);
+}
+
+try {
+  const report = verify(target, { expectHead, strict });
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  process.exitCode = exitFor(report.result);
+} catch (err) {
+  // A missing directory is not a verdict about a package: there is no package.
+  const missing = err && (err.code === "ENOENT" || err.code === "ENOTDIR");
+  process.stdout.write(JSON.stringify({
+    result: missing ? "INVALID_INPUT" : "FAIL",
+    trust_level: missing ? "INVALID_INPUT" : "FAIL",
+    failed_checks: missing ? 0 : 1,
+    checks: [{ id: "S0", name: "verifier robustness",
+               result: missing ? "INCONCLUSIVE" : "FAIL", detail: String(err.message) }],
+    implementation: "verify-js",
+  }, null, 2) + "\n");
+  process.exitCode = missing ? 2 : 6;
 }

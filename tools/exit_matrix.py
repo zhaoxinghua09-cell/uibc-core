@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Does the exit code agree with the documented contract?
+
+`docs/EXIT-CODES.md` fixes six codes across the tool family:
+
+    0 VERIFIED / 1 FAILED / 2 INVALID_INPUT / 3 INCONCLUSIVE /
+    4 EXPIRED / 5 REVOKED / 6 ERROR
+
+and one hard rule: **0 only when the checks really ran and really passed.**
+That rule is worth nothing unless something exercises it. This matrix runs a
+real command for each code the local toolchain can reach, and compares the
+number it got against the number the document promises.
+
+Both implementations are in here, because they are the two things a stranger
+might wire into a gate:
+
+  * the Python CLI (`uibc verify`)
+  * the JavaScript verifier (`tools/verify-js/verify.mjs`)
+
+Until this file existed, the second one printed `"result": "FAIL"` for a
+tampered package and exited **0**. A pipeline that keys on the exit code -- which
+is what `EXIT-CODES.md` exists for -- would have waved the tampered package
+through while the human-readable report said FAIL. That is the defect this
+matrix was written to catch, and it caught it on the first run.
+
+Usage:
+    python tools/exit_matrix.py            # table, exit 1 on any disagreement
+    python tools/exit_matrix.py --json     # machine-readable
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+DOCUMENTED = {
+    0: "VERIFIED",
+    1: "FAILED",
+    2: "INVALID_INPUT",
+    3: "INCONCLUSIVE",
+    4: "EXPIRED",
+    5: "REVOKED",
+    6: "ERROR",
+}
+
+
+def _env():
+    env = dict(os.environ)
+    env["PYTHONPATH"] = ROOT + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env.pop("PYTHONWARNINGS", None)
+    return env
+
+
+def run(args, timeout=180):
+    proc = subprocess.run(
+        args, cwd=ROOT, env=_env(), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout,
+    )
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def py_cli(*args):
+    return run([sys.executable, "-m", "uibc_core.cli", *args])
+
+
+def node(*args):
+    exe = shutil.which("node")
+    if not exe:
+        return None, "node not on PATH"
+    return run([exe, *args])
+
+
+def main(argv):
+    as_json = "--json" in argv
+    tmp = tempfile.mkdtemp(prefix="uibc-exit-")
+    try:
+        rc, out = py_cli("demo")
+        if rc != 0:
+            print("could not build the demo package:\n" + out[-2000:])
+            return 6
+        # demo prints its own paths; find the parent it used
+        parent = None
+        for line in out.splitlines():
+            if "verify" in line and ("demo" in line):
+                parent = os.path.dirname(line.split("verify", 1)[1].strip().split()[0])
+                break
+        if not parent:
+            print("could not read the demo layout from its output")
+            return 6
+
+        rows = []
+        rows.append((0, "py", "pristine package verifies",
+                     py_cli("verify", os.path.join(parent, "demo"))))
+        rows.append((1, "py", "tampered package is refused",
+                     py_cli("verify", os.path.join(parent, "tampered"))))
+        rows.append((3, "py", "path does not exist (a harness still gets a line)",
+                     py_cli("verify", os.path.join(parent, "no-such-dir"))))
+        rows.append((2, "py", "usage error (unknown subcommand)", py_cli("no-such-verb")))
+
+        mjs = os.path.join("tools", "verify-js", "verify.mjs")
+        if shutil.which("node"):
+            rows.append((1, "node", "tampered package is refused",
+                         node(mjs, os.path.join(parent, "tampered"))))
+            rows.append((3, "node", "path does not exist",
+                         node(mjs, os.path.join(parent, "no-such-dir"))))
+            rows.append((3, "node", "sound package, signatures out of scope",
+                         node(mjs, os.path.join(parent, "demo"))))
+        else:
+            rows.append((3, "node", "verifier not run", (None, "node not on PATH")))
+
+        failures = 0
+        table = []
+        for expected, impl, what, (got, text) in rows:
+            ok = got == expected
+            failures += 0 if ok else 1
+            table.append({
+                "expected": expected,
+                "expected_name": DOCUMENTED[expected],
+                "implementation": impl,
+                "case": what,
+                "actual": got,
+                "agrees": ok,
+                "detail": (text or "").strip().splitlines()[:1][0] if text else "",
+            })
+
+        if as_json:
+            print(json.dumps({"cases": table, "failures": failures}, indent=2, ensure_ascii=False))
+        else:
+            print("EXIT MATRIX  (docs/EXIT-CODES.md 对实测)")
+            print()
+            print(f"{'impl':5} {'expected':>8} {'actual':>7}  case")
+            for row in table:
+                mark = "ok " if row["agrees"] else "NO "
+                got = "n/a" if row["actual"] is None else row["actual"]
+                print(f"{mark} {row['implementation']:5} {row['expected']:>2} {row['expected_name']:<14}"
+                      f" {str(got):>3}  {row['case']}")
+            print()
+            print("not exercised here: 4 EXPIRED, 5 REVOKED, 6 ERROR -- they need fixtures "
+                  "this matrix does not build, and inventing them would be the failure "
+                  "mode the contract forbids")
+            print(f"FAILURES: {failures}")
+        return 1 if failures else 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

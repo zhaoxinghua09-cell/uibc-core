@@ -555,6 +555,36 @@
       "status": "VERIFIED",
       "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
       "risk": "试用及以上的指标为 0，这一层没有任何数"
+    },
+    {
+      "task_id": "ECO-006",
+      "module": "ECO",
+      "task": "五分钟七项从「提供」变成「可复算读数」",
+      "priority": "P1",
+      "owner": "Xinghua Zhao",
+      "reviewer": "UNASSIGNED",
+      "dependency": [],
+      "baseline_sha": "b94243a7",
+      "acceptance": "tools/five_minute_check.py 跑出 7/7 PASS 并写 governance/five-minute.json；F2「页面未在浏览器打开」必须出现在输出里",
+      "evidence": ["tools/five_minute_check.py", "governance/five-minute.json", "tests/test_five_minute_check.py"],
+      "status": "VERIFIED",
+      "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
+      "risk": "七项都由同一操作者跑出，属自测；外部实测仍为 0"
+    },
+    {
+      "task_id": "ECO-007",
+      "module": "ECO",
+      "task": "退出码契约在第二个实现上也成立",
+      "priority": "P0",
+      "owner": "Xinghua Zhao",
+      "reviewer": "UNASSIGNED",
+      "dependency": [],
+      "baseline_sha": "b94243a7",
+      "acceptance": "tools/exit_matrix.py 对两个实现的可达码全一致且退出 0；verify.mjs 在 FAIL 时不得退出 0",
+      "evidence": ["tools/exit_matrix.py", "tools/verify-js/verify.mjs", "tests/test_exit_matrix.py"],
+      "status": "VERIFIED",
+      "approval": {"state": "none", "by": "", "at": "", "how": "", "ref": ""},
+      "risk": "4/5/6 三个码未造夹具，故只覆盖 0/1/2/3"
     }
   ]
 }

@@ -759,6 +759,11 @@ def cmd_verify(args):
         sys.exit(code)
 
     if not os.path.isdir(pkg):
+        # 3, not 2. A harness that hands us a list of vectors needs a line per
+        # vector, and "I could not read this one" is not "this one contradicts
+        # itself"; a missing path is exactly the case where a human should look.
+        # docs/EXIT-CODES.md §三 records why this departs from the table's
+        # "path does not exist -> INVALID_INPUT" line.
         print(f"error: package dir not found: {pkg}", file=sys.stderr)
         _report_and_exit(3, error="package dir not found: %s" % pkg)
     key = _load_key(args.key) if args.key else None

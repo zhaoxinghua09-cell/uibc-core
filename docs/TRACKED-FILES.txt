@@ -1195,6 +1195,9 @@ docs/DIDCN-PROBE.md
 docs/DISPOSITIONS.md
 docs/ECOSYSTEM-MAP.md
 docs/ECOSYSTEM-TRUST.md
+docs/ENDPOINT-CENSUS-BOARD.html
+docs/ENDPOINT-CENSUS.json
+docs/ENDPOINT-CENSUS.md
 docs/EQMS-SAMPLE.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
@@ -2196,6 +2199,7 @@ tests/test_ecosystem_selfcheck.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
+tests/test_endpoint_census.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
 tests/test_expected_reconcile.py
@@ -2630,6 +2634,7 @@ tools/embed_verifier.py
 tools/emit_aac_capsule.py
 tools/emit_aer1_receipts.py
 tools/emit_receipts.py
+tools/endpoint_census.py
 tools/eqms_contract.py
 tools/eqms_sample.py
 tools/export_conformance.py
@@ -2756,6 +2761,7 @@ tools/registry_census.py
 tools/release_lab_bundle.py
 tools/release_status.py
 tools/render_bid_binary_layout.py
+tools/render_endpoint_census.py
 tools/render_outsider_board.py
 tools/render_passport_matrix.py
 tools/replay_bundle.py

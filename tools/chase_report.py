@@ -106,15 +106,32 @@ def unexplained(moved):
     return out
 
 
+def restore(before):
+    """Put the measured-over copies back: a measuring tool must not leave a diff behind.
+
+    Without this the tool itself was the next thing to commit: every run rewrote the
+    receipt to name HEAD and left two dirty files, which is the same "commit again"
+    habit it exists to remove. `--keep` is for the case where the caller *wants* the
+    rebuild output on disk.
+    """
+    for rel, data in before.items():
+        with open(os.path.join(ROOT, rel), "wb") as fh:
+            fh.write(data)
+
+
 def main(argv):
+    keep = "--keep" in argv
     print("CHASE: run tools/rebuild.py --all once more on this tree and name what moved")
     first = snapshot()
     proc = run_rebuild(1)
     if proc.returncode != 0:
+        restore(first)
         print("CHASE FAIL: the first run did not finish clean")
         print((proc.stdout or "")[-800:])
         return 1
     second = snapshot()
+    if not keep:
+        restore(first)
     moved = moved_fields(first, second)
     if not moved:
         print("CHASE OK: 0 field(s) moved - a second rebuild is a no-op, so the reseal "

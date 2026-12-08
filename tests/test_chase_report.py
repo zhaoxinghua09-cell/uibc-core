@@ -58,3 +58,14 @@ def test_anything_else_moving_is_unexplained():
              "docs/OUTSIDER-RERUN.md:bytes"]
     bad = chase_report.unexplained(moved)
     assert len(bad) == 2, bad
+
+
+def test_restore_puts_the_measured_over_bytes_back(tmp_path, monkeypatch):
+    """A measuring tool that leaves a diff behind becomes the next thing to commit."""
+    doc = tmp_path / "docs"
+    doc.mkdir()
+    (doc / "a.json").write_text('{"n": 2}\n', encoding="utf-8")
+    monkeypatch.setattr(chase_report, "ROOT", str(tmp_path))
+    before = {"docs/a.json": b'{"n": 1}\n'}
+    chase_report.restore(before)
+    assert (doc / "a.json").read_text(encoding="utf-8") == '{"n": 1}\n'

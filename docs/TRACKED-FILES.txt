@@ -1301,6 +1301,7 @@ docs/PEERS.json
 docs/PERF-LOG.md
 docs/PIN-DEBT.md
 docs/PIN-REPRO.md
+docs/PIN-VS-RELEASE.md
 docs/PR-CI-FIRST-READING.md
 docs/PROOF-INVENTORY.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
@@ -3109,6 +3110,7 @@ tests/test_pin_debt.py
 tests/test_pin_recompute.py
 tests/test_pin_repro_page.py
 tests/test_pin_resolvability.py
+tests/test_pin_vs_release.py
 tests/test_platform_matrix.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
@@ -3467,6 +3469,7 @@ tools/ci_repro_workflow_check.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
 tools/compare_readings.py
+tools/compare_release.py
 tools/compare_sut_results.py
 tools/competitor_gate_parity.py
 tools/compose_demo.py

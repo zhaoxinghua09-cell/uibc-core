@@ -125,6 +125,31 @@ def reading(paths, conflicted):
     }
 
 
+def _stage_blob(path, stage):
+    """The bytes git recorded for one side of a conflict (2 = ours, 3 = theirs)."""
+    r = _git("show", ":%d:%s" % (stage, path))
+    return r.stdout if r.returncode == 0 else None
+
+
+def differs_only_in_line_endings(path):
+    """True when the two sides are the same text with different CR/LF.
+
+    Measured 2026-12-08: merging main produced a 107-line conflict in `paper/paper.md`
+    where `git show :2:` and `:3:` were byte-identical once CR was stripped - the file
+    is CRLF on one side and LF on the other, and this tree normalises on checkout.
+    The policy called it HUMAN, which is correct by its own rule (not generated) and
+    useless to the person reading it: there is nothing to merge, only a side to take.
+    """
+    ours, theirs = _stage_blob(path, 2), _stage_blob(path, 3)
+    if ours is None or theirs is None:
+        return False
+    return ours.replace("\r\n", "\n") == theirs.replace("\r\n", "\n")
+
+
+def eol_only_conflicts(conflicted):
+    return [p for p in conflicted if differs_only_in_line_endings(p)]
+
+
 def main(argv=None):
     global REPO
     argv = sys.argv[1:] if argv is None else argv
@@ -139,12 +164,22 @@ def main(argv=None):
             print("not in a merge; nothing to resolve (exit 2 means: nothing was judged)")
             return 0
         r = reading(paths, unmerged())
-        if r["conflicts_a_human_must_resolve"]:
+        eol = eol_only_conflicts(r["conflicts_a_human_must_resolve"])
+        for p in eol:
+            print("SAME AFTER LINE ENDINGS: %s - the two sides are one text, CRLF vs LF; "
+                  "take either side, there is nothing to merge" % p)
+        real = [p for p in r["conflicts_a_human_must_resolve"] if p not in eol]
+        if real:
             print("HUMAN: these conflicted files are not generated, so resealing will not fix them:")
-            for p in r["conflicts_a_human_must_resolve"]:
+            for p in real:
                 print("  " + p)
             return 1
-        print("POLICY HOLDS: every conflicted file is generated, so the resolution is `make reseal`")
+        if eol:
+            print("POLICY HOLDS: every conflicted file is generated, or is a line-ending twin "
+                  "(%s) - `make reseal` fixes the generated ones and the twin takes either side"
+                  % ", ".join(eol))
+        else:
+            print("POLICY HOLDS: every conflicted file is generated, so the resolution is `make reseal`")
         for p in r["conflicts_that_are_generated"]:
             print("  generated: " + p)
         if "--plan" in argv:

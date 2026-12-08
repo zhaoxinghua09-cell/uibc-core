@@ -144,6 +144,46 @@ def pin_problems(root: str | None = None, workflows: str | None = None) -> list[
     )
     return bad
 
+# Version claims on pages. pyproject, server.json and the runtime agreeing proves the
+# code agrees with itself; the number a reader actually cites is the one in a table,
+# and that table was never compared. COMPATIBILITY.md carried 0.4.33 next to 0.5.8
+# for two versions because of it. Each page added here is one more line.
+DOC_VERSION_SOURCES: list[tuple[str, str, str]] = [
+    (
+        "COMPATIBILITY.md",
+        r"^\|\s*1\s*\|\s*uibc-core[^|]*\|[^|]*\|\s*`(\d+\.\d+\.\d+)`",
+        "compatibility registry row 1 (uibc-core)",
+    ),
+]
+
+
+def doc_version_problems(pv: str, root: pathlib.Path | None = None) -> list[str]:
+    """A version on a page must equal the one in pyproject; a page with none is a problem too.
+
+    Missing has to be a failure rather than a skip: the day the table is reformatted,
+    a gate that skips becomes a gate that is always green.
+    """
+    bad: list[str] = []
+    base = root or ROOT
+    for rel, pat, label in DOC_VERSION_SOURCES:
+        p = base / rel
+        if not p.exists():
+            bad.append(f"{rel}: file is missing, so {label} cannot be checked")
+            continue
+        found = [
+            m.group(1)
+            for line in p.read_text(encoding="utf-8").splitlines()
+            if (m := re.search(pat, line))
+        ]
+        if not found:
+            bad.append(f"{rel}: no version claim for {label} (the format changed; update DOC_VERSION_SOURCES)")
+        for v in found:
+            if not pv.startswith("attr:") and v != pv:
+                bad.append(f"{rel}: {label} says {v} != pyproject {pv}")
+    print(f"  DOC CHECK: {len(DOC_VERSION_SOURCES)} page(s) checked")
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--static-only", action="store_true")
@@ -187,6 +227,7 @@ def main() -> int:
         print(f"  {label:<46} {value or '<empty>'}")
 
     problems += pin_problems()
+    problems += doc_version_problems(pv)
 
     if problems:
         print("\nGATE FAIL:")

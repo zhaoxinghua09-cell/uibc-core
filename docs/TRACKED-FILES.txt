@@ -1213,6 +1213,7 @@ docs/FAMILIES.json
 docs/FAMILIES.md
 docs/FIELD-COVERAGE.md
 docs/FIRST-ANCHOR.md
+docs/FIVE-MINUTE-EVIDENCE.md
 docs/FORGERY-ENVELOPE.md
 docs/GATE-RESULTS.md
 docs/GROUNDS.md
@@ -1957,6 +1958,7 @@ fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
+governance/five-minute.json
 governance/tasks.json
 icon.svg
 independent_verifier/CHECK-MAP.md
@@ -2202,6 +2204,7 @@ tests/test_emit_aer1_receipts.py
 tests/test_endpoint_census.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
+tests/test_exit_matrix.py
 tests/test_expected_reconcile.py
 tests/test_external_crypto.py
 tests/test_external_node_regression.py
@@ -2210,6 +2213,7 @@ tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
 tests/test_family_coverage.py
 tests/test_field_coverage.py
+tests/test_five_minute_check.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
 tests/test_foreign_container.py
@@ -2637,10 +2641,12 @@ tools/emit_receipts.py
 tools/endpoint_census.py
 tools/eqms_contract.py
 tools/eqms_sample.py
+tools/exit_matrix.py
 tools/export_conformance.py
 tools/external_crypto_check.py
 tools/external_node_check.py
 tools/external_node_regression.py
+tools/five_minute_check.py
 tools/gateway_conformance.py
 tools/gen-sbom.py
 tools/gen_must_index.py

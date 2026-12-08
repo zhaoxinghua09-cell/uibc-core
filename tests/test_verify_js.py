@@ -253,9 +253,16 @@ class TestJavaScriptVerifier(unittest.TestCase):
         self.assertNotIn("S9", [c["id"] for c in report["checks"]])
 
     def test_it_catches_a_changed_byte_and_the_root(self):
-        case = os.path.join(cases_root(), "06-flip-one-byte-in-evidence")
+        # This case said "06-" until 2026-12-08. The directory is 07-, and the
+        # test still passed: verify.mjs used to judge a path that did not exist
+        # and invent six failed checks, S4 among them. Once it stopped doing
+        # that, a stale name could no longer pass -- so the name is asserted
+        # here rather than trusted.
+        case = os.path.join(cases_root(), "07-flip-one-byte-in-evidence")
+        self.assertTrue(os.path.isdir(case), "case directory moved: %s" % case)
         self.assertIn("S4", failed(js(case)))
         case = os.path.join(cases_root(), "10-edit-the-evidence-root")
+        self.assertTrue(os.path.isdir(case), "case directory moved: %s" % case)
         self.assertIn("S5", failed(js(case)))
 
     def test_it_names_the_check_python_names(self):

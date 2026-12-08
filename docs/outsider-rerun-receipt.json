@@ -1,21 +1,21 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T12:01:30Z",
- "tree_sha256": "1c79e7744c18ea6a7e818aff41039c944d1290c57338a0b82b4b68a5c26e91dd",
- "files_hashed": 3869,
- "content_sha256": "bcd7c8222a90a61a4b7d466416f0eee9e44560c940d9da6ed5870ba4474ba2a0",
- "content_files": 3869,
- "content_lf_sha256": "c2e981850a521b340c593366583b7beee6834ddc8e0a45a8ad2e7f529a7c2100",
+ "generated_at": "2026-12-08T12:02:08Z",
+ "tree_sha256": "48186faaa8cbeea237dd2b424cdb74ff2c830a127a632db0bf9604bfc17eb1a9",
+ "files_hashed": 3872,
+ "content_sha256": "a7049a64eefd2c27086e5fa0141ff14531c795dab06657395764b145e1bbe875",
+ "content_files": 3872,
+ "content_lf_sha256": "361cfe2c54a427d467bb204220526d0f07f08f7624f4e4e8814ccaa46af21f30",
  "delivery": "commit",
  "commit": {
-  "sha": "aa993f469d226699c8b0bed3d0e78d173fc9f433",
-  "tree": "bafe449620a2d1c32a4c918d26165f75f7e128ae"
+  "sha": "ab8c462430bbf0f50c6b6c0caf2cc5bf670423e7",
+  "tree": "b84ae686ceb9572ca28e30a35a94b7f00aab4fea"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "30a3628a4b8725bef4225bb4c46620e754c38c9e86c9e90d6f0c6e2abc4a4a1c",
-  "entries": 3869
+  "sha256": "c01cf5efc494c1aa6f1e5275f0f403be566d5ad493417c7600b0fe5a25247c89",
+  "entries": 3872
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -113,7 +113,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -143,9 +143,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 4.7,
+   "seconds": 2.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 4.28s"
+   "tail": "41 passed in 1.65s"
   }
  ],
  "ok": true

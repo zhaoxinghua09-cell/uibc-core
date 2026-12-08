@@ -150,6 +150,7 @@ anchors/attestations/v0.5.8/CORPUS-DIGESTS.txt.ots
 anchors/attestations/v0.5.8/CORPUS-DIGESTS.txt.sig
 anchors/attestations/v0.5.8/anchor_freetsa.tsr
 anchors/attestations/v0.5.8/anchor_freetsa_ca.pem
+anchors/candidates/uibc-conformance-0.5.10.candidate.json
 anchors/pins/uibc-conformance-0.4.1.sha256
 anchors/pins/uibc-conformance-0.5.0.sha256
 anchors/pins/uibc-conformance-0.5.3.sha256
@@ -2869,6 +2870,7 @@ tests/test_build_from_commit.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
 tests/test_candidate_score.py
+tests/test_candidates.py
 tests/test_canonicalise.py
 tests/test_canonicalize_threeway.py
 tests/test_case_description_reconcile.py
@@ -3374,6 +3376,7 @@ tools/bid_sdk_address.mjs
 tools/bid_sdk_address_batch.mjs
 tools/board_check.js
 tools/bring_your_own.py
+tools/build_candidate.py
 tools/build_checks_reference.py
 tools/build_competitors_svg.py
 tools/build_conformance_bundle.py

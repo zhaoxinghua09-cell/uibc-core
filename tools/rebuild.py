@@ -327,6 +327,24 @@ def _python():
     return os.path.basename(sys.executable) if sys.executable else "python3"
 
 
+def stable_line(blocked=None):
+    """What `--stable` may say after two agreeing passes.
+
+    Measured 2026-12-08: this printed "REBUILD STABLE: two consecutive checks green"
+    while the grid it had just judged was `blocked: matrix (could not judge here)` -
+    Python 3.13 on a host with no `cryptography`. The two passes did agree, so the
+    stability claim was true; the word "green" was not, and it is the word people quote.
+    Stability and green are two different claims, and this line now makes only the
+    one it can pay for.
+    """
+    blocked = list(blocked or [])
+    if not blocked:
+        return "REBUILD STABLE: two consecutive checks green"
+    return ("REBUILD STABLE: two consecutive checks agree, but %d step(s) were blocked here "
+            "(%s) - stability is not a verdict, and this run is not green"
+            % (len(blocked), ", ".join(blocked)))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true")
@@ -352,13 +370,15 @@ def main() -> int:
             print("REBUILD OK (11 steps)")
         return rc
     if args.stable:
+        blocked = []
         for attempt in (1, 2):
             doc = check()
             print("stable pass %d: %s" % (attempt, doc["verdict"]))
+            blocked = [r["step"] for r in doc["steps"] if r.get("blocked")]
             if not doc["pass"]:
                 print("REBUILD UNSTABLE: pass %d failed; two consecutive green runs are required" % attempt)
                 return 1
-        print("REBUILD STABLE: two consecutive checks green")
+        print(stable_line(blocked))
         return 0
     if args.check or args.json:
         doc = check()

@@ -19,6 +19,7 @@
 .github/workflows/case-record-schema.yml
 .github/workflows/ci.yml
 .github/workflows/codeql-sast.yml
+.github/workflows/dco.yml
 .github/workflows/differential-nightly.yml
 .github/workflows/docker-verify.yml
 .github/workflows/draft-xml.yml
@@ -1111,6 +1112,7 @@ docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
 docs/AUTHORITY-QUORUM.md
+docs/BACKUP-RESTORE.md
 docs/BASIS-REGISTRY-RECONCILE.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
@@ -2095,6 +2097,7 @@ tests/test_case_digest.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
+tests/test_check_dco.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
@@ -2541,6 +2544,7 @@ tools/check_competitor_vectors.py
 tools/check_competitors.py
 tools/check_config_change.py
 tools/check_conformance_receipt.py
+tools/check_dco.py
 tools/check_delegation.py
 tools/check_deploy_hardening.py
 tools/check_doc_facts.py

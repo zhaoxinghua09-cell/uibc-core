@@ -336,3 +336,50 @@ def test_receipt_checkpoint_text_can_be_used_later(mod, log_key):
         key, "rekor.sigstore.dev - 1", len(BODIES), base64.b64encode(bytes.fromhex(proof["rootHash"])).decode())
     out = mod.check_entry(entry, pem)
     assert out["checkpoint"]["text"] == proof["checkpoint"]
+
+# ---------------------------------------------------------------------------
+# The CLI, not just the module. Measured 2026-12-09: `--file <{}>` fell through
+# `next(iter(data.values()))` into StopIteration, so the command printed a
+# traceback and exited 1 -- "I could not read this" reported as "the proof
+# failed". Readers of docs/EXIT-CODES.md wire this exit code into gates; a
+# crash that reads as FAILED is the failure mode the contract exists to stop.
+
+def _cli(*args):
+    import subprocess
+    import sys
+    return subprocess.run([sys.executable, TOOL, *args], capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", timeout=120)
+
+
+def test_a_document_with_no_entry_is_invalid_input_not_a_failed_proof(tmp_path):
+    f = tmp_path / "empty.json"
+    f.write_text("{}\n", encoding="utf-8")
+    proc = _cli("--file", str(f))
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "no log entry" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_a_mapping_whose_value_is_not_an_entry_is_also_invalid_input(tmp_path):
+    f = tmp_path / "nested.json"
+    f.write_text('{"uuid-1": {"a": 1}}\n', encoding="utf-8")
+    proc = _cli("--file", str(f))
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
+def test_a_missing_file_is_invalid_input_and_says_which_file(tmp_path):
+    proc = _cli("--file", str(tmp_path / "no-such-entry.json"))
+    assert proc.returncode == 2
+    assert "could not read the entry" in proc.stderr
+
+
+def test_a_mapping_of_uuid_to_entry_is_still_accepted(tmp_path):
+    # the shape this tool accepts must not shrink to exactly one: a saved
+    # response is {uuid: entry}, and that is what --file is usually given
+    f = tmp_path / "no-proof.json"
+    f.write_text('{"uuid-1": {"verification": {"x": 1}}}\n', encoding="utf-8")
+    proc = _cli("--file", str(f))
+    assert proc.returncode == 2
+    assert "carries no inclusion proof" in proc.stderr
+

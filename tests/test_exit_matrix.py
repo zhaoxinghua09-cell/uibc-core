@@ -52,13 +52,29 @@ class TheMatrixAgrees(unittest.TestCase):
         self.assertEqual(0, report["failures"])
         self.assertEqual(0, rc)
 
-    def test_matrix_covers_both_implementations(self):
+    def test_matrix_covers_every_implementation_that_speaks_the_contract(self):
+        # Three programs publish this contract; the matrix must exercise all
+        # three, or "0/1/2/3 mean the same thing everywhere" is a sentence about
+        # two of them. rekor has no node-shaped excuse to skip: its rows need
+        # only a file that is not there and a file with no entry in it.
         rc, out = _run([sys.executable, os.path.join("tools", "exit_matrix.py"), "--json"])
         report = json.loads(out[out.index("{"):])
         impls = {c["implementation"] for c in report["cases"]}
         self.assertIn("py", impls)
+        self.assertIn("rekor", impls)
         if NODE:
             self.assertIn("node", impls)
+
+    def test_the_crash_that_looked_like_a_failed_proof_stays_fixed(self):
+        # `--file <{}>` used to raise StopIteration: traceback on stderr, exit 1,
+        # i.e. "no entry to judge" read as "the proof failed". The row exists so
+        # a future refactor cannot quietly restore that.
+        rc, out = _run([sys.executable, os.path.join("tools", "exit_matrix.py"), "--json"])
+        rows = [c for c in json.loads(out[out.index("{"):])["cases"]
+                if c["implementation"] == "rekor" and "no entry" in c["case"]]
+        self.assertEqual(1, len(rows), rows)
+        self.assertTrue(rows[0]["agrees"], rows[0])
+        self.assertEqual(2, rows[0]["actual"])
 
 
 class ThePythonCli(unittest.TestCase):

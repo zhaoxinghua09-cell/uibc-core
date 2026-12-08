@@ -64,11 +64,16 @@ ok  py     0 VERIFIED         0  pristine package verifies
 ok  py     1 FAILED           1  tampered package is refused
 ok  py     3 INCONCLUSIVE     3  path does not exist (a harness still gets a line)
 ok  py     2 INVALID_INPUT    2  usage error (unknown subcommand)
+ok  rekor  2 INVALID_INPUT    2  entry file does not exist
+ok  rekor  2 INVALID_INPUT    2  a JSON document with no entry in it (was: traceback, exit 1)
+ok  rekor  2 INVALID_INPUT    2  usage error (--consistency without --from)
 ok  node   1 FAILED           1  tampered package is refused
 ok  node   3 INCONCLUSIVE     3  path does not exist
 ok  node   3 INCONCLUSIVE     3  sound package, signatures out of scope
 FAILURES: 0
 ```
+
+第三行实现（`tools/verify_rekor_inclusion.py`）是 2026-12-09 加进矩阵的，加上它当场抓到一处：`{}` 让 `next(iter(...))` 抛 `StopIteration`，"读不到输入"被报成"证明不成立"（退出 1 + traceback）。现在读不到/没有条目一律 2，并与另外两个实现"路径不存在 → 3"的偏离分开记——它的参数是一个要读的文件，不是一个要判的包。
 
 **改前这张表会有两行 `NO`**（node 侧对篡改包与不存在路径都返回 0）。修复之后才全绿——判器先抓到的仍是我们自己。
 

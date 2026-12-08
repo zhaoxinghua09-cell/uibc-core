@@ -11,7 +11,7 @@
       "item": "Quick Start",
       "what": "docs walkthrough executed end to end",
       "status": "PASS",
-      "seconds": 0.33,
+      "seconds": 0.34,
       "detail": {
         "demo": {
           "rc": 0,
@@ -32,7 +32,7 @@
       "item": "online demo",
       "what": "verify.html's verifier, headless (page not opened)",
       "status": "PASS",
-      "seconds": 0.2,
+      "seconds": 0.23,
       "detail": {
         "sound": 3,
         "tampered": 1,
@@ -44,7 +44,7 @@
       "item": "local run, no install",
       "what": "import + zero runtime dependencies",
       "status": "PASS",
-      "seconds": 0.07,
+      "seconds": 0.08,
       "detail": {
         "import_rc": 0,
         "runtime_dependencies_empty": true,
@@ -57,7 +57,7 @@
       "item": "minimal SDK",
       "what": "one import, one canonical-JSON call",
       "status": "PASS",
-      "seconds": 0.04,
+      "seconds": 0.05,
       "detail": {
         "rc": 0,
         "canonical": "{'a': 2, 'b': 1}"
@@ -79,10 +79,10 @@
       "item": "error reference",
       "what": "every reachable documented exit code",
       "status": "PASS",
-      "seconds": 0.91,
+      "seconds": 1.32,
       "detail": {
         "rc": 0,
-        "seconds": 0.91,
+        "seconds": 1.32,
         "failures_line": [
           "FAILURES: 0"
         ]
@@ -93,10 +93,10 @@
       "item": "one-command report",
       "what": "tools/outsider_chain_audit.py",
       "status": "PASS",
-      "seconds": 0.77,
+      "seconds": 0.85,
       "detail": {
         "rc": 0,
-        "seconds": 0.76
+        "seconds": 0.85
       }
     }
   ]

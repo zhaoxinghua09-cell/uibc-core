@@ -92,12 +92,28 @@ def test_a_guard_is_classified_by_what_is_missing():
     hide which of the three is worth fixing.
     """
     assert skip_ledger.mechanism("not os.path.isfile(WORKFLOW)") == "path"
-    assert skip_ledger.mechanism("not os.path.isdir(CORPUS)") == "environment"  # named by a variable
-    assert skip_ledger.mechanism("not CORPUS") == "environment"
+    assert skip_ledger.mechanism("not os.path.isdir(CORPUS)") == "path"  # no environment binding
+    assert skip_ledger.mechanism("not os.path.isdir(CORPUS)", bound={"CORPUS"}) == "environment"
+    assert skip_ledger.mechanism("not CORPUS", bound={"CORPUS"}) == "environment"
     assert skip_ledger.mechanism("not os.environ.get('UIBC_X')") == "environment"
     assert skip_ledger.mechanism("shutil.which('node') is None") == "interpreter"
     assert skip_ledger.mechanism("") == "other"
     assert skip_ledger.mechanism("1 == 1") == "other"
+
+
+def test_the_vendored_corpus_is_a_path_not_an_environment_variable():
+    """The same identifier names two different things in two files.
+
+    `tests/test_vendored_corpus.py` binds `CORPUS = vv.CORPUS`, a directory inside the
+    repository; the seven corpus tests bind `CORPUS = os.environ.get("UIBC_...")`.
+    Reading only the guard text makes them identical, and the first classifier did
+    exactly that - it filed the vendored corpus under "environment" and claimed a
+    variable that nobody sets.
+    """
+    here = os.path.join(ROOT, "tests")
+    assert skip_ledger.env_bound_names(os.path.join(here, "test_vendored_corpus.py")) == set()
+    assert "CORPUS" in skip_ledger.env_bound_names(
+        os.path.join(here, "test_authority_at_dispatch_corpus.py"))
 
 
 def test_the_mechanism_table_on_the_page_must_match_the_tool():

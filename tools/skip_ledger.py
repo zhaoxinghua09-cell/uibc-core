@@ -158,7 +158,12 @@ MECHANISMS = {
 }
 
 
-def mechanism(cond):
+def _bound(path):
+    """env_bound_names, tolerant of a file that is not there (a fake row in a test)."""
+    return env_bound_names(path) if os.path.exists(path) else set()
+
+
+def mechanism(cond, bound=()):
     """Which kind of missing thing a whole-file guard is about.
 
     This is a reading of the condition, not a run: `isfile`/`isdir`/`exists` mean the
@@ -168,7 +173,8 @@ def mechanism(cond):
     counts as `path`, because the skip is about material, not about the variable name.
     """
     c = cond or ""
-    if re.search(r"\bCORPUS\b", c) or "environ" in c:
+    names = re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", c)
+    if "environ" in c or any(n in set(bound) for n in names):
         return "environment"
     if re.search(r"(isfile|isdir|exists)\(", c):
         return "path"
@@ -177,6 +183,31 @@ def mechanism(cond):
     if "environ" in c:
         return "environment"
     return "other"
+
+
+ENV_NAME = re.compile(r"UIBC_[A-Z0-9_]*CORPUS[a-z_]*")
+
+
+def corpus_variables(path):
+    """Every UIBC_*_CORPUS name a test file mentions, read from its source."""
+    with open(path, encoding="utf-8") as f:
+        return sorted(set(ENV_NAME.findall(f.read())))
+
+
+BINDING = re.compile(r"(?m)^\s*([A-Z][A-Z0-9_]*)\s*=\s*os\.environ\.get\(\s*[\"'](UIBC_[A-Z0-9_]+)[\"']")
+
+
+def env_bound_names(path):
+    """Module-level names in this file that come from an environment variable.
+
+    `CORPUS = os.environ.get("UIBC_...")` makes `CORPUS` an environment name in this
+    file; `CORPUS = vv.CORPUS` does not - the second is a path into the repository.
+    Without this distinction `not os.path.isdir(CORPUS)` looks like the same guard in
+    both files, which is how the first version of the classifier filed the vendored
+    corpus under "environment".
+    """
+    with open(path, encoding="utf-8") as f:
+        return set(m.group(1) for m in BINDING.finditer(f.read()))
 
 
 def sites_in(path):
@@ -284,7 +315,8 @@ def render(r):
     mod_rows = [x for x in r["rows"] if x["scope"] == "module"]
     by_mech = {}
     for x in mod_rows:
-        by_mech.setdefault(mechanism(x.get("cond", "")), []).append(x)
+        by_mech.setdefault(mechanism(x.get("cond", ""),
+                                     env_bound_names(os.path.join(ROOT, x["file"]))), []).append(x)
     mech_body = []
     for name in ("path", "environment", "interpreter", "other"):
         xs = by_mech.get(name)
@@ -296,6 +328,35 @@ def render(r):
             MECHANISMS[name],
             "、".join("`%s`" % os.path.basename(x["file"]) for x in xs)))
     head += mech_body + [
+        "",
+        "## 环境变量那一档：8 个语料，仓库里没有，CI 里也没设",
+        "",
+        "这 8 个文件读的是**别人的语料**（逐条向量），故意不 vendor 进本仓——把别人的树抄进来，"
+        "证据就变成我们的了。所以它们在 checkout 里、在 CI 里、在 sdist 里都不会跑，"
+        "只有有人把目录挂上、并把变量指过去时才跑。这一节把变量名逐个写出来，"
+        "`--check` 要求页面上的名字与源码里出现的名字完全一致：多一个、少一个都红。",
+        "",
+        "**这一节回答的是「为什么不补」，不是「已经补了」。**",
+        "",
+        "| 变量 | 文件 | 挂上之后会跑几条用例 |",
+        "| --- | --- | ---: |",
+    ]
+    env_body = []
+    env_rows = []
+    for x in mod_rows:
+        if mechanism(x.get("cond", ""), env_bound_names(os.path.join(ROOT, x["file"]))) != "environment":
+            continue
+        names = corpus_variables(os.path.join(ROOT, x["file"]))
+        for name in names:
+            env_rows.append(name)
+            env_body.append("| `%s` | `%s` | %d |" % (
+                name, os.path.basename(x["file"]),
+                tests_in(os.path.join(ROOT, x["file"]))))
+        if not names:
+            env_rows.append("")
+            env_body.append("| （条件里没有点名变量） | `%s` | %d |" % (
+                os.path.basename(x["file"]), tests_in(os.path.join(ROOT, x["file"]))))
+    head += env_body + [
         "",
         "## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）",
         "",
@@ -355,17 +416,28 @@ def problems(rows, page_text=None, counts=None):
     mod_rows = [row for row in rows if row["scope"] == "module"]
     want = {}
     for row in mod_rows:
-        want.setdefault(mechanism(row.get("cond", "")), []).append(row)
+        want.setdefault(mechanism(row.get("cond", ""),
+                                  _bound(os.path.join(ROOT, row["file"]))), []).append(row)
     for name, xs in want.items():
         m_mech = re.search(r"^\| `%s` \| (\d+) \| (\d+) \|" % name, text, re.M)
         if not m_mech:
             bad.append("the mechanism row for %r is gone from the page" % name)
             continue
         got_files, got_tests = int(m_mech.group(1)), int(m_mech.group(2))
-        exp_tests = sum(tests_in(os.path.join(ROOT, row["file"])) for row in xs)
+        exp_tests = sum(tests_in(os.path.join(ROOT, row["file"]))
+                        for row in xs if os.path.exists(os.path.join(ROOT, row["file"])))
         if (got_files, got_tests) != (len(xs), exp_tests):
             bad.append("page says %s has %d files / %d tests; the tool counts %d / %d"
                        % (name, got_files, got_tests, len(xs), exp_tests))
+    for row in mod_rows:
+        path = os.path.join(ROOT, row["file"])
+        if not os.path.exists(path):
+            continue
+        if mechanism(row.get("cond", ""), env_bound_names(path)) != "environment":
+            continue
+        for name in corpus_variables(os.path.join(ROOT, row["file"])):
+            if "| `%s` |" % name not in text:
+                bad.append("the environment variable %s is not named on the page" % name)
     m_sites = re.search(r"跳过点 \*\*(\d+)\*\* 个，分布在 \*\*(\d+)\*\* 个文件里", text)
     if not m_sites:
         bad.append("the totals line is gone from the page")

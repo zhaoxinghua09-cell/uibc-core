@@ -42,9 +42,25 @@
 
 | 机制 | 文件 | 用例（静态数） | 意思 | 文件清单 |
 | --- | ---: | ---: | --- | --- |
-| `path` | 9 | 93 | material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/) | `test_family_coverage.py`、`test_nightly_covers_the_documents.py`、`test_pre_push_hook.py`、`test_release_bytes_are_per_tag.py`、`test_release_chain_is_wired.py`、`test_report_schema.py`、`test_report_schema_families.py`、`test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py`、`test_verify_report.py` |
-| `environment` | 8 | 40 | a directory or file named by an environment variable, unset on this machine | `test_agent_card_receipt_corpus.py`、`test_authority_at_dispatch_corpus.py`、`test_delegation_chain_corpus.py`、`test_delegator_right_corpus.py`、`test_key_revocation_list_corpus.py`、`test_refusal_reason_corpus.py`、`test_revocation_delta_corpus.py`、`test_vendored_corpus.py` |
+| `path` | 10 | 99 | material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/) | `test_family_coverage.py`、`test_nightly_covers_the_documents.py`、`test_pre_push_hook.py`、`test_release_bytes_are_per_tag.py`、`test_release_chain_is_wired.py`、`test_report_schema.py`、`test_report_schema_families.py`、`test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py`、`test_vendored_corpus.py`、`test_verify_report.py` |
+| `environment` | 7 | 34 | a directory or file named by an environment variable, unset on this machine | `test_agent_card_receipt_corpus.py`、`test_authority_at_dispatch_corpus.py`、`test_delegation_chain_corpus.py`、`test_delegator_right_corpus.py`、`test_key_revocation_list_corpus.py`、`test_refusal_reason_corpus.py`、`test_revocation_delta_corpus.py` |
 | `interpreter` | 1 | 4 | a program that has to be on PATH (node) | `test_bid_crossjs.py` |
+
+## 环境变量那一档：8 个语料，仓库里没有，CI 里也没设
+
+这 8 个文件读的是**别人的语料**（逐条向量），故意不 vendor 进本仓——把别人的树抄进来，证据就变成我们的了。所以它们在 checkout 里、在 CI 里、在 sdist 里都不会跑，只有有人把目录挂上、并把变量指过去时才跑。这一节把变量名逐个写出来，`--check` 要求页面上的名字与源码里出现的名字完全一致：多一个、少一个都红。
+
+**这一节回答的是「为什么不补」，不是「已经补了」。**
+
+| 变量 | 文件 | 挂上之后会跑几条用例 |
+| --- | --- | ---: |
+| `UIBC_AGENT_CARD_RECEIPT_CORPUS` | `test_agent_card_receipt_corpus.py` | 4 |
+| `UIBC_AUTHORITY_AT_DISPATCH_CORPUS` | `test_authority_at_dispatch_corpus.py` | 8 |
+| `UIBC_DELEGATION_CHAIN_CORPUS` | `test_delegation_chain_corpus.py` | 5 |
+| `UIBC_DELEGATOR_RIGHT_CORPUS` | `test_delegator_right_corpus.py` | 5 |
+| `UIBC_KEY_REVOCATION_CORPUS` | `test_key_revocation_list_corpus.py` | 2 |
+| `UIBC_REFUSAL_REASON_CORPUS` | `test_refusal_reason_corpus.py` | 5 |
+| `UIBC_REVOCATION_DELTA_CORPUS` | `test_revocation_delta_corpus.py` | 5 |
 
 ## 逐条（含整文件级重复列一次，因为那一行也决定了一条装饰器）
 

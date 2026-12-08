@@ -98,6 +98,12 @@ graft governance
 # were not in the archive -- the same failure class again, one layer up. A task
 # ledger whose evidence does not travel with it is a list of broken links.
 include GOVERNANCE.md ROLES.md SUCCESSION.md INDEPENDENCE.md sbom.spdx.json
+# Thirteenth pass, 2026-12-08. tests/test_adoption_report.py checks that each of the
+# seven five-minute items names a file that exists, and the funnel names
+# QUICKSTART.md and verify.html. Neither was in this list, so the shipped test
+# would have reported the project's own entry points as missing -- the same
+# failure class as every pass above, this time inside the adoption page.
+include QUICKSTART.md verify.html
 
 # Built output and byte-code never belong in a source distribution.
 prune tools/out

@@ -509,16 +509,24 @@ def cmd_demo(args):
     r = _verify(pkg)
     print(f"     -> result: {r['result']} (expected PASS; assurance: {r['assurance']})")
     _step(6, "tamper with the evidence behind the owner's back")
-    ev_files = os.path.join(pkg, "evidence", "files")
+    # Tamper a COPY. Until 2026-12-08 this mutated the package itself, and the
+    # demo then closed by telling the reader to verify that same package "(no key
+    # needed - the seal is public)". A reader who did so got exit 1 and
+    # "Violations were detected" -- correct output about the wrong artefact, on
+    # the five-minute path, with nothing to explain it. The lesson needs a
+    # tampered package to demonstrate; the closing hint needs a pristine one.
+    tampered = os.path.join(base, "tampered")
+    shutil.copytree(pkg, tampered)
+    ev_files = os.path.join(tampered, "evidence", "files")
     with open(os.path.join(ev_files, os.listdir(ev_files)[0]), "a",
               encoding="utf-8", newline="\n") as f:
         f.write("forged line added by attacker\n")
-    r = _verify(pkg)
+    r = _verify(tampered)
     print(f"     -> result: {r['result']} (expected FAIL: tampered content)")
     _step(7, "stronger attack: recompute every hash and re-seal with the "
              "attacker's OWN key, then verify unpinned")
     forge = os.path.join(base, "forged")
-    shutil.copytree(pkg, forge)
+    shutil.copytree(tampered, forge)
     idx = _read(os.path.join(forge, "evidence", "index.json"))
     for e in idx["entries"]:
         e["content_hash"] = hash_file(os.path.join(forge, "evidence", e["path"]))
@@ -537,10 +545,14 @@ def cmd_demo(args):
     r = _verify(forge, pubkey=_load_pubkey(key_file + ".pub"))
     print(f"     -> result: {r['result']} (expected FAIL: key substitution caught "
           "by pinning - publish your .pub where verifiers can pin it)")
-    print("Try it yourself: python -m uibc_core.cli verify "
-          + pkg + "   (no key needed - the seal is public)")
-    print("                 python -m uibc_core.cli verify "
-          + forge + " --pubkey " + key_file + ".pub")
+    print("Three directories, and what each one should tell you:")
+    print("  PASS  python -m uibc_core.cli verify " + pkg
+          + "   (pristine, no key needed - the seal is public)")
+    print("  FAIL  python -m uibc_core.cli verify " + tampered
+          + "   (a line was appended behind the owner's back)")
+    print("  FAIL  python -m uibc_core.cli verify " + forge
+          + " --pubkey " + key_file + ".pub"
+          + "   (key substitution, caught only because the .pub is pinned)")
 
 
 def cmd_cert_issue(args):

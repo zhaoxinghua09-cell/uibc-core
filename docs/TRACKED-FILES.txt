@@ -1043,6 +1043,7 @@ conformance/uibc-conformance-0.5.5.zip
 conformance/uibc-conformance-0.5.6.zip
 conformance/uibc-conformance-0.5.7.zip
 conformance/uibc-conformance-0.5.8.zip
+conformance/uibc-conformance-0.5.9.ARCHIVE.sha256
 conformance/uibc-conformance-0.5.9.zip
 conformance/uibc-conformance-0.7.0.zip
 contest/BENCHMARK.md

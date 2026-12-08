@@ -77,9 +77,7 @@ def _table(rows, cols):
     body = []
     for r in rows:
         cells = []
-        for c in cols:
-            v = r.get(c.lower()) if not isinstance(c, tuple) else None
-            key = c if isinstance(c, str) else c[0]
+        for key in cols:
             val = r.get(key, "")
             if key == "method":
                 cells.append("<td><code>%s</code></td>" % html.escape("did:" + str(val)))

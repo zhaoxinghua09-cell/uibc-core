@@ -11,6 +11,12 @@ on:
   push:
     branches: [main, "feat/**"]
   pull_request:
+  # 2026-12-08: `make pin-recompute` is not on any trigger on purpose. It materialises
+  # ten commits and rebuilds a 470 KB archive in each - ten minutes of work to answer a
+  # question about *published* artefacts, which does not change when this tree changes.
+  # A job on every push would pay for it and then be ignored. Manual, with the run log
+  # kept, is the honest cost.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -953,3 +959,21 @@ jobs:
           python-version: "3.12"
       - name: A tree change must arrive with a re-sealed receipt
         run: make assert-reseal
+
+  # Measured 2026-12-08: 0 of 10 pinned conformance archives rebuild from the commit that
+  # publishes them. This job is where that number gets re-taken - by hand, because it is
+  # ten minutes and because it judges published artifacts rather than this tree. It fails
+  # while any pin is unreproducible, which is the point: a red run here is not a broken
+  # build, it is the measurement saying what it said the last time someone looked.
+  pin-recompute:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Does every pin rebuild from the commit that publishes it?
+        run: python tools/pin_recompute.py --all

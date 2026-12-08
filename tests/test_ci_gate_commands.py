@@ -39,6 +39,16 @@ MAKE_CMD = re.compile(r"^\t\$\(PYTHON\)\s+(tools/[^\s]+(?:\s+[^#]+?)?)\s*$")
 # change worth failing on rather than a detail to discover later.
 WRITERS = {"python tools/export_conformance.py"}
 
+# 2026-12-08: `pin-recompute` is a measurement of published artefacts, not a gate on this
+# tree. It materialises ten commits and rebuilds an archive in each - ten minutes - and on
+# this date it prints `0 of 10 ... rebuild` and exits 1, which is the true reading, not a
+# failure. Running it verbatim here would therefore fail this file for being correct.
+# Exempt, with the reason, and required to still be present in the workflow: a job that
+# quietly disappears is the failure this exemption must not hide.
+MEASUREMENTS = {"python tools/pin_recompute.py --all":
+                "0 of 10 pinned archives rebuild from the commit that publishes them "
+                "(docs/PIN-REPRO.md); the manual pin-recompute job is where it is re-taken"}
+
 
 def ci_gate_commands():
     if not CI.is_file():
@@ -121,7 +131,13 @@ def test_the_collected_commands_never_include_the_suite_itself():
 
 
 @pytest.mark.skipif(not CI.is_file(), reason="sdist does not ship .github/workflows; repo-only guard")
-@pytest.mark.parametrize("cmd", all_gate_commands())
+def test_the_measurement_is_still_in_the_workflow():
+    """An exemption with no command left behind is an exemption covering nothing."""
+    for cmd in MEASUREMENTS:
+        assert cmd in all_gate_commands(), "%s is exempt but no longer runs in CI" % cmd
+
+
+@pytest.mark.parametrize("cmd", [c for c in all_gate_commands() if c not in MEASUREMENTS])
 def test_the_ci_form_of_the_command_passes_and_only_the_generator_writes(cmd, copy_tree):
     """The exact string runs, exits 0, and leaves behind what this file expects."""
     before = _tracked_changes(copy_tree)

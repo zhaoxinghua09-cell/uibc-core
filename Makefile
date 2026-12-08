@@ -212,3 +212,11 @@ corpus-run:
 # for a step whose result is a claim about a clock.
 anchor-replan:
 	$(PYTHON) tools/anchor_ots.py --plan
+
+# Does a pin rebuild? `pin-recompute` answers it for every pinned conformance archive.
+# It is not part of `check`: it materialises ten commits and runs the builder in each, which
+# is minutes, and it is a measurement of published artefacts rather than of this tree.
+# The verdict on 2026-12-08 was 0 of 10; the page that records it is docs/PIN-REPRO.md.
+pin-recompute:
+	$(PYTHON) tools/pin_recompute.py --all
+

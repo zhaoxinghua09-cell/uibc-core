@@ -1,0 +1,89 @@
+{
+  "_note": "Five moats, nine long-term value indicators, five stages. No date field anywhere: a stage is reached by evidence, never by the calendar. `tools/moat_report.py` computes the metrics it can from this tree and refuses a moat whose evidence path does not exist.",
+  "as_of": "2026-12-09",
+  "moats": [
+    {
+      "id": "M1",
+      "name": "协议护城河",
+      "level": "THIN",
+      "evidence": ["docs/SPEC-PROPOSAL-v0.1.md", "uibc_core/verify.py", "docs/EXIT-CODES.md"],
+      "what_is_there": "一个可独立实现的验证规则集：证据 Merkle 根、清单 Ed25519 签名、三值裁决、退出码契约写成了文档且每个码有一条真命令",
+      "gap": "没有版本兼容策略的执行物：没有一张「哪个包格式版本被哪个验证器版本接受」的表，也没有旧格式的回归包",
+      "next_step": "先造 0.2.x 与 0.5.x 两个旧格式包各一份，断言当前验证器对它们分别判什么"
+    },
+    {
+      "id": "M2",
+      "name": "测试资产护城河",
+      "level": "PARTIAL",
+      "evidence": ["conformance/cases", "docs/conformance/vectors.json", "failure_corpus"],
+      "what_is_there": "58 个包级用例、29 条规范化向量、10 个失败语料文件；用例目录本身就是可执行输入",
+      "gap": "十个必备字段大面积缺失，且现在有了确数：58 个用例里 id 与 input 各 58、预期判定 7、其余七栏全为 0，十项齐全 0 of 58。基线已冻结（governance/test-assets.json），此后新增用例缺栏即判红；存量仍靠打印读数，不靠承诺",
+      "next_step": "存量补齐从两栏开始：先给 58 个用例补 expected_output（7 → 58）与 spec_basis（0 → 58），再谈风险分类与验收状态"
+    },
+    {
+      "id": "M3",
+      "name": "独立验证护城河",
+      "level": "THIN",
+      "evidence": ["docs/EXTERNAL-NODES.md", "tools/outsider_rerun.py", "tools/tree_digest_second_impl.py"],
+      "what_is_there": "两个外部节点真跑过并回传了结果；第二实现独立重建树摘要；外人复测脚本带盖章",
+      "gap": "独立性的证据只到「我们自己邀请的同行」这一层：两位操作者都与本项目有工作关系，第二实现的作者是同一人。没有任何一个由无关第三方自行发现、自行报告的结论",
+      "next_step": "第三个节点必须是自行发现本项目、自发跑并公开回传的，不能由我们邀请"
+    },
+    {
+      "id": "M4",
+      "name": "证据积累护城河",
+      "level": "PARTIAL",
+      "evidence": ["docs/OUTSIDER-RERUN.md", "docs/outsider-rerun-receipt.json", "docs/EVIDENCE-INDEX.md"],
+      "what_is_there": "复测回执带树摘要与 OTS 时间戳、审计包按轮次编号、历史结果留在 main 的历史里不被静默覆盖",
+      "gap": "没有一份「历史报告 → 当时条件」的目录：包版本、规范版本、验证器版本、环境四元组没有在报告里成表，第三方引用时无法判断那份报告还对当前版本成立到什么程度",
+      "next_step": "给每份复测回执补一张四元组表，缺项写 UNKNOWN"
+    },
+    {
+      "id": "M5",
+      "name": "生态护城河",
+      "level": "ABSENT",
+      "evidence": ["governance/adoption.json", "docs/ADOPTION-FUNNEL.md"],
+      "what_is_there": "11 项采用指标与漏斗文档，读数公开（at 试用 or deeper: 0 of 11）",
+      "gap": "第三方 SDK、企业适配器、研究机构测试资产、社区贡献者、独立评估者：全部为 0。仓库里所有提交的作者都是同一组身份",
+      "next_step": "这一项无法由本仓自己推进；见 docs/MOATS-AND-STAGES.md 的阻塞项"
+    }
+  ],
+  "indicators": [
+    {"id": "V1", "item": "独立实现数量", "value": 0, "method": "按组织统计：非本项目组织维护的、能独立验证同一包格式的实现数。本仓 tools/tree_digest_second_impl.py 与 independent_verifier/ 均为同一作者，不计", "depth": "COUNTED"},
+    {"id": "V2", "item": "独立验证组织数量", "value": 0, "method": "按组织统计：与本项目无雇佣/合同/共同工作组关系的组织。两个外部节点操作者都与本项目有工作关系，计 0 而非 2", "depth": "COUNTED"},
+    {"id": "V3", "item": "公共测试资产数量", "value": "computed:test_assets", "method": "conformance/cases 目录数 + docs/conformance/vectors.json 的 vectors 数 + failure_corpus 文件数，三者不重复计", "depth": "COUNTED"},
+    {"id": "V4", "item": "可复现报告数量", "value": 1, "method": "带树摘要且可被 outsider_rerun 重放的报告数；当前 1 份（docs/outsider-rerun-receipt.json）", "depth": "COUNTED"},
+    {"id": "V5", "item": "外部集成数量", "value": 0, "method": "由非本项目组织在生产或开源项目中实际接入的数量", "depth": "COUNTED"},
+    {"id": "V6", "item": "外部贡献者数量", "value": "computed:external_authors", "method": "git log 全部作者中，非维护者别名、非机器人账号的去重人数", "depth": "COUNTED"},
+    {"id": "V7", "item": "历史证据复用数量", "value": "UNKNOWN", "method": "外部文档/论文/仓库引用本仓报告的次数；未做系统性检索，故记 0 而不是「若干」", "depth": "UNKNOWN"},
+    {"id": "V8", "item": "规范与实现的兼容性", "value": "UNKNOWN", "method": "需要「包格式版本 × 验证器版本」的接受矩阵；该矩阵尚未建立（M1 的缺口）", "depth": "UNKNOWN"},
+    {"id": "V9", "item": "真实用户与组织采用", "value": "computed:adoption_at_trial", "method": "复用 governance/adoption.json 的漏斗读数：达到「试用」或更深深度的指标数（分母 11）", "depth": "COUNTED"}
+  ],
+  "stages": [
+    {
+      "id": "S1",
+      "name": "可靠核心协议与验证器",
+      "predicates": [["tests_files", ">=", 100], ["conformance_cases", ">=", 50], ["vectors", ">=", 20]]
+    },
+    {
+      "id": "S2",
+      "name": "公开基准与独立验证",
+      "predicates": [["V2", ">=", 1], ["V4", ">=", 2]]
+    },
+    {
+      "id": "S3",
+      "name": "第三方实现与互操作网络",
+      "predicates": [["V1", ">=", 1], ["V5", ">=", 1]]
+    },
+    {
+      "id": "S4",
+      "name": "跨组织证据复用",
+      "predicates": [["V7", ">=", 1], ["V6", ">=", 1]]
+    },
+    {
+      "id": "S5",
+      "name": "持续维护的开放信任基础设施",
+      "predicates": [["V2", ">=", 2], ["V6", ">=", 3], ["V7", ">=", 3]]
+    }
+  ]
+}

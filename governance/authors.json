@@ -1,0 +1,10 @@
+{
+  "_note": "Recorded from `git log --format=%ae` by `moat_report.py --write`. Used only when a tree has no .git (an sdist), so the published page reads the same number in a tarball as in a clone.",
+  "all": [
+    "zhaoxinghua06@gmail.com",
+    "zhaoxinghua07@gmail.com",
+    "zhaoxinghua09-cell@users.noreply.github.com",
+    "zhaoxinghua09@gmail.com"
+  ],
+  "external": 0
+}

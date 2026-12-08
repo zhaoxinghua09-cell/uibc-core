@@ -8,6 +8,8 @@
 
 | 字段 | 保证 |
 | --- | --- |
+| `_type` | 回执的 JSON 类型声明，写死 `https://in-toto.io/Statement/v1`。它**只说明这一份文件按 Statement 的形状读**，不说明谁签了名、也不说明签名有效——那是签名字段的事。设这个字段是因为别的 in-toto 消费者要先认出形状再谈内容。 |
+| `predicateType` | 谓词类型，写死 `https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1`。它说明"这份 Statement 的载荷是哪种回执"，并且带 `/v0.1`：换形状就要换这一串，读者据此知道自己在读第几版的承诺。改这一串而不同时改这一页，本页的字段表就会先红。 |
 | `tree_sha256` | 回执里 `commit.sha` 那棵树在 `git archive` 通道上的摘要。同一个提交、同一套 blob，换机器应得到同一个值。 |
 | `files_hashed` | 参与上面那个摘要的文件个数。它不是"仓库里所有文件"，是"被这份回执覆盖的文件"。 |
 | `content_sha256` | 同一批文件的**字节**摘要，`commit` 通道；与 `tree_sha256` 的差别来自 blob 与检出字节不同（本仓有文件按 CRLF 存、`.gitattributes` 要求 LF）。 |

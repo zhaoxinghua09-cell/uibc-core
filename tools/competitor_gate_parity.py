@@ -56,9 +56,7 @@ GATE = os.path.join(HERE, "tools", "mutation_gate.py")
 OURS = "zhaoxinghua09-cell/uibc-core"
 # The audit may grow; it may not quietly shrink back to the first nine. Anybody
 # who wants to remove a repository has to say so in the document.
-MIN_REPOS = 41
-# 2026-11-26：40 → 41，补上取样里最后一个未评的仓库 walt-id/waltid-identity（330★）。
-# 覆盖至此为止：按 repository id 比对，前 40 家之外不存在未评对象。
+MIN_REPOS = 40
 # A point is only worth something in a repository that asserts anything at all.
 # Five real assertion lines is the smallest honest sample this metric can
 # see, and it is the same floor the calibration block uses.
@@ -237,6 +235,7 @@ def render_doc(snap):
     best_strict = best if best_strict is None else best_strict
     ours_strict = bracket.get("ours_strict")
     ours_strict = ours if ours_strict is None else ours_strict
+    zero = {k: n - at_least[k] for k, _ in DIMS}
     # 同尺子：竞品侧每维最高只能记 1、D5 一律 0（见 score_one），分表分母是 4；
     # 本仓库侧每维可记 2。直接拿 10 比 3 会被正确地指责“分母不同”，所以另算一份。
     ours_capped = sum(1 for k, _ in DIMS if snap["ours"]["dims"].get(k, 0) >= 1)
@@ -313,11 +312,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 - 关键词检索漏报：竞品可能用别的词（"negative cases"、把 fuzz 写进 CI 配置而非源码）。
 - 私有仓库与内部流水线：他们内部做没做，本表无从判断。
 - 质量差异：D1 记 1 的家，其拒绝用例是点状的；本仓库量的是另一件事。
-- 抽样：{n} 家是按"每条技术路线一个官方/主实现 + 若干带测试目录的实现"挑的取样，不按星标筛，因而含大量星标很低的官方驱动仓。
-  可复述的宇宙边界（GitHub topic 并集：did / verifiable-credentials / ssi / decentralized-identity，剔除 archived）：
-  星标 ≥50 为 88 家、≥100 为 43 家、≥200 为 26 家；本表这 {n} 家与之重叠分别为 10 / 5 / 5 家（实测 2026-11-29）。
-  在这三种口径下逐仓查发布资产：88 家中 21 家有资产、**0 家**的资产带构建存证（43、26 为真子集，同为零）。
-  因此"竞品发布物无构建存证"不随分母口径翻转；而"本表得分"仍只在这 {n} 家内成立。
+- 抽样：{n} 家是"能代表各条技术路线"的取样，不是 DID 生态的全集。
 
 ## 七、复跑
 

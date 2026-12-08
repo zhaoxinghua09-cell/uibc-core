@@ -220,3 +220,8 @@ anchor-replan:
 pin-recompute:
 	$(PYTHON) tools/pin_recompute.py --all
 
+# Split the same 0 three ways: rebuildable / claimed / unclaimed. Cheap - it reads the
+# record instead of re-materialising ten commits - so it can sit next to the measurement.
+pin-debt:
+	$(PYTHON) tools/pin_recompute.py --debt
+

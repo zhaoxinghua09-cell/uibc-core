@@ -118,3 +118,15 @@ is where each of the ten is claimed with a written reason, and where the rule th
 debt from growing lives: from 0.5.10 on, a pin ships a `BUILT-FROM` or it ships a reason.
 `tests/test_pin_debt.py` fails on a pin that has neither, so re-creating the problem fails
 in the same commit that creates it.
+
+## The same 0, split three ways
+
+`python tools/pin_recompute.py --debt` (or `make pin-debt`) prints the reading next to its
+ownership: pins with a `BUILT-FROM`, pins claimed in `docs/PIN-DEBT.md`, pins unclaimed. Today
+that reads **10 pins: 0 carry BUILT-FROM, 10 claimed, 0 unclaimed** — the 0 is unchanged, and
+now it also says whose it is.
+
+While writing it, the sweep turned out to have been printing `-` in the rebuild column for
+every row, from a line that read `os.path.getsize(...) if False else None`: the size was
+measured after the temporary tree had already been deleted, so it was never measured at all.
+The column now carries the real 589,967 and the sha `27cb8826…` for all ten.

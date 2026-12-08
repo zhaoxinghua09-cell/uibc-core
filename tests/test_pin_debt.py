@@ -72,3 +72,24 @@ def test_the_page_separates_repairability_from_content():
 def test_pin_repro_points_here_so_the_page_is_not_an_orphan():
     with open(REPRO, encoding="utf-8") as fh:
         assert "PIN-DEBT.md" in fh.read(), "nothing links the measurement to the debt table"
+
+
+def test_the_tool_splits_the_same_zero_and_finds_nothing_unclaimed():
+    """`--debt` must agree with this file: 10 pins, 10 claimed, 0 unclaimed."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pr", os.path.join(ROOT, "tools", "pin_recompute.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.REPO = ROOT
+    assert mod.debt(as_json=False) == 0
+    claimed = mod.claimed_in_debt()
+    assert claimed == pinned(), "the tool reads a different set of pins than the table carries"
+    sidecars = [v for v in pinned() if has_sidecar(v)]
+    assert sidecars == [], "a BUILT-FROM appeared: the page is now out of date"
+
+
+def test_make_exposes_the_split():
+    with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
+        body = fh.read()
+    assert "pin-debt:" in body
+    assert "tools/pin_recompute.py --debt" in body

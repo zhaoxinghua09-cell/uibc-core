@@ -165,23 +165,72 @@ def sweep(as_json=False):
         try:
             materialise(commit, tmp)
             r = rebuild_in(tmp, version)
+            # Measured here, before the tree is deleted. Until 2026-12-08 this line read
+            # `os.path.getsize(...) if False else None`: a reading that could never be taken,
+            # written after the `finally` had already removed the directory. The sweep printed
+            # "-" in the rebuild column for ten rows and nobody asked why.
+            built_path = os.path.join(tmp, archive_name(version))
+            rebuild_bytes = os.path.getsize(built_path) if os.path.isfile(built_path) else None
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         verdict = "RECOMPUTED" if r["built"] == pin else ("NO BYTES" if r["built"] is None else "DIFFERS")
         rows.append({"version": version, "verdict": verdict, "published": size_pub,
-                     "rebuild": os.path.getsize(os.path.join(tmp, archive_name(version)))
-                     if False else None, "rebuild_sha": r["built"]})
+                     "rebuild": rebuild_bytes, "rebuild_sha": r["built"]})
     if as_json:
         print(json.dumps({"pins": rows}, indent=1))
         return 0 if all(r["verdict"] == "RECOMPUTED" for r in rows) else 1
-    print("%-8s %-18s %-10s %s" % ("archive", "verdict", "published", "rebuild sha256"))
+    print("%-8s %-18s %-11s %-11s %s" % ("archive", "verdict", "published", "rebuild", "sha256"))
     for r in rows:
-        print("%-8s %-18s %-10s %s" % (r["version"], r["verdict"],
-                                       r["published"] if r["published"] is not None else "-",
-                                       (r["rebuild_sha"] or "-")[:16]))
+        print("%-8s %-18s %-11s %-11s %s" % (r["version"], r["verdict"],
+                                             r["published"] if r["published"] is not None else "-",
+                                             r["rebuild"] if r["rebuild"] is not None else "-",
+                                             (r["rebuild_sha"] or "-")[:16]))
     ok = sum(1 for r in rows if r["verdict"] == "RECOMPUTED")
     print("%d of %d pinned archive(s) rebuild from the commit that publishes them." % (ok, len(rows)))
     return 0 if ok == len(rows) else 1
+
+
+DEBT_PAGE = os.path.join("docs", "PIN-DEBT.md")
+
+
+def claimed_in_debt():
+    """Versions the debt page owns, i.e. the ones with a written reason for being unrepairable."""
+    path = os.path.join(REPO, DEBT_PAGE)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        body = fh.read()
+    return sorted(m.group(1) for m in
+                  re.finditer(r"^\| (\d+\.\d+\.\d+) \| [^|]+ \| (\S.*) \|$", body, re.M)
+                  if len(m.group(2).strip()) >= 40)
+
+
+def debt(as_json=False):
+    """The same 0, split three ways - because "0 of 10" hides whose fault it is.
+
+    rebuildable   the pin's own commit reproduces the bytes
+    claimed       unrepairable, with a written reason (`docs/PIN-DEBT.md`)
+    unclaimed     unrepairable and nobody has owned it - the number to act on, must be 0
+
+    This does not re-measure (that is `--all`); it reads what is already on record, so it
+    costs nothing and can be printed next to the measurement.
+    """
+    pins = pinned_versions()
+    claimed = claimed_in_debt() or []
+    sidecars = [v for v in pins
+                if os.path.isfile(os.path.join(REPO, PINS, "uibc-conformance-%s.BUILT-FROM" % v))]
+    unclaimed = [v for v in pins if v not in claimed and v not in sidecars]
+    doc = {"pins": len(pins), "with_built_from": sidecars, "claimed_debt": claimed,
+           "unclaimed": unclaimed}
+    if as_json:
+        print(json.dumps(doc, indent=1))
+    else:
+        print("%d pin(s): %d carry BUILT-FROM, %d claimed in %s, %d unclaimed"
+              % (len(pins), len(sidecars), len(claimed), DEBT_PAGE, len(unclaimed)))
+        for v in unclaimed:
+            print("  unclaimed  %s" % v)
+        print("an unclaimed pin is a debt nobody owns; `tests/test_pin_debt.py` fails on one")
+    return 0 if not unclaimed else 1
 
 
 def main(argv=None):
@@ -198,6 +247,8 @@ def main(argv=None):
     version = argv[0]
     if version == "--all":
         return sweep(as_json)
+    if version == "--debt":
+        return debt(as_json)
     pin = read_pin(version)
     if pin is None:
         print("no pin for %s (%s) - nothing to recompute" % (version, pin_file(version)))

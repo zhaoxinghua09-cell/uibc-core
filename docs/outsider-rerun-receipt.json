@@ -1,17 +1,17 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T22:46:42Z",
- "tree_sha256": "ffb9bed98e3d6117b2ba38a0d327d14f5b7a6972f9fcacfab7170c9811d1db14",
- "files_hashed": 2984,
- "content_sha256": "f494914f310c39f9fa34dd1286ebcaf3258917a6fd36348ce7bc45218038d857",
- "content_files": 2984,
- "content_lf_sha256": "d07917ce2735b9c433b24ca2a966d4be267f9b8be84fee59611ee45727fd8597",
+ "generated_at": "2026-12-08T22:59:17Z",
+ "tree_sha256": "771855984ff6b6ab13e546bd30f14ae7ec1513278e07e3aade1a7c872694d67a",
+ "files_hashed": 2985,
+ "content_sha256": "62a1b75f54f304fdf6db2b9a6a1a4e6ddc2544474231dbee0711994220b37067",
+ "content_files": 2985,
+ "content_lf_sha256": "71f98113439546b6bf2f11a99bbb080f89c5f6d2ed3817f0e90377f38122717f",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "5e89874222db9e2b0324b4dfd02ca4b6438fc49aeaec7b4522fb4ad5deb9575d",
-  "entries": 2984
+  "sha256": "61ecc2547bf85a86c5827fd758b718fb18a83213954e85d8e78b6e122a85550a",
+  "entries": 2985
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -89,7 +89,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.7,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -104,7 +104,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 0.8,
    "stdout_sha256": "c708a39138628d8c76c99883efa12d71c20cf001e99171d2ed29d40f18a469a2",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -125,17 +125,17 @@
   {
    "step": "tests",
    "cmd": "-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q",
-   "rc": 0,
+   "rc": 1,
    "expect": "passed",
    "asserts": [
     "passed"
    ],
    "missing": [],
-   "ok": true,
+   "ok": false,
    "seconds": 5.9,
-   "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 5.13s"
+   "stdout_sha256": "9a500aac23b4ef34bce8f533936d79cd0a813b594ff1118a1cb88bcf871515a6",
+   "tail": "1 failed, 40 passed in 5.16s"
   }
  ],
- "ok": true
+ "ok": false
 }

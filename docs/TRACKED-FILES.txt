@@ -3107,10 +3107,13 @@ tests/test_parity_sensitivity.py
 tests/test_parity_table.py
 tests/test_peer_snapshot.py
 tests/test_pin_debt.py
+tests/test_pin_gate.py
+tests/test_pin_needs_a_tree.py
 tests/test_pin_recompute.py
 tests/test_pin_repro_page.py
 tests/test_pin_resolvability.py
 tests/test_pin_vs_release.py
+tests/test_pins_do_not_disagree.py
 tests/test_platform_matrix.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
@@ -3620,6 +3623,7 @@ tools/parity_realrun.py
 tools/parity_sensitivity.py
 tools/pccp_case.py
 tools/peer_snapshot.py
+tools/pin_gate.py
 tools/pin_recompute.py
 tools/pin_release.py
 tools/pre_push_gate.py

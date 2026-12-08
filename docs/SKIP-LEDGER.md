@@ -94,7 +94,7 @@
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |
 | `tests/test_competitor_sigstore_inclusion.py` | 19 | test | receipt not built in this checkout |
 | `tests/test_competitor_sigstore_inclusion.py` | 47 | test | an sdist carries no docs/ receipts |
-| `tests/test_conformance_regen.py` | 92 | marker | needs .git (the generator walks tracked files) and a reading taken on this platform |
+| `tests/test_conformance_regen.py` | 110 | marker | needs .git (the generator walks tracked files) and a reading taken on this platform |
 | `tests/test_controls_are_real.py` | 28 | test | the controls page or the workflow is not in this tree (sdist) |
 | `tests/test_crosscheck_go.py` | 24 | marker | third-party Go check unavailable: no go toolchain on this runner's PATH |
 | `tests/test_crosscheck_pymerkle.py` | 34 | marker | third-party cross-check unavailable: pymerkle absent from this interpreter |

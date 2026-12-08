@@ -33,6 +33,9 @@ GENERATORS = {
     "docs/EVIDENCE-INDEX.md": ["tools/build_evidence_index.py"],
     "docs/EVIDENCE-DASHBOARD.svg": ["tools/run_all_evidence.py", "--online",
                                     "--svg", "docs/EVIDENCE-DASHBOARD.svg"],
+    # Deterministic: the page is a rendering of governance/standards.json, which
+    # carries its own as_of, so regenerating it can never disagree with the data.
+    "docs/STANDARDS-MATRIX.md": ["tools/standards_report.py", "--write"],
 }
 
 

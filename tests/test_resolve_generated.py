@@ -21,7 +21,14 @@ import resolve_generated as rg  # noqa: E402
 
 class TestTheAllowList(unittest.TestCase):
     def test_only_known_generated_paths(self):
-        allowed = {"docs/EVIDENCE-INDEX.md", "docs/EVIDENCE-DASHBOARD.svg"}
+        allowed = {
+            "docs/EVIDENCE-INDEX.md",
+            "docs/EVIDENCE-DASHBOARD.svg",
+            # Justified: the page is a straight rendering of governance/standards.json
+            # (tools/standards_report.py --write), and a test asserts the page equals a
+            # fresh render, so the file has no hand-written content to lose.
+            "docs/STANDARDS-MATRIX.md",
+        }
         self.assertEqual(set(rg.GENERATORS), allowed,
                          "a new path was added to the auto-resolve list; "
                          "justify it here or the tool could overwrite hand-written work")

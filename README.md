@@ -427,6 +427,7 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - 《LGD/UIBC 历史讨论总档案 v0.1.0》§9-§26
 - 《UIBC 工程实现摘录 v0.1.0》
 - SPEC 提案：`docs/SPEC-PROPOSAL-v0.1.md`（v0.2 增补见文末）
+- **外部标准对照，含我们落后的部分**：[docs/STANDARDS-MATRIX.md](docs/STANDARDS-MATRIX.md)（12 行，6 个组织；`EXTENSION` 2、`GAP` 4、`NOT_VERIFIED` 6，有复核人 0 行）与 [docs/COMPARISON-CAPABILITY.md](docs/COMPARISON-CAPABILITY.md)（11 个维度，每一行都写明"别人已有、我们还没有"）。**映射不等于采纳**：没有任何标准组织采纳、引用或背书本仓，`tools/standards_report.py` 会拒绝出现这类说法的行。
 
 ## Golden Fixtures
 

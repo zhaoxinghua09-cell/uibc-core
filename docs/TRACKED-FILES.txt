@@ -20,6 +20,7 @@
 .github/workflows/ci-fetch-repro.yml
 .github/workflows/ci.yml
 .github/workflows/codeql-sast.yml
+.github/workflows/dco.yml
 .github/workflows/differential-nightly.yml
 .github/workflows/docker-verify.yml
 .github/workflows/draft-xml.yml
@@ -1088,6 +1089,7 @@ docs/ACCOUNT-GATE.md
 docs/ACPS-SPEC-IN-HAND.md
 docs/ACPS-SPEC-MAP.md
 docs/ADDRESS-DERIVATION.md
+docs/ADOPTION-FUNNEL.md
 docs/ADOPTION-MEASUREMENT.md
 docs/AER1-CROSSWALK-RESULT.md
 docs/AER1-EMIT-RESULT.md
@@ -1113,6 +1115,7 @@ docs/ARRIVALS.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
 docs/AUTHORITY-QUORUM.md
+docs/BACKUP-RESTORE.md
 docs/BASIS-REGISTRY-RECONCILE.md
 docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
@@ -1206,7 +1209,11 @@ docs/DID-LANDSCAPE.md
 docs/DIDCN-PROBE.md
 docs/DISPOSITIONS.md
 docs/ECOSYSTEM-MAP.md
+docs/ECOSYSTEM-TRUST.md
 docs/ECOSYSTEM-VERIFY.md
+docs/ENDPOINT-CENSUS-BOARD.html
+docs/ENDPOINT-CENSUS.json
+docs/ENDPOINT-CENSUS.md
 docs/EQMS-SAMPLE.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
@@ -1239,6 +1246,7 @@ docs/INTEROP-MATRIX.md
 docs/INTEROP-REQUEST.md
 docs/INTEROP-ZAMBO.md
 docs/INTEROP.md
+docs/INVARIANTS.md
 docs/INVITE-ONE-PAGE.md
 docs/INVITE-RECEIPT-BUNDLE.md
 docs/INVITE-RECEIPT-BUNDLE.zh-CN.md
@@ -1255,6 +1263,7 @@ docs/MANIFEST-EXPECTATION-RECONCILE.md
 docs/MANIFEST-PATH-PREFIX-RECONCILE.md
 docs/MANIFEST-SCHEMA.md
 docs/MANIFEST-SCOPE.md
+docs/MERGE-QUEUE.md
 docs/METAMORPHIC.md
 docs/MIGRATION-RESULTS.md
 docs/MIGRATION-VECTORS.md
@@ -1294,6 +1303,9 @@ docs/PARITY-RECOMPUTE.md
 docs/PARITY-SENSITIVITY.md
 docs/PARITY-TABLE.json
 docs/PARITY.md
+docs/PASSPORT-MATRIX-BOARD.html
+docs/PASSPORT-MATRIX.json
+docs/PASSPORT-MATRIX.md
 docs/PCCP-21CFR892.2055-MAPPING.md
 docs/PEER-READING-20261203.md
 docs/PEER-SURVEY.md
@@ -1303,6 +1315,7 @@ docs/PIN-DEBT.md
 docs/PIN-REPRO.md
 docs/PIN-VS-RELEASE.md
 docs/PR-CI-FIRST-READING.md
+docs/PROJECT-CONTROL.md
 docs/PROOF-INVENTORY.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PROVENANCE-BINDING.md
@@ -2716,6 +2729,8 @@ fixtures/tampered.uibc/manifest.json
 fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
+governance/adoption.json
+governance/tasks.json
 icon.svg
 independent_verifier/CHECK-MAP.md
 independent_verifier/cross_check.py
@@ -2806,6 +2821,7 @@ tests/test_acps_spec_conformance.py
 tests/test_actor_attribution.py
 tests/test_admit_package.py
 tests/test_adoption.py
+tests/test_adoption_report.py
 tests/test_adoption_state.py
 tests/test_aee_rail.py
 tests/test_aep_conversion.py
@@ -2888,6 +2904,8 @@ tests/test_ccs_v140_repair.py
 tests/test_certificate.py
 tests/test_chain_second_impl.py
 tests/test_channel.py
+tests/test_chase_report.py
+tests/test_check_dco.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
@@ -2967,6 +2985,7 @@ tests/test_delegation_chain.py
 tests/test_delegation_chain_corpus.py
 tests/test_delegator_right.py
 tests/test_delegator_right_corpus.py
+tests/test_demo_artefacts.py
 tests/test_diagnostics_compare.py
 tests/test_did.py
 tests/test_did_bid.py
@@ -2983,10 +3002,12 @@ tests/test_doc_claims.py
 tests/test_doc_facts.py
 tests/test_doc_facts_cite.py
 tests/test_doc_version_gate.py
+tests/test_ecosystem_selfcheck.py
 tests/test_ecosystem_verify.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
+tests/test_endpoint_census.py
 tests/test_every_receipt_field_has_a_promise.py
 tests/test_every_shipped_anchor_version_is_checkable.py
 tests/test_evidence_index.py
@@ -3043,6 +3064,7 @@ tests/test_lab_bundle.py
 tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
+tests/test_ledger_check.py
 tests/test_lgd_eval_provenance.py
 tests/test_limits_pages_are_named.py
 tests/test_limits_pages_say_something.py
@@ -3073,6 +3095,7 @@ tests/test_newest_release_is_the_one_checked.py
 tests/test_nightly_covers_the_documents.py
 tests/test_nostr_anchor.py
 tests/test_offline_probe.py
+tests/test_offline_verify.py
 tests/test_oracle.py
 tests/test_oracle_case_directory_reconcile.py
 tests/test_oracle_expected_reconcile.py
@@ -3274,6 +3297,7 @@ tests/test_verify_report.py
 tests/test_version_floor.py
 tests/test_version_gate_pins.py
 tests/test_vocabulary.py
+tests/test_weekly_report.py
 tests/test_witnesses.py
 tests/test_workflows_are_loadable.py
 tests/test_zambo_interop.py
@@ -3295,6 +3319,7 @@ tools/_mini_cose.py
 tools/absence_report.py
 tools/accel_benchmark.py
 tools/admit_package.py
+tools/adoption_report.py
 tools/aep_to_uibc.py
 tools/aer1-verify/README.md
 tools/aer1-verify/aer1_chain.py
@@ -3421,6 +3446,7 @@ tools/ccs_v140_mutation.py
 tools/ccs_v140_reason_parity.py
 tools/ccs_v140_receipts_crossrun.py
 tools/ccs_v140_repair.py
+tools/chase_report.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py
@@ -3433,6 +3459,7 @@ tools/check_competitor_vectors.py
 tools/check_competitors.py
 tools/check_config_change.py
 tools/check_conformance_receipt.py
+tools/check_dco.py
 tools/check_delegation.py
 tools/check_deploy_hardening.py
 tools/check_doc_facts.py
@@ -3507,11 +3534,13 @@ tools/decision_kernel_smt.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py
+tools/ecosystem_selfcheck.py
 tools/ecosystem_verify.py
 tools/embed_verifier.py
 tools/emit_aac_capsule.py
 tools/emit_aer1_receipts.py
 tools/emit_receipts.py
+tools/endpoint_census.py
 tools/eqms_contract.py
 tools/eqms_sample.py
 tools/export_conformance.py
@@ -3538,6 +3567,7 @@ tools/jcs.py
 tools/lab_manifest.py
 tools/latency_per_call.py
 tools/latency_probe.py
+tools/ledger_check.py
 tools/lens_review.py
 tools/lfwrite.py
 tools/lgd_eval.py
@@ -3624,6 +3654,7 @@ tools/parity_d3_bracket.py
 tools/parity_evidence_lines.py
 tools/parity_realrun.py
 tools/parity_sensitivity.py
+tools/passport_matrix.py
 tools/pccp_case.py
 tools/peer_snapshot.py
 tools/pin_gate.py
@@ -3669,7 +3700,9 @@ tools/release_lab_bundle.py
 tools/release_preconditions.py
 tools/release_status.py
 tools/render_bid_binary_layout.py
+tools/render_endpoint_census.py
 tools/render_outsider_board.py
+tools/render_passport_matrix.py
 tools/replay_bundle.py
 tools/report_lint.py
 tools/repro_axis.py
@@ -3745,6 +3778,7 @@ tools/verify_tree_algebra_exhaustive.py
 tools/verify_vendored_corpus.py
 tools/version_gate.py
 tools/watch_upstream_corpus.py
+tools/weekly_report.py
 tools/wexp_negative_control.py
 tools/whoami_github.py
 tools/zambo_interop_check.py

@@ -33,7 +33,8 @@ $steps = @(
     @{ Name = "AITB card is honest";                Cmd = "python tools/aitb_evaluate.py --check --report docs/aitb-example-report.json" },
     @{ Name = "AITB no-endpoint card is honest";    Cmd = "python tools/aitb_evaluate.py --check --report docs/aitb-example-no-endpoint.json" },
     @{ Name = "national methods census";            Cmd = "python tools/national_methods_snapshot.py --check" },
-    @{ Name = "whole-registry census";              Cmd = "python tools/registry_census.py --check" }
+    @{ Name = "whole-registry census";              Cmd = "python tools/registry_census.py --check" },
+    @{ Name = "public endpoint census";             Cmd = "python tools/endpoint_census.py --check" }
 )
 
 if ($Network) {

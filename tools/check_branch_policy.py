@@ -38,9 +38,22 @@ import urllib.request
 
 REPO = os.environ.get("UIBC_REPO") or "UIBC/uibc-core"
 BRANCH = "main"
-# The two contexts the receipt's own jobs publish. Both must be required, or a
-# merge can land on a tree that neither of them looked at.
-REQUIRED_CONTEXTS = ("test (3.13)", "second-implementation")
+# The contexts that carry a promise, and the promise each one carries. All must be
+# required: a job that runs but is not required is advisory, and an advisory job can
+# be red on the merge commit while the merge goes through.
+#
+# Measured 2026-12-08: `sdist-self-check` was red on pull request #776 -- the version
+# gate had been pointed at a page the sdist never carried -- and that pull request
+# merged anyway, because only `test (3.13)` and `second-implementation` were required.
+# Main was then red for one job. The list below is the set of jobs whose failure
+# means the repository is claiming something it cannot deliver.
+PROMISED_CONTEXTS = (
+    ("test (3.13)", "the suite the published numbers are measured from"),
+    ("second-implementation", "a second implementation agreeing on the receipt"),
+    ("container-check", "the same tree reproducing in the pinned container"),
+    ("sdist-self-check", "the package an installer receives being able to check itself"),
+)
+REQUIRED_CONTEXTS = tuple(c for c, _ in PROMISED_CONTEXTS)
 
 
 def fetch(repo: str = REPO, branch: str = BRANCH, token: str | None = None):
@@ -81,9 +94,17 @@ def judge(payload: dict) -> list[str]:
     for c in (rsc.get("checks") or []):
         if isinstance(c, dict) and c.get("context"):
             contexts.append(c["context"])
-    for want in REQUIRED_CONTEXTS:
+    for want, promise in PROMISED_CONTEXTS:
         if want not in contexts:
-            problems.append(f"required check {want!r} is not required (have: {', '.join(contexts) or 'none'})")
+            problems.append(
+                f"required check {want!r} is not required, so {promise} can be red on "
+                f"the merge commit and the merge still goes through (have: "
+                f"{', '.join(contexts) or 'none'})")
+    for extra in contexts:
+        if extra not in REQUIRED_CONTEXTS:
+            problems.append(
+                f"required check {extra!r} is not in PROMISED_CONTEXTS: either it keeps a "
+                "promise that should be named here, or it is blocking merges without one")
     return problems
 
 
@@ -107,9 +128,9 @@ def main(argv: list[str]) -> int:
         rsc = payload.get("required_status_checks") or {}
         print(f"repo {REPO} branch {BRANCH}")
         print(f"  {'PASS' if rsc.get('strict') else 'FAIL'}  branches must be up to date")
-        for want in REQUIRED_CONTEXTS:
-            got = want in (rsc.get("contexts") or [])
-            print(f"  {'PASS' if got else 'FAIL'}  required check {want!r}")
+        have = list(rsc.get("contexts") or [])
+        for want, promise in PROMISED_CONTEXTS:
+            print(f"  {'PASS' if want in have else 'FAIL'}  {want} :: {promise}")
         for p in problems:
             print(f"FAIL {p}")
     if problems:

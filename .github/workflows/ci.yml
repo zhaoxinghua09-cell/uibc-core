@@ -17,6 +17,9 @@ on:
   # A job on every push would pay for it and then be ignored. Manual, with the run log
   # kept, is the honest cost.
   workflow_dispatch:
+  # main grew a merge queue; a merge_group run is the same tree CI already judged, so
+  # keep the trigger rather than dropping it in the merge.
+  merge_group:
 
 permissions:
   contents: read

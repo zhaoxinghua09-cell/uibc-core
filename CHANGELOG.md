@@ -1,3 +1,42 @@
+## 未发布 — 2026-12-08（282 条端点普查重跑：110 条"读不到"里有 73 条其实是"没有地址"）
+
+- **重跑而不是沿用**：11-27 的读数（`OK 4 / NOT_OK 14 / NO_PUBLIC 154 / SPEC_UNAVAILABLE 110`）是单次运行；今天同脚本同分母再跑一次，得到 `4 / 20 / 227 / 31`（99.3 s，`--check` 282/282 通过）。
+- **可打的还是那四条**：`did:agentid`、`did:ccp`、`did:opena2a`、`did:oyd`，两天一模一样——说明这四家是真活着，不是上一次碰巧通。
+- **真正动的是第三、四档**：`SPEC_UNAVAILABLE` 110→31（读到 79 份），`NO_PUBLIC_ENDPOINT_IN_SPEC` 154→227（+73）。两件事是一件事：**上次"读不到"的规范，今天读到 73 份后发现里面根本没有可打地址**。把"取不到规范"和"规范里没有地址"混在一个档里，会让前者看起来像"服务健全、只是文档站抽风"。
+- **国家 7 条全部落"规范里没地址"**：`cn / cndid` 上一轮还是 `SPEC_UNAVAILABLE`，今天规范读到了，读完发现没有对外地址；`bid / ioa / ctid / kr / andorra` 一直如此。"规范没写 ≠ 平台没有"这一句单独写着，不并进读数。
+- **看板改成生成的**：新增 `tools/render_endpoint_census.py`，页面由 JSON 生成，`--check` 断言页面等于读数（手改页面即判红）。上一版看板是手写的，四处数字要人手同步，漏一处页面就是谎话。
+- **`tools/reverify.ps1` 增第 13 项**（`python tools/endpoint_census.py --check`）；`--check` 只校验分母 282、四档枚举合法、OK 项状态码 2xx——**不**把四档数字写进断言，数字会变，分母不会。
+
+## 未发布 — 2026-12-08（收据与 `main` 的竞速：给必需检查补上 `merge_group`）
+
+- **矛盾写清楚**：收据必须描述它所在的树，而收据又是每个 PR 都要重写的共享文件，于是第二个合并的人必然在收据上冲突。当晚 `main` 在一次 PR 等待期间走了四步：`6125ff69`→`f0059c1`→`f8328cb`→`a2750f88`；同一支切了三次，前两次死在 `405 Pull Request has merge conflicts`，冲突全部落在 `outsider-rerun-receipt.json` 一族，不在各自的新文件上。补写这一行时它又动了第四次（`b94243a7`，#795），所以本分支是在 `b94243a7` 上重切的。
+- **代码侧准备**：`.github/workflows/ci.yml` 与 `docker-verify.yml` 的 `on:` 增加 `merge_group:`，使四个必需检查（`test (3.13)`、`second-implementation`、`container-check`、`sdist-self-check`）在队列的 `merge_group` 提交上同样报告。队列由仓库设置打开（一次性、需 admin）；打开之前这两行是惰性的，不改变任何现有行为。
+- **判据一个字没松**：`--check` 仍然只接受"收据逐字节描述这棵树"，不接受祖先、不接受"内容不变"。队列落下的树若收据描述不了，同样四个检查在 `main` 上变红。
+- **`docs/MERGE-QUEUE.md`**：登记当晚的 `main` 轨迹、三次切分支的读数、队列治什么与治不了什么（它序列化合并，不负责重封收据）。
+
+## 未发布 — 2026-12-08（执行令七：反自证闭环的判定器建成了，它现在判我们不完整）
+
+- **六问判定器**：`tools/ecosystem_selfcheck.py` 把令七 §3 的六个循环信任问题逐条问一遍，答不出来的记 `UNKNOWN` 并**以退出码 2 结束**——把"问不出来"从"没消息"变成"非零"。这是本仓第一次让"跳过"在工具层面有成本。
+- **实测（2026-12-08，本机）**：`2 pass / 1 fail / 3 unknown`。PASS：节点运营主体互异（2 条记录 2 个主体）、35 条相对引用全部存在。FAIL：`uibc_core/verify.py` 与 `tools/verify-js/verify.mjs` 作者集合交集非空——**同一作者的两套实现是第三方执行，不是独立实现**。UNKNOWN：跨仓循环、ORB 自证、AITB 自证，三项都因为组件不在可复算范围内，这台机器上问不出来。
+- **八个测试**钉住三件事：一个运营者两个名字必须 FAIL；同作者两实现必须 FAIL；有 `UNKNOWN` 时主流程必须退出 2 而不是 0。
+- **`docs/ECOSYSTEM-TRUST.md`**：组件登记（九字段，能填的填、不能的写未登记）、四层独立架构、十种故障注入的可模拟性、八个信任维度的反例、统一报告十五格（8 有 7 无）、十条不变量、§10 验收 A–H。结论写死为 **INCOMPLETE**。
+- **故意不接进 CI**：它现在必然非零退出（1 或 2），接进去会让每次合并变红。等 §10 的 C（独立实现）与 H（独立复核）有实质进展再接，这一条写在页面上，不留在心里。
+
+## 未发布 — 2026-12-08（跑但不设成必需的检查等于建议，当天红过三次）
+
+- **证据**：同一天，`#776` 带着红的 `sdist-self-check` 合进了 main——版本门开始读 `COMPATIBILITY.md`，而 sdist 从来没装过这一页——因为 main 当时只把 `test (3.13)` 与 `second-implementation` 设成必需检查；随后 `#787`、`#790` 改动了被哈希的文件却没有重封收据，也照合，main 在 `test (3.13)`、`test-with-extras`、`second-implementation`、`container-check` 上一起红（三个 job 的报错都是同一句：收据描述的树与这棵树对不上）。一个会跑、但不在必需列表里的 job 只是**建议**：它可以在合并提交上红，合并照过。
+- **必需检查 2 → 4**：`test (3.13)`、`second-implementation`、`container-check`、`sdist-self-check`，`strict` 不变。这条是用 `PUT /repos/UIBC/uibc-core/branches/main/protection` 落到仓库上的，不是只写进文件。
+- **但一个只在它喜欢的路径上才报告的检查，不能被设成必需**：`container-check` 原来只在 pull request 碰到 `docker/**` 等文件时才跑，其余 PR 上它根本不出现——设成必需会挡住所有合并，不设成必需则容器宣称恰好在最容易破它的改动上没人验。所以 `docker-verify.yml` 的 `pull_request` 触发去掉了路径过滤，每个 PR 都跑，再把它设成必需。
+- **判器跟着改**（`tools/check_branch_policy.py`）：`PROMISED_CONTEXTS` 从"两个名字"变成"名字 + 它守的承诺"，缺哪个就点名哪个承诺会漏——`sdist-self-check` 缺了，原话是 "the package an installer receives being able to check itself can be red on the merge commit and the merge still goes through"。反过来也判：必需列表里出现一个没写进 `PROMISED_CONTEXTS` 的名字，同样报错——要么它守的承诺该写进来，要么它在没有理由地挡合并。
+- **测试**：`tests/test_branch_policy.py` 6 项 → 7 项，新增"必需但没有承诺"的漂移案例，`GOOD` 载荷改成今天真实生效的四项。
+## 未发布 — 2026-12-08（执行令六：断网可验证、备份演练、DCO、分支策略常量漂移）
+
+- **断网可验证从论述变成测试**：`tests/test_offline_verify.py` 用 `sitecustomize` 令 `socket.connect`/`connect_ex`/`create_connection`/`getaddrinfo` 全部抛异常，在该阻断下跑 `uibc demo` 与完整 `keygen→init→register→event→evidence→submit→verify` 链路，**并跑一条真联网命令要求它失败**。后者是负控：没有它，"通过"无法区分"确实不需要网络"和"阻断根本没装上"。
+- **备份演练反问出一个坏备份**：对推送用的克隆直接 `git bundle --all` 再 `clone`，报 `remote did not send all necessary objects`——那个克隆是浅克隆（66 提交，`.git/shallow` 指着 `8d3f55a`），**文件存在、大小正常、退出码 0，但恢复不了**。`git fetch --unshallow` 190.9s 补齐到 1040 提交后，9.3 MB 的 bundle 在 21.2 秒内恢复成一个能跑 `[8/8]` 的环境（4.7s clone + 11.6s venv + 3.8s 离线安装 + 1.1s demo）。目标与读数写进 `docs/BACKUP-RESTORE.md`；同机同人不算灾难恢复，页面上直说。
+- **DCO 落地**：`tools/check_dco.py` 要求每个提交的 `Signed-off-by` 与作者身份一致（地址大小写不敏感、bot 按登录名豁免），四个用例把正控与负控都钉住（无 trailer 拒、错人签拒、正确签过、bot 免）；`.github/workflows/dco.yml` 在 PR 上跑。`CONTRIBUTING.md` 写明它证明的是"谁声明自己写的"，**不是**签名认证。
+- **一处判断作废（记下来比删掉有用）**：我基于旧基线读到 `tools/check_branch_policy.py` 只认两个必需检查，判它是「判器与线上设置漂移」。拉取最新 main 后确认 **#788 已经修了，而且修得更彻底**（`PROMISED_CONTEXTS` 把每个检查连它守的承诺一起写死，还反向判「必需但无承诺」的漂移）。本轮的补丁因此撤销，改用 main 的版本——同一件事不要留两份互相覆盖的结论。
+- **节点登记表补到九列**：`docs/EXTERNAL-NODES.md` 新增分类与九列表。能自己核实的三格（软件版本、验证器版本、最近验证时间）填了；对方侧的信任锚、数据保存策略、责任渠道写"未登记（须运营方提供）"——代填就是伪造。
+
 ## 未发布 — 2026-12-3（把 `trusted-verify` 的红线写成逐例读数）
 
 - **一条红线只有名字，没有理由。** `trusted-verify` 的作业设计是对的：用**基线树**的判器判本分支的 58 个用例，分支改不了判自己的尺子。但它红了只印「有几个用例不一致」，理由只存在于 CI 日志里。

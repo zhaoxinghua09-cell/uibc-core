@@ -1,5 +1,10 @@
 """The check that catches the module the archive forgot, before CI does.
 
+The fake modules below are source text, and one of them once said `def test_it():` inside a
+string - which docs/EVIDENCE-INDEX.md counts by regex, so the page's "test functions" number
+came out one high and tests/test_our_standing.py went red over a fixture. Its functions are
+named for what they do now, not for the pytest prefix.
+
 `tools/sdist_blindspot.py` finds test modules that name a repo-only path (`.github/`,
 `.git`, `.githooks/`) with no guard for "this archive has no such directory". Three
 `sdist-self-check` reds in a row were that shape, each found by a run, fixed by hand,
@@ -19,7 +24,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 
-def test_it():
+def opens_the_workflow():
     assert open(WF).read()
 '''
 

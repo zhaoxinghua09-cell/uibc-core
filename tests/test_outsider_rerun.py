@@ -18,6 +18,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import subprocess
 
 import pytest
 
@@ -567,14 +568,48 @@ def test_seal_time_takes_source_date_epoch_when_it_is_set(tool, monkeypatch):
     assert (stamp, source) == ("2023-11-14T22:13:20Z", "SOURCE_DATE_EPOCH")
 
 
-def test_seal_time_falls_back_to_head_committer_date(tool):
-    """In a clone the stamp follows the commit, so a second run cannot move it."""
+def test_seal_time_follows_the_last_commit_that_touched_a_hashed_path(tool):
+    """The stamp must name content, not HEAD: a receipt cannot outrun its own commit."""
     head = tool.head_commit()
     if head is None:
         pytest.skip("this tree has no history; the fallback to the clock is the other path")
     stamp, source = tool.seal_time()
-    assert source == "head-committer-date"
+    assert source == "last-commit-touching-hashed-paths"
     assert stamp.endswith("Z") and len(stamp) == 20
+
+
+def test_committing_only_generated_files_does_not_move_the_stamp(tool, tmp_path, monkeypatch):
+    """Measured failure this fixes: on 2026-12-08 one reseal cost five commits.
+
+    Every commit of the receipt moved the stamp, so the next run called the tree stale
+    and the reseal chased itself. Here a real two-commit repository proves the property:
+    commit a hashed file, take the stamp, commit only a GENERATED file, take it again.
+    """
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    root = tmp_path / "repo"
+    root.mkdir()
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@e", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@e", "GIT_AUTHOR_DATE": "2024-01-01T00:00:00Z",
+           "GIT_COMMITTER_DATE": "2024-01-01T00:00:00Z", "PATH": os.environ.get("PATH", "")}
+    sub = root / "src"
+    sub.mkdir()
+    (sub / "a.py").write_text("x = 1\n", encoding="utf-8")
+    proc = subprocess.run(["git", "init", "-q"], cwd=root, env=env, capture_output=True)
+    if proc.returncode != 0:
+        pytest.skip("git is not available here")
+    subprocess.run(["git", "add", "-A"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "content"], cwd=root, env=env, check=True)
+    monkeypatch.setattr(tool, "HERE", str(root))
+    monkeypatch.setattr(tool, "GENERATED", {"docs/rerun.json"})
+    first = tool.seal_time()
+    (root / "docs").mkdir()
+    (root / "docs" / "rerun.json").write_text("{}", encoding="utf-8")
+    env2 = dict(env, GIT_AUTHOR_DATE="2024-06-06T00:00:00Z", GIT_COMMITTER_DATE="2024-06-06T00:00:00Z")
+    subprocess.run(["git", "add", "-A"], cwd=root, env=env2, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "seal"], cwd=root, env=env2, check=True)
+    second = tool.seal_time()
+    assert first == ("2024-01-01T00:00:00Z", "last-commit-touching-hashed-paths")
+    assert second == first, "the commit carrying the receipt moved the stamp it carries"
 
 
 def test_seal_time_says_clock_when_it_has_no_better_source(tool, tmp_path, monkeypatch):

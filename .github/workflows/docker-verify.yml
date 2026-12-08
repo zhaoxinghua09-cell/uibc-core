@@ -13,14 +13,15 @@ name: docker-verify
 # proves the Dockerfile parses; it is the run inside it that says the environment
 # reproduces the four steps.
 
+# Every pull request, not only the ones that touch docker/. Measured 2026-12-08: this
+# job ran on a merge commit and failed there (the receipt described a tree that no
+# longer existed), and the pull request that caused it merged anyway because this
+# context was not required. It cannot be required while it also declines to report:
+# a path filter means the check is absent on most pull requests, so requiring it blocks
+# every merge, and not requiring it leaves the container claim untested on exactly the
+# changes most likely to break it. So it runs on every pull request.
 on:
   pull_request:
-    paths:
-      - "docker/**"
-      - "tools/check_base_image_pin.py"
-      - "tools/outsider_rerun.py"
-      - "docs/TRACKED-FILES.txt"
-      - ".github/workflows/docker-verify.yml"
   push:
     branches: [main]
   workflow_dispatch:

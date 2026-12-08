@@ -1,20 +1,20 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T12:32:41Z",
- "tree_sha256": "7b089e842000011d9d0eff1a71b07297ee991b4c19898b2cb772d1c0f9ae2375",
+ "generated_at": "2026-12-08T12:33:14Z",
+ "tree_sha256": "47be257f9340596333a47101ee4530427924797d339125568ffe355a4697499d",
  "files_hashed": 3879,
- "content_sha256": "aacbccb05072f0323a06681da343e000ef6583fb93a757dda17b98c12b6890fd",
+ "content_sha256": "fcac716bc398deab2b4d706ec28fc5821d2296aa05c6a15b7f2d2fe2da9817eb",
  "content_files": 3879,
- "content_lf_sha256": "a55275bded592da0126daf8640ecd0769ce5c9550289eb28d061e18b8860379b",
+ "content_lf_sha256": "f40f6ca40eb3ae824c08ea06205491e13e57c87bfc6d56c34c1808f52a4190b6",
  "delivery": "commit",
  "commit": {
-  "sha": "051a9c03324702afd74adf7169af9e3d06766a35",
-  "tree": "900771b0bfdcb537274927207947cc5ca7f2b6af"
+  "sha": "4d907d11f77f9baed94cbcf7b352ff84b168f40a",
+  "tree": "a88189fc915ac291809b6f1cc14234afcb30efd7"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "097b96df19d5b2cf695b92564dc0ce86efa2bd0809b9597dcca099edba8b3007",
+  "sha256": "c1a541c247196ea8d884e6134e238d979c6617ea87f36ef5536e4628294d7808",
   "entries": 3879
  },
  "digest_excludes": [
@@ -113,7 +113,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.3,
+   "seconds": 0.4,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -128,7 +128,7 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -143,9 +143,9 @@
    "missing": [],
    "ok": true,
    "failure_class": null,
-   "seconds": 1.9,
+   "seconds": 2.0,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.47s"
+   "tail": "41 passed in 1.54s"
   }
  ],
  "ok": true

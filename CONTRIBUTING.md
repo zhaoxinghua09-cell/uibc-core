@@ -76,6 +76,22 @@ A pull request is expected to:
 By contributing you agree your contribution is licensed under
 **Apache-2.0** (see `LICENSE`), including the patent grant in Section 3.
 
+**Every commit needs a sign-off.** Write it with `git commit -s`, which appends
+
+```
+Signed-off-by: Your Name <you@example.org>
+```
+
+The trailer certifies the [Developer Certificate of Origin 1.1](https://developercertificate.org/)
+— in short: you wrote it, or you have the right to submit it under this licence.
+`tools/check_dco.py` enforces it and the `dco` workflow runs it on every pull
+request. If you forgot, `git rebase --signoff origin/main` fixes a whole branch.
+
+What the check establishes is *who said they wrote it*. It does **not** verify
+GPG/SSH signatures, so a passing run is not evidence that the author is that
+person — the same distinction this repository draws between "a second
+implementation" and "an independent one".
+
 Note for standards-track work: if you are contributing on behalf of an
 employer, make sure you are permitted to, and say so in the pull request.
 

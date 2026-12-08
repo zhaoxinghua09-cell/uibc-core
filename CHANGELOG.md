@@ -5,6 +5,13 @@
 - **但一个只在它喜欢的路径上才报告的检查，不能被设成必需**：`container-check` 原来只在 pull request 碰到 `docker/**` 等文件时才跑，其余 PR 上它根本不出现——设成必需会挡住所有合并，不设成必需则容器宣称恰好在最容易破它的改动上没人验。所以 `docker-verify.yml` 的 `pull_request` 触发去掉了路径过滤，每个 PR 都跑，再把它设成必需。
 - **判器跟着改**（`tools/check_branch_policy.py`）：`PROMISED_CONTEXTS` 从"两个名字"变成"名字 + 它守的承诺"，缺哪个就点名哪个承诺会漏——`sdist-self-check` 缺了，原话是 "the package an installer receives being able to check itself can be red on the merge commit and the merge still goes through"。反过来也判：必需列表里出现一个没写进 `PROMISED_CONTEXTS` 的名字，同样报错——要么它守的承诺该写进来，要么它在没有理由地挡合并。
 - **测试**：`tests/test_branch_policy.py` 6 项 → 7 项，新增"必需但没有承诺"的漂移案例，`GOOD` 载荷改成今天真实生效的四项。
+## 未发布 — 2026-12-08（执行令六：断网可验证、备份演练、DCO、分支策略常量漂移）
+
+- **断网可验证从论述变成测试**：`tests/test_offline_verify.py` 用 `sitecustomize` 令 `socket.connect`/`connect_ex`/`create_connection`/`getaddrinfo` 全部抛异常，在该阻断下跑 `uibc demo` 与完整 `keygen→init→register→event→evidence→submit→verify` 链路，**并跑一条真联网命令要求它失败**。后者是负控：没有它，"通过"无法区分"确实不需要网络"和"阻断根本没装上"。
+- **备份演练反问出一个坏备份**：对推送用的克隆直接 `git bundle --all` 再 `clone`，报 `remote did not send all necessary objects`——那个克隆是浅克隆（66 提交，`.git/shallow` 指着 `8d3f55a`），**文件存在、大小正常、退出码 0，但恢复不了**。`git fetch --unshallow` 190.9s 补齐到 1040 提交后，9.3 MB 的 bundle 在 21.2 秒内恢复成一个能跑 `[8/8]` 的环境（4.7s clone + 11.6s venv + 3.8s 离线安装 + 1.1s demo）。目标与读数写进 `docs/BACKUP-RESTORE.md`；同机同人不算灾难恢复，页面上直说。
+- **DCO 落地**：`tools/check_dco.py` 要求每个提交的 `Signed-off-by` 与作者身份一致（地址大小写不敏感、bot 按登录名豁免），四个用例把正控与负控都钉住（无 trailer 拒、错人签拒、正确签过、bot 免）；`.github/workflows/dco.yml` 在 PR 上跑。`CONTRIBUTING.md` 写明它证明的是"谁声明自己写的"，**不是**签名认证。
+- **一处判断作废（记下来比删掉有用）**：我基于旧基线读到 `tools/check_branch_policy.py` 只认两个必需检查，判它是「判器与线上设置漂移」。拉取最新 main 后确认 **#788 已经修了，而且修得更彻底**（`PROMISED_CONTEXTS` 把每个检查连它守的承诺一起写死，还反向判「必需但无承诺」的漂移）。本轮的补丁因此撤销，改用 main 的版本——同一件事不要留两份互相覆盖的结论。
+- **节点登记表补到九列**：`docs/EXTERNAL-NODES.md` 新增分类与九列表。能自己核实的三格（软件版本、验证器版本、最近验证时间）填了；对方侧的信任锚、数据保存策略、责任渠道写"未登记（须运营方提供）"——代填就是伪造。
 
 ## 未发布 — 2026-11-29（读得了对方的第九族：拒绝理由的优先级 33/33，词表是第三方的）
 

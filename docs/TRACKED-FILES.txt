@@ -1203,6 +1203,7 @@ docs/DECISION-PKG-IDENTITY-RECONCILE.md
 docs/DECISION-PKG-MEMBERS-RECONCILE.md
 docs/DECISION-PKG-PREFIX-RECONCILE.md
 docs/DECISION-SIDECAR-PREFIX-RECONCILE.md
+docs/DECLARED-VOLATILE.md
 docs/DELEGATION.md
 docs/DIAGNOSTICS.md
 docs/DID-LANDSCAPE.md
@@ -2981,6 +2982,7 @@ tests/test_decision_pkg_prefix_reconcile.py
 tests/test_decision_receipt.py
 tests/test_decision_sidecar_prefix_reconcile.py
 tests/test_decision_vectors.py
+tests/test_declared_volatile.py
 tests/test_delegation.py
 tests/test_delegation_chain.py
 tests/test_delegation_chain_corpus.py
@@ -3059,6 +3061,7 @@ tests/test_interop_result.py
 tests/test_iverify_pubkey_pin.py
 tests/test_jcs.py
 tests/test_jcs_number_form.py
+tests/test_job_verdicts.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py
 tests/test_lab_bundle.py
@@ -3535,6 +3538,7 @@ tools/crosscheck_scitt_pymerkle.py
 tools/crosscheck_scitt_sigstore.py
 tools/crosswalk_probe.py
 tools/decision_kernel_smt.py
+tools/declared_volatile.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py
@@ -3568,6 +3572,7 @@ tools/interop/dsse_external_check.py
 tools/interop/intoto_receipt.py
 tools/issue_challenge.py
 tools/jcs.py
+tools/job_verdicts.py
 tools/lab_manifest.py
 tools/latency_per_call.py
 tools/latency_probe.py

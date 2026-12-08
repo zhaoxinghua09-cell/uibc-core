@@ -74,3 +74,60 @@ CI-built release bytes. The machinery was there the whole time, and the publishe
 still came out different from the pinned 0.5.4. That is worse than "nobody does this": it
 means we built the gate and walked around it. The gap is not capability, it is the absence
 of a comparison step - which is what this tool adds and what this page records.
+
+## The contradiction was already in the repository
+
+`anchors/pins/uibc-release-uibc-conformance-0.5.4.json` was written 2026-12-03 from the
+GitHub API, and it records the published asset at **359,714 bytes, `285919ff…`**. Its own
+`why` field says it "does not attest first-publication bytes". The conformance pin beside it
+holds **359,697, `f0cb9293…`**.
+
+So the disagreement is not something I discovered by looking at a web page. It sat in one
+directory, in two files, one week apart, and nothing compared them. `check_release_pins.py`
+counts unpinned releases; it does not compare a release pin to a conformance pin.
+
+`tests/test_pins_do_not_disagree.py` now does, for every version that has both. `0.5.4` is
+accepted as a named exception - and only while this page carries both digests. Repair it,
+and the test goes red until the exception is removed, because the exception must not outlive
+the fact.
+
+## The gate, and where it goes
+
+Two checks are needed and there was one:
+
+| check | question | existed before today |
+|---|---|---|
+| page versus run | does the upload match what CI just built? | yes, `Refuse to rewrite a published release unless asked` |
+| run versus pin | is what CI builds what the repository pins? | **no** |
+
+The second one cannot be "is the page equal to the file" - if CI builds a different
+`uibc_core.pyz` than the one pinned, the run agrees with itself and the pin quietly describes
+something else. That is exactly what 0.5.4 shows.
+
+`tools/pin_gate.py --version V --archive PATH` runs **before** `gh release upload`, so a
+mismatch stops the publish instead of being found later. An unpinned version is refused unless
+`--accept-new` is passed, which means the order is now forced:
+
+```
+python tools/build_conformance_bundle.py 0.5.10 --from-commit <tag sha>   # writes the pin + BUILT-FROM
+git commit anchors/pins/                                                 # the pin exists first
+push the tag                                                             # the workflow's gate then passes
+```
+
+## Competitor axis, same day, `.github/workflows/` grep
+
+| | workflow files using `sha256sum` | workflows comparing a digest before publish | committed `*.sha256` files |
+|---|---|---|---|
+| uibc-core | 7 | 1 | **17** |
+| agent-action-capsule | 5 | 0 | 0 |
+| trivy | 2 | 0 | 0 |
+| rekor | 1 | 1 | 0 |
+| in-toto | 0 | 0 | 0 |
+| cosign | 0 | 0 | 0 |
+| slsa-verifier | 0 | 0 | 0 |
+
+We are the only repository of the seven that keeps per-artefact digests in the tree - 17 of
+them, against zero everywhere else - and we still published bytes that are not the ones we
+pinned. That is not a capability gap and I will not dress it as superiority: the digests were
+kept, and one comparison was missing. Today's gate is that comparison, and its first
+application is a page that still says DIFFERS.

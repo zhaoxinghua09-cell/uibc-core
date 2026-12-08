@@ -131,3 +131,24 @@ them, against zero everywhere else - and we still published bytes that are not t
 pinned. That is not a capability gap and I will not dress it as superiority: the digests were
 kept, and one comparison was missing. Today's gate is that comparison, and its first
 application is a page that still says DIFFERS.
+
+## The only way a pin may be born
+
+`tools/promote_candidate.py --version V` turns a candidate into a pin, and refuses unless the
+claim has just been re-derived on this machine from the commit it names:
+
+```
+python tools/promote_candidate.py --version 0.5.10 --dry-run
+candidate 0.5.10 re-derived: 591612 bytes, 456 cases, b134bed5...
+dry run: uibc-conformance-0.5.10.sha256 and uibc-conformance-0.5.10.BUILT-FROM would be written, naming aa993f469d22
+PROMOTE: OK
+python tools/promote_candidate.py --version 0.5.9 --dry-run
+no candidate for 0.5.9: a pin may only come from a claim that was measured
+PROMOTE: REFUSED
+```
+
+Three things can no longer happen: a digest typed from memory, a pin copied out of a working
+directory, and a candidate that stopped reproducing. Promoting over an existing pin with a
+different digest is refused as a *repair*, not silently accepted. The dry run is the whole
+statement for now - writing the pin is a release decision, and this tool is not allowed to
+make one.

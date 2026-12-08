@@ -44,7 +44,7 @@ Counts: ahead 3, behind 4, not ranked 1, tie 1, unmeasured 1.
 
 ## Ours, as numbers
 
-- test functions: 4001
+- test functions: 4007
 - verifier languages: python, javascript, go
 - vendored corpora: agent-receipts-v0.1 (25 files), ccs-canonicalization-v1 (20 files), ccs-detached-sig-v1 (9 files), ccs-mustfail-v1 (35 files), ccs-v140-conformance (516 files)
 - v1.4.0 slice: positives 6/6, negatives 60/60

@@ -2903,6 +2903,7 @@ tests/test_composed_forgery.py
 tests/test_concurrency_and_build.py
 tests/test_config_change.py
 tests/test_conflict_policy.py
+tests/test_conflict_policy_knows_the_other_writers.py
 tests/test_conformance.py
 tests/test_conformance_archive_070.py
 tests/test_conformance_archive_pin.py

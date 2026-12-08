@@ -199,6 +199,9 @@ ships in the repository.</p>
     if (!hex.test(String(s[k] || ""))) bad.push(k + " is not 64 hex characters");
   }});
   if (!(s.files_hashed > 0)) bad.push("file count is not positive");
+  var dg = [s.tree_sha256, s.content_sha256, s.content_lf_sha256];
+  if (dg.filter(function (d, i) {{ return dg.indexOf(d) !== i; }}).length) bad.push("two digests are the same value");
+  if (s.steps.length !== 4) bad.push("expected four steps, the page carries " + s.steps.length);
   if (!s.receipt_ok) bad.push("the receipt itself says one of its steps failed");
   s.steps.forEach(function (st) {{ if (!st.ok || st.rc !== 0) bad.push("step " + st.step + " did not pass"); }});
   if (s.gates.length !== 10) bad.push("expected ten gates, the page carries " + s.gates.length);
@@ -209,8 +212,8 @@ ships in the repository.</p>
   var v = document.getElementById("verdict");
   v.textContent = bad.length
     ? "SELF-CHECK FAIL: " + bad.join("; ")
-    : "SELF-CHECK PASS: three digests, " + s.files_hashed + " files, " +
-      s.steps.length + " steps, " + s.gates.length + " gates";
+    : "SELF-CHECK PASS: three digests in 64-hex shape and mutually distinct, " +
+      s.files_hashed + " files, " + s.steps.length + " steps, " + s.gates.length + " gates";
 }})();
 </script>
 </html>

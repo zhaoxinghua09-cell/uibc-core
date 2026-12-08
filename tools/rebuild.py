@@ -65,6 +65,9 @@ WRITERS = (
     # 2026-12-08: the page of every place the suite decides not to run. A skip and a pass
     # print the same word; this writes down which is which, from the test tree's own AST.
     ("skips", ["tools/skip_ledger.py", "--write"], ["docs/SKIP-LEDGER.md"]),
+    # 2026-12-09 (round 61): the page of what may move and why. Generated, so it cannot
+    # drift from the table two other tools read.
+    ("volatile", ["tools/declared_volatile.py", "--write"], ["docs/DECLARED-VOLATILE.md"]),
     ("facts", ["tools/check_doc_facts.py"], []),
 )
 
@@ -81,6 +84,7 @@ CHECKS = (
     ("receipt", ["tools/outsider_rerun.py", "--check"], ["docs/outsider-rerun-receipt.json"]),
     ("board", ["tools/render_outsider_board.py", "--check"], ["docs/OUTSIDER-BOARD.html"]),
     ("skips", ["tools/skip_ledger.py", "--check"], ["docs/SKIP-LEDGER.md"]),
+    ("volatile", ["tools/declared_volatile.py", "--check"], ["docs/DECLARED-VOLATILE.md"]),
     ("facts", ["tools/check_doc_facts.py"], []),
 )
 

@@ -29,10 +29,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 # Values that a second run may legitimately change, and why. Everything else moving is
-# the thing this tool exists to catch.
-VOLATILE = {
-    "docs/outsider-rerun-receipt.json": ["commit.sha", "commit.tree"],
-}
+# the thing this tool exists to catch. The table is not here: it is in
+# `tools/declared_volatile.py`, because round 61 found the same exception written out in
+# three places - this mapping, the reseal loop's path list, and prose in the receipt.
+import declared_volatile  # noqa: E402  (tools/ is on sys.path a few lines above)
+
+VOLATILE = {p: declared_volatile.fields(p) for p in declared_volatile.paths()
+            if declared_volatile.fields(p)}
 
 ARTEFACTS = [
     "docs/outsider-rerun-receipt.json",

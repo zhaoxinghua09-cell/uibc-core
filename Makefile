@@ -30,7 +30,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan sdist-check anchor-replan proofs \
+.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan reseal-dry sdist-check anchor-replan proofs \
         corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
         assert-reseal chase chase-fast sdist-blindspot reseal-plan
 
@@ -44,6 +44,7 @@ help:
 	@echo "make reseal-check - two consecutive green checks, or it says UNSTABLE"
 	@echo "make assert-reseal- the CI gate main added in #757, run here"
 	@echo "make reseal-plan  - print the reseal sequence and what is stale (writes nothing)"
+	@echo "make reseal-dry   - say what the loop would do, and refuse a hand edit (writes nothing)"
 	@echo "make sdist-check  - build the archive, unpack it, run the suite in it"
 	@echo "make sdist-blindspot - which test modules open a repository-only path with no guard"
 	@echo "make chase        - does one more rebuild change anything? names every field that moved"
@@ -199,6 +200,13 @@ sdist-check:
 
 reseal-plan:
 	$(PYTHON) tools/rebuild.py --plan
+
+# 2026-12-09 (round 61): the loop's own reading, without writing. On a clean tree it
+# must say `0 changed path(s), 0 not generated`; with a hand edit in the tree it must
+# name the path and exit non-zero. That is what CI now runs, so "the loop would commit
+# a hand edit" cannot be true on a branch that is green.
+reseal-dry:
+	$(PYTHON) tools/reseal_loop.py --dry-run
 
 reseal-check:
 	$(PYTHON) tools/rebuild.py --stable

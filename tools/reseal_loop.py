@@ -33,12 +33,16 @@ import rebuild  # noqa: E402
 # and a source change belongs in its own commit with its own message.
 GENERATED = tuple(sorted({art for _n, _a, arts in rebuild.WRITERS for art in arts}))
 
-# The two files that cannot settle by committing. Measured 2026-12-09 (round 60): with
-# the loop committing, the first run's four passes still moved two paths each time -
+# The files that cannot settle by committing. Measured 2026-12-09 (round 60): with the loop
+# committing, the first run's four passes still moved two paths each time -
 # `docs/outsider-rerun-receipt.json` (it names the commit that will carry it) and its
 # `.ots` (a stamp over those bytes, so it moves whenever the receipt does). A receipt
 # cannot name a commit that does not exist yet; that is the declared limit, not drift.
-VOLATILE_PATHS = ("docs/outsider-rerun-receipt.json", "docs/outsider-rerun-receipt.json.ots")
+# Round 61: the list lives in `tools/declared_volatile.py`, one table, so that this tool
+# and `chase` cannot disagree about which paths are excused.
+import declared_volatile  # noqa: E402
+
+VOLATILE_PATHS = declared_volatile.paths()
 
 
 def only_declared_volatile(paths: list[str]) -> bool:

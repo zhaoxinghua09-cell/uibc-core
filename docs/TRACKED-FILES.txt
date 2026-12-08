@@ -1962,6 +1962,7 @@ fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
+governance/authors.json
 governance/five-minute.json
 governance/moats.json
 governance/standards.json

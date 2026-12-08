@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_URL = "https://github.com/zhaoxinghua09-cell/uibc-core"
+REPO_URL = "https://github.com/UIBC/uibc-core"
 AUTHOR = "Steven Zhao (Xinghua Zhao)"
 VERSION_FILE = "uibc_core/__init__.py"
 
@@ -103,7 +103,7 @@ This is the **attribution five-piece set** for this repository as published:
 | Piece | Where it is |
 |---|---|
 | 1. Inner anchor (author + repo + version, inside the artifact) | this paragraph, and `manifest.json → anchors.internal` |
-| 2. Outer anchor (an identifier outside this repo) | commit `{commit}` on `{branch}`; Zenodo concept DOI `10.5281/zenodo.22456647` covers the LGD doctrine, **not this package** — a DOI for the 0.3.0 deposit is **not yet assigned**, so it must not be cited as this package's DOI |
+| 2. Outer anchor (an identifier outside this repo) | commit `{commit}` on `{branch}`; Zenodo concept DOI `10.5281/zenodo.22456647` covers the LGD doctrine, **not this package** — a DOI for the {ver} deposit is **not yet assigned**, so it must not be cited as this package's DOI |
 | 3. Hash | `manifest.json → files[*].sha256` for {len(files)} tracked files; manifest digest `sha256:{manifest_digest}` |
 | 4. Timestamp | `{now}` (UTC), recorded both here and in `manifest.json` |
 | 5. Licence + notice | Apache-2.0; disclaimer below |
@@ -128,6 +128,13 @@ differs, the published bytes are not the bytes this attestation describes.
 Not affiliated with, endorsed by, or representing any organisation. Views are the
 author's own, in an individual expert capacity.
 """
+
+    if not files:
+        # 没有 .git、或在一个空的 check-out 里跑：以前会写出一份 0 文件的清单并 exit 0，
+        # 那份清单"看起来很正式"，实际什么都没证明。
+        print("refusing: git ls-files returned no tracked files "
+              "(is this a git checkout?)", file=sys.stderr)
+        return 1
 
     (ROOT / "ATTESTATION.md").write_text(md, encoding="utf-8")
 

@@ -3695,6 +3695,7 @@ tools/verify-js/jcs-cli.mjs
 tools/verify-js/rfc3161.mjs
 tools/verify-js/tree-digest.mjs
 tools/verify-js/verify.mjs
+tools/verify_anchor_headers.py
 tools/verify_decision.py
 tools/verify_external_node_report.py
 tools/verify_external_run_receipt.py

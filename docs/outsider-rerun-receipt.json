@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-08T00:47:21Z",
- "tree_sha256": "1ecbe7435526b25d58031001bac6578b8f6dc32f3474dd6a08300f2d8162f8aa",
- "files_hashed": 2917,
- "content_sha256": "220582899ec08270aee44804e14dd5d85053f0070b6ec799ba95a906f04eccee",
- "content_files": 2917,
- "content_lf_sha256": "f7bc2d2bbe2c5ececf3f9597921b62ea43e87ba3c1dfed314e2d2952a2f9d2fd",
+ "generated_at": "2026-12-08T01:50:32Z",
+ "tree_sha256": "0c51c7a6514517d5520be29b415305cacbdce81b595920c4376d4b9ec908866e",
+ "files_hashed": 2919,
+ "content_sha256": "775254f76ba761905d6a0298518f1069fcf1a09bc4a292c8fff90fa78a1d0a78",
+ "content_files": 2919,
+ "content_lf_sha256": "2401a48e93a50856ff000813df397c2627cd669ef503ae68b397210c7c460e13",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "a77cb9fcb065f72a0debe2b447270dfddbad45edfce189ca94b4a33905cce381",
-  "entries": 2917
+  "sha256": "9ae9a23b1ff1515ce665c600d67f31d721c56457e8b6a46729a5bd3a2cbc7b44",
+  "entries": 2919
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -60,11 +60,12 @@
    "pycryptodomex==3.24.2",
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
+   "ruff==0.17.6",
    "securesystemslib==1.6.0",
    "smmap==5.0.3",
    "z3-solver==5.4.1.0"
   ],
-  "distributions_sha256": "9712ada42f4c26b136ad3ca4b4a840a548378d51aa8a96f28854300b32ada055",
+  "distributions_sha256": "f4d77b2a590c625b9637296b18731ee114f52c4de6e4117b1fbba1a62527be42",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -93,7 +94,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 0.3,
    "stdout_sha256": "f087fdf4464161f266ca40008d6f948a22b074adbfa1fdebb90cf9168f235455",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -123,7 +124,7 @@
    "ok": true,
    "seconds": 1.6,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.35s"
+   "tail": "41 passed in 1.30s"
   }
  ],
  "ok": true

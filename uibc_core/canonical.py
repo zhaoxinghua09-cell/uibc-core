@@ -211,27 +211,47 @@ def evidence_root_for(content_hashes: list, root_algorithm=None) -> str:
     return evidence_root(content_hashes)
 
 
-def index_metadata_digest(index: dict) -> str:
-    """SHA-256 over the evidence-index METADATA only (v1.1, check S7).
+INDEX_DIGEST_SCOPES = ("v1.2", "v1.1")
 
-    Scope is deliberate: content hashes are already covered twice (per-file
-    hash in S4, combined root in S5), so binding them here would add nothing and
-    would wrongly flag a harmless re-ordering of entries. What no check
-    covered before was the metadata that tells a reader what an artifact IS:
-    its path, its declared type, and its free-text note. A forged "reviewed and
-    approved" note or a retyped evidence kind passed every hash check.
+# The three fields v1.2 binds and v1.1 left out. Named once, so the verifier's
+# INFO line and the tests cannot drift apart.
+INDEX_DIGEST_V12_ONLY = ("evidence_id", "media_type", "created_at")
 
-    Entries are sorted by path so the digest is order-independent, and
+
+def index_metadata_digest(index: dict, scope: str = "v1.2") -> str:
+    """SHA-256 over the evidence-index METADATA only (check S7).
+
+    Two scopes, and the difference is exactly the defect UIBC/vectors filed as
+    D-002 on 2026-11-24: rewriting ``evidence_id``, ``media_type`` or
+    ``created_at`` in ``evidence/index.json`` left S7 at PASS. Content hashes
+    stayed honest; the record's identity and time did not.
+
+    * ``v1.2`` (default when sealing) binds those three fields as well.
+    * ``v1.1`` is still computable so packages sealed before this change keep
+      verifying. S7 calls a v1.1 match INFO, not PASS, and names the three
+      unbound fields - the gap is labelled, not papered over.
+
+    Scope stays metadata-only on purpose: content hashes are already covered
+    twice (per-file hash in S4, combined root in S5), so binding them here
+    would add nothing and would wrongly flag a harmless re-ordering of entries.
+    What no check covered was the metadata that tells a reader what an artifact
+    IS. Entries are sorted by path so the digest is order-independent, and
     "content_hash" is excluded on purpose.
     """
+    if scope not in INDEX_DIGEST_SCOPES:
+        raise ValueError("unknown index digest scope: %r" % (scope,))
     meta = []
     for e in index.get("entries", []):
-        meta.append({
+        row = {
             "path": str(e.get("path", "")),
             "type": e.get("type"),
             "note": e.get("note"),
             "action_digest": e.get("action_digest"),
-        })
+        }
+        if scope == "v1.2":
+            for field in INDEX_DIGEST_V12_ONLY:
+                row[field] = e.get(field)
+        meta.append(row)
     meta.sort(key=lambda m: m["path"])
     return "sha256:" + sha256_hex(canonicalize(meta))
 

@@ -568,16 +568,37 @@ function verify(pkg, opts = {}) {
       const index = readJson(join(pkg, "evidence/index.json"));
       const declared = manifest.evidence_index_digest || index.evidence_index_digest;
       if (declared) {
-        const meta = (index.entries || []).map((e) => ({
-          path: String(e.path || ""), type: e.type, note: e.note,
-          action_digest: e.action_digest ?? null,
-        }));
-        meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-        const got = "sha256:" + sha256(canonicalBytes(meta));
-        if (got !== declared) {
-          const c = checks.find((x) => x.id === "S7");
+        // Two scopes, same as the Python verifier. v1.2 (what sealing writes
+        // today) binds evidence_id, media_type and created_at; v1.1 did not,
+        // and a package sealed then is answered with INFO rather than PASS --
+        // the three fields could be rewritten today and that digest would not
+        // notice (UIBC/vectors D-002). A digest matching neither scope FAILs.
+        const v12Only = ["evidence_id", "media_type", "created_at"];
+        const digestFor = (scope) => {
+          const meta = (index.entries || []).map((e) => {
+            const row = {
+              path: String(e.path || ""), type: e.type, note: e.note,
+              action_digest: e.action_digest ?? null,
+            };
+            if (scope === "v1.2") {
+              for (const f of v12Only) row[f] = e[f] ?? null;
+            }
+            return row;
+          });
+          meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+          return "sha256:" + sha256(canonicalBytes(meta));
+        };
+        const got12 = digestFor("v1.2");
+        const c = checks.find((x) => x.id === "S7");
+        if (declared === got12) {
+          // PASS stands; nothing to change.
+        } else if (declared === digestFor("v1.1")) {
+          c.result = "INFO";
+          c.detail = "index metadata matches the v1.1 scope only; " +
+                     v12Only.join(", ") + " are NOT bound by this seal";
+        } else {
           c.result = "FAIL";
-          c.detail = "metadata digest does not re-derive";
+          c.detail = "metadata digest does not re-derive under v1.2 or v1.1";
         }
       }
     } catch { /* S7 already reported what it could read */ }
@@ -816,12 +837,37 @@ function verify(pkg, opts = {}) {
           catch { /* S4 reports the missing file; the count still stands */ }
         }
         const root = sha256(canonicalBytes(hs.slice().sort()));
-        const meta = entries.map((e) => ({
-          path: String(e.path || ""), type: e.type, note: e.note,
-          action_digest: e.action_digest ?? null,
-        }));
-        meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-        const indexDigest = "sha256:" + sha256(canonicalBytes(meta));
+        // The v1.2 scope binds the three fields that tell a reader what an
+        // artifact IS (evidence_id, media_type, created_at), because rewriting
+        // them in index.json used to leave S7 at PASS - UIBC/vectors D-002.
+        // Python seals with that scope; a second implementation that hashes only
+        // the four v1.1 fields re-derives a different digest and calls a sound
+        // package broken. Same fields, same order, or this check is one
+        // program's private convention.
+        const metaRow = (e, v12) => {
+          const row = {
+            path: String(e.path || ""), type: e.type, note: e.note,
+            action_digest: e.action_digest ?? null,
+          };
+          // The v1.2 scope binds the three fields that tell a reader what an
+          // artifact IS (evidence_id, media_type, created_at), because rewriting
+          // them in index.json used to leave S7 at PASS - UIBC/vectors D-002.
+          if (v12) {
+            row.evidence_id = e.evidence_id ?? null;
+            row.media_type = e.media_type ?? null;
+            row.created_at = e.created_at ?? null;
+          }
+          return row;
+        };
+        const digestFor = (v12) => {
+          const meta = entries.map((e) => metaRow(e, v12));
+          meta.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+          return "sha256:" + sha256(canonicalBytes(meta));
+        };
+        // Which scope this package was sealed under: the manifest carries the
+        // index digest, so compare it against both rather than guessing. Python
+        // does the same and would fail an honest v1.1 package for the fix's own
+        // reason otherwise.
         const lcPath = join(pkg, "lifecycle.json");
         const lc = existsSync(lcPath) ? readJson(lcPath) : {};
         const events = lc.events || [];
@@ -831,6 +877,30 @@ function verify(pkg, opts = {}) {
           last_sequence_number: last ? (last.sequence_number ?? null) : null,
           last_event_digest: last ? sha256(canonicalBytes(last)) : null,
         }));
+        const sealedIndexDigest = m.evidence_index_digest ?? null;
+        const v12Digest = digestFor(true);
+        const v11Digest = digestFor(false);
+        let indexDigest = null;
+        if (sealedIndexDigest && sealedIndexDigest === v11Digest) indexDigest = v11Digest;
+        else if (sealedIndexDigest && sealedIndexDigest === v12Digest) indexDigest = v12Digest;
+        if (indexDigest === null) {
+          // Sealed before evidence_index_digest existed. There is no digest to
+          // compare against, so the scope is whichever reproduces the sealed
+          // checkpoint - the head is the authority, not a default. A v1.2
+          // default read every such package as rolled back, this repository's
+          // own anchors/001 included.
+          indexDigest = v12Digest;
+          const sealedCkpt = m.checkpoint_head ? String(m.checkpoint_head) : null;
+          if (sealedCkpt) {
+            for (const cand of [v12Digest, v11Digest]) {
+              const stateCand = "sha256:" + sha256(canonicalBytes({
+                lifecycle_head: lcHead, evidence_root: root,
+                evidence_index_digest: cand, evidence_count: entries.length,
+              }));
+              if (stateCand === sealedCkpt) { indexDigest = cand; break; }
+            }
+          }
+        }
         state = "sha256:" + sha256(canonicalBytes({
           lifecycle_head: lcHead,
           evidence_root: root,

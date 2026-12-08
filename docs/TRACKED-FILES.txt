@@ -1298,6 +1298,7 @@ docs/PEER-READING-20261203.md
 docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
+docs/PIN-DEBT.md
 docs/PIN-REPRO.md
 docs/PR-CI-FIRST-READING.md
 docs/PROOF-INVENTORY.md
@@ -3102,6 +3103,7 @@ tests/test_parity_recompute.py
 tests/test_parity_sensitivity.py
 tests/test_parity_table.py
 tests/test_peer_snapshot.py
+tests/test_pin_debt.py
 tests/test_pin_recompute.py
 tests/test_pin_repro_page.py
 tests/test_pin_resolvability.py

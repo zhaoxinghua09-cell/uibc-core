@@ -58,7 +58,7 @@ def test_the_reading_names_the_number_that_used_to_be_ten(monkeypatch):
 
     def changed():
         seen["n"] += 1
-        return ["docs/outsider-rerun-receipt.json"] if seen["n"] == 1 else []
+        return ["docs/EVIDENCE-INDEX.md"] if seen["n"] == 1 else []
 
     monkeypatch.setattr(rl, "changed_paths", changed)
     said = []
@@ -73,3 +73,20 @@ def test_it_stops_at_the_bound_instead_of_committing_forever(monkeypatch):
     rc = rl.reseal(max_passes=2, run=lambda *a, **k: _Proc(0), say=said.append)
     assert rc == 1
     assert "RESEAL UNSTABLE" in "\n".join(said)
+
+
+def test_the_declared_pair_is_convergence_not_drift(monkeypatch):
+    """Measured 2026-12-09: with commits in the loop, four passes still moved two paths.
+
+    The receipt names the commit that will carry it and the `.ots` stamps those bytes,
+    so neither can settle by committing again. They are restored instead.
+    """
+    monkeypatch.setattr(rl, "changed_paths",
+                        lambda: ["docs/outsider-rerun-receipt.json", "docs/outsider-rerun-receipt.json.ots"])
+    calls = []
+    said = []
+    rc = rl.reseal(run=lambda argv, cwd=None: calls.append(list(argv)) or _Proc(0), say=said.append)
+    assert rc == 0
+    assert any(c[:2] == ["git", "checkout"] for c in calls)
+    assert not any(c[:2] == ["git", "commit"] for c in calls)
+    assert "declared pair" in "\n".join(said)

@@ -33,6 +33,17 @@ import rebuild  # noqa: E402
 # and a source change belongs in its own commit with its own message.
 GENERATED = tuple(sorted({art for _n, _a, arts in rebuild.WRITERS for art in arts}))
 
+# The two files that cannot settle by committing. Measured 2026-12-09 (round 60): with
+# the loop committing, the first run's four passes still moved two paths each time -
+# `docs/outsider-rerun-receipt.json` (it names the commit that will carry it) and its
+# `.ots` (a stamp over those bytes, so it moves whenever the receipt does). A receipt
+# cannot name a commit that does not exist yet; that is the declared limit, not drift.
+VOLATILE_PATHS = ("docs/outsider-rerun-receipt.json", "docs/outsider-rerun-receipt.json.ots")
+
+
+def only_declared_volatile(paths: list[str]) -> bool:
+    return bool(paths) and all(p in VOLATILE_PATHS for p in paths)
+
 
 def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
@@ -70,6 +81,14 @@ def reseal(max_passes: int = 4, commit: bool = True, run=subprocess.run, say=pri
         paths = changed_paths()
         if not paths:
             say("RESEAL CONVERGED after %d pass(es): the tree was already sealed" % attempt)
+            return 0
+        if only_declared_volatile(paths):
+            # Put them back rather than commit a receipt that names its own parent: the
+            # next run would move them again, which is what four passes proved.
+            run(["git", "checkout", "--", *paths], cwd=ROOT)
+            say("RESEAL CONVERGED after %d pass(es): what moved is the declared pair - the "
+                "receipt naming the commit before it, and the stamp over those bytes; "
+                "both restored, tree clean" % attempt)
             return 0
         stray = outside_generated(paths)
         if stray:

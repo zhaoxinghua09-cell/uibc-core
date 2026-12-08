@@ -71,4 +71,4 @@ def test_the_manual_job_exists_and_is_not_a_push_trigger():
     wf = CI.read_text(encoding="utf-8")
     assert "workflow_dispatch:" in wf, "the pin-recompute job has no manual trigger"
     assert re.search(r"pin-recompute:\s*\n\s+if: github\.event_name == 'workflow_dispatch'", wf)
-    assert "python tools/pin_recompute.py --all" in wf
+    assert "make pin-recompute" in wf, "the job no longer runs the target"

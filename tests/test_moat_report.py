@@ -66,6 +66,11 @@ class TheMoats(unittest.TestCase):
     def test_the_objective_numbers_are_zero_where_they_are_zero(self):
         # Not a style preference: these two are the whole reason the gate stops
         # at S2. If either becomes non-zero, a human changed it deliberately.
+        # A tree without .git (an sdist) reads these from governance/authors.json
+        # instead of counting them, so the assertion only means something in a
+        # clone.
+        if not os.path.isdir(os.path.join(ROOT, ".git")):
+            self.skipTest("no .git in this copy: author counts come from the recorded file")
         self.assertEqual(self.metrics["external_authors"], 0)
         self.assertEqual(self.metrics["adoption_at_trial"], 0)
 

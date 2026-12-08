@@ -62,6 +62,23 @@ def _authors():
     return sorted({line.strip().lower() for line in r.stdout.splitlines() if line.strip()})
 
 
+def _recorded_authors():
+    """Fallback for a tree without .git (an sdist, a tarball).
+
+    Without this, the page rendered inside a source distribution would read
+    "0 authors" and disagree with the same page in a clone - a freshness test
+    failing for a reason that has nothing to do with the change under review.
+    The file is written by --write from a real git log, so it is a recording of
+    a measurement, not a second source of truth.
+    """
+    path = os.path.join(HERE, "governance", "authors.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    return doc.get("all", []), doc.get("external")
+
+
 def _adoption():
     """Reuse the adoption funnel rather than restating it a second time."""
     sys.path.insert(0, os.path.join(HERE, "tools"))
@@ -79,6 +96,9 @@ def measure(doc):
     emails = [e for e in _authors() if not any(b in e for b in BOTS)]
     local = [e for e in emails if e.split("@")[0] in aliases
              or e.split("@")[0].startswith(("zhaoxinghua", "audit-2026"))]
+    recorded = None
+    if not emails:                                # no .git: use the recorded log
+        recorded = _recorded_authors()
     adopting, metrics = _adoption()
     m = {
         "tests_files": len([n for n in os.listdir(os.path.join(HERE, "tests"))
@@ -87,8 +107,9 @@ def measure(doc):
         "cases_with_decision": _with_decision(),
         "vectors": _count_vectors(),
         "failure_corpus": _count_files("failure_corpus"),
-        "external_authors": len([e for e in emails if e not in local]),
-        "all_authors": len(emails),
+        "external_authors": len([e for e in emails if e not in local]) if emails else
+                           (recorded[1] if recorded else "UNKNOWN"),
+        "all_authors": len(emails) if emails else (len(recorded[0]) if recorded else "UNKNOWN"),
         "adoption_at_trial": adopting,
         "adoption_metrics": metrics,
     }
@@ -225,6 +246,24 @@ def render(doc, metrics, reached, blocked):
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _record_authors(metrics):
+    """Keep governance/authors.json in step with a real `git log`."""
+    emails = [e for e in _authors() if not any(b in e for b in BOTS)]
+    if not emails:
+        return
+    path = os.path.join(HERE, "governance", "authors.json")
+    doc = {
+        "_note": ("Recorded from `git log --format=%ae` by `moat_report.py --write`. "
+                  "Used only when a tree has no .git (an sdist), so the published "
+                  "page reads the same number in a tarball as in a clone."),
+        "all": emails,
+        "external": metrics["external_authors"],
+    }
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+
+
 def main(argv):
     doc = load()
     metrics = measure(doc)
@@ -251,6 +290,7 @@ def main(argv):
         print(f"\nVERDICT: FAIL ({len(found)} problem(s))")
         return 1
     if "--write" in argv:
+        _record_authors(metrics)
         with open(PAGE, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(render(doc, metrics, reached, blocked))
         print(f"\nwritten: {os.path.relpath(PAGE, HERE)}")

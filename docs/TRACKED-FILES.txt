@@ -2198,6 +2198,7 @@ docs/provenance-binding-payload.json
 docs/provenance-binding.json
 docs/push-guard-payload.json
 docs/push-guard.json
+docs/py-pin.json
 docs/pypi-0.3.0-release.md
 docs/pypi-provenance-payload.json
 docs/pypi-provenance.json
@@ -3257,6 +3258,7 @@ tests/test_translog.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_check.py
 tests/test_trust_matrix.py
+tests/test_trust_matrix_pin.py
 tests/test_trust_negative.py
 tests/test_trust_state.py
 tests/test_trusted_oracle_gap.py

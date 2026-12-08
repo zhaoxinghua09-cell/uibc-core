@@ -67,6 +67,42 @@ def test_a_typed_in_row_is_caught(parity, snap, capsys):
     assert "not what its artefacts produce" in out
 
 
+def test_a_stale_count_is_caught(parity, snap, capsys):
+    """The numbers next to the scores are readings too: 2031 code files was true
+    of commit fb727c69, not of this tree (2495). A snapshot still carrying the old
+    count must be named, not published."""
+    if parity._tracked() is None or parity._git_head() in ("", "unknown"):
+        pytest.skip("no .git here: the count gate can only recompute in a clone")
+    snap["ours"]["code_files"] = snap["ours"]["code_files"] + 100
+    assert parity.check(snap) == 1
+    out = capsys.readouterr().out
+    assert "counts are stale" in out and "code_files" in out
+
 def test_the_document_says_the_row_is_computed(parity):
     doc = open(parity.DOC, encoding="utf-8").read()
     assert "computed" in doc or "同一套证据" in doc
+
+
+def test_the_row_does_not_count_its_own_publication(parity):
+    """A reading taken over its own published copy eats the last reading.
+
+    The snapshot quotes the counters it was computed from, so counting it again
+    changed the row from 14 to 13 property-based hits on one tree, six commits
+    apart, with nothing in between but a re-render. The four files that publish
+    the table are therefore outside the set the row is measured over -- and the
+    exclusion has to actually bite, or it is decoration.
+    """
+    tracked = parity._tracked()
+    if tracked is None:
+        pytest.skip("no .git here: the measured set needs a clone")
+    assert parity.SELF_OUTPUTS <= tracked
+    assert not (parity.measured_paths() & parity.SELF_OUTPUTS)
+    with_publication = parity.survey_tree(parity.HERE, tracked)
+    without = parity.survey_tree(parity.HERE, parity.measured_paths(), parity.SELF_OUTPUTS)
+    assert without["code_files"] == with_publication["code_files"] - 2, (
+        "two counted files (the .md and the .json) publish this table"
+    )
+    assert without["nontest_hits"] != with_publication["nontest_hits"], (
+        "excluding the publication changed nothing: the row would still be "
+        "computed over its own last reading"
+    )

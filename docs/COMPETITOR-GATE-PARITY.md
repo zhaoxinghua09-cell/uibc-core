@@ -7,6 +7,7 @@
 ## 一、怎么量的
 
 1. `codeload.github.com/<repo>/tar.gz/<sha>` 下载，解包，跳过 `.git/node_modules/dist/target/build/vendor` 与缓存目录。
+   本仓库那一行多两条口径：只数 `git ls-files` 给出的路径（磁盘上多出来的缓存不参与），且**不计发布这四张表的文件本身**（`docs/competitor-parity.json`、`docs/COMPETITOR-GATE-PARITY.md`、`.svg`、`docs/parity-board.html`）——这几张表里写着上一次的计数，计进去就等于让读数以上一次读数为输入，实测同一棵树渲染两次得 14 和 13。
 2. 每个文件按路径判断是否测试文件（`tests/`、`spec/`、`__tests__/`、`*Test.java`、`test_*.py`、`*.test.ts`…）。
 3. 七个正则分别计数，测试文件内记 `test_hits`、其它记 `nontest_hits`：
    fuzz / mutation-testing / property-based / bit-level / address-derive / exit-code-gate / reject-assertion。
@@ -58,7 +59,7 @@
 | `blockchain-lab-um/masca` | 428 | 101 | 335 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `web3id/web3id` | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `walt-id/waltid-identity` | 5230 | 487 | 3754 | 1 | 0 | 0 | 1 | 0 | 2 |
-| `zhaoxinghua09-cell/uibc-core` (this repository) | 2031 | 284 | 1108 | 2 | 2 | 2 | 2 | 2 | 10 |
+| `zhaoxinghua09-cell/uibc-core` (this repository) | 2493 | 420 | 1697 | 2 | 2 | 2 | 2 | 2 | 10 |
 
 D1 门槛＝测试文件内拒绝类断言 ≥10 次；D2＝位级关键词 ≥1；D3＝地址派生的**宽/严区间**（宽＝`base58|bs58|deriveAddress` 出现在测试里，严＝只认 `deriveAddress|addressFrom|publicKeyToAddress|toChecksumAddress`）；
 D4＝非测试代码里出现失败退出码 ≥1；D5 对 41 家一律记 0——"注入假断言要求门失败"这种用例，检索不到就当没有。
@@ -79,7 +80,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 ## 三、结论（每条都带可数的分母，可被上表打掉）
 
 1. **逐位变异：41 家里有 0 家。** 这一维要的是"把一条报文的每一位翻一遍并归类"；
-   没有二进制报文层的实现，连可翻的对象都没有——RFC-011 在本轮之前没有公开实现（`docs/CODEC.md` 有取证）。
+   没有二进制报文层的实现，连可翻的对象都没有——RFC-011 在本轮之前没有公开实现（`docs/COMPETITOR-EVIDENCE.md` 的"附：RFC-011"一节有取证）。
 2. **跨层单一退出码：41 家里有 12 家。** 那 12 家记 1 是因为仓内有失败退出码（CLI 行为），
    不是把多层证据收进一个码。
 3. **门自证：41 家里有 0 家。** 一个没人证伪过的门，通过时说的话只是自我声明。
@@ -119,7 +120,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 ## 七、复跑
 
 ```
-python tools/competitor_gate_parity.py --check                   # 离线：快照+重算+表格一致性
+python tools/competitor_gate_parity.py --check                   # 离线：快照+重算+表格一致+本仓计数现算
 python tools/competitor_gate_parity.py --refresh --cache <dir>   # 联网：按固定 sha 重新下载并重算
 python tools/competitor_gate_parity.py --json                    # 机读
 ```

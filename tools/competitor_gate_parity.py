@@ -82,7 +82,8 @@ DIMS = (
     ("D5", "the gate is proven able to fail"),
 )
 
-SKIP_DIRS = {".git", "node_modules", "dist", "build", "target", ".github", "vendor", "coverage"}
+SKIP_DIRS = {".git", "node_modules", "dist", "build", "target", ".github", "vendor", "coverage",
+             ".pytest_cache", ".ruff_cache", ".mypy_cache", "__pycache__"}
 TEST_RE = re.compile(
     r"(^|[\\/])(tests?|spec|__tests__)([\\/]|$)|Test\.java$|test_.*\.py$|"
     r"\.(test|spec)\.(js|ts|mjs|cjs)$|Tests\.java$"
@@ -115,7 +116,30 @@ def score_one(raw):
     }
 
 
-def survey_tree(root):
+# A published reading must not be taken over its own published copy. The snapshot
+# quotes the counters it was computed from, so counting it again makes the number
+# depend on the last number -- measured 14 and then 13 on one tree, with nothing
+# in between but a re-render. Competitor rows are unaffected: these paths are ours.
+SELF_OUTPUTS = frozenset({
+    "docs/competitor-parity.json",
+    "docs/COMPETITOR-GATE-PARITY.md",
+    "docs/COMPETITOR-GATE-PARITY.svg",
+    "docs/parity-board.html",
+})
+
+
+def measured_paths(root=None):
+    """What this repository's own row is measured over: what a clone checks
+    out, minus the files that publish the measurement."""
+    tracked = _tracked(root)
+    return None if tracked is None else (tracked - SELF_OUTPUTS)
+
+
+def survey_tree(root, only=None, exclude=None):
+    """Count files under root. `only` is a set of repository-relative paths:
+    with it the survey sees exactly what a clone would check out, so a cache
+    directory on the author's disk cannot move a published number. `exclude`
+    drops paths a reading must not feed on (see SELF_OUTPUTS)."""
     compiled = {k: re.compile(v, re.I) for k, v in PATTERNS.items()}
     res = {"code_files": 0, "test_files": 0, "test_lines": 0, "code_lines": 0,
            "test_text_kb": 0, "assertion_lines": 0,
@@ -129,6 +153,10 @@ def survey_tree(root):
                 continue
             p = os.path.join(dirpath, fn)
             rel = os.path.relpath(p, root).replace("\\", "/")
+            if only is not None and rel not in only:
+                continue
+            if exclude and rel in exclude:
+                continue
             try:
                 txt = open(p, encoding="utf-8", errors="ignore").read()
             except OSError:
@@ -253,6 +281,7 @@ def render_doc(snap):
 ## 一、怎么量的
 
 1. `codeload.github.com/<repo>/tar.gz/<sha>` 下载，解包，跳过 `.git/node_modules/dist/target/build/vendor` 与缓存目录。
+   本仓库那一行多两条口径：只数 `git ls-files` 给出的路径（磁盘上多出来的缓存不参与），且**不计发布这四张表的文件本身**（`docs/competitor-parity.json`、`docs/COMPETITOR-GATE-PARITY.md`、`.svg`、`docs/parity-board.html`）——这几张表里写着上一次的计数，计进去就等于让读数以上一次读数为输入，实测同一棵树渲染两次得 14 和 13。
 2. 每个文件按路径判断是否测试文件（`tests/`、`spec/`、`__tests__/`、`*Test.java`、`test_*.py`、`*.test.ts`…）。
 3. 七个正则分别计数，测试文件内记 `test_hits`、其它记 `nontest_hits`：
    fuzz / mutation-testing / property-based / bit-level / address-derive / exit-code-gate / reject-assertion。
@@ -282,7 +311,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 ## 三、结论（每条都带可数的分母，可被上表打掉）
 
 1. **逐位变异：{n} 家里有 {at_least['D2']} 家。** 这一维要的是"把一条报文的每一位翻一遍并归类"；
-   没有二进制报文层的实现，连可翻的对象都没有——RFC-011 在本轮之前没有公开实现（`docs/CODEC.md` 有取证）。
+   没有二进制报文层的实现，连可翻的对象都没有——RFC-011 在本轮之前没有公开实现（`docs/COMPETITOR-EVIDENCE.md` 的"附：RFC-011"一节有取证）。
 2. **跨层单一退出码：{n} 家里有 {at_least['D4']} 家。** 那 {at_least['D4']} 家记 1 是因为仓内有失败退出码（CLI 行为），
    不是把多层证据收进一个码。
 3. **门自证：{n} 家里有 {at_least['D5']} 家。** 一个没人证伪过的门，通过时说的话只是自我声明。
@@ -322,7 +351,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 ## 七、复跑
 
 ```
-python tools/competitor_gate_parity.py --check                   # 离线：快照+重算+表格一致性
+python tools/competitor_gate_parity.py --check                   # 离线：快照+重算+表格一致+本仓计数现算
 python tools/competitor_gate_parity.py --refresh --cache <dir>   # 联网：按固定 sha 重新下载并重算
 python tools/competitor_gate_parity.py --json                    # 机读
 ```
@@ -696,10 +725,26 @@ def run_gate():
         return None
 
 
+def _tracked(root=None):
+    """The paths a clone would check out, or None where git is not available."""
+    env = dict(os.environ)
+    for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        env.pop(var, None)
+    try:
+        # -z: without it git quotes non-ASCII paths as C-style escapes and the
+        # set silently loses them (two tracked documents here are Chinese-named).
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=root or HERE, capture_output=True,
+                             text=True, env=env).stdout
+    except Exception:                                                # noqa: BLE001
+        return None
+    rows = [l.replace("\\", "/") for l in out.split("\0") if l.strip()]
+    return set(rows) or None
+
+
 def build_ours():
     """Survey this repository the same way the competitors were surveyed."""
     root = HERE
-    raw = survey_tree(root)
+    raw = survey_tree(root, measured_paths(root), SELF_OUTPUTS)
     dims = score_ours(root)
     return {
         "repo": OURS,
@@ -715,12 +760,21 @@ def build_ours():
 
 
 def _git_head():
+    """The commit this row is *cited* at: the published one, not the local one.
+
+    An unpushed sha is a 404 to every reader, and the citations report would
+    record it as a dead link (it did, 2026-12-09: local HEAD d3cd521 -> 404).
+    So prefer origin/main, fall back to HEAD only where no remote exists."""
     try:
         env = dict(os.environ)
         for var in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
             env.pop(var, None)
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True,
-                              text=True, env=env).stdout.strip()
+        for ref in ("origin/main", "HEAD"):
+            p = subprocess.run(["git", "rev-parse", "--verify", "-q", ref], cwd=HERE,
+                               capture_output=True, text=True, env=env)
+            if p.returncode == 0 and p.stdout.strip():
+                return p.stdout.strip()
+        head = ""
     except Exception:
         head = ""
     return head or os.environ.get("UIBC_COMMIT", "unknown")
@@ -740,6 +794,21 @@ def check(snap):
         if want != {k: r["dims"][k] for k in ("D1", "D2", "D3", "D4", "D5")}:
             fails.append(f"{r.get('repo')}: scores do not follow from its own counters")
     ours = snap["ours"]
+    # the counts beside the scores are readings too: recompute them from this
+    # tree, so a snapshot that outlived the tree is named instead of published.
+    if _git_head() in ("", "unknown"):
+        print("SKIP counts: this copy has no .git, only a clone can recompute them")
+        fresh_raw = None
+    else:
+        fresh_raw = survey_tree(HERE, measured_paths(), SELF_OUTPUTS)
+    stale = [] if fresh_raw is None else [
+        k for k in ("code_files", "test_files", "test_text_kb", "test_hits", "nontest_hits")
+        if ours.get(k) != fresh_raw.get(k)]
+    if stale:
+        fails.append("this repository's counts are stale (%s): snapshot %r, tree now %r "
+                     "(re-run --render)" % (", ".join(stale),
+                                             {k: ours.get(k) for k in stale},
+                                             {k: fresh_raw.get(k) for k in stale}))
     if sum(ours["dims"].values()) != 10:
         fails.append("this repository no longer scores 10/10 on the five dimensions")
     if not os.path.exists(GATE):

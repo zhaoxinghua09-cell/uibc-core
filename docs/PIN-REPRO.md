@@ -109,3 +109,12 @@ now the next one does not have to be.
 push trigger: it materialises ten commits and rebuilds an archive in each, about ten minutes,
 and it judges published artefacts rather than this tree. It exits non-zero while any pin is
 unreproducible — a red run there is the measurement speaking, not a broken build.
+
+## The 0 is claimed debt, not a bug
+
+Ten archives that cannot be rebuilt are a fact about history, and a fact written only here
+would invite the next person to "fix" the number by loosening the check. `docs/PIN-DEBT.md`
+is where each of the ten is claimed with a written reason, and where the rule that stops the
+debt from growing lives: from 0.5.10 on, a pin ships a `BUILT-FROM` or it ships a reason.
+`tests/test_pin_debt.py` fails on a pin that has neither, so re-creating the problem fails
+in the same commit that creates it.

@@ -548,8 +548,20 @@ def main() -> int:
     doc = build()
     blocked = blocked_cases(doc)
     if blocked:
-        print("BUNDLE BLOCKED: %s could not be checked here (missing library); "
-              "nothing was written and no verdict is claimed" % ", ".join(blocked))
+        # "missing library" names a category, not a fact: the reader still has to guess
+        # which one. Each case already carries the engine's own sentence, so repeat the
+        # first one - it says what to install.
+        # "missing library" names a category, not a fact. Ask this interpreter which
+        # library is missing, in the interpreter that will be told to install it.
+        try:
+            import cryptography  # noqa: F401
+        except ImportError:
+            why = "cryptography is not installed in this interpreter; pip install -r requirements.txt"
+        else:
+            why = "cryptography imports here, so the case was blocked for another reason"
+        print("BUNDLE BLOCKED: %s could not be checked here (missing library%s); "
+              "nothing was written and no verdict is claimed"
+              % (", ".join(blocked), (": " + why) if why else ""))
         return 3
     if args.write:
         write_lf(JSON_OUT, json.dumps(doc, indent=2, sort_keys=True) + "\n")

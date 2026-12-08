@@ -46,11 +46,31 @@ three `stale info` replies on an earlier round. Read it first:
 git ls-remote origin refs/heads/<branch>
 ```
 
+## Step 5: the network is not a fact either
+
+On 2026-12-08 the push failed four times with nothing wrong with the branch. The name
+`github.com` pointed at an address that timed out; a pinned address worked; the working
+pinned address changed twice inside twenty minutes; and `api.github.com` — used only to
+read CI back — had a *different* working address again. Nothing about this is stable
+enough to write into a config file.
+
+- **Probe with the client that will push.** `git ls-remote` is the probe. `curl` answered
+  200 for an address that git could not open at all, so a probe made with a different
+  client is not a probe — it is a second opinion about a different question.
+- **Pin per call, not per machine.** `git -c http.curloptResolve=github.com:443:<ip> ...`
+  keeps the pin inside the one command that needs it. A global pin outlives the trouble
+  and misleads the next round.
+- **Bound the retry, and re-read before each attempt.** Rotate over a short list of
+  addresses; stop at the first call that is not `fatal`; after every failure re-read the
+  remote sha with `ls-remote` before writing the lease again. A failed push usually moved
+  nothing — "usually" is why you read.
+
 ## What this page does not cover
 
 Credentials. Where the token lives, how it is fetched, and how it is passed to git are
 deliberately not here; this file is in the repository and the repository is public.
 
-`tests/test_push_runbook.py` holds three things on this page: the push spells both sides
+`tests/test_push_runbook.py` holds four things on this page: the push spells both sides
 as `refs/heads/...`, the page says out loud that `HEAD` is the checkout rather than the
-fetch, and the lease is described as the remote's sha.
+fetch, the lease is described as the remote's sha, and step 5 keeps the three rules the
+network taught — probe with the pushing client, pin per call, bounded retry that re-reads.

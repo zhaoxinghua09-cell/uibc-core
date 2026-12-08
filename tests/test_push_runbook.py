@@ -35,6 +35,24 @@ def test_the_lease_is_the_remotes_sha_and_is_read_first():
     assert re.search(r"remote'?s sha", text), "the lease is not described as the remote's sha"
 
 
+def test_step_5_keeps_the_three_network_rules():
+    """2026-12-08: four pushes died with the branch untouched, and the diagnosis was the network.
+
+    The three sentences below are the ones that would have shortened that round: probe with
+    the client that will push (curl and git disagreed), pin per call (a working address
+    changed twice in twenty minutes), bound the retry and re-read the sha after every
+    failure.
+    """
+    text = _text()
+    assert "git ls-remote` is the probe" in text, "the probe must be the pushing client"
+    flat = " ".join(text.split())
+    assert "a probe made with a different client is not a probe" in flat, \
+        "the curl-vs-git disagreement must stay on the page"
+    assert "http.curloptResolve" in text, "the pin-per-call rule is gone"
+    assert "stop at the first call that is not `fatal`" in text, "the retry is no longer bounded"
+    assert "re-read the remote sha" in flat, "the lease must be re-read after a failure"
+
+
 def test_the_page_does_not_carry_a_credential():
     text = _text()
     assert not re.search(r"(ghp_|github_pat_|sk-)[A-Za-z0-9]", text)

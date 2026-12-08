@@ -210,9 +210,17 @@ def build() -> dict:
             late_built = slot.build(late_dir, late_arrivals)
         finally:
             shutil.rmtree(late_dir, ignore_errors=True)
+        blocked_runs = [r["case"] for r in runs
+                        if r.get("verdict") == "blocked_missing_dependency"]
         return {
             "bundle": "docs/outsider-bundle.zip",
             "runs": runs,
+            # A case that could not be read here is not a case that failed. The bundle
+            # step already refuses to call a missing library a verdict; the loop used
+            # to fold the same state into closed=False, so an interpreter without
+            # `cryptography` was printed as a red loop rather than a blind one.
+            "blocked": bool(blocked_runs),
+            "blocked_runs": blocked_runs,
             "slot_verdicts": [
                 {"case": j.get("case"), "accepted": j["accepted"],
                  "status": j.get("status"), "verified_by_us": j.get("verified_by_us")}
@@ -424,6 +432,10 @@ def main() -> int:
         write_lf(JSON_OUT, json.dumps(doc, indent=2, sort_keys=True) + "\n")
         write_lf(MD_OUT, render_md(doc))
         print("written: %s, %s" % (JSON_OUT.name, MD_OUT.name))
+    if doc.get("blocked"):
+        print("LOOP BLOCKED: %s could not be read here (missing library); the loop is neither "
+              "closed nor broken on this interpreter" % ", ".join(doc["blocked_runs"]))
+        return 3
     if args.check:
         ok = json.loads(JSON_OUT.read_text(encoding="utf-8")) == doc
         ok = ok and MD_OUT.read_text(encoding="utf-8") == render_md(doc)

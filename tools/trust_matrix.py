@@ -59,8 +59,10 @@ def run_one(exe: str) -> dict:
     # A step that exited 3 could not read the bytes here (missing library). That is
     # not the same finding as a step that read them and disagreed, so this column
     # is neither green nor red: it is blocked.
+    reasons = [{"step": r["step"], "line": r.get("line") or r.get("why_not") or ""}
+               for r in doc.get("steps", []) if not r.get("ok")]
     return {"ok": bool(doc.get("pass")), "blocked": bool(doc.get("blocked")),
-            "line": doc.get("verdict", ""), "steps": steps}
+            "line": doc.get("verdict", ""), "steps": steps, "reasons": reasons}
 
 
 def ci_matrix() -> dict:
@@ -96,7 +98,8 @@ def build(override: dict[str, str], run: bool = True) -> dict:
         r = run_one(exe)
         envs.append({"version": version, "ran": True, "ok": r["ok"],
                      "blocked": r.get("blocked", False),
-                     "line": r["line"], "steps": r["steps"]})
+                     "line": r["line"], "steps": r["steps"],
+                     "reasons": r.get("reasons", [])})
     ran = [e for e in envs if e["ran"] and e["ok"] is not None]
     red = [e["version"] for e in ran if not e["ok"] and not e.get("blocked")]
     blocked = [e["version"] for e in ran if e.get("blocked")]
@@ -109,8 +112,17 @@ def build(override: dict[str, str], run: bool = True) -> dict:
     elif red:
         verdict = "red on " + ", ".join(red)
     else:
-        verdict = ("could not judge on %s (a step said it could not read the bytes here), "
-                   "green on %d of %d versions" % (", ".join(blocked), len(judged), len(VERSIONS)))
+        # A blocked column used to say only "could not read the bytes here", which is
+        # true and useless: the reader could not tell a missing library from a corrupt
+        # fixture. Name the step and repeat its own sentence.
+        why = []
+        for e in ran:
+            if e.get("blocked") and e.get("reasons"):
+                why.append("%s on %s: %s" % (
+                    e["reasons"][0]["step"], e["version"], e["reasons"][0]["line"]))
+        named = "; ".join(why) if why else "no step said why"
+        verdict = ("could not judge on %s (%s), green on %d of %d versions"
+                   % (", ".join(blocked), named, len(judged), len(VERSIONS)))
     return {
         "schema": "uibc-trust-matrix/1",
         "versions": list(VERSIONS),
@@ -151,6 +163,14 @@ def render_md(doc: dict) -> str:
     lines.append("")
     lines.append("Verdict: **%s**." % doc["verdict"])
     lines.append("")
+    explanations = [(e["version"], r) for e in doc["environments"]
+                     if e.get("ran") and not e.get("ok") for r in (e.get("reasons") or [])]
+    if explanations:
+        lines.append("Why a column is not green - each line is the step's own sentence:")
+        lines.append("")
+        for version, r in explanations:
+            lines.append("- Python %s, step `%s`: %s" % (version, r["step"], r["line"]))
+        lines.append("")
     lines.append(doc["what_this_is"] + ".")
     lines.append("")
     ci = doc.get("ci_matrix") or {}
@@ -231,8 +251,12 @@ def main() -> int:
         rc = _rc(doc)
         print("MATRIX %s (%s)" % ({0: "OK", 3: "BLOCKED"}.get(rc, "FAIL"), doc["verdict"]))
         return rc
-    print("MATRIX %s (%s)" % ("OK" if doc["all_green"] else "FAIL", doc["verdict"]))
-    return 0 if doc["all_green"] else 1
+    # --all used to answer FAIL for a grid that --check called BLOCKED. One grid, two
+    # verdicts: whoever picked the second entry point got a different word for the same
+    # state. Both go through _rc now, so "could not judge here" is exit 3 either way.
+    rc = _rc(doc)
+    print("MATRIX %s (%s)" % ({0: "OK", 3: "BLOCKED"}.get(rc, "FAIL"), doc["verdict"]))
+    return rc
 
 
 if __name__ == "__main__":

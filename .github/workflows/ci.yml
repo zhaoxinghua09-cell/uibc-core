@@ -64,6 +64,30 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: The reseal loop would commit nothing here
+        # 2026-12-09 (round 61): `make reseal` is now a command, not advice. This runs
+        # before the wheel build below, on purpose: that build leaves `build/` in the
+        # tree, and a loop asked "is anything here not yours" answers no for reasons
+        # that have nothing to do with the commit. Measured on run 48179452864: the
+        # first placement red'd here, and the fix is the placement plus `build/` added
+        # to .gitignore, not a quieter assertion.
+        run: |
+          out=$(python tools/reseal_loop.py --dry-run); echo "$out"
+          echo "$out" | grep -q "RESEAL PLAN: 0 changed path(s), 0 not generated"
+
+      - name: And that check can fail
+        # A dry run that passes with a hand edit in the tree is the failure this step
+        # exists for: the loop would have committed something no writer produced.
+        run: |
+          printf '\nhand edit\n' >> README.md
+          if python tools/reseal_loop.py --dry-run; then
+            echo "the loop would have accepted a hand edit" >&2
+            git checkout -- README.md
+            exit 1
+          fi
+          git checkout -- README.md
+          python tools/reseal_loop.py --dry-run | grep -q "0 not generated"
+
       - name: Install what the generators import
         # The same extra the `test` job uses: without `asn1crypto` the evidence index
         # reports INDEX BLOCKED, which this job records as "could not judge" rather
@@ -105,27 +129,6 @@ jobs:
             exit 1
           fi
           echo "refused, as it should"
-
-      - name: The reseal loop would commit nothing here
-        # 2026-12-09 (round 61): `make reseal` is now a command, not advice. On a tree
-        # where every document is current it must have nothing to commit; the next step
-        # proves it would have refused a hand edit. Both are reads: nothing is written.
-        run: |
-          out=$(python tools/reseal_loop.py --dry-run); echo "$out"
-          echo "$out" | grep -q "RESEAL PLAN: 0 changed path(s), 0 not generated"
-
-      - name: And that check can fail
-        # A dry run that passes with a hand edit in the tree is the failure this step
-        # exists for: the loop would have committed something no writer produced.
-        run: |
-          printf '\nhand edit\n' >> README.md
-          if python tools/reseal_loop.py --dry-run; then
-            echo "the loop would have accepted a hand edit" >&2
-            git checkout -- README.md
-            exit 1
-          fi
-          git checkout -- README.md
-          python tools/reseal_loop.py --dry-run | grep -q "0 not generated"
 
       - name: Nine writers converge in one pass
         # 2026-12-08: one reseal cost five commits because four fields moved on every

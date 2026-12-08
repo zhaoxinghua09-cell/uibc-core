@@ -93,6 +93,11 @@ include .dockerignore
 # vectors/, benchmarks/, verify-node/ and docker/ above, caught by
 # sdist-self-check on this branch rather than by a user.
 graft governance
+# The ledger names these five root files as evidence for the governance tasks, so
+# the first sdist to carry governance/ carried a ledger pointing at files that
+# were not in the archive -- the same failure class again, one layer up. A task
+# ledger whose evidence does not travel with it is a list of broken links.
+include GOVERNANCE.md ROLES.md SUCCESSION.md INDEPENDENCE.md sbom.spdx.json
 
 # Built output and byte-code never belong in a source distribution.
 prune tools/out

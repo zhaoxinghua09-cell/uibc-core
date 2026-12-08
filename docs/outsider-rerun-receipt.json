@@ -2,7 +2,7 @@
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
  "generated_at": "2026-12-08T15:48:22Z",
- "generated_at_source": "head-committer-date",
+ "generated_at_source": "last-commit-touching-hashed-paths",
  "tree_sha256": "0c91f1516d918a26678b5c0149165d92c952c4d426e1098dd90c958a07ee2bb0",
  "files_hashed": 3919,
  "content_sha256": "4664cfba9fa30f38ddbc5f8d582e2cc14be138ab758c45fedd1c14481205b7d4",
@@ -10,8 +10,8 @@
  "content_lf_sha256": "5fc30119e35da1b9d941e9d352c2abda3b9a349f2fb18580a2278aaad5c6f3d6",
  "delivery": "commit",
  "commit": {
-  "sha": "d842c29e6a6acc19350ff8237d154c0625adbbde",
-  "tree": "b3d4e9d925e13a4e7c80080fb792c87ee8073a3c"
+  "sha": "7b0d53bc137b96f69ff56252bf7111ff6eb6bdbd",
+  "tree": "ec3abc8207f1bc1710384952de8a24441e5a48a9"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",

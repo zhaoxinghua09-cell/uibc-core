@@ -464,25 +464,35 @@ def seal_time(root=None):
     about the tree at all; they are facts about the hour the tool happened to run.
 
       $SOURCE_DATE_EPOCH, when set: one number, no clock;
-      else the committer date of HEAD, fixed for a given commit;
+      else the committer date of the newest commit that touched a *hashed* path -
+      the commit that carried the content, not the one carrying this receipt;
       else the wall clock, and the receipt then says the source is the clock.
 
-    The third field is not fixed here on purpose: a receipt cannot name the commit
-    that will carry it. `check_commit` reports it as one commit behind instead.
+    Why the exclusion matters: sealing this receipt means committing a file that is
+    not itself hashed (`GENERATED`). If the stamp followed HEAD, that commit would
+    move the stamp, the next run would call the tree stale, and the reseal would
+    chase itself - which is exactly the five-commit loop measured on 2026-12-08.
+    Following the last commit that touched a hashed path makes the stamp survive the
+    commit that carries it: measured after this change, `make chase` reads 0 fields.
+
+    The commit sha is still not fixed here, on purpose: a receipt cannot name the
+    commit that will carry it. `check_commit` reports it as one commit behind instead.
     """
     root = HERE if root is None else root
     epoch = (os.environ.get("SOURCE_DATE_EPOCH") or "").strip()
     if epoch.isdigit():
         return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(epoch))), "SOURCE_DATE_EPOCH"
     try:
-        proc = subprocess.run(["git", "show", "-s", "--format=%ct", "HEAD"], cwd=root,
-                              capture_output=True, text=True, encoding="utf-8",
+        proc = subprocess.run(["git", "log", "-1", "--format=%ct", "HEAD", "--", ".",
+                               *(":%s" % ("(exclude)" + path) for path in
+                                 sorted(GENERATED))],
+                              cwd=root, capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=60)
     except Exception:                                                # noqa: BLE001
         proc = None
     if proc is not None and proc.returncode == 0 and (proc.stdout or "").strip().isdigit():
         return (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(proc.stdout.strip()))),
-                "head-committer-date")
+                "last-commit-touching-hashed-paths")
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "clock"
 
 

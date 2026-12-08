@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" version="3" ipr="trust200902"
+     docName="draft-zhao-uibc-evidence-chain-00" category="info" submissionType="IETF" xml:lang="en">
+  <front>
+    <title abbrev="UIBC">Agent Lifecycle Evidence Chain (UIBC): Package Structure, Verification, and External Anchoring</title>
+    <seriesInfo name="Internet-Draft" value="draft-zhao-uibc-evidence-chain-00"/>
+    <author fullname="X. Zhao"><address><postal><country/></postal></address></author>
+    <date year="2026" month="December" day="7"/>
+    <area>Security</area>
+    <abstract><t>An autonomous agent leaves a trail of actions, but that trail is normally produced, stored and verified by the same party it is supposed to convince. This document specifies a portable package that binds an agent's identity, lifecycle, and action evidence into one hash-committed structure, gives a nineteen-check verification procedure with three-valued outcomes, and specifies how to commit the resulting root to backends the operator cannot rewrite.</t></abstract>
+  </front>
+  <middle>
+<section anchor="s1"><name>Introduction</name>
+<t>Three problems recur when an agent's behaviour must be shown to a third party:</t>
+<ol>
+<li><t><strong>Evidence is not citable.</strong> Logs live in a vendor's database, in a format that cannot be handed over, with no way to prove that later retrieval returned the same bytes.</t></li>
+<li><t><strong>Truncation is invisible.</strong> A hash chain detects modification and reordering; it cannot detect deletion of a tail. A dropped tail verifies exactly like a shorter run.</t></li>
+<li><t><strong>Verification is self-attested.</strong> The party that produced the record also judges it, so a passing verdict carries no information.</t></li>
+</ol>
+<t>This document answers each: a byte-level package (Section 3, 4), an out-of-band head commitment (Section 8), and a verification procedure whose outcomes include *inconclusive* rather than only pass/fail (Section 5).</t>
+<t>Design rule throughout: <strong>a verifier must never invent a fact.</strong> Anything not derivable from the bytes under test is reported as not-checked, not assumed.</t>
+</section>
+<section anchor="s2"><name>Conventions and Terminology</name>
+<t>The key words MUST, MUST NOT, SHOULD, and MAY are to be interpreted as described in [<xref target="RFC2119"/>] and [<xref target="RFC8174"/>].</t>
+<ul>
+<li><t><strong>Package</strong>: a directory of five required JSON files plus an evidence tree.</t></li>
+<li><t><strong>Evidence Root</strong>: SHA-256 over the sorted content hashes (Section 4).</t></li>
+<li><t><strong>Seal</strong>: a signature or MAC over the package's committed state.</t></li>
+<li><t><strong>Outcome</strong>: <tt>PASS</tt>, <tt>FAIL</tt>, or <tt>INCONCLUSIVE</tt>, per check.</t></li>
+<li><t><strong>Anchored</strong>: the root has been committed to an external backend and that commitment has been *confirmed* by that backend (see Section 8.2).</t></li>
+</ul>
+</section>
+<section anchor="s3"><name>Package Structure</name>
+<t>A package contains exactly:</t>
+<table><name>Table 1</name>
+<thead><tr><th>File</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td><tt>manifest.json</tt></td><td><tt>agent_id</tt>, <tt>agent_version</tt>, <tt>evidence_count</tt>, <tt>evidence_root</tt>, <tt>status</tt></td></tr>
+<tr><td><tt>identity.json</tt></td><td><tt>agent_id</tt>, <tt>agent_type</tt>, <tt>owner</tt>, <tt>created_at</tt>, <tt>status</tt>, <tt>version</tt></td></tr>
+<tr><td><tt>lifecycle.json</tt></td><td>ordered events, each with <tt>event_id</tt>, <tt>sequence_number</tt>, <tt>event_type</tt>, <tt>timestamp</tt>, <tt>actor</tt>, <tt>previous_event</tt></td></tr>
+<tr><td><tt>evidence/index.json</tt></td><td>entries: <tt>path</tt>, <tt>media_type</tt>, <tt>content_hash</tt>, <tt>recorded_at</tt>, <tt>action_type</tt></td></tr>
+<tr><td><tt>evidence/files/…</tt></td><td>the evidence bytes themselves</td></tr>
+</tbody></table>
+<t>Undeclared files at the package root are a structural failure (S1). Evidence files MUST be reachable through an index entry; an unreferenced file is not evidence.</t>
+</section>
+<section anchor="s4"><name>Evidence Root</name>
+<sourcecode type="text">root = SHA-256( canonical_json( sorted( entry.content_hash for entry in index ) ) )</sourcecode>
+<t>Canonical form: UTF-8, keys sorted, no insignificant whitespace, no normalization of string values. The root is stored in <tt>manifest.json</tt> and is the object that gets anchored, signed, and compared.</t>
+<t>Because the root covers content hashes rather than paths, moving a file without changing its content does not change the root; changing one byte does.</t>
+</section>
+<section anchor="s5"><name>Verification Procedure</name>
+<t>A verifier performs the checks below and reports one outcome per check. A single <tt>FAIL</tt> makes the verdict <tt>FAIL</tt>; otherwise any <tt>INCONCLUSIVE</tt> makes it <tt>INCONCLUSIVE</tt>; only all-<tt>PASS</tt> yields <tt>PASS</tt>.</t>
+<table><name>Table 2</name>
+<thead><tr><th>ID</th><th>Check</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>S11</td><td>strict serialization</td><td>runs <strong>before</strong> any parse: UTF-8, no duplicate member names, no raw control characters</td></tr>
+<tr><td>S1</td><td>package structure</td><td>required files present, no undeclared root entries</td></tr>
+<tr><td>S2</td><td>identity consistency</td><td><tt>agent_id</tt> agrees across files; enum fields valid</td></tr>
+<tr><td>S3</td><td>lifecycle state machine</td><td>chain valid, sequence contiguous, timestamps monotonic, actors authorised</td></tr>
+<tr><td>S4</td><td>evidence integrity</td><td>recompute each <tt>content_hash</tt> from the file bytes</td></tr>
+<tr><td>S12</td><td>timestamp and identifier strictness</td><td>values, not hashes: real calendar dates, lowercase UUIDs</td></tr>
+<tr><td>S13</td><td>merkle inclusion proofs</td><td>where the package carries them</td></tr>
+<tr><td>S14</td><td>strict base64</td><td>canonical spelling, no pad-bit slack</td></tr>
+<tr><td>S15</td><td>anchor event resolution</td><td>where an anchor is claimed</td></tr>
+<tr><td>S16</td><td>external timestamp (<xref target="RFC3161"/>)</td><td>where a token is present</td></tr>
+<tr><td>S17</td><td>linear receipt chain</td><td><tt>prev_digest</tt> continuity, <tt>seq</tt> from 1, closing entry</td></tr>
+<tr><td>S18</td><td>policy artefact resolution</td><td>where a policy reference is present</td></tr>
+<tr><td>S7</td><td>evidence index metadata</td><td>index metadata digest agreement</td></tr>
+<tr><td>S8</td><td>package checkpoint head</td><td>recomputed checkpoint equals stored</td></tr>
+<tr><td>S9</td><td>head pinned out-of-band</td><td>only when the verifier was given an external head</td></tr>
+<tr><td>S19</td><td>freshness against a remembered head</td><td>only when the verifier keeps state: a validly signed package whose sequence went backwards is <tt>FAIL</tt></td></tr>
+<tr><td>S10</td><td>attestation closure declared</td><td>declarations are recorded, <strong>not</strong> verified</td></tr>
+<tr><td>S5</td><td>evidence root</td><td>recomputed root equals <tt>manifest.evidence_root</tt></td></tr>
+<tr><td>S6</td><td>seal signature</td><td>Ed25519 verified publicly; HMAC only with the owner key</td></tr>
+</tbody></table>
+<t>S6 is the reason the outcome set has three values: an unsigned package is internally consistent but its provenance is unattested. Reporting that as <tt>PASS</tt> would be the single most damaging mistake this document could make, so the specification forbids it.</t>
+<section><name>Two-implementation differential reporting</name>
+<t>A single implementation reporting <tt>PASS</tt> is a claim about itself. This document therefore requires the verification procedure to be <strong>reported</strong> in a form that exposes disagreement, and defines two denominators that must travel together:</t>
+<ul>
+<li><t><strong>disagreement over hostile packages</strong> — of the packages the reference rejects, how many the second implementation calls <tt>PASS</tt>? A rule it does not implement must be answered <tt>INCONCLUSIVE</tt>, never <tt>PASS</tt>.</t></li>
+<li><t><strong>false alarms over clean packages</strong> — of the legitimate packages the reference accepts, how many the second implementation rejects? Without this denominator, a second implementation could reach a perfect disagreement score by rejecting everything.</t></li>
+</ul>
+<t>Neither number is meaningful alone, which is why they are specified as a pair and not as a pass rate. The rules the second implementation emits that do not map one-to-one onto a check are reported as <strong>un-mapped</strong> and are <strong>not</strong> counted as coverage; a rule that pairs with *part* of a check is not a second opinion on the whole check.</t>
+<t>The machine-readable form is <tt>uibc-differential/1</tt>, produced by the reference implementation's <tt>tools/oracle_check.py --json-out &lt;path&gt;</tt>. It carries the per-case verdicts from both implementations, the exact pairs, the un-mapped rules, the hostile split and the clean split, so that a reader can recompute both denominators instead of trusting a summary.</t>
+</section>
+<section><name>Verdicts on a corpus the implementer does not own</name>
+<t>Two implementations sharing an author are a differential, not an endorsement: they can be wrong together in the same direction. Section 5.1 therefore constrains *agreement*, and this section constrains *reach*.</t>
+<t>An implementation claiming conformance SHOULD report, per directory, the verdicts it reaches on at least one published corpus it did not author, and SHOULD state the corpus revision. The report has four requirements:</t>
+<ul>
+<li><t><strong>Expectation stated first.</strong> Each directory carries the verdict its own publisher expects. A corpus without stated expectations measures nothing, because any answer can be called agreement afterwards.</t></li>
+<li><t><strong>Disagreement named, not averaged.</strong> A run that disagrees names the directory and the receipt. An aggregate "97% agreement" hides exactly the case a reader needs.</t></li>
+<li><t><strong>Zero receipts is a failure, not unanimity.</strong> Counting an empty run as agreement is how a check stops checking.</t></li>
+<li><t><strong>Granularity differences are declared.</strong> Where the corpus publisher separates a core verdict from a profile verdict and the implementation reports one verdict, that difference is stated as a granularity difference, not scored as a win or a miss.</t></li>
+</ul>
+<t>The reference implementation reports this in <tt>uibc-aer1-corpus/1</tt> (<tt>tools/aer1_corpus_matrix.py</tt>). Measured 2026-11-19 against <xref target="AER1"/>'s <tt>base/test-vectors</tt> at kit 1.5.7: 64 receipts across four directories, four of four directories in agreement, with the single <tt>invalid-profile</tt> receipt declared as the granularity difference described above.</t>
+<t>This is a bounded claim on purpose. Judging another organisation's corpus does not make that organisation a witness to ours; Section 8 covers external anchoring, which is a different obligation.</t>
+</section>
+</section>
+<section anchor="s6"><name>Seal and Key Custody</name>
+<t>Two seal types are defined: Ed25519 over canonical package state (publicly verifiable), and HMAC-SHA256 (verifiable only with the owner key). A verifier reading a public key out of the package under test proves internal consistency only — the key could have been swapped with the content. Only an out-of-band key (or the owner key) lifts that limitation, and even then the result is *unanchored* until Section 8 applies.</t>
+</section>
+<section anchor="s7"><name>Gate Outcomes</name>
+<t>When a package is presented for a decision rather than a verification, the outcome set is: <tt>REVOKED</tt>, <tt>DISPUTED</tt>, <tt>MISMATCH</tt>, <tt>MALFORMED</tt>, <tt>UNVERIFIABLE</tt>. A revocation or dispute MUST name the <tt>target_root</tt> it applies to and MUST be rejected if that root differs from the package's current root — otherwise a stale revocation silently applies to new content.</t>
+</section>
+<section anchor="s8"><name>External Anchoring</name>
+<section><name>What crosses the wire</name>
+<t>Only the root. No evidence, no inputs, no outputs, no tool names. A root is a commitment, not a leak.</t>
+</section>
+<section><name>Two states, not one</name>
+<ul>
+<li><t><strong>pending</strong>: a backend accepted the commitment but it is not yet confirmed (an OpenTimestamps calendar attestation before <tt>ots upgrade</tt> matures it into a Bitcoin commitment).</t></li>
+<li><t><strong>anchored</strong>: the backend's confirmation has been verified.</t></li>
+</ul>
+<t>A report MUST NOT use the word "anchored" for the pending state.</t>
+</section>
+<section><name>Backends</name>
+<t>Two are specified because one is a single point of censorship:</t>
+<ul>
+<li><t><strong>OpenTimestamps calendars</strong> (<tt>POST /digests</tt>, 32-byte body).</t></li>
+<li><t><strong>Nostr relays</strong> (<xref target="BIP340"/> Schnorr signature over a <xref target="NIP01"/> event whose <tt>content</tt> carries the root).</t></li>
+</ul>
+<t>Submitting to more than one backend is a SHOULD, not a MUST: availability differs by jurisdiction.</t>
+</section>
+<section><name>The proof must not go inside the package</name>
+<t>Recording an anchor proof as package evidence changes the package, hence changes the root — and the root that was anchored is then no longer the root the package has. Implementations MUST refuse to write proofs into the package directory. This failure is silent and total; it is the single most likely implementation error in this section.</t>
+</section>
+</section>
+<section anchor="s9"><name>Conformance and Interoperability</name>
+<t>An implementation is conformant if it: (a) reproduces the committed test vectors, (b) reports <tt>INCONCLUSIVE</tt> rather than <tt>PASS</tt> when a check cannot be resolved, and (c) never accepts a foreign-format document as its own.</t>
+<t>Interoperability with AER-1 receipts is defined by an explicit mapping (Appendix A), not by similarity of intent. The reference implementation demonstrates both directions: emitting AER-1 receipts that the AER-1 publisher's own runner accepts, and judging external AER-1 receipts (21 valid accepted, 36 invalid rejected), with 28 documents from two unrelated protocols rejected without exception.</t>
+</section>
+<section anchor="s10"><name>Security Considerations</name>
+<ul>
+<li><t><strong>Truncation</strong> is undetectable without Section 8; S8 catches truncation inside the package, S9 catches replacement by an older self-consistent package only when a head is supplied out of band.</t></li>
+<li><t><strong>Key substitution</strong> is detectable only with an out-of-band or owner key.</t></li>
+<li><t><strong>Replay</strong> of an older package is a Section 8.2 problem, not a hash problem.</t></li>
+<li><t><strong>Timestamps</strong> are self-asserted until anchored; S12 checks that they are real calendar instants, not that they are true.</t></li>
+<li><t><strong>No behavioural evaluation.</strong> This document says nothing about whether an agent acted well, only about whether its record is intact and attributable. Confusing the two is the usual overclaim.</t></li>
+<li><t><strong>Threat model boundary</strong>: an adversary who controls the package *and* the backend *and* the key has won; nothing here applies.</t></li>
+</ul>
+</section>
+<section anchor="s11"><name>IANA Considerations</name>
+<t>This document requests no IANA action. No media type registration is requested at this version.</t>
+</section>
+</middle>
+<back>
+<references><name>Normative References</name>
+<reference anchor="RFC2119" target="https://www.rfc-editor.org/rfc/rfc2119"><front><title>Key words for use in RFCs to Indicate Requirement Levels</title><author><organization/></author><date year="1997"/></front><seriesInfo name="RFC" value="2119"/></reference>
+<reference anchor="RFC8174" target="https://www.rfc-editor.org/rfc/rfc8174"><front><title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title><author><organization/></author><date year="2017"/></front><seriesInfo name="RFC" value="8174"/></reference>
+</references>
+<references><name>Informative References</name>
+<reference anchor="RFC3161" target="https://www.rfc-editor.org/rfc/rfc3161"><front><title>Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)</title><author><organization/></author><date year="2001"/></front><seriesInfo name="RFC" value="3161"/></reference>
+<reference anchor="AER1"><front><title>Agent Execution Receipts (AER-1)</title><author><organization/></author><date/></front><seriesInfo name="Internet-Draft" value="draft-zambo-aer1-26"/></reference>
+<reference anchor="BIP340"><front><title>Schnorr Signatures for secp256k1</title><author><organization/></author><date year="2020"/></front></reference>
+<reference anchor="NIP01"><front><title>Nostr Event Serialization (NIP-01)</title><author><organization/></author><date/></front></reference>
+</references>
+<section numbered="false"><name>Appendix A. Relationship to AER-1</name>
+<table><name>Table 3</name>
+<thead><tr><th>Aspect</th><th>AER-1</th><th>This document</th></tr></thead>
+<tbody>
+<tr><td>Unit</td><td>one receipt per execution</td><td>package: identity + lifecycle + many evidence items</td></tr>
+<tr><td>Root</td><td>Merkle root over step receipt ids</td><td>SHA-256 over sorted evidence content hashes</td></tr>
+<tr><td>Outcome set</td><td>accept / reject</td><td>PASS / FAIL / INCONCLUSIVE</td></tr>
+<tr><td>Missing metadata binding</td><td>MUST fail (Section 6), not implemented by the publisher's runner</td><td>n/a</td></tr>
+<tr><td>Anchoring</td><td>section defined, SDK ships Nostr + OTS</td><td>two backends specified, both implemented</td></tr>
+</tbody></table>
+<t>Three claimed spec-versus-corpus divergences were re-audited against the specification text; two hold (mandatory <tt>metadata_hash</tt> for 0.4 receipts; integer-valued floats accepted for <tt>seq</tt> but rejected for <tt>entry_count</tt>), and one was withdrawn as an error of ours. See <tt>docs/AER1-SPEC-AUDIT.md</tt>.</t>
+</section>
+<section numbered="false"><name>Appendix B. Test Vectors and Re-running</name>
+<t>Reproduction commands live in the reference implementation: <tt>tools/aer1_spec_audit.py</tt> (corpus audit), <tt>tools/aer1_interop_demo.py</tt> (end-to-end interop), <tt>tools/anchor_chain_head.py</tt> (OTS), <tt>tools/nostr_anchor.py</tt> (Nostr, checked against the official BIP-340 vectors committed at <tt>tests/data/bip340-vectors.csv</tt>).</t>
+</section>
+<section numbered="false"><name>Appendix C. If This Is Ever Submitted</name>
+<t>Nothing in this repository submits it. Doing so would require: an author email registered with the datatracker, <tt>xml2rfc</tt>-valid source, a chosen working group or an AD sponsor, and an IPR declaration. Until all four exist, this file stays a local draft, and any claim that it is "an I-D" is false.</t>
+</section>
+  </back>
+</rfc>

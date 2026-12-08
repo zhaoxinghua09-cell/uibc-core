@@ -1181,6 +1181,7 @@ docs/DECISION-DESCRIPTION-RECONCILE.md
 docs/DECISION-KERNEL-MUTANTS.md
 docs/DECISION-KERNEL-SMT.md
 docs/DECISION-MANIFEST-RECONCILE.md
+docs/DECISION-PKG-IDENTITY-RECONCILE.md
 docs/DECISION-PKG-MEMBERS-RECONCILE.md
 docs/DECISION-PKG-PREFIX-RECONCILE.md
 docs/DECISION-SIDECAR-PREFIX-RECONCILE.md
@@ -2149,6 +2150,7 @@ tests/test_date_fields.py
 tests/test_decision_description_reconcile.py
 tests/test_decision_kernel_smt.py
 tests/test_decision_manifest_reconcile.py
+tests/test_decision_pkg_identity_reconcile.py
 tests/test_decision_pkg_members_reconcile.py
 tests/test_decision_pkg_prefix_reconcile.py
 tests/test_decision_receipt.py
@@ -2459,6 +2461,7 @@ tools/audit_coverage_uncovered_reconcile.py
 tools/audit_date_fields.py
 tools/audit_decision_description_reconcile.py
 tools/audit_decision_manifest_reconcile.py
+tools/audit_decision_pkg_identity_reconcile.py
 tools/audit_decision_pkg_members_reconcile.py
 tools/audit_decision_pkg_prefix_reconcile.py
 tools/audit_decision_sidecar_prefix_reconcile.py
@@ -2846,6 +2849,7 @@ uibc_core/coverage_uncovered_reconcile.py
 uibc_core/date_fields.py
 uibc_core/decision_description_reconcile.py
 uibc_core/decision_manifest_reconcile.py
+uibc_core/decision_pkg_identity_reconcile.py
 uibc_core/decision_pkg_members_reconcile.py
 uibc_core/decision_pkg_prefix_reconcile.py
 uibc_core/decision_sidecar_prefix_reconcile.py

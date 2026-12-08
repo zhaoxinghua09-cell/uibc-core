@@ -13,10 +13,10 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ARCH = os.path.join(ROOT, "conformance", "uibc-conformance-0.5.5.zip")
-KIT = os.path.join(ROOT, "conformance", "uibc-conformance-0.5.5.ARCHIVE.sha256")
+ARCH = os.path.join(ROOT, "conformance", "uibc-conformance-0.5.9.zip")
+KIT = os.path.join(ROOT, "conformance", "uibc-conformance-0.5.9.ARCHIVE.sha256")
 MAN = os.path.join(ROOT, "conformance", "MANIFEST.sha256")
-PIN = os.path.join(ROOT, "anchors", "pins", "uibc-conformance-0.5.5.sha256")
+PIN = os.path.join(ROOT, "anchors", "pins", "uibc-conformance-0.5.9.sha256")
 
 
 def run(tool, args):
@@ -115,3 +115,23 @@ class GateBundle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThePinRefuses(unittest.TestCase):
+    """A pinned kit is never quietly rebuilt with new bytes.
+
+    Measured 2026-12-08: `build_conformance_bundle.py 0.5.9` exits 3 and prints the two
+    digests, because the README/manifest/run.py it would put at the archive top level
+    have moved since the pin was recorded. That is the pin doing its job - and it is
+    why this file had to point at 0.5.9 instead of the 0.5.5 archive: 0.5.5's cases no
+    longer match the tree's MANIFEST.sha256 (12 of 456), so the old test was asking a
+    frozen archive to describe a corpus that had moved on.
+    """
+
+    def test_a_moved_kit_is_refused_rather_than_silently_rebuilt(self):
+        rc, out = run("build_conformance_bundle.py", ["0.5.9"])
+        self.assertEqual(rc, 3, out)
+        self.assertIn("refused", out)
+        self.assertIn("on disk", out)
+        self.assertIn("this run", out)
+

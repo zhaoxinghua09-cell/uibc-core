@@ -1,0 +1,7 @@
+89adac169c49be9a5ebae8097f84d1c4ece053fee30be57cdb4a918cdb738cad  README.md
+ba26be15204ede0e31eee082edc73b2d6a680e5d1f5fcc72372a69e7c0922724  expected.json
+daf9ca4ee4d71abb8e6c502dbef0c00ec04fef90c7a0bcc2581615141a0dc91f  manifest.json
+45a36c878e660e378a5941935b3bd03eaf8df9456d70878e6aa81dc2a32dd683  run.py
+ccff021206756963e061858ed66c6d3f3d5ba3b2d770061fdbc221b039a1e4d2  uibc_core.pyz
+7974adb3917febffc5a1e159d8af00d072a53b328a523100b1ae2563cf271b4c  uibc_core.sha256
+# 6 kit file(s); case files are covered by MANIFEST.sha256

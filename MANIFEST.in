@@ -93,3 +93,10 @@ prune dist
 prune uibc_core.egg-info
 global-exclude __pycache__
 global-exclude *.pyc
+
+# Eleventh pass, 2026-12-08. `COMPATIBILITY.md` is the page main's version gate
+# (#776) reads its row from, and it was never shipped - so the sdist carried
+# tests/test_doc_version_gate.py and not the file it opens. Same failure class as
+# schemas/, crosswalk/, vectors/, benchmarks/, verify-node/ and docker/ above,
+# caught this time by `sdist-self-check` on the branch, not on main.
+include COMPATIBILITY.md

@@ -78,8 +78,10 @@ record("S1" …) record("S2" …) record("S3" …) record("S4" …) record("S5" 
 
 ## English
 
-The DOI in `CITATION.cff` pins the 0.2.1 snapshot. Its verifier is **167 lines and six checks (S1–S6)**; the repository is 1221 lines and nineteen. Everything built after 2026-09-18 — the auditor, the outside kit, the endpoint, the cross-implementation exports, and thirteen checks — is in **no archived artifact**.
+The DOI in `CITATION.cff` pins the 0.2.1 snapshot. Its verifier is **167 lines and six checks (S1–S6)**. The repository declares twenty ids — S0 plus S1–S19 — so a reader who follows that DOI finds six of them and looks in vain for the other fourteen. Everything built after 2026-09-18 — the auditor, the outside kit, the endpoint, the cross-implementation exports, and fourteen ids — is in **no archived artifact**.
 
-So a sentence like "UIBC verifies packages against nineteen checks" carrying that DOI is not merely stale: a reader who follows it and opens `verify.py` will not find thirteen of them. That is the exact shape of an overclaim, and it is the first thing a reviewer checks.
+The counts in the paragraph above are not typed here; they are the ones the tool measures: **the tool measures 20 declared ids, 6 archived, 14 with no archived implementation**. A line count used to sit in that sentence too (1221 lines), hand-typed on 2026-11-18 and stale by 273 lines at 2026-12-08, because nobody re-measures prose. The number is gone rather than refreshed: a figure that changes whenever a function is added does not belong in a document that no test regenerates, and `tests/test_archive_scope.py` now holds the three counts that *do* matter against a fresh run of the tool.
+
+So a sentence like "UIBC verifies packages against nineteen checks" carrying that DOI is not merely stale: a reader who follows it and opens `verify.py` will not find fourteen of them. That is the exact shape of an overclaim, and it is the first thing a reviewer checks.
 
 What this PR does instead of hiding it: states the scope in `CITATION.cff`, records the baseline measurement with its limits, and ships a tool that recomputes which claims the DOI can carry. What it does **not** do: archive the current state. That needs a new Zenodo version and a repository tag — an outbound act, and one worth deciding rather than assuming.

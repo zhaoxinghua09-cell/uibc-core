@@ -1,5 +1,7 @@
 # uibc-core
 
+**Canonical definitions, terminology and disambiguation: <https://uibc.github.io/>**
+
 <!-- mcp-name: io.github.zhaoxinghua09-cell/uibc-core -->
 
 **Name note:** UIBC here means *Unified Integrity Boundary Check* — an agent-evidence verifier.

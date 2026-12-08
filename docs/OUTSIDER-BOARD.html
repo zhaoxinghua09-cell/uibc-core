@@ -60,12 +60,12 @@ ships in the repository.</p>
 
 <script id="snap" type="application/json">
 {
- "generated_at": "2026-12-08T21:12:01Z",
- "tree_sha256": "302de30f8f49097aafdef1d626843526ef7c15a3c2dd8cf35f904dcfed4ab871",
- "content_sha256": "c3332453653be78b34617370bc1a924e321727b5b76620b5e439aa35f699e4e5",
- "content_lf_sha256": "5d61a60f6807ba951911d31f33b3fe51117430abe5b2c3f68f67123ab53f7fc4",
+ "generated_at": "2026-12-08T19:09:20Z",
+ "tree_sha256": "67737180c565d391e6b4ed8770439528e1ba5fd3c540bbe9d2e5a465e85bd233",
+ "content_sha256": "075b844a618fbff61100e479f2edc2871e6960ef844dd2fad2a6230fd7eeeda6",
+ "content_lf_sha256": "cd86475e11984653591f970c4765b76bdac9d1e7a32df5c4f2528f5ecedac198",
  "delivery": "commit",
- "files_hashed": 2971,
+ "files_hashed": 2970,
  "steps": [
   {
    "step": "gate",
@@ -164,6 +164,9 @@ ships in the repository.</p>
     if (!hex.test(String(s[k] || ""))) bad.push(k + " is not 64 hex characters");
   });
   if (!(s.files_hashed > 0)) bad.push("file count is not positive");
+  var dg = [s.tree_sha256, s.content_sha256, s.content_lf_sha256];
+  if (dg.filter(function (d, i) { return dg.indexOf(d) !== i; }).length) bad.push("two digests are the same value");
+  if (s.steps.length !== 4) bad.push("expected four steps, the page carries " + s.steps.length);
   if (!s.receipt_ok) bad.push("the receipt itself says one of its steps failed");
   s.steps.forEach(function (st) { if (!st.ok || st.rc !== 0) bad.push("step " + st.step + " did not pass"); });
   if (s.gates.length !== 10) bad.push("expected ten gates, the page carries " + s.gates.length);
@@ -174,8 +177,8 @@ ships in the repository.</p>
   var v = document.getElementById("verdict");
   v.textContent = bad.length
     ? "SELF-CHECK FAIL: " + bad.join("; ")
-    : "SELF-CHECK PASS: three digests, " + s.files_hashed + " files, " +
-      s.steps.length + " steps, " + s.gates.length + " gates";
+    : "SELF-CHECK PASS: three digests in 64-hex shape and mutually distinct, " +
+      s.files_hashed + " files, " + s.steps.length + " steps, " + s.gates.length + " gates";
 })();
 </script>
 </html>

@@ -2102,6 +2102,7 @@ tests/test_bid_protocol.py
 tests/test_bid_trusted.py
 tests/test_bid_vectors.py
 tests/test_binding_note.py
+tests/test_board_selfchecks.py
 tests/test_bound_packet.py
 tests/test_branch_policy.py
 tests/test_bring_your_own.py

@@ -125,6 +125,16 @@ SELF_OUTPUTS = frozenset({
     "docs/COMPETITOR-GATE-PARITY.md",
     "docs/COMPETITOR-GATE-PARITY.svg",
     "docs/parity-board.html",
+    # Files our own tools rewrite on every re-seal. Their byte content moves for
+    # reasons that have nothing to do with this repository's capability, so
+    # counting keywords inside them made the snapshot stale on every seal
+    # (`nontest_hits.property_based` moved 8 → 9 without a line of real change).
+    "docs/outsider-rerun-receipt.json",
+    "docs/OUTSIDER-RERUN.md",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/OUTSIDER-FILES.txt",
+    "docs/REFS-DIRECT.md",
+    "docs/refs-report.json",
 })
 
 

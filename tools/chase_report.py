@@ -39,6 +39,14 @@ ARTEFACTS = [
     "docs/OUTSIDER-RERUN.md",
 ]
 
+# Judged: the two above. Restored: every file the pipeline writes, or `restore` would
+# leave the board, the inventory and the timestamp dirty while claiming to clean up.
+RESTORED = ARTEFACTS + [
+    "docs/OUTSIDER-FILES.txt",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/outsider-rerun-receipt.json.ots",
+]
+
 
 def _python():
     return os.path.basename(sys.executable) if sys.executable else "python3"
@@ -56,7 +64,7 @@ def run_rebuild(times=1):
 
 def snapshot():
     out = {}
-    for rel in ARTEFACTS:
+    for rel in RESTORED:
         path = os.path.join(ROOT, rel)
         with open(path, "rb") as fh:
             out[rel] = fh.read()

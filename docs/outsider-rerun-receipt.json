@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-08T23:06:59Z",
- "tree_sha256": "928ace3f9a3814669a9296ad7a2ce8329421b116b9105cb03287414c863a3da4",
+ "generated_at": "2026-12-08T23:16:42Z",
+ "tree_sha256": "07800f7191300ea5da5d6cbe17a80f57a5a8865f2e344bff6d945bdf9cc8649c",
  "files_hashed": 2985,
- "content_sha256": "fad8e9dc120d8968196d0bceea6919c753774bb7df689e615c53d608b3deca03",
+ "content_sha256": "9455f396f92f1efe8152a7648efb9a9e818a44852a8034cadadb80fd65ea65ee",
  "content_files": 2985,
- "content_lf_sha256": "29470c3c4a245d4610f948bc4eb8b1ca78823acd59928ed9acf8f57bc398b612",
+ "content_lf_sha256": "68cae3aad1f99d45f9bfdb044646754c738548d440edd86e87b95cbe6a407ca8",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "a2735b158c7827676b152952317147601cef07a6b78e39195832fa1e1ab6df1d",
+  "sha256": "379573c4f08d3344086af46897c1d0ddffa33647c4484a5aec3ee75c13da6145",
   "entries": 2985
  },
  "digest_excludes": [
@@ -89,7 +89,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -104,7 +104,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.8,
+   "seconds": 0.7,
    "stdout_sha256": "c708a39138628d8c76c99883efa12d71c20cf001e99171d2ed29d40f18a469a2",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -118,7 +118,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -132,9 +132,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 5.9,
+   "seconds": 5.3,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 5.23s"
+   "tail": "41 passed in 4.76s"
   }
  ],
  "ok": true

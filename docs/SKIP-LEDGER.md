@@ -92,7 +92,7 @@
 | `tests/test_ci_gate_commands.py` | 113 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 129 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_verdict_job.py` | 79 | test | no make on this machine |
+| `tests/test_ci_verdict_job.py` | 79 | test | no make binary on this machine, so GNU make's flattening cannot be measured here |
 | `tests/test_claims_against_receipts.py` | 17 | test | an sdist carries no docs/claims-register.md |
 | `tests/test_claims_against_receipts.py` | 52 | test | an sdist carries no docs/ receipts |
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |

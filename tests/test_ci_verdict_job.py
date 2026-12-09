@@ -76,7 +76,7 @@ def test_the_target_carries_the_code_because_make_loses_it():
     """
     make_bin = shutil.which("make")
     if not make_bin:
-        pytest.skip("no make on this machine")
+        pytest.skip("no make binary on this machine, so GNU make's flattening cannot be measured here")
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "Makefile"), "w", encoding="utf-8") as fh:
             fh.write('three:\n\t@sh -c "exit 3"\none:\n\t@sh -c "exit 1"\n')

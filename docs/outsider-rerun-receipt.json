@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-09T00:49:48Z",
- "tree_sha256": "7e0e9e79d2bfc8a09a49dac6217a77ccffbd41d06908b8194ba6b1e6d5492c12",
+ "generated_at": "2026-12-09T01:10:51Z",
+ "tree_sha256": "5d13d43820f555d34beb34628e1f3cf12e67cba57eb93277dc02f47ec6f868e5",
  "files_hashed": 2985,
- "content_sha256": "58c951f96af05370be4b11a7001fe3dbe3a87a5cf8be30e69c881ea9346ae3b6",
+ "content_sha256": "512ad9e6c9e628bd2c536373f601210e3a0ffda2ee650c6a26d6f2e16f0ccabd",
  "content_files": 2985,
- "content_lf_sha256": "c4383cc85641ead806c855aff48ad05d3f5e3869381439808cd1bf2525eb2fe4",
+ "content_lf_sha256": "3fb565a8100ccdb7610b2577a471dcb2a6eaa9f3b75c71458299aa6ffea13c01",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "9714401d67191b65914a7df231eb0f5c2a51ed55fdccfc56533751d83f00b1f5",
+  "sha256": "c2a1699d68fb093dfb9092e158c03a76e48ff6c7d6898871d20e14eb5b8de7a3",
   "entries": 2985
  },
  "digest_excludes": [
@@ -45,29 +45,19 @@
   "user_site": "off",
   "pythonpath": "",
   "distributions": [
-   "GitPython==3.2.1",
-   "PySocks==1.7.1",
-   "PyYAML==6.0.4",
    "Pygments==2.21.0",
    "asn1crypto==1.5.1",
    "cffi==2.1.1",
    "cryptography==51.0.1",
-   "gitdb==4.0.12",
    "iniconfig==2.3.1",
-   "opentimestamps-client==0.8.0",
-   "opentimestamps==0.5.0",
    "packaging==26.4",
-   "platformdirs==4.14.9",
    "pluggy==1.7.0",
    "pycparser==3.12",
-   "pycryptodomex==3.24.2",
    "pytest==9.2.0",
-   "python-bitcoinlib==0.12.2",
-   "setuptools==84.2.1",
-   "smmap==5.0.3",
-   "wheel==0.48.0"
+   "securesystemslib==1.6.0",
+   "uibc-core @ file:///home/user/Doubao/chats/38458636251877122/base"
   ],
-  "distributions_sha256": "00cee6394b6eea0829d1018f4c3a0db2532a629223a188c85aa18a477c9edd79",
+  "distributions_sha256": "5a3b3ca76455d0a3c3e20d320d6f86c99529ec581668b3a8fb3410d6d154adb1",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -124,9 +114,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.7,
+   "seconds": 1.6,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 1.43s"
+   "tail": "41 passed in 1.33s"
   }
  ],
  "ok": true

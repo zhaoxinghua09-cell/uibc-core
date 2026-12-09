@@ -15,6 +15,15 @@ Round 66 adds two fields, and they are the reason for the tool:
                   with an empty `steps` array, so the API never shows what it *would* have
                   run. A fixture must say that out loud instead of leaving a hole.
 
+Round 71 splits that hole in two, because a payload now contains a job that produced no
+steps without being skipped (`48333622025`: `test-macos` was cancelled with no runner,
+0 steps). "Not run because its `if:` said so" and "not run because no machine came" are
+different facts about a pipeline, and a single list called `unsampled` reads as the first
+one whichever happened:
+
+  steps_never_ran [{"job", "why"}] - a definition whose instances had a conclusion other
+                  than `skipped` and produced no steps at all.
+
 Nothing here touches the network: it reads the gzipped payload already committed.
 """
 
@@ -324,6 +333,17 @@ def _ran_steps(job):
             if not s["name"].startswith(RUNNER_NOISE)]
 
 
+def _never_ran_why(jobs):
+    """One sentence for "this job concluded something without taking a single step"."""
+    names = sorted({(j.get("conclusion") or j.get("status") or "pending") for j in jobs})
+    runners = sorted({(j.get("runner_name") or "") for j in jobs})
+    if names == ["cancelled"] and runners == [""]:
+        return "cancelled with no runner named, and no step ever ran"
+    if names == ["cancelled"]:
+        return "cancelled after a runner (%s) had it, and no step ever ran" % runners[0]
+    return "%s, and no step ever ran" % "/".join(names)
+
+
 def derive(run_dir, run):
     payload_path = os.path.join(run_dir, "jobs-%s.json.gz" % run)
     with gzip.open(payload_path, "rb") as fh:
@@ -343,7 +363,8 @@ def derive(run_dir, run):
         "job_definitions": sorted({_definition(j["name"]) for j in doc["jobs"]}),
         "steps": {},
         "steps_unsampled": [],
-        "sidecar": 3,
+        "steps_never_ran": [],
+        "sidecar": 4,
     }
     by_def = {}
     for j in doc["jobs"]:
@@ -351,7 +372,11 @@ def derive(run_dir, run):
     for definition, jobs in sorted(by_def.items()):
         ran = [_ran_steps(j) for j in jobs if j.get("conclusion") != "skipped" and j.get("steps")]
         if not ran:
-            out["steps_unsampled"].append(definition)
+            ran_out = [j for j in jobs if j.get("conclusion") != "skipped"]
+            if ran_out:
+                out["steps_never_ran"].append({"job": definition, "why": _never_ran_why(ran_out)})
+            else:
+                out["steps_unsampled"].append(definition)
             continue
         first = ran[0]
         for other in ran[1:]:

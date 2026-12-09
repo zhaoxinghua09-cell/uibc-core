@@ -1,0 +1,9 @@
+{
+  "schema": "uibc-queue-window/1",
+  "window_seconds": 3600,
+  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Two measurements set the number: 48158889935 queued 900 s (15 min) before it was cancelled, and 48333622025 queued 914 s. One hour is wider than both, so neither is ever called red for the queue, and a cancellation after an hour is called red because no plausible queue lasts that long for these jobs. Change this file and the classification changes with it; the constant in tools/job_verdicts.py stays as the fallback for a tree that does not carry docs/.",
+  "measured": [
+    {"run": "48158889935", "queued_seconds": 900, "runner_name": ""},
+    {"run": "48333622025", "queued_seconds": 914, "runner_name": ""}
+  ]
+}

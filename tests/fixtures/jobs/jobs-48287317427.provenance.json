@@ -25,7 +25,7 @@
   ],
   "run": "48287317427",
   "sha256": "29dab3c48a9da3e69971f68b7212b3020dec1b8d26e1d6e135ed84c053769885",
-  "sidecar": 3,
+  "sidecar": 4,
   "steps": {
     "crosswalk-gate": [
       "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -172,6 +172,7 @@
       "Why the probes failed (diagnosis only)"
     ]
   },
+  "steps_never_ran": [],
   "steps_unsampled": [
     "chase-nightly",
     "pin-recompute",

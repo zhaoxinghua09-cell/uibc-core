@@ -40,7 +40,26 @@ from pathlib import Path
 # A cancelled job that never had a runner, or one that ended inside this window,
 # is a statement about the queue rather than about the commit. Measured on
 # 48158889935: started 20:53:20Z, completed 21:08:21Z, runner_name "".
+#
+# Round 71: the number is no longer only a constant in this file. It lives in
+# docs/queue-window.json with the reasoning beside it, and the constant is the fallback
+# for a tree that does not carry the document. A threshold that decides whether a red run
+# is "cannot judge" or "regression" has to be a thing a reader can find and date.
 NO_RUNNER_WINDOW_S = 3600
+QUEUE_WINDOW = Path(__file__).resolve().parent.parent / "docs" / "queue-window.json"
+
+
+def queue_window() -> tuple:
+    """(seconds, source). The declared number if the document is there, else the constant."""
+    try:
+        doc = json.loads(QUEUE_WINDOW.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return NO_RUNNER_WINDOW_S, "built-in constant"
+    seconds = doc.get("window_seconds")
+    if not isinstance(seconds, int) or seconds <= 0 or not doc.get("why"):
+        raise SystemExit("JOB-VERDICTS: docs/queue-window.json needs a positive integer "
+                         "`window_seconds` and a `why`")
+    return seconds, str(QUEUE_WINDOW)
 
 
 def _jobs(raw) -> list:
@@ -94,7 +113,7 @@ def _failed_step(job: dict):
     return None, None
 
 
-def classify(job: dict) -> tuple:
+def classify(job: dict, window: int | None = None) -> tuple:
     """(verdict, why). Verdict is one of green / not-judged / red / unjustified-skip."""
     conclusion = job.get("conclusion") or job.get("status") or "pending"
     if conclusion == "success":
@@ -115,7 +134,7 @@ def classify(job: dict) -> tuple:
                 # Seen from `needs` inside the workflow: no times at all.
                 return "not-judged", ("cancelled and no runner is named - the commit was never "
                                       "run here (this view carries no times)")
-            if took <= NO_RUNNER_WINDOW_S:
+            if took <= (NO_RUNNER_WINDOW_S if window is None else window):
                 return "not-judged", ("cancelled with no runner named (%.0fs in the queue) - "
                                       "the commit was never run here" % took)
             return "red", ("cancelled with no runner named after %.0fs - too long to be a queue"
@@ -124,10 +143,10 @@ def classify(job: dict) -> tuple:
     return "not-judged", "status %s, no conclusion yet" % conclusion
 
 
-def verdicts(jobs: list, expected_skips: list) -> dict:
+def verdicts(jobs: list, expected_skips: list, window: int | None = None) -> dict:
     rows = []
     for job in jobs:
-        verdict, why = classify(job)
+        verdict, why = classify(job, window)
         if verdict == "unjustified-skip" and job.get("name") in expected_skips:
             verdict, why = "declared-skip", "skip declared on the command line"
         number, _ = _failed_step(job) if verdict == "red" else (None, None)
@@ -147,7 +166,41 @@ def verdicts(jobs: list, expected_skips: list) -> dict:
             "code": code, "rows": rows}
 
 
-def render(doc: dict) -> str:
+def run_reading(conclusion, counts: dict) -> dict:
+    """Round 71: the platform colours a run, and the jobs say whether anything failed.
+
+    Round 70's run 48333622025 is `failure` with 20 success, 3 declared-skip and one
+    cancelled leg that ran no step at all. Every step that ran passed. The two statements
+    are both true and they are not the same statement, so the tool now writes both down
+    and says whether they agree, instead of leaving a reader to notice.
+    """
+    red = counts.get("red", 0)
+    unjust = counts.get("unjustified-skip", 0)
+    not_judged = counts.get("not-judged", 0)
+    if not conclusion:
+        return {"conclusion": None, "red_jobs": red, "not_judged_jobs": not_judged,
+                "agreement": "unknown", "reading": "no run conclusion was supplied"}
+    green = conclusion == "success"
+    if green and not (red or unjust):
+        return {"conclusion": conclusion, "red_jobs": red, "not_judged_jobs": not_judged,
+                "agreement": "agree", "reading": "the run is green and no job failed"}
+    if green:
+        return {"conclusion": conclusion, "red_jobs": red, "not_judged_jobs": not_judged,
+                "agreement": "disagree",
+                "reading": ("the run is green while %d job(s) failed or were skipped without "
+                            "a reason - the platform's colour is not a verdict on the code"
+                            % (red + unjust))}
+    if red or unjust:
+        return {"conclusion": conclusion, "red_jobs": red, "not_judged_jobs": not_judged,
+                "agreement": "agree",
+                "reading": "the run is not green and %d job(s) failed" % (red + unjust)}
+    return {"conclusion": conclusion, "red_jobs": 0, "not_judged_jobs": not_judged,
+            "agreement": "platform-only",
+            "reading": ("the run is `%s` while no job failed: the colour came from %d job(s) "
+                        "that never ran" % (conclusion, not_judged))}
+
+
+def render(doc: dict) -> str:  # noqa: C901 - one linear walk over the counts
     head = "JOB-VERDICTS: %d job(s) - %s" % (
         doc["jobs"], ", ".join("%s %d" % (k, v) for k, v in sorted(doc["counts"].items())))
     if doc["code"] == 0:
@@ -163,6 +216,9 @@ def render(doc: dict) -> str:
     if doc.get("judge_in_dump") and "verdict" not in doc.get("ignored", []):
         head += " | the judge is in this dump and is being counted"
     lines = [head]
+    run = doc.get("run")
+    if run and run.get("conclusion"):
+        lines.append("  RUN %-10s %s" % (run["conclusion"], run["reading"]))
     for r in doc["rows"]:
         if r["verdict"] in ("green", "declared-skip"):
             continue
@@ -201,6 +257,10 @@ def main() -> int:
                     help="a job that must not be counted: the judge itself, when the dump "
                          "contains it (a red run otherwise reports red N+1 - its own verdict job)")
     ap.add_argument("--json", action="store_true", help="print the verdict document instead of the lines")
+    ap.add_argument("--run-conclusion", metavar="RESULT",
+                    help="the run's own conclusion from the API (`success`, `failure`, `cancelled`). "
+                         "Without it the tool judges jobs only, and one thing stays unsaid: a run "
+                         "can be `failure` while every job that ran passed")
     args = ap.parse_args()
     expected = list(args.expect_skip)
     declared_from = None
@@ -219,7 +279,8 @@ def main() -> int:
         return 2
     if args.from_needs:
         raw_needs = json.loads(Path(args.from_needs).read_text(encoding="utf-8"))
-        doc = verdicts(_drop(from_needs(raw_needs), args.ignore), expected)
+        window, window_from = queue_window()
+        doc = verdicts(_drop(from_needs(raw_needs), args.ignore), expected, window)
         doc["view"] = "needs"
         doc["ignored"] = sorted(args.ignore)
         doc["view_note"] = ("seen from inside the workflow: no runner name and no step name are "
@@ -229,7 +290,8 @@ def main() -> int:
         raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
         jobs = _jobs(raw)
         judge = [j for j in jobs if j.get("name") == "verdict"]
-        doc = verdicts(_drop(jobs, args.ignore), expected)
+        window, window_from = queue_window()
+        doc = verdicts(_drop(jobs, args.ignore), expected, window)
         doc["view"] = "api"
         doc["ignored"] = sorted(args.ignore)
         # Round 64: the count must not be able to include the tool that wrote it. Say so
@@ -242,6 +304,9 @@ def main() -> int:
                   "      Counting it makes the tool's own verdict part of the evidence; pass\n"
                   "      --ignore verdict when the question is about the code."
                   % (judge[0].get("conclusion") or "pending"), file=sys.stderr)
+    doc["queue_window_seconds"] = window
+    doc["queue_window_from"] = window_from
+    doc["run"] = run_reading(args.run_conclusion, doc["counts"])
     if declared_from:
         doc["declared_from"] = declared_from
         doc["declared_jobs"] = sorted(set(expected))

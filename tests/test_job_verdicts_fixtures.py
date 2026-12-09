@@ -58,6 +58,10 @@ EXPECTED = {
     "48315608145": ("d564741", 23, 20, 3, 0, 0),
     # round 69's run: the first one to execute the matrix digest and the pin refusal in CI
     "48323664941": ("8e952df", 23, 20, 3, 0, 0),
+    # round 70's run: the first payload whose red conclusion comes from a leg that never
+    # got a machine. 24 instances, one cancelled with no runner and no step; the judge
+    # answers not-judged, which is its own code (3), not red. A 7-tuple carries that count.
+    "48333622025": ("fb8270a", 23, 19, 3, 0, 3, 1),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -109,13 +113,17 @@ def test_the_run_inside_the_payload_is_the_run_in_the_filename(run):
 
 @pytest.mark.parametrize("run", runs())
 def test_the_tool_still_reads_this_payload_the_way_round_63_did(run):
-    head, judged, green, skip, red, code = EXPECTED[run]
+    row = EXPECTED[run]
+    head, judged, green, skip, red, code = row[:6]
+    not_judged = row[6] if len(row) > 6 else 0
     doc = job_verdicts.verdicts(
         job_verdicts._drop(job_verdicts._jobs(json.loads(_payload(run))), ["verdict"]), DECLARED)
     assert doc["jobs"] == judged, "the judge itself must not be counted"
     want = {"green": green, "declared-skip": skip}
     if red:
         want["red"] = red
+    if not_judged:
+        want["not-judged"] = not_judged
     assert doc["counts"] == want, doc["counts"]
     assert doc["code"] == code
     assert _provenance(run)["head"] == head
@@ -191,7 +199,7 @@ def test_the_fixture_still_describes_the_workflow_it_was_taken_from(run):
     a person makes; neither is one a test may make for them.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 3, "this sidecar predates the job-definition list"
+    assert prov.get("sidecar") == 4, "this sidecar predates the job-definition list"
     assert prov["instances"] == len(json.loads(_payload(run))["jobs"]) == 24
     now = _workflow_jobs()
     assert sorted(prov["job_definitions"]) == now, (
@@ -435,10 +443,12 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
     be checked this way; the sidecar lists it under `steps_unsampled` instead of pretending.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 3, "this sidecar predates the step list"
+    assert prov.get("sidecar") == 4, "this sidecar predates the step list"
     now = _workflow_steps()
     for job, (named, uses) in sorted(now.items()):
         if job in prov["steps_unsampled"]:
+            continue
+        if job in {row["job"] for row in prov.get("steps_never_ran", [])}:
             continue
         assert job in prov["steps"], "the payload has steps for %s but the sidecar drops them" % job
         ran = prov["steps"][job]
@@ -465,11 +475,32 @@ def test_a_skipped_job_carries_no_steps_and_the_sidecar_says_so(run):
 
 
 @pytest.mark.parametrize("run", runs())
+def test_a_job_that_concluded_with_no_step_is_not_a_skip(run):
+    """Round 71: `48333622025` carries a job that produced no steps without being skipped -
+    `test-macos` was cancelled with no runner named. Read as `steps_unsampled` that fact
+    becomes "its `if:` said no", which is a different claim about a different thing. The
+    sidecar therefore names the job under `steps_never_ran` with one sentence saying why."""
+    d = json.loads(_payload(run))
+    never = {re.sub(r"\s*\(.*\)$", "", j["name"]) for j in d["jobs"]
+             if j["conclusion"] not in ("skipped", "success") and not j.get("steps")}
+    prov = _provenance(run)
+    assert sorted(never) == sorted(row["job"] for row in prov["steps_never_ran"]), (
+        "a job concluded without a single step and the sidecar does not say so")
+    assert not (never & set(prov["steps_unsampled"])), (
+        "the same job is listed as skipped and as never run")
+    for row in prov["steps_never_ran"]:
+        assert row["why"].strip(), "a never-ran entry must carry a reason"
+    if never:
+        assert prov["steps_never_ran"][0]["why"].startswith("cancelled"), prov["steps_never_ran"]
+
+
+@pytest.mark.parametrize("run", runs())
 def test_the_sidecar_steps_are_the_payload_steps(run):
     """Every step the sidecar claims must be re-derivable from the bytes beside it."""
     prov = _provenance(run)
     fresh = jobs_fixture_sidecar.derive(FIXTURES, run)
-    for key in ("steps", "steps_unsampled", "job_definitions", "instances", "total_count", "sha256"):
+    for key in ("steps", "steps_unsampled", "steps_never_ran", "job_definitions", "instances",
+                "total_count", "sha256"):
         assert prov[key] == fresh[key], "the sidecar's %s no longer derives from the payload" % key
 
 

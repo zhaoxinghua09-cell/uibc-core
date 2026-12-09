@@ -1327,6 +1327,7 @@ docs/PUBLISHER-IDENTITY.md
 docs/PUSH-GUARD.md
 docs/PUSH-RUNBOOK.md
 docs/PYPI-PROVENANCE.md
+docs/QUEUE-AND-CANCELLATION.md
 docs/READINGS-TABLE.md
 docs/READOUT.md
 docs/REASON-COVERAGE.md
@@ -2204,6 +2205,7 @@ docs/py-pin.json
 docs/pypi-0.3.0-release.md
 docs/pypi-provenance-payload.json
 docs/pypi-provenance.json
+docs/queue-window.json
 docs/readings-ledger.json
 docs/readings-table.json
 docs/refs-report.json
@@ -2825,6 +2827,8 @@ tests/fixtures/jobs/jobs-48315608145.json.gz
 tests/fixtures/jobs/jobs-48315608145.provenance.json
 tests/fixtures/jobs/jobs-48323664941.json.gz
 tests/fixtures/jobs/jobs-48323664941.provenance.json
+tests/fixtures/jobs/jobs-48333622025.json.gz
+tests/fixtures/jobs/jobs-48333622025.provenance.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
@@ -3083,6 +3087,7 @@ tests/test_jcs.py
 tests/test_jcs_number_form.py
 tests/test_job_verdicts.py
 tests/test_job_verdicts_fixtures.py
+tests/test_job_verdicts_run.py
 tests/test_job_verdicts_steps.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py

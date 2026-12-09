@@ -1,52 +1,52 @@
 # 引用可达性实测（每次 `--run` 重写本页）
 
-审计日 2026-12-09，实测于 2026-12-09T13:44:26。**42 条引用：32 条 200；10 条被重定向（仓已改名/迁移），其中 10 条按同一 sha 在新名下复核仍为 200；0 条死。**
+审计日 2026-12-09，实测于 2026-12-09T14:07:14。**42 条引用：32 条 200；10 条被重定向（仓已改名/迁移），其中 10 条按同一 sha 在新名下复核仍为 200；0 条死。**
 本表逐条打的是 `github.com/<repo>/tree/<sha>`：sha 固定只保证内容不变，不保证这条链接今天还能打开。被 301 的条目**不算死，也不算完成**——必须到 `Location` 给出的新名下、用同一个 sha 再打一次，拿 200 才算这条引用仍然可点。
 
 
 | 状态 | 耗时 ms | 仓库 | 引用 | 落点 | 新名下同 sha |
 |---|---|---|---|---|---|
-| 200 | 1053 | `WeBankBlockchain/WeIdentity` | `2f8e4b5a7e20` | — | — |
-| 200 | 1168 | `caict-4iot-dev/uni-registrar-driver-did-bid` | `68f69ec419c0` | — | — |
-| 200 | 1069 | `caict-4iot-dev/uni-resolver-driver-did-bid` | `5a933656eb96` | — | — |
-| 200 | 2681 | `ceramicnetwork/js-did` | `def0a5fed152` | — | — |
-| 200 | 2289 | `decentralized-identity/did-jwt` | `63663c1f40b4` | — | — |
-| 200 | 1134 | `decentralized-identity/did-resolver` | `005411b26ac3` | — | — |
-| 200 | 1424 | `decentralized-identity/ethr-did-resolver` | `6e0bd4770249` | — | — |
-| 200 | 1215 | `decentralized-identity/ion` | `424ec87dda60` | — | — |
-| 301 | 900 | `decentralized-identity/sidetree-core` | `bb4bb16d2383` | https://github.com/decentralized-identity/sidetree/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd | `decentralized-identity/sidetree` 200 |
-| 200 | 1198 | `decentralized-identity/universal-resolver` | `99838d52a7a6` | — | — |
-| 200 | 1069 | `decentralized-identity/veramo` | `ac953d9a28db` | — | — |
-| 200 | 1528 | `digitalbazaar/did-io` | `940555f002fb` | — | — |
-| 200 | 1214 | `docknetwork/sdk` | `1eadcdc7a9c1` | — | — |
-| 301 | 723 | `hyperledger/aries-cloudagent-python` | `daf7ff8d208a` | https://github.com/openwallet-foundation/acapy/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77 | `openwallet-foundation/acapy` 200 |
-| 301 | 722 | `hyperledger/aries-framework-go` | `64dd8acc0750` | https://github.com/hyperledger-aries/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac | `hyperledger-aries/aries-framework-go` 200 |
-| 301 | 699 | `hyperledger/indy-sdk` | `2d47f2ff1ca6` | https://github.com/hyperledger-indy/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d | `hyperledger-indy/indy-sdk` 200 |
-| 301 | 700 | `hyperledger/indy-vdr` | `e4902fcd5638` | https://github.com/hyperledger-indy/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3 | `hyperledger-indy/indy-vdr` 200 |
-| 200 | 2621 | `ontio/ontology-did` | `9902c8f80f06` | — | — |
-| 200 | 1250 | `sphereon-opensource/ssi-sdk` | `4f8b21c24659` | — | — |
-| 200 | 1202 | `spruceid/didkit` | `57a3b45111f8` | — | — |
-| 200 | 1361 | `spruceid/ssi` | `726f49e7fefb` | — | — |
-| 200 | 2781 | `transmute-industries/sidetree.js` | `0b17eb9ed7aa` | — | — |
-| 200 | 1197 | `uport-project/ethr-did` | `4bbd2ef539ba` | — | — |
-| 301 | 837 | `w3c-ccg/did-method-key` | `2cc490c38c5a` | https://github.com/w3c-ccg/did-key-spec/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716 | `w3c-ccg/did-key-spec` 200 |
-| 200 | 939 | `w3c-ccg/did-test-suite` | `addafb08c84e` | — | — |
-| 200 | 1712 | `TBD54566975/ssi-sdk` | `5ff932dc6d35` | — | — |
-| 301 | 849 | `TBD54566975/dwn-sdk-js` | `0e9030144643` | https://github.com/decentralized-identity/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23 | `decentralized-identity/dwn-sdk-js` 200 |
-| 200 | 2133 | `cheqd/cheqd-node` | `ae52af92966e` | — | — |
-| 200 | 1211 | `cheqd/sdk` | `72e87f391829` | — | — |
-| 200 | 977 | `kiltprotocol/kilt-node` | `2a3bd554a54c` | — | — |
-| 301 | 902 | `iotaledger/identity.rs` | `7dd527087b96` | https://github.com/iotaledger/identity/tree/7dd527087b96bf26ea97d486225eff8278c9a89c | `iotaledger/identity` 200 |
-| 200 | 1382 | `digitalbazaar/jsonld-signatures` | `4bbef4646d91` | — | — |
-| 200 | 1055 | `digitalbazaar/vc` | `7ddb985a67e4` | — | — |
-| 200 | 1286 | `transmute-industries/verifiable-data` | `6e77985eb585` | — | — |
-| 200 | 1094 | `alastria/alastria-identity` | `edffdfaaa0fb` | — | — |
-| 200 | 1314 | `energywebfoundation/iam-client-lib` | `14156ae0b22f` | — | — |
-| 301 | 702 | `hyperledger/aries-framework-javascript` | `06930296a96c` | https://github.com/digital-credential-frameworks/credo-ts/tree/06930296a96c02519b8c01c0d1822f2a08bde646 | `digital-credential-frameworks/credo-ts` 200 |
-| 200 | 1163 | `openwallet-foundation/acapy-plugins` | `8acf77865188` | — | — |
-| 200 | 1491 | `blockchain-lab-um/masca` | `fcfb07c9dd09` | — | — |
-| 200 | 1457 | `web3id/web3id` | `0f6f7bb0eb25` | — | — |
-| 200 | 1459 | `walt-id/waltid-identity` | `5bf2ca51be1f` | — | — |
-| 301 | 880 | `zhaoxinghua09-cell/uibc-core` | `e893ca8f4196` | https://github.com/UIBC/uibc-core/tree/e893ca8f41964074fe99d10bb4f55479673fd41b | `UIBC/uibc-core` 200 |
+| 200 | 816 | `WeBankBlockchain/WeIdentity` | `2f8e4b5a7e20` | — | — |
+| 200 | 805 | `caict-4iot-dev/uni-registrar-driver-did-bid` | `68f69ec419c0` | — | — |
+| 200 | 878 | `caict-4iot-dev/uni-resolver-driver-did-bid` | `5a933656eb96` | — | — |
+| 200 | 929 | `ceramicnetwork/js-did` | `def0a5fed152` | — | — |
+| 200 | 816 | `decentralized-identity/did-jwt` | `63663c1f40b4` | — | — |
+| 200 | 813 | `decentralized-identity/did-resolver` | `005411b26ac3` | — | — |
+| 200 | 830 | `decentralized-identity/ethr-did-resolver` | `6e0bd4770249` | — | — |
+| 200 | 811 | `decentralized-identity/ion` | `424ec87dda60` | — | — |
+| 301 | 477 | `decentralized-identity/sidetree-core` | `bb4bb16d2383` | https://github.com/decentralized-identity/sidetree/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd | `decentralized-identity/sidetree` 200 |
+| 200 | 838 | `decentralized-identity/universal-resolver` | `99838d52a7a6` | — | — |
+| 200 | 857 | `decentralized-identity/veramo` | `ac953d9a28db` | — | — |
+| 200 | 848 | `digitalbazaar/did-io` | `940555f002fb` | — | — |
+| 200 | 762 | `docknetwork/sdk` | `1eadcdc7a9c1` | — | — |
+| 301 | 473 | `hyperledger/aries-cloudagent-python` | `daf7ff8d208a` | https://github.com/openwallet-foundation/acapy/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77 | `openwallet-foundation/acapy` 200 |
+| 301 | 473 | `hyperledger/aries-framework-go` | `64dd8acc0750` | https://github.com/hyperledger-aries/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac | `hyperledger-aries/aries-framework-go` 200 |
+| 301 | 472 | `hyperledger/indy-sdk` | `2d47f2ff1ca6` | https://github.com/hyperledger-indy/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d | `hyperledger-indy/indy-sdk` 200 |
+| 301 | 462 | `hyperledger/indy-vdr` | `e4902fcd5638` | https://github.com/hyperledger-indy/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3 | `hyperledger-indy/indy-vdr` 200 |
+| 200 | 743 | `ontio/ontology-did` | `9902c8f80f06` | — | — |
+| 200 | 768 | `sphereon-opensource/ssi-sdk` | `4f8b21c24659` | — | — |
+| 200 | 908 | `spruceid/didkit` | `57a3b45111f8` | — | — |
+| 200 | 1314 | `spruceid/ssi` | `726f49e7fefb` | — | — |
+| 200 | 882 | `transmute-industries/sidetree.js` | `0b17eb9ed7aa` | — | — |
+| 200 | 798 | `uport-project/ethr-did` | `4bbd2ef539ba` | — | — |
+| 301 | 536 | `w3c-ccg/did-method-key` | `2cc490c38c5a` | https://github.com/w3c-ccg/did-key-spec/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716 | `w3c-ccg/did-key-spec` 200 |
+| 200 | 670 | `w3c-ccg/did-test-suite` | `addafb08c84e` | — | — |
+| 200 | 866 | `TBD54566975/ssi-sdk` | `5ff932dc6d35` | — | — |
+| 301 | 619 | `TBD54566975/dwn-sdk-js` | `0e9030144643` | https://github.com/decentralized-identity/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23 | `decentralized-identity/dwn-sdk-js` 200 |
+| 200 | 988 | `cheqd/cheqd-node` | `ae52af92966e` | — | — |
+| 200 | 884 | `cheqd/sdk` | `72e87f391829` | — | — |
+| 200 | 800 | `kiltprotocol/kilt-node` | `2a3bd554a54c` | — | — |
+| 301 | 438 | `iotaledger/identity.rs` | `7dd527087b96` | https://github.com/iotaledger/identity/tree/7dd527087b96bf26ea97d486225eff8278c9a89c | `iotaledger/identity` 200 |
+| 200 | 803 | `digitalbazaar/jsonld-signatures` | `4bbef4646d91` | — | — |
+| 200 | 851 | `digitalbazaar/vc` | `7ddb985a67e4` | — | — |
+| 200 | 764 | `transmute-industries/verifiable-data` | `6e77985eb585` | — | — |
+| 200 | 787 | `alastria/alastria-identity` | `edffdfaaa0fb` | — | — |
+| 200 | 781 | `energywebfoundation/iam-client-lib` | `14156ae0b22f` | — | — |
+| 301 | 475 | `hyperledger/aries-framework-javascript` | `06930296a96c` | https://github.com/digital-credential-frameworks/credo-ts/tree/06930296a96c02519b8c01c0d1822f2a08bde646 | `digital-credential-frameworks/credo-ts` 200 |
+| 200 | 801 | `openwallet-foundation/acapy-plugins` | `8acf77865188` | — | — |
+| 200 | 777 | `blockchain-lab-um/masca` | `fcfb07c9dd09` | — | — |
+| 200 | 852 | `web3id/web3id` | `0f6f7bb0eb25` | — | — |
+| 200 | 945 | `walt-id/waltid-identity` | `5bf2ca51be1f` | — | — |
+| 301 | 468 | `zhaoxinghua09-cell/uibc-core` | `40d029a71021` | https://github.com/UIBC/uibc-core/tree/40d029a71021db091ce80894e90c13e550280aed | `UIBC/uibc-core` 200 |
 
 复跑：`python tools/refs_check.py --run`（联网）；`--check` 离线比对快照与报告。

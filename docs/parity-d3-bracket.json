@@ -56,8 +56,8 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "decentralized-identity/ion",
@@ -88,8 +88,8 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "digitalbazaar/did-io",
@@ -104,16 +104,16 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "hyperledger/aries-cloudagent-python",
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "hyperledger/aries-framework-go",
@@ -128,8 +128,8 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "hyperledger/indy-vdr",
@@ -152,8 +152,8 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "spruceid/didkit",
@@ -216,16 +216,16 @@
    "D3_broad": 0,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 1,
-   "score_strict": 1
+   "score_broad": 2,
+   "score_strict": 2
   },
   {
    "repo": "cheqd/cheqd-node",
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "cheqd/sdk",
@@ -248,8 +248,8 @@
    "D3_broad": 0,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 0,
-   "score_strict": 0
+   "score_broad": 2,
+   "score_strict": 2
   },
   {
    "repo": "digitalbazaar/jsonld-signatures",
@@ -296,8 +296,8 @@
    "D3_broad": 1,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 3,
-   "score_strict": 2
+   "score_broad": 4,
+   "score_strict": 3
   },
   {
    "repo": "openwallet-foundation/acapy-plugins",
@@ -328,8 +328,8 @@
    "D3_broad": 0,
    "D3_strict": 0,
    "strict_hits": 0,
-   "score_broad": 2,
-   "score_strict": 2
+   "score_broad": 3,
+   "score_strict": 3
   }
  ],
  "changed": [
@@ -345,7 +345,7 @@
   "cheqd/cheqd-node",
   "hyperledger/aries-framework-javascript"
  ],
- "best_broad": 3,
+ "best_broad": 4,
  "best_strict": 3,
  "ours_broad": 10,
  "ours_strict": 10,

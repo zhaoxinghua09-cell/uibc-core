@@ -2208,6 +2208,7 @@ tests/test_crosscheck_pymerkle.py
 tests/test_crosscheck_scitt_cose.py
 tests/test_crosscheck_sigstore.py
 tests/test_crosswalk_probe.py
+tests/test_d5_is_measured.py
 tests/test_dashboard.py
 tests/test_date_fields.py
 tests/test_decision_description_reconcile.py

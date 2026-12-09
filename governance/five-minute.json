@@ -11,7 +11,7 @@
       "item": "Quick Start",
       "what": "docs walkthrough executed end to end",
       "status": "PASS",
-      "seconds": 0.32,
+      "seconds": 0.33,
       "detail": {
         "demo": {
           "rc": 0,
@@ -32,7 +32,7 @@
       "item": "online demo",
       "what": "verify.html's verifier, headless (page not opened)",
       "status": "PASS",
-      "seconds": 0.19,
+      "seconds": 0.27,
       "detail": {
         "sound": 3,
         "tampered": 1,
@@ -68,10 +68,10 @@
       "item": "sample project",
       "what": "examples/showcase.py",
       "status": "PASS",
-      "seconds": 0.1,
+      "seconds": 0.11,
       "detail": {
         "rc": 0,
-        "seconds": 0.1
+        "seconds": 0.11
       }
     },
     {
@@ -79,10 +79,10 @@
       "item": "error reference",
       "what": "every reachable documented exit code",
       "status": "PASS",
-      "seconds": 1.13,
+      "seconds": 2.06,
       "detail": {
         "rc": 0,
-        "seconds": 1.13,
+        "seconds": 2.06,
         "failures_line": [
           "FAILURES: 0"
         ]
@@ -93,10 +93,10 @@
       "item": "one-command report",
       "what": "tools/outsider_chain_audit.py",
       "status": "PASS",
-      "seconds": 0.78,
+      "seconds": 0.76,
       "detail": {
         "rc": 0,
-        "seconds": 0.77
+        "seconds": 0.75
       }
     }
   ]

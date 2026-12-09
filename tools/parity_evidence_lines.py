@@ -29,10 +29,11 @@ PAGE = os.path.join(HERE, "docs", "COMPETITOR-EVIDENCE-LINES.md")
 TOOL = os.path.join(HERE, "tools", "competitor_gate_parity.py")
 
 # which evidence pattern backs which dimension, and where it is allowed to live:
-# D1-D3 are assertions, so they must be in test files; D4 is an exit code, which
-# lives in the source a test would call, not in the test itself.
-DIM_PATTERN = {"D1": "reject_assertion", "D2": "bit_level", "D3": "address_derive", "D4": "exit_code_gate"}
-DIM_SCOPE = {"D1": "test", "D2": "test", "D3": "test", "D4": "code"}
+# D1-D3 and D5 are assertions, so they must be in test files; D4 is an exit code,
+# which lives in the source a test would call, not in the test itself.
+DIM_PATTERN = {"D1": "reject_assertion", "D2": "bit_level", "D3": "address_derive",
+               "D4": "exit_code_gate", "D5": "falsification"}
+DIM_SCOPE = {"D1": "test", "D2": "test", "D3": "test", "D4": "code", "D5": "test"}
 PER_DIM = 3
 
 

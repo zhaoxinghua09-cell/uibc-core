@@ -72,6 +72,17 @@ PATTERNS = {
     "address_derive": r"base58|bs58|deriveAddress|derive_address",
     "exit_code_gate": r"process\.exit\(\s*1|sys\.exit\(\s*1|System\.exit\(\s*[2-9]|os\.exit\(\s*1",
     "reject_assertion": r"\binvalid\b|\bmalformed\b|\bforbidden\b|\breject(s|ed|ion)?\b",
+    # D5 used to be a literal 0 for every competitor: not "we searched and found
+    # nothing", but "we never searched", printed in the same column as the measured
+    # zeros. This counter searches: a negative control that names the gate, the
+    # mutation or the injected fault together with the failure it must produce.
+    "falsification": (
+        r"negative[-_ ]control|inject(?:ed|ing)?[-_ ]false|injected[-_ ]fail|"
+        r"(?:^|[^A-Za-z0-9])(?:gate|mutation|mutant|checks?)[^.\n]{0,60}(?:can|must|should)"
+        r"[-_ ](?:fail|be[-_ ]caught|be[-_ ]rejected)|expected\s+to\s+fail|"
+        r"\b(?:can|must|should)[-_ ]fail|expected[-_ ]failure|xfail\(|"
+        r"\bassert\w*[^\n]{0,40}\b(?:gate|mutation)\b[^\n]{0,20}\bfail"
+    ),
 }
 
 DIMS = (
@@ -112,7 +123,12 @@ def score_one(raw):
         "D2": 1 if (th["bit_level"] >= 1 and asserts >= ASSERT_FLOOR) else 0,
         "D3": 1 if (th["address_derive"] >= 1 and asserts >= ASSERT_FLOOR) else 0,
         "D4": 1 if (nth["exit_code_gate"] >= 1 and asserts >= ASSERT_FLOOR) else 0,
-        "D5": 0,
+        # D5 is the one dimension about the metric itself -- does the repository ship
+        # a negative control that requires its gate to fail? It used to be a literal
+        # 0 here, which is not a measurement: the table then said "0 of 41" about a
+        # search nobody had run. Now it reads the `falsification` counter, under the
+        # same assertion floor as every other dimension.
+        "D5": 1 if (th["falsification"] >= 1 and asserts >= ASSERT_FLOOR) else 0,
     }
 
 
@@ -275,13 +291,18 @@ def render_doc(snap):
     best_strict = best if best_strict is None else best_strict
     ours_strict = bracket.get("ours_strict")
     ours_strict = ours if ours_strict is None else ours_strict
-    # 同尺子：竞品侧每维最高只能记 1、D5 一律 0（见 score_one），分表分母是 4；
-    # 本仓库侧每维可记 2。直接拿 10 比 3 会被正确地指责“分母不同”，所以另算一份。
+    # 同尺子：竞品侧每维最高只能记 1（D5 自 2026-12-09 起按反证控制的检索计分，
+    # 不再是写死的 0），本仓库侧每维可记 2。直接拿 10 比 4 会被正确地指责“分母不同”，
+    # 所以另算一份。
     ours_capped = sum(1 for k, _ in DIMS if snap["ours"]["dims"].get(k, 0) >= 1)
     best_capped = max(sum(1 for k, _ in DIMS if r["dims"].get(k, 0) >= 1) for r in repos)
     capped_dims = sum(1 for k, _ in DIMS if max(r["dims"].get(k, 0) for r in repos) >= 1)
     _reach = [k for k, _ in DIMS if max(r["dims"].get(k, 0) for r in repos) >= 1]
     ours_capped_vs = sum(1 for k in _reach if snap["ours"]["dims"].get(k, 0) >= 1)
+    cap_gap = ours_capped - best_capped
+    raw_gap = ours - best
+    floor = ASSERT_FLOOR
+    raw5 = sum(1 for r in repos if (r.get("test_hits") or {}).get("falsification", 0) >= 1)
     body = f"""# 竞品门禁对照：外人能在仓库里复跑什么
 
 审计日期 {snap['audited_at']}。{n} 个 DID 解析/驱动/工具仓库，全部按 **固定 commit** 取 tarball，
@@ -303,15 +324,15 @@ def render_doc(snap):
 {render_table(snap)}
 
 D1 门槛＝测试文件内拒绝类断言 ≥10 次；D2＝位级关键词 ≥1；D3＝地址派生的**宽/严区间**（宽＝`base58|bs58|deriveAddress` 出现在测试里，严＝只认 `deriveAddress|addressFrom|publicKeyToAddress|toChecksumAddress`）；
-D4＝非测试代码里出现失败退出码 ≥1；D5 对 {n} 家一律记 0——"注入假断言要求门失败"这种用例，检索不到就当没有。
+D4＝非测试代码里出现失败退出码 ≥1；D5＝测试文件里出现**反证控制**（`negative control`／`inject(ed) false`／`<gate|mutation|mutant|check> … can|must|should … fail`／`expected to fail`／`xfail(`），并同样要求该仓至少有 {floor} 行断言。
+**D5 此前是一个写死的 0**：不是"检索了没有"，是"根本没检索"，却和测出来的 0 印在同一列、并据此写出"{n} 家里 0 家"。2026-12-09 起 D5 真的去检索：{n} 家里有 {raw5} 家的测试文本出现反证控制，其中 {at_least['D5']} 家同时满足"该仓至少 {floor} 行断言"的门槛，因此得分。这是**源码文本的下界**，不做注入假断言的实际复跑——文本里写着 `expected to fail`，不等于那个门真的被跑过。
 **最好的一家 {best}/10，本仓库 {ours}/10；D3 换成严规则后最好的一家仍是 {best_strict}/10，本仓库 {ours_strict}/10。**
-**同尺子（same-scale）复算，必须先说**：竞品侧每维最高只能记 1、D5 在 `score_one` 里一律记 0，所以它们的分表实际分母是 4；
-本仓库侧每维可记 2。**拿 10 比 3 是两个分母，不能当标题**。压到同一把尺子（每维最多记 1、分母同为 5）：
-**本仓库 {ours_capped}/5，最好的一家 {best_capped}/5**——差距是 2 分，不是 7 分。
+**同尺子（same-scale）复算，必须先说**：竞品侧每维最高只能记 1，本仓库侧每维可记 2（探针 + 可失败的门）。**拿 {ours} 比 {best} 是两个分母，不能当标题**。压到同一把尺子（每维最多记 1、分母同为 5）：
+**本仓库 {ours_capped}/5，最好的一家 {best_capped}/5**——差距是 {cap_gap} 分，不是 {raw_gap} 分。
 再把两家都没拿到分的维度剔掉（本表 {n} 家里只有 {capped_dims} 个维度有任一家拿到分），在剩下的 {capped_dims} 维上：
 **本仓库 {ours_capped_vs}/{capped_dims}，最好的一家 {best_capped}/{capped_dims}，这一档是平手。**
-所以对外能说的只有一句：**同一把尺子上我们 5/5、最好的一家 3/5；剔掉无人得分的维度后是平手**——
-"全面超越"在这张表里不成立，成立的是"在最难的那两维（位级铺扫、门自证）上，{n} 家里 0 家有可复跑的证据"。
+所以对外能说的只有一句：**同一把尺子上我们 {ours_capped}/{len(DIMS)}、最好的一家 {best_capped}/{len(DIMS)}；剔掉无人得分的维度后是 {ours_capped_vs}/{capped_dims} 对 {best_capped}/{capped_dims}**——
+"全面超越"在这张表里不成立。能成立的是：位级铺扫这一维上 {n} 家里 {at_least['D2']} 家有点状证据，且没有一家把它的门做成"不许失败"的自证。
 
 D3 两端都写在这里，是因为单一数字在这一维一定是偏的：宽规则会把 `publicKeyBase58: '...'` 这种字面量当成派生证据，
 严规则又会漏掉"绑了地址但没写 derive 函数"的仓（逐家两列见 `docs/D3-BRACKET.md`）。
@@ -324,7 +345,7 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
    没有二进制报文层的实现，连可翻的对象都没有——RFC-011 在本轮之前没有公开实现（`docs/COMPETITOR-EVIDENCE.md` 的"附：RFC-011"一节有取证）。
 2. **跨层单一退出码：{n} 家里有 {at_least['D4']} 家。** 那 {at_least['D4']} 家记 1 是因为仓内有失败退出码（CLI 行为），
    不是把多层证据收进一个码。
-3. **门自证：{n} 家里有 {at_least['D5']} 家。** 一个没人证伪过的门，通过时说的话只是自我声明。
+3. **门自证：{n} 家里 {at_least['D5']} 家的测试文本里出现反证控制。** 这是文本下界，不等于他们跑过注入假断言；但剩下 {n - at_least['D5']} 家连这个词都没有。
 4. **文档层拒绝断言：{n} 家里有 {at_least['D1']} 家**，其中达到 D1 门槛（≥10 次）的按点状证据记 1；
    本仓库记 2 的依据是 31 个变异体、25 个必拒、silent 必须为空——同分不同质，见第四节。
 
@@ -369,7 +390,7 @@ python tools/competitor_gate_parity.py --json                    # 机读
 快照：`docs/competitor-parity.json`（含每个仓库的 sha、tarball sha256、字节数、原始计数）。
 矩阵图：`docs/COMPETITOR-GATE-PARITY.svg`（由快照生成，字节可复现）。
 看板：`docs/parity-board.html`（单文件、零外链，数据内嵌，**打开即自检**；`node tools/board_check.js` 可在无浏览器环境里跑它自己的脚本验收）。
-敏感性：`docs/PARITY-SENSITIVITY.md`（把 D1 的同行匹配放宽到 ±2 行，看"最好 3/10"会不会翻；`tools/parity_sensitivity.py --check` 离线拦）。
+敏感性：`docs/PARITY-SENSITIVITY.md`（把 D1 的同行匹配放宽到 ±2 行，看"最好 {best}/10"会不会翻；`tools/parity_sensitivity.py --check` 离线拦）。
 证据行：`docs/COMPETITOR-EVIDENCE-LINES.md`（每个 1 分指到 `path:line`）；D3 区间：`docs/D3-BRACKET.md`（宽/严两端都给）。
 实跑：`docs/COMPETITOR-REALRUN.md`（把他们的测试真装真跑，记录退出码/用例数；**不改本表的任何分数**）。
 
@@ -861,7 +882,7 @@ def check(snap):
         fails.append("the empty synthetic repository does not score 0: %d" % fresh["empty"])
     elif fresh["ceiling"] >= 3:
         fails.append("a repository that only stuffs keywords can reach %d/10 - the metric can no "
-                     "longer tell it apart from real point evidence (best real is 3/10)" % fresh["ceiling"])
+                     "longer tell it apart from real point evidence (best real is %d/10)" % fresh["ceiling"])
     best = max(sum(r["dims"].values()) for r in repos) if repos else 0
     if best >= sum(ours["dims"].values()):
         fails.append(f"best competitor {best}/10 is not below this repository's score")

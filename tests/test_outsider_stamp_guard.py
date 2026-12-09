@@ -41,7 +41,7 @@ def _proof(tool, tmp_path, monkeypatch, carries_block, names_receipt):
 def test_the_block_tag_is_the_serialized_attestation(tmp_path, monkeypatch):
     tool = load_tool()
     assert tool.BLOCK_TAG.hex() == "0588960d73d71901"
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
     assert tool.proof_carries_block() == (True, True)
     proof.write_bytes(b"OTS\x00no-block-here")
     assert tool.proof_carries_block() == (False, False)
@@ -56,7 +56,7 @@ def test_a_missing_proof_is_not_a_block(tmp_path, monkeypatch):
 
 def test_stamping_over_a_live_block_is_refused(tmp_path, monkeypatch, capsys):
     tool = load_tool()
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
     before = proof.read_bytes()
     monkeypatch.setattr(tool, "check", lambda **kw: 0)
 
@@ -73,32 +73,42 @@ def test_stamping_over_a_live_block_is_refused(tmp_path, monkeypatch, capsys):
 
 def test_restamp_says_the_block_is_unwanted(tmp_path, monkeypatch):
     tool = load_tool()
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=True)
     monkeypatch.setattr(tool, "check", lambda **kw: 0)
 
     def fake_run(cmd, **kw):
-        proof.write_bytes(b"OTS\x00pending")
+        # A real stamping run writes a proof of the receipt on disk, so the fake
+        # has to as well: a proof that names other bytes is the defect the new
+        # guard in stamp_receipt refuses (measured 2026-12-09).
+        digest = hashlib.sha256(receipt.read_bytes()).digest()
+        proof.write_bytes(b"OTS\x00pending" + digest)
 
         class R:
+            returncode = 0
             stdout = "status=pending_calendar"
             stderr = ""
         return R()
 
     monkeypatch.setattr(tool.subprocess, "run", fake_run)
     assert tool.stamp_receipt(restamp=True) == 0
-    assert proof.read_bytes() == b"OTS\x00pending"
+    assert proof.read_bytes().startswith(b"OTS\x00pending")
 
 
 def test_a_block_about_a_stale_receipt_is_replaced_without_ceremony(tmp_path, monkeypatch):
     """A re-sealed receipt needs a fresh proof; the old block names other bytes."""
     tool = load_tool()
-    _, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=False)
+    receipt, proof = _proof(tool, tmp_path, monkeypatch, carries_block=True, names_receipt=False)
     monkeypatch.setattr(tool, "check", lambda **kw: 0)
 
     def fake_run(cmd, **kw):
-        proof.write_bytes(b"OTS\x00pending")
+        # A real stamping run writes a proof of the receipt on disk, so the fake
+        # has to as well: a proof that names other bytes is the defect the new
+        # guard in stamp_receipt refuses (measured 2026-12-09).
+        digest = hashlib.sha256(receipt.read_bytes()).digest()
+        proof.write_bytes(b"OTS\x00pending" + digest)
 
         class R:
+            returncode = 0
             stdout = "status=pending_calendar"
             stderr = ""
         return R()

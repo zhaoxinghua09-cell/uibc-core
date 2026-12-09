@@ -47,7 +47,7 @@ identifiers:
     value: "swh:1:snp:a901225b50ae3fe84f9f878b8c0d6b0399867e64"
     description: "Software Heritage snapshot SWHID of the archived repository state (main = git revision 402ac6b). Archive request 2482855, save task status succeeded, visit status full, 2026-09-18. Browse: https://archive.softwareheritage.org/browse/snapshot/a901225b50ae3fe84f9f878b8c0d6b0399867e64/"
 license: "Apache-2.0"
-repository-code: "https://github.com/zhaoxinghua09-cell/uibc-core"
+repository-code: "https://github.com/UIBC/uibc-core"
 url: "https://medxpert.cn/uibc/"
 keywords:
   - autonomous agents

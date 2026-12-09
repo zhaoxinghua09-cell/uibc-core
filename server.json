@@ -3,10 +3,10 @@
   "name": "io.github.zhaoxinghua09-cell/uibc-core",
   "description": "UIBC Core: three-valued verdicts and Ed25519 seals for agent lifecycle evidence.",
   "version": "0.5.8",
-  "websiteUrl": "https://github.com/zhaoxinghua09-cell/uibc-core",
+  "websiteUrl": "https://github.com/UIBC/uibc-core",
   "icons": [
     {
-      "src": "https://cdn.jsdelivr.net/gh/zhaoxinghua09-cell/uibc-core@v0.3.3/icon.svg",
+      "src": "https://cdn.jsdelivr.net/gh/UIBC/uibc-core@v0.3.3/icon.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
@@ -15,7 +15,7 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+    "url": "https://github.com/UIBC/uibc-core",
     "source": "github"
   },
   "packages": [

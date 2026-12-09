@@ -113,8 +113,9 @@ class TestEmbeddedVerifier(unittest.TestCase):
         self.assertEqual(out["result"], "INCONCLUSIVE", proc.stdout[-500:])
         self.assertEqual(proc.returncode, 2)
         self.assertTrue(out["checks"])
-        # its vocabulary is deliberately different from S1-S18
-        self.assertEqual(out["check_vocabulary"], "V1-V9")
+        # its vocabulary is deliberately different from S1-S18, and derived from the ids
+        # that answered, so it cannot go stale when a rule is added
+        self.assertRegex(out["check_vocabulary"], r"^V1-V\d+$")
 
 
 if __name__ == "__main__":

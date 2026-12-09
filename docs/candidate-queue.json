@@ -1,0 +1,171 @@
+{
+ "kind": "candidate_queue",
+ "why": "Objects found in space and not yet measured. Without a list, 'we compared against the field' means 'we compared against the names that happened to be written down'.",
+ "ttl_days": 30,
+ "rule": "an entry is either pending or measured; pending carries the date it was found, and a pending entry older than ttl_days fails the check - it has to be measured or dismissed on the record, not parked",
+ "entries": [
+  {
+   "address": "https://github.com/AAH20/GRC_Claw",
+   "packages": [
+    "@grc-claw/ai-supply-chain"
+   ],
+   "found_by": [
+    "model provenance"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/Ayushpund/agentreceipt",
+   "packages": [
+    "@agent-receipt/cli"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/CloudCorpRecords/receiptchain",
+   "packages": [
+    "@reneturcios/receiptchain"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/VeriDID/credo-ts-internal",
+   "packages": [
+    "@veridid/poe"
+   ],
+   "found_by": [
+    "proof of execution"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/aptos-labs/aptos-inference-sdk-ts",
+   "packages": [
+    "@aptos-labs/inference-sdk",
+    "@aptos-labs/inference-verifier"
+   ],
+   "found_by": [
+    "inference attestation"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/getstub/recipes",
+   "packages": [
+    "@getstub/mcp-check"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/holistis/agent-receipt-verify",
+   "packages": [
+    "agent-receipt-verify"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/lkopietz3-byte/agent-receipt-kit",
+   "packages": [
+    "agent-receipt-kit"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/nutstrut/sar-envelope",
+   "packages": [
+    "sar-envelope"
+   ],
+   "found_by": [
+    "attestation receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/openwallet-foundation/credo-ts",
+   "packages": [
+    "@ajna-inc/poe"
+   ],
+   "found_by": [
+    "proof of execution"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://github.com/xmandate-ai/sar-sdk",
+   "packages": [
+    "sar-sdk"
+   ],
+   "found_by": [
+    "attestation receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  },
+  {
+   "address": "https://gitlab.com/rambozambodotdev/aer1",
+   "packages": [
+    "aer-1"
+   ],
+   "found_by": [
+    "agent receipt"
+   ],
+   "first_seen": "2026-12-02",
+   "status": "measured",
+   "why_pending": "found by the registry scan; not cloneable into the axis snapshot yet",
+   "measured_in": "docs/repro-axis-snapshot.json @ 2026-12-02T13:55:32Z"
+  }
+ ],
+ "counts": {
+  "in_space_objects": 12,
+  "pending": 0,
+  "measured": 12
+ },
+ "limit": "Found by five npm queries on one day. Being on this list is not a claim that the object is good or that it is comparable - it means nobody has measured it and that is now recorded instead of forgotten."
+}

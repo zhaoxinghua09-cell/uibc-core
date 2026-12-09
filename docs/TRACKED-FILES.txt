@@ -1113,6 +1113,7 @@ docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
 docs/AUTHORITY-QUORUM.md
+docs/AXIS-BOARD.md
 docs/BACKUP-RESTORE.md
 docs/BASIS-REGISTRY-RECONCILE.md
 docs/BID-BINARY-LAYOUT.svg
@@ -1200,6 +1201,7 @@ docs/ENDPOINT-CENSUS-BOARD.html
 docs/ENDPOINT-CENSUS.json
 docs/ENDPOINT-CENSUS.md
 docs/EQMS-SAMPLE.md
+docs/ERRATA.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
 docs/EXIT-CODES.md
@@ -1223,6 +1225,7 @@ docs/ID-SPACES.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
 docs/IMPLEMENTATION-STATUS.md
+docs/INDEPENDENT-GRADE.md
 docs/INTEROP-MATRIX.md
 docs/INTEROP-REQUEST.md
 docs/INTEROP-ZAMBO.md
@@ -1329,6 +1332,8 @@ docs/SETTLEMENT-BOUNDARY.md
 docs/SINGLE-CASE-REPEAT.md
 docs/SKIPPED-LIST-RECONCILE.md
 docs/SKIPPED.md
+docs/SNAPSHOT-DELTA.md
+docs/SNAPSHOT-DIFF.md
 docs/SOURCE-CHECK-TITLE-RECONCILE.md
 docs/SPEC-MUST-INDEX.md
 docs/SPEC-PROPOSAL-v0.1.md
@@ -1377,6 +1382,7 @@ docs/anchors/ROOT-28a23ff.txt
 docs/anchors/ROOT-28a23ff.txt.ots
 docs/api-scope.md
 docs/appeals/README.md
+docs/archive/candidate-score-useorgx-20261202.json
 docs/assurance/ADMISSION.md
 docs/assurance/CONFORMANCE-CLARIFICATIONS.md
 docs/assurance/CONVENTION-CROSSWALK.md
@@ -1387,7 +1393,9 @@ docs/assurance/far-profile.json
 docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
-docs/candidate-score-useorgx.json
+docs/candidate-dispositions-20261202.json
+docs/candidate-queue.json
+docs/candidate-scan-20261202.json
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md
@@ -1443,18 +1451,33 @@ docs/gateway-conformance-0174.html
 docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
+docs/independent-grade.json
 docs/mutant-corpus.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots
 docs/parity-board.html
 docs/parity-d3-bracket.json
 docs/parity-sensitivity.json
+docs/platform-suite-readings.json
 docs/prepush-sdist-report.json
 docs/pypi-0.3.0-release.md
 docs/refs-report.json
+docs/repro-axis-snapshot-20261202T0253Z.json
+docs/repro-axis-snapshot-20261202T0743Z.json
+docs/repro-axis-snapshot-20261202T0808Z.json
+docs/repro-axis-snapshot-20261202T0825Z.json
+docs/repro-axis-snapshot-20261202T1028Z.json
+docs/repro-axis-snapshot-20261202T1355Z.json
 docs/repro-axis-snapshot.json
+docs/rulers/repro_axis-aac8881bf120.py
+docs/rulers/repro_axis-c7bb17e3c4dd.py
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
+docs/self-remeasure-20261202.json
+docs/snapshot-delta-20261202-r79.json
+docs/snapshot-delta-20261202-r85.json
+docs/snapshot-delta-20261202-r88.json
+docs/snapshot-delta-20261202.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt
@@ -2121,6 +2144,7 @@ tests/test_branch_policy.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
+tests/test_candidate_scan.py
 tests/test_candidate_score.py
 tests/test_capabilities.py
 tests/test_case_description_reconcile.py
@@ -2219,6 +2243,7 @@ tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
 tests/test_endpoint_census.py
+tests/test_errata.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
 tests/test_example_is_reproducible.py
@@ -2255,6 +2280,7 @@ tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
 tests/test_identity_in_lifecycle.py
+tests/test_independent_grading.py
 tests/test_independent_value_level.py
 tests/test_index_digest_scope.py
 tests/test_interop_dsse_external.py
@@ -2324,6 +2350,7 @@ tests/test_parity_sensitivity.py
 tests/test_parity_table.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
+tests/test_platform_suite_readings.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
@@ -2336,6 +2363,7 @@ tests/test_publisher_attestation.py
 tests/test_quickstart.py
 tests/test_rate_limit.py
 tests/test_reach_ladder_svg.py
+tests/test_reachability_class.py
 tests/test_readme_crosswalk_counts.py
 tests/test_readme_version_claim.py
 tests/test_readout.py
@@ -2351,6 +2379,7 @@ tests/test_refusal_reason_corpus.py
 tests/test_refused_flag_reconcile.py
 tests/test_register_row.py
 tests/test_registry_census.py
+tests/test_registry_promotion.py
 tests/test_registry_server.py
 tests/test_release_bytes_are_per_tag.py
 tests/test_release_chain_is_wired.py
@@ -2377,6 +2406,7 @@ tests/test_revocation_reasons.py
 tests/test_robustness.py
 tests/test_row_note_reconcile.py
 tests/test_row_ok_reconcile.py
+tests/test_ruler_archive.py
 tests/test_run_all_evidence.py
 tests/test_run_registry.py
 tests/test_run_script_preflight.py
@@ -2393,6 +2423,7 @@ tests/test_settlement_boundary.py
 tests/test_single_case_repeat.py
 tests/test_skipped_list_reconcile.py
 tests/test_sm2.py
+tests/test_snapshot_delta.py
 tests/test_source_check_title_reconcile.py
 tests/test_sources.py
 tests/test_standards_report.py
@@ -2579,6 +2610,7 @@ tools/build_thesis_tables.py
 tools/build_translog_explorer.py
 tools/build_upstream_ledger.py
 tools/build_zipapp.py
+tools/candidate_scan.py
 tools/capabilities_check.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
@@ -2679,6 +2711,7 @@ tools/gen-sbom.py
 tools/gen_must_index.py
 tools/gh_api.py
 tools/guardrail_shim.py
+tools/independent_grading.py
 tools/interop/README.md
 tools/interop/dsse_external_check.py
 tools/interop/intoto_receipt.py
@@ -2794,6 +2827,7 @@ tools/refs_check.py
 tools/registry_census.py
 tools/release_lab_bundle.py
 tools/release_status.py
+tools/render_axis_board.py
 tools/render_bid_binary_layout.py
 tools/render_endpoint_census.py
 tools/render_outsider_board.py
@@ -2823,6 +2857,7 @@ tools/score_candidate.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py
+tools/snapshot_diff.py
 tools/standards_report.py
 tools/state_collapse.py
 tools/status_page.py

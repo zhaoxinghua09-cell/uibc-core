@@ -1,17 +1,17 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-09T02:10:45Z",
- "tree_sha256": "71636e94aff1946699b5069cb54dfa6b0ffb83dfa86cdf539994177351f69618",
- "files_hashed": 3002,
- "content_sha256": "d0d7e9fb9518f9f59786c84279204f71e2cca9c3820a3e29bfade343af1d40b1",
- "content_files": 3002,
- "content_lf_sha256": "41c071cf82b348f03f83ad28a92b26f5dcabd20d1b522d78c873a3e3b190f9f6",
+ "generated_at": "2026-12-09T02:35:35Z",
+ "tree_sha256": "75c1fdc7a45590ff4e9f0ba941eb65a5bedd66ae4d036b9838e7da608f8936e9",
+ "files_hashed": 3037,
+ "content_sha256": "fe045775f389dc7b270dff090a6a06eb81092c95e0a8d7171397a674002e3825",
+ "content_files": 3037,
+ "content_lf_sha256": "30d9844902a88059ebd1a1785674af04d30a4b19ba202b10212b2a04d73c0d27",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "b5f3182092e127057b0c67d9330079d0c3bba3ffd8f17f56945221ff2f156c21",
-  "entries": 3002
+  "sha256": "3194ba327ded6b7376ca4466da1a010adee3ca07a10760140b6a4e67bbe6a6c6",
+  "entries": 3037
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -124,9 +124,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 3.8,
+   "seconds": 1.5,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.54s"
+   "tail": "41 passed in 1.20s"
   }
  ],
  "ok": true

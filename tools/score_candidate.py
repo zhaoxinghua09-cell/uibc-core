@@ -30,7 +30,32 @@ TARGETS = [
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "docs" / "candidate-score-useorgx.json"))
+    ap.add_argument("--name", help="score one object instead of the two candidates")
+    ap.add_argument("--url", help="with --name: the repository to score")
+    ap.add_argument("--ref", default="main", help="with --name: the commit or branch to pin")
+    ap.add_argument("--scope", default=None, help="with --name: why this row is outside the snapshot")
     a = ap.parse_args()
+
+    if a.name:
+        if not a.url:
+            ap.error("--name needs --url")
+        tmp = Path(tempfile.mkdtemp(prefix="cand-"))
+        row = ra.measure(a.url, a.ref, tmp / "one")
+        row = {"name": a.name, **row}
+        doc = {
+            "kind": "candidate-score",
+            "date": ra.run_date(),
+            "scope": a.scope or "score of one object, taken outside the snapshot pipeline",
+            "rule": json.loads((ROOT / "docs" / "axis-rule-v1.json").read_text(encoding="utf-8"))["scoring"],
+            "tool": {"path": "tools/repro_axis.py", "sha256": ra.tool_digest()},
+            "rows": [row],
+            "limit": "a row measured alone cannot be compared with a snapshot taken at another date "
+                     "unless the ruler and the rule are the same; they are recorded here for that reason",
+        }
+        Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{row.get('status')} score={row.get('score')}  {a.name}")
+        print(f"written: {a.out}")
+        return 0
 
     tmp = Path(tempfile.mkdtemp(prefix="cand-"))
     rows = []

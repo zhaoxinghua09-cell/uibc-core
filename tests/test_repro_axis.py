@@ -43,8 +43,11 @@ def test_no_literal_date_is_left_in_the_source():
 
 def test_every_public_row_carries_an_address():
     mod = _load()
+    # Round 85: one object lives on GitLab. The invariant is "an https address with
+    # host/owner/repo", not "a GitHub address" - a list that can only hold one host is a search
+    # surface pretending to be the field (E11 again, one layer down).
     for name, url, ref in mod.REPOS:
-        assert url.startswith("https://github.com/"), (name, url)
+        assert url.startswith(("https://github.com/", "https://gitlab.com/")), (name, url)
         assert url.rstrip("/").count("/") == 4, (name, url)
 
 

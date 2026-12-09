@@ -47,6 +47,6 @@
 | 200 | 1069 | `blockchain-lab-um/masca` | `fcfb07c9dd09` | — | — |
 | 200 | 1078 | `web3id/web3id` | `0f6f7bb0eb25` | — | — |
 | 200 | 1161 | `walt-id/waltid-identity` | `5bf2ca51be1f` | — | — |
-| 301 | 535 | `zhaoxinghua09-cell/uibc-core` | `ccbb5813bd10` | https://github.com/UIBC/uibc-core/tree/6ab713305a15927664b342006df05c54afb16237 | `UIBC/uibc-core` 200 |
+| 301 | 535 | `zhaoxinghua09-cell/uibc-core` | `ccbb5813bd10` | https://github.com/UIBC/uibc-core/tree/3d26629eff7eec464c3528b378b0a654584c5feb | `UIBC/uibc-core` 200 |
 
 复跑：`python tools/refs_check.py --run`（联网）；`--check` 离线比对快照与报告。

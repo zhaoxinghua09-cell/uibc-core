@@ -445,17 +445,17 @@
   },
   {
    "repo": "zhaoxinghua09-cell/uibc-core",
-   "sha": "6ab713305a15927664b342006df05c54afb16237",
-   "url": "https://github.com/zhaoxinghua09-cell/uibc-core/tree/6ab713305a15927664b342006df05c54afb16237",
+   "sha": "3d26629eff7eec464c3528b378b0a654584c5feb",
+   "url": "https://github.com/zhaoxinghua09-cell/uibc-core/tree/3d26629eff7eec464c3528b378b0a654584c5feb",
    "status": 301,
-   "final_url": "https://github.com/UIBC/uibc-core/tree/6ab713305a15927664b342006df05c54afb16237",
+   "final_url": "https://github.com/UIBC/uibc-core/tree/3d26629eff7eec464c3528b378b0a654584c5feb",
    "elapsed_ms": 535,
    "error": "",
    "followed": {
     "repo_now": "UIBC/uibc-core",
-    "url": "https://github.com/UIBC/uibc-core/tree/6ab713305a15927664b342006df05c54afb16237",
+    "url": "https://github.com/UIBC/uibc-core/tree/3d26629eff7eec464c3528b378b0a654584c5feb",
     "status": 200,
-    "final_url": "https://github.com/UIBC/uibc-core/tree/6ab713305a15927664b342006df05c54afb16237",
+    "final_url": "https://github.com/UIBC/uibc-core/tree/3d26629eff7eec464c3528b378b0a654584c5feb",
     "elapsed_ms": 1130,
     "error": ""
    }

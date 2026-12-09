@@ -105,6 +105,15 @@ include GOVERNANCE.md ROLES.md SUCCESSION.md INDEPENDENCE.md sbom.spdx.json
 # failure class as every pass above, this time inside the adoption page.
 include QUICKSTART.md verify.html
 
+# Fourteenth pass, 2026-12-09. governance/failure-modes.json cites the documents
+# that back each failure mode, and tests/test_failure_register.py checks every
+# cited path exists -- in the sdist too, where the register was the only file that
+# travelled. SECURITY.md, VERSIONING.md and AGENTS.md were cited and not included,
+# so the shipped test read the project's own register as a list of broken links.
+# Same failure class as all thirteen passes above, this time one layer above the
+# ledger: a failure register whose evidence is not in the archive is a form.
+include SECURITY.md VERSIONING.md AGENTS.md
+
 # Built output and byte-code never belong in a source distribution.
 prune tools/out
 prune build

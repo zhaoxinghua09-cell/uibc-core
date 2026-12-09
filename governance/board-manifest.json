@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "audited_at": "2026-12-09",
+  "note": "Every board this repository publishes, with the seven things the fifteenth order says a ranking must disclose: dimensions, weights, test version, scoring rule, data source, scope and the change history. funding and maintainers are here as well because a rule sheet that cannot say who paid for it and who grades it is not a rule sheet.",
+  "boards": [
+    {
+      "id": "competitor-parity",
+      "title": "What an outsider can re-run in 41 other DID repositories",
+      "test_version": "competitor-parity-v1, snapshot 2026-12-09, 41 repositories at pinned commits",
+      "dimensions": [
+        { "name": "D1 rejected document shapes", "weight": 0.2, "rule": "0 no evidence in the repository text, 1 assertions, 2 an enumerated sweep plus a gate" },
+        { "name": "D2 bit-flip classification", "weight": 0.2, "rule": "same three-level scale" },
+        { "name": "D3 address binding recomputed under mutation", "weight": 0.2, "rule": "same three-level scale" },
+        { "name": "D4 one exit code across layers", "weight": 0.2, "rule": "same three-level scale" },
+        { "name": "D5 the gate proven able to fail", "weight": 0.2, "rule": "same three-level scale" }
+      ],
+      "scoring_rule": "sum of five dimensions, 0 to 10; keyword counts are a lower bound on a competitor's capability, not proof of absence",
+      "data_source": "each repository's own tarball at a pinned commit, downloaded and counted by tools/competitor_gate_parity.py",
+      "scope": "DID and credential repositories on GitHub with a public specification; not a statement about product quality, adoption or security",
+      "history": [
+        { "version": "v1", "date": "2026-12-09", "reason": "first published rules; D5 was previously written down as a constant and is now measured", "kind": "rule" }
+      ],
+      "funding": "none",
+      "maintainers": ["audit-20261208"]
+    },
+    {
+      "id": "resilience-comparison",
+      "title": "Six resilience signals an outsider can point at a file for",
+      "test_version": "resilience-compare-v1, snapshot 2026-12-09",
+      "dimensions": [
+        { "name": "R1 security disclosure file", "weight": 0.1666667, "rule": "a file exists and names a reporting channel" },
+        { "name": "R2 incident write-up", "weight": 0.1666667, "rule": "a post-incident document exists" },
+        { "name": "R3 fail-closed wording", "weight": 0.1666667, "rule": "the repository text states a refusal rather than a warning" },
+        { "name": "R4 refusal assertions", "weight": 0.1666667, "rule": "at least five assertion lines that expect a refusal" },
+        { "name": "R5 fault injection", "weight": 0.1666667, "rule": "a harness that breaks something on purpose" },
+        { "name": "R6 multi-runtime CI", "weight": 0.1666667, "rule": "CI runs more than one runtime version" }
+      ],
+      "scoring_rule": "one signal per dimension, maximum 6; a missing keyword is a lower bound, never proof of absence",
+      "data_source": "each repository's own tarball at a pinned commit, read by tools/resilience_compare.py",
+      "scope": "the same 41 repositories as the parity board; 39 resolved, 2 excluded as truncated and not counted",
+      "history": [
+        { "version": "v1", "date": "2026-12-09", "reason": "first published rules", "kind": "rule" },
+        { "version": "v1.1", "date": "2026-12-09", "reason": "R6 initially read 0/39 because the tarball wraps the tree in <repo>-<sha>/; corrected to 6/39", "kind": "correction" }
+      ],
+      "funding": "none",
+      "maintainers": ["audit-20261208"]
+    },
+    {
+      "id": "performance-gate",
+      "title": "Latency and throughput against a pinned baseline",
+      "test_version": "perf-bench-v1, fingerprint-pinned, measured 2026-12-09",
+      "dimensions": [
+        { "name": "p95 latency against baseline", "weight": 1.0, "rule": "regression if p95 exceeds 2.0x the baseline on a matching fingerprint" }
+      ],
+      "scoring_rule": "not a ranking and not a score: a pass/fail gate that refuses to compare across fingerprints",
+      "data_source": "three repeats per scale on one machine, median reported with spread",
+      "scope": "uibc_core.verify on the conformance case set; ORB, AITB, LGD-Eval and UIBC-Bench are not measured and are not written as zero",
+      "history": [
+        { "version": "v1", "date": "2026-12-09", "reason": "first published gate", "kind": "rule" }
+      ],
+      "funding": "none",
+      "maintainers": ["audit-20261208"]
+    }
+  ]
+}

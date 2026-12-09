@@ -1,0 +1,281 @@
+{
+  "audited_at": "2026-12-09",
+  "boards": [
+    {
+      "id": "competitor-parity",
+      "title": "What an outsider can re-run in 41 other DID repositories",
+      "test_version": "competitor-parity-v1, snapshot 2026-12-09, 41 repositories at pinned commits",
+      "dimensions": [
+        {
+          "name": "D1 rejected document shapes",
+          "weight": 0.2,
+          "rule": "0 no evidence in the repository text, 1 assertions, 2 an enumerated sweep plus a gate"
+        },
+        {
+          "name": "D2 bit-flip classification",
+          "weight": 0.2,
+          "rule": "same three-level scale"
+        },
+        {
+          "name": "D3 address binding recomputed under mutation",
+          "weight": 0.2,
+          "rule": "same three-level scale"
+        },
+        {
+          "name": "D4 one exit code across layers",
+          "weight": 0.2,
+          "rule": "same three-level scale"
+        },
+        {
+          "name": "D5 the gate proven able to fail",
+          "weight": 0.2,
+          "rule": "same three-level scale"
+        }
+      ],
+      "scoring_rule": "sum of five dimensions, 0 to 10; keyword counts are a lower bound on a competitor's capability, not proof of absence",
+      "data_source": "each repository's own tarball at a pinned commit, downloaded and counted by tools/competitor_gate_parity.py",
+      "scope": "DID and credential repositories on GitHub with a public specification; not a statement about product quality, adoption or security",
+      "history": [
+        {
+          "version": "v1",
+          "date": "2026-12-09",
+          "reason": "first published rules; D5 was previously written down as a constant and is now measured",
+          "kind": "rule"
+        }
+      ],
+      "funding": "none",
+      "maintainers": [
+        "audit-20261208"
+      ]
+    },
+    {
+      "id": "resilience-comparison",
+      "title": "Six resilience signals an outsider can point at a file for",
+      "test_version": "resilience-compare-v1, snapshot 2026-12-09",
+      "dimensions": [
+        {
+          "name": "R1 security disclosure file",
+          "weight": 0.1666667,
+          "rule": "a file exists and names a reporting channel"
+        },
+        {
+          "name": "R2 incident write-up",
+          "weight": 0.1666667,
+          "rule": "a post-incident document exists"
+        },
+        {
+          "name": "R3 fail-closed wording",
+          "weight": 0.1666667,
+          "rule": "the repository text states a refusal rather than a warning"
+        },
+        {
+          "name": "R4 refusal assertions",
+          "weight": 0.1666667,
+          "rule": "at least five assertion lines that expect a refusal"
+        },
+        {
+          "name": "R5 fault injection",
+          "weight": 0.1666667,
+          "rule": "a harness that breaks something on purpose"
+        },
+        {
+          "name": "R6 multi-runtime CI",
+          "weight": 0.1666667,
+          "rule": "CI runs more than one runtime version"
+        }
+      ],
+      "scoring_rule": "one signal per dimension, maximum 6; a missing keyword is a lower bound, never proof of absence",
+      "data_source": "each repository's own tarball at a pinned commit, read by tools/resilience_compare.py",
+      "scope": "the same 41 repositories as the parity board; 39 resolved, 2 excluded as truncated and not counted",
+      "history": [
+        {
+          "version": "v1",
+          "date": "2026-12-09",
+          "reason": "first published rules",
+          "kind": "rule"
+        },
+        {
+          "version": "v1.1",
+          "date": "2026-12-09",
+          "reason": "R6 initially read 0/39 because the tarball wraps the tree in <repo>-<sha>/; corrected to 6/39",
+          "kind": "correction"
+        }
+      ],
+      "funding": "none",
+      "maintainers": [
+        "audit-20261208"
+      ]
+    },
+    {
+      "id": "performance-gate",
+      "title": "Latency and throughput against a pinned baseline",
+      "test_version": "perf-bench-v1, fingerprint-pinned, measured 2026-12-09",
+      "dimensions": [
+        {
+          "name": "p95 latency against baseline",
+          "weight": 1.0,
+          "rule": "regression if p95 exceeds 2.0x the baseline on a matching fingerprint"
+        }
+      ],
+      "scoring_rule": "not a ranking and not a score: a pass/fail gate that refuses to compare across fingerprints",
+      "data_source": "three repeats per scale on one machine, median reported with spread",
+      "scope": "uibc_core.verify on the conformance case set; ORB, AITB, LGD-Eval and UIBC-Bench are not measured and are not written as zero",
+      "history": [
+        {
+          "version": "v1",
+          "date": "2026-12-09",
+          "reason": "first published gate",
+          "kind": "rule"
+        }
+      ],
+      "funding": "none",
+      "maintainers": [
+        "audit-20261208"
+      ]
+    }
+  ],
+  "rule_gaps": [],
+  "conflict_gaps": [],
+  "conflict_findings": [
+    "audit-20261208 evaluates a board they own (competitor-parity, performance-gate, resilience-comparison) with no independent review"
+  ],
+  "dispute_gaps": [],
+  "dispute_findings": [],
+  "disputes": {
+    "version": 1,
+    "audited_at": "2026-12-09",
+    "note": "An empty list here is not a good sign, it is an empty sign. Zero disputes can mean the mechanism works, or that nobody outside has tried it, or that raising one is too much trouble. The credibility metrics therefore report the dispute completion rate as UNDEFINED while this list is empty, and never as 100 percent.",
+    "disputes": []
+  },
+  "conflicts": {
+    "version": 1,
+    "audited_at": "2026-12-09",
+    "note": "Who grades what, what they own, and whether anyone independent has looked. A conflict that is written down is manageable; a conflict that is not is the whole problem. `independent_review: ABSENT` is a reported finding, not a failure to hide: it means every number on these boards was produced by the person who maintains the code being measured.",
+    "maintainers": [
+      {
+        "name": "audit-20261208",
+        "role": "maintainer of this repository and author of every measurement board",
+        "owns": [
+          "competitor-parity",
+          "resilience-comparison",
+          "performance-gate"
+        ],
+        "evaluates": [
+          "competitor-parity",
+          "resilience-comparison",
+          "performance-gate"
+        ],
+        "disclosures": [
+          "maintains the repository that is measured as 'ours' on the parity and resilience boards",
+          "no external funding; no sponsor, no client, no paid engagement behind any board",
+          "no commercial relationship with any of the 41 audited projects and no contribution to them",
+          "the two excluded repositories were excluded for truncated archives, a reason that can be re-checked by anyone"
+        ],
+        "independent_review": "ABSENT"
+      }
+    ],
+    "reviewers": [
+      {
+        "name": "audit-20261208",
+        "note": "the same person; listed so the dispute checker can prove it is not pretending otherwise"
+      }
+    ]
+  },
+  "errata": {
+    "version": 1,
+    "audited_at": "2026-12-09",
+    "note": "Corrected results, kept rather than deleted. A board that has never corrected anything has probably never checked anything. Each entry names what was claimed, what was measured after the fix, and where the correction is visible.",
+    "errata": [
+      {
+        "id": "E-001",
+        "date": "2026-12-09",
+        "claimed": "none of the 41 competitors gates failure severity as an executable check",
+        "problem": "no evidence pointer existed for the claim",
+        "corrected": true,
+        "correction": "withdrawn from the pull request description and from the audit package; replaced by the resilience board, which measures six signals that do have file pointers",
+        "where": "PR #824, audit note 34 section 5"
+      },
+      {
+        "id": "E-002",
+        "date": "2026-12-09",
+        "claimed": "R6 multi-runtime CI: 0 of 39 repositories",
+        "problem": "GitHub tarballs wrap the tree in <repo>-<sha>/, so the path filter matched nothing",
+        "corrected": true,
+        "correction": "6 of 39 after stripping the wrapper directory; the wrong number was published for part of one session",
+        "where": "docs/resilience-comparison.json history v1.1"
+      },
+      {
+        "id": "E-003",
+        "date": "2026-12-09",
+        "claimed": "38 shipped files contain personal data",
+        "problem": "digest substrings read as phone numbers, object identifiers read as IPv4 addresses, reserved domains counted as real",
+        "corrected": true,
+        "correction": "0 unresolved after the scanner separated placeholder, declared and unresolved values",
+        "where": "PR #831, docs/PRIVACY.md"
+      }
+    ]
+  },
+  "neutrality": [
+    {
+      "id": "N1",
+      "claim": "no AI or cloud vendor SDK is a required dependency, so evaluation does not depend on one vendor",
+      "expected": "0 required vendor dependencies",
+      "observed": "0 required, 1 in optional extras",
+      "status": "PASS",
+      "note": "extras: langchain-core>=0.3"
+    },
+    {
+      "id": "N2",
+      "claim": "the verification path does not reach a module that imports a network client",
+      "expected": "0 network modules reachable from verify",
+      "observed": "0 reachable (none)",
+      "status": "PASS",
+      "note": "static import graph from uibc_core.verify"
+    },
+    {
+      "id": "N3",
+      "claim": "verification completes with sockets disabled",
+      "expected": "verdict=PASS",
+      "observed": "verdict=PASS",
+      "status": "PASS",
+      "note": "examples/sample-package"
+    },
+    {
+      "id": "N4",
+      "claim": "verification completes with DNS disabled, so no identity provider is required",
+      "expected": "verdict=PASS",
+      "observed": "verdict=PASS",
+      "status": "PASS",
+      "note": "socket.getaddrinfo replaced by a raise"
+    },
+    {
+      "id": "N5",
+      "claim": "the specification is implemented outside Python, so a non-Python implementation can be evaluated",
+      "expected": "at least one second implementation present",
+      "observed": "2 second implementations present, node v22.23.2",
+      "status": "PASS",
+      "note": "verify-node, independent_verifier"
+    }
+  ],
+  "evidence": {
+    "parity_rows": 41,
+    "resilience_rows": 41,
+    "duplicate_commits": [],
+    "duplicate_tarballs": [],
+    "duplicate_resilience_commits": [],
+    "mixed_version_boards": [],
+    "audit_dates": [
+      "2026-11-26",
+      "2026-12-09"
+    ]
+  },
+  "credibility": {
+    "dispute_completion": "UNDEFINED (no disputes raised)",
+    "rule_public_degree": "18/18",
+    "independent_evaluation_coverage": "0/1 maintainers",
+    "conflict_disclosure_rate": "1/1",
+    "reproducible_result_ratio": "41 parity rows pinned to a commit digest, 41 resilience rows likewise",
+    "corrected_errors": 3,
+    "external_satisfaction": "UNKNOWN (no survey, no way to fake one)"
+  }
+}

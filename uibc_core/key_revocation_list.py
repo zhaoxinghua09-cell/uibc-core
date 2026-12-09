@@ -397,13 +397,30 @@ def iter_cases(corpus: str):
 
 
 def judge_corpus(corpus: str) -> dict:
-    """Judge every member of a corpus against its own answer key."""
+    """Judge every member of a corpus against its own answer key.
+
+    A member whose case file cannot be read is a record with an `error`, not an
+    exception that ends the run: one missing `case.json` used to abort the whole
+    corpus with a traceback.
+    """
     records = []
     conforming = 0
     for vector, case_path in iter_cases(corpus):
         expected = vector.get("expected") or {}
-        got = judge_case_or_refusal(case_path)
         fields = ("decision", "reason")
+        try:
+            got = judge_case_or_refusal(case_path)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            records.append({
+                "id": vector.get("id"),
+                "got": {"decision": None, "reason": None, "error": str(exc)},
+                "expected": {f: expected.get(f) for f in fields},
+                "retained": False,
+                "conforms": False,
+                "mismatched": list(fields),
+                "unjudged": True,
+            })
+            continue
         mismatched = [f for f in fields if got.get(f) != expected.get(f)]
         facts_ok = True
         if vector.get("retained") is not None:
@@ -422,5 +439,11 @@ def judge_corpus(corpus: str) -> dict:
             "retained": facts_ok,
             "conforms": ok,
             "mismatched": mismatched,
+            "unjudged": False,
         })
-    return {"members": len(records), "conforming": conforming, "records": records}
+    return {
+        "members": len(records),
+        "conforming": conforming,
+        "unjudged": sum(1 for r in records if r.get("unjudged")),
+        "records": records,
+    }

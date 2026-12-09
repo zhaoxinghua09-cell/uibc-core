@@ -11,12 +11,14 @@ That rule is worth nothing unless something exercises it. This matrix runs a
 real command for each code the local toolchain can reach, and compares the
 number it got against the number the document promises.
 
-All three programs that speak this contract are in here, because any of them is
+All five programs that speak this contract are in here, because any of them is
 something a stranger might wire into a gate:
 
   * the Python CLI (`uibc verify`)
   * the JavaScript verifier (`tools/verify-js/verify.mjs`)
   * the Rekor inclusion verifier (`tools/verify_rekor_inclusion.py`)
+  * the MCP authorization corpus judge (`uibc verify-mcp-authz --dir`)
+  * the revocation list corpus judge (`uibc verify-revocation-list --dir`)
 
 Until this file existed, the second one printed `"result": "FAIL"` for a
 tampered package and exited **0**. A pipeline that keys on the exit code -- which
@@ -103,6 +105,11 @@ def main(argv):
         rows.append((3, "py", "path does not exist (a harness still gets a line)",
                      py_cli("verify", os.path.join(parent, "no-such-dir"))))
         rows.append((2, "py", "usage error (unknown subcommand)", py_cli("no-such-verb")))
+        # The third reachable code, and the one that was wrong until 2026-12-09:
+        # the shipped clean fixture has nothing failing and no seal, so the
+        # report says INCONCLUSIVE and the CLI used to exit 1 - "failed" - for it.
+        rows.append((3, "py", "sound package, seal absent (was: exit 1)",
+                     py_cli("verify", os.path.join("fixtures", "clean.uibc"))))
 
         # The third program. Its own docstring promises 2 for "the entry could
         # not be read", and it keeps that: the argument here is an input file to
@@ -121,6 +128,73 @@ def main(argv):
         rows.append((2, "rekor", "usage error (--consistency without --from)",
                      run([sys.executable, os.path.join("tools", "verify_rekor_inclusion.py"),
                           "--consistency"])))
+
+        # The fourth program. Both rows below were measured before this row
+        # existed: a corpus whose member file is missing printed "1/1 conform"
+        # and exited 0, while its own report line for that member said 3.
+        obs = {"schema": "mcp-authz-observation/v1"}
+        corpus = os.path.join(tmp, "corpus-unreadable")
+        os.makedirs(corpus, exist_ok=True)
+        with open(os.path.join(corpus, "readable.json"), "w", encoding="utf-8") as fh:
+            json.dump(obs, fh)
+        with open(os.path.join(corpus, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "readable", "file": "readable.json",
+                 "expected": {"verdict": "invalid", "codes": ["config-resource-url-missing"]}},
+                {"id": "ghost", "file": "ghost.json", "expected": {"verdict": "valid", "codes": []}},
+            ]}, fh)
+        rows.append((3, "authz", "a member could not be read (was: exit 0)",
+                     py_cli("verify-mcp-authz", "--dir", corpus)))
+
+        disagree = os.path.join(tmp, "corpus-disagree")
+        os.makedirs(disagree, exist_ok=True)
+        with open(os.path.join(disagree, "member.json"), "w", encoding="utf-8") as fh:
+            json.dump(obs, fh)
+        with open(os.path.join(disagree, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "member", "file": "member.json",
+                 "expected": {"verdict": "valid", "codes": []}},
+            ]}, fh)
+        rows.append((1, "authz", "a judged member disagrees with the answer key",
+                     py_cli("verify-mcp-authz", "--dir", disagree)))
+
+        # The fifth and sixth rows are the same question asked of the revocation
+        # list corpus judge: a member whose `roots.json` is not there used to
+        # raise out of `judge_corpus`, so the CLI printed a traceback and exited
+        # 1 for a corpus nobody had judged.
+        state = {"head": "", "issuedAt": "", "listId": "",
+                 "revoked": {"agent": [], "build": [], "grant": [], "key": [],
+                             "permit": [], "sponsor": [], "stream": []},
+                 "roots": ["AA"], "seq": 0}
+        conforms = {"decision": "accept", "index": None, "reason": "in_force",
+                    "listDigests": [], "state": state}
+        rl_corpus = os.path.join(tmp, "rl-corpus")
+        os.makedirs(os.path.join(rl_corpus, "cases", "good"), exist_ok=True)
+        with open(os.path.join(rl_corpus, "cases", "good", "roots.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"roots": ["AA"]}, fh)
+        with open(os.path.join(rl_corpus, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "good", "path": os.path.join("cases", "good"), "lists": [],
+                 "expected": conforms},
+                {"id": "ghost", "path": os.path.join("cases", "ghost"), "lists": [],
+                 "expected": conforms},
+            ]}, fh)
+        rows.append((3, "rl", "a member's roots.json is not there (was: traceback, exit 1)",
+                     py_cli("verify-revocation-list", "--dir", rl_corpus)))
+
+        rl_all = os.path.join(tmp, "rl-all")
+        os.makedirs(os.path.join(rl_all, "cases", "good"), exist_ok=True)
+        with open(os.path.join(rl_all, "cases", "good", "roots.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"roots": ["AA"]}, fh)
+        with open(os.path.join(rl_all, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "good", "path": os.path.join("cases", "good"), "lists": [],
+                 "expected": conforms},
+            ]}, fh)
+        rows.append((0, "rl", "every member judged and agreed",
+                     py_cli("verify-revocation-list", "--dir", rl_all)))
 
         mjs = os.path.join("tools", "verify-js", "verify.mjs")
         if shutil.which("node"):
@@ -160,9 +234,13 @@ def main(argv):
                 print(f"{mark} {row['implementation']:5} {row['expected']:>2} {row['expected_name']:<14}"
                       f" {str(got):>3}  {row['case']}")
             print()
-            print("not exercised here: 4 EXPIRED, 5 REVOKED, 6 ERROR -- they need fixtures "
-                  "this matrix does not build, and inventing them would be the failure "
-                  "mode the contract forbids")
+            print("not exercised here: 4 EXPIRED, 5 REVOKED -- no package in this "
+                  "repository can express either state, so building them would be "
+                  "inventing the reading the contract forbids; 6 ERROR is reachable "
+                  "in the JavaScript verifier only (it exits 6 on a thrown exception) "
+                  "and has no cheap fixture here")
+            print("the table itself is pinned by tests/test_verify_report.py:"
+                  " EXIT_FOR_RESULT is imported by the CLI and by its own assertions")
             print("also not exercised: rekor 0 and 1 (they need a log entry this matrix "
                   "does not ship); the two malformed-input rows are the ones that used "
                   "to crash")

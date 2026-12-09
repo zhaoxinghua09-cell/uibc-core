@@ -444,6 +444,18 @@ def verify_chain(root_ids, lists) -> dict:
     }
 
 
+def read_case(corpus: str, vector: dict):
+    """Read one member's pinned roots and lists, or raise the reason it cannot."""
+    case_dir = os.path.join(corpus, vector.get("path") or os.path.join("cases", vector["id"]))
+    with open(os.path.join(case_dir, "roots.json"), encoding="utf-8") as fh:
+        roots = json.load(fh)["roots"]
+    lists = []
+    for name in vector.get("lists") or []:
+        with open(os.path.join(case_dir, name), "rb") as fh:
+            lists.append(fh.read())
+    return roots, lists
+
+
 def iter_cases(corpus: str):
     """Yield ``(vector, roots, lists)`` for a corpus laid out like the peer's:
     a ``MANIFEST.json`` whose vectors name a case directory holding ``roots.json``
@@ -452,13 +464,7 @@ def iter_cases(corpus: str):
     with open(manifest_path, encoding="utf-8") as fh:
         manifest = json.load(fh)
     for vector in manifest.get("vectors") or []:
-        case_dir = os.path.join(corpus, vector.get("path") or os.path.join("cases", vector["id"]))
-        with open(os.path.join(case_dir, "roots.json"), encoding="utf-8") as fh:
-            roots = json.load(fh)["roots"]
-        lists = []
-        for name in vector.get("lists") or []:
-            with open(os.path.join(case_dir, name), "rb") as fh:
-                lists.append(fh.read())
+        roots, lists = read_case(corpus, vector)
         yield vector, roots, lists
 
 
@@ -475,25 +481,48 @@ def judge_case(case_dir: str) -> dict:
 
 
 def judge_corpus(corpus: str) -> dict:
-    """Judge every member of a corpus against its own answer key."""
+    """Judge every member of a corpus against its own answer key.
+
+    A member that cannot be read is a record with an `error`, not an exception
+    that ends the run: one missing `roots.json` used to abort the whole corpus
+    with a traceback, so a stranger pointing this at their own checkout got
+    "FAILED" plus a stack trace instead of "this member was never judged".
+    """
     records = []
     conforming = 0
-    for vector, roots, lists in iter_cases(corpus):
+    manifest_path = os.path.join(corpus, "MANIFEST.json")
+    with open(manifest_path, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    for vector in manifest.get("vectors") or []:
         expected = vector.get("expected") or {}
-        got = verify_chain(roots, lists)
         fields = ("decision", "index", "reason", "listDigests", "state")
+        try:
+            roots, lists = read_case(corpus, vector)
+            got = verify_chain(roots, lists)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            records.append({
+                "id": vector.get("id"),
+                "got": {f: None for f in fields} | {"verdict": None, "error": str(exc)},
+                "expected": {f: expected.get(f) for f in fields},
+                "conforms": False,
+                "mismatched": list(fields),
+                "unjudged": True,
+            })
+            continue
         mismatched = [f for f in fields if got.get(f) != expected.get(f)]
         ok = not mismatched
         conforming += 1 if ok else 0
         records.append({
             "id": vector.get("id"),
-            "got": {f: got.get(f) for f in fields},
+            "got": {f: got.get(f) for f in fields} | {"verdict": got.get("verdict")},
             "expected": {f: expected.get(f) for f in fields},
             "conforms": ok,
             "mismatched": mismatched,
+            "unjudged": False,
         })
     return {
         "members": len(records),
         "conforming": conforming,
+        "unjudged": sum(1 for r in records if r.get("unjudged")),
         "records": records,
     }

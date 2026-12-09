@@ -16,7 +16,7 @@ from .canonical import evidence_root, hash_file
 from .signing import (ALGORITHM, ALGORITHM_ED25519, ed_generate_seed,
                       ed_key_id, ed_public_key, ed_seal_sign, generate_key,
                       key_id, seal_sign)
-from .verify import verify
+from .verify import exit_code as _exit_code, verify
 from . import verify as verify_mod
 from . import lifecycle
 from . import did as did_mod
@@ -584,7 +584,9 @@ def cmd_cert_verify(args):
     pkg = os.path.abspath(args.package) if args.package else None
     report = verify_certificate(key, cert, package_dir=pkg)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    sys.exit(0 if report["result"] == "PASS" else 1)
+    # Same table as `verify`: a certificate verdict is a verdict, and two
+    # expressions for one number is how they drifted apart in the first place.
+    sys.exit(_exit_code(report))
 
 
 def cmd_revoke(args):
@@ -790,7 +792,11 @@ def cmd_verify(args):
     # human reading the console. A machine caller gates on report["warnings"].
     for w in report.get("warnings", []):
         print(f"warning [{w['code']}]: {w['detail']}", file=sys.stderr)
-    code = 0 if report["result"] == "PASS" else 1
+    # The number comes from one table (verify.EXIT_FOR_RESULT), not from
+    # `0 if PASS else 1`: that expression reported a sound-but-unsigned package
+    # (INCONCLUSIVE) as a violation, which is the misreading docs/EXIT-CODES.md
+    # was written to end (measured 2026-12-09 on fixtures/clean.uibc).
+    code = _exit_code(report)
     if rpt:
         _append_line(rpt, _report_line(vid, report, code))
     sys.exit(code)
@@ -816,6 +822,7 @@ def cmd_verify_dir(args):
     key = _load_key(args.key) if getattr(args, "key", None) else None
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     failed = []
+    unresolved = []
     not_a_package = []
     judged = 0
     for name in names:
@@ -844,21 +851,35 @@ def cmd_verify_dir(args):
             failed.append(name)
             print(f"{name}: ERROR {str(exc)[:120]}", file=sys.stderr)
             continue
-        code = 0 if report["result"] == "PASS" else 1
+        code = _exit_code(report)
         if getattr(args, "report", None):
             _append_line(args.report, _report_line(name, report, code))
-        if code:
+        if code == 1:
             failed.append(name)
             print(f"{name}: {report.get('result_label', report['result'])} "
                   f"failed {_failed_checks(report)}",
                   file=sys.stderr)
-    print(f"{judged - len(failed)}/{judged} packages PASS")
+        elif code != 0:
+            # Not a pass and not a violation: the package is sound as far as this
+            # verifier could see, but something was not judged. Counting it as a
+            # failure makes a format gate read as a 100% failure rate.
+            unresolved.append("%s (%s)" % (name, report.get("result_label",
+                                                           report["result"])))
+            print(f"{name}: {report.get('result_label', report['result'])} "
+                  f"not resolved", file=sys.stderr)
+    print(f"{judged - len(failed) - len(unresolved)}/{judged} packages PASS")
+    if unresolved:
+        print("not resolved: %d package(s) failed no check and were not judged "
+              "complete (%s); exit 3, not 1" % (len(unresolved), ", ".join(unresolved)),
+              file=sys.stderr)
     if not_a_package:
         print("not checked: %d child(ren) carry no manifest.json (%s)"
               % (len(not_a_package), ", ".join(not_a_package)), file=sys.stderr)
     if judged == 0:
         sys.exit(3)                      # nothing judged is not a pass
-    sys.exit(0 if not failed else 1)
+    if failed:
+        sys.exit(1)
+    sys.exit(3 if unresolved else 0)
 
 
 
@@ -999,10 +1020,12 @@ def cmd_verify_mcp_authz(args):
 
     conforming = 0
     judged = 0
+    unjudged = 0
     for member_id, path in members:
         try:
             verdict, codes = ma.evaluate_file(path)
         except (OSError, ValueError) as exc:
+            unjudged += 1
             if report_path:
                 _append_line(report_path,
                              _mcp_authz_line(member_id, None, [], 3, error=exc))
@@ -1015,8 +1038,13 @@ def cmd_verify_mcp_authz(args):
         ok = (verdict == wants) and (not want_codes or bool(want_codes & set(codes)))
         conforming += 1 if ok else 0
         if report_path:
+            # The line's `exit` describes the verdict on this observation, as
+            # the schema says (0 valid, 1 refusal, 3 not judged). It does not
+            # describe whether the verdict agreed with the answer key: a member
+            # judged invalid is a refusal even when the key expected one.
             _append_line(report_path,
-                         _mcp_authz_line(member_id, verdict, codes, 0 if ok else 1))
+                         _mcp_authz_line(member_id, verdict, codes,
+                                         0 if verdict == "valid" else 1))
         if ok:
             print(f"{member_id}: {verdict} (matches the answer key)")
         else:
@@ -1024,7 +1052,17 @@ def cmd_verify_mcp_authz(args):
             print(f"{member_id}: {verdict}, expected {wants}; unmatched codes {missed}",
                   file=sys.stderr)
     print(f"{conforming}/{judged} members conform to the corpus answer key")
-    sys.exit(0 if judged and conforming == judged else 1)
+    # A member that could not be read is not a member that conformed. Leaving it
+    # out of the count let a corpus with one unreadable file exit 0 -- "everything
+    # conformed" -- while its own report line for that member said exit 3. The
+    # three codes below are the ones docs/EXIT-CODES.md and the report schema
+    # name: 1 for a judged member that disagrees with the key, 3 when anything on
+    # the list was never judged, 0 only when every member was judged and agreed.
+    if unjudged:
+        print(f"{unjudged} member(s) could not be judged", file=sys.stderr)
+    if judged and conforming != judged:
+        sys.exit(1)
+    sys.exit(3 if unjudged or not judged else 0)
 
 
 REVOCATION_LIST_REPORT_FORMAT = "uibc-revocation-list-report/1"
@@ -1100,18 +1138,32 @@ def cmd_verify_revocation_list(args):
         ident = record["id"]
         got, expected = record["got"], record["expected"]
         if report_path:
-            _append_line(report_path,
-                         _revocation_list_line(ident, got["verdict"] if got.get("decision") else None,
-                                               got["reason"], got["index"],
-                                               0 if record["conforms"] else 1))
+            if got.get("error"):
+                _append_line(report_path, _revocation_list_line(
+                    ident, None, None, None, 3, error=got["error"]))
+            else:
+                _append_line(report_path,
+                             _revocation_list_line(ident, got["verdict"],
+                                                   got["reason"], got["index"],
+                                                   0 if record["conforms"] else 1))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']}, expected {expected['decision']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    # The corpus is a denominator, and every denominator has to be able to say
+    # who it dropped. A member that could not be read is neither a match nor
+    # a disagreement: 1 is "a check ran and said no", 3 is "something was never
+    # judged", and only 0 means every member was judged and agreed.
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 REVOCATION_DELTA_REPORT_FORMAT = "uibc-revocation-delta-report/1"
@@ -1633,18 +1685,28 @@ def cmd_verify_key_revocation_list(args):
         ident = record["id"]
         got, expected = record["got"], record["expected"]
         if report_path:
-            _append_line(report_path, _key_revocation_list_line(
-                ident, got["decision"], got["reason"], record.get("basis"),
-                krl.EXIT_FOR.get(got.get("decision") or "", 3)))
+            if got.get("error"):
+                _append_line(report_path, _key_revocation_list_line(
+                    ident, None, None, None, 3, error=got["error"]))
+            else:
+                _append_line(report_path, _key_revocation_list_line(
+                    ident, got["decision"], got["reason"], record.get("basis"),
+                    krl.EXIT_FOR.get(got.get("decision") or "", 3)))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']} {got['reason']}, expected "
                   f"{expected['decision']} {expected['reason']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 AGENT_CARD_RECEIPT_REPORT_FORMAT = "uibc-agent-card-receipt-report/1"
@@ -1734,13 +1796,19 @@ def cmd_verify_agent_card_receipt(args):
                     got["exit"]))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']}/{got['reason']}, expected "
                   f"{expected['decision']}/{expected['reason']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 def cmd_verify_cose(args):

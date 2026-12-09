@@ -24,7 +24,7 @@
 |---|---|---|---|---|
 | V1 | 独立实现数量 | `0` | 按组织统计：非本项目组织维护的、能独立验证同一包格式的实现数。本仓 tools/tree_digest_second_impl.py 与 independent_verifier/ 均为同一作者，不计 | `COUNTED` |
 | V2 | 独立验证组织数量 | `0` | 按组织统计：与本项目无雇佣/合同/共同工作组关系的组织。两个外部节点操作者都与本项目有工作关系，计 0 而非 2 | `COUNTED` |
-| V3 | 公共测试资产数量 | `97` | conformance/cases 目录数 + docs/conformance/vectors.json 的 vectors 数 + failure_corpus 文件数，三者不重复计 | `COUNTED` |
+| V3 | 公共测试资产数量 | `99` | conformance/cases 目录数 + docs/conformance/vectors.json 的 vectors 数 + failure_corpus 文件数，三者不重复计 | `COUNTED` |
 | V4 | 可复现报告数量 | `1` | 带树摘要且可被 outsider_rerun 重放的报告数；当前 1 份（docs/outsider-rerun-receipt.json） | `COUNTED` |
 | V5 | 外部集成数量 | `0` | 由非本项目组织在生产或开源项目中实际接入的数量 | `COUNTED` |
 | V6 | 外部贡献者数量 | `0` | git log 全部作者中，非维护者别名、非机器人账号的去重人数 | `COUNTED` |
@@ -39,8 +39,8 @@
 | `conformance_cases` | 58 |
 | `cases_with_decision` | 7 |
 | `vectors` | 29 |
-| `failure_corpus` | 10 |
-| `test_assets` | 97 |
+| `failure_corpus` | 12 |
+| `test_assets` | 99 |
 | `all_authors` | 4 |
 | `external_authors` | 0 |
 | `adoption_at_trial` | 0 |

@@ -16,7 +16,7 @@ from .lifecycle import validate_lifecycle, validate_lifecycle_strict
 from .signing import (ALGORITHM, ALGORITHM_ED25519, b64decode_strict,
                       ed_key_id, ed_seal_verify_scoped, key_id, seal_verify)
 from . import SPEC_VERSION, VERIFIER_ID, __version__, spec_id
-from . import basis as _basis, freshness
+from . import basis as _basis, explain as _explain, freshness
 
 # Computed once per process: the label plus the bytes it names (see
 # __init__.spec_id). Reported so a reader can tell two builds of the same
@@ -24,6 +24,33 @@ from . import basis as _basis, freshness
 _SPEC_ID = spec_id()
 
 REQUIRED_FILES = ["manifest.json", "identity.json", "lifecycle.json", "evidence/index.json"]
+
+# docs/EXIT-CODES.md fixes the number a gate reads for each verdict. It lived in
+# three places (this module's callers, the CLI, and the prose), and on 2026-12-09
+# the CLI was measured saying 1 for a package whose report says INCONCLUSIVE: a
+# sound but unsigned package, refused as a violation. The shipped fixture
+# `fixtures/clean.uibc` reads INCONCLUSIVE and exited 1, which is the whole
+# failure this contract exists to prevent -- "cannot judge" reported as "failed".
+# One table, imported by every caller, so there is nothing to disagree with.
+EXIT_FOR_RESULT = {
+    "PASS": 0,          # VERIFIED
+    "FAIL": 1,          # FAILED
+    "INCONCLUSIVE": 3,  # nothing failed, something could not be judged
+    "EXPIRED": 4,       # a conclusion whose own window has passed
+    "REVOKED": 5,       # a conclusion withdrawn by its issuer
+    "ERROR": 6,         # the tool itself is wrong; not a verdict about the input
+}
+
+
+def exit_code(report):
+    """The number that belongs to this report, or 6 if the verdict is novel.
+
+    A verdict that reaches a gate without a line in this table is a tool defect,
+    not a pass: the caller is handed the code for ERROR rather than a guess.
+    """
+    if not isinstance(report, dict):
+        return 6
+    return EXIT_FOR_RESULT.get(str(report.get("result")), 6)
 
 # draft-noa-scitt-ai-agent-receipt-00 Section 3 fixes this vocabulary; adopting
 # it verbatim means a uibc principal_type maps 1:1 into a NOA receipt.
@@ -1465,6 +1492,10 @@ def verify(package_dir: str, key: bytes = None, pubkey: bytes = None,
         # basis is filled in once, here, for every check that lacks it.
         for c in result.get("checks", []):
             c.setdefault("basis", _basis.for_check(c.get("id", "")))
+        # Same argument, one level down: evidence / reproduce / remediation /
+        # limitations are filled once here rather than in fourteen S6 branches.
+        # Fields only - decorate() never changes a result.
+        _explain.decorate(result, package_dir)
         return result
     except Exception as e:  # noqa: BLE001 - hostile input of any shape
         return {

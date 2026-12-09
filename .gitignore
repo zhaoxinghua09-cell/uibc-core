@@ -28,3 +28,7 @@ logs*.zip
 # every outsider receipt describe a tree one copy shorter than itself.
 *.egg-info/
 examples/sample-owner.key
+tools/out/_mc/
+
+# measurement scratch: re-measure clones live here, never in the tree
+/work/

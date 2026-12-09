@@ -1,0 +1,37 @@
+{
+ "kind": "candidate-score",
+ "date": "2026-12-02",
+ "scope": "re-measure our own main after PR #634 was merged: one row, outside the snapshot, no registry change",
+ "rule": "one point per axis, four axes, names only: no content, no quality",
+ "tool": {
+  "path": "tools/repro_axis.py",
+  "sha256": "aac8881bf1203dd13d5ca60652679842ab32eeb61ca45bfdcf65b4b0a481f438"
+ },
+ "rows": [
+  {
+   "name": "uibc-core(main, 合并后)",
+   "status": "OK",
+   "head": "88b9952407ae",
+   "files": 2636,
+   "via": "ssh",
+   "ci": 19,
+   "corpus": 792,
+   "entry": [
+    "repro.sh",
+    "reproduce.py"
+   ],
+   "sums": [
+    ".github/workflows/manifest-verify-demo.yml",
+    "MANIFEST.in",
+    "ai/manifest.json"
+   ],
+   "score": 4,
+   "corpus_sample": [
+    "conformance/cases/01-the-shipped-package-untouched/evidence/files/action-log.txt",
+    "conformance/cases/01-the-shipped-package-untouched/evidence/files/run-summary.txt",
+    "conformance/cases/01-the-shipped-package-untouched/evidence/index.json"
+   ]
+  }
+ ],
+ "limit": "a row measured alone cannot be compared with a snapshot taken at another date unless the ruler and the rule are the same; they are recorded here for that reason"
+}

@@ -343,6 +343,81 @@ class TestTheCliSpeaksTheHarnessContract(unittest.TestCase):
         self.assertEqual(payload["verdict"], "invalid")
         self.assertIn("prm-not-served", payload["codes"])
 
+    def _corpus(self, members, work=None):
+        """Write a corpus with a MANIFEST answer key and return its directory."""
+        work = work or tempfile.mkdtemp(prefix="mcp-")
+        vectors = []
+        for member_id, body, expected in members:
+            name = member_id + ".json"
+            path = os.path.join(work, name)
+            with open(path, "w", encoding="utf-8") as handle:
+                if body is not None:
+                    json.dump(body, handle)
+            vectors.append({"id": member_id, "file": name, "expected": expected})
+        with open(os.path.join(work, "MANIFEST.json"), "w", encoding="utf-8") as handle:
+            json.dump({"vectors": vectors}, handle)
+        return work
+
+    def _run_dir(self, work, report=None):
+        argv = [sys.executable, "-m", "uibc_core.cli", "verify-mcp-authz", "--dir", work]
+        if report:
+            argv += ["--report", report]
+        return subprocess.run(argv, cwd=REPO, capture_output=True, text=True)
+
+    def test_a_member_that_could_not_be_read_is_not_a_member_that_conformed(self):
+        # The bug this pins: an unreadable member was dropped from the count, so
+        # a corpus with one missing file printed "1/1 conform" and exited 0 --
+        # a pass -- while its own report line for that member said exit 3.
+        work = self._corpus([
+            ("good", observation(), {"verdict": "valid", "codes": []}),
+            ("ghost", None, {"verdict": "valid", "codes": []}),
+        ])
+        report = os.path.join(work, "report.jsonl")
+        proc = self._run_dir(work, report)
+        self.assertEqual(proc.returncode, 3, proc.stderr[-400:])
+        self.assertIn("could not be judged", proc.stderr)
+        with open(report, encoding="utf-8") as handle:
+            lines = [json.loads(line) for line in handle if line.strip()]
+        by_vector = {line["vector"]: line for line in lines}
+        self.assertEqual(by_vector["ghost"]["exit"], 3)
+        self.assertEqual(by_vector["ghost"]["result"], "ERROR")
+        # The judged member agreed with the key and its line says so.
+        self.assertEqual(by_vector["good"]["result"], "PASS")
+        self.assertEqual(by_vector["good"]["exit"], 0)
+
+    def test_a_refusal_that_matched_the_key_still_carries_exit_one(self):
+        # The schema says the line's `exit` describes the verdict on this
+        # observation (0 valid, 1 refusal, 3 not judged), not whether the verdict
+        # happened to agree with the answer key. It used to be written from the
+        # agreement, so an answer key expecting a refusal produced a FAIL line
+        # carrying exit 0.
+        work = self._corpus([
+            ("refused", observation(prm={"status": 404}),
+             {"verdict": "invalid", "codes": ["prm-not-served"]}),
+        ])
+        report = os.path.join(work, "report.jsonl")
+        proc = self._run_dir(work, report)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+        with open(report, encoding="utf-8") as handle:
+            line = json.loads([ln for ln in handle if ln.strip()][0])
+        self.assertEqual(line["result"], "FAIL")
+        self.assertEqual(line["exit"], 1)
+
+    def test_a_judged_member_that_disagrees_is_a_failure_not_an_inconclusive(self):
+        work = self._corpus([
+            ("wrong", observation(), {"verdict": "invalid", "codes": ["prm-not-served"]}),
+        ])
+        proc = self._run_dir(work)
+        self.assertEqual(proc.returncode, 1, proc.stderr[-400:])
+
+    def test_a_corpus_where_nothing_was_judged_is_not_a_failure(self):
+        # judged == 0 used to exit 1, the code for FAILED, although no check had
+        # run and returned a verdict: the contract's own "cannot judge" code is 3.
+        work = self._corpus([("ghost", None, {"verdict": "valid", "codes": []})])
+        proc = self._run_dir(work)
+        self.assertEqual(proc.returncode, 3, proc.stderr[-400:])
+
+
 
 if __name__ == "__main__":
     unittest.main()

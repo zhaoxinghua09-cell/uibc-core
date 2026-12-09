@@ -28,6 +28,9 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(ROOT, "fixtures")
 
+sys.path.insert(0, ROOT)
+from uibc_core.verify import EXIT_FOR_RESULT  # noqa: E402
+
 
 def _run(args, env_extra=None):
     env = dict(os.environ)
@@ -59,7 +62,12 @@ def test_one_line_names_the_vector_and_the_verifier():
     assert line["vector"] == "v-clean"
     assert line["verifier_id"] == "uibc-core-verifier"
     assert line["verifier_version"]
-    assert line["exit"] == (0 if line["result"] == "PASS" else 1)
+    # The line's number and the process's number come from one table. This used
+    # to read `0 if PASS else 1`, which is how a sound-but-unsigned package
+    # (INCONCLUSIVE) came out as a violation: the assertion agreed with the code
+    # and both disagreed with docs/EXIT-CODES.md. See test_an_unresolved_package
+    # _is_not_a_failure below, which pins the row the table was missing.
+    assert line["exit"] == EXIT_FOR_RESULT[line["result"]]
     assert line["exit"] == proc.returncode
     assert line["checks_failed"] == []
 
@@ -154,3 +162,53 @@ def test_a_foreign_corpus_is_not_checked_rather_than_failed():
         assert "not-a-package" in line["error"]
     assert "0/0 packages PASS" in proc.stdout
     assert "not checked: 2" in proc.stderr
+
+
+def test_an_unresolved_package_is_not_a_failure():
+    """The shipped clean fixture is sound and unsigned: INCONCLUSIVE, exit 3.
+
+    Measured 2026-06-09 and again 2026-12-09: `fixtures/clean.uibc` reports
+    `result: INCONCLUSIVE` (its seal is absent, nothing failed) and the CLI
+    handed the caller **1**, the code for FAILED. A gate that keys on the exit
+    code therefore refused a package the report called sound, and the report
+    line agreed with the gate because the line's number was written by the same
+    expression. Three views, one defect: the table in docs/EXIT-CODES.md said 3.
+
+    This test pins the row that was missing, and pins that the line and the
+    process cannot drift apart again.
+    """
+    out = os.path.join(tempfile.mkdtemp(prefix="rpt-"), "r.jsonl")
+    proc = _run(["verify", os.path.join(FIXTURES, "clean.uibc"),
+                 "--report", out, "--vector-id", "v-clean"])
+    assert proc.returncode == 3, proc.stdout[-400:] + proc.stderr[-400:]
+    line = _lines(out)[0]
+    assert line["result"] == "INCONCLUSIVE"
+    assert line["exit"] == 3
+    assert line["exit"] == proc.returncode
+    assert line["checks_failed"] == [], "nothing failed; something was not judged"
+    assert line["result"] != "FAIL"
+
+
+def test_verify_dir_separates_unresolved_from_failed():
+    """One unresolved child and one failed child must not read the same number.
+
+    `FAILED` is "a check ran and said no"; `INCONCLUSIVE` is "a check could not
+    run". Both are refusals, but only the first is a fact about the package, and
+    a summary that prints only "not all PASS" erases the difference it took a
+    contract to make.
+    """
+    work = tempfile.mkdtemp(prefix="rpt-dir-mix-")
+    shutil.copytree(os.path.join(FIXTURES, "clean.uibc"), os.path.join(work, "sound"))
+    out = os.path.join(work, "r.jsonl")
+    proc = _run(["verify-dir", work, "--report", out])
+    assert proc.returncode == 3, proc.stdout[-400:] + proc.stderr[-400:]
+    assert "0/1 packages PASS" in proc.stdout
+    assert "not resolved: 1 package(s)" in proc.stderr
+    line = _lines(out)[0]
+    assert line["result"] == "INCONCLUSIVE" and line["exit"] == 3
+
+    shutil.copytree(os.path.join(FIXTURES, "duplicated.uibc"),
+                    os.path.join(work, "broken"))
+    proc = _run(["verify-dir", work, "--report", out])
+    assert proc.returncode == 1, proc.stdout[-400:] + proc.stderr[-400:]
+    assert "failed" in proc.stderr

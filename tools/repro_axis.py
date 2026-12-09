@@ -11,7 +11,7 @@
 取数方式：git clone --filter=blob:none --depth 1 --no-checkout（只拉提交与树，不拉文件内容），
 再 git ls-tree -r。匿名可用，不吃 GitHub API 配额（配额已耗尽时这是唯一稳妥通道）。
 """
-import argparse, datetime, hashlib, json, re, shutil, subprocess, sys
+import argparse, datetime, hashlib, json, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 REPOS = [
@@ -36,8 +36,73 @@ REPOS = [
     # competitor beating us was the one nobody else could re-measure. Found by
     # anonymous search on 2026-12-02; measured head 3b6f8032cb8a, score 4.
     ("ccs-vectors(第三方: 守规向量集)", "https://github.com/DSHCorrectover/ccs-conformance-vectors", "main"),
-]
 
+    # Round 68 found this while searching the five rows that had never been searched;
+    # round 69 scored it outside the pipeline (1/4: five CI workflows, no corpus
+    # directory at the four names, no root entry, no digest manifest) and said the
+    # number was not comparable because it was taken alone. Round 72 registered it,
+    # so it is now measured in the same pass as everyone else.
+    ("useorgx", "https://github.com/useorgx/orgx-mcp", "main"),
+
+    # Round 73 searched for peers that had never entered the set. Two repos came back with
+    # an address and a schema of their own:
+    #   useorgx/agent-work-receipt - the receipt schema, validator and offline verifier
+    #   vaaraio/vaara               - recomputable decision receipts with per-profile
+    #                                 conformance vectors and checkers that import no issuer
+    # A third, arc-protocol, is on PyPI with 58 tests but its repository address did not
+    # resolve, so it is not on record: no address means no row.
+    ("useorgx/agent-work-receipt", "https://github.com/useorgx/agent-work-receipt", "main"),
+    ("vaara", "https://github.com/vaaraio/vaara", "main"),
+
+    # Round 79 went back to the four rows that had never had an address.
+    #   scvd was "no public address recorded" -> found: its own description says
+    #        "signed-offer and receipt checks ... settlement attestations ... Bitcoin-anchored
+    #        observation corpus", so it is the same class of object as us and measurable.
+    #   duvera: GitHub search returns 20 repos, none of them the product; what the web shows is
+    #        a hosted gateway (app.duvera...), not a source repository. Stays unresolved.
+    #   uibc-bench / UIBC/vectors: searching "uibc" returns only our own two repos plus unrelated
+    #        names - the recorded reason ("internal, never published") now has a second witness.
+    ("scvd", "https://github.com/seancrecord/scvd-general-store-repo", "main"),
+
+    # Round 79 also picked up a peer the round-73 sweep did not return: attestlayer (npm) /
+    # dev-prathap/ATTEST - "Decide / Gate / Verify / Attest", a ledger with a hash chain and
+    # two SDKs that verify each other's ledgers. Its own claim is the same shape as aikr's.
+    ("ATTEST(attestlayer)", "https://github.com/dev-prathap/ATTEST", "main"),
+
+    # Round 81 recorded twelve objects as found-in-space and not measured, in
+    # docs/candidate-queue.json with a 30-day limit. Round 82 measures them, which is
+    # what the queue was for: the sharpest one, aer-1, was invisible to the GitHub
+    # repository search for twelve rounds because it is on GitLab.
+    ("aer-1(gitlab)", "https://gitlab.com/rambozambodotdev/aer1", "main"),
+    ("agent-receipt-verify", "https://github.com/holistis/agent-receipt-verify", "main"),
+    ("agentreceipt", "https://github.com/Ayushpund/agentreceipt", "main"),
+    ("agent-receipt-kit", "https://github.com/lkopietz3-byte/agent-receipt-kit", "main"),
+    ("receiptchain", "https://github.com/CloudCorpRecords/receiptchain", "main"),
+    ("getstub/recipes", "https://github.com/getstub/recipes", "main"),
+    ("sar-sdk", "https://github.com/xmandate-ai/sar-sdk", "main"),
+    ("sar-envelope", "https://github.com/nutstrut/sar-envelope", "main"),
+    ("aptos-inference-sdk", "https://github.com/aptos-labs/aptos-inference-sdk-ts", "main"),
+    ("GRC_Claw", "https://github.com/AAH20/GRC_Claw", "main"),
+    ("credo-ts-internal", "https://github.com/VeriDID/credo-ts-internal", "main"),
+    ("credo-ts(OpenWallet)", "https://github.com/openwallet-foundation/credo-ts", "main"),
+    # Round 82 walked six package shelves (crates.io, NuGet, RubyGems, GitLab, Maven, Codeberg)
+    # and found 65 packages naming 14 repositories. None of them was measured; they lived in a
+    # ledger on one machine. Being on this list says only that they exist, produce something
+    # receipt-shaped, and can now be scored by anyone who clones them - the scores below are what
+    # the four shapes say, not a verdict on the work.
+    ("pask-workspace", "https://github.com/wilder-robotics/pask-workspace", "main"),
+    ("pipelock", "https://github.com/pipelab-org/pipelock", "main"),
+    ("runx", "https://github.com/runxhq/runx", "main"),
+    ("macp-runtime", "https://github.com/multiagentcoordinationprotocol/macp-runtime", "main"),
+    ("SBO3L-ethglobal", "https://github.com/B2JK-Industry/SBO3L-ethglobal-openagents-2026", "main"),
+    ("swt3-ai", "https://github.com/tenova-labs/swt3-ai", "main"),
+    ("nearai/inference-sdk", "https://github.com/nearai/inference-sdk", "main"),
+    ("life-after-code", "https://gitlab.com/nobanks-lab/life-after-code", "main"),
+    ("zambo/langchain", "https://gitlab.com/rambozambodotdev/zambo-langchain-starter", "main"),
+    ("zambo/crewai", "https://gitlab.com/rambozambodotdev/zambo-crewai-starter", "main"),
+    ("zambo/claude-marketplace", "https://gitlab.com/rambozambodotdev/zambo-claude-marketplace", "main"),
+    ("zambo/proofstack-binance", "https://gitlab.com/rambozambodotdev/hackathon-blitz-proofstack-binance", "main"),
+]
 CI = re.compile(r"^\.github/workflows/[^/]+\.(yml|yaml)$")
 CORPUS = re.compile(r"^(conformance|vectors|testdata|cases|fixtures)/", re.I)
 CORPUS_EXT = re.compile(r"\.(json|yml|yaml|txt|cbor)$", re.I)
@@ -73,6 +138,8 @@ def ssh_url(url):
 
 
 HTTPS_TROUBLE = re.compile(r"443|Connection was reset|expected flush|Recv failure|Could not resolve")
+# The host answered: this is not ours to read (private, deleted, or renamed away).
+NO_REPO = re.compile(r"could not read Username|Authentication failed|Repository not found|not found|does not appear to be a git repository")
 
 
 def measure(url, ref, dst):
@@ -84,6 +151,14 @@ def measure(url, ref, dst):
                 "note": "no public address recorded for this row"}
     ok, err, dst = clone(url, ref, dst)
     via = "https"
+    # A single failed attempt is a transport fact, not a property of the repository: the same
+    # address answered ls-remote minutes before and after. Retry before concluding anything.
+    ATTEMPTS = 3
+    attempt = 1
+    while not ok and attempt < ATTEMPTS and not NO_REPO.search(" ".join(err)):
+        time.sleep(4 * attempt)
+        attempt += 1
+        ok, err, dst = clone(url, ref, dst)
     if not ok and HTTPS_TROUBLE.search(" ".join(err)):
         # On this host github.com:443 resets intermittently while ssh:22 stays up.
         # Falling back to ssh keeps the reading about the repository, not about the
@@ -97,8 +172,12 @@ def measure(url, ref, dst):
                 err = err2
     if not ok:
         # Same rule on the other side: a failed clone is a network/environment
-        # fact, not evidence that the repo lacks CI, corpus or entry scripts.
-        return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120]}
+        # fact, not evidence that the repo lacks CI, corpus or entry scripts. But "we could
+        # not open it" has two very different causes, and a row that does not say which one
+        # is a row a reader will over-read.
+        cls = "no_public_repo" if NO_REPO.search(" ".join(err)) else "transport"
+        return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120],
+                "failure_class": cls, "attempts": attempt}
     r = subprocess.run(["git", "-C", str(dst), "ls-tree", "-r", "--name-only", "HEAD"],
                        capture_output=True, text=True, timeout=180)
     files = [f for f in r.stdout.splitlines() if f.strip()]
@@ -198,11 +277,14 @@ def main():
     ap.add_argument("--gate", help="check an existing receipt: refuse a score that sits next to an unmeasured state")
     ap.add_argument("--verify-provenance", metavar="SNAPSHOT",
                     help="check that a snapshot's rows and its ruler are the ones that produced it")
+    ap.add_argument("--tool", metavar="RULER",
+                    help="with --verify-provenance: verify against this ruler file, not the current one "
+                         "(an archived snapshot was measured by an archived ruler)")
     a = ap.parse_args()
 
     if a.verify_provenance:
         doc = json.loads(Path(a.verify_provenance).read_text(encoding="utf-8"))
-        bad = verify_provenance(doc)
+        bad = verify_provenance(doc, a.tool)
         for line in bad:
             print("PROVENANCE " + line)
         print(f"provenance: {len(doc.get('rows', []))} rows -> {'FAIL' if bad else 'PASS'}")

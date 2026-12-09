@@ -56,7 +56,9 @@ def test_the_documented_url_is_the_pinned_archive(tmp_path, monkeypatch):
     pin = entry.read_pin(_VER)
     assert pin["path"].endswith("uibc-conformance-%s.zip" % _VER)
     assert entry.RAW_URL.endswith(pin["path"].split("/")[-1])
-    assert "/zhaoxinghua09-cell/uibc-core/" in entry.RAW_URL
+    # The repository moved; the slug in this assertion has to be the one a reader
+    # reaches, and `--probe` is what proves it serves the pinned bytes.
+    assert "/UIBC/uibc-core/" in entry.RAW_URL
 
 
 def test_a_tampered_archive_is_refused(tmp_path, monkeypatch):

@@ -3,7 +3,7 @@
   "version": "0.2.1-roadmap",
   "status": "PROPOSAL",
   "description": "Verifiable evidence packages for autonomous AI agents (LGD: Registry / Evidence / Gates)",
-  "canonical_repo": "https://github.com/zhaoxinghua09-cell/uibc-core",
+  "canonical_repo": "https://github.com/UIBC/uibc-core",
   "entry_points": {
     "ai_index": "/ai/index.md",
     "concepts": "/ai/concepts.md",

@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "uibc-core-0.3.0",
-  "documentNamespace": "https://github.com/zhaoxinghua09-cell/uibc-core/spdx/0.3.0",
+  "documentNamespace": "https://github.com/UIBC/uibc-core/spdx/0.3.0",
   "creationInfo": {
     "created": "2026-11-12T05:04:11Z",
     "creators": [
@@ -18,7 +18,7 @@
       "name": "uibc-core",
       "SPDXID": "SPDXRef-Package-uibc-core",
       "versionInfo": "0.3.0",
-      "downloadLocation": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "downloadLocation": "https://github.com/UIBC/uibc-core",
       "filesAnalyzed": true,
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",

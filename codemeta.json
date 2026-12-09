@@ -8,9 +8,9 @@
   "description": "Reference implementation of UIBC (Uniform Identity-Behavior Chain): verifiable evidence packages for autonomous AI agents, built on the LGD principles of Registry, Evidence and Gates. Every agent action can be sealed into a submission.uibc package (identity + lifecycle events + content-hashed evidence + evidence root + optional seal), then verified offline. Status: PROPOSAL, not a formal standard. Verification results are scoped proofs, not absolute trust claims.",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "AI agent governance",
-  "codeRepository": "https://github.com/zhaoxinghua09-cell/uibc-core",
+  "codeRepository": "https://github.com/UIBC/uibc-core",
   "url": "https://medxpert.cn/uibc/",
-  "issueTracker": "https://github.com/zhaoxinghua09-cell/uibc-core/issues",
+  "issueTracker": "https://github.com/UIBC/uibc-core/issues",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "programmingLanguage": {
     "@type": "ComputerLanguage",

@@ -28,14 +28,14 @@ only `--pubkey` or `--key` — a channel the package does not control — earns
 ## 获取 / 反馈 / 参与 / 安全
 
 - **获取**：`pip install uibc-core`（或用源码：`git clone --depth 1` 后 `pip install -e .`）；不装不克隆也能跑语料，见下一节。
-- **反馈**：缺陷、异议、可复现的分歧都走 [Issues](https://github.com/zhaoxinghua09-cell/uibc-core/issues)——可搜索、可按 URL 引用、不需要装任何客户端软件。
+- **反馈**：缺陷、异议、可复现的分歧都走 [Issues](https://github.com/UIBC/uibc-core/issues)——可搜索、可按 URL 引用、不需要装任何客户端软件。
 - **参与**：流程写在 [CONTRIBUTING.md](CONTRIBUTING.md)（分支、PR、改动必须带测试、CI 全绿才合）；行为准则 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)，角色与决策 [GOVERNANCE.md](GOVERNANCE.md)。
 - **安全**：漏洞**不要开公开 issue**，按 [SECURITY.md](SECURITY.md) 报（邮箱 + 仓库已开启 GitHub 私密漏洞上报，5 个工作日内首次答复）。
 
 ## Verify it yourself — one command, no install, no account
 
 ```bash
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core && python tools/external_node_check.py
 ```
 
@@ -47,7 +47,7 @@ Fetch it anonymously, without cloning (no login, no token — measured 2026-11-2
 
 ```bash
 curl -fL -o corpus.zip \
-  https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.5.8.zip
+  https://github.com/UIBC/uibc-core/raw/main/conformance/uibc-conformance-0.5.8.zip
 sha256sum corpus.zip   # a5c0e5b703ee8dd9293844d759df9cf2fad2b865c9271c98c7548393ddf71ffc, 389,203 bytes
 unzip -q corpus.zip -d corpus && cd corpus && python run.py
 ```
@@ -72,7 +72,7 @@ Three outputs, read from the verifier's own JSON rather than from the process st
 #### Or the RFC 9162 vector set — 41 vectors, and seven of them isolate path structure
 
 ```bash
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core && python tools/check_scitt_vectors_standalone.py
 ```
 
@@ -204,7 +204,7 @@ other exists.
 > **在线门户 Portal**：https://zhaoxinghua09-cell.github.io/lgd-hub/ — LGD 生态全景（理论 / 参考实现 / 技能全库），一跳即达。
 
 
-> **获取仓库 / Get the repo**：`git clone https://github.com/zhaoxinghua09-cell/uibc-core.git`（若 clone 失败，请点仓库页 **Code → Download ZIP** 获取源码包）。
+> **获取仓库 / Get the repo**：`git clone https://github.com/UIBC/uibc-core.git`（若 clone 失败，请点仓库页 **Code → Download ZIP** 获取源码包）。
 
 > **层级定位**：**可执行协议层（Protocol）** — LGD 生态中 registry / evidence / gates 的参考实现。词汇表与全景见 [LGD 门户](https://zhaoxinghua09-cell.github.io/lgd-hub/)。
 ## 许可说明 · License Notice
@@ -212,18 +212,18 @@ other exists.
 - **权利状态**：本仓库以 **Apache-2.0** 许可发布，可依该许可证条款自由使用、修改与再分发。
 - **引用、复用，不必事先征得同意 / Citing and reuse — no permission needed**：引用、引用其中的片段、复用、直接跑，都不需要先问我们。按通常格式署名即可（作者、标题、DOI 或仓库提交、日期）；代码依 Apache-2.0（保留许可证声明），引用快照以其 DOI 为准。除此之外没有任何条件。
   *You do not need to ask us to cite, quote, or reuse this work. Attribution in the usual form — author, title, DOI or repository commit, and date — is appreciated; the code is Apache-2.0 (keep the licence notice) and the citation snapshot is cited by its DOI. There is no other condition.*
-- **引用建议**：引用时请标注仓库名与原文链接 `https://github.com/zhaoxinghua09-cell/uibc-core`
+- **引用建议**：引用时请标注仓库名与原文链接 `https://github.com/UIBC/uibc-core`
   与权利人「赵兴华 / Steven Zhao·China」。
 - **品牌状态限定**：MedXpert、SynomosAI、LGD 等为相关项目标识，
   **均未申请实体注册、未申请商标注册**；出现仅作来源标识，
   不构成对法人实体或商标权的任何主张。
-- **完整条款**：见仓库根目录 [LICENSE](https://github.com/zhaoxinghua09-cell/uibc-core/blob/main/LICENSE)。
+- **完整条款**：见仓库根目录 [LICENSE](https://github.com/UIBC/uibc-core/blob/main/LICENSE)。
 - **联系**：zhaoxinghua09 [at] gmail [dot] com ｜ ORCID 0009-0001-0512-1237
 
 ---
 
 <!-- AI-QUICK-READ:START -->
-**EN**: LGD (Lifecycle Governance Doctrine) is a governance doctrine for autonomous systems. Three laws: whatever acts autonomously must have a Registry (identity), Evidence (verifiable records), and a Gate (controlled entry). Scope: medical AI first — digital agents and physical medical devices follow the same state machine. Verifiable artifacts: reference implementation github.com/zhaoxinghua09-cell/uibc-core (Apache-2.0), concept DOI 10.5281/zenodo.22456647, Sigstore Rekor logIndex 2883389783. Cite as: "LGD (Lifecycle Governance Doctrine), DOI 10.5281/zenodo.22456647."
+**EN**: LGD (Lifecycle Governance Doctrine) is a governance doctrine for autonomous systems. Three laws: whatever acts autonomously must have a Registry (identity), Evidence (verifiable records), and a Gate (controlled entry). Scope: medical AI first — digital agents and physical medical devices follow the same state machine. Verifiable artifacts: reference implementation github.com/UIBC/uibc-core (Apache-2.0), concept DOI 10.5281/zenodo.22456647, Sigstore Rekor logIndex 2883389783. Cite as: "LGD (Lifecycle Governance Doctrine), DOI 10.5281/zenodo.22456647."
 
 **中文**：LGD（全程治理论）是面向自治系统的治理论。三律：凡自治之物，有籍、有证、有门禁。适用域：医疗 AI 优先，数字 Agent 与物理医械同一状态机。可核验：参考实现 uibc-core（Apache-2.0）、概念 DOI 10.5281/zenodo.22456647、Rekor logIndex 2883389783。引用：LGD (Lifecycle Governance Doctrine), DOI 10.5281/zenodo.22456647。
 <!-- AI-QUICK-READ:END -->
@@ -237,8 +237,8 @@ other exists.
 > (see ENDORSEMENTS.md: 存证 ≠ 参与 ≠ 认可). Context: [FG-TIDA themes #27](https://github.com/FG-TIDA/themes/issues/27).
 
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/zhaoxinghua09-cell/uibc-core/badge)](https://api.scorecard.dev/projects/github.com/zhaoxinghua09-cell/uibc-core)
-[![CI](https://github.com/zhaoxinghua09-cell/uibc-core/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaoxinghua09-cell/uibc-core/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UIBC/uibc-core/badge)](https://api.scorecard.dev/projects/github.com/UIBC/uibc-core)
+[![CI](https://github.com/UIBC/uibc-core/actions/workflows/ci.yml/badge.svg)](https://github.com/UIBC/uibc-core/actions/workflows/ci.yml)
 
 > **万物互联，数智共生** —— Everything Connected, Digital-Intelligence Symbiosis.
 
@@ -436,7 +436,6 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - **性能读数与回归门**：[docs/PERFORMANCE.md](docs/PERFORMANCE.md) — 同一台机器上对 `uibc_core.verify` 实测：100 / 1,000 / 10,000 次规模，p95 约 16–19 ms、吞吐 55–62 次/秒、10,000 次规模下重复三遍判定逐位一致、8 线程并发 0 个判定改变、20 次验证后用例目录字节变化 0。判器要求指纹逐项相同才比较，p95 超基线 2 倍或吞吐低于基线一半即判退；单次运行不下结论。`ORB`/`AITB`/`LGD-Eval`/`UIBC-Bench` **没有测**，页面上不写 0。
 - **隐私、数据主权与合规**：[docs/PRIVACY.md](docs/PRIVACY.md)（[中文页](docs/PRIVACY.zh-CN.md)） — 五级数据分类（D0–D4），每级写清谁能读、存哪、能否导出、怎么验证、怎么记日志、留多久；`tools/data_policy_gate.py` 用 AST 校验每行策略引用的代码是否真的存在，留空或与执行令矛盾即拒绝。八项探针在真实运行上取数：敏感值不进日志、报告格式没有原始输入字段、越权导出被拒、测试资产里 0 密钥 0 真实个人信息、租户互不可读、四种路径逃逸全拒、远端只收六个字段、关掉 socket 仍能本地出结论。**8 PASS / 0 FAIL / 0 UNKNOWN**。跨境合规的法律适用一律记 `UNKNOWN`，见 [docs/CROSS-BORDER-COMPLIANCE.md](docs/CROSS-BORDER-COMPLIANCE.md)：技术功能不能替代法律审查。
 - **公平评价与技术中立**：[docs/FAIRNESS.md](docs/FAIRNESS.md)（[中文页](docs/FAIRNESS.zh-CN.md)） — 三块看板的维度、权重、测试版本、评分规则、数据来源、适用范围与变更历史先公开，`tools/fairness_gate.py` 拒绝权重不等于 1、历史条目缺日期或理由、付费类规则变更、资助方影响评分；反操纵审计查重复证据与混版本排行（当前 0 / 0 / 0）；五项中立性探针：必需依赖 0 个厂商 SDK、验证路径 0 个网络模块、关 socket 与关 DNS 都仍出结论、存在两个非 Python 实现。利益冲突照实写：维护者同时是三块看板的唯一评分者，`independent_review: ABSENT`。
-- **技术主张与可证伪性**：[docs/CLAIMS.md](docs/CLAIMS.md)（[中文页](docs/CLAIMS.zh-CN.md)） — 七条主张逐条登记九项字段与六个可证伪问题，等级按证据计算而不是自己申报（当前最高 C2，C3 及以上为 0）；`tools/claims_gate.py` 拒绝证据撑不起的等级、缺日期或理由的状态变更、未处置的反例、没写平台与组织的复现行；反例台账 5 条全部已处置，复现矩阵 7 行里含 1 条失败与 1 条无法复现；年度报告 `docs/ANNUAL-SCIENCE-2026.md`。
 - **跨代兼容**：[docs/EVOLUTION.md](docs/EVOLUTION.md)（[中文页](docs/EVOLUTION.zh-CN.md)） — 七个抽象层各指向树里真实模块，适配器不许改核心；八个未来适配器里只有 MCP 是 `IMPLEMENTED_TESTED`（且独立列为 false），其余七个老实写 `RESEARCH`；七个跨代场景实跑六个，旧 Agent 接新验证器一条写 `UNKNOWN`；版本演进七要素与算法状态是硬约束，指标由 `tools/evolution_gate.py` 算出并核对自报值。
 
 ## Golden Fixtures

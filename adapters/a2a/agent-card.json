@@ -46,8 +46,8 @@
   ],
   "provider": {
     "organization": "uibc-core project",
-    "url": "https://github.com/zhaoxinghua09-cell/uibc-core"
+    "url": "https://github.com/UIBC/uibc-core"
   },
-  "documentationUrl": "https://github.com/zhaoxinghua09-cell/uibc-core/blob/main/adapters/a2a/MAPPING.md",
+  "documentationUrl": "https://github.com/UIBC/uibc-core/blob/main/adapters/a2a/MAPPING.md",
   "note": "Self-hosted endpoint. The url above is the default local bind; the operator must substitute a reachable address before anyone integrates against it. Reachability is the operator's claim, not this file's."
 }

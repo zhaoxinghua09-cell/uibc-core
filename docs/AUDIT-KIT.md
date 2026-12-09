@@ -52,7 +52,7 @@ If you have not cloned anything, the corpus is one anonymous download away — n
 
 ```bash
 curl -fL -o corpus.zip \
-  https://github.com/zhaoxinghua09-cell/uibc-core/raw/main/conformance/uibc-conformance-0.5.8.zip
+  https://github.com/UIBC/uibc-core/raw/main/conformance/uibc-conformance-0.5.8.zip
 sha256sum corpus.zip   # a5c0e5b703ee8dd9293844d759df9cf2fad2b865c9271c98c7548393ddf71ffc, 389,203 bytes
 unzip -q corpus.zip -d corpus && cd corpus && python run.py
 ```
@@ -113,9 +113,9 @@ If you write your own verifier, point this at it. That is the single most useful
 The release page carries the digest file, a FreeTSA RFC 3161 token over it, and the FreeTSA certificate. All three download anonymously, and the token verifies offline:
 
 ```bash
-curl -fL -O https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/v0.4.1/CORPUS-DIGESTS.txt
-curl -fL -O https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/v0.4.1/anchor_freetsa.tsr
-curl -fL -O https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/v0.4.1/anchor_freetsa_ca.pem
+curl -fL -O https://github.com/UIBC/uibc-core/releases/download/v0.4.1/CORPUS-DIGESTS.txt
+curl -fL -O https://github.com/UIBC/uibc-core/releases/download/v0.4.1/anchor_freetsa.tsr
+curl -fL -O https://github.com/UIBC/uibc-core/releases/download/v0.4.1/anchor_freetsa_ca.pem
 python tools/anchor_tsa.py --verify anchor_freetsa.tsr --data CORPUS-DIGESTS.txt --cabundle anchor_freetsa_ca.pem
 ```
 

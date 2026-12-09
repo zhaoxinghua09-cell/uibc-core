@@ -31,7 +31,18 @@ def _reg():
 def test_the_committed_pair_passes_its_own_gate():
     r = axis_registry.coverage(_snap(), _reg())
     assert r["ok"], r
-    assert r["on_record"] == 20 and r["measured_today"] == 15 and len(r["unresolved"]) == 5, r
+    # Round 72 promoted useorgx (20 objects, 16 measured), round 73 added two objects found
+    # by search (agent-work-receipt, vaara) so the record became 22 with 18 measured.
+    # The totals are asserted, not just the pass, so an object leaving the record without a
+    # trace fails here.
+    # Round 79 measured scvd (found by searching the name) and added ATTEST (found while
+    # searching for peers), and put two more address-less peers on record as unresolved
+    # (aiir, arc-protocol). So 25 on record, 20 measured, 5 unresolved.
+    # Round 85 measured the 12 objects the npm scan found (30 of 32 reachable; agentreceipt and
+    # credo-ts-internal answer 404, so they are on record as unresolved). 37 on record,
+    # 32 measured today, 7 unresolved. Round 88 put twelve more shelf objects on the ruler, so
+# the registry now holds 49 on record, 44 measured today, still 7 unresolved.
+    assert r["on_record"] == 49 and r["measured_today"] == 44 and len(r["unresolved"]) == 7, r
 
 
 def test_a_measured_row_cannot_be_dropped_from_the_snapshot():
@@ -44,10 +55,14 @@ def test_a_measured_row_cannot_be_dropped_from_the_snapshot():
 def test_an_unresolved_row_may_be_absent_but_may_not_be_scored():
     # absent is fine
     assert axis_registry.coverage(_snap(), _reg())["ok"]
-    # present with a number is not: "cannot open it" and "it scored 2" cannot both hold
-    rows = _snap() + [{"name": "useorgx", "url": None, "status": "OK", "score": 2}]
+    # present with a number is not: "cannot open it" and "it scored 2" cannot both hold.
+    # useorgx was this test's example until round 72 promoted it; the rule is about the
+    # state, not about that name, so it moves to one still on record as unresolved.
+    # scvd was this test's example until round 79 found its address and measured it; the rule
+    # is about the state, not about that name, so the example moves to one still unresolved.
+    rows = _snap() + [{"name": "duvera", "url": None, "status": "OK", "score": 2}]
     r = axis_registry.coverage(rows, _reg())
-    assert r["scored_while_unresolved"] == ["useorgx"], r
+    assert r["scored_while_unresolved"] == ["duvera"], r
     assert not r["ok"]
 
 

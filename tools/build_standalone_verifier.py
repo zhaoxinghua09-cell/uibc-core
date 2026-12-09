@@ -13,7 +13,7 @@ The emitted file carries `independent_verifier/iverify.py` verbatim plus a small
 `main()` that prints what `verify` prints: JSON with `result` and `checks`.
 
 Honest labels travel with it: this is a second implementation by the same
-maintainer, not an audit, and its check ids are V1-V9 - a deliberately different
+maintainer, not an audit, and its check ids are the V-series - a deliberately different
 vocabulary from the reference verifier's S1-S18, because the two were written
 from the spec independently and agreement between them is the signal.
 """
@@ -45,9 +45,13 @@ def _standalone_main(argv=None):
 
     report = independent_verify(argv[0])
     checks = [{"id": k, "result": v} for k, v in sorted(report["checks"].items())]
+    ids = [int(c["id"][1:]) for c in checks if c["id"][1:].isdigit()]
+    # Derived, not written: the vocabulary must follow the rules that actually answered,
+    # otherwise this line goes stale the next time one is added (it did, in round 75).
+    vocab = "V%d-V%d" % (min(ids), max(ids)) if ids else "none"
     out = {"result": report["result"], "checks": checks,
            "implementation": "iverify (second implementation, same maintainer)",
-           "check_vocabulary": "V1-V9"}
+           "check_vocabulary": vocab}
     print(_json.dumps(out, ensure_ascii=False, indent=2))
     return {"PASS": 0, "FAIL": 1}.get(report["result"], 2)
 

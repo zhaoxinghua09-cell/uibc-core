@@ -89,7 +89,7 @@ BRANCH = "feat/verifiable-by-a-stranger-r2"
 def test_predictions_reproduce_the_runs_github_created():
     doc = _record()
     preds = doc["predictions"]
-    assert len(preds) == 2
+    assert len(preds) >= 2, "two pushes were the minimum that made this a record; round 74 added a third"
     for entry in preds:
         names = workflows_on_push.predict(entry["branch"], entry["changed_paths"])
         assert names == sorted(entry["predicted"]), "the record and the evaluator disagree"
@@ -159,3 +159,47 @@ def test_the_cli_answers_the_same_question_as_the_function(tmp_path):
                          capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "%d workflow(s)" % len(workflows_on_push.predict("main", ["README.md"])) in out.stdout
+
+
+# Round 74: the prediction was wrong once, and that is the round.
+#
+# A probe tag (`probe-74-round74`, deliberately not matching `v*`, so nothing was published) was
+# pushed to the same head. The evaluator predicted 2 runs; GitHub started 3. The third was
+# `draft-xml`, whose only filter is `paths` - because GitHub does not evaluate paths for tag pushes.
+# The rule was fixed and the miss is kept in the record rather than quietly overwritten.
+
+
+def test_the_tag_probe_keeps_the_prediction_that_was_wrong():
+    doc = _record()
+    probe = doc["tag_probe"]
+    assert probe["predicted_count_before"] == 2
+    assert len(probe["measured_names"]) == 3
+    assert probe["runs_created"] == 3
+    assert "paths" in probe["why_the_first_prediction_was_wrong"]
+    assert "draft-xml" in probe["measured_names"]
+
+
+def test_a_tag_push_runs_the_paths_only_workflow():
+    doc = _record()
+    probe = doc["tag_probe"]
+    names = workflows_on_push.predict("", [], tag=probe["tag"])
+    assert names == sorted(probe["measured_names"]), (
+        "predicted %s, GitHub started %s" % (names, sorted(probe["measured_names"])))
+    assert "draft-xml" in names, "paths are not evaluated for tags"
+
+
+def test_a_tag_that_matches_nothing_in_the_tree_still_runs_the_bare_push_ones():
+    names = workflows_on_push.predict("", [], tag="v9.9.9")
+    bare = {"codeql-sast", "manifest-verify demo", "draft-xml"}
+    assert bare <= set(names)
+    assert "Publish to PyPI" in names, "v* matches"
+    assert "CI" not in names, "CI is branches-only"
+
+
+def test_the_third_branch_prediction_is_now_in_the_record():
+    doc = _record()
+    preds = doc["predictions"]
+    assert len(preds) == 3
+    assert preds[-1]["head"] == "fd687b3"
+    names = workflows_on_push.predict(preds[-1]["branch"], preds[-1]["changed_paths"])
+    assert names == sorted(preds[-1]["measured_names"])

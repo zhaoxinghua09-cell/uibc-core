@@ -195,6 +195,12 @@ def predict(branch, changed_paths, tag=None, directory=WORKFLOWS):
     A branch push meets a workflow when: it declares `push`; if it lists `branches`, the branch
     matches; if it lists only `tags`, it does not run on a branch; and if it lists `paths`,
     at least one changed path matches (with `paths-ignore` subtracting).
+
+    A tag push is different in one way that cost a wrong prediction before it was measured:
+    GitHub does not evaluate `paths` for tag pushes at all. A workflow that filters only by
+    paths therefore runs on every tag push, whatever changed. Round 74 learned this the
+    expensive way - predicted 2 runs for the probe tag, GitHub started 3, and the third was
+    `draft-xml`, the paths-only workflow. See docs/push-workflows.json (tag_probe).
     """
     out = []
     for entry, decl in declarations(directory).items():
@@ -205,17 +211,19 @@ def predict(branch, changed_paths, tag=None, directory=WORKFLOWS):
                     continue
             elif push["tags"] is not None:
                 continue
+            if push["paths"] is not None:
+                if not any(matches(push["paths"], p) for p in changed_paths):
+                    continue
+            if push["paths_ignore"] is not None:
+                if all(matches(push["paths_ignore"], p) for p in changed_paths):
+                    continue
         else:
-            if push["tags"] is not None and not matches(push["tags"], tag):
+            if push["tags"] is not None:
+                if not matches(push["tags"], tag):
+                    continue
+            elif push["branches"] is not None:
                 continue
-            if push["branches"] is not None and push["tags"] is None:
-                continue
-        if push["paths"] is not None:
-            if not any(matches(push["paths"], p) for p in changed_paths):
-                continue
-        if push["paths_ignore"] is not None:
-            if all(matches(push["paths_ignore"], p) for p in changed_paths):
-                continue
+            # paths and paths-ignore are not evaluated for tag pushes.
         out.append(decl["name"])
     return sorted(out)
 

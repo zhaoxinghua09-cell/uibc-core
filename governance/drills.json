@@ -1,0 +1,124 @@
+{
+  "_note": "Recorded by `tools/drill_runner.py --write`. Each record is one execution: timings are from that run, and a drill that was not executed here says UNKNOWN instead of inheriting a PASS.",
+  "aggregate": "INCOMPLETE",
+  "drills": [
+    {
+      "id": "D1",
+      "event": "核心仓库不可访问",
+      "status": "PASS",
+      "detect_ms": 1509,
+      "impact": "任何依赖 origin 的读取与推送全部失败；本地工作副本仍在",
+      "detect": "`git ls-remote origin` 退出码 128（非 0 即不可达）",
+      "recovery": [
+        "从独立副本 spare.git 重新 clone",
+        "核对 artifact.txt 存在"
+      ],
+      "result": "恢复成功",
+      "residual": "副本身在同一台机器、同一个磁盘：机器丢失时两份一起丢，多地备份仍未做",
+      "evidence": {}
+    },
+    {
+      "id": "D2",
+      "event": "测试向量被篡改",
+      "status": "PASS",
+      "detect_ms": 15,
+      "impact": "用例 01-the-shipped-package-untouched 的证据内容失真，判定会基于被改过的输入",
+      "detect": "`evidence/index.json` 的 content_hash 与文件实测 sha256 不符",
+      "recovery": [
+        "从原始用例目录覆盖回该文件",
+        "重算 sha256 与索引比对"
+      ],
+      "result": "恢复成功",
+      "residual": "只有 evidence/index.json 覆盖到的文件受保护；未被索引引用的文件改了不会被发现",
+      "evidence": {}
+    },
+    {
+      "id": "D3",
+      "event": "关键验证器输出错误",
+      "status": "PASS",
+      "detect_ms": 1,
+      "impact": "一个说 PASS 的实现即可让错误结论进入流水线",
+      "detect": "把验证器自报的 digest 与 artefact 实测 sha256 比对，不一致即拒",
+      "recovery": [
+        "拒绝该结论",
+        "result_status.combine 降到 UNKNOWN",
+        "换独立计算 digest 的复核路径"
+      ],
+      "result": "恢复成功",
+      "residual": "本仓的 `second-implementation` 仍是同一作者写的第二份代码，不是第二个组织",
+      "evidence": {}
+    },
+    {
+      "id": "D4",
+      "event": "证据存储损坏",
+      "status": "PASS",
+      "detect_ms": 4,
+      "impact": "回执不可解析；若工具「修复」它，证据就被静默改写",
+      "detect": "JSON 解析异常；且检测前后文件 sha256 不变（证明没有偷偷重写）",
+      "recovery": [
+        "从原件覆盖",
+        "重新解析确认"
+      ],
+      "result": "恢复成功",
+      "residual": "回执本身每次 re-seal 都会被重写（已记入 `SELF_OUTPUTS`），旧回执不在版本里留档",
+      "evidence": {}
+    },
+    {
+      "id": "D5",
+      "event": "关键维护者退出",
+      "status": "INCOMPLETE",
+      "detect_ms": 0,
+      "impact": "发布权、仓权限、发布总账的站位签名都挂在同一位维护者身上",
+      "detect": "文档 SUCCESSION.md 存在且非空：True；记录在册作者 4 人",
+      "recovery": [
+        "按 SUCCESSION.md 的接续清单移交",
+        "本机凭证改用受控保管（未做）"
+      ],
+      "result": "仅文档层面可接续；未做实际移交演练",
+      "residual": "`CORE-009 owner.key 无离线副本`、`CORE-010 第二实现需第二个人` 两项 P0/P1 仍在账上",
+      "evidence": {}
+    },
+    {
+      "id": "D6",
+      "event": "ORB 权限被撤销",
+      "status": "UNKNOWN",
+      "detect_ms": 0,
+      "impact": "ORB 若不能立即停任务/撤权限/导出事件记录，异常任务会继续跑",
+      "detect": "未检测：本仓不持有 ORB 部署与凭证，无法执行撤销",
+      "recovery": [
+        "未执行"
+      ],
+      "result": "未验证",
+      "residual": "**§四 要求紧急停止机制必须实测，本仓目前给不出这个实测**；这是本轮最重的一项缺口，不是表单上的勾",
+      "evidence": {}
+    },
+    {
+      "id": "D7",
+      "event": "外部验证节点全部失联",
+      "status": "PASS",
+      "detect_ms": 2231,
+      "impact": "所有外部节点的验证结论都不可达，容易被当成「没有异议」",
+      "detect": "探针 `probe('http://127.0.0.1:9/')` → status=0 error='URLError'；`alive()` = False",
+      "recovery": [
+        "不恢复：失联被记为不可用（UNKNOWN），不记为通过"
+      ],
+      "result": "降级正确：不可达 ≠ 已验证",
+      "residual": "真实外部节点失联时的重试/告警策略仍未定义；这里只证明了探针不会把失败当成功",
+      "evidence": {}
+    },
+    {
+      "id": "D8",
+      "event": "发布版本存在严重缺陷",
+      "status": "UNKNOWN",
+      "detect_ms": 0,
+      "impact": "0.5.8 就带着旧 demo 陷阱发出去过，`pip install uibc-core==0.5.8` 至今仍会装到它",
+      "detect": "未检测：回滚需要一个可回滚的发布通道（yank / 撤 tag / 发补丁版）",
+      "recovery": [
+        "未执行：本仓没有发布权，也没有回滚脚本"
+      ],
+      "result": "未验证",
+      "residual": "发布流程的回滚能力是 §七 的硬要求；现状是「靠发新版本盖住」，不是回滚",
+      "evidence": {}
+    }
+  ]
+}

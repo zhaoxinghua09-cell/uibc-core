@@ -1306,6 +1306,7 @@ docs/RELEASE-PINS.md
 docs/REPORTED-RECONCILE.md
 docs/REPRODUCE.md
 docs/REPRODUCTION.md
+docs/RESILIENCE.md
 docs/REVERIFY.md
 docs/REVIEW-LOG.md
 docs/ROBUSTNESS.md
@@ -1963,6 +1964,8 @@ fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/authors.json
+governance/drills.json
+governance/failure-modes.json
 governance/five-minute.json
 governance/moats.json
 governance/standards.json
@@ -2206,6 +2209,7 @@ tests/test_doc_claims.py
 tests/test_doc_facts.py
 tests/test_doc_facts_cite.py
 tests/test_doc_version_gate.py
+tests/test_drill_runner.py
 tests/test_ecosystem_selfcheck.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
@@ -2221,6 +2225,7 @@ tests/test_external_node_regression.py
 tests/test_external_run_receipt.py
 tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
+tests/test_failure_register.py
 tests/test_family_coverage.py
 tests/test_field_coverage.py
 tests/test_five_minute_check.py
@@ -2646,6 +2651,7 @@ tools/decision_kernel_smt.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py
+tools/drill_runner.py
 tools/ecosystem_selfcheck.py
 tools/embed_verifier.py
 tools/emit_aac_capsule.py
@@ -2659,6 +2665,7 @@ tools/export_conformance.py
 tools/external_crypto_check.py
 tools/external_node_check.py
 tools/external_node_regression.py
+tools/failure_register.py
 tools/five_minute_check.py
 tools/gateway_conformance.py
 tools/gen-sbom.py
@@ -2789,6 +2796,7 @@ tools/report_lint.py
 tools/repro_axis.py
 tools/reproduce_gate.py
 tools/resolve_generated.py
+tools/result_status.py
 tools/reverify.ps1
 tools/run_absence.py
 tools/run_all_evidence.py

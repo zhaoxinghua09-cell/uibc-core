@@ -119,15 +119,31 @@ def test_the_verdict_job_runs_even_when_another_job_failed():
 
 
 def test_the_verdict_job_declares_the_three_design_skips():
-    # Round 62: the declaration lives in `make ci-verdicts`, so a person running the
-    # verdict by hand and the job use one line. The step here only calls the target.
+    # Round 62 put the three names in the recipe, so a person running the verdict by hand
+    # and the job would use one line. Round 66 moved them into `docs/volatile-jobs.json`:
+    # a flag can be changed without a reason appearing anywhere, a table entry carries its
+    # reason, its evidence and the round that declared it. The invariant did not change -
+    # every declared skip is written down where a reader can see it - so the assertion
+    # follows the place instead of keeping a copy of the old shape.
     steps = workflow()["jobs"]["verdict"]["steps"]
     run = " ".join(s["run"] for s in steps if "ci-verdicts" in s.get("run", ""))
     assert "make ci-verdicts" in run
     with open(os.path.join(ROOT, "Makefile"), encoding="utf-8") as fh:
         make = fh.read()
+    assert "--declare-from docs/volatile-jobs.json" in make, (
+        "the target no longer reads the declaration table")
+    path = os.path.join(ROOT, "docs", "volatile-jobs.json")
+    if not os.path.exists(path):
+        pytest.skip("this archive carries no docs/, so the declaration table is not here "
+                    "- the check runs in a git clone, not in an sdist")
+    with open(path, encoding="utf-8") as fh:
+        table = json.load(fh)
+    declared = [row["job"] for row in table["jobs"]]
     for name in DECLARED:
-        assert "--expect-skip %s" % name in make, name
+        assert name in declared, "%s is declared nowhere a reader can check" % name
+    for row in table["jobs"]:
+        assert row.get("why") and row.get("evidence"), (
+            "a declared skip without a reason and its evidence is a flag with a nicer name")
 
 
 def test_a_run_that_was_only_cancelled_is_not_made_red_by_the_gate():

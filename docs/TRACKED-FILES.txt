@@ -2299,6 +2299,7 @@ tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
 tests/test_failure_register.py
 tests/test_fairness.py
+tests/test_falsifiability_denominator.py
 tests/test_family_coverage.py
 tests/test_field_coverage.py
 tests/test_five_minute_check.py

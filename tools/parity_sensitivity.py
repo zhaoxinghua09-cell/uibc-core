@@ -114,6 +114,7 @@ def measure(cache):
                      "D1_window": d1_loose, "score_strict": s_strict, "score_window": s_loose})
     rec = {
         "audited_at": snap.get("audited_at"),
+        "snapshot_audited_at": snap.get("audited_at"),
         "window": 2,
         "rule_strict": "assertion line must also contain the reject word",
         "rule_window": "assertion line counts if a reject word is within +/-2 lines",
@@ -136,12 +137,19 @@ def measure(cache):
     return rec
 
 
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))  # run as a script or imported
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from parity_dates import date_fails  # noqa: E402
+
+
 def check():
     rec = json.load(open(RECORD, encoding="utf-8"))
     snap = json.load(open(SNAPSHOT, encoding="utf-8"))
     want = {r["repo"] for r in snap["repos"] if "error" not in r}
     got = {r["repo"] for r in rec["rows"]}
     fails = []
+    fails += date_fails('sensitivity', rec, snap, DOC)
     if want != got:
         fails.append("record covers %d repos, snapshot has %d" % (len(got), len(want)))
     if rec["best_window"] != rec["best_strict"]:

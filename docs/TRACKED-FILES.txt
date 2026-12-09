@@ -1309,6 +1309,7 @@ docs/RELEASE-PINS.md
 docs/REPORTED-RECONCILE.md
 docs/REPRODUCE.md
 docs/REPRODUCTION.md
+docs/RESILIENCE-COMPARISON.md
 docs/RESILIENCE.md
 docs/REVERIFY.md
 docs/REVIEW-LOG.md
@@ -1469,6 +1470,7 @@ docs/repro-axis-snapshot-20261202T0825Z.json
 docs/repro-axis-snapshot-20261202T1028Z.json
 docs/repro-axis-snapshot-20261202T1355Z.json
 docs/repro-axis-snapshot.json
+docs/resilience-comparison.json
 docs/rulers/repro_axis-aac8881bf120.py
 docs/rulers/repro_axis-c7bb17e3c4dd.py
 docs/samples/eqms-sample-1.json
@@ -2398,6 +2400,7 @@ tests/test_repro_axis.py
 tests/test_repro_axis_gate.py
 tests/test_reproduce.py
 tests/test_reproduce_gate_guard.py
+tests/test_resilience_compare.py
 tests/test_resolve_generated.py
 tests/test_revocation_delta.py
 tests/test_revocation_delta_corpus.py
@@ -2838,6 +2841,7 @@ tools/replay_bundle.py
 tools/report_lint.py
 tools/repro_axis.py
 tools/reproduce_gate.py
+tools/resilience_compare.py
 tools/resolve_generated.py
 tools/result_status.py
 tools/reverify.ps1

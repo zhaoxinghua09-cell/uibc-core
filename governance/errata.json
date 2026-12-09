@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "audited_at": "2026-12-09",
+  "note": "Corrected results, kept rather than deleted. A board that has never corrected anything has probably never checked anything. Each entry names what was claimed, what was measured after the fix, and where the correction is visible.",
+  "errata": [
+    {
+      "id": "E-001",
+      "date": "2026-12-09",
+      "claimed": "none of the 41 competitors gates failure severity as an executable check",
+      "problem": "no evidence pointer existed for the claim",
+      "corrected": true,
+      "correction": "withdrawn from the pull request description and from the audit package; replaced by the resilience board, which measures six signals that do have file pointers",
+      "where": "PR #824, audit note 34 section 5"
+    },
+    {
+      "id": "E-002",
+      "date": "2026-12-09",
+      "claimed": "R6 multi-runtime CI: 0 of 39 repositories",
+      "problem": "GitHub tarballs wrap the tree in <repo>-<sha>/, so the path filter matched nothing",
+      "corrected": true,
+      "correction": "6 of 39 after stripping the wrapper directory; the wrong number was published for part of one session",
+      "where": "docs/resilience-comparison.json history v1.1"
+    },
+    {
+      "id": "E-003",
+      "date": "2026-12-09",
+      "claimed": "38 shipped files contain personal data",
+      "problem": "digest substrings read as phone numbers, object identifiers read as IPv4 addresses, reserved domains counted as real",
+      "corrected": true,
+      "correction": "0 unresolved after the scanner separated placeholder, declared and unresolved values",
+      "where": "PR #831, docs/PRIVACY.md"
+    }
+  ]
+}

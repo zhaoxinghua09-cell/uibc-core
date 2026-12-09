@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "audited_at": "2026-12-09",
+  "note": "An empty list here is not a good sign, it is an empty sign. Zero disputes can mean the mechanism works, or that nobody outside has tried it, or that raising one is too much trouble. The credibility metrics therefore report the dispute completion rate as UNDEFINED while this list is empty, and never as 100 percent.",
+  "disputes": []
+}

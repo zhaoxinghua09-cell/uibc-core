@@ -1212,6 +1212,8 @@ docs/EXTERNAL-BASELINES-2026-11-19.md
 docs/EXTERNAL-NODE-KIT.md
 docs/EXTERNAL-NODES.md
 docs/EXTERNAL-RUNS.json
+docs/FAIRNESS.md
+docs/FAIRNESS.zh-CN.md
 docs/FALSIFIABILITY.md
 docs/FAMILIES.json
 docs/FAMILIES.md
@@ -1996,9 +1998,14 @@ fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/authors.json
+governance/board-manifest.json
+governance/conflicts.json
 governance/data-classes.json
+governance/disputes.json
 governance/drills.json
+governance/errata.json
 governance/failure-modes.json
+governance/fairness-report.json
 governance/five-minute.json
 governance/moats.json
 governance/perf-baseline.json
@@ -2271,6 +2278,7 @@ tests/test_external_run_receipt.py
 tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
 tests/test_failure_register.py
+tests/test_fairness.py
 tests/test_family_coverage.py
 tests/test_field_coverage.py
 tests/test_five_minute_check.py
@@ -2726,6 +2734,7 @@ tools/external_crypto_check.py
 tools/external_node_check.py
 tools/external_node_regression.py
 tools/failure_register.py
+tools/fairness_gate.py
 tools/five_minute_check.py
 tools/gateway_conformance.py
 tools/gen-sbom.py
@@ -2993,6 +3002,7 @@ uibc_core/ed25519.py
 uibc_core/encoding.py
 uibc_core/expected_reconcile.py
 uibc_core/explain.py
+uibc_core/fairness.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py

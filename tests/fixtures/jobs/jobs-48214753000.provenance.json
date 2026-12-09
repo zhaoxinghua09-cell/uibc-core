@@ -5,5 +5,27 @@
   "bytes": 61757,
   "sha256": "4c92ce9cec6f2d12f5db1f115ff310d26fc2d47d9a2b97a5cc273c81350ef8c1",
   "fetched": "2026-12-09",
-  "total_count": 24
+  "total_count": 24,
+  "job_definitions": [
+    "chase-nightly",
+    "crosswalk-gate",
+    "docs-claims",
+    "fuzz-smoke",
+    "generated-in-sync",
+    "lint",
+    "pin-recompute",
+    "register-self-check",
+    "reseal-gate",
+    "sdist-self-check",
+    "second-implementation",
+    "test",
+    "test-macos",
+    "test-with-extras",
+    "trust-chain",
+    "verdict",
+    "windows-clone-bytes",
+    "windows-probes"
+  ],
+  "instances": 24,
+  "sidecar": 2
 }

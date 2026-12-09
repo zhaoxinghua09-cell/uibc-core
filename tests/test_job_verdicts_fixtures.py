@@ -22,6 +22,7 @@ a machine with no token and no access to the API.
 import gzip
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -143,3 +144,95 @@ def test_the_command_says_out_loud_when_the_judge_is_in_the_dump(run):
     assert "23 job(s)" in strict.stdout
     assert "24 job(s)" in loose.stdout
     assert loose.returncode == strict.returncode == EXPECTED[run][5]
+
+
+def _workflow_jobs():
+    """The current workflow's job definitions - the thing a fixture describes.
+
+    Read as text for the same reason `test_ci_verdict_job.py` does: pyyaml is not a
+    dependency of this package, and reading `.github/workflows/ci.yml` with a YAML
+    parser would mean pinning and attesting a second library to answer one question.
+    """
+    path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+    if not os.path.exists(path):
+        pytest.skip("this archive is an sdist and carries no .github/, so the workflow "
+                    "cannot be read here - the staleness check runs in a git clone")
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    start = [i for i, line in enumerate(lines) if line.strip() == "jobs:"][0]
+    return sorted(m.group(1) for m in (re.match(r"^  ([A-Za-z0-9_\-]+):\s*$", line)
+                                       for line in lines[start + 1:]) if m)
+
+
+@pytest.mark.parametrize("run", runs())
+def test_the_fixture_still_describes_the_workflow_it_was_taken_from(run):
+    """A payload is evidence about the pipeline that produced it, not about pipelines in general.
+
+    Round 64 pinned the bytes; that only says "this is what GitHub answered then". If the
+    workflow later gains a job, the fixture keeps passing while quietly describing a
+    pipeline that no longer exists - the reader takes "20 green of 23" as a fact about
+    today. So the sidecar records the job definitions, and this test compares them with
+    `.github/workflows/ci.yml` as it is now. When it goes red the question is a real one:
+    either take a fresh payload, or write down that the shape changed. Both are decisions
+    a person makes; neither is one a test may make for them.
+    """
+    prov = _provenance(run)
+    assert prov.get("sidecar") == 2, "this sidecar predates the job-definition list"
+    assert prov["instances"] == len(json.loads(_payload(run))["jobs"]) == 24
+    now = _workflow_jobs()
+    assert sorted(prov["job_definitions"]) == now, (
+        "the workflow no longer has the job set this fixture describes.\n"
+        "  in the fixture, not in ci.yml: %s\n"
+        "  in ci.yml, not in the fixture: %s"
+        % (sorted(set(prov["job_definitions"]) - set(now)), sorted(set(now) - set(prov["job_definitions"]))))
+
+
+def test_the_judge_is_not_in_its_own_needs():
+    """`verdict` reads the other jobs through `needs`; a job cannot need itself.
+
+    That asymmetry is what keeps `--from-needs` honest: inside the workflow the judge
+    never sees its own job, so the count there cannot include the tool. The API view has
+    no such protection - the dump lists every job, including `verdict` - which is why
+    `--ignore` exists and why the head line says so when it is missing.
+    """
+    path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+    if not os.path.exists(path):
+        pytest.skip("this archive is an sdist and carries no .github/, so the workflow "
+                    "cannot be read here - the asymmetry check runs in a git clone")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    start = text.index("\n  verdict:\n")
+    needs_line = [l for l in text[start:].splitlines() if l.strip().startswith("needs:")][0]
+    listed = [w.strip().strip(",[]") for w in needs_line.split(":", 1)[1].split(",")]
+    assert "verdict" not in [w for w in listed if w], "the judge now needs the judge"
+
+
+@pytest.mark.parametrize("run", runs())
+def test_the_line_a_reader_keeps_says_the_judge_is_in_the_dump(run):
+    """stderr is easy to lose; the head line is what gets pasted into a report."""
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "jobs-%s.json" % run)
+    with open(path, "wb") as out:
+        out.write(_payload(run))
+    try:
+        loose = subprocess.run([sys.executable, "tools/job_verdicts.py", path], cwd=ROOT,
+                               capture_output=True, text=True)
+        strict = subprocess.run([sys.executable, "tools/job_verdicts.py", path,
+                                 "--ignore", "verdict"], cwd=ROOT, capture_output=True, text=True)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    head_loose = loose.stdout.splitlines()[0]
+    head_strict = strict.stdout.splitlines()[0]
+    assert "the judge is in this dump and is being counted" in head_loose
+    assert "the judge is in this dump" not in head_strict
+    assert head_strict.startswith("JOB-VERDICTS: 23 job(s)")
+
+
+@pytest.mark.parametrize("run", runs())
+def test_the_sidecar_says_what_the_dump_says(run):
+    """Everything the sidecar asserts must be re-derivable from the payload itself."""
+    prov = _provenance(run)
+    d = json.loads(_payload(run))
+    assert prov["total_count"] == d["total_count"] == len(d["jobs"])
+    assert prov["instances"] == len(d["jobs"])
+    assert prov["job_definitions"] == sorted({re.sub(r"\s*\(.*\)$", "", j["name"]) for j in d["jobs"]})

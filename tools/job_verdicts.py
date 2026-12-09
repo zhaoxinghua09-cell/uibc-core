@@ -158,6 +158,10 @@ def render(doc: dict) -> str:
         head += " | cannot judge: something was skipped or never got a machine"
     else:
         head += " | RED: at least one job failed or was skipped without a reason"
+    # Round 65: the note also belongs in the line a reader keeps, not only on stderr.
+    # A "red 7" that includes the judge is a different sentence from a "red 7" about code.
+    if doc.get("judge_in_dump") and "verdict" not in doc.get("ignored", []):
+        head += " | the judge is in this dump and is being counted"
     lines = [head]
     for r in doc["rows"]:
         if r["verdict"] in ("green", "declared-skip"):
@@ -201,6 +205,7 @@ def main() -> int:
         raw_needs = json.loads(Path(args.from_needs).read_text(encoding="utf-8"))
         doc = verdicts(_drop(from_needs(raw_needs), args.ignore), args.expect_skip)
         doc["view"] = "needs"
+        doc["ignored"] = sorted(args.ignore)
         doc["view_note"] = ("seen from inside the workflow: no runner name and no step name are "
                             "available here, so a cancelled job is judged not-judged, not red, "
                             "and a red one is named by its job only")
@@ -210,6 +215,7 @@ def main() -> int:
         judge = [j for j in jobs if j.get("name") == "verdict"]
         doc = verdicts(_drop(jobs, args.ignore), args.expect_skip)
         doc["view"] = "api"
+        doc["ignored"] = sorted(args.ignore)
         # Round 64: the count must not be able to include the tool that wrote it. Say so
         # where it happens rather than in a comment nobody reads: a red run's dump carries
         # a red `verdict` job, and "red 7" with one of them being the judge looks exactly

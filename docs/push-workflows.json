@@ -1,63 +1,205 @@
 {
-  "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text. Branch and path filters are not evaluated here, so the declared list is an upper bound: 16 declared, 6 runs created on the measured push. The measured six cannot be recomputed offline; only the declared list can, which is why only the declared list is checked.",
-  "branch": "feat/verifiable-by-a-stranger-r2",
-  "count_declared": 16,
-  "declared": [
+ "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text - an upper bound of 16. `predictions` evaluates `branches`/`tags`/`paths`/`paths-ignore` for two real pushes and gets 6 each, equal to the runs GitHub created. What is still not recomputed: whether a run is actually created once a workflow is eligible (concurrency, quotas, disabled workflows are outside this evaluator).",
+ "branch": "feat/verifiable-by-a-stranger-r2",
+ "count_declared": 16,
+ "declared": [
+  "CI",
+  "Case record schema",
+  "LGD CI",
+  "Publish MCP to Official Registry",
+  "Publish to PyPI",
+  "Release lab bundle",
+  "Repro build",
+  "Scorecard supply-chain security",
+  "Vector package",
+  "build-provenance",
+  "codeql-sast",
+  "docker-verify",
+  "draft-xml",
+  "manifest-verify demo",
+  "security-baseline",
+  "version gate"
+ ],
+ "files": {
+  "build-provenance.yml": "build-provenance",
+  "case-record-schema.yml": "Case record schema",
+  "ci.yml": "CI",
+  "codeql-sast.yml": "codeql-sast",
+  "docker-verify.yml": "docker-verify",
+  "draft-xml.yml": "draft-xml",
+  "lgd-ci.yml": "LGD CI",
+  "manifest-verify-demo.yml": "manifest-verify demo",
+  "publish-mcp.yml": "Publish MCP to Official Registry",
+  "publish-pypi.yml": "Publish to PyPI",
+  "release-lab-bundle.yml": "Release lab bundle",
+  "repro-build.yml": "Repro build",
+  "scorecard.yml": "Scorecard supply-chain security",
+  "security-baseline.yml": "security-baseline",
+  "vector-package.yml": "Vector package",
+  "version-gate.yml": "version gate"
+ },
+ "measured_on_one_push": {
+  "head": "e950f1d",
+  "names": [
+   "Case record schema",
+   "CI",
+   "manifest-verify demo",
+   "codeql-sast",
+   "Repro build",
+   "Vector package"
+  ],
+  "run_ids": {
+   "CI": 48380013324,
+   "Case record schema": 48380013575,
+   "Repro build": 48380013362,
+   "Vector package": 48380013400,
+   "codeql-sast": 48380013722,
+   "manifest-verify demo": 48380013723
+  },
+  "runs_created": 6,
+  "why_it_matters": "round 71 read run 48380013575 - the first run whose head_sha matched - and called it the CI run; CI was 48380013324"
+ },
+ "schema": "uibc-push-workflows/1",
+ "predictions": [
+  {
+   "head": "e950f1d",
+   "base": "fb8270a",
+   "branch": "feat/verifiable-by-a-stranger-r2",
+   "changed_paths": [
+    ".gitattributes",
+    "docs/EVIDENCE-INDEX.md",
+    "docs/OUR-STANDING.md",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/OUTSIDER-FILES.txt",
+    "docs/OUTSIDER-RERUN.md",
+    "docs/QUEUE-AND-CANCELLATION.md",
+    "docs/SKIP-LEDGER.md",
+    "docs/TRACKED-FILES.txt",
+    "docs/foreign-to-product.json",
+    "docs/our-standing.json",
+    "docs/outsider-rerun-receipt.json",
+    "docs/outsider-rerun-receipt.json.ots",
+    "docs/queue-window.json",
+    "tests/fixtures/jobs/jobs-48198944036.provenance.json",
+    "tests/fixtures/jobs/jobs-48209932105.provenance.json",
+    "tests/fixtures/jobs/jobs-48214753000.provenance.json",
+    "tests/fixtures/jobs/jobs-48257346067.provenance.json",
+    "tests/fixtures/jobs/jobs-48287317427.provenance.json",
+    "tests/fixtures/jobs/jobs-48308871572.provenance.json",
+    "tests/fixtures/jobs/jobs-48315608145.provenance.json",
+    "tests/fixtures/jobs/jobs-48323664941.provenance.json",
+    "tests/fixtures/jobs/jobs-48333622025.json.gz",
+    "tests/fixtures/jobs/jobs-48333622025.provenance.json",
+    "tests/test_job_verdicts_fixtures.py",
+    "tests/test_job_verdicts_run.py",
+    "tools/job_verdicts.py",
+    "tools/jobs_fixture_sidecar.py"
+   ],
+   "changed_path_source": "git diff --name-only fb8270a..e950f1d",
+   "predicted": [
     "CI",
     "Case record schema",
-    "LGD CI",
-    "Publish MCP to Official Registry",
-    "Publish to PyPI",
-    "Release lab bundle",
     "Repro build",
-    "Scorecard supply-chain security",
     "Vector package",
-    "build-provenance",
     "codeql-sast",
-    "docker-verify",
-    "draft-xml",
-    "manifest-verify demo",
-    "security-baseline",
-    "version gate"
+    "manifest-verify demo"
+   ],
+   "measured_names": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "runs_created": 6,
+   "run_ids": {
+    "CI": 48380013324,
+    "Case record schema": 48380013575,
+    "manifest-verify demo": 48380013723,
+    "codeql-sast": 48380013722,
+    "Repro build": 48380013362,
+    "Vector package": 48380013400
+   },
+   "agrees": true
+  },
+  {
+   "head": "138dc69",
+   "base": "e950f1d",
+   "branch": "feat/verifiable-by-a-stranger-r2",
+   "changed_paths": [
+    "docs/EVIDENCE-INDEX.md",
+    "docs/OUR-STANDING.md",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/OUTSIDER-FILES.txt",
+    "docs/OUTSIDER-RERUN.md",
+    "docs/SKIP-LEDGER.md",
+    "docs/TRACKED-FILES.txt",
+    "docs/foreign-to-product.json",
+    "docs/our-standing.json",
+    "docs/outsider-rerun-receipt.json",
+    "docs/outsider-rerun-receipt.json.ots",
+    "docs/push-workflows.json",
+    "tests/fixtures/jobs/jobs-48380013324.json.gz",
+    "tests/fixtures/jobs/jobs-48380013324.provenance.json",
+    "tests/fixtures/synthetic/cancelled-after-a-runner-no-steps.json",
+    "tests/fixtures/synthetic/cancelled-after-a-runner-no-steps.marker.json",
+    "tests/fixtures/synthetic/cancelled-after-a-runner.json",
+    "tests/fixtures/synthetic/cancelled-after-a-runner.marker.json",
+    "tests/test_job_verdicts_fixtures.py",
+    "tests/test_job_verdicts_synthetic.py",
+    "tests/test_push_workflows.py",
+    "tools/workflows_on_push.py"
+   ],
+   "changed_path_source": "git diff --name-only e950f1d..138dc69",
+   "predicted": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "measured_names": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "runs_created": 6,
+   "run_ids": {
+    "CI": 48394500010,
+    "Case record schema": 48394499949,
+    "manifest-verify demo": 48394500133,
+    "codeql-sast": 48394499909,
+    "Repro build": 48394500088,
+    "Vector package": 48394500206
+   },
+   "agrees": true
+  }
+ ],
+ "predictions_note": "Two real pushes. The filter evaluation in tools/workflows_on_push.py turns the 16 declared workflows into the 6 that should start on this branch: the three tag-only workflows, the main-only ones, and draft-xml (paths: drafts/**) drop out. Both predictions equal what GitHub did. The changed-path lists are stored here so the prediction can be recomputed without git history.",
+ "main_push_preview": {
+  "branch": "main",
+  "changed_paths": [
+   "README.md"
   ],
-  "files": {
-    "build-provenance.yml": "build-provenance",
-    "case-record-schema.yml": "Case record schema",
-    "ci.yml": "CI",
-    "codeql-sast.yml": "codeql-sast",
-    "docker-verify.yml": "docker-verify",
-    "draft-xml.yml": "draft-xml",
-    "lgd-ci.yml": "LGD CI",
-    "manifest-verify-demo.yml": "manifest-verify demo",
-    "publish-mcp.yml": "Publish MCP to Official Registry",
-    "publish-pypi.yml": "Publish to PyPI",
-    "release-lab-bundle.yml": "Release lab bundle",
-    "repro-build.yml": "Repro build",
-    "scorecard.yml": "Scorecard supply-chain security",
-    "security-baseline.yml": "security-baseline",
-    "vector-package.yml": "Vector package",
-    "version-gate.yml": "version gate"
-  },
-  "measured_on_one_push": {
-    "head": "e950f1d",
-    "names": [
-      "Case record schema",
-      "CI",
-      "manifest-verify demo",
-      "codeql-sast",
-      "Repro build",
-      "Vector package"
-    ],
-    "run_ids": {
-      "CI": 48380013324,
-      "Case record schema": 48380013575,
-      "Repro build": 48380013362,
-      "Vector package": 48380013400,
-      "codeql-sast": 48380013722,
-      "manifest-verify demo": 48380013723
-    },
-    "runs_created": 6,
-    "why_it_matters": "round 71 read run 48380013575 - the first run whose head_sha matched - and called it the CI run; CI was 48380013324"
-  },
-  "schema": "uibc-push-workflows/1"
+  "names": [
+   "CI",
+   "Case record schema",
+   "LGD CI",
+   "Repro build",
+   "Scorecard supply-chain security",
+   "Vector package",
+   "build-provenance",
+   "codeql-sast",
+   "docker-verify",
+   "manifest-verify demo",
+   "security-baseline",
+   "version gate"
+  ],
+  "note": "12 workflows, including the main-only ones; a merge to main is not the same push as a branch push"
+ }
 }

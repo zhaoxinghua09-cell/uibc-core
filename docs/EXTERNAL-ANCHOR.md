@@ -224,6 +224,9 @@ a different digest (`4ad23d91…`, the head file) and already carries the same
 block 977449, so copying `tools/out` over it would break its binding rather
 than improve it.
 
+**2026-12-10, the scheduled re-read again.** Same three steps, same result: `anchor_ots.py --verify` lists three `BitcoinBlockHeaderAttestation` entries at **977449** beside three pending calendar attestations, `ots_block_crosscheck.py --check` returns `HEADER_MATCHES_ATTESTATION` with `problems: []`, and `ots_full_verify.py` returns `FULL_CHAIN_OF_EVIDENCE_VERIFIED`. Proof, receipts and fixture are byte-identical to 2026-12-03 (`tools/out/release_status.json.ots` 3536 B, sha256 `0a1705be…`; fixture `tests/fixtures/anchor/ots_head.ots` 3536 B, sha256 `dd8417f9…`, still bound to its own head digest). Nothing was upgraded, so nothing new is claimed: the status stays **bitcoin_attested** at 977449, and the three gaps stay open - the global most-work chain, competing branches, and reorganisation risk beyond the recorded depth.
+
+
 **2026-11-26, one command for the whole chain.** Three tools were three stops
 on the same road, and a reader had to take on faith that their outputs joined.
 `python tools/ots_full_verify.py --file <head> --proof <proof>` now runs them and

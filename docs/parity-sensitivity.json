@@ -64,8 +64,8 @@
    "assert_lines_window": 23,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "decentralized-identity/ion",
@@ -100,8 +100,8 @@
    "assert_lines_window": 129,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "digitalbazaar/did-io",
@@ -118,8 +118,8 @@
    "assert_lines_window": 54,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "hyperledger/aries-cloudagent-python",
@@ -127,8 +127,8 @@
    "assert_lines_window": 50,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "hyperledger/aries-framework-go",
@@ -145,8 +145,8 @@
    "assert_lines_window": 53,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "hyperledger/indy-vdr",
@@ -172,8 +172,8 @@
    "assert_lines_window": 148,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "spruceid/didkit",
@@ -244,8 +244,8 @@
    "assert_lines_window": 27,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 1,
-   "score_window": 1
+   "score_strict": 2,
+   "score_window": 2
   },
   {
    "repo": "cheqd/cheqd-node",
@@ -253,8 +253,8 @@
    "assert_lines_window": 45,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "cheqd/sdk",
@@ -276,12 +276,12 @@
   },
   {
    "repo": "iotaledger/identity.rs",
-   "assert_lines_strict": 0,
+   "assert_lines_strict": 5,
    "assert_lines_window": 21,
-   "D1_strict": 0,
-   "D1_window": 0,
-   "score_strict": 0,
-   "score_window": 0
+   "D1_strict": 1,
+   "D1_window": 1,
+   "score_strict": 2,
+   "score_window": 2
   },
   {
    "repo": "digitalbazaar/jsonld-signatures",
@@ -334,8 +334,8 @@
    "assert_lines_window": 682,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 3,
-   "score_window": 3
+   "score_strict": 4,
+   "score_window": 4
   },
   {
    "repo": "openwallet-foundation/acapy-plugins",
@@ -370,8 +370,8 @@
    "assert_lines_window": 274,
    "D1_strict": 1,
    "D1_window": 1,
-   "score_strict": 2,
-   "score_window": 2
+   "score_strict": 3,
+   "score_window": 3
   }
  ],
  "changed": [
@@ -380,7 +380,7 @@
   "transmute-industries/verifiable-data",
   "openwallet-foundation/acapy-plugins"
  ],
- "best_strict": 3,
- "best_window": 3,
+ "best_strict": 4,
+ "best_window": 4,
  "verdict": "headline survives a more permissive rule"
 }

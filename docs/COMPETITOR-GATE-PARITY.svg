@@ -68,8 +68,9 @@
 <text x="505.0" y="278" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="258" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="278" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="258" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="278" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="258" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="278" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="278" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="312" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">decentralized-identity/ion</text>
 <rect x="312" y="292" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="292" width="74" height="30" rx="3" fill="#efecea"/>
@@ -99,8 +100,9 @@
 <text x="505.0" y="414" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="394" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="414" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="394" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="414" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="394" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="414" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="414" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="448" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">digitalbazaar/did-io</text>
 <rect x="312" y="428" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="428" width="74" height="30" rx="3" fill="#efecea"/>
@@ -116,8 +118,9 @@
 <text x="505.0" y="482" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="462" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="482" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="462" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="482" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="462" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="482" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="482" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="516" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">hyperledger/aries-cloudagent-python</text>
 <rect x="312" y="496" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="349.0" y="516" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
@@ -126,8 +129,9 @@
 <text x="505.0" y="516" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="496" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="516" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="496" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="496" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="516" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="516" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="550" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">hyperledger/aries-framework-go</text>
 <rect x="312" y="530" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="349.0" y="550" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
@@ -146,8 +150,9 @@
 <text x="505.0" y="584" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="564" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="584" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="564" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="584" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="564" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="584" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="584" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="618" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">hyperledger/indy-vdr</text>
 <rect x="312" y="598" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="349.0" y="618" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
@@ -173,8 +178,9 @@
 <text x="505.0" y="686" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="666" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="686" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="666" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="686" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="666" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="686" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="686" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="720" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">spruceid/didkit</text>
 <rect x="312" y="700" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="700" width="74" height="30" rx="3" fill="#efecea"/>
@@ -230,8 +236,9 @@
 <rect x="390" y="938" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="468" y="938" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="546" y="938" width="74" height="30" rx="3" fill="#efecea"/>
-<rect x="624" y="938" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="958" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">1/10</text>
+<rect x="624" y="938" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="958" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="958" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">2/10</text>
 <text x="12" y="992" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">cheqd/cheqd-node</text>
 <rect x="312" y="972" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="349.0" y="992" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
@@ -240,8 +247,9 @@
 <text x="505.0" y="992" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="972" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="992" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="972" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="992" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="972" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="992" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="992" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="1026" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">cheqd/sdk</text>
 <rect x="312" y="1006" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="1006" width="74" height="30" rx="3" fill="#efecea"/>
@@ -257,12 +265,14 @@
 <rect x="624" y="1040" width="74" height="30" rx="3" fill="#efecea"/>
 <text x="724" y="1060" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">0/10</text>
 <text x="12" y="1094" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">iotaledger/identity.rs</text>
-<rect x="312" y="1074" width="74" height="30" rx="3" fill="#efecea"/>
+<rect x="312" y="1074" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="349.0" y="1094" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="390" y="1074" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="468" y="1074" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="546" y="1074" width="74" height="30" rx="3" fill="#efecea"/>
-<rect x="624" y="1074" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="1094" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">0/10</text>
+<rect x="624" y="1074" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="1094" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="1094" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">2/10</text>
 <text x="12" y="1128" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">digitalbazaar/jsonld-signatures</text>
 <rect x="312" y="1108" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="1108" width="74" height="30" rx="3" fill="#efecea"/>
@@ -306,8 +316,9 @@
 <text x="505.0" y="1298" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <rect x="546" y="1278" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="1298" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="1278" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="1298" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
+<rect x="624" y="1278" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="1298" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="1298" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">4/10</text>
 <text x="12" y="1332" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#161616">openwallet-foundation/acapy-plugins</text>
 <rect x="312" y="1312" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="390" y="1312" width="74" height="30" rx="3" fill="#efecea"/>
@@ -336,8 +347,9 @@
 <rect x="468" y="1414" width="74" height="30" rx="3" fill="#efecea"/>
 <rect x="546" y="1414" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="583.0" y="1434" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
-<rect x="624" y="1414" width="74" height="30" rx="3" fill="#efecea"/>
-<text x="724" y="1434" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">2/10</text>
+<rect x="624" y="1414" width="74" height="30" rx="3" fill="#b8d8c6"/>
+<text x="661.0" y="1434" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
+<text x="724" y="1434" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
 <text x="12" y="1468" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1f6f4a">zhaoxinghua09-cell/uibc-core  (this repo)</text>
 <rect x="312" y="1448" width="74" height="30" rx="3" fill="#1f6f4a"/>
 <text x="349.0" y="1468" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">2</text>

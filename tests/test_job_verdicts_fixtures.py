@@ -193,6 +193,9 @@ DIGESTS = os.path.join(FIXTURES, "ci-workflow-digests.json")
 
 
 def _digests_file():
+    if not os.path.exists(os.path.join(ROOT, ".github", "workflows", "ci.yml")):
+        pytest.skip("this archive is an sdist: it carries the fingerprints but not the "
+                    "workflow they were taken from, so the comparison cannot run here")
     if not os.path.exists(DIGESTS):
         pytest.skip("this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, "
                     "so the step bodies were never fingerprinted here - this runs in a git clone")

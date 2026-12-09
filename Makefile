@@ -30,7 +30,7 @@ IGNORES = --ignore=tests/test_doc_claims.py \
           --ignore=tests/test_limits_pages_are_named.py \
           --ignore=tests/test_limits_pages_say_something.py
 
-.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan reseal-dry sdist-check anchor-replan proofs \
+.PHONY: help lint check test controls merge-check reseal reseal-check reseal-plan reseal-dry ci-verdicts sdist-check anchor-replan proofs \
         corpus-run ci-generated-check ci-seal-check ci-recheck ci-evidence-index ci-docs-claims ci-trust ci-register \
         assert-reseal chase chase-fast sdist-blindspot reseal-plan
 
@@ -207,6 +207,21 @@ reseal-plan:
 # a hand edit" cannot be true on a branch that is green.
 reseal-dry:
 	$(PYTHON) tools/reseal_loop.py --dry-run
+
+# 2026-12-09 (round 62): the run's own verdict, from the workflow's `needs` map. The
+# three skips are by design (PR only, dispatch only, schedule only) and are declared
+# here rather than in the workflow, so one place decides what counts as a skip by design.
+#
+# The exit code is written to `verdicts.rc` and this target always exits 0, because
+# `make` collapses every recipe failure to 2 - measured, GNU Make 4.3: a recipe exiting
+# 3 and a recipe exiting 1 both come back as 2. So a 3 (cannot judge) handed up through
+# make is indistinguishable from a 1 (red), which is the one distinction this tool exists
+# to keep. People read the lines; the pipeline reads verdicts.rc.
+ci-verdicts:
+	@$(PYTHON) tools/job_verdicts.py --from-needs needs.json \
+		--expect-skip reseal-gate --expect-skip pin-recompute --expect-skip chase-nightly \
+		> verdicts.txt 2>&1; rc=$$?; echo $$rc > verdicts.rc; cat verdicts.txt; \
+		echo "VERDICT-EXIT $$rc (0 green, 3 cannot judge, 1 red; make exits 0 by design, see above)"
 
 reseal-check:
 	$(PYTHON) tools/rebuild.py --stable

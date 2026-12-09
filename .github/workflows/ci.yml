@@ -1055,3 +1055,47 @@ jobs:
         # suite, and a timestamp request - then compares. Exit 1 means something moved
         # that is not on the declared list; that is the reading this job exists to keep.
         run: make chase
+
+  verdict:
+    # 2026-12-09 (round 62): the run judges itself. Round 60 spent a whole round reading
+    # a job list by eye, because `conclusion: failure` could mean "the code is red" or
+    # "no macOS runner was ever assigned". Here the workflow hands its own `needs` map
+    # to tools/job_verdicts.py, which sorts every job into green / declared-skip /
+    # not-judged / red.
+    #
+    # The exit code is kept as it is - 1 red, 3 cannot judge, 0 clean - but only 1 fails
+    # this job. A runner that never came must not be spent as evidence of a regression
+    # (round 60), and it must not be spent as a pass either: exit 3 is written into the
+    # job summary and raised as a warning, so "3 jobs were not judged" stays visible
+    # while the branch colour stays about code.
+    if: always()
+    needs: [generated-in-sync, lint, docs-claims, test, test-macos, windows-clone-bytes, test-with-extras, sdist-self-check, register-self-check, second-implementation, crosswalk-gate, trust-chain, windows-probes, fuzz-smoke, reseal-gate, pin-recompute, chase-nightly]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Record this run's needs
+        # Not a judgement: it only moves the workflow's own `needs` map into a file.
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: printf '%s' "$NEEDS" > needs.json
+
+      - name: Sort this run's jobs
+        # One line, so the entry-point reading sees a step that starts with `make`.
+        run: make ci-verdicts
+
+      - name: Say what the verdict means
+        # `make` flattens 3 and 1 into 2, so the code is read from the file the target
+        # wrote. 3 is a warning and a green job; 1 is a red.
+        run: |
+          cat verdicts.txt
+          { echo "### Run verdicts"; echo '```'; cat verdicts.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rc=$(cat verdicts.rc)
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::cannot judge: at least one job was skipped or never got a machine"
+            exit 0
+          fi
+          exit "$rc"

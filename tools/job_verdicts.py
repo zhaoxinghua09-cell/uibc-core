@@ -76,9 +76,13 @@ def classify(job: dict) -> tuple:
         took = _seconds(job)
         if not runner:
             # Either it never got a machine, or it had one that GitHub will not name.
-            if took is None or took <= NO_RUNNER_WINDOW_S:
+            if took is None:
+                # Seen from `needs` inside the workflow: no times at all.
+                return "not-judged", ("cancelled and no runner is named - the commit was never "
+                                      "run here (this view carries no times)")
+            if took <= NO_RUNNER_WINDOW_S:
                 return "not-judged", ("cancelled with no runner named (%.0fs in the queue) - "
-                                      "the commit was never run here" % (took or 0.0))
+                                      "the commit was never run here" % took)
             return "red", ("cancelled with no runner named after %.0fs - too long to be a queue"
                            % took)
         return "red", "cancelled after a runner (%s) had it" % runner
@@ -127,15 +131,43 @@ def render(doc: dict) -> str:
     return "\n".join(lines)
 
 
+def from_needs(raw: dict) -> list:
+    """Turn GitHub's `toJSON(needs)` into the same shape the API answers with.
+
+    Inside a workflow the only view of the other jobs is `needs.<id>.result`. It
+    carries no runner name, which is exactly the field round 60 had to open the API
+    for - so a cancellation seen from here is `not-judged`, and this function says why
+    rather than pretending the two views are the same.
+    """
+    jobs = []
+    for name, value in raw.items():
+        result = value.get("result") if isinstance(value, dict) else value
+        jobs.append({"name": name, "conclusion": result, "runner_name": ""})
+    return jobs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("path", help="jobs JSON: the API answer, or a bare list of jobs")
+    ap.add_argument("path", nargs="?", help="jobs JSON: the API answer, or a bare list of jobs")
+    ap.add_argument("--from-needs", metavar="FILE",
+                    help="a file holding `toJSON(needs)`: {job: {result: ...}}")
     ap.add_argument("--expect-skip", action="append", default=[], metavar="JOB",
                     help="a job whose skip is by design (PR-only, dispatch-only, schedule-only)")
     ap.add_argument("--json", action="store_true", help="print the verdict document instead of the lines")
     args = ap.parse_args()
-    raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
-    doc = verdicts(_jobs(raw), args.expect_skip)
+    if bool(args.path) == bool(args.from_needs):
+        print("usage: job_verdicts.py <jobs.json> | --from-needs <needs.json>", file=sys.stderr)
+        return 2
+    if args.from_needs:
+        raw_needs = json.loads(Path(args.from_needs).read_text(encoding="utf-8"))
+        doc = verdicts(from_needs(raw_needs), args.expect_skip)
+        doc["view"] = "needs"
+        doc["view_note"] = ("seen from inside the workflow: no runner name is available here, "
+                            "so a cancelled job is judged not-judged, not red")
+    else:
+        raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
+        doc = verdicts(_jobs(raw), args.expect_skip)
+        doc["view"] = "api"
     print(json.dumps(doc, indent=2, sort_keys=True) if args.json else render(doc))
     return doc["code"]
 

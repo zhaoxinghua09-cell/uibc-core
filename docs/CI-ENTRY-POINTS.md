@@ -14,12 +14,14 @@
 
 一个 step 算"判决步"，当且仅当它有一行真的在跑工具；`pip install`、`tar xzf`、`mkdir`、`git config` 这些是安装与解包，不算。
 
-## 本轮读数，2026-12-09（`chase-nightly` 到达之后重读）
+## 本轮读数，2026-12-09（`verdict` 到达之后重读）
 
-- job **17**
-- 在目标后面 **13**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`、`pin-recompute`、`chase-nightly`
+- job **18**
+- 在目标后面 **14**：`generated-in-sync`、`lint`、`docs-claims`、`crosswalk-gate`、`test`、`test-macos`、`test-with-extras`、`second-implementation`、`trust-chain`、`register-self-check`、`reseal-gate`、`pin-recompute`、`chase-nightly`、`verdict`
 - 豁免 **4**，理由见下表
 - 内联判决步 **0**
+
+第 62 轮（2026-12-09）加的那个 job 是 `verdict`：它是整条流水线的收尾，`needs` 里列了另外 17 个 job，把工作流自己的 `needs` 图交给 `make ci-verdicts`，由 `tools/job_verdicts.py` 判成 green / declared-skip / not-judged / red，退出码写进 `verdicts.rc`（0 绿 / 3 判不了 / 1 红），因为它经过 `make` 之后已经没有 3 可以传了——实测 GNU Make 4.3 把「recipe 退 1」和「recipe 退 3」都压成 2。它走目标而不是豁免，理由和其它 job 一样：那句判据只能有一份。`tests/test_ci_verdict_job.py` 另有一条：`verdict.needs` 必须覆盖除自己以外的**全部** job——加一个新 job 而忘了登记，门就少判一个 job，而这正是「没人减法」的那类漂移。
 
 第 59 轮（2026-12-09）加的那个 job 是 `chase-nightly`：它跑 `make chase` 的全档（十一个写入者、整套测试、一次时间戳请求），只在 `schedule` 上触发。它必须走目标，正因为"夜间跑的东西"是最容易被抄成另一份命令的那种——抄一份，白天和夜里的判据就会各说各话。
 

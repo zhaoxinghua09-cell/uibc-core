@@ -30,3 +30,7 @@ logs*.zip
 # build artefacts: the egg-info directory was tracked until 2026-12-07 and made
 # every outsider receipt describe a tree one copy shorter than itself.
 *.egg-info/
+# round 62: written by `make ci-verdicts`
+/verdicts.txt
+/verdicts.rc
+/needs.json

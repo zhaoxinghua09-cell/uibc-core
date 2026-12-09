@@ -2115,6 +2115,7 @@ tests/test_archive_carries_its_verifier.py
 tests/test_archive_carries_verifier.py
 tests/test_archive_scope.py
 tests/test_atomic_replace.py
+tests/test_audit_date.py
 tests/test_audit_sealed_release.py
 tests/test_auditor_trust.py
 tests/test_authority_age.py

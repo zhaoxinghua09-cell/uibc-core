@@ -81,3 +81,10 @@ tests/fixtures/anchor/*.ots -text
 # Final override: with 	ext unset git ignores ol, but the wildcard above still
 # assigns eol=lf to these. Unset both so nothing normalises the token preimages.
 tests/fixtures/anchor/** -text -eol
+# Round 71: the payloads under tests/fixtures/jobs are gzip streams, and the
+# `tests/fixtures/**  text eol=lf` rule above normalises them as text. Measured on
+# jobs-48333622025.json.gz: 4,967 bytes went into the index as 4,966 and `gunzip` answered
+# "invalid compressed data--crc error" - a gzip stream is not text and one CRLF pair inside
+# it is silent corruption, not a line ending. The eight older payloads happened not to
+# contain a CRLF pair, which is why this stayed invisible for seven rounds.
+tests/fixtures/jobs/*.gz -text -eol

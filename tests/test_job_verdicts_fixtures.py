@@ -474,6 +474,35 @@ def test_a_skipped_job_carries_no_steps_and_the_sidecar_says_so(run):
     assert sorted(skipped) == sorted(_provenance(run)["steps_unsampled"])
 
 
+def test_the_payloads_travel_as_bytes_and_never_as_text():
+    """Round 71 found this the hard way. `tests/fixtures/** text eol=lf` normalises CRLF to
+    LF, which is right for JSON and fatal for a gzip stream: the ninth payload went into the
+    index one byte short and `gunzip` answered `invalid compressed data--crc error`. The
+    eight older payloads happened to contain no CRLF pair, so seven rounds of them travelled
+    through a normalising rule unharmed. This test reads the rule and then reads the blobs.
+    """
+    import glob
+    import subprocess
+    for path in sorted(glob.glob(os.path.join(FIXTURES, "*.json.gz"))):
+        with gzip.open(path, "rb") as fh:
+            json.loads(fh.read().decode("utf-8"))
+    sample = "tests/fixtures/jobs/jobs-48323664941.json.gz"
+    for attr in ("text", "eol"):
+        attrs = subprocess.run(["git", "check-attr", attr, sample], cwd=ROOT,
+                               capture_output=True, text=True)
+        if attrs.returncode != 0:
+            pytest.skip("not a git checkout, so the attributes cannot be asked")
+        assert "%s: unset" % attr in attrs.stdout, (
+            "the payloads are again being normalised (%s is not unset):\n%s"
+            % (attr, attrs.stdout))
+    blob = subprocess.run(["git", "cat-file", "blob",
+                           ":tests/fixtures/jobs/jobs-48323664941.json.gz"], cwd=ROOT,
+                          capture_output=True)
+    if blob.returncode != 0:
+        pytest.skip("the index is not readable here")
+    json.loads(gzip.decompress(blob.stdout).decode("utf-8"))
+
+
 @pytest.mark.parametrize("run", runs())
 def test_a_job_that_concluded_with_no_step_is_not_a_skip(run):
     """Round 71: `48333622025` carries a job that produced no steps without being skipped -

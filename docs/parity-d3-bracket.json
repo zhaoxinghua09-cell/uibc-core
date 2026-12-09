@@ -1,5 +1,5 @@
 {
- "audited_at": "2026-11-26",
+ "audited_at": "2026-12-09",
  "strict_rule": "deriveAddress|derive_address|addressFrom(PublicKey|Key)?|publicKeyToAddress|toChecksumAddress",
  "broad_rule": "base58|bs58|deriveAddress|derive_address",
  "rows": [

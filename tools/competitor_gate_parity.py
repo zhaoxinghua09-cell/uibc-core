@@ -44,6 +44,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import tempfile
 import urllib.request
 
@@ -307,7 +308,7 @@ def render_doc(snap):
     raw5 = sum(1 for r in repos if (r.get("test_hits") or {}).get("falsification", 0) >= 1)
     body = f"""# 竞品门禁对照：外人能在仓库里复跑什么
 
-审计日期 {snap['audited_at']}。{n} 个 DID 解析/驱动/工具仓库，全部按 **固定 commit** 取 tarball，
+审计日期 {snap['audited_at']}（这一天重新取 tarball、重新计分；日期由 `--refresh` 盖章，`--check` 拒绝早于计分器最后改动日的日期）。{n} 个 DID 解析/驱动/工具仓库，全部按 **固定 commit** 取 tarball，
 记录 tarball 的 sha256，用同一组正则计数，分数由原始计数机械重算（`tools/competitor_gate_parity.py --check`）。
 本表量的是**仓库内可被外人复跑的证据**，不是团队能力：计数为 0 只说明"在其源码文本里检索不到"，不说明"他们没做过"。
 
@@ -823,6 +824,21 @@ def build_ours():
     }
 
 
+def _date_of_last_commit_on(path_rel):
+    """The day the definition that produced this table last changed, or ''.
+
+    A table cannot honestly be dated earlier than the scorer that produced it:
+    on 2026-12-09 the table said "audited 2026-11-26" while every counter in it
+    had been taken that day with a dimension (D5) that did not exist on 11-26.
+    """
+    try:
+        p = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path_rel], cwd=HERE,
+                           capture_output=True, text=True)
+        return p.stdout.strip() if p.returncode == 0 else ""
+    except OSError:
+        return ""
+
+
 def _git_head():
     """The commit this row is *cited* at: the published one, not the local one.
 
@@ -844,7 +860,7 @@ def _git_head():
     return head or os.environ.get("UIBC_COMMIT", "unknown")
 
 
-def check(snap):
+def check(snap, scorer_day=None):
     fails = []
     repos = [r for r in snap.get("repos", []) if "error" not in r]
     if len(repos) < MIN_REPOS:
@@ -920,6 +936,26 @@ def check(snap):
         fails.append("the adversarial stuffer reaches %d/10, as high as this repository: text alone "
                      "would no longer separate this repository from a dictionary"
                      % fresh["adversarial"])
+    # The date on the table is a reading too: it says when the numbers were
+    # taken. A table dated before the scorer it used cannot have been measured
+    # then, and nothing used to catch that.
+    audited = snap.get("audited_at") or ""
+    if scorer_day is None:
+        scorer_day = _date_of_last_commit_on("tools/competitor_gate_parity.py")
+    if not audited:
+        fails.append("the table carries no audited_at date")
+    elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", audited) is None:
+        fails.append("audited_at is not a YYYY-MM-DD date: %r" % audited)
+    elif audited > time.strftime("%Y-%m-%d"):
+        fails.append("audited_at %s is in the future" % audited)
+    elif not scorer_day:
+        # No history to date the scorer with (an sdist carries no .git). Say so
+        # out loud: an unasked question is not a passing one.
+        print("NOTE date-check skipped: no git history here, so the scorer cannot be dated")
+    elif audited < scorer_day:
+        fails.append("the table says it was audited on %s, but the scorer that produced these "
+                     "counters last changed on %s: the date is older than the definition it "
+                     "used (re-run --refresh)" % (audited, scorer_day))
     best = max(sum(r["dims"].values()) for r in repos) if repos else 0
     if best >= sum(ours["dims"].values()):
         fails.append(f"best competitor {best}/10 is not below this repository's score")
@@ -943,6 +979,8 @@ def refresh(snap, cache):
         row.update(raw)
         row.update({"tarball_sha256": tsha, "tarball_bytes": tsize})
         row["dims"] = score_one(raw)
+    snap["audited_at"] = time.strftime("%Y-%m-%d")
+    snap["measured_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     snap["ours"] = build_ours()
     save(snap)
     return snap

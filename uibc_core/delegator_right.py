@@ -418,12 +418,14 @@ def judge_suite(corpus_dir):
         row = judge_case(path)
         if row["record_digest"] is None:
             disagreements.append("%s: %s" % (entry["id"], row["error"]))
-            records.append({"id": entry["id"], "got": row, "conforms": False})
+            records.append({"id": entry["id"], "got": row, "conforms": False,
+                            "unjudged": True})
             continue
         expected = entry["files"].get("record.json")
         if expected is not None and expected != row["record_digest"]:
             disagreements.append("%s: bytes do not match the manifest" % (entry["id"],))
-            records.append({"id": entry["id"], "got": row, "conforms": False})
+            records.append({"id": entry["id"], "got": row, "conforms": False,
+                            "unjudged": False})
             continue
         want = entry.get("expected") or {}
         conforms = (row["decision"], row["reason"]) == (want.get("decision"),
@@ -433,11 +435,12 @@ def judge_suite(corpus_dir):
                                  % (entry["id"], row["decision"], row["reason"],
                                     want.get("decision"), want.get("reason")))
         records.append({"id": entry["id"], "got": row, "conforms": conforms,
-                        "expected": want})
+                        "unjudged": False, "expected": want})
     return {
         "suite": SUITE,
         "members": len(entries),
         "conforming": sum(1 for record in records if record["conforms"]),
+        "unjudged": sum(1 for record in records if record.get("unjudged")),
         "disagreements": disagreements,
         "records": records,
     }

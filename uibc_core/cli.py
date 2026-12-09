@@ -1252,7 +1252,8 @@ def cmd_verify_revocation_delta(args):
     try:
         cases = rd.load_suite(os.path.abspath(suite_path))
     except (OSError, ValueError) as exc:
-        sys.exit(f"error: cannot read the suite {suite_path}: {exc}")
+        print(f"error: cannot read the suite {suite_path}: {exc}", file=sys.stderr)
+        sys.exit(3)
 
     wanted = getattr(args, "case", None)
     if wanted:
@@ -1287,10 +1288,13 @@ def cmd_verify_revocation_delta(args):
         ident = record["id"]
         got, want = record["got"], record["expected"]
         if report_path:
+            # The line's exit follows the decision, not the agreement: the schema for this
+            # format says 0 for accept and 1 for reject and that a refusal never exits 0,
+            # so a case whose answer key *expects* the refusal still writes 1.
             _append_line(report_path,
                          _revocation_delta_line(ident, got.get("decision"), got.get("reason"),
                                                 got.get("index"),
-                                                0 if record["conforms"] else 1,
+                                                0 if got.get("decision") == "accept" else 1,
                                                 head=(got.get("state") or {}).get("head"),
                                                 seq=(got.get("state") or {}).get("seq")))
         if record["conforms"]:
@@ -1384,24 +1388,42 @@ def cmd_verify_delegation_chain(args):
     directory = getattr(args, "dir", None)
     if not directory:
         sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
-    summary = dc.judge_suite(os.path.abspath(directory))
+    try:
+        summary = dc.judge_suite(os.path.abspath(directory))
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read the corpus {directory}: {exc}", file=sys.stderr)
+        sys.exit(3)
     for record in summary["records"]:
         ident = record["id"]
         got, want = record["got"], record["expected"]
         if report_path:
-            _append_line(report_path,
-                         _delegation_chain_line(ident, got.get("decision"), got.get("reason"),
-                                                got.get("finding"), got.get("refused_at"),
-                                                0 if record["conforms"] else 1,
-                                                digests=got.get("digests"), at=got.get("at")))
+            # The line's exit follows the verdict it reports: a denial that exited 0
+            # would be read as an approval by any harness, and a member that was never
+            # judged is 3, not a disagreement.
+            if got.get("error"):
+                _append_line(report_path,
+                             _delegation_chain_line(ident, None, None, None, None, 3,
+                                                    error=got["error"]))
+            else:
+                _append_line(report_path,
+                             _delegation_chain_line(ident, got.get("decision"), got.get("reason"),
+                                                    got.get("finding"), got.get("refused_at"),
+                                                    0 if got.get("decision") == "allow" else 1,
+                                                    digests=got.get("digests"), at=got.get("at")))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {str(got['error'])[:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got.get('decision')}, expected {want.get('decision')}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 DELEGATOR_RIGHT_REPORT_FORMAT = "uibc-delegator-right-report/1"
@@ -1491,29 +1513,46 @@ def cmd_verify_delegator_right(args):
     directory = getattr(args, "dir", None)
     if not directory:
         sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
-    summary = dr.judge_suite(os.path.abspath(directory))
+    try:
+        summary = dr.judge_suite(os.path.abspath(directory))
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read the corpus {directory}: {exc}", file=sys.stderr)
+        sys.exit(3)
     for record in summary["records"]:
         ident = record["id"]
         got, want = record["got"], record.get("expected") or {}
         if report_path:
             # The line's exit follows the decision the reader reached, never whether it agreed
             # with the answer key: a denial that exits 0 would be read as an approval by any
-            # harness, and the agreement is reported by this command's own exit code.
-            _append_line(report_path,
-                         _delegator_right_line(ident, got.get("decision"), got.get("reason"),
-                                               got.get("finding"),
-                                               0 if got.get("decision") == "allow" else 1,
-                                               record_digest=got.get("record_digest"),
-                                               at=got.get("at"),
-                                               limit=got.get("propagation_limit_seconds")))
+            # harness, and the agreement is reported by this command's own exit code. A member
+            # whose bytes could not be read is 3, apart from any verdict.
+            if got.get("error") or got.get("record_digest") is None:
+                _append_line(report_path,
+                             _delegator_right_line(ident, None, None, None, 3,
+                                                   error=(got.get("error")
+                                                          or "record_unreadable")))
+            else:
+                _append_line(report_path,
+                             _delegator_right_line(ident, got.get("decision"), got.get("reason"),
+                                                   got.get("finding"),
+                                                   0 if got.get("decision") == "allow" else 1,
+                                                   record_digest=got.get("record_digest"),
+                                                   at=got.get("at"),
+                                                   limit=got.get("propagation_limit_seconds")))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} (matches the answer key)")
+        elif got.get("error") or got.get("record_digest") is None:
+            print(f"{ident}: ERROR {str(got.get('error'))[:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got.get('decision')}/{got.get('reason')}, expected "
                   f"{want.get('decision')}/{want.get('reason')}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 REFUSAL_REASON_REPORT_FORMAT = "uibc-refusal-reason-report/1"
@@ -1592,27 +1631,41 @@ def cmd_verify_refusal_reason(args):
     directory = getattr(args, "dir", None)
     if not directory:
         sys.exit("error: pass --case FILE, or --dir DIRECTORY, to judge something")
-    summary = rr.judge_suite(os.path.abspath(directory))
+    try:
+        summary = rr.judge_suite(os.path.abspath(directory))
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read the corpus {directory}: {exc}", file=sys.stderr)
+        sys.exit(3)
     for record in summary["records"]:
         ident = record["id"]
         got = record["got"]
         if report_path:
             # The line's exit follows the decision reached, never whether it agreed with the
             # answer key: agreement is what this command's own exit code reports.
-            _append_line(report_path, _refusal_reason_line(
-                ident, got["decision"], got["reason"], record["finding"],
-                record["retained"], rr.EXIT_FOR[got["decision"]],
-                record_digest=record["record_digest"]))
+            if record.get("error"):
+                _append_line(report_path, _refusal_reason_line(
+                    ident, None, None, None, None, 3, error=record["error"]))
+            else:
+                _append_line(report_path, _refusal_reason_line(
+                    ident, got["decision"], got["reason"], record["finding"],
+                    record["retained"], rr.EXIT_FOR[got["decision"]],
+                    record_digest=record["record_digest"]))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} (matches the answer key)")
+        elif record.get("error"):
+            print(f"{ident}: ERROR {record['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']}/{got['reason']}, expected "
                   f"{record['expected'].get('decision')}/{record['expected'].get('reason')}",
                   file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key"
           f" (corpus digest {'holds' if summary['corpus_digest_matches'] else 'differs'})")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 KEY_REVOCATION_LIST_REPORT_FORMAT = "uibc-key-revocation-list-report/1"

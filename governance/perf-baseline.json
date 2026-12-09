@@ -1,0 +1,224 @@
+{
+  "measured_at": "2026-12-09",
+  "env": {
+    "python": "3.13.16",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+    "cpus": 8,
+    "implementation": "CPython"
+  },
+  "repeats": 3,
+  "scale": {
+    "100": {
+      "median": {
+        "wall_s": 1.814,
+        "p50_ms": 12.92,
+        "p95_ms": 19.24,
+        "p99_ms": 142.88,
+        "throughput_per_s": 55.1,
+        "peak_kib": 137.5
+      },
+      "runs": [
+        {
+          "n": 100,
+          "wall_s": 2.032,
+          "cpu_s": 2.0,
+          "cpu_ratio": 0.984,
+          "p50_ms": 14.47,
+          "p95_ms": 20.43,
+          "p99_ms": 150.21,
+          "throughput_per_s": 49.2,
+          "peak_kib": 1921.7,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 100,
+          "wall_s": 1.814,
+          "cpu_s": 1.797,
+          "cpu_ratio": 0.991,
+          "p50_ms": 12.92,
+          "p95_ms": 19.24,
+          "p99_ms": 142.88,
+          "throughput_per_s": 55.1,
+          "peak_kib": 137.5,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 100,
+          "wall_s": 1.724,
+          "cpu_s": 1.719,
+          "cpu_ratio": 0.997,
+          "p50_ms": 12.74,
+          "p95_ms": 16.56,
+          "p99_ms": 129.3,
+          "throughput_per_s": 58.0,
+          "peak_kib": 132.9,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        }
+      ],
+      "spread_p95": 0.234
+    },
+    "1000": {
+      "median": {
+        "wall_s": 16.193,
+        "p50_ms": 11.67,
+        "p95_ms": 16.05,
+        "p99_ms": 130.22,
+        "throughput_per_s": 61.8,
+        "peak_kib": 341.0
+      },
+      "runs": [
+        {
+          "n": 1000,
+          "wall_s": 16.193,
+          "cpu_s": 16.188,
+          "cpu_ratio": 1.0,
+          "p50_ms": 11.67,
+          "p95_ms": 16.02,
+          "p99_ms": 130.22,
+          "throughput_per_s": 61.8,
+          "peak_kib": 358.1,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 1000,
+          "wall_s": 16.286,
+          "cpu_s": 16.266,
+          "cpu_ratio": 0.999,
+          "p50_ms": 11.84,
+          "p95_ms": 17.37,
+          "p99_ms": 130.87,
+          "throughput_per_s": 61.4,
+          "peak_kib": 341.0,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 1000,
+          "wall_s": 15.828,
+          "cpu_s": 15.812,
+          "cpu_ratio": 0.999,
+          "p50_ms": 11.24,
+          "p95_ms": 16.05,
+          "p99_ms": 129.4,
+          "throughput_per_s": 63.2,
+          "peak_kib": 336.2,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        }
+      ],
+      "spread_p95": 0.084
+    },
+    "10000": {
+      "median": {
+        "wall_s": 160.071,
+        "p50_ms": 11.46,
+        "p95_ms": 18.12,
+        "p99_ms": 130.42,
+        "throughput_per_s": 62.5,
+        "peak_kib": 715.9
+      },
+      "runs": [
+        {
+          "n": 10000,
+          "wall_s": 160.209,
+          "cpu_s": 159.969,
+          "cpu_ratio": 0.999,
+          "p50_ms": 11.53,
+          "p95_ms": 18.12,
+          "p99_ms": 130.42,
+          "throughput_per_s": 62.4,
+          "peak_kib": 720.8,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 10000,
+          "wall_s": 160.071,
+          "cpu_s": 159.297,
+          "cpu_ratio": 0.995,
+          "p50_ms": 11.46,
+          "p95_ms": 18.93,
+          "p99_ms": 129.25,
+          "throughput_per_s": 62.5,
+          "peak_kib": 715.9,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        },
+        {
+          "n": 10000,
+          "wall_s": 159.355,
+          "cpu_s": 158.812,
+          "cpu_ratio": 0.997,
+          "p50_ms": 11.42,
+          "p95_ms": 17.56,
+          "p99_ms": 130.44,
+          "throughput_per_s": 62.8,
+          "peak_kib": 694.1,
+          "errors": 0,
+          "timeouts": 0,
+          "error_rate": 0.0,
+          "error_examples": []
+        }
+      ],
+      "spread_p95": 0.078
+    }
+  },
+  "consistency": {
+    "cases": 100,
+    "passes": 3,
+    "identical": true,
+    "verdicts": {
+      "FAIL": 88,
+      "INCONCLUSIVE": 10,
+      "PASS": 2
+    }
+  },
+  "concurrency": {
+    "threads": 8,
+    "n": 200,
+    "wall_s": 0.823,
+    "throughput_per_s": 243.1,
+    "mismatches": 0,
+    "mismatch_examples": [],
+    "identical": true
+  },
+  "report": {
+    "tool": "tools/failure_register.py",
+    "wall_s": 0.154,
+    "rc": 0
+  },
+  "storage": {
+    "case_dir_bytes": 171191,
+    "case_dir_bytes_after_20_verifications": 171191,
+    "bytes_written": 0
+  },
+  "not_measured": [
+    "ORB",
+    "AITB",
+    "LGD-Eval",
+    "UIBC-Bench"
+  ],
+  "_note": "Numbers are only comparable on the same fingerprint. Median of 3 runs; the spread is printed next to them."
+}

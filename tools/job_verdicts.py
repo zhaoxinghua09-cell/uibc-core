@@ -206,8 +206,20 @@ def main() -> int:
                             "and a red one is named by its job only")
     else:
         raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
-        doc = verdicts(_drop(_jobs(raw), args.ignore), args.expect_skip)
+        jobs = _jobs(raw)
+        judge = [j for j in jobs if j.get("name") == "verdict"]
+        doc = verdicts(_drop(jobs, args.ignore), args.expect_skip)
         doc["view"] = "api"
+        # Round 64: the count must not be able to include the tool that wrote it. Say so
+        # where it happens rather than in a comment nobody reads: a red run's dump carries
+        # a red `verdict` job, and "red 7" with one of them being the judge looks exactly
+        # like "red 7" without. The note does not change the number - the caller does.
+        doc["judge_in_dump"] = bool(judge)
+        if judge and "verdict" not in args.ignore:
+            print("note: this dump contains the `verdict` job (the judge itself: %s).\n"
+                  "      Counting it makes the tool's own verdict part of the evidence; pass\n"
+                  "      --ignore verdict when the question is about the code."
+                  % (judge[0].get("conclusion") or "pending"), file=sys.stderr)
     print(json.dumps(doc, indent=2, sort_keys=True) if args.json else render(doc))
     return doc["code"]
 

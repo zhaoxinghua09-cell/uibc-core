@@ -432,13 +432,19 @@ class TestCLIChain(unittest.TestCase):
             self.assertEqual(run("inspect", pkg).returncode, 0)
             # re-init same path must fail
             self.assertNotEqual(run("init", pkg).returncode, 0)
-            # unknown event type recorded but verify must FAIL at S3
+            # An unknown event type never reaches the log: the CLI refuses it
+            # (rc != 0), so pkg2 stays unsealed. Its verdict is therefore
+            # INCONCLUSIVE - nothing failed, the seal is absent - and the exit
+            # code for that is 3, not 1. The old assertion said 1 because it read
+            # `0 if PASS else 1` for every verdict; measured and corrected
+            # 2026-12-09 (docs/EXIT-CODES.md section three; the same defect
+            # tests/test_verify_report.py now pins on fixtures/clean.uibc).
             pkg2 = os.path.join(tmp, "c2.uibc")
             run("init", pkg2)
             run("register", pkg2, "--agent-id", "a", "--owner", "o")
-            run("event", pkg2, "--type", "TELEPORT")
+            self.assertNotEqual(run("event", pkg2, "--type", "TELEPORT").returncode, 0)
             run("submit", pkg2)
-            self.assertEqual(run("verify", pkg2).returncode, 1)
+            self.assertEqual(run("verify", pkg2).returncode, 3)
         finally:
             shutil.rmtree(tmp)
 

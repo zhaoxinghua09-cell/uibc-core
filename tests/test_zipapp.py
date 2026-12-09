@@ -45,9 +45,11 @@ class TestZipapp(unittest.TestCase):
 
     def test_verify_runs_without_the_checkout(self):
         r = self._run("verify", os.path.join(_REPO, "fixtures", "clean.uibc"))
-        # exit 0 is reserved for PASS; an unresolved check is exit 1 with the
-        # verdict spelled out, never a silent success
-        self.assertEqual(r.returncode, 1, r.stderr[-400:])
+        # exit 0 is reserved for PASS; an unresolved check is exit 3 with the
+        # verdict spelled out, never a silent success and never a failure.
+        # (This read 1 until 2026-12-09, which reported a sound-but-unsigned
+        # package as a violation - see docs/EXIT-CODES.md section three.)
+        self.assertEqual(r.returncode, 3, r.stderr[-400:])
         self.assertIn("INCONCLUSIVE", r.stdout)
         self.assertNotIn("Traceback", r.stderr)
 

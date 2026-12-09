@@ -16,7 +16,7 @@ from .canonical import evidence_root, hash_file
 from .signing import (ALGORITHM, ALGORITHM_ED25519, ed_generate_seed,
                       ed_key_id, ed_public_key, ed_seal_sign, generate_key,
                       key_id, seal_sign)
-from .verify import verify
+from .verify import exit_code as _exit_code, verify
 from . import verify as verify_mod
 from . import lifecycle
 from . import did as did_mod
@@ -584,7 +584,9 @@ def cmd_cert_verify(args):
     pkg = os.path.abspath(args.package) if args.package else None
     report = verify_certificate(key, cert, package_dir=pkg)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    sys.exit(0 if report["result"] == "PASS" else 1)
+    # Same table as `verify`: a certificate verdict is a verdict, and two
+    # expressions for one number is how they drifted apart in the first place.
+    sys.exit(_exit_code(report))
 
 
 def cmd_revoke(args):
@@ -790,7 +792,11 @@ def cmd_verify(args):
     # human reading the console. A machine caller gates on report["warnings"].
     for w in report.get("warnings", []):
         print(f"warning [{w['code']}]: {w['detail']}", file=sys.stderr)
-    code = 0 if report["result"] == "PASS" else 1
+    # The number comes from one table (verify.EXIT_FOR_RESULT), not from
+    # `0 if PASS else 1`: that expression reported a sound-but-unsigned package
+    # (INCONCLUSIVE) as a violation, which is the misreading docs/EXIT-CODES.md
+    # was written to end (measured 2026-12-09 on fixtures/clean.uibc).
+    code = _exit_code(report)
     if rpt:
         _append_line(rpt, _report_line(vid, report, code))
     sys.exit(code)
@@ -816,6 +822,7 @@ def cmd_verify_dir(args):
     key = _load_key(args.key) if getattr(args, "key", None) else None
     pubkey = _load_pubkey(args.pubkey) if getattr(args, "pubkey", None) else None
     failed = []
+    unresolved = []
     not_a_package = []
     judged = 0
     for name in names:
@@ -844,21 +851,35 @@ def cmd_verify_dir(args):
             failed.append(name)
             print(f"{name}: ERROR {str(exc)[:120]}", file=sys.stderr)
             continue
-        code = 0 if report["result"] == "PASS" else 1
+        code = _exit_code(report)
         if getattr(args, "report", None):
             _append_line(args.report, _report_line(name, report, code))
-        if code:
+        if code == 1:
             failed.append(name)
             print(f"{name}: {report.get('result_label', report['result'])} "
                   f"failed {_failed_checks(report)}",
                   file=sys.stderr)
-    print(f"{judged - len(failed)}/{judged} packages PASS")
+        elif code != 0:
+            # Not a pass and not a violation: the package is sound as far as this
+            # verifier could see, but something was not judged. Counting it as a
+            # failure makes a format gate read as a 100% failure rate.
+            unresolved.append("%s (%s)" % (name, report.get("result_label",
+                                                           report["result"])))
+            print(f"{name}: {report.get('result_label', report['result'])} "
+                  f"not resolved", file=sys.stderr)
+    print(f"{judged - len(failed) - len(unresolved)}/{judged} packages PASS")
+    if unresolved:
+        print("not resolved: %d package(s) failed no check and were not judged "
+              "complete (%s); exit 3, not 1" % (len(unresolved), ", ".join(unresolved)),
+              file=sys.stderr)
     if not_a_package:
         print("not checked: %d child(ren) carry no manifest.json (%s)"
               % (len(not_a_package), ", ".join(not_a_package)), file=sys.stderr)
     if judged == 0:
         sys.exit(3)                      # nothing judged is not a pass
-    sys.exit(0 if not failed else 1)
+    if failed:
+        sys.exit(1)
+    sys.exit(3 if unresolved else 0)
 
 
 

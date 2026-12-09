@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "completed_at": "2026-12-09T15:03:05Z",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-09T15:00:00Z",
+      "head_sha": "0000000000000000000000000000000000000000",
+      "id": 0,
+      "name": "test-macos",
+      "run_id": 0,
+      "runner_name": "macOS-14-arm64",
+      "started_at": "2026-12-09T15:00:05Z",
+      "status": "completed",
+      "steps": []
+    }
+  ],
+  "total_count": 1
+}

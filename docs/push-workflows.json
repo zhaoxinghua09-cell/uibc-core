@@ -1,0 +1,63 @@
+{
+  "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text. Branch and path filters are not evaluated here, so the declared list is an upper bound: 16 declared, 6 runs created on the measured push. The measured six cannot be recomputed offline; only the declared list can, which is why only the declared list is checked.",
+  "branch": "feat/verifiable-by-a-stranger-r2",
+  "count_declared": 16,
+  "declared": [
+    "CI",
+    "Case record schema",
+    "LGD CI",
+    "Publish MCP to Official Registry",
+    "Publish to PyPI",
+    "Release lab bundle",
+    "Repro build",
+    "Scorecard supply-chain security",
+    "Vector package",
+    "build-provenance",
+    "codeql-sast",
+    "docker-verify",
+    "draft-xml",
+    "manifest-verify demo",
+    "security-baseline",
+    "version gate"
+  ],
+  "files": {
+    "build-provenance.yml": "build-provenance",
+    "case-record-schema.yml": "Case record schema",
+    "ci.yml": "CI",
+    "codeql-sast.yml": "codeql-sast",
+    "docker-verify.yml": "docker-verify",
+    "draft-xml.yml": "draft-xml",
+    "lgd-ci.yml": "LGD CI",
+    "manifest-verify-demo.yml": "manifest-verify demo",
+    "publish-mcp.yml": "Publish MCP to Official Registry",
+    "publish-pypi.yml": "Publish to PyPI",
+    "release-lab-bundle.yml": "Release lab bundle",
+    "repro-build.yml": "Repro build",
+    "scorecard.yml": "Scorecard supply-chain security",
+    "security-baseline.yml": "security-baseline",
+    "vector-package.yml": "Vector package",
+    "version-gate.yml": "version gate"
+  },
+  "measured_on_one_push": {
+    "head": "e950f1d",
+    "names": [
+      "Case record schema",
+      "CI",
+      "manifest-verify demo",
+      "codeql-sast",
+      "Repro build",
+      "Vector package"
+    ],
+    "run_ids": {
+      "CI": 48380013324,
+      "Case record schema": 48380013575,
+      "Repro build": 48380013362,
+      "Vector package": 48380013400,
+      "codeql-sast": 48380013722,
+      "manifest-verify demo": 48380013723
+    },
+    "runs_created": 6,
+    "why_it_matters": "round 71 read run 48380013575 - the first run whose head_sha matched - and called it the CI run; CI was 48380013324"
+  },
+  "schema": "uibc-push-workflows/1"
+}

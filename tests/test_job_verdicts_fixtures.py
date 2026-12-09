@@ -62,6 +62,9 @@ EXPECTED = {
     # got a machine. 24 instances, one cancelled with no runner and no step; the judge
     # answers not-judged, which is its own code (3), not red. A 7-tuple carries that count.
     "48333622025": ("fb8270a", 23, 19, 3, 0, 3, 1),
+    # round 71's run: the control the cancelled one lacked - the same pipeline, a leg that
+    # did get a machine, 21 success and 3 declared skips. Taken in round 72.
+    "48380013324": ("e950f1d", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.

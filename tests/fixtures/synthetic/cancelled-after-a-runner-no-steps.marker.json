@@ -1,0 +1,7 @@
+{
+  "synthetic": true,
+  "built_by": "hand, in round 72",
+  "why": "classify()'s red branch needs a job GitHub would call `cancelled after a runner had it`, and no real run in our payloads carries one; every real cancellation so far had no runner name",
+  "not": "not a GitHub answer; it must never be treated as evidence about any run",
+  "mirrors": "the shape of /actions/runs/<id>/jobs as seen in the ten real payloads"
+}

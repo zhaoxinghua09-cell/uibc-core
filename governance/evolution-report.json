@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "gaps": [],
+  "metrics": {
+    "version_compat_rate": {
+      "passed": 1,
+      "total": 2,
+      "unknown": 1,
+      "rate": 0.5
+    },
+    "migration_success_rate": {
+      "passed": 2,
+      "total": 2,
+      "unknown": 0,
+      "rate": 1.0
+    },
+    "historical_report_explainable_rate": {
+      "passed": 1,
+      "total": 1,
+      "unknown": 0,
+      "rate": 1.0
+    },
+    "adapter_coverage": {
+      "implemented": 1,
+      "total": 8,
+      "rate": 0.125
+    },
+    "implemented_adapters": 1,
+    "independent_implementations": 0,
+    "upgrade_regressions": 0,
+    "lts_versions": [
+      "0.5.8"
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario": "new-agent-old-tool",
+      "result": "PASS"
+    },
+    {
+      "scenario": "mixed-protocol-versions",
+      "result": "PASS"
+    },
+    {
+      "scenario": "algorithm-upgrade",
+      "result": "PASS"
+    },
+    {
+      "scenario": "anchor-migration",
+      "result": "PASS"
+    },
+    {
+      "scenario": "historical-report-revalidation",
+      "result": "PASS"
+    },
+    {
+      "scenario": "delegation-chain-change",
+      "result": "PASS"
+    },
+    {
+      "scenario": "old-agent-new-verifier",
+      "result": "UNKNOWN"
+    }
+  ]
+}

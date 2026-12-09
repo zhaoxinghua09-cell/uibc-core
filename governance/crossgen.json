@@ -1,0 +1,73 @@
+{
+  "note": "由 tools/crossgen_run.py 实跑生成；PASS 必须带日志，UNKNOWN 必须带原因。",
+  "ran_at": "2026-12-09T18:26:14+00:00",
+  "python": "3.13.16",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "scenarios": [
+    {
+      "scenario": "new-agent-old-tool",
+      "kind": "upgrade",
+      "result": "PASS",
+      "detail": "an old tool refuses a receipt from a newer protocol instead of accepting what it cannot judge",
+      "log": [
+        "producer 0.6.0 -> verifier 0.5.8 = REFUSE_NEWER"
+      ]
+    },
+    {
+      "scenario": "mixed-protocol-versions",
+      "kind": "compat",
+      "result": "PASS",
+      "detail": "three organisations on 0.5.7 / 0.5.8 / 1.0.0 get a stated verdict each, not an accidental accept",
+      "log": [
+        "same-line ACCEPT, previous minor ACCEPT, major gap REFUSE_MAJOR"
+      ]
+    },
+    {
+      "scenario": "algorithm-upgrade",
+      "kind": "migration",
+      "result": "PASS",
+      "detail": "two algorithms sign and verify the same bytes; rotation does not invalidate the old signature and cross-algorithm acceptance is refused",
+      "log": [
+        "ed25519 gen-a pub 262ab15ef231ac9e sig 64 bytes",
+        "rotate a->b: old True, new True, cross-accept refused True",
+        "sm2 second algorithm verifies True, tamper refused True"
+      ]
+    },
+    {
+      "scenario": "anchor-migration",
+      "kind": "migration",
+      "result": "PASS",
+      "detail": "a trust anchor moves from one anchoring service to another with a signed supersede link; a forged link is refused",
+      "log": [
+        "anchor ots -> rfc3161 linked True, forged predecessor refused True"
+      ]
+    },
+    {
+      "scenario": "historical-report-revalidation",
+      "kind": "history",
+      "result": "PASS",
+      "detail": "a 0.5.7-era report still verifies under the current reader and an edited grade is refused",
+      "log": [
+        "re-serialise byte-identical True, edited grade refused True"
+      ]
+    },
+    {
+      "scenario": "delegation-chain-change",
+      "kind": "upgrade",
+      "result": "PASS",
+      "detail": "initiator, executor and final responsible stay distinguishable when the chain grows; an unsigned hop cannot be attributed",
+      "log": [
+        "chain 3 hops -> org-b/subcontractor; extended 4 hops -> executor org-b/worker-9, responsible org-b/subcontractor",
+        "unsigned hop refused True"
+      ]
+    },
+    {
+      "scenario": "old-agent-new-verifier",
+      "kind": "compat",
+      "result": "UNKNOWN",
+      "detail": "in-process policy check only; the real old agent runs elsewhere",
+      "log": [],
+      "unknown_reason": "needs a second operating system and a second organisation; no unrelated party has run these on this repository"
+    }
+  ]
+}

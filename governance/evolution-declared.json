@@ -1,0 +1,13 @@
+{
+  "note": "对外引用指标前必须先与计算值一致。这里的数值由 tools/evolution_gate.py 从记录算出后抄录；一旦记录变化而未同步，gate 以 DECLARED_METRIC_DIFFERS 判红。",
+  "metrics": {
+    "version_compat_rate": {"passed": 1, "total": 2, "unknown": 1, "rate": 0.5},
+    "migration_success_rate": {"passed": 2, "total": 2, "unknown": 0, "rate": 1.0},
+    "historical_report_explainable_rate": {"passed": 1, "total": 1, "unknown": 0, "rate": 1.0},
+    "adapter_coverage": {"implemented": 1, "total": 8, "rate": 0.125},
+    "implemented_adapters": 1,
+    "independent_implementations": 0,
+    "upgrade_regressions": 0,
+    "lts_versions": ["0.5.8"]
+  }
+}

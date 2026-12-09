@@ -1137,6 +1137,7 @@ docs/CHECK-MATRIX.md
 docs/CHECK-MATRIX.svg
 docs/CHECKS-REFERENCE.md
 docs/CI-ENTRY-POINTS.md
+docs/CI-FINGERPRINTS.md
 docs/CI-OBSERVED.md
 docs/CITATION-REACHABILITY.md
 docs/CITES.md
@@ -2822,6 +2823,8 @@ tests/fixtures/jobs/jobs-48308871572.json.gz
 tests/fixtures/jobs/jobs-48308871572.provenance.json
 tests/fixtures/jobs/jobs-48315608145.json.gz
 tests/fixtures/jobs/jobs-48315608145.provenance.json
+tests/fixtures/jobs/jobs-48323664941.json.gz
+tests/fixtures/jobs/jobs-48323664941.provenance.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem

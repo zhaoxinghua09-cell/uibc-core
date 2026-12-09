@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **145** 个，分布在 **87** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **63** 个。
+- 跳过点 **146** 个，分布在 **87** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **64** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -122,14 +122,15 @@
 | `tests/test_identity_adapter.py` | 39 | test | the CA certificate fixture is not in this checkout, so nothing parses |
 | `tests/test_interop_dsse_external.py` | 37 | marker | securesystemslib/cryptography not installed (the `verify` extra); a missing third party is skipped, never counted as a passing one |
 | `tests/test_iverify_pubkey_pin.py` | 39 | marker | mutation benchmark packages not on disk |
-| `tests/test_job_verdicts_fixtures.py` | 76 | test | this archive carries no tests/fixtures/jobs, so the pinned payloads are not here - the check runs in a git clone, not in an sdist |
-| `tests/test_job_verdicts_fixtures.py` | 170 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the staleness check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 207 | test | this archive is an sdist: it carries the fingerprints but not the workflow they were taken from, so the comparison cannot run here |
-| `tests/test_job_verdicts_fixtures.py` | 210 | test | this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, so the step bodies were never fingerprinted here - this runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 281 | test | this archive is an sdist and carries no .github/, so the refs cannot be read here - the pin check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 312 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the asymmetry check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 352 | test | this archive is an sdist and carries no .github/, so the step list cannot be read here - the comparison runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 434 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 78 | test | this archive carries no tests/fixtures/jobs, so the pinned payloads are not here - the check runs in a git clone, not in an sdist |
+| `tests/test_job_verdicts_fixtures.py` | 172 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the staleness check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 209 | test | this archive is an sdist: it carries the fingerprints but not the workflow they were taken from, so the comparison cannot run here |
+| `tests/test_job_verdicts_fixtures.py` | 212 | test | this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, so the step bodies were never fingerprinted here - this runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 283 | test | this archive is an sdist and carries no .github/, so the refs cannot be read here - the pin check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 328 | test | this archive is an sdist and carries no .github/, so there is no copy to mutate - the comment check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 367 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the asymmetry check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 407 | test | this archive is an sdist and carries no .github/, so the step list cannot be read here - the comparison runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 489 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_lab_bundle.py` | 147 | marker | set UIBC_SLOW=1 to run the full release script |

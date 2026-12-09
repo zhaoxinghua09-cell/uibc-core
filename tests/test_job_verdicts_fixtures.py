@@ -45,6 +45,7 @@ EXPECTED = {
     "48198944036": ("53503b6", 23, 14, 3, 6, 1),
     "48209932105": ("7990ad2", 23, 20, 3, 0, 0),
     "48214753000": ("4d4f7dc", 23, 20, 3, 0, 0),
+    "48257346067": ("736398a", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -186,6 +187,58 @@ def test_the_fixture_still_describes_the_workflow_it_was_taken_from(run):
         "  in the fixture, not in ci.yml: %s\n"
         "  in ci.yml, not in the fixture: %s"
         % (sorted(set(prov["job_definitions"]) - set(now)), sorted(set(now) - set(prov["job_definitions"]))))
+
+
+DIGESTS = os.path.join(FIXTURES, "ci-workflow-digests.json")
+
+
+def _digests_file():
+    if not os.path.exists(DIGESTS):
+        pytest.skip("this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, "
+                    "so the step bodies were never fingerprinted here - this runs in a git clone")
+    with open(DIGESTS, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def test_the_body_of_every_step_still_hashes_to_what_the_fixture_saw():
+    """Round 66 compared step *names*. Rename one and it goes red - but change what a step
+    runs and it stays green, because `Lint` would still be called `Lint` while running
+    something else. A step's command is the part that decides what CI proves.
+
+    So the digest file records sha256[:8] of each named step's `run:` body at the time the
+    payloads were taken in, and this test re-derives the same digests from `ci.yml` as it is
+    now. When it goes red, the message says which step and both digests: rewriting the
+    commands of CI is a decision, and this test does not get to make it silently.
+
+    A `uses:` step has no body of ours - its identity is the pinned 40-hex sha in the
+    workflow - so its digest is None and only the name is compared.
+    """
+    recorded = _digests_file()
+    now = jobs_fixture_sidecar.workflow_steps()
+    for job, steps in sorted(now.items()):
+        assert job in recorded["jobs"], (
+            "the workflow has job %r, which no digest was ever taken for - the fixtures "
+            "describe a pipeline that gained a job" % job)
+        want = [(row["step"], row["digest"]) for row in recorded["jobs"][job]]
+        got = [(name, d) for name, d in steps]
+        if want == got:
+            continue
+        for i, (w, g) in enumerate(zip(want, got)):
+            assert w == g, ("step %d of %s changed: %r (%s) -> %r (%s)\n"
+                            "  this payload was taken in against the first one; either take a "
+                            "fresh payload or write down that the pipeline changed"
+                            % (i + 1, job, w[0], w[1], g[0], g[1]))
+        assert len(want) == len(got), ("job %s has %d step(s) now and %d when the payload was "
+                                       "taken in" % (job, len(got), len(want)))
+
+
+def test_the_digest_file_was_derived_from_this_workflow():
+    """The digest file is an artefact of a tool, so a hand edit must not survive either."""
+    recorded = _digests_file()
+    fresh = jobs_fixture_sidecar.digests()
+    assert recorded == fresh, ("ci-workflow-digests.json is not what the tool derives from "
+                               "ci.yml today - regenerate it with --digests and say why in the "
+                               "commit message")
 
 
 def test_the_judge_is_not_in_its_own_needs():

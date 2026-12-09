@@ -1,0 +1,454 @@
+{
+  "jobs": {
+    "chase-nightly": [
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install what the generators import"
+      },
+      {
+        "digest": "c818efdf",
+        "step": "The whole pipeline again, and name what moved"
+      }
+    ],
+    "crosswalk-gate": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.12"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "1be038b0",
+        "step": "Install the package"
+      },
+      {
+        "digest": "4ae7cdb8",
+        "step": "Every crosswalk reproduces its committed result"
+      },
+      {
+        "digest": "2ba936e8",
+        "step": "The evidence index matches its sources"
+      }
+    ],
+    "docs-claims": [
+      {
+        "digest": null,
+        "step": "Set up Python"
+      },
+      {
+        "digest": "b759d459",
+        "step": "Install"
+      },
+      {
+        "digest": "b89d4bda",
+        "step": "Documentation claims"
+      },
+      {
+        "digest": "22b5190a",
+        "step": "Negative control (a wrong version must fail)"
+      },
+      {
+        "digest": "7963ef59",
+        "step": "Negative control (a wrong published number must fail)"
+      },
+      {
+        "digest": "677ef389",
+        "step": "Negative control (a wrong citation year must fail)"
+      },
+      {
+        "digest": "90018daa",
+        "step": "Negative control (a control page that lies must fail)"
+      }
+    ],
+    "fuzz-smoke": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.12"
+      },
+      {
+        "digest": "9d47362f",
+        "step": "Install the package and the fuzzer"
+      },
+      {
+        "digest": "8520af3b",
+        "step": "Fuzz the canonicaliser for 30 seconds"
+      }
+    ],
+    "generated-in-sync": [
+      {
+        "digest": null,
+        "step": "Set up Python"
+      },
+      {
+        "digest": "36565be8",
+        "step": "The reseal loop would commit nothing here"
+      },
+      {
+        "digest": "f4129237",
+        "step": "And that check can fail"
+      },
+      {
+        "digest": null,
+        "step": "Install what the generators import"
+      },
+      {
+        "digest": "e53617fc",
+        "step": "No generated document is stale"
+      },
+      {
+        "digest": "71f3cc4c",
+        "step": "And that check can fail"
+      },
+      {
+        "digest": "8dee40f7",
+        "step": "The receipt is sealed at the commit that carries it"
+      },
+      {
+        "digest": "48bffe4d",
+        "step": "And that check can fail"
+      },
+      {
+        "digest": "8f38f970",
+        "step": "Nine writers converge in one pass"
+      },
+      {
+        "digest": "caef67b2",
+        "step": "And that check can fail"
+      }
+    ],
+    "lint": [
+      {
+        "digest": null,
+        "step": "Set up Python"
+      },
+      {
+        "digest": "71badf44",
+        "step": "Install ruff"
+      },
+      {
+        "digest": "5b81e1c7",
+        "step": "Lint"
+      },
+      {
+        "digest": "99a8db8b",
+        "step": "Score gate"
+      },
+      {
+        "digest": "d59e40b2",
+        "step": "Registry coverage"
+      },
+      {
+        "digest": "56b9081b",
+        "step": "Provenance"
+      },
+      {
+        "digest": "2e193f04",
+        "step": "Rule freeze"
+      }
+    ],
+    "pin-recompute": [
+      {
+        "digest": "8bf8d714",
+        "step": "Does every pin rebuild from the commit that publishes it?"
+      }
+    ],
+    "register-self-check": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.13"
+      },
+      {
+        "digest": "50906e70",
+        "step": "The checker's own tests"
+      },
+      {
+        "digest": "36d80a9b",
+        "step": "Every row in the shipped register is well formed"
+      }
+    ],
+    "reseal-gate": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.12"
+      },
+      {
+        "digest": "65b64c04",
+        "step": "A tree change must arrive with a re-sealed receipt"
+      }
+    ],
+    "sdist-self-check": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.13"
+      },
+      {
+        "digest": "31226150",
+        "step": "Build an sdist"
+      },
+      {
+        "digest": "81c0773c",
+        "step": "Run the suite from the unpacked archive"
+      },
+      {
+        "digest": "5d109624",
+        "step": "Assert the archive carried the whole suite"
+      }
+    ],
+    "second-implementation": [
+      {
+        "digest": null,
+        "step": "Set up Python"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "3313497c",
+        "step": "Node the runner already ships is enough"
+      },
+      {
+        "digest": "6337789b",
+        "step": "Read the receipt this pull request ships, instead of writing one"
+      },
+      {
+        "digest": "d7d95f6f",
+        "step": "Export the conformance suite"
+      },
+      {
+        "digest": "bb96c6e9",
+        "step": "Hostile input is a verdict, not a traceback"
+      },
+      {
+        "digest": "5861c4fb",
+        "step": "Two implementations, one set of failing checks"
+      },
+      {
+        "digest": "c57c7dbe",
+        "step": "The tree digest has a second implementation too"
+      },
+      {
+        "digest": "71b96bcd",
+        "step": "A competitor's \"reject\" must come from the numbers"
+      },
+      {
+        "digest": "20807736",
+        "step": "Every check has an artefact that makes it fail"
+      },
+      {
+        "digest": "ded85323",
+        "step": "Two defects at once must not explain each other away"
+      },
+      {
+        "digest": "2c5970ab",
+        "step": "A forgery that agrees with itself"
+      },
+      {
+        "digest": "18adc0c5",
+        "step": "An anchor must arrive from outside the bundle"
+      },
+      {
+        "digest": "76b72dae",
+        "step": "One file, no install"
+      },
+      {
+        "digest": "d427a2ac",
+        "step": "The anchor in the tree still verifies"
+      },
+      {
+        "digest": "d43a79a5",
+        "step": "The dashboard and the runner agree on seven checks"
+      },
+      {
+        "digest": "115db03f",
+        "step": "The 0.4.0 pin is still plain sha256sum"
+      },
+      {
+        "digest": "afd3b73b",
+        "step": "The anchor channel is named in exactly one place"
+      },
+      {
+        "digest": "e0c4647f",
+        "step": "The witness constants still match what we cite"
+      },
+      {
+        "digest": "f9885876",
+        "step": "The line of anchors, judged by both implementations"
+      },
+      {
+        "digest": "7843d959",
+        "step": "A stale anchor has to be distinguishable from a current one"
+      },
+      {
+        "digest": "2227ce82",
+        "step": "The publisher check, done twice"
+      },
+      {
+        "digest": "9ad1a4a5",
+        "step": "An anchor can carry a moment, and must not lie about it"
+      },
+      {
+        "digest": "c534cf21",
+        "step": "The second implementation must not drift"
+      }
+    ],
+    "test": [
+      {
+        "digest": null,
+        "step": "Set up Python ${{ matrix.python-version }}"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "1be038b0",
+        "step": "Install the package (exercises the build backend + console entry point)"
+      },
+      {
+        "digest": "6337789b",
+        "step": "Read the receipt this pull request ships, instead of writing one"
+      },
+      {
+        "digest": "f1f02ed0",
+        "step": "The CI test leg, as the Makefile defines it"
+      }
+    ],
+    "test-macos": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.13"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "26c2fc4f",
+        "step": "Install Go, because one test really runs it"
+      },
+      {
+        "digest": "8eabc304",
+        "step": "The platform-dependent branches, named"
+      },
+      {
+        "digest": "6337789b",
+        "step": "Read the receipt this pull request ships, instead of writing one"
+      },
+      {
+        "digest": "d66d02ef",
+        "step": "Run the suite"
+      },
+      {
+        "digest": "19f1d766",
+        "step": "The lock, on this platform"
+      }
+    ],
+    "test-with-extras": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.13"
+      },
+      {
+        "digest": "ce479a46",
+        "step": "Install the suite with every optional dependency present"
+      },
+      {
+        "digest": "6337789b",
+        "step": "Read the receipt this pull request ships, instead of writing one"
+      },
+      {
+        "digest": "248582d1",
+        "step": "Run the whole suite and refuse a dependency-shaped skip"
+      }
+    ],
+    "trust-chain": [
+      {
+        "digest": null,
+        "step": "Set up Python ${{ matrix.python-version }}"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "1be038b0",
+        "step": "Install the package"
+      },
+      {
+        "digest": "962f22f9",
+        "step": "The whole chain, in order"
+      }
+    ],
+    "verdict": [
+      {
+        "digest": "b5b8a215",
+        "step": "Record this run's needs"
+      },
+      {
+        "digest": "eede7141",
+        "step": "Sort this run's jobs"
+      },
+      {
+        "digest": "a0c1148c",
+        "step": "Say what the verdict means"
+      }
+    ],
+    "windows-clone-bytes": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.13"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "e981dd43",
+        "step": "Re-checkout the tree the way Git-for-Windows does by default"
+      },
+      {
+        "digest": "73254592",
+        "step": "Measure where this checkout differs from the stored blobs"
+      },
+      {
+        "digest": null,
+        "step": "Publish the measurement"
+      },
+      {
+        "digest": "ff907e0e",
+        "step": "No file may disagree with the blob its hash was recorded over"
+      }
+    ],
+    "windows-probes": [
+      {
+        "digest": null,
+        "step": "Set up Python 3.12"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps"
+      },
+      {
+        "digest": "1be038b0",
+        "step": "Install the package"
+      },
+      {
+        "digest": "6a59b9ff",
+        "step": "Every crosswalk reproduces its committed result under cmd.exe"
+      },
+      {
+        "digest": "bf2360c8",
+        "step": "The probe command is wired to more than one family"
+      },
+      {
+        "digest": "d5ebbc80",
+        "step": "Why the probes failed (diagnosis only)"
+      }
+    ]
+  },
+  "note": "What each named step of .github/workflows/ci.yml ran, fingerprinted. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command did turns red.",
+  "schema": "uibc-ci-steps/1"
+}

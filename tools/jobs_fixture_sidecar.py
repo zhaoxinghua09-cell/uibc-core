@@ -26,8 +26,10 @@ import os
 import re
 import sys
 
-FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                        "tests", "fixtures", "jobs")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIXTURES = os.path.join(ROOT, "tests", "fixtures", "jobs")
+CI = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+DIGESTS = os.path.join(FIXTURES, "ci-workflow-digests.json")
 RUNNER_NOISE = ("Set up job", "Complete job", "Post ")
 
 
@@ -42,6 +44,103 @@ def normalise(name):
     name = re.sub(r"\$\{\{[^}]*\}\}", "X", name)
     name = re.sub(r"\b\d+(?:\.\d+)+\b", "X", name)
     return re.sub(r"\s+", " ", name).strip()
+
+
+def step_digest(body):
+    """A short fingerprint of *what a step runs*, not what it is called.
+
+    The body is dedented, line endings are normalised and trailing blank lines are dropped,
+    so re-indenting a heredoc does not move the digest; changing a command does. Eight hex
+    characters are enough here because the question is "is this the same text", not "is this
+    unforgeable".
+    """
+    lines = [line.rstrip() for line in body.replace("\r\n", "\n").split("\n")]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    first = min((len(line) - len(line.lstrip()) for line in lines if line.strip()), default=0)
+    text = "\n".join(line[first:] if line.strip() else "" for line in lines)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+
+
+def workflow_steps(path=CI):
+    """{job definition: [(step name, digest of its run: body or None for a `uses:` step)]}.
+
+    Read as text: pyyaml is not a dependency of this package and this is the third place a
+    workflow is read that way. A step begins at the six-space indent; a step that says
+    `uses:` has no body of ours to fingerprint, so its digest is None - the action is pinned
+    by its 40-hex sha in the workflow itself.
+    """
+    if not os.path.exists(path):
+        raise SystemExit("no workflow at %s - this runs in a git clone, not in an sdist" % path)
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    start = [i for i, line in enumerate(lines) if line.strip() == "jobs:"][0]
+    order, cur, block = [], None, []
+    for line in lines[start + 1:]:
+        m = re.match(r"^  ([A-Za-z0-9_\-]+):\s*$", line)
+        if m:
+            if cur:
+                order.append((cur, block))
+            cur, block = m.group(1), []
+            continue
+        if cur is None:
+            continue
+        if re.match(r"^      - ", line):
+            order.append((cur, block))
+            block = [line]
+            continue
+        block.append(line)
+    if cur:
+        order.append((cur, block))
+    out = {}
+    for job, text in order:
+        if not job:
+            continue
+        body_text = "\n".join(text)
+        is_action = re.search(r"\buses:", body_text) is not None
+        name = re.search(r"^      - name:\s*(.+)$", text[0])
+        if not name:
+            continue
+        steps = out.setdefault(job, [])
+        if is_action:
+            steps.append((name.group(1).strip(), None))
+            continue
+        # the `run:` body: everything indented deeper than the `run:` key, until the next key
+        run_at = [i for i, line in enumerate(text) if re.match(r"^\s+run:\s*(\||>)", line)]
+        if run_at:
+            i = run_at[0]
+            body, indent = [], None
+            for line in text[i + 1:]:
+                if not line.strip():
+                    body.append("")
+                    continue
+                this = len(line) - len(line.lstrip())
+                if indent is None:
+                    if this <= 6:
+                        break
+                    indent = this
+                if this < indent:
+                    break
+                body.append(line)
+            steps.append((name.group(1).strip(), step_digest("\n".join(body))))
+        else:
+            one = [line for line in text if re.match(r"^\s+run:\s*[^|>]", line)]
+            steps.append((name.group(1).strip(),
+                          step_digest(one[0].split("run:", 1)[1]) if one else None))
+    return out
+
+
+def digests():
+    return {
+        "schema": "uibc-ci-steps/1",
+        "note": "What each named step of .github/workflows/ci.yml ran, fingerprinted. Written "
+                "when a jobs payload was taken in; compared with the workflow as it is now, so "
+                "a step whose name did not change but whose command did turns red.",
+        "jobs": {job: [{"step": name, "digest": d} for name, d in steps]
+                 for job, steps in sorted(workflow_steps().items())},
+    }
 
 
 def _definition(name):
@@ -104,9 +203,17 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if a sidecar disagrees with the payload beside it")
     ap.add_argument("--write", action="store_true", help="rewrite the sidecars")
+    ap.add_argument("--digests", action="store_true",
+                    help="rewrite ci-workflow-digests.json from the workflow as it is now")
     args = ap.parse_args()
+    if args.digests:
+        with open(DIGESTS, "w", encoding="utf-8") as fh:
+            json.dump(digests(), fh, indent=2, sort_keys=True)
+            fh.write("\n")
+        print("wrote %s" % os.path.basename(DIGESTS))
+        return 0
     if not (args.check or args.write):
-        print("usage: jobs_fixture_sidecar.py --check | --write", file=sys.stderr)
+        print("usage: jobs_fixture_sidecar.py --check | --write | --digests", file=sys.stderr)
         return 2
     runs = sorted({re.match(r"jobs-(\d+)\.json\.gz$", n).group(1)
                    for n in os.listdir(FIXTURES) if re.match(r"jobs-(\d+)\.json\.gz$", n)})

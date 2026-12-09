@@ -169,7 +169,7 @@
 | `tests/test_prove_kernel_mutants.py` | 32 | marker | z3-solver is not installed; proofs cannot run here |
 | `tests/test_published_anchor.py` | 29 | marker | no published anchor in this tree |
 | `tests/test_published_anchor.py` | 53 | marker | node is not installed here |
-| `tests/test_push_workflows.py` | 25 | test | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_push_workflows.py` | 26 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_reach_ladder_svg.py` | 18 | test | 'artefact not built in this checkout: %s' % os.path.basename(path) |
 | `tests/test_readme_crosswalk_counts.py` | 31 | test | committed crosswalk results are not shipped inside the sdist |
 | `tests/test_rebuild.py` | 116 | test | unpacked sdist, not a checkout: no .github/workflows/ci.yml |

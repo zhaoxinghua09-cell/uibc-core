@@ -11,12 +11,13 @@ That rule is worth nothing unless something exercises it. This matrix runs a
 real command for each code the local toolchain can reach, and compares the
 number it got against the number the document promises.
 
-All three programs that speak this contract are in here, because any of them is
+All four programs that speak this contract are in here, because any of them is
 something a stranger might wire into a gate:
 
   * the Python CLI (`uibc verify`)
   * the JavaScript verifier (`tools/verify-js/verify.mjs`)
   * the Rekor inclusion verifier (`tools/verify_rekor_inclusion.py`)
+  * the MCP authorization corpus judge (`uibc verify-mcp-authz --dir`)
 
 Until this file existed, the second one printed `"result": "FAIL"` for a
 tampered package and exited **0**. A pipeline that keys on the exit code -- which
@@ -126,6 +127,35 @@ def main(argv):
         rows.append((2, "rekor", "usage error (--consistency without --from)",
                      run([sys.executable, os.path.join("tools", "verify_rekor_inclusion.py"),
                           "--consistency"])))
+
+        # The fourth program. Both rows below were measured before this row
+        # existed: a corpus whose member file is missing printed "1/1 conform"
+        # and exited 0, while its own report line for that member said 3.
+        obs = {"schema": "mcp-authz-observation/v1"}
+        corpus = os.path.join(tmp, "corpus-unreadable")
+        os.makedirs(corpus, exist_ok=True)
+        with open(os.path.join(corpus, "readable.json"), "w", encoding="utf-8") as fh:
+            json.dump(obs, fh)
+        with open(os.path.join(corpus, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "readable", "file": "readable.json",
+                 "expected": {"verdict": "invalid", "codes": ["config-resource-url-missing"]}},
+                {"id": "ghost", "file": "ghost.json", "expected": {"verdict": "valid", "codes": []}},
+            ]}, fh)
+        rows.append((3, "authz", "a member could not be read (was: exit 0)",
+                     py_cli("verify-mcp-authz", "--dir", corpus)))
+
+        disagree = os.path.join(tmp, "corpus-disagree")
+        os.makedirs(disagree, exist_ok=True)
+        with open(os.path.join(disagree, "member.json"), "w", encoding="utf-8") as fh:
+            json.dump(obs, fh)
+        with open(os.path.join(disagree, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "member", "file": "member.json",
+                 "expected": {"verdict": "valid", "codes": []}},
+            ]}, fh)
+        rows.append((1, "authz", "a judged member disagrees with the answer key",
+                     py_cli("verify-mcp-authz", "--dir", disagree)))
 
         mjs = os.path.join("tools", "verify-js", "verify.mjs")
         if shutil.which("node"):

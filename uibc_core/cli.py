@@ -1020,10 +1020,12 @@ def cmd_verify_mcp_authz(args):
 
     conforming = 0
     judged = 0
+    unjudged = 0
     for member_id, path in members:
         try:
             verdict, codes = ma.evaluate_file(path)
         except (OSError, ValueError) as exc:
+            unjudged += 1
             if report_path:
                 _append_line(report_path,
                              _mcp_authz_line(member_id, None, [], 3, error=exc))
@@ -1036,8 +1038,13 @@ def cmd_verify_mcp_authz(args):
         ok = (verdict == wants) and (not want_codes or bool(want_codes & set(codes)))
         conforming += 1 if ok else 0
         if report_path:
+            # The line's `exit` describes the verdict on this observation, as
+            # the schema says (0 valid, 1 refusal, 3 not judged). It does not
+            # describe whether the verdict agreed with the answer key: a member
+            # judged invalid is a refusal even when the key expected one.
             _append_line(report_path,
-                         _mcp_authz_line(member_id, verdict, codes, 0 if ok else 1))
+                         _mcp_authz_line(member_id, verdict, codes,
+                                         0 if verdict == "valid" else 1))
         if ok:
             print(f"{member_id}: {verdict} (matches the answer key)")
         else:
@@ -1045,7 +1052,17 @@ def cmd_verify_mcp_authz(args):
             print(f"{member_id}: {verdict}, expected {wants}; unmatched codes {missed}",
                   file=sys.stderr)
     print(f"{conforming}/{judged} members conform to the corpus answer key")
-    sys.exit(0 if judged and conforming == judged else 1)
+    # A member that could not be read is not a member that conformed. Leaving it
+    # out of the count let a corpus with one unreadable file exit 0 -- "everything
+    # conformed" -- while its own report line for that member said exit 3. The
+    # three codes below are the ones docs/EXIT-CODES.md and the report schema
+    # name: 1 for a judged member that disagrees with the key, 3 when anything on
+    # the list was never judged, 0 only when every member was judged and agreed.
+    if unjudged:
+        print(f"{unjudged} member(s) could not be judged", file=sys.stderr)
+    if judged and conforming != judged:
+        sys.exit(1)
+    sys.exit(3 if unjudged or not judged else 0)
 
 
 REVOCATION_LIST_REPORT_FORMAT = "uibc-revocation-list-report/1"

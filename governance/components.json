@@ -1,0 +1,121 @@
+{
+  "note": "第三方与生态组件治理。每个组件七项必填；malice_scan 只写实跑过的（未跑就写 NOT_RUN，不许写 CLEAN）。verifies 表示“该组件验证谁的证据”，用于职责分离的环检测。",
+  "components": [
+    {
+      "name": "uibc-core",
+      "kind": "own",
+      "origin": "本仓 UIBC/uibc-core，Apache-2.0",
+      "license": "Apache-2.0",
+      "permissions": "只读文件系统与标准库；无网络调用（verify 导入图 0 个网络模块，已由中立探针复核）",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "未对自身代码做恶意行为扫描；自身代码不是第三方"
+      },
+      "compat_test": "tests/ 下 3,700+ 用例；四平台 CI",
+      "independent_verification": "无（独立复核人未任命）",
+      "revocation_path": "撤回即 yank 该版本并发布撤回记录；历史回执仍可按原字节解释",
+      "verifies": [
+        "uibc-bench",
+        "aitb",
+        "orb"
+      ]
+    },
+    {
+      "name": "uibc-bench",
+      "kind": "own",
+      "origin": "UIBC/uibc-bench，Apache-2.0",
+      "license": "Apache-2.0",
+      "permissions": "运行被测对象；不下发写权限",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "未做"
+      },
+      "compat_test": "bench 自带用例与 core 的 conformance harness 对齐",
+      "independent_verification": "无",
+      "revocation_path": "撤版本 + 用例集版本号回退",
+      "verifies": []
+    },
+    {
+      "name": "aitb",
+      "kind": "own",
+      "origin": "私有仓 stevenzhao07/aitb-bench（AITB = Assurance Instrument Test Bench，试真台）",
+      "license": "未声明（私有仓）",
+      "permissions": "本机执行，读写工作目录",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "未做"
+      },
+      "compat_test": "selftest 负控（期望 exit 1）",
+      "independent_verification": "无",
+      "revocation_path": "私有仓撤 tag；回执按 run 编号留档",
+      "verifies": []
+    },
+    {
+      "name": "lgd-eval",
+      "kind": "own",
+      "origin": "本仓 tools/lgd_eval.py",
+      "license": "Apache-2.0",
+      "permissions": "只读输入；输出评分",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "未做"
+      },
+      "compat_test": "与 bench 用例共用同一批输入",
+      "independent_verification": "无",
+      "revocation_path": "评分脚本随版本回退；历史评分保留原值",
+      "verifies": [
+        "uibc-bench"
+      ]
+    },
+    {
+      "name": "orb",
+      "kind": "own",
+      "origin": "编排层，当前无独立仓库（部署状态 UNKNOWN）",
+      "license": "未定",
+      "permissions": "尚不存在可审查的部署；CLAIM-007 停在 C0",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "无代码可扫"
+      },
+      "compat_test": "未做",
+      "independent_verification": "无",
+      "revocation_path": "未定义（可撤销凭证与紧急停止仍未落地，F-01 P0 OPEN）",
+      "verifies": []
+    },
+    {
+      "name": "evidence-engine",
+      "kind": "own",
+      "origin": "聚合层，当前由本仓 tools/ 下的归集脚本承担",
+      "license": "Apache-2.0",
+      "permissions": "只读各组件产物；只写归集目录",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "未做"
+      },
+      "compat_test": "归集脚本对 42 条引用与 41 家对照表逐次复算",
+      "independent_verification": "无",
+      "revocation_path": "归集结果可重算；旧报告保留",
+      "verifies": [
+        "uibc-core",
+        "uibc-bench",
+        "aitb",
+        "lgd-eval"
+      ]
+    },
+    {
+      "name": "third-party-crypto-primitives",
+      "kind": "vendored",
+      "origin": "无：Ed25519 与 SM2 均为本仓纯 Python 实现，未 vendor 第三方",
+      "license": "Apache-2.0（本仓）",
+      "permissions": "无外部依赖",
+      "malice_scan": {
+        "status": "NOT_RUN",
+        "note": "自研代码，未做第三方恶意扫描"
+      },
+      "compat_test": "RFC 8032 向量与 SM2 标准向量",
+      "independent_verification": "无",
+      "revocation_path": "算法状态降级为 VERIFY_ONLY（见 crypto-agility.json）",
+      "verifies": []
+    }
+  ]
+}

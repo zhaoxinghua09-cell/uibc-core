@@ -1,17 +1,17 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-09T20:19:27Z",
- "tree_sha256": "d185d9114cbecb01c27cbea5d98873eb0b048e7ffa221197e6de5cf85b51f49d",
- "files_hashed": 3099,
- "content_sha256": "a36af1acaced8077f06bd54ed3f175b94b7b3264b5afb7bf5aef9f7ea1f377b2",
- "content_files": 3099,
- "content_lf_sha256": "dfb79256bbbcccd877cb9b1a0cc3a9b2f0f257282620d85338b7ccae8285191d",
+ "generated_at": "2026-12-09T21:06:54Z",
+ "tree_sha256": "0f44664432bd532c2ac5a8af2be4a3b29fe775a6561cd97df1be471ec145a0f9",
+ "files_hashed": 3115,
+ "content_sha256": "28772bb8a5af29414e20d6f03fc27a808b9d7590cd40d8cd04a34f6ccec1e29d",
+ "content_files": 3115,
+ "content_lf_sha256": "1aa727b7b9966bf5a3daaafb71b414671f5f1746539fcbb7d7290d50c58c6a56",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "44592e54f9ff1c099845f6ea71706c4fc049b30782fa318bfae1e40e6bec3991",
-  "entries": 3099
+  "sha256": "9ea486290233dad33d54e476c4636526ad45a134af21a6076f29623fb062404e",
+  "entries": 3115
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -21,9 +21,9 @@
   "docs/outsider-rerun-receipt.json.ots"
  ],
  "runner": {
-  "python": "3.12.11",
-  "machine": "x86_64",
-  "system": "Linux"
+  "python": "3.13.16",
+  "machine": "AMD64",
+  "system": "Windows"
  },
  "environment": {
   "variables_kept": [
@@ -45,28 +45,39 @@
   "user_site": "off",
   "pythonpath": "",
   "distributions": [
+   "# Editable Git install with no remote (uibc-core==0.5.8)",
+   "# Editable install with no version control (aitb-bench==0.1.0)",
    "GitPython==3.2.1",
-   "PyNaCl==1.6.2",
    "PySocks==1.7.1",
-   "PyYAML==6.0.4",
    "Pygments==2.21.0",
    "asn1crypto==1.5.1",
+   "build==1.6.1",
    "cffi==2.1.1",
+   "colorama==0.4.6",
    "cryptography==51.0.1",
    "gitdb==4.0.12",
+   "hypothesis==6.170.33",
    "iniconfig==2.3.1",
    "opentimestamps-client==0.8.0",
    "opentimestamps==0.5.0",
    "packaging==26.4",
-   "platformdirs==4.14.10",
+   "platformdirs==4.14.9",
    "pluggy==1.7.0",
    "pycparser==3.12",
    "pycryptodomex==3.24.2",
+   "pyproject_hooks==1.3.3",
+   "pytest-timeout==2.5.0",
    "pytest==9.2.0",
    "python-bitcoinlib==0.12.2",
-   "smmap==5.0.3"
+   "ruff==0.17.6",
+   "securesystemslib==1.6.0",
+   "setuptools==84.2.1",
+   "smmap==5.0.3",
+   "sortedcontainers==2.4.0",
+   "wheel==0.48.0",
+   "z3-solver==4.13.0.0"
   ],
-  "distributions_sha256": "fc799f4beb53c9f009790fdf5a4782a4e01b5f24619ceae6fc7adfe384813dda",
+  "distributions_sha256": "9e393a597b578f8c171e0c03a7f849aa8c0e032c6aaadc719817964af1450cd6",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [
@@ -80,7 +91,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.9,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -95,7 +106,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.2,
+   "seconds": 1.3,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -109,7 +120,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.4,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -123,9 +134,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 4.0,
+   "seconds": 7.9,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 3.72s"
+   "tail": "41 passed in 6.93s"
   }
  ],
  "ok": true

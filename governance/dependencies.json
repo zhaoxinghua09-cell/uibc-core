@@ -1,0 +1,58 @@
+{
+  "note": "全部直接与间接依赖。运行时依赖为空（标准库 only），这条本身就是可核对的：uibc_core 下没有任何第三方 import。构建与测试依赖未做哈希锁定，如实记 MEDIUM 并写处置，不假装已锁。",
+  "runtime_dependencies_declared": 0,
+  "dependencies": [
+    {
+      "name": "pytest",
+      "version": ">=9.0.3",
+      "source": "pypi.org/simple/pytest",
+      "license": "MIT",
+      "scope": "test",
+      "risk": "MEDIUM",
+      "sha256": null,
+      "disposition": {
+        "action": "ACCEPTED",
+        "reason": "版本下限已避开 PYSEC-2026-1845，但未做哈希锁定；CI 每次从索引解析。改法是 requirements-test.txt 带 --hash，尚未做"
+      }
+    },
+    {
+      "name": "setuptools",
+      "version": ">=77",
+      "source": "pypi.org/simple/setuptools",
+      "license": "MIT",
+      "scope": "build",
+      "risk": "MEDIUM",
+      "sha256": null,
+      "disposition": {
+        "action": "ACCEPTED",
+        "reason": "构建后端由 pip 在隔离环境按 requires 解析；本地实测 84.2.1。未做哈希锁定，sdist 字节可复现因此不成立于跨机器"
+      }
+    },
+    {
+      "name": "ruff",
+      "version": "unpinned (CI: latest at run time)",
+      "source": "pypi.org/simple/ruff",
+      "license": "MIT",
+      "scope": "lint",
+      "risk": "MEDIUM",
+      "sha256": null,
+      "disposition": {
+        "action": "ACCEPTED",
+        "reason": "只影响 lint 判定，不影响产物；规则漂移会让 CI 变红而不会让产物变坏。仍应锁定，尚未做"
+      }
+    },
+    {
+      "name": "github-actions (workflow dependencies)",
+      "version": "pinned by .github/workflows/actions.lock",
+      "source": "github.com/actions",
+      "license": "MIT",
+      "scope": "ci",
+      "risk": "LOW",
+      "sha256": null,
+      "disposition": {
+        "action": "ACCEPTED",
+        "reason": "以 commit SHA 锁定（actions.lock），不按 tag 浮動；SHA 即校验值"
+      }
+    }
+  ]
+}

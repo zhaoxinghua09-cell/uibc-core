@@ -29,7 +29,7 @@ def _read_version():
     """版本号只从包自身读，避免像 0.2.1 那样在发版时漏改。"""
     init = os.path.join(ROOT, "uibc_core", "__init__.py")
     with open(init, encoding="utf-8") as fh:
-        m = re.search(r'__version__\\s*=\\s*"([^"]+)"', fh.read())
+        m = re.search(r'__version__\s*=\s*"([^"]+)"', fh.read())
     if not m:
         raise SystemExit("cannot find __version__ in uibc_core/__init__.py")
     return m.group(1)

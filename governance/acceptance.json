@@ -1,0 +1,50 @@
+{
+  "note": "验收八条。DONE 必须指向存在且可复核的证据；做不到的写 NOT_MET 并写原因，不许拿“正在推进”充数。",
+  "criteria": [
+    {
+      "criterion": "dependency-inventory-complete",
+      "status": "DONE",
+      "evidence": "governance/dependencies.json",
+      "note": "运行时依赖 0（标准库 only），构建/测试/lint/CI 依赖四条全部登记版本、来源、许可证与风险"
+    },
+    {
+      "criterion": "high-risk-dependencies-disposed",
+      "status": "DONE",
+      "evidence": "governance/dependencies.json",
+      "note": "无 HIGH 项；三条 MEDIUM（pytest/setuptools/ruff 未哈希锁定）逐条写 ACCEPTED 及理由，未做哈希锁定这件事本身写进理由里"
+    },
+    {
+      "criterion": "build-environment-traceable",
+      "status": "DONE",
+      "evidence": "governance/build-evidence.json",
+      "note": "python / platform / backend / backend_version 四项实取，workflow 与 SBOM、构建日志路径齐全"
+    },
+    {
+      "criterion": "release-artifacts-verifiable",
+      "status": "DONE",
+      "evidence": "governance/releases.json",
+      "note": "0.5.8 sdist 的 sha256 实算记录；八项链接齐全"
+    },
+    {
+      "criterion": "key-versions-have-provenance",
+      "status": "NOT_MET",
+      "note": "PyPI 上 0.5.8 两个文件均无 attestation（实查 404）。要补需授权一次真发布并走 trusted publishing"
+    },
+    {
+      "criterion": "independent-reproduction-recorded",
+      "status": "NOT_MET",
+      "note": "本机连建两次：成员内容全同、归档字节不同（DIFFERS，见 docs/BUILD-REPRO-DIFF.md）。跨机器复现未尝试"
+    },
+    {
+      "criterion": "attack-tests-have-real-results",
+      "status": "DONE",
+      "evidence": "governance/attack-sim.json",
+      "note": "八类攻击各配攻击夹具与良性对照，8/8 检出且对照零误报；仅检测器层面，未做实战入侵"
+    },
+    {
+      "criterion": "external-verifier-can-recheck",
+      "status": "NOT_MET",
+      "note": "仍无无关系第三方；现有 outsider 复跑是同操作者干跑，按证据纪律不记为外人实测"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "note": "发布可信性：每个正式版本必须链上八样东西。0.5.8 的来源证明在 PyPI 上确实不存在（两个文件都 404），所以这里写 ABSENT 并说明原因，不写 SIGNED。",
+  "releases": [
+    {
+      "tag": "v0.5.8",
+      "version": "0.5.8",
+      "commit": "f089f1a23e6a61f2f140ffd206a77d214d05fce4",
+      "tests": "GitHub Actions CI on f089f1a: 29 success / 2 skipped / 0 failure（另有本机 57 条相关用例通过）",
+      "dependencies": "governance/dependencies.json",
+      "build": "governance/build-evidence.json",
+      "artifact": {
+        "name": "uibc_core-0.5.8.tar.gz (local double build A)",
+        "sha256": "bc23f207a4c3fb50739ac6e935ff44cfe6d1117ab1082a7bd592f784d8bda96f"
+      },
+      "provenance": {
+        "status": "ABSENT",
+        "note": "tools/check_pypi_provenance.py 实查：uibc_core-0.5.8-py3-none-any.whl 与 .tar.gz 均 404 无 attestation（2 of 2 lack provenance）。PyPI 上的 0.5.8 不是从该 commit 重新发布的可证来源"
+      },
+      "changelog": "CHANGELOG.md（0.5.8 段）",
+      "security_review": "docs/security-baseline 与 codeql-sast 工作流；供应链审查为本轮（令十八）记录"
+    }
+  ]
+}

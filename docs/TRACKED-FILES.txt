@@ -1121,6 +1121,8 @@ docs/BID-BINARY-LAYOUT.svg
 docs/BINARY-PROTOCOL.md
 docs/BINDING.md
 docs/BOUND-PACKET.md
+docs/BUILD-REPRO-DIFF.md
+docs/BUILD-REPRO-LOG.txt
 docs/BUS_FACTOR.md
 docs/CAL-DATE.md
 docs/CASE-DESCRIPTION-RECONCILE.md
@@ -1354,6 +1356,8 @@ docs/STRANGER-TRIAL.md
 docs/STRATEGIC-EXPANSION-BOARD.md
 docs/STRICT-MODE.md
 docs/STRICTER-THAN-VECTORS.md
+docs/SUPPLY-CHAIN.md
+docs/SUPPLY-CHAIN.zh-CN.md
 docs/TERMINOLOGY.md
 docs/TEST-CASE-late-evidence-reevaluation.md
 docs/THESIS-CH5-EXTERNAL-REPRO.md
@@ -2001,17 +2005,22 @@ fixtures/tampered.uibc/manifest.json
 fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
+governance/acceptance.json
 governance/adapters.json
 governance/adoption.json
+governance/attack-sim.json
 governance/authors.json
 governance/board-manifest.json
+governance/build-evidence.json
 governance/claims-report.json
 governance/claims.json
+governance/components.json
 governance/conflicts.json
 governance/counterexamples.json
 governance/crossgen.json
 governance/crypto-agility.json
 governance/data-classes.json
+governance/dependencies.json
 governance/disputes.json
 governance/drills.json
 governance/errata.json
@@ -2026,8 +2035,10 @@ governance/perf-baseline.json
 governance/privacy-probes.json
 governance/protocol-versions.json
 governance/published-identities.json
+governance/releases.json
 governance/reproductions.json
 governance/standards.json
+governance/supply-report.json
 governance/tasks.json
 governance/test-assets.json
 icon.svg
@@ -2482,6 +2493,7 @@ tests/test_stranger_competitor_check.py
 tests/test_stranger_own_check.py
 tests/test_strict_mode.py
 tests/test_submission_plan.py
+tests/test_supply.py
 tests/test_sweep_mutation_control.py
 tests/test_sweep_receipt.py
 tests/test_test_asset_audit.py
@@ -2650,6 +2662,7 @@ tools/build_ietf_txt.py
 tools/build_outside_kit.py
 tools/build_parity_table.py
 tools/build_reach_ladder_svg.py
+tools/build_repro.py
 tools/build_reproduce.py
 tools/build_same_ruler_svg.py
 tools/build_scale_svg.py
@@ -2923,6 +2936,8 @@ tools/stranger_competitor_check.py
 tools/stranger_own_check.py
 tools/stress_verify.py
 tools/suite_count.py
+tools/supply_attack.py
+tools/supply_gate.py
 tools/sweep_competitor_corpus.py
 tools/sweep_mutation_control.py
 tools/test_asset_audit.py
@@ -3085,6 +3100,7 @@ uibc_core/skipped_list_reconcile.py
 uibc_core/sm2.py
 uibc_core/source_check_title_reconcile.py
 uibc_core/status_list.py
+uibc_core/supply.py
 uibc_core/thresholds.py
 uibc_core/tlog.py
 uibc_core/translog.py

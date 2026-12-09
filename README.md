@@ -437,6 +437,7 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - **隐私、数据主权与合规**：[docs/PRIVACY.md](docs/PRIVACY.md)（[中文页](docs/PRIVACY.zh-CN.md)） — 五级数据分类（D0–D4），每级写清谁能读、存哪、能否导出、怎么验证、怎么记日志、留多久；`tools/data_policy_gate.py` 用 AST 校验每行策略引用的代码是否真的存在，留空或与执行令矛盾即拒绝。八项探针在真实运行上取数：敏感值不进日志、报告格式没有原始输入字段、越权导出被拒、测试资产里 0 密钥 0 真实个人信息、租户互不可读、四种路径逃逸全拒、远端只收六个字段、关掉 socket 仍能本地出结论。**8 PASS / 0 FAIL / 0 UNKNOWN**。跨境合规的法律适用一律记 `UNKNOWN`，见 [docs/CROSS-BORDER-COMPLIANCE.md](docs/CROSS-BORDER-COMPLIANCE.md)：技术功能不能替代法律审查。
 - **公平评价与技术中立**：[docs/FAIRNESS.md](docs/FAIRNESS.md)（[中文页](docs/FAIRNESS.zh-CN.md)） — 三块看板的维度、权重、测试版本、评分规则、数据来源、适用范围与变更历史先公开，`tools/fairness_gate.py` 拒绝权重不等于 1、历史条目缺日期或理由、付费类规则变更、资助方影响评分；反操纵审计查重复证据与混版本排行（当前 0 / 0 / 0）；五项中立性探针：必需依赖 0 个厂商 SDK、验证路径 0 个网络模块、关 socket 与关 DNS 都仍出结论、存在两个非 Python 实现。利益冲突照实写：维护者同时是三块看板的唯一评分者，`independent_review: ABSENT`。
 - **跨代兼容**：[docs/EVOLUTION.md](docs/EVOLUTION.md)（[中文页](docs/EVOLUTION.zh-CN.md)） — 七个抽象层各指向树里真实模块，适配器不许改核心；八个未来适配器里只有 MCP 是 `IMPLEMENTED_TESTED`（且独立列为 false），其余七个老实写 `RESEARCH`；七个跨代场景实跑六个，旧 Agent 接新验证器一条写 `UNKNOWN`；版本演进七要素与算法状态是硬约束，指标由 `tools/evolution_gate.py` 算出并核对自报值。
+- **供应链证据**：[docs/SUPPLY-CHAIN.md](docs/SUPPLY-CHAIN.md)（[中文页](docs/SUPPLY-CHAIN.zh-CN.md)） — 运行时依赖 0、构建/测试/lint/CI 四条依赖逐条登记并如实标注未哈希锁定；同机连建两次 sdist：成员全同、字节不同（`DIFFERS`，附差异报告），跨机器复现未做；八类供应链攻击各配攻击夹具与良性对照，8/8 检出且零误报；发布记录链上八样东西，PyPI 上 0.5.8 无 provenance 被实查证实并写 `ABSENT`；验收八条 DONE 5 / NOT_MET 3。
 
 ## Golden Fixtures
 

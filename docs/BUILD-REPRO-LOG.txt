@@ -1,0 +1,536 @@
+# Build-reproducibility log (excerpt)
+
+Full log: `logs/build-repro.log` (gitignored, exists only on the build machine).
+Source: `python tools/build_repro.py`.
+
+First 120 lines:
+
+```
+running egg_info
+writing uibc_core.egg-info\PKG-INFO
+writing dependency_links to uibc_core.egg-info\dependency_links.txt
+writing entry points to uibc_core.egg-info\entry_points.txt
+writing requirements to uibc_core.egg-info\requires.txt
+writing top-level names to uibc_core.egg-info\top_level.txt
+reading manifest file 'uibc_core.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+adding license file 'LICENSE'
+writing manifest file 'uibc_core.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing uibc_core.egg-info\PKG-INFO
+writing dependency_links to uibc_core.egg-info\dependency_links.txt
+writing entry points to uibc_core.egg-info\entry_points.txt
+writing requirements to uibc_core.egg-info\requires.txt
+writing top-level names to uibc_core.egg-info\top_level.txt
+reading manifest file 'uibc_core.egg-info\SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+adding license file 'LICENSE'
+writing manifest file 'uibc_core.egg-info\SOURCES.txt'
+running check
+creating uibc_core-0.5.8
+creating uibc_core-0.5.8\adapters\a2a
+creating uibc_core-0.5.8\adapters\frameworks
+creating uibc_core-0.5.8\adapters\tencentdb-agent-memory
+creating uibc_core-0.5.8\ai
+creating uibc_core-0.5.8\anchors
+creating uibc_core-0.5.8\anchors\001
+creating uibc_core-0.5.8\anchors\001\package
+creating uibc_core-0.5.8\anchors\001\package\evidence
+creating uibc_core-0.5.8\anchors\001\package\evidence\files
+creating uibc_core-0.5.8\anchors\001\package\signatures
+creating uibc_core-0.5.8\anchors\attestations\v0.4.1
+creating uibc_core-0.5.8\anchors\attestations\v0.5.0
+creating uibc_core-0.5.8\anchors\attestations\v0.5.5
+creating uibc_core-0.5.8\anchors\attestations\v0.5.8
+creating uibc_core-0.5.8\anchors\pins
+creating uibc_core-0.5.8\benchmark
+creating uibc_core-0.5.8\benchmark\corpus
+creating uibc_core-0.5.8\benchmark\corpus\base
+creating uibc_core-0.5.8\benchmark\corpus\base\evidence
+creating uibc_core-0.5.8\benchmark\corpus\base\evidence\files
+creating uibc_core-0.5.8\benchmark\corpus\base\signatures
+creating uibc_core-0.5.8\benchmarks
+creating uibc_core-0.5.8\benchmarks\calibration
+creating uibc_core-0.5.8\benchmarks\corpus
+creating uibc_core-0.5.8\benchmarks\submissions
+creating uibc_core-0.5.8\brand
+creating uibc_core-0.5.8\conformance
+creating uibc_core-0.5.8\conformance\adapters
+creating uibc_core-0.5.8\conformance\cases\01-the-shipped-package-untouched
+creating uibc_core-0.5.8\conformance\cases\01-the-shipped-package-untouched\evidence
+creating uibc_core-0.5.8\conformance\cases\01-the-shipped-package-untouched\evidence\files
+creating uibc_core-0.5.8\conformance\cases\01-the-shipped-package-untouched\signatures
+creating uibc_core-0.5.8\conformance\cases\02-a-package-with-its-tree-and-chain-appended
+creating uibc_core-0.5.8\conformance\cases\02-a-package-with-its-tree-and-chain-appended\evidence
+creating uibc_core-0.5.8\conformance\cases\02-a-package-with-its-tree-and-chain-appended\evidence\files
+creating uibc_core-0.5.8\conformance\cases\02-a-package-with-its-tree-and-chain-appended\signatures
+creating uibc_core-0.5.8\conformance\cases\03-a-package-with-extended-evidence-appended
+creating uibc_core-0.5.8\conformance\cases\03-a-package-with-extended-evidence-appended\evidence
+creating uibc_core-0.5.8\conformance\cases\03-a-package-with-extended-evidence-appended\evidence\files
+creating uibc_core-0.5.8\conformance\cases\03-a-package-with-extended-evidence-appended\evidence\policies
+creating uibc_core-0.5.8\conformance\cases\03-a-package-with-extended-evidence-appended\signatures
+creating uibc_core-0.5.8\conformance\cases\04-a-package-with-a-checkpoint-appended
+creating uibc_core-0.5.8\conformance\cases\04-a-package-with-a-checkpoint-appended\evidence
+creating uibc_core-0.5.8\conformance\cases\04-a-package-with-a-checkpoint-appended\evidence\files
+creating uibc_core-0.5.8\conformance\cases\04-a-package-with-a-checkpoint-appended\signatures
+creating uibc_core-0.5.8\conformance\cases\05-a-package-with-one-more-declared-evidence-file
+creating uibc_core-0.5.8\conformance\cases\05-a-package-with-one-more-declared-evidence-file\evidence
+creating uibc_core-0.5.8\conformance\cases\05-a-package-with-one-more-declared-evidence-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\05-a-package-with-one-more-declared-evidence-file\signatures
+creating uibc_core-0.5.8\conformance\cases\06-a-package-sealed-with-ed25519
+creating uibc_core-0.5.8\conformance\cases\06-a-package-sealed-with-ed25519\evidence
+creating uibc_core-0.5.8\conformance\cases\06-a-package-sealed-with-ed25519\evidence\files
+creating uibc_core-0.5.8\conformance\cases\06-a-package-sealed-with-ed25519\signatures
+creating uibc_core-0.5.8\conformance\cases\07-flip-one-byte-in-evidence
+creating uibc_core-0.5.8\conformance\cases\07-flip-one-byte-in-evidence\evidence
+creating uibc_core-0.5.8\conformance\cases\07-flip-one-byte-in-evidence\evidence\files
+creating uibc_core-0.5.8\conformance\cases\07-flip-one-byte-in-evidence\signatures
+creating uibc_core-0.5.8\conformance\cases\08-truncate-one-evidence-file
+creating uibc_core-0.5.8\conformance\cases\08-truncate-one-evidence-file\evidence
+creating uibc_core-0.5.8\conformance\cases\08-truncate-one-evidence-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\08-truncate-one-evidence-file\signatures
+creating uibc_core-0.5.8\conformance\cases\09-delete-one-evidence-file
+creating uibc_core-0.5.8\conformance\cases\09-delete-one-evidence-file\evidence
+creating uibc_core-0.5.8\conformance\cases\09-delete-one-evidence-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\09-delete-one-evidence-file\signatures
+creating uibc_core-0.5.8\conformance\cases\10-edit-the-evidence-root
+creating uibc_core-0.5.8\conformance\cases\10-edit-the-evidence-root\evidence
+creating uibc_core-0.5.8\conformance\cases\10-edit-the-evidence-root\evidence\files
+creating uibc_core-0.5.8\conformance\cases\10-edit-the-evidence-root\signatures
+creating uibc_core-0.5.8\conformance\cases\11-add-an-undeclared-file
+creating uibc_core-0.5.8\conformance\cases\11-add-an-undeclared-file\evidence
+creating uibc_core-0.5.8\conformance\cases\11-add-an-undeclared-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\11-add-an-undeclared-file\signatures
+creating uibc_core-0.5.8\conformance\cases\12-duplicate-a-json-member-name
+creating uibc_core-0.5.8\conformance\cases\12-duplicate-a-json-member-name\evidence
+creating uibc_core-0.5.8\conformance\cases\12-duplicate-a-json-member-name\evidence\files
+creating uibc_core-0.5.8\conformance\cases\12-duplicate-a-json-member-name\signatures
+creating uibc_core-0.5.8\conformance\cases\13-impossible-calendar-date
+creating uibc_core-0.5.8\conformance\cases\13-impossible-calendar-date\evidence
+creating uibc_core-0.5.8\conformance\cases\13-impossible-calendar-date\evidence\files
+creating uibc_core-0.5.8\conformance\cases\13-impossible-calendar-date\signatures
+creating uibc_core-0.5.8\conformance\cases\14-mismatch-agent-identity
+creating uibc_core-0.5.8\conformance\cases\14-mismatch-agent-identity\evidence
+creating uibc_core-0.5.8\conformance\cases\14-mismatch-agent-identity\evidence\files
+creating uibc_core-0.5.8\conformance\cases\14-mismatch-agent-identity\signatures
+creating uibc_core-0.5.8\conformance\cases\15-drop-the-tail-entry-and-file
+creating uibc_core-0.5.8\conformance\cases\15-drop-the-tail-entry-and-file\evidence
+creating uibc_core-0.5.8\conformance\cases\15-drop-the-tail-entry-and-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\15-drop-the-tail-entry-and-file\signatures
+creating uibc_core-0.5.8\conformance\cases\16-deregister-an-entry-keep-the-file
+creating uibc_core-0.5.8\conformance\cases\16-deregister-an-entry-keep-the-file\evidence
+creating uibc_core-0.5.8\conformance\cases\16-deregister-an-entry-keep-the-file\evidence\files
+creating uibc_core-0.5.8\conformance\cases\16-deregister-an-entry-keep-the-file\signatures
+creating uibc_core-0.5.8\conformance\cases\17-tamper-the-seal
+creating uibc_core-0.5.8\conformance\cases\17-tamper-the-seal\evidence
+creating uibc_core-0.5.8\conformance\cases\17-tamper-the-seal\evidence\files
+creating uibc_core-0.5.8\conformance\cases\17-tamper-the-seal\signatures
+```
+
+… 6544 line(s) omitted …
+
+Last 400 lines:
+
+```
+copying tools\check_channel.py -> uibc_core-0.5.8\tools
+copying tools\check_citation_scope.py -> uibc_core-0.5.8\tools
+copying tools\check_citations.py -> uibc_core-0.5.8\tools
+copying tools\check_combinations.py -> uibc_core-0.5.8\tools
+copying tools\check_competitor_vectors.py -> uibc_core-0.5.8\tools
+copying tools\check_competitors.py -> uibc_core-0.5.8\tools
+copying tools\check_config_change.py -> uibc_core-0.5.8\tools
+copying tools\check_conformance_receipt.py -> uibc_core-0.5.8\tools
+copying tools\check_dco.py -> uibc_core-0.5.8\tools
+copying tools\check_delegation.py -> uibc_core-0.5.8\tools
+copying tools\check_deploy_hardening.py -> uibc_core-0.5.8\tools
+copying tools\check_doc_facts.py -> uibc_core-0.5.8\tools
+copying tools\check_external_runs.py -> uibc_core-0.5.8\tools
+copying tools\check_falsifiability.py -> uibc_core-0.5.8\tools
+copying tools\check_families.py -> uibc_core-0.5.8\tools
+copying tools\check_field_coverage.py -> uibc_core-0.5.8\tools
+copying tools\check_foreign_runner.py -> uibc_core-0.5.8\tools
+copying tools\check_grounds.py -> uibc_core-0.5.8\tools
+copying tools\check_lab_bundle.py -> uibc_core-0.5.8\tools
+copying tools\check_matrix.py -> uibc_core-0.5.8\tools
+copying tools\check_outsider_entry.py -> uibc_core-0.5.8\tools
+copying tools\check_outward_receipt.py -> uibc_core-0.5.8\tools
+copying tools\check_parity.py -> uibc_core-0.5.8\tools
+copying tools\check_phrases.py -> uibc_core-0.5.8\tools
+copying tools\check_pins.py -> uibc_core-0.5.8\tools
+copying tools\check_prepush_obligations.py -> uibc_core-0.5.8\tools
+copying tools\check_pypi_provenance.py -> uibc_core-0.5.8\tools
+copying tools\check_receipt_view.py -> uibc_core-0.5.8\tools
+copying tools\check_register_row.py -> uibc_core-0.5.8\tools
+copying tools\check_release_anchors.py -> uibc_core-0.5.8\tools
+copying tools\check_release_identity.py -> uibc_core-0.5.8\tools
+copying tools\check_release_parity.py -> uibc_core-0.5.8\tools
+copying tools\check_release_pins.py -> uibc_core-0.5.8\tools
+copying tools\check_release_readiness.py -> uibc_core-0.5.8\tools
+copying tools\check_scitt_crosswalk.py -> uibc_core-0.5.8\tools
+copying tools\check_scitt_vectors_node.mjs -> uibc_core-0.5.8\tools
+copying tools\check_scitt_vectors_standalone.py -> uibc_core-0.5.8\tools
+copying tools\check_sdist_freshness.py -> uibc_core-0.5.8\tools
+copying tools\check_sources.py -> uibc_core-0.5.8\tools
+copying tools\check_sweep_receipt.py -> uibc_core-0.5.8\tools
+copying tools\check_vector_package.py -> uibc_core-0.5.8\tools
+copying tools\check_witnesses.py -> uibc_core-0.5.8\tools
+copying tools\claims_gate.py -> uibc_core-0.5.8\tools
+copying tools\compare_corpus_snapshots.py -> uibc_core-0.5.8\tools
+copying tools\compare_diagnostics.py -> uibc_core-0.5.8\tools
+copying tools\compare_sut_results.py -> uibc_core-0.5.8\tools
+copying tools\competitor_gate_parity.py -> uibc_core-0.5.8\tools
+copying tools\compose_demo.py -> uibc_core-0.5.8\tools
+copying tools\composed_forgery.py -> uibc_core-0.5.8\tools
+copying tools\conformance_bundle_README.md -> uibc_core-0.5.8\tools
+copying tools\conformance_bundle_run.py -> uibc_core-0.5.8\tools
+copying tools\conformance_check.py -> uibc_core-0.5.8\tools
+copying tools\conformance_coverage.py -> uibc_core-0.5.8\tools
+copying tools\conformance_harness.py -> uibc_core-0.5.8\tools
+copying tools\conformance_regen_report.py -> uibc_core-0.5.8\tools
+copying tools\conformance_vectors.py -> uibc_core-0.5.8\tools
+copying tools\convention_crosswalk.py -> uibc_core-0.5.8\tools
+copying tools\corpus_erm.py -> uibc_core-0.5.8\tools
+copying tools\corpus_selfcheck.py -> uibc_core-0.5.8\tools
+copying tools\cose_sign1_interop.py -> uibc_core-0.5.8\tools
+copying tools\cose_stdlib_interop.py -> uibc_core-0.5.8\tools
+copying tools\coverage_latency.py -> uibc_core-0.5.8\tools
+copying tools\cross_impl_check.py -> uibc_core-0.5.8\tools
+copying tools\cross_lang_mutant_sweep.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_aac_history_frame.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_aac_json_nesting.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_competitor_inclusion_sigstore.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_scitt_cose_vectors.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_scitt_pymerkle.py -> uibc_core-0.5.8\tools
+copying tools\crosscheck_scitt_sigstore.py -> uibc_core-0.5.8\tools
+copying tools\crossgen_run.py -> uibc_core-0.5.8\tools
+copying tools\crosswalk_probe.py -> uibc_core-0.5.8\tools
+copying tools\data_policy_gate.py -> uibc_core-0.5.8\tools
+copying tools\decision_kernel_smt.py -> uibc_core-0.5.8\tools
+copying tools\demo_bid_binary.py -> uibc_core-0.5.8\tools
+copying tools\demo_bid_trusted.py -> uibc_core-0.5.8\tools
+copying tools\demo_revocation.py -> uibc_core-0.5.8\tools
+copying tools\drill_runner.py -> uibc_core-0.5.8\tools
+copying tools\ecosystem_selfcheck.py -> uibc_core-0.5.8\tools
+copying tools\embed_verifier.py -> uibc_core-0.5.8\tools
+copying tools\emit_aac_capsule.py -> uibc_core-0.5.8\tools
+copying tools\emit_aer1_receipts.py -> uibc_core-0.5.8\tools
+copying tools\emit_receipts.py -> uibc_core-0.5.8\tools
+copying tools\endpoint_census.py -> uibc_core-0.5.8\tools
+copying tools\eqms_contract.py -> uibc_core-0.5.8\tools
+copying tools\eqms_sample.py -> uibc_core-0.5.8\tools
+copying tools\evolution_gate.py -> uibc_core-0.5.8\tools
+copying tools\exit_matrix.py -> uibc_core-0.5.8\tools
+copying tools\export_conformance.py -> uibc_core-0.5.8\tools
+copying tools\external_crypto_check.py -> uibc_core-0.5.8\tools
+copying tools\external_node_check.py -> uibc_core-0.5.8\tools
+copying tools\external_node_regression.py -> uibc_core-0.5.8\tools
+copying tools\failure_register.py -> uibc_core-0.5.8\tools
+copying tools\fairness_gate.py -> uibc_core-0.5.8\tools
+copying tools\five_minute_check.py -> uibc_core-0.5.8\tools
+copying tools\gateway_conformance.py -> uibc_core-0.5.8\tools
+copying tools\gen-sbom.py -> uibc_core-0.5.8\tools
+copying tools\gen_must_index.py -> uibc_core-0.5.8\tools
+copying tools\gh_api.py -> uibc_core-0.5.8\tools
+copying tools\guardrail_shim.py -> uibc_core-0.5.8\tools
+copying tools\independent_grading.py -> uibc_core-0.5.8\tools
+copying tools\jcs.py -> uibc_core-0.5.8\tools
+copying tools\lab_manifest.py -> uibc_core-0.5.8\tools
+copying tools\latency_per_call.py -> uibc_core-0.5.8\tools
+copying tools\latency_probe.py -> uibc_core-0.5.8\tools
+copying tools\ledger_check.py -> uibc_core-0.5.8\tools
+copying tools\lens_review.py -> uibc_core-0.5.8\tools
+copying tools\lgd_eval.py -> uibc_core-0.5.8\tools
+copying tools\make_bid_fixture.py -> uibc_core-0.5.8\tools
+copying tools\make_release_bundle.py -> uibc_core-0.5.8\tools
+copying tools\make_release_pin.py -> uibc_core-0.5.8\tools
+copying tools\mcp_gate_proxy.py -> uibc_core-0.5.8\tools
+copying tools\md2rfc.py -> uibc_core-0.5.8\tools
+copying tools\measure_own_corpus.py -> uibc_core-0.5.8\tools
+copying tools\moat_report.py -> uibc_core-0.5.8\tools
+copying tools\muse_review.py -> uibc_core-0.5.8\tools
+copying tools\mutate_bid_binary.py -> uibc_core-0.5.8\tools
+copying tools\mutate_document_shapes.py -> uibc_core-0.5.8\tools
+copying tools\mutation_benchmark.py -> uibc_core-0.5.8\tools
+copying tools\mutation_controls.py -> uibc_core-0.5.8\tools
+copying tools\mutation_corpus.py -> uibc_core-0.5.8\tools
+copying tools\mutation_gate.py -> uibc_core-0.5.8\tools
+copying tools\national_methods_snapshot.py -> uibc_core-0.5.8\tools
+copying tools\nostr_anchor.py -> uibc_core-0.5.8\tools
+copying tools\open_pr.py -> uibc_core-0.5.8\tools
+copying tools\oracle_check.py -> uibc_core-0.5.8\tools
+copying tools\ots_container.py -> uibc_core-0.5.8\tools
+copying tools\ots_merkle.py -> uibc_core-0.5.8\tools
+copying tools\outsider_audit.py -> uibc_core-0.5.8\tools
+copying tools\outsider_chain_audit.py -> uibc_core-0.5.8\tools
+copying tools\outsider_rerun.py -> uibc_core-0.5.8\tools
+copying tools\outsider_run.py -> uibc_core-0.5.8\tools
+copying tools\parity_d3_bracket.py -> uibc_core-0.5.8\tools
+copying tools\parity_dates.py -> uibc_core-0.5.8\tools
+copying tools\parity_evidence_lines.py -> uibc_core-0.5.8\tools
+copying tools\parity_realrun.py -> uibc_core-0.5.8\tools
+copying tools\parity_sensitivity.py -> uibc_core-0.5.8\tools
+copying tools\passport_matrix.py -> uibc_core-0.5.8\tools
+copying tools\pccp_case.py -> uibc_core-0.5.8\tools
+copying tools\perf_bench.py -> uibc_core-0.5.8\tools
+copying tools\pin_release.py -> uibc_core-0.5.8\tools
+copying tools\pre_push_gate.py -> uibc_core-0.5.8\tools
+copying tools\preflight_release.py -> uibc_core-0.5.8\tools
+copying tools\prepush_sdist_sim.py -> uibc_core-0.5.8\tools
+copying tools\privacy_probe.py -> uibc_core-0.5.8\tools
+copying tools\probe_address_binding.py -> uibc_core-0.5.8\tools
+copying tools\probe_cal_dates.py -> uibc_core-0.5.8\tools
+copying tools\probe_didcn_platform.py -> uibc_core-0.5.8\tools
+copying tools\probe_evidence_identity.py -> uibc_core-0.5.8\tools
+copying tools\probe_platform_matrix.py -> uibc_core-0.5.8\tools
+copying tools\probe_record_binding.py -> uibc_core-0.5.8\tools
+copying tools\probe_reference_repos.py -> uibc_core-0.5.8\tools
+copying tools\probe_retention.py -> uibc_core-0.5.8\tools
+copying tools\prove_kernel_mutants.py -> uibc_core-0.5.8\tools
+copying tools\prove_quorum_mutants.py -> uibc_core-0.5.8\tools
+copying tools\publish_gate.py -> uibc_core-0.5.8\tools
+copying tools\push_safe.py -> uibc_core-0.5.8\tools
+copying tools\quote_audit.py -> uibc_core-0.5.8\tools
+copying tools\recheck.py -> uibc_core-0.5.8\tools
+copying tools\redteam_robustness.py -> uibc_core-0.5.8\tools
+copying tools\redteam_scale.py -> uibc_core-0.5.8\tools
+copying tools\redteam_suite.py -> uibc_core-0.5.8\tools
+copying tools\refs_check.py -> uibc_core-0.5.8\tools
+copying tools\registry_census.py -> uibc_core-0.5.8\tools
+copying tools\release_lab_bundle.py -> uibc_core-0.5.8\tools
+copying tools\release_status.py -> uibc_core-0.5.8\tools
+copying tools\render_axis_board.py -> uibc_core-0.5.8\tools
+copying tools\render_bid_binary_layout.py -> uibc_core-0.5.8\tools
+copying tools\render_endpoint_census.py -> uibc_core-0.5.8\tools
+copying tools\render_outsider_board.py -> uibc_core-0.5.8\tools
+copying tools\render_passport_matrix.py -> uibc_core-0.5.8\tools
+copying tools\replay_bundle.py -> uibc_core-0.5.8\tools
+copying tools\report_lint.py -> uibc_core-0.5.8\tools
+copying tools\repro_axis.py -> uibc_core-0.5.8\tools
+copying tools\reproduce_gate.py -> uibc_core-0.5.8\tools
+copying tools\resilience_compare.py -> uibc_core-0.5.8\tools
+copying tools\resolve_generated.py -> uibc_core-0.5.8\tools
+copying tools\result_status.py -> uibc_core-0.5.8\tools
+copying tools\reverify.ps1 -> uibc_core-0.5.8\tools
+copying tools\run_absence.py -> uibc_core-0.5.8\tools
+copying tools\run_all_evidence.py -> uibc_core-0.5.8\tools
+copying tools\run_authority_age_boundary.py -> uibc_core-0.5.8\tools
+copying tools\run_authority_age_vectors.py -> uibc_core-0.5.8\tools
+copying tools\run_authority_quorum.py -> uibc_core-0.5.8\tools
+copying tools\run_bound_packet.py -> uibc_core-0.5.8\tools
+copying tools\run_conformance.py -> uibc_core-0.5.8\tools
+copying tools\run_corpus_metamorphic.py -> uibc_core-0.5.8\tools
+copying tools\run_decision_vectors.py -> uibc_core-0.5.8\tools
+copying tools\run_metamorphic.py -> uibc_core-0.5.8\tools
+copying tools\run_packet_chain.py -> uibc_core-0.5.8\tools
+copying tools\run_release_gate.py -> uibc_core-0.5.8\tools
+copying tools\run_thresholds.py -> uibc_core-0.5.8\tools
+copying tools\run_tlog_inclusion.py -> uibc_core-0.5.8\tools
+copying tools\score_candidate.py -> uibc_core-0.5.8\tools
+copying tools\sep2828_carriage.py -> uibc_core-0.5.8\tools
+copying tools\serve_verify.py -> uibc_core-0.5.8\tools
+copying tools\settlement_boundary.py -> uibc_core-0.5.8\tools
+copying tools\snapshot_diff.py -> uibc_core-0.5.8\tools
+copying tools\standards_report.py -> uibc_core-0.5.8\tools
+copying tools\state_collapse.py -> uibc_core-0.5.8\tools
+copying tools\status_page.py -> uibc_core-0.5.8\tools
+copying tools\stranger_competitor_check.py -> uibc_core-0.5.8\tools
+copying tools\stranger_own_check.py -> uibc_core-0.5.8\tools
+copying tools\stress_verify.py -> uibc_core-0.5.8\tools
+copying tools\suite_count.py -> uibc_core-0.5.8\tools
+copying tools\supply_attack.py -> uibc_core-0.5.8\tools
+copying tools\sweep_competitor_corpus.py -> uibc_core-0.5.8\tools
+copying tools\sweep_mutation_control.py -> uibc_core-0.5.8\tools
+copying tools\test_asset_audit.py -> uibc_core-0.5.8\tools
+copying tools\translog.py -> uibc_core-0.5.8\tools
+copying tools\tree_digest_second_impl.py -> uibc_core-0.5.8\tools
+copying tools\uibc_to_epaec.py -> uibc_core-0.5.8\tools
+copying tools\validate_case_records.py -> uibc_core-0.5.8\tools
+copying tools\verify_anchor_headers.py -> uibc_core-0.5.8\tools
+copying tools\verify_corpus.py -> uibc_core-0.5.8\tools
+copying tools\verify_decision.py -> uibc_core-0.5.8\tools
+copying tools\verify_external_node_report.py -> uibc_core-0.5.8\tools
+copying tools\verify_external_run_receipt.py -> uibc_core-0.5.8\tools
+copying tools\verify_rekor_inclusion.py -> uibc_core-0.5.8\tools
+copying tools\verify_tree_algebra_exhaustive.mjs -> uibc_core-0.5.8\tools
+copying tools\verify_tree_algebra_exhaustive.py -> uibc_core-0.5.8\tools
+copying tools\verify_vendored_corpus.py -> uibc_core-0.5.8\tools
+copying tools\version_gate.py -> uibc_core-0.5.8\tools
+copying tools\watch_upstream_corpus.py -> uibc_core-0.5.8\tools
+copying tools\weekly_report.py -> uibc_core-0.5.8\tools
+copying tools\wexp_negative_control.py -> uibc_core-0.5.8\tools
+copying tools\whoami_github.py -> uibc_core-0.5.8\tools
+copying tools\zambo_interop_check.py -> uibc_core-0.5.8\tools
+copying tools\aer1-verify\README.md -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_chain.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_extra7.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_idanchor.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_merkle.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_misc.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_verify.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\aer1-verify\aer1_verify_v2.py -> uibc_core-0.5.8\tools\aer1-verify
+copying tools\interop\README.md -> uibc_core-0.5.8\tools\interop
+copying tools\interop\dsse_external_check.py -> uibc_core-0.5.8\tools\interop
+copying tools\interop\intoto_receipt.py -> uibc_core-0.5.8\tools\interop
+copying tools\third_party\NOTICE.md -> uibc_core-0.5.8\tools\third_party
+copying tools\third_party\sigstore_merkle.py -> uibc_core-0.5.8\tools\third_party
+copying tools\third_party\go-merklecheck\go.mod -> uibc_core-0.5.8\tools\third_party\go-merklecheck
+copying tools\third_party\go-merklecheck\go.sum -> uibc_core-0.5.8\tools\third_party\go-merklecheck
+copying tools\third_party\go-merklecheck\main.go -> uibc_core-0.5.8\tools\third_party\go-merklecheck
+copying tools\verify-js\README.md -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\anchor.mjs -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\bid.mjs -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\chain.mjs -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\rfc3161.mjs -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\tree-digest.mjs -> uibc_core-0.5.8\tools\verify-js
+copying tools\verify-js\verify.mjs -> uibc_core-0.5.8\tools\verify-js
+copying uibc_core\__init__.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\absence.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\acps_identity_code.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\aee.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\agent_card_receipt.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\agent_identity_code.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\ambient.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\anchor.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\answer_schema.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\authority_age.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\authority_at_dispatch.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\authority_quorum.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\basis.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\basis_registry_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\bid_address.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\bid_binary.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\bid_protocol.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\bound_packet.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\cal_date.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\canonical.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\capabilities.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\case_description_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\case_digest.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\certificate.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\chain.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\claims.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\cli.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\cli_exit.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\code_list_normalize.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\compliance.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\composition.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\corpus_case_directory_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\corpus_metamorphic.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\cose_min.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_audit.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_feed.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_list_normalize.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_manifest_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_title_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_totals_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\coverage_uncovered_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\date_fields.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_description_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_manifest_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_pkg_identity_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_pkg_members_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_pkg_prefix_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\decision_sidecar_prefix_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\delegation_chain.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\delegator_right.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\did.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\did_cn.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\did_peer.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\ed25519.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\encoding.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\evolution.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\expected_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\explain.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\fairness.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\foreign_runner.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\freshness.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\gate.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\group_semantics_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\id_space.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\identity_adapter.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\interop_result.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\key_revocation_list.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\lifecycle.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\locking.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\manifest_expect_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\manifest_expectation_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\manifest_path_prefix_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\manifest_schema.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\manifest_scope.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\mcp_authz.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\mcp_server.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\memory.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\merkle.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\metamorphic.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\neutral_anchor.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_case_directory_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_expected_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_grounds_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_input_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_key_derivation_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_keys_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\oracle_vocab_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\packet_chain.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\parity_recompute.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\parity_table.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\phantom.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\policy.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\privacy.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\readout.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\reason_coverage.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\reason_locator.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\records.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\refusal_reason.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\refused_flag_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\release_gate.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\release_identity.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\reported_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\revocation_delta.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\revocation_list.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\row_note_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\row_ok_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\runtime.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\scitt_cose.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\scitt_cose_emit.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\signing.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\single_case_repeat.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\skipped_list_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\sm2.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\source_check_title_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\status_list.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\supply.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\thresholds.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\tlog.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\translog.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\trust_state.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\tsa.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\verdict_reconcile.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\verify.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\witness.py -> uibc_core-0.5.8\uibc_core
+copying uibc_core\witness_registry.py -> uibc_core-0.5.8\uibc_core
+copying vectors\bid-resolution-v1.json -> uibc_core-0.5.8\vectors
+copying vectors\authority-age\cases.json -> uibc_core-0.5.8\vectors\authority-age
+copying vectors\authority-age-boundary\cases.json -> uibc_core-0.5.8\vectors\authority-age-boundary
+copying vectors\authority-quorum\cases.json -> uibc_core-0.5.8\vectors\authority-quorum
+copying vectors\tlog-inclusion\cases.json -> uibc_core-0.5.8\vectors\tlog-inclusion
+copying verify-node\README.md -> uibc_core-0.5.8\verify-node
+copying verify-node\verify_receipt.mjs -> uibc_core-0.5.8\verify-node
+copying uibc_core.egg-info\SOURCES.txt -> uibc_core-0.5.8\uibc_core.egg-info
+Writing uibc_core-0.5.8\setup.cfg
+Creating tar archive
+removing 'uibc_core-0.5.8' (and everything under it)
+Successfully built uibc_core-0.5.8.tar.gz
+* Getting build dependencies for sdist...
+warning: no directories found matching 'evidence'
+no previously-included directories found matching 'build'
+no previously-included directories found matching 'dist'
+warning: no previously-included files matching '__pycache__' found anywhere in distribution
+warning: no previously-included files matching '*.pyc' found anywhere in distribution
+* Building sdist...
+warning: no directories found matching 'evidence'
+no previously-included directories found matching 'build'
+no previously-included directories found matching 'dist'
+warning: no previously-included files matching '__pycache__' found anywhere in distribution
+warning: no previously-included files matching '*.pyc' found anywhere in distribution
+```

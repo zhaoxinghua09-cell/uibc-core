@@ -15,8 +15,16 @@ import json
 import os
 import sys
 
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The sdist does not ship .github/workflows, so in an unpacked archive there is nothing to
+# parse. Round 72 shipped this without the guard and `sdist-self-check` went red in CI:
+# four assertions about a checkout, run where there is no checkout.
+if not os.path.isdir(os.path.join(ROOT, ".github", "workflows")):
+    pytest.skip("sdist does not ship .github/workflows; repo-only guard",
+                allow_module_level=True)
+
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import workflows_on_push  # noqa: E402

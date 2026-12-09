@@ -4,17 +4,23 @@ Round 62: `verdict` is a last job that takes the workflow's own `needs` map and 
 every job into green / declared-skip / not-judged / red. These tests hold two things:
 the tool's view-from-inside behaviour, and the fact that a newly added job must be
 added to `needs:` or the gate stops covering the run.
+
+They read the workflow as text, not with a YAML parser, for the same reason
+`tools/ci_entry_parity.py` does: `pyyaml` is not a dependency of this package, and a
+test that imports one installs a second thing to pin and attest. The first version of
+this file did import `yaml` - it passed on the machine that wrote it and turned every
+CI test leg and the sdist job red, which is what `tests/` must never do. Hence text.
 """
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 import pytest
-import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -23,19 +29,86 @@ import job_verdicts  # noqa: E402
 
 CI = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 DECLARED = ["reseal-gate", "pin-recompute", "chase-nightly"]
+JOB_LINE = re.compile(r"^  ([A-Za-z0-9_\-]+):\s*$")
+
+
+def _text():
+    """The workflow, or a skip when the archive is an sdist (it carries no .github/)."""
+    if not os.path.exists(CI):
+        pytest.skip("this archive is an sdist and does not carry .github/, so the "
+                    "workflow cannot be read here - the check runs in a git clone")
+    with open(CI, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _block(name):
+    """The `name:` job's own lines, from the file as text."""
+    lines = _text().splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        m = JOB_LINE.match(line)
+        if m and m.group(1) == name:
+            start = i
+            break
+    assert start is not None, "no job called %r in ci.yml" % name
+    for j in range(start + 1, len(lines)):
+        if JOB_LINE.match(lines[j]) or re.match(r"^[A-Za-z]", lines[j]):
+            return lines[start + 1:j]
+    return lines[start + 1:]
 
 
 def workflow():
-    with open(CI, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+    """{'jobs': {name: block-lines}, 'comments': [...]} in the shape these tests use."""
+    lines = _text().splitlines()
+    start = [i for i, l in enumerate(lines) if re.match(r"^jobs:\s*$", l)][0]
+    names = [JOB_LINE.match(l).group(1) for l in lines[start + 1:] if JOB_LINE.match(l)]
+    verdict = _block("verdict")
+    needs_line = [l for l in verdict if l.strip().startswith("needs:")][0]
+    needs = [w.strip().strip(",[]") for w in needs_line.split(":", 1)[1].split(",")]
+    needs = [n for n in needs if n]
+    jobs = {"verdict": {"needs": needs, "if": None, "steps": []}}
+    for line in verdict:
+        if line.strip() == "if: always()":
+            jobs["verdict"]["if"] = "always()"
+    jobs["verdict"]["steps"] = _steps(verdict)
+    for n in names:
+        if n != "verdict":
+            jobs.setdefault(n, {"needs": [], "if": None, "steps": []})
+    return {"jobs": jobs, "names": names}
+
+
+def _steps(block):
+    """The job's `run:` bodies, in order - the only thing these tests ask about steps."""
+    out, cur, indent = [], None, 0
+    for line in block:
+        m = re.match(r"^(\s*)(?:- )?run:\s*(.*)$", line)
+        if m:
+            if cur is not None:
+                out.append(cur)
+            cur, indent = [m.group(2)], len(m.group(1))
+            continue
+        if cur is None:
+            continue
+        stripped = line.strip()
+        if stripped and (len(line) - len(line.lstrip())) > indent:
+            cur.append(stripped)
+        elif stripped:
+            out.append(cur)
+            cur = None
+    if cur is not None:
+        out.append(cur)
+    return [{"run": " ".join(body)} for body in out]
+
+
+CI = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+DECLARED = ["reseal-gate", "pin-recompute", "chase-nightly"]
 
 
 def test_every_other_job_is_in_needs():
     doc = workflow()
     jobs = doc["jobs"]
-    verdict = jobs["verdict"]
-    covered = set(verdict["needs"])
-    others = set(jobs) - {"verdict"}
+    covered = set(jobs["verdict"]["needs"])
+    others = set(doc["names"]) - {"verdict"}
     assert covered == others, (
         "jobs missing from verdict.needs: %s | jobs listed but not defined: %s"
         % (sorted(others - covered), sorted(covered - others)))

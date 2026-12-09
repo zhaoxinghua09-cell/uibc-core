@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "uibc-core-0.5.8",
-  "documentNamespace": "https://github.com/zhaoxinghua09-cell/uibc-core/spdx/0.5.8",
+  "documentNamespace": "https://github.com/UIBC/uibc-core/spdx/0.5.8",
   "creationInfo": {
-    "created": "2026-12-09T20:47:04Z",
+    "created": "2026-12-09T22:21:52Z",
     "creators": [
       "Person: Xinghua Zhao (Steven Zhao)",
       "Tool: gen-sbom.py (Python standard library)"
@@ -18,7 +18,7 @@
       "name": "uibc-core",
       "SPDXID": "SPDXRef-Package-uibc-core",
       "versionInfo": "0.5.8",
-      "downloadLocation": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "downloadLocation": "https://github.com/UIBC/uibc-core",
       "filesAnalyzed": true,
       "licenseConcluded": "Apache-2.0",
       "licenseDeclared": "Apache-2.0",

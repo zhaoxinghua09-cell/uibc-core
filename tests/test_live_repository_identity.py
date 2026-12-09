@@ -53,7 +53,10 @@ def test_codemeta_names_the_repository_that_exists():
 
 def test_sbom_download_location_names_the_repository_that_exists():
     sbom = load("sbom.spdx.json")
-    assert sbom["documentNamespace"] == "https://github.com/" + NOW + "/spdx/0.3.0"
+    # 命名空间里的版本取自包自身，不写死：写死 0.3.0 曾在 0.5.8 重新生成 SBOM
+    # 之后把一条正确的指针判成漂移。
+    from uibc_core import __version__
+    assert sbom["documentNamespace"] == "https://github.com/" + NOW + "/spdx/" + __version__
     pkg = sbom["packages"][0]
     assert pkg["downloadLocation"] == "https://github.com/" + NOW
 

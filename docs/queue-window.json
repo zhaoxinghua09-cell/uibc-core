@@ -1,9 +1,10 @@
 {
-  "schema": "uibc-queue-window/1",
-  "window_seconds": 3600,
-  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Two measurements set the number: 48158889935 queued 900 s (15 min) before it was cancelled, and 48333622025 queued 914 s. One hour is wider than both, so neither is ever called red for the queue, and a cancellation after an hour is called red because no plausible queue lasts that long for these jobs. Change this file and the classification changes with it; the constant in tools/job_verdicts.py stays as the fallback for a tree that does not carry docs/.",
+  "schema": "uibc-queue-window/2",
+  "window_seconds": 1200,
+  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Round 71 set this to one hour on two measurements (900 s and 914 s). Round 75 adds a third (901 s, run 48410666734) and then admits what the first version hid: one hour was never measured. The widest observation is 914 s, so 3600 s carried 3,686 s of headroom invented on top of data that stops at a quarter of it. The number is now 1200 s - 286 s above the widest observation, still above every measurement, and close enough that a real queue regression (no macos runner for twenty minutes) is called red instead of being written off as a long queue. Round 75 also makes the built-in fallback carry the same number, so a tree with docs/ and a tree without cannot answer two different questions. The third measurement was taken before the number moved, so it is an input to the fit, not an out-of-sample check; no measurement exists yet outside 1200 s, and this file says that rather than implying otherwise. Change this file and the classification changes with it.",
   "measured": [
     {"run": "48158889935", "queued_seconds": 900, "runner_name": ""},
-    {"run": "48333622025", "queued_seconds": 914, "runner_name": ""}
+    {"run": "48333622025", "queued_seconds": 914, "runner_name": ""},
+    {"run": "48410666734", "queued_seconds": 901, "runner_name": ""}
   ]
 }

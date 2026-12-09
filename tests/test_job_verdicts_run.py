@@ -10,6 +10,12 @@
    constant inside classify(). 914 seconds in the queue is under one hour, so it is
    "cannot judge"; a number that decides red versus not red belongs in a document with a
    reason, and the document has to disagree with the code loudly if they drift apart.
+
+Round 75 added the third measurement and then found the shallow part of round 71: the
+document and the constant both said 3600, so "they are aligned" was true and empty - two
+numbers that were never measured, agreeing with each other. The window is 1200 s now, the
+fallback carries the same number, and this file asserts that equality and the presence of
+all three measurements.
 """
 
 import json
@@ -35,7 +41,7 @@ def _window_doc():
 
 def test_the_queue_window_is_a_dated_document_not_only_a_constant():
     doc = _window_doc()
-    assert doc.get("schema") == "uibc-queue-window/1"
+    assert doc.get("schema") == "uibc-queue-window/2"  # /1 said 3600, which was never measured
     assert isinstance(doc["window_seconds"], int) and doc["window_seconds"] > 0
     assert doc["why"].strip(), "a threshold that decides red needs a reason beside it"
     assert job_verdicts.queue_window()[0] == doc["window_seconds"], (
@@ -46,14 +52,46 @@ def test_the_queue_window_is_a_dated_document_not_only_a_constant():
             "wider than what was measured without saying so")
 
 
+def test_the_fallback_constant_is_the_number_in_the_document():
+    """Two numbers answering one question is one number too many.
+
+    Round 71 said the constant and the document must agree, and a test compared
+    `queue_window()[0]` with the document - which is trivially true whenever the document
+    exists, because that function reads the document. The constant was never compared with
+    anything. Round 75 moved both to 1200 and compares them directly.
+    """
+    assert job_verdicts.NO_RUNNER_WINDOW_S == _window_doc()["window_seconds"], (
+        "the fallback for a tree without docs/ disagrees with the document: %r vs %r"
+        % (job_verdicts.NO_RUNNER_WINDOW_S, _window_doc()["window_seconds"]))
+
+
+def test_the_window_rests_on_three_measurements_and_says_it_is_not_wider_than_them():
+    """3600 s was never measured; the widest observation is 914 s.
+
+    The window is allowed to be wider than the data - a threshold has to leave room - but
+    it is not allowed to be wider than the data *silently*. This asserts both facts: three
+    measurements are on file, and the document admits there is nothing outside the window.
+    """
+    doc = _window_doc()
+    runs = [row["run"] for row in doc["measured"]]
+    assert runs == ["48158889935", "48333622025", "48410666734"], runs
+    widest = max(row["queued_seconds"] for row in doc["measured"])
+    assert doc["window_seconds"] > widest, "a measurement sits outside the window it justifies"
+    assert doc["window_seconds"] - widest < widest, (
+        "the window is more than double the widest observation (%d s over %d s), which is "
+        "headroom the data does not support" % (doc["window_seconds"] - widest, widest))
+    assert "outside" in doc["why"] or "no measurement" in doc["why"], (
+        "the document does not say that nothing has been seen beyond the window")
+
+
 def test_the_measured_queue_time_is_judged_and_a_longer_one_is_red():
-    """914 s (run 48333622025) is under the declared window; 3601 s is over it."""
+    """914 s (run 48333622025) is under the declared window; 1201 s is over it."""
     job = {"name": "test-macos", "conclusion": "cancelled", "runner_name": "",
            "started_at": "2026-12-09T15:13:43Z", "completed_at": "2026-12-09T15:28:57Z"}
     assert job_verdicts.classify(job) == (
         "not-judged", "cancelled with no runner named (914s in the queue) - the commit was "
         "never run here")
-    longer = dict(job, completed_at="2026-12-09T16:13:44Z")
+    longer = dict(job, completed_at="2026-12-09T16:13:44Z")  # 3601 s: over any window
     assert job_verdicts.classify(longer)[0] == "red"
     # The window is an argument, not a fact about the world: narrowing it turns the same
     # job red without touching the payload, which is what makes it testable.

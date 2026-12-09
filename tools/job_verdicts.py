@@ -45,7 +45,12 @@ from pathlib import Path
 # docs/queue-window.json with the reasoning beside it, and the constant is the fallback
 # for a tree that does not carry the document. A threshold that decides whether a red run
 # is "cannot judge" or "regression" has to be a thing a reader can find and date.
-NO_RUNNER_WINDOW_S = 3600
+#
+# Round 75: the constant used to read 3600 while the document said the same, so nothing
+# noticed that neither number had been measured - the widest observation was 914 s.
+# Both moved to 1200 together, and a test now asserts they are equal, so the fallback
+# cannot quietly become a second answer.
+NO_RUNNER_WINDOW_S = 1200
 QUEUE_WINDOW = Path(__file__).resolve().parent.parent / "docs" / "queue-window.json"
 
 

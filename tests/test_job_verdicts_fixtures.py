@@ -65,6 +65,11 @@ EXPECTED = {
     # round 71's run: the control the cancelled one lacked - the same pipeline, a leg that
     # did get a machine, 21 success and 3 declared skips. Taken in round 72.
     "48380013324": ("e950f1d", 23, 20, 3, 0, 0),
+    # round 74's run and round 75's fixture: the first payload whose red was produced by
+    # a leg that had a *name* and no machine (test-macos, queued 901 s, 0 steps), on the
+    # tree that carries the tag-push lesson. 20 success including the judge, 3 declared
+    # skips, 1 cancelled - so 19 green of 23 judged, and `platform-only`, not `agree`.
+    "48410666734": ("07a32a1", 23, 19, 3, 0, 3, 1),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -169,6 +174,33 @@ def test_the_command_says_out_loud_when_the_judge_is_in_the_dump(run):
     assert "23 job(s)" in strict.stdout
     assert "24 job(s)" in loose.stdout
     assert loose.returncode == strict.returncode == EXPECTED[run][5]
+
+
+def test_the_platform_only_reading_has_a_real_sample_and_not_only_a_dict():
+    """Round 71 introduced `platform-only` and tested it with a hand-built counts dict.
+    A reading whose only witness is a dictionary the test wrote itself has not been
+    observed - it has been asserted.
+
+    Round 75 takes run 48410666734 (round 74's payload) as the eleventh fixture and derives
+    the reading from its bytes: the run is `failure`, no job failed, exactly one job never
+    ran, and the tool says `platform-only` with the leg named. The fixture also pins the
+    reason string, so "901 s in the queue" cannot quietly become "no runner ever" without
+    this going red.
+    """
+    raw = json.loads(_payload("48410666734"))
+    doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(raw), ["verdict"]),
+                                DECLARED)
+    reading = job_verdicts.run_reading("failure", doc["counts"])
+    assert reading["agreement"] == "platform-only", reading
+    assert reading["red_jobs"] == 0, "a job failed, so this run is not platform-only"
+    assert reading["not_judged_jobs"] == 1, "the count of legs that never ran moved"
+    never = [j["name"] for j in raw["jobs"]
+             if j["conclusion"] not in ("success", "skipped") and not j.get("steps")]
+    assert never == ["test-macos"], never
+    rows = [r for r in doc["rows"] if r["verdict"] == "not-judged"]
+    assert [r["job"] for r in rows] == ["test-macos"], rows
+    assert "no runner" in rows[0]["why"], rows[0]["why"]
+    assert "901s" in rows[0]["why"], "the queue time is not the one the payload carries"
 
 
 def _workflow_jobs():

@@ -122,17 +122,17 @@
 | `tests/test_identity_adapter.py` | 39 | test | the CA certificate fixture is not in this checkout, so nothing parses |
 | `tests/test_interop_dsse_external.py` | 37 | marker | securesystemslib/cryptography not installed (the `verify` extra); a missing third party is skipped, never counted as a passing one |
 | `tests/test_iverify_pubkey_pin.py` | 39 | marker | mutation benchmark packages not on disk |
-| `tests/test_job_verdicts_fixtures.py` | 85 | test | this archive carries no tests/fixtures/jobs, so the pinned payloads are not here - the check runs in a git clone, not in an sdist |
-| `tests/test_job_verdicts_fixtures.py` | 183 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the staleness check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 220 | test | this archive is an sdist: it carries the fingerprints but not the workflow they were taken from, so the comparison cannot run here |
-| `tests/test_job_verdicts_fixtures.py` | 223 | test | this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, so the step bodies were never fingerprinted here - this runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 294 | test | this archive is an sdist and carries no .github/, so the refs cannot be read here - the pin check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 339 | test | this archive is an sdist and carries no .github/, so there is no copy to mutate - the comment check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 378 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the asymmetry check runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 418 | test | this archive is an sdist and carries no .github/, so the step list cannot be read here - the comparison runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 497 | test | not a git checkout, so the attributes cannot be asked |
-| `tests/test_job_verdicts_fixtures.py` | 505 | test | the index is not readable here |
-| `tests/test_job_verdicts_fixtures.py` | 552 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 90 | test | this archive carries no tests/fixtures/jobs, so the pinned payloads are not here - the check runs in a git clone, not in an sdist |
+| `tests/test_job_verdicts_fixtures.py` | 215 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the staleness check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 252 | test | this archive is an sdist: it carries the fingerprints but not the workflow they were taken from, so the comparison cannot run here |
+| `tests/test_job_verdicts_fixtures.py` | 255 | test | this archive carries no tests/fixtures/jobs/ci-workflow-digests.json, so the step bodies were never fingerprinted here - this runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 326 | test | this archive is an sdist and carries no .github/, so the refs cannot be read here - the pin check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 371 | test | this archive is an sdist and carries no .github/, so there is no copy to mutate - the comment check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 410 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the asymmetry check runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 450 | test | this archive is an sdist and carries no .github/, so the step list cannot be read here - the comparison runs in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 529 | test | not a git checkout, so the attributes cannot be asked |
+| `tests/test_job_verdicts_fixtures.py` | 537 | test | the index is not readable here |
+| `tests/test_job_verdicts_fixtures.py` | 584 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_lab_bundle.py` | 147 | marker | set UIBC_SLOW=1 to run the full release script |

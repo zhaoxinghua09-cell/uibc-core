@@ -1,0 +1,249 @@
+{
+  "_note": "故障分级登记表（执行令十二 §二/§三/§七）。等级 P0–P3 按令的定义；status 只有 OPEN / PARTIAL / MITIGATED / ABSENT 四个值。凡挂着 verified_by 的条目，其状态必须与 governance/drills.json 里那次演练的读数一致——判器会比对，不是靠人自觉。",
+  "as_of": "2026-12-09",
+  "levels": {
+    "P0": "可能破坏身份、授权、证据真实性或核心安全边界",
+    "P1": "可能导致验证结果错误、报告不可复现或互操作失效",
+    "P2": "可能影响性能、开发者体验或部分功能",
+    "P3": "一般优化问题"
+  },
+  "layers": ["Core", "Bench", "AITB", "LGD-Eval", "Evidence", "ORB", "ExternalNode"],
+  "entries": [
+    {
+      "id": "F-01",
+      "layer": "ORB",
+      "level": "P0",
+      "failure": "ORB 紧急停止未实测：立即停任务 / 暂停执行 / 撤销执行权限 / 隔离异常任务 / 保留日志 / 导出事件 / 授权后恢复，七项均未有执行记录",
+      "isolation": "§四 要求实测后方可主张；本仓不持有 ORB 部署与凭证，无法执行，故不做任何「已支持」表述",
+      "status": "OPEN",
+      "detect": "tools/drill_runner.py::drill_6_orb_revoked",
+      "evidence": ["SECURITY.md"],
+      "verified_by": "D6",
+      "residual": "异常任务在 ORB 侧可以继续运行；这是本轮最重的缺口"
+    },
+    {
+      "id": "F-02",
+      "layer": "Evidence",
+      "level": "P0",
+      "failure": "证据被静默覆盖：docs/outsider-rerun-receipt.json 每次 re-seal 都原地重写，旧回执在版本里不留档",
+      "isolation": "回执与派生页已入 SELF_OUTPUTS，不再参与本仓自身计数；但「保留上一份」仍未做",
+      "status": "PARTIAL",
+      "detect": "tools/drill_runner.py::drill_4_evidence_corrupt",
+      "evidence": ["docs/outsider-rerun-receipt.json", "tools/drill_runner.py"],
+      "verified_by": "D4",
+      "residual": "覆盖是可追溯的（git 里有历史），但对外发布的回执没有版本化留存"
+    },
+    {
+      "id": "F-03",
+      "layer": "Core",
+      "level": "P0",
+      "failure": "owner.key 无离线副本（CORE-009）：签名密钥只在一处，丢失即无法签发",
+      "isolation": "发布与站位依赖该密钥；未做离线/多地副本",
+      "status": "OPEN",
+      "detect": "人工核对（无自动检测）",
+      "evidence": ["SUCCESSION.md", "SECURITY.md"],
+      "verified_by": null,
+      "residual": "单点丢失会同时打断发布与站位两条链"
+    },
+    {
+      "id": "F-04",
+      "layer": "Bench",
+      "level": "P0",
+      "failure": "非 PASS 状态被自动升格为 PASS：UNKNOWN / INCOMPLETE / BLOCKED / FAILED 在汇总处被抹平",
+      "isolation": "tools/result_status.py 只提供 worst-of 合并，没有升格参数；drill D3 实测降级",
+      "status": "MITIGATED",
+      "detect": "tools/drill_runner.py::drill_3_verifier_lies",
+      "evidence": ["tools/result_status.py", "tools/drill_runner.py"],
+      "verified_by": "D3",
+      "residual": "任何绕过该模块自己写 if 的地方仍可能升格；判器只能管到用了它的代码"
+    },
+    {
+      "id": "F-05",
+      "layer": "Bench",
+      "level": "P1",
+      "failure": "测试向量被篡改而判定照旧通过",
+      "isolation": "evidence/index.json 的 content_hash 与实测 sha256 比对；drill D2 实测一字节翻转即被发现",
+      "status": "MITIGATED",
+      "detect": "tools/drill_runner.py::drill_2_vector_tampered",
+      "evidence": ["conformance/cases/01-the-shipped-package-untouched/evidence/index.json"],
+      "verified_by": "D2",
+      "residual": "未被 evidence/index.json 引用的文件改了不会被发现"
+    },
+    {
+      "id": "F-06",
+      "layer": "Core",
+      "level": "P1",
+      "failure": "核心仓库不可访问导致整条链停摆",
+      "isolation": "独立副本可完整重建（drill D1 实测）；副本与原件同机同盘",
+      "status": "PARTIAL",
+      "detect": "tools/drill_runner.py::drill_1_core_unreachable",
+      "evidence": ["SUCCESSION.md"],
+      "verified_by": "D1",
+      "residual": "多地备份未做：机器或磁盘丢失时两份一起丢"
+    },
+    {
+      "id": "F-07",
+      "layer": "ExternalNode",
+      "level": "P1",
+      "failure": "外部验证节点全部失联被当成「没有异议」",
+      "isolation": "探针失败时 alive() 为假，不可达记为 UNKNOWN 而非通过（drill D7 实测）",
+      "status": "PARTIAL",
+      "detect": "tools/drill_runner.py::drill_7_external_nodes_down",
+      "evidence": ["tools/refs_check.py", "docs/refs-report.json"],
+      "verified_by": "D7",
+      "residual": "重试与告警策略未定义；只证明了不会把失败当成功"
+    },
+    {
+      "id": "F-08",
+      "layer": "Core",
+      "level": "P1",
+      "failure": "关键维护者退出后无人能接续发布（单人依赖）",
+      "isolation": "SUCCESSION.md 有接续清单与在册作者记录；实际移交未演练",
+      "status": "PARTIAL",
+      "detect": "tools/drill_runner.py::drill_5_maintainer_exits",
+      "evidence": ["SUCCESSION.md", "governance/authors.json"],
+      "verified_by": "D5",
+      "residual": "仓权限、发布总账签名、ORB 权限三处都挂在同一人身上"
+    },
+    {
+      "id": "F-09",
+      "layer": "Core",
+      "level": "P1",
+      "failure": "一号两树（CORE-007）：同一版本号对应两份不同的树",
+      "isolation": "已冻结 manifest 与树摘要；0.5.8 的演示陷阱仍在 PyPI 上可装",
+      "status": "OPEN",
+      "detect": "tools/audit_sealed_release.py（既有）",
+      "evidence": ["VERSIONING.md", "COMPATIBILITY.md"],
+      "verified_by": null,
+      "residual": "pip install uibc-core==0.5.8 仍会装到带陷阱的版本"
+    },
+    {
+      "id": "F-10",
+      "layer": "Evidence",
+      "level": "P1",
+      "failure": "发布通道无回滚：坏版本靠发新版盖住，不能撤（drill D8 未验证）",
+      "isolation": "无回滚脚本、无 yank 流程；本仓无发布权，无法演练",
+      "status": "OPEN",
+      "detect": "tools/drill_runner.py::drill_8_bad_release",
+      "evidence": ["VERSIONING.md"],
+      "verified_by": "D8",
+      "residual": "§七 要求的「发布流程具备回滚能力」目前不成立"
+    },
+    {
+      "id": "F-11",
+      "layer": "Evidence",
+      "level": "P1",
+      "failure": "站位登记与实际仓库漂移：仓 0.5.9 而发布总账登记 0.5.5，303 小时未重新站位",
+      "isolation": "standing_check.py 每次运行都报 DRIFT；不自动改写登记",
+      "status": "OPEN",
+      "detect": "D:\\Workbuddy\\发布总账\\站位工具\\standing_check.py（仓外）",
+      "evidence": ["VERSIONING.md"],
+      "verified_by": null,
+      "residual": "对外主张的版本与仓内版本不一致，且只能由发起人重新站位"
+    },
+    {
+      "id": "F-12",
+      "layer": "Bench",
+      "level": "P1",
+      "failure": "退出码 4 EXPIRED / 5 REVOKED / 6 ERROR 无夹具，契约未被验证（#797 未结）",
+      "isolation": "既有 exit_matrix 覆盖 0/1/2/3；4–6 记 UNKNOWN",
+      "status": "OPEN",
+      "detect": "tools/exit_matrix.py（既有）",
+      "evidence": ["docs/SKIPPED.md"],
+      "verified_by": null,
+      "residual": "退出码契约在三个分支上是声明而非实测"
+    },
+    {
+      "id": "F-13",
+      "layer": "Core",
+      "level": "P2",
+      "failure": "行尾漂移（CRLF/LF）整类未修（#807 未结）",
+      "isolation": ".gitattributes 已钉部分路径；conformance/ 字节不可转",
+      "status": "OPEN",
+      "detect": "tools/lf_all.py（仓外辅助）",
+      "evidence": ["conformance/MANIFEST.sha256"],
+      "verified_by": null,
+      "residual": "跨平台贡献者仍可能提交出字节不同的树"
+    },
+    {
+      "id": "F-14",
+      "layer": "LGD-Eval",
+      "level": "P2",
+      "failure": "LGD-Eval 规则异常时未自动暂停相关评估（§三 要求）",
+      "isolation": "无集成，故无隔离可谈",
+      "status": "ABSENT",
+      "detect": "无（未接入）",
+      "evidence": ["COMPATIBILITY.md"],
+      "verified_by": null,
+      "residual": "规则异常时评估会照旧出结果"
+    },
+    {
+      "id": "F-15",
+      "layer": "AITB",
+      "level": "P2",
+      "failure": "AITB 资产损坏未被本仓识别（§三 要求）",
+      "isolation": "AITB 为独立仓库与运行环境，本仓无其资产清单",
+      "status": "ABSENT",
+      "detect": "无（未接入）",
+      "evidence": ["COMPATIBILITY.md"],
+      "verified_by": null,
+      "residual": "AITB 资产损坏只能由其自身发现"
+    },
+    {
+      "id": "F-16",
+      "layer": "Evidence",
+      "level": "P2",
+      "failure": "权限变更无审计记录导出（§七 要求权限变更具备审计记录）",
+      "isolation": "依赖 GitHub 组织审计日志，未导出、未留存",
+      "status": "OPEN",
+      "detect": "人工核对（无自动检测）",
+      "evidence": ["SECURITY.md", "AGENTS.md"],
+      "verified_by": null,
+      "residual": "谁能改仓、谁何时加过协作者，本仓给不出证据"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "C-01",
+      "name": "篡改过的测试向量不会被判为通过",
+      "claim": "PASS",
+      "entries": ["F-05"],
+      "basis": "drill D2：一字节翻转即被 content_hash 比对发现"
+    },
+    {
+      "id": "C-02",
+      "name": "非 PASS 状态不会被自动升格为 PASS",
+      "claim": "PASS",
+      "entries": ["F-04"],
+      "basis": "tools/result_status.py 只有 worst-of；drill D3 实测降级"
+    },
+    {
+      "id": "C-03",
+      "name": "ORB 可紧急停止并撤销执行权限",
+      "claim": "NOT_CLAIMED",
+      "entries": ["F-01"],
+      "basis": "F-01 OPEN：七项操作无一条有执行记录"
+    },
+    {
+      "id": "C-04",
+      "name": "证据不可静默覆盖",
+      "claim": "NOT_CLAIMED",
+      "entries": ["F-02"],
+      "basis": "F-02 PARTIAL：回执原地重写，旧版只在 git 历史里"
+    },
+    {
+      "id": "C-05",
+      "name": "外部验证节点失联不会被当作有效",
+      "claim": "PASS",
+      "entries": ["F-07"],
+      "basis": "drill D7：探针失败记为 UNKNOWN"
+    },
+    {
+      "id": "C-06",
+      "name": "发布版本可回滚",
+      "claim": "NOT_CLAIMED",
+      "entries": ["F-10"],
+      "basis": "F-10 OPEN：无发布权，无 yank 流程，drill D8 未能执行"
+    }
+  ]
+}

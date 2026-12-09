@@ -36,6 +36,9 @@ GENERATORS = {
     # Deterministic: the page is a rendering of governance/standards.json, which
     # carries its own as_of, so regenerating it can never disagree with the data.
     "docs/STANDARDS-MATRIX.md": ["tools/standards_report.py", "--write"],
+    # Deterministic: a rendering of governance/failure-modes.json plus the frozen
+    # drill records, and a test asserts the page equals a fresh render.
+    "docs/RESILIENCE.md": ["tools/failure_register.py", "--write"],
 }
 
 

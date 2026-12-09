@@ -28,6 +28,11 @@ class TestTheAllowList(unittest.TestCase):
             # (tools/standards_report.py --write), and a test asserts the page equals a
             # fresh render, so the file has no hand-written content to lose.
             "docs/STANDARDS-MATRIX.md",
+            # Justified: rendered from governance/failure-modes.json and
+            # governance/drills.json by tools/failure_register.py --write, and
+            # test_failure_register asserts the page equals a fresh render - so there
+            # is no hand-written content to lose.
+            "docs/RESILIENCE.md",
         }
         self.assertEqual(set(rg.GENERATORS), allowed,
                          "a new path was added to the auto-resolve list; "

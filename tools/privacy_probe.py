@@ -176,35 +176,53 @@ def probe_export(rec: Recorder) -> None:
 
 
 def probe_assets(rec: Recorder) -> None:
-    roots = ("tests", "examples", "docs/upstream-package", "governance")
+    """Scan what ships, not whatever happens to be on disk when the suite runs.
+
+    A full test run writes files under tests/ and examples/, so a walk of the
+    live directory measures the test session rather than the repository: it made
+    this probe pass locally and fail in CI on the same commit. The manifest in
+    docs/TRACKED-FILES.txt is the list the receipt also digests, so the probe
+    reads that and ignores anything a test left behind.
+    """
+    roots = ("tests/", "examples/", "docs/upstream-package/", "governance/")
+    manifest = "docs/TRACKED-FILES.txt"
     declared: set[str] = set()
     if os.path.exists("governance/published-identities.json"):
         with open("governance/published-identities.json", "r", encoding="utf-8") as handle:
             declared = {entry["value"].lower() for entry in json.load(handle).get("declared", [])}
+    if os.path.exists(manifest):
+        with open(manifest, "r", encoding="utf-8") as handle:
+            candidates = [line.strip() for line in handle if line.strip().startswith(roots) and line.strip()]
+        source = manifest
+    else:  # a tree without the manifest still gets scanned, and says so
+        candidates = []
+        for base in roots:
+            candidates.extend(glob.glob(os.path.join(base, "**", "*"), recursive=True))
+        candidates = [p.replace("\\", "/") for p in candidates]
+        source = "a directory walk (no manifest present)"
     counts = {"D4": 0, "unresolved": 0, "placeholder": 0, "declared": 0, "files": 0}
     examples: list[str] = []
-    for base in roots:
-        for path in glob.glob(os.path.join(base, "**", "*"), recursive=True):
-            if not os.path.isfile(path) or os.path.getsize(path) > 2_000_000:
-                continue
-            try:
-                with open(path, "r", encoding="utf-8", errors="ignore") as handle:
-                    text = handle.read()
-            except OSError:
-                continue
-            counts["files"] += 1
-            if classify_text(text) == "D4":
-                counts["D4"] += 1
-                examples.append(f"D4:{path}")
-            for kind, value, disposition in personal_data_hits(text, declared):
-                counts[disposition] += 1
-                if disposition == "unresolved":
-                    examples.append(f"{kind}:{path}")
+    for path in candidates:
+        if not os.path.isfile(path) or os.path.getsize(path) > 2_000_000:
+            continue
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+                text = handle.read()
+        except OSError:
+            continue
+        counts["files"] += 1
+        if classify_text(text) == "D4":
+            counts["D4"] += 1
+            examples.append(f"D4:{path}")
+        for kind, value, disposition in personal_data_hits(text, declared):
+            counts[disposition] += 1
+            if disposition == "unresolved":
+                examples.append(f"{kind}:{path}")
     observed = f"D4={counts['D4']} unresolved={counts['unresolved']}"
     rec.add(
         "P4",
         "no key material and no real personal data sit in the test assets that ship with the repository",
-        f"classify_text() and personal_data_hits() over {counts['files']} files under tests/, examples/, docs/upstream-package/, governance/",
+        f"personal_data_hits() over {counts['files']} files listed in {source} under tests/, examples/, docs/upstream-package/, governance/",
         "D4=0 unresolved=0",
         observed,
         "uibc_core/privacy.py:classify_text, personal_data_hits",
@@ -355,6 +373,11 @@ def render_page(rows: list[dict], path: str) -> None:
         f"{passed} of {len(rows)} probes passed on this commit. A probe that could not run is",
         "recorded as UNKNOWN and is not counted as a pass.",
         "",
+        "P4 reads the file list in `docs/TRACKED-FILES.txt` rather than walking the",
+        "directory, because a full test run writes files under `tests/` and `examples/`;",
+        "walking the live tree measured the test session instead of the repository, and",
+        "made the probe pass locally and fail in CI on the same commit.",
+        "",
         "## What this does not prove",
         "",
         "- No deployment has been audited. These probes exercise the library, not a running service.",
@@ -407,6 +430,8 @@ def main() -> int:
             print("PRIVACY DRIFT")
             for line in drift:
                 print(f"  - {line}")
+            for row in rows:
+                print(f"    {row['id']} observed: {row['observed']}")
             return 1
         failed = [r["id"] for r in rows if r["status"] == "FAIL"]
         if failed:

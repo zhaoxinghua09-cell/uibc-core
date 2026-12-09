@@ -32,6 +32,11 @@ refuses a row that leaves a field blank, contradicts the order, or cites code th
 8 of 8 probes passed on this commit. A probe that could not run is
 recorded as UNKNOWN and is not counted as a pass.
 
+P4 reads the file list in `docs/TRACKED-FILES.txt` rather than walking the
+directory, because a full test run writes files under `tests/` and `examples/`;
+walking the live tree measured the test session instead of the repository, and
+made the probe pass locally and fail in CI on the same commit.
+
 ## What this does not prove
 
 - No deployment has been audited. These probes exercise the library, not a running service.

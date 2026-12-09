@@ -1,0 +1,28 @@
+{
+  "note": "协议演进记录。七要素缺一即判 gap；BREAKING 版本必须同时给迁移与回滚。制度自 v25 起生效，此前的补丁版本不补写不存在的留档。",
+  "releases": [
+    {
+      "version": "0.5.7",
+      "diff": "PATCH 版本；本制度自 v25 起生效，此前差异未按七要素留档，故此处只记事实：未改协议语义",
+      "compatibility": "BACKWARD",
+      "security_impact": "无协议语义变更",
+      "migration": "不需要",
+      "rollback": "重装 0.5.6 即可",
+      "history_interpretation": "旧回执按原字段解释，无需重算",
+      "eol": "2027-06-30",
+      "lts": false
+    },
+    {
+      "version": "0.5.8",
+      "diff": "PATCH 版本；新增技术主张登记（CLAIM-001..007）与跨代兼容判据，均不改既有回执字段",
+      "compatibility": "BACKWARD",
+      "security_impact": "新增 checks 全部为拒绝型，不放宽任何既有判定",
+      "migration": "原地升级，无需迁移脚本",
+      "rollback": "重装 0.5.7 即可；新登记文件为附加物，回滚后忽略不影响验证",
+      "history_interpretation": "0.5.7 及更早回执按原字段解释；新增字段缺省不视为失败",
+      "eol": "2028-06-30",
+      "lts": true,
+      "supersedes": "0.5.7"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "note": "未来技术适配器。RESEARCH 不等于支持：只有 IMPLEMENTED_TESTED 才可以在对外的兼容性表述里出现，且必须有存在的测试与带回执的 sha256。",
+  "adapters": [
+    {
+      "name": "multi-agent protocols (mcp)",
+      "status": "IMPLEMENTED_TESTED",
+      "area": "多 Agent 协议",
+      "test": "tests/test_mcp_server.py",
+      "receipt": {
+        "sha256": "7ca92b2f00db88f358bc97a9218d3d334033f990454cf40b6803d136f17abf9f",
+        "independent": false,
+        "scope": "same-operator dry run; no unrelated third party has run this adapter"
+      },
+      "next_step": "外部组织用自己的 MCP 客户端接入并留下回执，独立列才可置 true"
+    },
+    {
+      "name": "robotics and embodied agents",
+      "status": "RESEARCH",
+      "area": "机器人和具身智能",
+      "next_step": "先定义具身动作的可验证证据形状（谁下令、谁执行、执行环境指纹），再谈适配"
+    },
+    {
+      "name": "autonomous software systems",
+      "status": "RESEARCH",
+      "area": "自主软件系统",
+      "next_step": "把调度决策纳入委托链，记录自动决策的授权来源"
+    },
+    {
+      "name": "enterprise ai workflows",
+      "status": "RESEARCH",
+      "area": "AI 企业工作流",
+      "next_step": "取一家真实工作流引擎的审批记录做交叉验证"
+    },
+    {
+      "name": "trusted execution environments",
+      "status": "RESEARCH",
+      "area": "可信执行环境",
+      "next_step": "需要一台真机与远程证明报文；没有真机就不写支持"
+    },
+    {
+      "name": "privacy computing",
+      "status": "RESEARCH",
+      "area": "隐私计算",
+      "next_step": "本仓的 privacy.py 只做数据治理判据，不做 MPC/TEE 计算，不能混为一谈"
+    },
+    {
+      "name": "post-quantum migration",
+      "status": "RESEARCH",
+      "area": "后量子密码迁移",
+      "next_step": "先用实验性算法跑一次签名-轮换-历史验证全链，再登记算法版本"
+    },
+    {
+      "name": "distributed autonomous organisations",
+      "status": "RESEARCH",
+      "area": "分布式自治系统",
+      "next_step": "治理投票与责任归属的映射尚未定义"
+    }
+  ]
+}

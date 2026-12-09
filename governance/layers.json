@@ -1,0 +1,167 @@
+{
+  "note": "七个抽象层。每层必须指向树里真实存在的模块；适配器不得要求改核心协议（touches_core: true 即判 gap）。",
+  "layers": [
+    {
+      "layer": "identity",
+      "separates": "身份如何被命名与验证，与哪一家 DID 方法或 Agent 框架无关",
+      "modules": [
+        "uibc_core/did.py",
+        "uibc_core/agent_identity_code.py",
+        "uibc_core/id_space.py",
+        "uibc_core/identity_adapter.py",
+        "uibc_core/did_peer.py",
+        "uibc_core/did_cn.py"
+      ],
+      "adapters": [
+        {
+          "name": "did:peer",
+          "touches_core": false
+        },
+        {
+          "name": "did:cn",
+          "touches_core": false
+        },
+        {
+          "name": "agent identity code",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "evidence",
+      "separates": "证据怎么被摘要、登记与锚定，与用哪条链或哪个 TSA 无关",
+      "modules": [
+        "uibc_core/merkle.py",
+        "uibc_core/tlog.py",
+        "uibc_core/anchor.py",
+        "uibc_core/records.py",
+        "uibc_core/translog.py",
+        "uibc_core/neutral_anchor.py"
+      ],
+      "adapters": [
+        {
+          "name": "opentimestamps",
+          "touches_core": false
+        },
+        {
+          "name": "rekor",
+          "touches_core": false
+        },
+        {
+          "name": "rfc3161 tsa",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "behaviour",
+      "separates": "行为是否合规怎么判，与 Agent 用什么运行时无关",
+      "modules": [
+        "uibc_core/verify.py",
+        "uibc_core/gate.py",
+        "tools/decision_kernel_smt.py",
+        "uibc_core/policy.py"
+      ],
+      "adapters": [
+        {
+          "name": "manifest verification",
+          "touches_core": false
+        },
+        {
+          "name": "policy gate",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "authorization",
+      "separates": "谁在什么权限下做了什么，与具体授权服务器无关",
+      "modules": [
+        "uibc_core/delegation_chain.py",
+        "uibc_core/authority_quorum.py",
+        "uibc_core/authority_at_dispatch.py",
+        "uibc_core/mcp_authz.py",
+        "uibc_core/certificate.py"
+      ],
+      "adapters": [
+        {
+          "name": "delegation chain",
+          "touches_core": false
+        },
+        {
+          "name": "mcp authorization",
+          "touches_core": false
+        },
+        {
+          "name": "quorum authority",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "evaluation",
+      "separates": "能力怎么被量，与被评的是哪家模型无关",
+      "modules": [
+        "uibc_core/fairness.py",
+        "uibc_core/parity_table.py",
+        "uibc_core/coverage_audit.py",
+        "uibc_core/thresholds.py"
+      ],
+      "adapters": [
+        {
+          "name": "bench harness",
+          "touches_core": false
+        },
+        {
+          "name": "parity table",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "interop",
+      "separates": "判定结果怎么在实现之间交换，与实现语言无关",
+      "modules": [
+        "uibc_core/interop_result.py",
+        "uibc_core/cose_min.py",
+        "uibc_core/scitt_cose.py",
+        "uibc_core/composition.py",
+        "uibc_core/capabilities.py"
+      ],
+      "adapters": [
+        {
+          "name": "cose sign1",
+          "touches_core": false
+        },
+        {
+          "name": "scitt",
+          "touches_core": false
+        },
+        {
+          "name": "capability declaration",
+          "touches_core": false
+        }
+      ]
+    },
+    {
+      "layer": "reporting",
+      "separates": "结论怎么被解释与审计，与报告模板无关",
+      "modules": [
+        "uibc_core/readout.py",
+        "uibc_core/explain.py",
+        "uibc_core/claims.py",
+        "uibc_core/interop_result.py"
+      ],
+      "adapters": [
+        {
+          "name": "readout",
+          "touches_core": false
+        },
+        {
+          "name": "claims register",
+          "touches_core": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "note": "算法登记。状态含义：ACTIVE 可用于新签名；VERIFY_ONLY 只验不签；EXPERIMENTAL 不得用于对外；RETIRED 仅保留历史解释。任何状态下 historical_verification 必须为 true，否则旧回执失去可解释性。",
+  "algorithms": [
+    {
+      "id": "ed25519",
+      "status": "ACTIVE",
+      "since": "0.3.0",
+      "historical_verification": true,
+      "pq_resistant": false,
+      "pq_evidence": null,
+      "note": "纯 Python 实现，零依赖；第三方可离线验证"
+    },
+    {
+      "id": "sm2",
+      "status": "EXPERIMENTAL",
+      "since": "0.4.0",
+      "historical_verification": true,
+      "pq_resistant": false,
+      "pq_evidence": null,
+      "note": "可用于互操作试验；不得用于对外发布签章"
+    },
+    {
+      "id": "hmac-sha256",
+      "status": "VERIFY_ONLY",
+      "since": "0.1.0",
+      "historical_verification": true,
+      "pq_resistant": false,
+      "pq_evidence": null,
+      "note": "对称，仅持钥方可验；保留用于解释早期回执，不再用于新签章"
+    }
+  ]
+}

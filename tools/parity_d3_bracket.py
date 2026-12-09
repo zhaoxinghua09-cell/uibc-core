@@ -75,6 +75,7 @@ def measure(cache):
                      "strict_hits": hits, "score_broad": s_broad, "score_strict": s_strict})
     rec = {
         "audited_at": snap.get("audited_at"),
+        "snapshot_audited_at": snap.get("audited_at"),
         "strict_rule": STRICT_RE,
         "broad_rule": cgp.PATTERNS["address_derive"],
         "rows": rows,
@@ -119,12 +120,19 @@ def write_page(rec):
     open(PAGE, "w", encoding="utf-8").write("\n".join(lines))
 
 
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))  # run as a script or imported
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from parity_dates import date_fails  # noqa: E402
+
+
 def check():
     rec = json.load(open(RECORD, encoding="utf-8"))
     snap = json.load(open(SNAPSHOT, encoding="utf-8"))
     want = {r["repo"] for r in snap["repos"] if "error" not in r}
     got = {r["repo"] for r in rec["rows"]}
     fails = []
+    fails += date_fails('d3-bracket', rec, snap, PAGE)
     if want != got:
         fails.append("record covers %d repos, snapshot has %d" % (len(got), len(want)))
     if rec["best_strict"] > rec["best_broad"]:

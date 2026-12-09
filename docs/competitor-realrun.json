@@ -1,5 +1,6 @@
 {
  "audited_at": "2026-11-26",
+ "snapshot_audited_at": "2026-12-09",
  "host": "Windows 11, node v22.23.2, npm 10.9.8, pnpm 9.15.9",
  "what_this_is": "把竞品仓按同一批固定 commit 真装真跑一遍，只记录它们自己的测试套件跑出了什么；不改竞品表任何分数，也不把'它的测试能跑'读成'它更差'。",
  "records": [

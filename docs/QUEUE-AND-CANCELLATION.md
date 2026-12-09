@@ -17,11 +17,17 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 一条被取消、又从未分配过 runner 的作业，只对队列说话。判定它需要一个时间阈值：在窗口内取消，记 `not-judged`；超过窗口仍没有 runner，记 `red`。
 
-这个阈值现在写在 `docs/queue-window.json`（第 75 轮由 `uibc-queue-window/1` 升到 `/2`，数字由 3600 收到 1200）：
+这个阈值现在写在 `docs/queue-window.json`（第 76 轮升到 `uibc-queue-window/3`：数字不再由人挑，由规则算）：
 
 ```json
-{"schema": "uibc-queue-window/2", "window_seconds": 1200, "why": "...", "measured": [...]}
+{"schema": "uibc-queue-window/3", "window_seconds": 1200,
+ "derived": {"rule": "ceil(1.3 * widest_measurement / 100) * 100", "widest_measurement": 914, ...},
+ "why": "...", "measured": [...]}
 ```
+
+- **规则是可执行的**：`tools/job_verdicts.py::derive_window()` 就是那一条；914 × 1.3 = 1188.2，向上取到下一个百位 = 1200。第 75 轮把数字收到 1200 时，理由写的是「比最宽实测高 286 秒」——真，但 1200 仍是有人挑的圆整数，1188 才是算出来的。
+- **读的时候就校验**：`queue_window()` 现在会用同一份文件里的 `measured` 重算数字，不等于文档写的 `window_seconds` 就直接退出（`...its own measurements derive N s - the rule and the number disagree`）。所以手改数字不必等 CI 才发现。
+- **上限是数据的 2 倍**：规则加了一条不许越过的护栏——窗口不得宽于最宽实测的两倍（1828 秒）。宽于两倍就不是从数据推的，是估的。
 
 - `window_seconds` 必须同时被 `tools/job_verdicts.py` 读到，并与工具里那个回退常量**相等**。第 75 轮之前两边都写 3600，所以「对齐」这句是空话：两个数字一起错，测试照样绿。现在有一条测试直接比 `NO_RUNNER_WINDOW_S == doc["window_seconds"]`，回退值不能再当第二个答案。
 - `measured` 里的每一次实测都必须落在窗口内，否则说明这个数字比实测宽，却没说明为什么。

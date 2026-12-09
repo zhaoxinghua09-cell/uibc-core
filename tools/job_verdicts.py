@@ -54,6 +54,25 @@ NO_RUNNER_WINDOW_S = 1200
 QUEUE_WINDOW = Path(__file__).resolve().parent.parent / "docs" / "queue-window.json"
 
 
+WINDOW_FACTOR = 1.3
+WINDOW_STEP = 100
+
+
+def derive_window(measurements) -> int:
+    """The window the measurements imply, rather than a number somebody liked.
+
+    Round 75 cut the window from 3600 s to 1200 s and wrote that the new number sat
+    286 s above the widest observation. True, and still a choice: 1200 is round, 1188
+    is not. So the rule is written down and made executable - ceiling of 1.3 x the
+    widest measurement to the next hundred. Round 76 keeps `queue_window()` honest by
+    recomputing the document's number from the document's own measurements and
+    refusing to answer when they disagree.
+    """
+    widest = max(int(row["queued_seconds"]) for row in measurements)
+    scaled = WINDOW_FACTOR * widest
+    return int(-(-scaled // WINDOW_STEP) * WINDOW_STEP)
+
+
 def queue_window() -> tuple:
     """(seconds, source). The declared number if the document is there, else the constant."""
     try:
@@ -64,6 +83,12 @@ def queue_window() -> tuple:
     if not isinstance(seconds, int) or seconds <= 0 or not doc.get("why"):
         raise SystemExit("JOB-VERDICTS: docs/queue-window.json needs a positive integer "
                          "`window_seconds` and a `why`")
+    if doc.get("derived") is not None:
+        computed = derive_window(doc.get("measured") or [])
+        if computed != seconds:
+            raise SystemExit("JOB-VERDICTS: docs/queue-window.json says %d s, but its own "
+                             "measurements derive %d s - the rule and the number disagree"
+                             % (seconds, computed))
     return seconds, str(QUEUE_WINDOW)
 
 

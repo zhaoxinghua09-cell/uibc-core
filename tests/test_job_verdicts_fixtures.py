@@ -70,6 +70,11 @@ EXPECTED = {
     # tree that carries the tag-push lesson. 20 success including the judge, 3 declared
     # skips, 1 cancelled - so 19 green of 23 judged, and `platform-only`, not `agree`.
     "48410666734": ("07a32a1", 23, 19, 3, 0, 3, 1),
+    # round 75's first push and round 76's fixture: the same pipeline with a machine for
+    # `test-macos`. 24 instances, 21 success (20 judged green plus the judge), 3 declared
+    # skips, nothing cancelled. The run is green *and* the judge agrees, which is the pair
+    # rounds 70-74 never had on this branch.
+    "48428415614": ("faab88c", 23, 20, 3, 0, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -201,6 +206,36 @@ def test_the_platform_only_reading_has_a_real_sample_and_not_only_a_dict():
     assert [r["job"] for r in rows] == ["test-macos"], rows
     assert "no runner" in rows[0]["why"], rows[0]["why"]
     assert "901s" in rows[0]["why"], "the queue time is not the one the payload carries"
+
+
+def test_the_green_run_is_a_fixture_so_the_good_day_is_recomputable():
+    """Round 75's report said "the branch CI is green this time". That is a sentence about
+    one afternoon; the payload behind it was in an evidence tarball and nowhere in the tree,
+    so a reader could not recompute it and a future round could not tell the difference
+    between a green run and a claim.
+
+    This fixture is the other half of `48410666734`: same workflow, same 24 instances, and
+    the leg that never started there ran here. Both numbers live on disk; neither is a
+    memory of a good day.
+    """
+    raw = json.loads(_payload("48428415614"))
+    doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(raw), ["verdict"]),
+                                DECLARED)
+    reading = job_verdicts.run_reading("success", doc["counts"])
+    assert reading["agreement"] == "agree", reading
+    assert reading["not_judged_jobs"] == 0, "something was cancelled in a run called green"
+    assert generation(raw) == generation(json.loads(_payload("48410666734"))), (
+        "the two payloads no longer describe the same pipeline, so 'the same pipeline on a "
+        "good day' is not what this fixture shows")
+    macos = [j for j in raw["jobs"] if j["name"] == "test-macos"][0]
+    assert macos["conclusion"] == "success", macos["conclusion"]
+    assert macos["runner_name"], "a cancelled leg has no runner name; this one must have"
+    assert macos["steps"], "every step that ran here is what the other payload could not show"
+
+
+def generation(payload):
+    """The pipeline shape a payload describes: job names and the number of instances."""
+    return (payload["total_count"], sorted({j["name"] for j in payload["jobs"]}))
 
 
 def _workflow_jobs():

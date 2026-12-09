@@ -41,7 +41,7 @@ def _window_doc():
 
 def test_the_queue_window_is_a_dated_document_not_only_a_constant():
     doc = _window_doc()
-    assert doc.get("schema") == "uibc-queue-window/2"  # /1 said 3600, which was never measured
+    assert doc.get("schema") == "uibc-queue-window/3"  # /1 said 3600, which was never measured
     assert isinstance(doc["window_seconds"], int) and doc["window_seconds"] > 0
     assert doc["why"].strip(), "a threshold that decides red needs a reason beside it"
     assert job_verdicts.queue_window()[0] == doc["window_seconds"], (
@@ -50,6 +50,54 @@ def test_the_queue_window_is_a_dated_document_not_only_a_constant():
         assert 0 < row["queued_seconds"] < doc["window_seconds"], (
             "every measurement must sit inside the window it justifies, or the number is "
             "wider than what was measured without saying so")
+
+
+def test_the_window_is_derived_from_its_own_measurements():
+    """Round 75 wrote "286 s above the widest observation" and still chose 1200 - a round
+    number, not a computed one. Round 76 writes the rule down and checks that the number is
+    what the rule produces: 1.3 x the widest measurement, ceiling to the next hundred.
+
+    When this goes red the question is not "which number is right" but "was a measurement
+    added or removed without re-deriving".
+    """
+    doc = _window_doc()
+    widest = max(row["queued_seconds"] for row in doc["measured"])
+    assert job_verdicts.derive_window(doc["measured"]) == doc["window_seconds"], (
+        "the document's number is not what its measurements derive: %d vs %d"
+        % (doc["window_seconds"], job_verdicts.derive_window(doc["measured"])))
+    assert doc["derived"]["widest_measurement"] == widest
+    assert doc["derived"]["value_from_rule"] == doc["window_seconds"]
+    assert doc["window_seconds"] < 2 * widest, (
+        "a window more than twice the widest observation is not derived from anything a "
+        "reader can see")
+    assert "1.3" in doc["derived"]["rule"], "the factor is not written down in the rule"
+
+
+def test_the_tool_refuses_a_document_whose_number_does_not_follow_its_rule():
+    """A rule that only a test enforces is a rule the reader still has to trust at read time.
+
+    `queue_window()` now recomputes the number from the same file's measurements and exits
+    when they disagree, so a hand edit to `window_seconds` fails where it is read, not only
+    in CI.
+    """
+    import pathlib
+    import shutil
+
+    doc = _window_doc()
+    doc["window_seconds"] = doc["window_seconds"] + 600
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "queue-window.json")
+    with open(path, "w", encoding="utf-8") as out:
+        json.dump(doc, out)
+    old = job_verdicts.QUEUE_WINDOW
+    job_verdicts.QUEUE_WINDOW = pathlib.Path(path)
+    try:
+        with pytest.raises(SystemExit) as failed:
+            job_verdicts.queue_window()
+    finally:
+        job_verdicts.QUEUE_WINDOW = old
+        shutil.rmtree(d, ignore_errors=True)
+    assert "disagree" in str(failed.value), str(failed.value)
 
 
 def test_the_fallback_constant_is_the_number_in_the_document():

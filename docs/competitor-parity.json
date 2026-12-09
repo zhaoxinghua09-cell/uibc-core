@@ -37,10 +37,10 @@
  },
  "ours": {
   "repo": "zhaoxinghua09-cell/uibc-core",
-  "commit": "689a84aad08226911e7c0a44c3f2ddda5afe2d5c",
-  "code_files": 2578,
-  "test_files": 445,
-  "test_text_kb": 1835,
+  "commit": "386c3c85a2842377156a81174192fb2e30e64d52",
+  "code_files": 2579,
+  "test_files": 446,
+  "test_text_kb": 1838,
   "test_hits": {
    "fuzz": 2,
    "mutation_testing": 10,
@@ -132,7 +132,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "caict-4iot-dev/uni-registrar-driver-did-bid",
@@ -181,7 +182,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "caict-4iot-dev/uni-resolver-driver-did-bid",
@@ -230,7 +232,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "ceramicnetwork/js-did",
@@ -287,7 +290,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 28
+   "assertion_lines": 28,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "de1735095ccccfe28a7c8843a0792f4dcf0fdd4bebfe74276314f3988285f796",
+    "bytes": 774286
+   }
   },
   {
    "repo": "decentralized-identity/did-jwt",
@@ -344,7 +352,12 @@
     "D4": 1,
     "D5": 0
    },
-   "assertion_lines": 51
+   "assertion_lines": 51,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "382c711dee47828de356039326755aeeecf1dd38a270dd5356257547bae73d27",
+    "bytes": 112752
+   }
   },
   {
    "repo": "decentralized-identity/did-resolver",
@@ -395,7 +408,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "406e479eff8b5c7a6de81ae82c24479fa6b963e1dc4575340d4f0e185d7903a7",
+    "bytes": 87008
+   }
   },
   {
    "repo": "decentralized-identity/ethr-did-resolver",
@@ -456,7 +474,12 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 6
+   "assertion_lines": 6,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "51f9bf006b99adbcd403ec6f80172c84407f1bbab1628477c4ad4019366b6dd0",
+    "bytes": 177798
+   }
   },
   {
    "repo": "decentralized-identity/ion",
@@ -507,7 +530,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "e876a05ddd7a4988d4638abae3cff73ef2894da7da330ea2579398e5379932ad",
+    "bytes": 844143
+   }
   },
   {
    "repo": "decentralized-identity/sidetree-core",
@@ -562,7 +590,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "f07854b634e688191ed87f5389a9e3a87e5da67a27663b51462ec762eb0a1208",
+    "bytes": 995282
+   }
   },
   {
    "repo": "decentralized-identity/universal-resolver",
@@ -615,7 +648,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 2
+   "assertion_lines": 2,
+   "lockfile": null
   },
   {
    "repo": "decentralized-identity/veramo",
@@ -678,7 +712,12 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 66
+   "assertion_lines": 66,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "2ed11372bca94e4c6d807730e5500de910a7b0d229a8a51eee37fff92a2f3c45",
+    "bytes": 403545
+   }
   },
   {
    "repo": "digitalbazaar/did-io",
@@ -727,7 +766,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "docknetwork/sdk",
@@ -790,7 +830,12 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 15
+   "assertion_lines": 15,
+   "lockfile": {
+    "name": "yarn.lock",
+    "sha256": "83d2fa100b408ca396869535d715da1dd7d310ea7d422ac550ace20799591cfe",
+    "bytes": 691564
+   }
   },
   {
    "repo": "hyperledger/aries-cloudagent-python",
@@ -855,7 +900,8 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 22
+   "assertion_lines": 22,
+   "lockfile": null
   },
   {
    "repo": "hyperledger/aries-framework-go",
@@ -916,7 +962,8 @@
     "D4": 1,
     "D5": 0
    },
-   "assertion_lines": 11
+   "assertion_lines": 11,
+   "lockfile": null
   },
   {
    "repo": "hyperledger/indy-sdk",
@@ -981,7 +1028,8 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 10
+   "assertion_lines": 10,
+   "lockfile": null
   },
   {
    "repo": "hyperledger/indy-vdr",
@@ -1037,7 +1085,8 @@
     "D4": 1,
     "D5": 0
    },
-   "assertion_lines": 9
+   "assertion_lines": 9,
+   "lockfile": null
   },
   {
    "repo": "ontio/ontology-did",
@@ -1086,7 +1135,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "sphereon-opensource/ssi-sdk",
@@ -1150,7 +1200,12 @@
     "D4": 1,
     "D5": 1
    },
-   "assertion_lines": 123
+   "assertion_lines": 123,
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "8f9b915e2f75ad285e76dcc4a3137267697b82c5627347e65f1388f291eb0b3c",
+    "bytes": 967407
+   }
   },
   {
    "repo": "spruceid/didkit",
@@ -1203,7 +1258,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "spruceid/ssi",
@@ -1263,7 +1319,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "transmute-industries/sidetree.js",
@@ -1315,7 +1372,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "2485c3a0b3569263867f902dbb8ddd483ebc5b5612c6bbe631ce8ac378b5fb5e",
+    "bytes": 343589
+   }
   },
   {
    "repo": "uport-project/ethr-did",
@@ -1370,7 +1432,12 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 1
+   "assertion_lines": 1,
+   "lockfile": {
+    "name": "yarn.lock",
+    "sha256": "24535f59ed3ad814244c8877536ce58fb262126b8bcf3054a18155b147138c56",
+    "bytes": 451455
+   }
   },
   {
    "repo": "w3c-ccg/did-method-key",
@@ -1419,7 +1486,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "w3c-ccg/did-test-suite",
@@ -1474,7 +1542,8 @@
     "D4": 0,
     "D5": 0
    },
-   "assertion_lines": 0
+   "assertion_lines": 0,
+   "lockfile": null
   },
   {
    "repo": "TBD54566975/ssi-sdk",
@@ -1523,7 +1592,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "TBD54566975/dwn-sdk-js",
@@ -1580,6 +1650,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 1
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "90d81b2b09c9650bd0eed176fb91a82d2999705b06d1ec491fa4f567ad438930",
+    "bytes": 297270
    }
   },
   {
@@ -1641,6 +1716,11 @@
     "D3": 1,
     "D4": 1,
     "D5": 1
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "e6177aba6bfad12b748e0ef7b1455add32688a25c563c2f81a477571318b4516",
+    "bytes": 218300
    }
   },
   {
@@ -1702,6 +1782,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "22ed72f0b08a5ff782bb2252a20643db93390c1fef6a47474827040707650f0b",
+    "bytes": 593049
    }
   },
   {
@@ -1757,7 +1842,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "iotaledger/identity.rs",
@@ -1816,7 +1902,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 1
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "digitalbazaar/jsonld-signatures",
@@ -1865,7 +1952,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "digitalbazaar/vc",
@@ -1923,7 +2011,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "transmute-industries/verifiable-data",
@@ -1984,6 +2073,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "6cd7025038981f03f220bab51b04a7486355da61f3feb4b87a96d898de157e60",
+    "bytes": 603418
    }
   },
   {
@@ -2038,6 +2132,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "df8fbff9f8c95c1a57e8fe7b1fc78bb10e4d62f708b54dc05a750ef3adec31a3",
+    "bytes": 685451
    }
   },
   {
@@ -2087,6 +2186,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "package-lock.json",
+    "sha256": "af26e384e287065507eabc04fd907d3b5812d8eeeafdff9473dfd4f3f8849bb6",
+    "bytes": 899214
    }
   },
   {
@@ -2152,6 +2256,11 @@
     "D3": 1,
     "D4": 1,
     "D5": 1
+   },
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "6de4c021b80efc9403e6003fa15e0d7573101376a435fe49c6b25683c73093b6",
+    "bytes": 437669
    }
   },
   {
@@ -2216,7 +2325,8 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
-   }
+   },
+   "lockfile": null
   },
   {
    "repo": "blockchain-lab-um/masca",
@@ -2275,6 +2385,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "bff985a46cb06fbe2bef8f5f411e84a9d6a2450000857c833303cb36d5c71aea",
+    "bytes": 1567412
    }
   },
   {
@@ -2324,6 +2439,11 @@
     "D3": 0,
     "D4": 0,
     "D5": 0
+   },
+   "lockfile": {
+    "name": "pnpm-lock.yaml",
+    "sha256": "d13882c3e40090a9d1a1476b635e89585cbd2534b7bec2b253d6b24c9f6ff5b5",
+    "bytes": 183377
    }
   },
   {
@@ -2384,7 +2504,8 @@
     "D3": 0,
     "D4": 1,
     "D5": 1
-   }
+   },
+   "lockfile": null
   }
  ],
  "calibration": {
@@ -2394,5 +2515,5 @@
   "honest": 1,
   "ceiling": 5
  },
- "measured_at": "2026-12-09T06:56:29Z"
+ "measured_at": "2026-12-09T10:48:48Z"
 }

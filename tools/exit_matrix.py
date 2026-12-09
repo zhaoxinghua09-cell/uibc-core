@@ -11,14 +11,16 @@ That rule is worth nothing unless something exercises it. This matrix runs a
 real command for each code the local toolchain can reach, and compares the
 number it got against the number the document promises.
 
-All five programs that speak this contract are in here, because any of them is
+Every entry point that speaks this contract is in here, because any of them is
 something a stranger might wire into a gate:
 
   * the Python CLI (`uibc verify`)
   * the JavaScript verifier (`tools/verify-js/verify.mjs`)
   * the Rekor inclusion verifier (`tools/verify_rekor_inclusion.py`)
-  * the MCP authorization corpus judge (`uibc verify-mcp-authz --dir`)
-  * the revocation list corpus judge (`uibc verify-revocation-list --dir`)
+  * the corpus judges that answer a directory: `uibc verify-mcp-authz --dir`,
+    `verify-revocation-list --dir`, `verify-delegation-chain --dir`,
+    `verify-refusal-reason --dir`
+  * the suite judge `uibc verify-revocation-delta --suite`
 
 Until this file existed, the second one printed `"result": "FAIL"` for a
 tampered package and exited **0**. A pipeline that keys on the exit code -- which
@@ -195,6 +197,29 @@ def main(argv):
             ]}, fh)
         rows.append((0, "rl", "every member judged and agreed",
                      py_cli("verify-revocation-list", "--dir", rl_all)))
+
+        # Four more rows for the readers that answer their corpus from a manifest:
+        # a corpus whose manifest is not there, a member whose record is not there,
+        # and a suite file that cannot be read. All three used to exit 1 (one of
+        # them after a traceback), which reads as "we judged it and said no".
+        empty = os.path.join(tmp, "corpus-empty")
+        os.makedirs(empty, exist_ok=True)
+        rows.append((3, "dc", "the corpus carries no MANIFEST.json (was: traceback, exit 1)",
+                     py_cli("verify-delegation-chain", "--dir", empty)))
+        void = os.path.join(tmp, "corpus-void")
+        os.makedirs(void, exist_ok=True)
+        with open(os.path.join(void, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"suite": "delegation-chain/v1",
+                       "vectors": [{"id": "ghost", "path": os.path.join("cases", "ghost"),
+                                    "expected": {"decision": "deny",
+                                                 "reason": "malformed_record"}}]}, fh)
+        rows.append((3, "dc", "a member's record.json is not there (was: reported as a disagreement)",
+                     py_cli("verify-delegation-chain", "--dir", void)))
+        rows.append((3, "rr", "the corpus carries no MANIFEST.json (was: traceback, exit 1)",
+                     py_cli("verify-refusal-reason", "--dir", empty)))
+        rows.append((3, "rd", "the suite file cannot be read (was: exit 1)",
+                     py_cli("verify-revocation-delta", "--suite",
+                            os.path.join(tmp, "no-such-suite.json"))))
 
         mjs = os.path.join("tools", "verify-js", "verify.mjs")
         if shutil.which("node"):

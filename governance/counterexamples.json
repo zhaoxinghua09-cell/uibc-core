@@ -1,0 +1,82 @@
+{
+  "schema": "uibc-counterexamples-v1",
+  "audited_at": "2026-12-09",
+  "note": "Every entry here is a challenge that exists in the record. Submitting one does not require permission; disposing of one does require an analysis.",
+  "counterexamples": [
+    {
+      "id": "CX-001",
+      "claim": "CLAIM-005",
+      "kind": "implementation_difference",
+      "submitted_by": "audit-20261208",
+      "registered": "2026-12-08",
+      "description": "verify.mjs returned exit 0 on a package it judged FAIL, so a caller gating on the exit code would accept a tampered package. Found while writing the exit matrix, not by an outside researcher.",
+      "reproduced": "2026-12-08",
+      "reproduce_command": "node verify-js/verify.mjs examples/sample-package --tamper",
+      "analyzed": "2026-12-08",
+      "analysis": "The JS path printed the verdict and then called process.exit() with no argument, which is 0. The exit table was right; the implementation was wrong. Classified as an implementation defect, not a specification ambiguity, because the table already said 1 for a rejection.",
+      "disposed": "2026-12-09",
+      "disposition": "impl_fixed",
+      "fixed_in": "exit matrix rows pinned on both implementations; regression vectors kept"
+    },
+    {
+      "id": "CX-002",
+      "claim": "CLAIM-002",
+      "kind": "boundary",
+      "submitted_by": "audit-20261208",
+      "registered": "2026-12-08",
+      "description": "An identity code whose subject and issuer differ only by a trailing separator was accepted, because the grammar trimmed whitespace on one side only.",
+      "reproduced": "2026-12-08",
+      "reproduce_command": "python -m pytest tests/test_agent_identity_code.py -q",
+      "analyzed": "2026-12-08",
+      "analysis": "The grammar permits surrounding whitespace; the matcher compared the raw strings. Boundary case between 'spec loose' and 'implementation inconsistent' - resolved as implementation, and the grammar now says comparison happens after normalisation.",
+      "disposed": "2026-12-08",
+      "disposition": "spec_fixed",
+      "fixed_in": "docs/AGENT-IDENTITY-CODE.md normalisation clause plus a fixture"
+    },
+    {
+      "id": "CX-003",
+      "claim": "CLAIM-001",
+      "kind": "test_gap",
+      "submitted_by": "audit-20261208",
+      "registered": "2026-12-08",
+      "description": "The suite had no case for an empty package directory: verification returned 2 (cannot judge) but no test pinned that, so a future change to 0 would have passed silently.",
+      "reproduced": "2026-12-08",
+      "reproduce_command": "python -m pytest tests/test_exit_matrix.py -q",
+      "analyzed": "2026-12-08",
+      "analysis": "Gap in coverage, not in behaviour. The exit matrix now includes the empty-directory row.",
+      "disposed": "2026-12-08",
+      "disposition": "accepted",
+      "fixed_in": "tests/test_exit_matrix.py row for an empty package"
+    },
+    {
+      "id": "CX-004",
+      "claim": "CLAIM-007",
+      "kind": "unsupported_security_claim",
+      "submitted_by": "audit-20261208",
+      "registered": "2026-12-09",
+      "description": "Repeated plans describe ORB as 'completing tasks under LGD authority constraints' while no ORB execution exists in the repository. The phrase is a design intention presented in the grammar of a result.",
+      "reproduced": "2026-12-09",
+      "reproduce_command": "python tools/claims_gate.py --check",
+      "analyzed": "2026-12-09",
+      "analysis": "Not a bug to fix but a claim to downgrade: CLAIM-007 is registered at C0 and NOT_VERIFIED, and the annual report lists it under unverified rather than partially true.",
+      "disposed": "2026-12-09",
+      "disposition": "accepted",
+      "fixed_in": "governance/claims.json CLAIM-007 grade C0"
+    },
+    {
+      "id": "CX-005",
+      "claim": "CLAIM-006",
+      "kind": "boundary",
+      "submitted_by": "audit-20261208",
+      "registered": "2026-12-09",
+      "description": "The 10,000-row perf scale was recorded at 69.4 /s against a 55.1-62.5 band measured earlier the same day; the difference came from a quieter machine, not from a code change.",
+      "reproduced": "2026-12-09",
+      "reproduce_command": "python tools/perf_bench.py",
+      "analyzed": "2026-12-09",
+      "analysis": "Environment, not measurement defect: three repeats were stable within the run. Recorded so a reader comparing the two numbers does not read a speed-up into it.",
+      "disposed": "2026-12-09",
+      "disposition": "accepted",
+      "fixed_in": "docs/PERFORMANCE.md keeps both readings and says why they differ"
+    }
+  ]
+}

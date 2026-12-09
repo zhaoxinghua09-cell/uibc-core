@@ -1,0 +1,91 @@
+{
+  "schema": "uibc-reproductions-v1",
+  "audited_at": "2026-12-09",
+  "note": "One row per attempt. A failure is a row, an unreproducible result is a row; only 'success' rows are counts of reproduction, and every row names the organisation that ran it.",
+  "reproductions": [
+    {
+      "id": "RP-001",
+      "claim": "CLAIM-001",
+      "os": "windows 10.0.19045",
+      "language": "python 3.13.16",
+      "verifier": "uibc_core.verify",
+      "organisation": "UIBC",
+      "environment": "maintainer workstation, venv D:\\_uibc_audit_20261208\\_venv",
+      "date": "2026-12-09",
+      "result": "success",
+      "detail": "8 exit-matrix rows and the CLI exit codes agree"
+    },
+    {
+      "id": "RP-002",
+      "claim": "CLAIM-001",
+      "os": "ubuntu-latest",
+      "language": "python 3.10 / 3.11 / 3.12 / 3.13",
+      "verifier": "uibc_core.verify",
+      "organisation": "UIBC",
+      "environment": "GitHub Actions, four interpreters in one matrix",
+      "date": "2026-12-09",
+      "result": "success",
+      "detail": "same suite on four interpreters"
+    },
+    {
+      "id": "RP-003",
+      "claim": "CLAIM-003",
+      "os": "windows 10.0.19045",
+      "language": "python 3.13.16 + node 22.23.2",
+      "verifier": "uibc_core.chain vs verify-node",
+      "organisation": "UIBC",
+      "environment": "maintainer workstation",
+      "date": "2026-12-09",
+      "result": "success",
+      "detail": "identical digest on the corpus trees"
+    },
+    {
+      "id": "RP-004",
+      "claim": "CLAIM-004",
+      "os": "windows 10.0.19045",
+      "language": "python 3.13.16",
+      "verifier": "uibc_core.verify",
+      "organisation": "UIBC",
+      "environment": "socket layer disabled in-process",
+      "date": "2026-12-09",
+      "result": "success",
+      "detail": "verdict unchanged with sockets off, and again with DNS off"
+    },
+    {
+      "id": "RP-005",
+      "claim": "CLAIM-005",
+      "os": "windows 10.0.19045",
+      "language": "python 3.13.16 + node 22.23.2",
+      "verifier": "uibc_core.verify vs verify-js",
+      "organisation": "UIBC",
+      "environment": "maintainer workstation",
+      "date": "2026-12-09",
+      "result": "failure",
+      "detail": "CX-001: the JS path exited 0 on a rejection; recorded as a failure of the attempt, not hidden by the later fix"
+    },
+    {
+      "id": "RP-006",
+      "claim": "CLAIM-006",
+      "os": "windows 10.0.19045",
+      "language": "python 3.13.16",
+      "verifier": "tools/perf_bench.py",
+      "organisation": "UIBC",
+      "environment": "maintainer workstation, three repeats",
+      "date": "2026-12-09",
+      "result": "success",
+      "detail": "p95 within the published band on all three scales"
+    },
+    {
+      "id": "RP-007",
+      "claim": "CLAIM-007",
+      "os": "not applicable",
+      "language": "not applicable",
+      "verifier": "none",
+      "organisation": "UIBC",
+      "environment": "no deployment exists",
+      "date": "2026-12-09",
+      "result": "unreproducible",
+      "detail": "no ORB execution to reproduce; kept as a row so the absence is a datum rather than a silence"
+    }
+  ]
+}

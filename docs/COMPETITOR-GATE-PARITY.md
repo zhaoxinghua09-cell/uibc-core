@@ -1,6 +1,6 @@
 # 竞品门禁对照：外人能在仓库里复跑什么
 
-审计日期 2026-11-26。41 个 DID 解析/驱动/工具仓库，全部按 **固定 commit** 取 tarball，
+审计日期 2026-12-09（这一天重新取 tarball、重新计分；日期由 `--refresh` 盖章，`--check` 拒绝早于计分器最后改动日的日期）。41 个 DID 解析/驱动/工具仓库，全部按 **固定 commit** 取 tarball，
 记录 tarball 的 sha256，用同一组正则计数，分数由原始计数机械重算（`tools/competitor_gate_parity.py --check`）。
 本表量的是**仓库内可被外人复跑的证据**，不是团队能力：计数为 0 只说明"在其源码文本里检索不到"，不说明"他们没做过"。
 
@@ -59,7 +59,7 @@
 | `blockchain-lab-um/masca` | 428 | 101 | 335 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `web3id/web3id` | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `walt-id/waltid-identity` | 5230 | 487 | 3754 | 1 | 0 | 0 | 1 | 1 | 3 |
-| `zhaoxinghua09-cell/uibc-core` (this repository) | 2565 | 442 | 1818 | 2 | 2 | 2 | 2 | 2 | 10 |
+| `zhaoxinghua09-cell/uibc-core` (this repository) | 2566 | 443 | 1822 | 2 | 2 | 2 | 2 | 2 | 10 |
 
 D1 门槛＝测试文件内拒绝类断言 ≥10 次；D2＝位级关键词 ≥1；D3＝地址派生的**宽/严区间**（宽＝`base58|bs58|deriveAddress` 出现在测试里，严＝只认 `deriveAddress|addressFrom|publicKeyToAddress|toChecksumAddress`）；
 D4＝非测试代码里出现失败退出码 ≥1；D5＝测试文件里出现**反证控制**（`negative control`／`inject(ed) false`／`<gate|mutation|mutant|check> … can|must|should … fail`／`expected to fail`／`xfail(`），并同样要求该仓至少有 5 行断言。

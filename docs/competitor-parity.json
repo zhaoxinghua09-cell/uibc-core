@@ -1,5 +1,5 @@
 {
- "audited_at": "2026-11-26",
+ "audited_at": "2026-12-09",
  "method": {
   "fetcher": "codeload tar.gz at pinned commit, sha256 of the tarball recorded",
   "patterns": {
@@ -37,10 +37,10 @@
  },
  "ours": {
   "repo": "zhaoxinghua09-cell/uibc-core",
-  "commit": "38683aebc77f7703704e3eb0278d72d2a0793ece",
-  "code_files": 2565,
-  "test_files": 442,
-  "test_text_kb": 1818,
+  "commit": "d356b871cc94d1dfd2644979bc2f9385630bd4f8",
+  "code_files": 2566,
+  "test_files": 443,
+  "test_text_kb": 1822,
   "test_hits": {
    "fuzz": 2,
    "mutation_testing": 10,
@@ -2393,5 +2393,6 @@
   "adversarial": 5,
   "honest": 1,
   "ceiling": 5
- }
+ },
+ "measured_at": "2026-12-09T06:56:29Z"
 }

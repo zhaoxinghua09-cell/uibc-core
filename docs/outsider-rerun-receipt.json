@@ -1,22 +1,22 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-09T02:18:48Z",
+ "generated_at": "2026-12-09T04:56:51Z",
  "generated_at_source": "last-commit-touching-hashed-paths",
- "tree_sha256": "d1afdb516f1528c369756541ab53cbcb245c1abdb94dd5e5114e04ccd124d9bd",
- "files_hashed": 3931,
- "content_sha256": "9ebc8ddddd77be1d543015e6b82fd17f549bc86d747bda72013c8ec884176c8d",
- "content_files": 3931,
- "content_lf_sha256": "b3d1fe56a6a4c6878bd436007fa94aa9b0efc90358282a8763c3380c593d1052",
+ "tree_sha256": "d0f49935593fa03c102a905aaf8b03996495e7a330dedea168e976b804534fca",
+ "files_hashed": 3938,
+ "content_sha256": "f93479a9a7523cb0fd5e888c6562505ce735eb86942405e1f1aefc60894ba0b7",
+ "content_files": 3938,
+ "content_lf_sha256": "dea4b0199c08c561a529ad581610fc30834d4e5ce383e3477dcded73d270ef0a",
  "delivery": "commit",
  "commit": {
-  "sha": "a06326f871e8dc194b48550151076634a5547d76",
-  "tree": "1b118aad7429c0fe8693b0229079dd891f43ba35"
+  "sha": "26feacc62b53d037dc823789ae0daf02638a534d",
+  "tree": "3400bb7657140c6ceefe9440dfd09a05ac0e7815"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "612c2a842bdd776f53f039d2d68b221b34e946a8d22cde765d773544f0951836",
-  "entries": 3931
+  "sha256": "131dcf520a4058116ff50463fb2ea1eb14d70e111682854764ba0c11a9f492df",
+  "entries": 3938
  },
  "digest_excludes": [
   "docs/OUTSIDER-BOARD.html",
@@ -67,7 +67,7 @@
    "opentimestamps-client==0.8.0",
    "opentimestamps==0.5.0",
    "packaging==26.4",
-   "platformdirs==4.14.9",
+   "platformdirs==4.14.10",
    "pluggy==1.7.0",
    "pycparser==3.12",
    "pycryptodomex==3.24.2",
@@ -83,7 +83,7 @@
    "typing_extensions==4.16.0",
    "wheel==0.48.0"
   ],
-  "distributions_sha256": "75888c0f6c8d7a2c31a0cf6c3a3fc899e9ec3700f70c98c5af29256233e09163",
+  "distributions_sha256": "b56272248300e48d1b0d772a3a05d78f4872e81c818e2ad1f6bb7f04eec89770",
   "note": "no tokens, no cloud credentials, nothing from the author's shell; the hash seed and the user site directory are pinned so that another machine's state cannot decide the outcome"
  },
  "steps": [

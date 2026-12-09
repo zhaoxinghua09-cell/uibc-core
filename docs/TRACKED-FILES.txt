@@ -2806,6 +2806,12 @@ tests/fixtures/anchor/ots_head.ots
 tests/fixtures/anchor/rekor_entry.json
 tests/fixtures/anchor/rekor_head.json
 tests/fixtures/anchor/rekor_log_pub.pem
+tests/fixtures/jobs/jobs-48198944036.json.gz
+tests/fixtures/jobs/jobs-48198944036.provenance.json
+tests/fixtures/jobs/jobs-48209932105.json.gz
+tests/fixtures/jobs/jobs-48209932105.provenance.json
+tests/fixtures/jobs/jobs-48214753000.json.gz
+tests/fixtures/jobs/jobs-48214753000.provenance.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
@@ -3063,6 +3069,7 @@ tests/test_iverify_pubkey_pin.py
 tests/test_jcs.py
 tests/test_jcs_number_form.py
 tests/test_job_verdicts.py
+tests/test_job_verdicts_fixtures.py
 tests/test_job_verdicts_steps.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py

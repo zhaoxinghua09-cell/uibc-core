@@ -64,6 +64,17 @@ def step_digest(body):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
 
+def _strip_comment(line):
+    """Drop a trailing `# ...` comment and the whitespace before it.
+
+    Round 70: three normalisers (uses ref, with body, matrix body) each handled comments
+    their own way - one split on `#`, one dropped comment-only lines, one did nothing for
+    inline comments. Changing a comment then moved a digest, which is noise: a comment is
+    not what the job runs.
+    """
+    return re.sub(r"(^|\s)#.*$", "", line).rstrip()
+
+
 def _blocks(path):
     """Yield (job definition, [lines of one step]) for every step in the workflow."""
     with open(path, encoding="utf-8") as fh:
@@ -137,12 +148,61 @@ def _with_body(text):
             indent = this
         if this < indent:
             break
-        body.append(line.strip())
+        body.append(_strip_comment(line.strip()))
     pairs = []
     for line in body:
         key, _, value = line.partition(":")
         pairs.append("%s=%s" % (key.strip(), value.strip()))
     return "\n".join(sorted(pairs)) if pairs else None
+
+
+JOB_KEYS = ("env", "if", "continue-on-error")
+
+
+def _settings_body(path):
+    """{job definition: normalised lines of the job-level env / if / continue-on-error}.
+
+    Round 70. The step rows say what each step is given; they say nothing about the job
+    that contains it. `if: always()` vs `if: success()` decides whether the verdict job
+    runs at all when something above failed - and a job that never runs cannot turn red.
+    `continue-on-error` decides whether its failure counts. Neither is a step, so neither
+    was in any digest.
+    """
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    out, cur, key, indent = {}, None, None, None
+    for line in lines:
+        m = re.match(r"^  ([A-Za-z0-9_\-]+):\s*$", line)
+        if m:
+            cur, key, indent = m.group(1), None, None
+            out.setdefault(cur, [])
+            continue
+        if cur is None or not line.strip():
+            continue
+        this = len(line) - len(line.lstrip())
+        km = re.match(r"^    (%s):\s*(.*)$" % "|".join(JOB_KEYS), line)
+        if km:
+            key, indent = km.group(1), this
+            value = _strip_comment(km.group(2)).strip()
+            out[cur].append("%s=%s" % (key, value))
+            continue
+        if key and indent is not None and this > indent:
+            value = _strip_comment(line.strip())
+            if value:
+                out[cur].append("%s.%s" % (key, value))
+            continue
+        if this <= 4:
+            key, indent = None, None
+    return {job: "\n".join(sorted(body)) for job, body in out.items() if body}
+
+
+def settings(path=CI):
+    """{job definition: sha256[:8] of its job-level env / if / continue-on-error, or None}."""
+    if not os.path.exists(path):
+        raise SystemExit("no workflow at %s - this runs in a git clone, not in an sdist" % path)
+    jobs = {j for j, _ in _blocks(path)}
+    body = _settings_body(path)
+    return {job: (step_digest(body[job]) if job in body else None) for job in sorted(jobs)}
 
 
 def _matrix_body(path):
@@ -176,6 +236,9 @@ def _matrix_body(path):
         for line in text[at[0] + 1:]:
             if not line.strip() or line.strip().startswith("#"):
                 continue
+            stripped = _strip_comment(line.strip())
+            if not stripped:
+                continue
             this = len(line) - len(line.lstrip())
             if indent is None:
                 if this < 8:
@@ -183,7 +246,7 @@ def _matrix_body(path):
                 indent = this
             if this < indent:
                 break
-            body.append(line.strip())
+            body.append(stripped)
         out[job] = "\n".join(sorted(body)) if body else None
     return out
 
@@ -218,7 +281,7 @@ def workflow_steps(path=CI):
         row = {"step": step, "uses": None, "uses_sha": None, "digest": None, "with_digest": None}
         if uses:
             pass
-            ref = uses[0].split("uses:", 1)[1].strip().split("#")[0].strip()
+            ref = _strip_comment(uses[0].split("uses:", 1)[1]).strip()
             at = ref.rpartition("@")[0]
             sha = ref.rpartition("@")[2]
             row["uses"] = at or ref
@@ -236,17 +299,19 @@ def workflow_steps(path=CI):
     return out
 
 
-def digests():
+def digests(path=CI):
     return {
-        "schema": "uibc-ci-steps/3",
+        "schema": "uibc-ci-steps/4",
         "note": "What each named step of .github/workflows/ci.yml is and does: the run: body "
                 "it executes, the action it calls with its 40-hex sha, and the `with:` "
-                "parameters that action receives, plus the values the matrix expands to. "
-                "Written when a jobs payload was taken in; "
+                "parameters that action receives, the values the matrix expands to, and the "
+                "job-level env / if / continue-on-error. Written when a jobs payload was "
+                "taken in; "
                 "compared with the workflow as it is now, so a step whose name did not change "
                 "but whose command, action or parameters did turns red.",
-        "jobs": {job: steps for job, steps in sorted(workflow_steps().items())},
-        "matrices": matrices(),
+        "jobs": {job: steps for job, steps in sorted(workflow_steps(path).items())},
+        "matrices": matrices(path),
+        "settings": settings(path),
     }
 
 

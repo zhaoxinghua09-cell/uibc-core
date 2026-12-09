@@ -909,6 +909,26 @@
     "test": "46e6490b",
     "trust-chain": "46e6490b"
   },
-  "note": "What each named step of .github/workflows/ci.yml is and does: the run: body it executes, the action it calls with its 40-hex sha, and the `with:` parameters that action receives, plus the values the matrix expands to. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command, action or parameters did turns red.",
-  "schema": "uibc-ci-steps/3"
+  "note": "What each named step of .github/workflows/ci.yml is and does: the run: body it executes, the action it calls with its 40-hex sha, and the `with:` parameters that action receives, the values the matrix expands to, and the job-level env / if / continue-on-error. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command, action or parameters did turns red.",
+  "schema": "uibc-ci-steps/4",
+  "settings": {
+    "chase-nightly": "f8fddf04",
+    "crosswalk-gate": null,
+    "docs-claims": null,
+    "fuzz-smoke": null,
+    "generated-in-sync": null,
+    "lint": null,
+    "pin-recompute": "78f6dc83",
+    "register-self-check": null,
+    "reseal-gate": "cc7456fb",
+    "sdist-self-check": null,
+    "second-implementation": null,
+    "test": null,
+    "test-macos": null,
+    "test-with-extras": null,
+    "trust-chain": null,
+    "verdict": "2771ea36",
+    "windows-clone-bytes": null,
+    "windows-probes": null
+  }
 }

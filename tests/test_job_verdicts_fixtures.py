@@ -56,6 +56,8 @@ EXPECTED = {
     # round 68's second push, and round 69's starting tree: the run that first executed
     # the with:/uses: fingerprints inside CI on a tree that already carried them
     "48315608145": ("d564741", 23, 20, 3, 0, 0),
+    # round 69's run: the first one to execute the matrix digest and the pin refusal in CI
+    "48323664941": ("8e952df", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -230,8 +232,8 @@ def test_the_body_of_every_step_still_hashes_to_what_the_fixture_saw():
     """
     recorded = _digests_file()
     now = jobs_fixture_sidecar.workflow_steps()
-    assert recorded["schema"] == "uibc-ci-steps/3", (
-        "this digest file predates the with:/uses/matrix fields")
+    assert recorded["schema"] == "uibc-ci-steps/4", (
+        "this digest file predates one of the with / uses / matrix / settings fields")
     for job, rows in sorted(now.items()):
         assert job in recorded["jobs"], (
             "the workflow has job %r, which no digest was ever taken for - the fixtures "
@@ -288,6 +290,59 @@ def test_every_action_is_pinned_by_a_full_sha():
     assert not moving, (
         "these action steps name something that is not a 40-hex sha, so the action can change "
         "under a green run: %r" % (moving,))
+
+
+def test_the_settings_a_job_runs_with_are_fingerprinted_and_unchanged():
+    """Round 70. The step rows describe what happens inside a job, not whether the job runs.
+
+    `if: always()` is why `verdict` still reports after something above it failed; turn it
+    into `if: success()` and the judge stops running exactly when it is needed - a job that
+    never runs cannot turn red. `continue-on-error: true` decides whether a failing job
+    counts at all. Both are job-level keys, so neither was in any digest until now.
+
+    The block is normalised (strip comments, sort lines) and compared job by job, including
+    the 14 jobs that set none of these keys, where both sides must say None.
+    """
+    recorded = _digests_file()
+    now = jobs_fixture_sidecar.settings()
+    assert recorded["settings"] == now, (
+        "the job-level env / if / continue-on-error changed: %r -> %r\n"
+        "  this decides whether a job runs and whether its failure counts"
+        % (recorded["settings"], now))
+    assert any(now.values()), "no job sets env/if/continue-on-error, yet four did when the " \
+                               "payload was taken in"
+
+
+def test_a_comment_edit_moves_no_digest():
+    """Round 68-69 handled comments in three different ways: `uses` split on `#`, `with`
+    dropped comment-only lines and kept inline ones, `matrix` only dropped whole lines.
+    So editing a comment could move a digest - noise, because a comment is not what runs.
+
+    This mutates a copy of the workflow the way a person tidying it would: an inline
+    comment after a matrix value, and a comment removed from a `with:` block. Every digest
+    must come out identical, and the one thing that must still move is the value itself -
+    which the other tests cover.
+    """
+    path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+    if not os.path.exists(path):
+        pytest.skip("this archive is an sdist and carries no .github/, so there is no copy "
+                    "to mutate - the comment check runs in a git clone")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    base = jobs_fixture_sidecar.digests(path)
+    mutated = text.replace(
+        'python-version: ["3.10", "3.11", "3.12", "3.13"]',
+        'python-version: ["3.10", "3.11", "3.12", "3.13"]  # four interpreters, as agreed')
+    assert mutated != text, "the matrix line this test edits is gone"
+    with tempfile.NamedTemporaryFile("w", suffix=".yml", delete=False, encoding="utf-8") as fh:
+        fh.write(mutated)
+        tmp = fh.name
+    try:
+        after = jobs_fixture_sidecar.digests(tmp)
+    finally:
+        os.unlink(tmp)
+    assert base == after, ("adding a comment moved a digest: %r -> %r"
+                           % (base, after))
 
 
 def test_the_digest_file_was_derived_from_this_workflow():

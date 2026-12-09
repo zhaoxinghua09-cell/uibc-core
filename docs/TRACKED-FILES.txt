@@ -1168,6 +1168,7 @@ docs/COVERAGE-SOURCES.md
 docs/COVERAGE-TITLE-RECONCILE.md
 docs/COVERAGE-TOTALS-RECONCILE.md
 docs/COVERAGE-UNCOVERED-RECONCILE.md
+docs/CROSS-BORDER-COMPLIANCE.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
 docs/CROSSWALK-AER1.md
@@ -1288,6 +1289,8 @@ docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
 docs/PERFORMANCE.md
+docs/PRIVACY.md
+docs/PRIVACY.zh-CN.md
 docs/PROJECT-CONTROL.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
@@ -1993,11 +1996,14 @@ fuzz/README.md
 fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/authors.json
+governance/data-classes.json
 governance/drills.json
 governance/failure-modes.json
 governance/five-minute.json
 governance/moats.json
 governance/perf-baseline.json
+governance/privacy-probes.json
+governance/published-identities.json
 governance/standards.json
 governance/tasks.json
 governance/test-assets.json
@@ -2364,6 +2370,7 @@ tests/test_platform_suite_readings.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
+tests/test_privacy.py
 tests/test_probe_didcn.py
 tests/test_probe_retention.py
 tests/test_prove_kernel_mutants.py
@@ -2697,6 +2704,7 @@ tools/crosscheck_scitt_cose_vectors.py
 tools/crosscheck_scitt_pymerkle.py
 tools/crosscheck_scitt_sigstore.py
 tools/crosswalk_probe.py
+tools/data_policy_gate.py
 tools/decision_kernel_smt.py
 tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
@@ -2818,6 +2826,7 @@ tools/pin_release.py
 tools/pre_push_gate.py
 tools/preflight_release.py
 tools/prepush_sdist_sim.py
+tools/privacy_probe.py
 tools/probe_address_binding.py
 tools/probe_cal_dates.py
 tools/probe_didcn_platform.py
@@ -3014,6 +3023,7 @@ uibc_core/parity_recompute.py
 uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/policy.py
+uibc_core/privacy.py
 uibc_core/readout.py
 uibc_core/reason_coverage.py
 uibc_core/reason_locator.py

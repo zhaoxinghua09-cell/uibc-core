@@ -1287,6 +1287,7 @@ docs/PCCP-21CFR892.2055-MAPPING.md
 docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
+docs/PERFORMANCE.md
 docs/PROJECT-CONTROL.md
 docs/PROPOSAL-BIND-NEUTRAL-ANCHOR.md
 docs/PUBLISHED-BASELINE.json
@@ -1996,6 +1997,7 @@ governance/drills.json
 governance/failure-modes.json
 governance/five-minute.json
 governance/moats.json
+governance/perf-baseline.json
 governance/standards.json
 governance/tasks.json
 governance/test-assets.json
@@ -2352,6 +2354,7 @@ tests/test_parity_realrun.py
 tests/test_parity_recompute.py
 tests/test_parity_sensitivity.py
 tests/test_parity_table.py
+tests/test_perf_bench.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_platform_suite_readings.py
@@ -2807,6 +2810,7 @@ tools/parity_realrun.py
 tools/parity_sensitivity.py
 tools/passport_matrix.py
 tools/pccp_case.py
+tools/perf_bench.py
 tools/pin_release.py
 tools/pre_push_gate.py
 tools/preflight_release.py

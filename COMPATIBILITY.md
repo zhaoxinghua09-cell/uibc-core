@@ -29,7 +29,7 @@ a test that is timing-sensitive on one platform is a fact about the test, not ab
    states which checks each case must report.
    Then run the language-neutral corpus in `docs/conformance/vectors.json` with
    `python tools/conformance_check.py` and record `n/29`.
-2. `git clone https://github.com/zhaoxinghua09-cell/uibc-core && cd uibc-core && python -m pytest -q`
+2. `git clone https://github.com/UIBC/uibc-core && cd uibc-core && python -m pytest -q`
    Record `passed / skipped / failed`.
 3. Fill the table. In `reviewer independence`, write `independent` only if you
    are not the author and you can attach the execution record (log path, run

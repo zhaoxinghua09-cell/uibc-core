@@ -24,7 +24,7 @@ about the code.
 Python **3.10+** (`requires-python` in `pyproject.toml`; CI runs 3.10–3.13 plus macOS), standard library only. No runtime dependencies.
 
 ```bash
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone https://github.com/UIBC/uibc-core.git
 cd uibc-core
 pip install -e .
 python -m uibc_core.cli demo      # smoke: build -> seal -> verify PASS -> tamper -> FAIL

@@ -1,14 +1,18 @@
 """Citations must be clickable today, not just pinned.
 
-Five contracts:
+Six contracts:
 
 1. the citation list comes from the snapshot - one entry per audited repository,
    and none invented;
 2. the report covers exactly that list, so a citation cannot silently drop out;
-3. a dead citation (404 / timeout) fails --check and names the repository;
+3. a dead citation (404) fails --check and names the repository;
 4. a 301 is reported as "moved", not as dead: the repository was renamed, the
    reader can still get there, but the document has to say so;
-5. the generated page is a generated page.
+5. a 5xx is neither alive nor dead: it is "not judged", it goes in its own
+   bucket, and the page names it - a 503 once fell into the dead count in the
+   JSON while the page printed a hardcoded "0 dead", and 31 + 10 did not add up
+   to 42;
+6. the generated page is a generated page.
 """
 
 import importlib.util
@@ -125,3 +129,59 @@ def test_the_page_is_generated(refs):
     page = open(refs.PAGE, encoding="utf-8").read()
     assert "条引用" in page
     assert "每次 `--run` 重写本页" in page
+
+
+def _report_with(refs, tmp_path, monkeypatch, entry):
+    """Put a report with one substituted row in front of check().
+
+    The summary is recomputed the way --run computes it, so the injected row
+    reaches the numbers instead of hiding behind a stale summary.
+    """
+    copy = tmp_path / "refs-report.json"
+    report = json.load(open(refs.REPORT, encoding="utf-8"))
+    report["entries"][0] = dict(report["entries"][0], **entry)
+    rows = report["entries"]
+    s = report["summary"]
+    s["alive"] = sum(1 for r in rows if refs.alive(r))
+    s["moved"] = sum(1 for r in rows if refs.moved(r))
+    s["dead"] = sum(1 for r in rows if refs.dead(r))
+    s["unmeasured"] = sum(1 for r in rows if refs.unmeasured(r))
+    s["unmeasured_repos"] = sorted({r["repo"] for r in rows if refs.unmeasured(r)})
+    with open(copy, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(report))
+    monkeypatch.setattr(refs, "REPORT", str(copy))
+    return report
+
+
+def test_a_503_is_unmeasured_and_not_dead(refs, tmp_path, monkeypatch, capsys):
+    """The server did not answer, so nobody decided anything about that row.
+
+    Its own bucket keeps the page's arithmetic closing: when a 503 was folded
+    into 'dead', the JSON said 1 dead, the page printed a literal 0, and
+    alive + moved no longer reached the citation count.
+    """
+    report = _report_with(refs, tmp_path, monkeypatch,
+                          {"status": 503, "error": "", "final_url": ""})
+    row = report["entries"][0]
+    assert refs.unmeasured(row) and not refs.dead(row) and not refs.alive(row)
+    s = report["summary"]
+    assert s["alive"] + s["moved"] + s["dead"] + s["unmeasured"] == s["citations"], s
+    assert refs.check() == 1, "an unmeasured row must not pass --check silently"
+    assert row["repo"] in capsys.readouterr().out
+
+
+def test_the_summary_must_account_for_every_row(refs):
+    """31 alive + 10 moved != 42 citations is the shape of a dropped row."""
+    report = json.load(open(refs.REPORT, encoding="utf-8"))
+    s = report["summary"]
+    assert s["alive"] + s["moved"] + s["dead"] + s["unmeasured"] == s["citations"], s
+
+
+def test_the_page_counts_every_bucket(refs):
+    """The page must print the measured counts, not a literal '0 dead'."""
+    page = open(refs.PAGE, encoding="utf-8").read()
+    s = json.load(open(refs.REPORT, encoding="utf-8"))["summary"]
+    assert "%d 条死" % s["dead"] in page
+    assert "%d 条这次没判定（5xx/无应答）" % s["unmeasured"] in page
+    assert "没判定不等于可用" in page
+

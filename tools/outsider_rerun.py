@@ -659,7 +659,7 @@ def write_receipt(digest, files, results, content=None, content_files=None,
     page += ["", anchor_scope_note()]
     page += ["", "**归档的来历也签了名**：`build-provenance` 作业在每次 main 推送时，用本仓库自己的 OIDC 身份，"
              "为 `dist` 下的 sdist、wheel 和你下载的那只归档各签一份构建来源证明（SLSA build provenance）。核验："
-             "`gh attestation verify conformance/uibc-conformance-0.7.0.zip --repo zhaoxinghua09-cell/uibc-core`。"
+             "`gh attestation verify conformance/uibc-conformance-0.7.0.zip --repo UIBC/uibc-core`。"
              "它证明的是「这些字节在本仓库某次由本仓库签发的运行里出现过」；它**不**证明归档是隔离构建出来的——"
              "归档是仓库里的文件，不是当场构建的产物。这句区别写在这里，免得被当成比实际更强的东西。"]
     page += ["", "**环境也可以不由标签决定**：`docker/base-image.pin` 写的是基础镜像的 manifest 摘要，"
@@ -692,8 +692,8 @@ def write_receipt(digest, files, results, content=None, content_files=None,
         page += [f"**先拿归档**：`{archive_rel}`，{archive_bytes} 字节，sha256 `{archive_sha}`。",
                  "这一份不需要我们的任何程序，也不需要信任本页的任何数字——下载后自己算 sha256，对上就说明"
                  "拿到的正是收据描述的那一份：",
-                 f"- `https://raw.githubusercontent.com/zhaoxinghua09-cell/uibc-core/main/{archive_rel}`",
-                 "- `https://codeload.github.com/zhaoxinghua09-cell/uibc-core/zip/refs/heads/main`（解开后在同一个路径下）",
+                 f"- `https://raw.githubusercontent.com/UIBC/uibc-core/main/{archive_rel}`",
+                 "- `https://codeload.github.com/UIBC/uibc-core/zip/refs/heads/main`（解开后在同一个路径下）",
                  "", "对不上就停下：说明有人换过字节，或者你的解包器动过它。"]
     page += ["", "复核：`python tools/outsider_rerun.py --check`（重算两根摘要＋逐步判定），或 `--run` 重新跑一遍。"]
     open(PAGE, "w", encoding="utf-8", newline="\n").write("\n".join(page) + "\n")

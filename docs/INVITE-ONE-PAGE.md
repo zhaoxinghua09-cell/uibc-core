@@ -40,7 +40,7 @@ than filling the gap with unverifiable material.
 ## What it takes
 
 ```bash
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core
 sha256sum -c docs/upstream-package/scitt-rfc9162/SHA256SUMS   # integrity first
 python tools/check_scitt_vectors_standalone.py                # reference run, ours

@@ -1,0 +1,325 @@
+{
+  "classes": {
+    "identifier": 18,
+    "live-other": 51,
+    "record": 88
+  },
+  "corpus": {
+    "files": 2965,
+    "measured": true,
+    "read": 2962,
+    "source": "git-index"
+  },
+  "files": 108,
+  "live": [
+    {
+      "class": "live-other",
+      "file": "CITATION.cff",
+      "line": 45,
+      "text": "description: \"Software Heritage origin identifier for https://github.com/zhaoxinghua09-cell/uibc-core (SWHID format standardised as ISO/IEC 18670). Verified aga"
+    },
+    {
+      "class": "live-other",
+      "file": "COMPATIBILITY.md",
+      "line": 14,
+      "text": "| 1 | uibc-core (Python, stdlib only) | `zhaoxinghua09-cell/uibc-core` | `0.5.8` + Unreleased (six China-registry DID methods, seven-state result vocabulary) | "
+    },
+    {
+      "class": "live-other",
+      "file": "ENDORSEMENTS.md",
+      "line": 10,
+      "text": "| GitHub \u516c\u5f00\u4ed3\u5e93 | \u2705 | https://github.com/zhaoxinghua09-cell/uibc-core \uff08tag `v0.2.1`\uff1b\u6700\u65b0 main commit \u4ee5\u8fdc\u7aef\u4e3a\u51c6\uff0c\u672c\u6587\u4ef6\u4e0d\u9501\u6b7b hash\uff09 |"
+    },
+    {
+      "class": "live-other",
+      "file": "ai/sources.md",
+      "line": 3,
+      "text": "- Canonical repository: https://github.com/zhaoxinghua09-cell/uibc-core"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/ANCHOR-CHANNEL.md",
+      "line": 11,
+      "text": "anchor from the release : https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/anchor-001/anchor.json"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/AUDIT-KIT.md",
+      "line": 74,
+      "text": "published. Measured 2026-11-27: `GET /repos/zhaoxinghua09-cell/uibc-core/releases/tags/v0.5.6` \u2192 404."
+    },
+    {
+      "class": "live-other",
+      "file": "docs/COMPETITOR-GATE-PARITY.md",
+      "line": 62,
+      "text": "| `zhaoxinghua09-cell/uibc-core` (this repository) | 2634 | 455 | 1894 | 2 | 2 | 2 | 2 | 2 | 10 |"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/COMPETITOR-GATE-PARITY.svg",
+      "line": 353,
+      "text": "<text x=\"12\" y=\"1468\" font-family=\"Helvetica,Arial,sans-serif\" font-size=\"10\" fill=\"#1f6f4a\">zhaoxinghua09-cell/uibc-core  (this repo)</text>"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/ONE-CLICK.md",
+      "line": 10,
+      "text": "<https://github.com/zhaoxinghua09-cell/uibc-core/actions/workflows/one-click.yml>"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/ONE-PAGER.html",
+      "line": 104,
+      "text": "<p class=\"note\">\u4ed3\u5e93\uff08\u7eaf\u6587\u672c\uff09\uff1a<code>github.com/zhaoxinghua09-cell/uibc-core</code>\uff0cmain <code>034ffc1</code>\u3002<br>"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/PEERS.json",
+      "line": 82,
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/REVERIFY.md",
+      "line": 42,
+      "text": "Clone `zhaoxinghua09-cell/uibc-core`, install the test extras, and run the same"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/anchors/ROOT-28a23ff.txt",
+      "line": 3,
+      "text": "repository: https://github.com/zhaoxinghua09-cell/uibc-core"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/axis-registry.json",
+      "line": 7,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/citation-kit.md",
+      "line": 109,
+      "text": "| \u5173\u8054\u6807\u8bc6 | `isSupplementTo` \u2192 https://github.com/zhaoxinghua09-cell/uibc-core |"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/competitor-parity.json",
+      "line": 39,
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/ecosystem-map.html",
+      "line": 264,
+      "text": "\u6570\u636e\u65e5\u671f 2026-11-17 \u00b7 \u6211\u65b9\u8bc1\u636e\uff1a\u516c\u5171\u4ed3 <a href=\"https://github.com/zhaoxinghua09-cell/uibc-core\">zhaoxinghua09-cell/uibc-core</a>\uff08\u5206\u652f release/v1.1-precheck\uff0c\u533f\u540d\u514b\u9686 06ff25c \u5168\u91cf\u6d4b\u8bd5"
+    },
+    {
+      "class": "live-other",
+      "file": "docs/parity-board.html",
+      "line": 79,
+      "text": "<script id=\"snap\" type=\"application/json\">{\"audited_at\": \"2026-12-09\", \"calibration\": {\"empty\": 0, \"stuffed\": 0, \"adversarial\": 5, \"honest\": 1, \"ceiling\": 5}, \""
+    },
+    {
+      "class": "live-other",
+      "file": "docs/platform-suite-readings.json",
+      "line": 6,
+      "text": "\"repo\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/refs-report.json",
+      "line": 447,
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T0253Z.json",
+      "line": 28,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T0743Z.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T0808Z.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T0825Z.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T1028Z.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot-20261202T1355Z.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/repro-axis-snapshot.json",
+      "line": 31,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/resilience-comparison.json",
+      "line": 1517,
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "docs/visuals/demo-flow.html",
+      "line": 106,
+      "text": "uibc-core (Apache-2.0) \u00b7 <a href=\"https://github.com/zhaoxinghua09-cell/uibc-core\" style=\"color:var(--accent)\">github.com/zhaoxinghua09-cell/uibc-core</a><br>"
+    },
+    {
+      "class": "live-other",
+      "file": "examples/link3-handover-evidence/README-VERIFY.md",
+      "line": 28,
+      "text": "https://github.com/zhaoxinghua09-cell/uibc-core.git and use"
+    },
+    {
+      "class": "live-other",
+      "file": "examples/link3-handover-evidence/README-VERIFY.md",
+      "line": 88,
+      "text": "https://github.com/zhaoxinghua09-cell/uibc-core.git and use"
+    },
+    {
+      "class": "live-other",
+      "file": "interop/CONSUMERS.json",
+      "line": 4,
+      "text": "\"project\": \"zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "tools/attest_frozen_release.py",
+      "line": 18,
+      "text": "REPO = \"zhaoxinghua09-cell/uibc-core\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/build_ietf_txt.py",
+      "line": 302,
+      "text": "URI:   https://github.com/zhaoxinghua09-cell/uibc-core"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_channel.py",
+      "line": 30,
+      "text": "URL = \"https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/anchor-001/anchor.json\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_citations.py",
+      "line": 50,
+      "text": "(\"uibc-core \u516c\u5f00\u4ed3\", \"https://github.com/zhaoxinghua09-cell/uibc-core\"),"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_outsider_entry.py",
+      "line": 34,
+      "text": "# Was \"zhaoxinghua09-cell/uibc-core\" until the repository moved. The slug is not"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_pins.py",
+      "line": 26,
+      "text": "ASSET = \"https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/release-pins-%s/uibc-core-%s.sha256\" % (VERSION, VERSION)"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_release_anchors.py",
+      "line": 36,
+      "text": "RELEASE = \"https://github.com/zhaoxinghua09-cell/uibc-core/releases/download\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_release_anchors.py",
+      "line": 42,
+      "text": "REPO = \"zhaoxinghua09-cell/uibc-core\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_release_pins.py",
+      "line": 32,
+      "text": "REPO = \"zhaoxinghua09-cell/uibc-core\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_witnesses.py",
+      "line": 117,
+      "text": "% urllib.parse.quote(\"https://github.com/zhaoxinghua09-cell/uibc-core\", safe=\"\"))"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/check_witnesses.py",
+      "line": 127,
+      "text": "and url.startswith(\"https://github.com/zhaoxinghua09-cell/uibc-core\"))"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/competitor_gate_parity.py",
+      "line": 57,
+      "text": "OURS = \"zhaoxinghua09-cell/uibc-core\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/gen-sbom.py",
+      "line": 28,
+      "text": "# \u4ed3\u5e93\u5728 2026-12 \u4ece zhaoxinghua09-cell/uibc-core \u8fc1\u5230 UIBC/uibc-core\uff1b"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/make_release_pin.py",
+      "line": 29,
+      "text": "REPO = \"zhaoxinghua09-cell/uibc-core\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/out/citations_result.json",
+      "line": 386,
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "tools/out/citations_result.json",
+      "line": 389,
+      "text": "\"final_url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\","
+    },
+    {
+      "class": "live-other",
+      "file": "tools/refs_check.py",
+      "line": 39,
+      "text": "UA = \"uibc-refs-check/1 (+https://github.com/zhaoxinghua09-cell/uibc-core)\""
+    },
+    {
+      "class": "live-other",
+      "file": "tools/repro_axis.py",
+      "line": 18,
+      "text": "(\"uibc-core(\u6211\u65b9)\", \"https://github.com/zhaoxinghua09-cell/uibc-core\", \"main\"),"
+    },
+    {
+      "class": "live-other",
+      "file": "tools/stranger_own_check.py",
+      "line": 46,
+      "text": "REPO = \"zhaoxinghua09-cell/uibc-core\""
+    }
+  ],
+  "new": "UIBC/uibc-core",
+  "occurrences": 157,
+  "old": "zhaoxinghua09-cell/uibc-core"
+}

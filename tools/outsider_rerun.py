@@ -558,6 +558,22 @@ def read_manifest(root):
     return entries, hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
+def anchor_scope_note():
+    """One sentence the page has to carry: an anchor belongs to one receipt.
+
+    Measured twice in two days: #835's `BitcoinBlockHeaderAttestation(979410)`
+    was retired by the #837 reseal, and today's receipt is back to
+    `pending_calendar`. That is not a regression, it is the mechanism: the proof
+    names the sha256 of the receipt it was taken of, so the moment a commit
+    re-seals the receipt the old proof attests bytes that are no longer
+    published. Left unwritten, a reader finds a weaker status word and concludes
+    something broke.
+    """
+    return ("**锚只属于一枚回执**：证明证的是取戳那一刻这份回执的 sha256。任何一次改动树的提交都会重封回执，"
+            "旧证明证的就是已经不存在的字节，区块锚随之作废、状态退回 `pending_calendar`。"
+            "这不是退化，是这套机制的固有代价——重封一次，退一枚。")
+
+
 def write_receipt(digest, files, results, content=None, content_files=None,
                   content_lf=None, delivery=None, files_manifest=None, distributions=None):
     receipt = {
@@ -640,6 +656,7 @@ def write_receipt(digest, files, results, content=None, content_files=None,
              "它**不**替你核对区块头，所以 `bitcoin_attested` 之后还要拿证明里算出的 merkle root "
              "去和区块浏览器上该高度的 merkle root 逐字节比一次，比中了才叫锚定。"
              "本页刻意不写死区块号：每次重封都会换一枚新证明，写死的号会跟着过期；以 `--verify` 当下印出的状态为准。"]
+    page += ["", anchor_scope_note()]
     page += ["", "**归档的来历也签了名**：`build-provenance` 作业在每次 main 推送时，用本仓库自己的 OIDC 身份，"
              "为 `dist` 下的 sdist、wheel 和你下载的那只归档各签一份构建来源证明（SLSA build provenance）。核验："
              "`gh attestation verify conformance/uibc-conformance-0.7.0.zip --repo zhaoxinghua09-cell/uibc-core`。"

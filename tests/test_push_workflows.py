@@ -196,10 +196,11 @@ def test_a_tag_that_matches_nothing_in_the_tree_still_runs_the_bare_push_ones():
     assert "CI" not in names, "CI is branches-only"
 
 
-def test_the_third_branch_prediction_is_now_in_the_record():
+def test_the_third_and_fourth_branch_predictions_are_now_in_the_record():
     doc = _record()
     preds = doc["predictions"]
-    assert len(preds) == 3
-    assert preds[-1]["head"] == "fd687b3"
+    assert len(preds) >= 4, "round 75's push is the fourth; a record that stops at three is a record of a coincidence"
+    assert preds[2]["head"] == "fd687b3"
+    assert preds[-1]["head"] == "faab88c"
     names = workflows_on_push.predict(preds[-1]["branch"], preds[-1]["changed_paths"])
     assert names == sorted(preds[-1]["measured_names"])

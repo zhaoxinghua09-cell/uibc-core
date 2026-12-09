@@ -1,5 +1,5 @@
 {
- "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text - an upper bound of 16. `predictions` evaluates branches/tags/paths for three real branch pushes and gets 6 each, equal to the runs GitHub created. `tag_probe` records the one prediction that was wrong: a tag push runs the paths-only workflow too, because GitHub does not evaluate paths for tags. What is still not recomputed: whether a run is actually created once a workflow is eligible (concurrency, quotas, disabled workflows are outside this evaluator).",
+ "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text - an upper bound of 16. `predictions` evaluates branches/tags/paths for four real branch pushes and gets 6 each, equal to the runs GitHub created. `tag_probe` records the one prediction that was wrong: a tag push runs the paths-only workflow too, because GitHub does not evaluate paths for tags. What is still not recomputed: whether a run is actually created once a workflow is eligible (concurrency, quotas, disabled workflows are outside this evaluator). Round 75 adds the fourth push and the one thing the first three could not show: that push's CI run is green (48428415614) with `test-macos` assigned a machine - so `platform-only` is a fact about the queue, not a permanent property of this pipeline.",
  "branch": "feat/verifiable-by-a-stranger-r2",
  "count_declared": 16,
  "declared": [
@@ -225,6 +225,59 @@
     "Vector package": 48404108815
    },
    "agrees": true
+  },
+  {
+   "agrees": true,
+   "base": "07a32a1",
+   "branch": "feat/verifiable-by-a-stranger-r2",
+   "changed_path_source": "git diff --name-only 07a32a1..faab88c",
+   "changed_paths": [
+    "docs/EVIDENCE-INDEX.md",
+    "docs/OUR-STANDING.md",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/OUTSIDER-FILES.txt",
+    "docs/OUTSIDER-RERUN.md",
+    "docs/QUEUE-AND-CANCELLATION.md",
+    "docs/SKIP-LEDGER.md",
+    "docs/TRACKED-FILES.txt",
+    "docs/foreign-to-product.json",
+    "docs/our-standing.json",
+    "docs/outsider-rerun-receipt.json",
+    "docs/outsider-rerun-receipt.json.ots",
+    "docs/queue-window.json",
+    "tests/fixtures/jobs/jobs-48410666734.json.gz",
+    "tests/fixtures/jobs/jobs-48410666734.provenance.json",
+    "tests/test_job_verdicts_fixtures.py",
+    "tests/test_job_verdicts_run.py",
+    "tools/job_verdicts.py"
+   ],
+   "head": "faab88c",
+   "measured_names": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "note": "the first push of this project whose CI run is green on the branch: test-macos got a machine this time (runner assigned, 10m50s, success) instead of being cancelled after 901 s. The same six workflows rounds 72-74 predicted, so the prediction now holds on a fourth push and on a payload that is not a cancelled run",
+   "predicted": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "run_ids": {
+    "CI": 48428415614,
+    "Case record schema": 48428415246,
+    "manifest-verify demo": 48428415326,
+    "Repro build": 48428415368,
+    "Vector package": 48428415115,
+    "codeql-sast": 48428415127
+   },
+   "runs_created": 6
   }
  ],
  "predictions_note": "Two real pushes. The filter evaluation in tools/workflows_on_push.py turns the 16 declared workflows into the 6 that should start on this branch: the three tag-only workflows, the main-only ones, and draft-xml (paths: drafts/**) drop out. Both predictions equal what GitHub did. The changed-path lists are stored here so the prediction can be recomputed without git history.",

@@ -2236,6 +2236,7 @@ tests/test_delegation_chain_corpus.py
 tests/test_delegator_right.py
 tests/test_delegator_right_corpus.py
 tests/test_demo_artefacts.py
+tests/test_derived_dates.py
 tests/test_diagnostics_compare.py
 tests/test_did.py
 tests/test_did_bid.py
@@ -2816,6 +2817,7 @@ tools/outsider_chain_audit.py
 tools/outsider_rerun.py
 tools/outsider_run.py
 tools/parity_d3_bracket.py
+tools/parity_dates.py
 tools/parity_evidence_lines.py
 tools/parity_realrun.py
 tools/parity_sensitivity.py

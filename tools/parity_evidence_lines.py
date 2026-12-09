@@ -86,7 +86,7 @@ def measure(cache):
         root, _sha, _size = cgp.fetch_pinned(r["repo"], r["sha"], cache)
         rows.append({"repo": r["repo"], "sha": r["sha"], "dims": r["dims"], "evidence": collect(cgp, root)})
         print("collected", r["repo"], flush=True)
-    rec = {"audited_at": snap.get("audited_at"), "per_dim": PER_DIM, "rows": rows}
+    rec = {"audited_at": snap.get("audited_at"), "snapshot_audited_at": snap.get("audited_at"), "per_dim": PER_DIM, "rows": rows}
     open(RECORD, "w", encoding="utf-8").write(json.dumps(rec, ensure_ascii=False, indent=1) + "\n")
     write_page(rec)
     return rec
@@ -125,12 +125,19 @@ def write_page(rec):
     return PAGE
 
 
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))  # run as a script or imported
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from parity_dates import date_fails  # noqa: E402
+
+
 def check():
     rec = json.load(open(RECORD, encoding="utf-8"))
     snap = json.load(open(SNAPSHOT, encoding="utf-8"))
     want = {r["repo"] for r in snap["repos"] if "error" not in r}
     got = {r["repo"] for r in rec["rows"]}
     fails = []
+    fails += date_fails('evidence-lines', rec, snap, PAGE)
     if want != got:
         fails.append("record covers %d repos, snapshot has %d" % (len(got), len(want)))
     for r in rec["rows"]:

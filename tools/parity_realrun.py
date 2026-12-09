@@ -38,7 +38,9 @@ def render(rec):
     lines = [
         "# 真装真跑：两家竞品的测试套件跑出了什么（每次重写本页）",
         "",
-        "审计日 %s。主机 %s。" % (rec["audited_at"], rec["host"]),
+        "真跑于 %s；本页对照的竞品快照为 %s，下表 7 家的固定 commit 与该快照一致，"
+        "所以那天的跑数仍对得上今天的表。主机 %s。"
+        % (rec["audited_at"], rec.get("snapshot_audited_at") or "（未记录）", rec["host"]),
         "",
         "**这不是加分项，也不是减分项。** %s" % rec["what_this_is"],
         "",
@@ -72,9 +74,16 @@ def render(rec):
     return "\n".join(lines)
 
 
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))  # run as a script or imported
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from parity_dates import date_fails  # noqa: E402
+
+
 def check():
     rec, snap = load()
     fails = []
+    fails += date_fails('realrun', rec, snap, PAGE)
     by_repo = {r["repo"]: r for r in snap["repos"] if "error" not in r}
     if not rec["records"]:
         fails.append("the record holds no real runs")

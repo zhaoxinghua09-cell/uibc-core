@@ -2501,6 +2501,7 @@ docs/upstream-package/scitt-rfc9162/v1/valid-tree9-index8/expected.json
 docs/verdict-and-seal-semantics.md
 docs/verifier-languages.json
 docs/visuals/demo-flow.html
+docs/volatile-jobs.json
 docs/zh-guide.md
 drafts/draft-zhao-uibc-evidence-chain-00.md
 drafts/draft-zhao-uibc-evidence-chain-00.xml
@@ -3582,6 +3583,7 @@ tools/interop/intoto_receipt.py
 tools/issue_challenge.py
 tools/jcs.py
 tools/job_verdicts.py
+tools/jobs_fixture_sidecar.py
 tools/lab_manifest.py
 tools/latency_per_call.py
 tools/latency_probe.py

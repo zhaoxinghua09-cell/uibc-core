@@ -1208,6 +1208,8 @@ docs/EQMS-SAMPLE.md
 docs/ERRATA.md
 docs/EVIDENCE-DASHBOARD.svg
 docs/EVIDENCE-INDEX.md
+docs/EVOLUTION.md
+docs/EVOLUTION.zh-CN.md
 docs/EXIT-CODES.md
 docs/EXPECTED-RECONCILE.md
 docs/EXTERNAL-ANCHOR.md
@@ -1999,6 +2001,7 @@ fixtures/tampered.uibc/manifest.json
 fixtures/tampered.uibc/signatures/seal.json
 fuzz/README.md
 fuzz/fuzz_jcs.py
+governance/adapters.json
 governance/adoption.json
 governance/authors.json
 governance/board-manifest.json
@@ -2006,16 +2009,22 @@ governance/claims-report.json
 governance/claims.json
 governance/conflicts.json
 governance/counterexamples.json
+governance/crossgen.json
+governance/crypto-agility.json
 governance/data-classes.json
 governance/disputes.json
 governance/drills.json
 governance/errata.json
+governance/evolution-declared.json
+governance/evolution-report.json
 governance/failure-modes.json
 governance/fairness-report.json
 governance/five-minute.json
+governance/layers.json
 governance/moats.json
 governance/perf-baseline.json
 governance/privacy-probes.json
+governance/protocol-versions.json
 governance/published-identities.json
 governance/reproductions.json
 governance/standards.json
@@ -2278,6 +2287,7 @@ tests/test_endpoint_census.py
 tests/test_errata.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
+tests/test_evolution.py
 tests/test_example_is_reproducible.py
 tests/test_exit_matrix.py
 tests/test_expected_reconcile.py
@@ -2724,6 +2734,7 @@ tools/crosscheck_competitor_inclusion_sigstore.py
 tools/crosscheck_scitt_cose_vectors.py
 tools/crosscheck_scitt_pymerkle.py
 tools/crosscheck_scitt_sigstore.py
+tools/crossgen_run.py
 tools/crosswalk_probe.py
 tools/data_policy_gate.py
 tools/decision_kernel_smt.py
@@ -2739,6 +2750,7 @@ tools/emit_receipts.py
 tools/endpoint_census.py
 tools/eqms_contract.py
 tools/eqms_sample.py
+tools/evolution_gate.py
 tools/exit_matrix.py
 tools/export_conformance.py
 tools/external_crypto_check.py
@@ -3012,6 +3024,7 @@ uibc_core/did_cn.py
 uibc_core/did_peer.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
+uibc_core/evolution.py
 uibc_core/expected_reconcile.py
 uibc_core/explain.py
 uibc_core/fairness.py

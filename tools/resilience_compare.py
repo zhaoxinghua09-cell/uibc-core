@@ -30,7 +30,6 @@ import os
 import re
 import sys
 import tarfile
-import tempfile
 import urllib.request
 import shutil
 

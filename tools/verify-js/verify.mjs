@@ -1365,7 +1365,7 @@ try {
   process.exitCode = exitFor(report.result);
 } catch (err) {
   // A missing directory is not a verdict about a package: there is no package.
-  const missing = err && (err.code === "ENOENT" || err.code === "ENOTDIR");
+  const missing = false; // target exists (checked above); ENOENT inside it is a failed check, e.g. symlink-out on macOS
   process.stdout.write(JSON.stringify({
     result: missing ? "INVALID_INPUT" : "FAIL",
     trust_level: missing ? "INVALID_INPUT" : "FAIL",

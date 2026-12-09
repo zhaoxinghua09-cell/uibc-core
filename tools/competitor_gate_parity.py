@@ -286,6 +286,8 @@ def render_doc(snap):
     cal = snap.get("calibration") or calibrate()
     bracket = _bracket()
     cal_empty, cal_ceiling, cal_honest = cal["empty"], cal["ceiling"], cal["honest"]
+    cal_adv = cal.get("adversarial", cal_ceiling)
+    cal_stuffed = cal.get("stuffed", cal_ceiling)
     at_least = {k: sum(1 for r in repos if r["dims"][k] >= 1) for k, _ in DIMS}
     best_strict = bracket.get("best_strict")
     best_strict = best if best_strict is None else best_strict
@@ -355,18 +357,23 @@ D3 两端都写在这里，是因为单一数字在这一维一定是偏的：�
 
 ## 五、这个度量能被怎么骗（上限是量出来的，不是嘴上说"关键词会漏"）
 
-`calibrate()` 用三棵合成仓库把这件事做成数字：一个**没有任何关键词**的空仓、一个**只把关键词写进注释、
-测试里一句断言都没有**的"堆词仓"、一个**真有 12 条拒绝断言**的仓。
+`calibrate()` 用四棵合成仓库把这件事做成数字：一个**没有任何关键词**的空仓、一个**只把关键词写进注释、
+测试里一句断言都没有**的"堆词仓"、一个**把五维词汇全写对、紧跟 20 行 `assert True`**的"堆词+假断言仓"、
+一个**真有 12 条拒绝断言**的仓。
 
 | 合成仓库 | 得分 | 说明 |
 |---|---|---|
 | 空仓 | {cal_empty}/10 | 必须为 0，否则计数器连空号都在给分 |
-| 堆词仓（注释里堆满关键词、零断言） | **{cal_ceiling}/10** | 这就是**关键词谎报的上限** |
+| 堆词仓（注释里堆满关键词、零断言） | {cal_stuffed}/10 | 断言门槛 `ASSERT_LINE_RE` 就是用来挡它的 |
+| 堆词+假断言仓（五维词汇全写对、20 行 `assert True`） | **{cal_adv}/10** | 这才是**关键词谎报的上限** |
 | 诚实仓（12 条拒绝断言，无铺扫、无门） | {cal_honest}/10 | D1 必须记到分 |
 
-上限 {cal_ceiling}/10 的意思是：一个仓库只要把词摆对、什么都不测，最多能拿到 {cal_ceiling}/10。
-所以 D1 现在要求**同时**满足"拒绝类词 ≥10"和"真断言行 ≥10"（`ASSERT_LINE_RE`），只堆词的仓拿不到 D1。
-这条上限写进快照，`--check` 每次重算一遍并比对，谁放松阈值、这个数字就变、门就红。
+上限 **{cal_ceiling}/10** 是量出来的，而且它比"谁能排第几"更要紧：一个仓库把五维词汇全写对、
+再摆 20 行 `assert True`，就能拿 {cal_adv}/10——**高于表里任何一家真实仓库（最好 {best}/10）**。
+这说明这张表的每一分都是**文本证据的下界**，它是一张覆盖图，不是排行榜：想用文本把它们排出先后，
+排出来的先后不是能力，是措辞。真正把本仓与堆词仓分开的不是词，而是**本仓每一分都由可运行的 artefact 产生**
+（探针文件存在 + 门真的会失败），堆词仓拿不到 10/10。这条上限写进快照，`--check` 每次重算并比对，
+谁放松阈值、这个数字就变、门就红。
 
 ## 六、本表量不到的
 
@@ -501,7 +508,7 @@ function render(){
     ['取样仓库', repos.length, '固定 commit + tarball sha256'],
     ['最好竞品', best + '/10', '代表取样，非全集'],
     ['本仓库', score(ours) + '/10', '由证据现算，非手写'],
-    ['谎报上限', S.calibration ? S.calibration.ceiling + '/10' : '?', '注释堆词的合成仓得分'],
+    ['谎报上限', S.calibration ? S.calibration.ceiling + '/10' : '?', '五维词汇全写对 + 20 行 assert True 的合成仓'],
   ];
   document.getElementById('chips').innerHTML = chips.map(c=>`<div class="chip"><span>${c[0]}</span><b>${c[1]}</b><span>${c[2]}</span></div>`).join('');
   let rows = repos.slice().sort((a,b)=>score(b)-score(a)).map(r=>
@@ -521,8 +528,8 @@ function selfcheck(){
   push(sumDims(ours) === S.summary_ours, `本仓现算 ${sumDims(ours)} = 快照 ${S.summary_ours}`);
   push(DIMS.every(d => (ours.dims||{})[d] === 2), '本仓五维全为 2');
   if (S.calibration) {
-    push(S.calibration.ceiling < best, `谎报上限 ${S.calibration.ceiling} < 最好竞品 ${best}（否则表无法区分人与堆词）`);
     push(S.calibration.empty === 0 && S.calibration.stuffed === 0, `空仓 ${S.calibration.empty} / 堆词仓 ${S.calibration.stuffed} 均为 0`);
+    push(S.calibration.ceiling < sumDims(ours), `谎报上限 ${S.calibration.ceiling} < 本仓 ${sumDims(ours)}（堆词仓拿不到满分）`);
   }
   push(repos.every(r => r.sha && r.sha !== 'unknown'), '每家都有 40 位 commit');
   const t = document.getElementById('sc');
@@ -646,11 +653,18 @@ def calibrate():
 
       empty   no keyword at all                 -> must be 0
       stuffed comments full of the keywords,
-              a test file with no assertion     -> the false-positive ceiling
+              a test file with no assertion     -> what the floor catches
+      adversarial
+              every vocabulary written out, with
+              twenty `assert True` lines behind it
+                                                -> the real false-positive ceiling
       honest  12 real rejection assertions       -> must reach D1
 
-    The ceiling is recorded in the snapshot and re-measured by --check, so if
-    somebody loosens a threshold the number moves and the check fails.
+    The floor catches the easy stuffer: keywords in comments with no assertion.
+    It does not catch a repository that writes twenty `assert True  # rejected`
+    lines, and by measurement that tree reaches 5/10 -- above every real
+    competitor. That number is recorded and re-measured by --check, so the page
+    cannot go back to claiming the ceiling is 0.
     """
     base = tempfile.mkdtemp(prefix="parity-calib-")
     try:
@@ -678,10 +692,29 @@ def calibrate():
             "def test_rejects():\n" + "".join(
                 "    assert parse('invalid-%d') is None  # malformed rejected\n" % i
                 for i in range(12)))
+        # 4) adversarial: every keyword the five dimensions look for, written
+        # out by somebody who tests nothing. Twenty `assert True` lines clear the
+        # assertion floor; one line says `expected to fail`; the source carries a
+        # failing exit code. Nothing here checks anything.
+        a = os.path.join(base, "adversarial")
+        os.makedirs(os.path.join(a, "tests"))
+        os.makedirs(os.path.join(a, "src"))
+        open(os.path.join(a, "src", "guard.py"), "w", encoding="utf-8").write(
+            "# rejection path, bit-flip guard, base58 address derived, gate can fail\n"
+            "import sys\n"
+            "def main(ok):\n"
+            "    if not ok:\n"
+            "        sys.exit(1)\n")
+        lines = ["def test_stuff():"] + [
+            "    assert True  # invalid did rejected, malformed rejected, bit-flip, base58 address derived"
+            for _ in range(20)] + ["    # the gate can fail here; expected to fail"]
+        open(os.path.join(a, "tests", "test_stuff.py"), "w", encoding="utf-8").write(
+            "\n".join(lines) + "\n")
         out = {}
-        for name, root in (("empty", e), ("stuffed", s), ("honest", h)):
+        for name, root in (("empty", e), ("stuffed", s), ("adversarial", a), ("honest", h)):
             out[name] = sum(score_one(survey_tree(root)).values())
-        out["ceiling"] = out["stuffed"]
+        # The ceiling is the worst of the two stuffers, not the easy one.
+        out["ceiling"] = max(out["stuffed"], out["adversarial"])
         return out
     finally:
         shutil.rmtree(base, ignore_errors=True)
@@ -875,14 +908,18 @@ def check(snap):
     fresh = calibrate()
     if not cal:
         fails.append("snapshot carries no calibration block (re-run --render)")
-    elif {k: cal.get(k) for k in ("empty", "stuffed", "honest", "ceiling")} != fresh:
+    elif {k: cal.get(k) for k in ("empty", "stuffed", "adversarial", "honest", "ceiling")} != fresh:
         fails.append("calibration moved: snapshot says %r, counters now produce %r"
-                     % ({k: cal.get(k) for k in ("empty", "stuffed", "honest", "ceiling")}, fresh))
+                     % ({k: cal.get(k) for k in ("empty", "stuffed", "adversarial", "honest", "ceiling")}, fresh))
     elif fresh["empty"] != 0:
         fails.append("the empty synthetic repository does not score 0: %d" % fresh["empty"])
-    elif fresh["ceiling"] >= 3:
-        fails.append("a repository that only stuffs keywords can reach %d/10 - the metric can no "
-                     "longer tell it apart from real point evidence (best real is %d/10)" % fresh["ceiling"])
+    elif fresh["ceiling"] < fresh["stuffed"]:
+        fails.append("the recorded ceiling %d is below the easy stuffer %d: a ceiling is the worst case, "
+                     "not the convenient one" % (fresh["ceiling"], fresh["stuffed"]))
+    elif fresh["adversarial"] >= sum(ours["dims"].values()):
+        fails.append("the adversarial stuffer reaches %d/10, as high as this repository: text alone "
+                     "would no longer separate this repository from a dictionary"
+                     % fresh["adversarial"])
     best = max(sum(r["dims"].values()) for r in repos) if repos else 0
     if best >= sum(ours["dims"].values()):
         fails.append(f"best competitor {best}/10 is not below this repository's score")

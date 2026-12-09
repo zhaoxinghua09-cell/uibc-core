@@ -2146,6 +2146,7 @@ tests/test_branch_policy.py
 tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
+tests/test_calibration_ceiling.py
 tests/test_candidate_scan.py
 tests/test_candidate_score.py
 tests/test_capabilities.py

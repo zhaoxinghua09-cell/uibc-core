@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "audited_at": "2026-12-09",
+  "official_cloud_required": false,
+  "note": "One row per data class. Every row must say who reads it, where it lives, whether it may leave, how it is verified, how it is logged and how long it is kept. enforced_by must name a file and a symbol that exists; tools/data_policy_gate.py checks that with the AST, so a policy row cannot cite code that was never written.",
+  "classes": {
+    "D0": {
+      "name": "public specification and public test vectors",
+      "access": "anyone, including anonymous clones and remote verifiers",
+      "storage": "the repository itself or any mirror; no access control",
+      "export": "allowed",
+      "verification": "local_or_remote_minimal",
+      "logging": "full",
+      "retention": "permanent while the specification exists; public history is not rewritten",
+      "enforced_by": [
+        ["uibc_core/privacy.py", "classify_path"]
+      ]
+    },
+    "D1": {
+      "name": "general technical run data",
+      "access": "the operator of the deployment; read-only for support with a ticket",
+      "storage": "deployment-local directory, outside the tenant evidence tree",
+      "export": "allowed",
+      "verification": "local",
+      "logging": "redacted",
+      "retention": "30 days by default; a deployment may set longer, never shorter than the incident window",
+      "enforced_by": [
+        ["uibc_core/privacy.py", "redact"]
+      ]
+    },
+    "D2": {
+      "name": "enterprise-internal data",
+      "access": "the tenant that produced it, and nobody else; support has no standing access",
+      "storage": "the tenant's own evidence directory; a shared root is allowed only if the tenant directory is the boundary",
+      "export": "approved",
+      "verification": "local",
+      "logging": "digest_only",
+      "retention": "set per contract; the default is 180 days and deletion is executed, not scheduled verbally",
+      "enforced_by": [
+        ["uibc_core/privacy.py", "EvidenceStore"]
+      ]
+    },
+    "D3": {
+      "name": "sensitive personal data or highly sensitive business data",
+      "access": "the named data controller inside the tenant; every read is attributable to a person",
+      "storage": "tenant directory only; must not be copied into test fixtures or benchmark corpora",
+      "export": "approved",
+      "verification": "local_only",
+      "logging": "digest_only",
+      "retention": "the shortest period the purpose allows; deletion is verified by re-reading the path",
+      "enforced_by": [
+        ["uibc_core/privacy.py", "classify_text"]
+      ]
+    },
+    "D4": {
+      "name": "keys, credentials and core security material",
+      "access": "the key custodian only; the process reads it, humans do not print it",
+      "storage": "key store with an offline copy; never in the repository, never in evidence",
+      "export": "forbidden",
+      "verification": "local_only",
+      "logging": "forbidden",
+      "retention": "until rotation; rotation destroys the old copy after the overlap window",
+      "enforced_by": [
+        ["uibc_core/privacy.py", "redact"]
+      ]
+    }
+  }
+}

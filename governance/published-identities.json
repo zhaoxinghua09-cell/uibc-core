@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Identifiers the operator has published on purpose: commit identities in this repository's own history, and the address of record for the project. A scanner that flags these produces noise, so they are declared here with the reason. Anything not on this list and not a reserved or documentation value is treated as a finding.",
+  "declared": [
+    {
+      "value": "zhaoxinghua06@gmail.com",
+      "kind": "email",
+      "reason": "commit identity already published in the git history of this repository"
+    },
+    {
+      "value": "zhaoxinghua07@gmail.com",
+      "kind": "email",
+      "reason": "commit identity already published in the git history of this repository"
+    },
+    {
+      "value": "zhaoxinghua09@gmail.com",
+      "kind": "email",
+      "reason": "commit identity already published in the git history of this repository"
+    },
+    {
+      "value": "zhaoxinghua09-cell@users.noreply.github.com",
+      "kind": "email",
+      "reason": "GitHub-issued noreply address used for signed commits"
+    }
+  ]
+}

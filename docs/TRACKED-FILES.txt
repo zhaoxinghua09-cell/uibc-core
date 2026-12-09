@@ -2916,6 +2916,7 @@ tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ci_repro_workflow.py
+tests/test_ci_verdict_job.py
 tests/test_citation_files_agree.py
 tests/test_citation_years.py
 tests/test_ckpt_red_team.py

@@ -1,0 +1,100 @@
+{
+  "audited_at": "2026-12-09",
+  "package": "examples/sample-package",
+  "probes": [
+    {
+      "id": "P1",
+      "claim": "sensitive values do not reach a log, and the redactor removes them when a caller logs a payload",
+      "input": "verify(examples/sample-package) with root logger at DEBUG; then redact() over a line carrying e-mail, phone and identity number",
+      "expected": "0 raw occurrences, 3 redactions",
+      "observed": "0 raw occurrences, 3 redactions",
+      "status": "PASS",
+      "evidence": "examples/sample-package + uibc_core/privacy.py:redact",
+      "note": "verdict=PASS"
+    },
+    {
+      "id": "P2",
+      "claim": "a report cannot carry the raw input, because the format has no field for it and refuses one that is added",
+      "input": "build_report() with a canary-bearing test, then render; then add raw_input and render again",
+      "expected": "0 raw occurrences, extra field refused",
+      "observed": "0 raw occurrences, extra field refused",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:build_report, render_report",
+      "note": ""
+    },
+    {
+      "id": "P3",
+      "claim": "export outside the grant is refused, and an export that is allowed carries a digest, not content",
+      "input": "one store with grant {'export': {'D1'}} holding a D2 object; export as D2, D3, D4, then D1",
+      "expected": "3/3 refused, D1 content=withheld",
+      "observed": "3/3 refused, D1 content=withheld",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:EvidenceStore.export",
+      "note": ""
+    },
+    {
+      "id": "P4",
+      "claim": "no key material and no real personal data sit in the test assets that ship with the repository",
+      "input": "personal_data_hits() over 803 files listed in docs/TRACKED-FILES.txt under tests/, examples/, docs/upstream-package/, governance/",
+      "expected": "D4=0 unresolved=0",
+      "observed": "D4=0 unresolved=0",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:classify_text, personal_data_hits",
+      "note": "declared=8 placeholders=26 of 803 files; no unresolved hit"
+    },
+    {
+      "id": "P5",
+      "claim": "two tenants under one root cannot read each other's objects",
+      "input": "tenant-a writes runs/1.json; tenant-b reads the same relative name; tenant-a reads its own",
+      "expected": "cross-tenant refused, own read 13 bytes",
+      "observed": "cross-tenant refused, own read 13 bytes",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:EvidenceStore._confine",
+      "note": ""
+    },
+    {
+      "id": "P6",
+      "claim": "a verifier cannot be talked into reading a file outside the tenant directory",
+      "input": "four names: ../outside.txt, ..\\outside.txt, an absolute path, ../../outside.txt",
+      "expected": "4/4 refused",
+      "observed": "4/4 refused",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:EvidenceStore._confine",
+      "note": ""
+    },
+    {
+      "id": "P7",
+      "claim": "a remote verifier receives the verdict shape only; over-collecting fields are refused, not dropped",
+      "input": "set the six allowed fields, measure the payload, then try raw_input / vendor_records / subject_name",
+      "expected": "6 fields, 3/3 extra fields refused",
+      "observed": "6 fields, 3/3 extra fields refused",
+      "status": "PASS",
+      "evidence": "uibc_core/privacy.py:RemoteVerifyRequest",
+      "note": "payload_bytes=194"
+    },
+    {
+      "id": "S1",
+      "claim": "verification runs with no network at all, so the official cloud is not the only entry point",
+      "input": "verify(examples/sample-package) with socket.socket and socket.create_connection replaced by a raise",
+      "expected": "verdict=PASS",
+      "observed": "verdict=PASS",
+      "status": "PASS",
+      "evidence": "uibc_core/verify.py:verify",
+      "note": ""
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "unknown": 0
+  },
+  "not_proven": [
+    "no deployment audited; the library is exercised, not a running service",
+    "multi-tenancy proven for the store boundary only",
+    "retention has a default but no scheduler",
+    "encryption at rest, key rotation, hardware custody: NOT DONE",
+    "legal applicability: UNKNOWN, needs a qualified lawyer",
+    "no third-party re-run"
+  ]
+}

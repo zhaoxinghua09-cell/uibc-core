@@ -434,6 +434,7 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - **故障分级与恢复演练**：[docs/RESILIENCE.md](docs/RESILIENCE.md) — 16 条故障分 P0–P3、覆盖 §三 点名的七个层；**未解决的 P0 有 3 条**（ORB 紧急停止未实测、证据原地覆盖、owner.key 无离线副本），因此 `C-03`/`C-04`/`C-06` 三项能力明确标 `NOT_CLAIMED`。八项演练真跑六项（5 PASS、1 INCOMPLETE），ORB 权限撤销与发布回滚记 `UNKNOWN`——§四 要求紧急停止**实测**，这里给不出，就不写。
 - **反脆弱维度的竞品对照**：[docs/RESILIENCE-COMPARISON.md](docs/RESILIENCE-COMPARISON.md) — 同一批 41 家、同一批固定 commit，按六项能点到文件的信号机械打分（安全披露文件、事故复盘文档、fail-closed 表述、拒绝性断言、故障注入、CI 多运行时）。已取得并验明身份 39 家（2 家包被上游断流截断，不计分不进分母）：安全披露 10、事故复盘 **0**、fail-closed 表述 5、拒绝性断言 13、故障注入 2、CI 多运行时 6；最高 3 of 6。本仓 6 of 6，但**这不是排名**——`R2` 在所有竞品里都是空的，说明这类文档本来就稀缺，不是谁领先谁落后。
 - **性能读数与回归门**：[docs/PERFORMANCE.md](docs/PERFORMANCE.md) — 同一台机器上对 `uibc_core.verify` 实测：100 / 1,000 / 10,000 次规模，p95 约 16–19 ms、吞吐 55–62 次/秒、10,000 次规模下重复三遍判定逐位一致、8 线程并发 0 个判定改变、20 次验证后用例目录字节变化 0。判器要求指纹逐项相同才比较，p95 超基线 2 倍或吞吐低于基线一半即判退；单次运行不下结论。`ORB`/`AITB`/`LGD-Eval`/`UIBC-Bench` **没有测**，页面上不写 0。
+- **隐私、数据主权与合规**：[docs/PRIVACY.md](docs/PRIVACY.md)（[中文页](docs/PRIVACY.zh-CN.md)） — 五级数据分类（D0–D4），每级写清谁能读、存哪、能否导出、怎么验证、怎么记日志、留多久；`tools/data_policy_gate.py` 用 AST 校验每行策略引用的代码是否真的存在，留空或与执行令矛盾即拒绝。八项探针在真实运行上取数：敏感值不进日志、报告格式没有原始输入字段、越权导出被拒、测试资产里 0 密钥 0 真实个人信息、租户互不可读、四种路径逃逸全拒、远端只收六个字段、关掉 socket 仍能本地出结论。**8 PASS / 0 FAIL / 0 UNKNOWN**。跨境合规的法律适用一律记 `UNKNOWN`，见 [docs/CROSS-BORDER-COMPLIANCE.md](docs/CROSS-BORDER-COMPLIANCE.md)：技术功能不能替代法律审查。
 
 ## Golden Fixtures
 

@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **141** 个，分布在 **87** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **59** 个。
+- 跳过点 **142** 个，分布在 **87** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **60** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -93,7 +93,8 @@
 | `tests/test_ci_gate_commands.py` | 129 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_verdict_job.py` | 38 | test | this archive is an sdist and does not carry .github/, so the workflow cannot be read here - the check runs in a git clone |
-| `tests/test_ci_verdict_job.py` | 152 | test | no make binary on this machine, so GNU make's flattening cannot be measured here |
+| `tests/test_ci_verdict_job.py` | 137 | test | this archive carries no docs/, so the declaration table is not here - the check runs in a git clone, not in an sdist |
+| `tests/test_ci_verdict_job.py` | 168 | test | no make binary on this machine, so GNU make's flattening cannot be measured here |
 | `tests/test_claims_against_receipts.py` | 17 | test | an sdist carries no docs/claims-register.md |
 | `tests/test_claims_against_receipts.py` | 52 | test | an sdist carries no docs/ receipts |
 | `tests/test_competitor_defects.py` | 106 | test | this archive carries no .github/workflows; the CI step is checked where the workflow lives, in the repository |

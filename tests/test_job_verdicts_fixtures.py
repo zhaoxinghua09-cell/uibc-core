@@ -53,6 +53,9 @@ EXPECTED = {
     # the run on the tree that carries the with:/uses: fingerprinting itself - the one
     # payload whose green conclusion was produced by the check it now backs
     "48308871572": ("7ebb01c", 23, 20, 3, 0, 0),
+    # round 68's second push, and round 69's starting tree: the run that first executed
+    # the with:/uses: fingerprints inside CI on a tree that already carried them
+    "48315608145": ("d564741", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -227,8 +230,8 @@ def test_the_body_of_every_step_still_hashes_to_what_the_fixture_saw():
     """
     recorded = _digests_file()
     now = jobs_fixture_sidecar.workflow_steps()
-    assert recorded["schema"] == "uibc-ci-steps/2", (
-        "this digest file predates the with:/uses fields")
+    assert recorded["schema"] == "uibc-ci-steps/3", (
+        "this digest file predates the with:/uses/matrix fields")
     for job, rows in sorted(now.items()):
         assert job in recorded["jobs"], (
             "the workflow has job %r, which no digest was ever taken for - the fixtures "
@@ -243,6 +246,48 @@ def test_the_body_of_every_step_still_hashes_to_what_the_fixture_saw():
                     % (i + 1, job, field, w[field], g[field]))
         assert len(want) == len(rows), ("job %s has %d step(s) now and %d when the payload "
                                         "was taken in" % (job, len(rows), len(want)))
+
+
+def test_the_matrix_values_are_fingerprinted_and_still_the_same():
+    """Round 69. `python-version: ${{ matrix.python-version }}` is an expression: its
+    with_digest can be identical while the list it expands to changes, because the list lives
+    under `strategy.matrix`, not in the step. Dropping "3.13" from the list would shrink what
+    CI proves from four interpreters to three, with every step digest unchanged.
+
+    So the matrix block gets its own normalised fingerprint (strip, drop comments and blank
+    lines, sort lines, sha256[:8]), and this test compares it job by job - including the jobs
+    that have no matrix, where both sides must say None.
+    """
+    recorded = _digests_file()
+    now = jobs_fixture_sidecar.matrices()
+    assert recorded["matrices"] == now, (
+        "the matrix a job expands to changed: %r -> %r\n"
+        "  this is what the job actually runs; the step digests cannot see it"
+        % (recorded["matrices"], now))
+    assert any(now.values()), "no job has a matrix, yet two did when the payload was taken"
+
+
+def test_every_action_is_pinned_by_a_full_sha():
+    """Round 68 could *compare* `uses_sha` but never *refuse* a moving reference: `uses: x@v4`
+    stores the string "v4", and as long as nobody rewrites that line it stays green forever.
+
+    A tag is not a pin. This is the one place the tree is checked for that: every action step
+    in `ci.yml` must name 40 hex characters. The repository is 37 of 37 today, so this test
+    exists to keep it that way rather than to fix anything - and when it goes red it names
+    the job and the step that carry the moving reference.
+    """
+    path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+    if not os.path.exists(path):
+        pytest.skip("this archive is an sdist and carries no .github/, so the refs cannot be "
+                    "read here - the pin check runs in a git clone")
+    moving = []
+    for job, rows in sorted(jobs_fixture_sidecar.workflow_steps(path).items()):
+        for row in rows:
+            if row["uses"] and not re.fullmatch(r"[0-9a-f]{40}", row["uses_sha"]):
+                moving.append((job, row["step"] or "(%s)" % row["uses"], row["uses_sha"]))
+    assert not moving, (
+        "these action steps name something that is not a 40-hex sha, so the action can change "
+        "under a green run: %r" % (moving,))
 
 
 def test_the_digest_file_was_derived_from_this_workflow():

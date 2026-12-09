@@ -905,6 +905,10 @@
       }
     ]
   },
-  "note": "What each named step of .github/workflows/ci.yml is and does: the run: body it executes, the action it calls with its 40-hex sha, and the `with:` parameters that action receives. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command, action or parameters did turns red.",
-  "schema": "uibc-ci-steps/2"
+  "matrices": {
+    "test": "46e6490b",
+    "trust-chain": "46e6490b"
+  },
+  "note": "What each named step of .github/workflows/ci.yml is and does: the run: body it executes, the action it calls with its 40-hex sha, and the `with:` parameters that action receives, plus the values the matrix expands to. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command, action or parameters did turns red.",
+  "schema": "uibc-ci-steps/3"
 }

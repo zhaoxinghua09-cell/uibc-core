@@ -145,6 +145,57 @@ def _with_body(text):
     return "\n".join(sorted(pairs)) if pairs else None
 
 
+def _matrix_body(path):
+    """{job definition: the `matrix:` block, as normalised lines} - None when it has none.
+
+    Round 69: the `with_digest` of a step can say `python-version: ${{ matrix.python-version }}`
+    and stay identical while the list it reads changes. The expression is what the workflow
+    writes; the list is what the job actually runs. So the list gets its own fingerprint.
+    """
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    jobs = {}
+    cur, block = None, []
+    for line in lines:
+        m = re.match(r"^  ([A-Za-z0-9_\-]+):\s*$", line)
+        if m:
+            if cur:
+                jobs[cur] = block
+            cur, block = m.group(1), []
+            continue
+        if cur is not None:
+            block.append(line)
+    if cur:
+        jobs[cur] = block
+    out = {}
+    for job, text in jobs.items():
+        at = [i for i, line in enumerate(text) if re.match(r"^      matrix:\s*$", line)]
+        if not at:
+            continue
+        body, indent = [], None
+        for line in text[at[0] + 1:]:
+            if not line.strip() or line.strip().startswith("#"):
+                continue
+            this = len(line) - len(line.lstrip())
+            if indent is None:
+                if this < 8:
+                    break
+                indent = this
+            if this < indent:
+                break
+            body.append(line.strip())
+        out[job] = "\n".join(sorted(body)) if body else None
+    return out
+
+
+def matrices(path=CI):
+    """{job definition: sha256[:8] of its normalised matrix block, or None}."""
+    if not os.path.exists(path):
+        raise SystemExit("no workflow at %s - this runs in a git clone, not in an sdist" % path)
+    return {job: (step_digest(body) if body else None)
+            for job, body in sorted(_matrix_body(path).items())}
+
+
 def workflow_steps(path=CI):
     """{job definition: [row]} where a row says what that step is and what it does.
 
@@ -187,13 +238,15 @@ def workflow_steps(path=CI):
 
 def digests():
     return {
-        "schema": "uibc-ci-steps/2",
+        "schema": "uibc-ci-steps/3",
         "note": "What each named step of .github/workflows/ci.yml is and does: the run: body "
                 "it executes, the action it calls with its 40-hex sha, and the `with:` "
-                "parameters that action receives. Written when a jobs payload was taken in; "
+                "parameters that action receives, plus the values the matrix expands to. "
+                "Written when a jobs payload was taken in; "
                 "compared with the workflow as it is now, so a step whose name did not change "
                 "but whose command, action or parameters did turns red.",
         "jobs": {job: steps for job, steps in sorted(workflow_steps().items())},
+        "matrices": matrices(),
     }
 
 

@@ -109,7 +109,7 @@ python tools/latency_probe.py
 ## 六、五分钟自证（陌生人视角）
 
 ```bash
-git clone --depth 1 --branch main https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 --branch main https://github.com/UIBC/uibc-core.git
 cd uibc-core && python tools/external_node_check.py
 ```
 

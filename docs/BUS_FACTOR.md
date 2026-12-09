@@ -32,7 +32,7 @@
 
 ```powershell
 # 1) 拉起环境
-git clone https://github.com/zhaoxinghua09-cell/uibc-core && cd uibc-core
+git clone https://github.com/UIBC/uibc-core && cd uibc-core
 python -m pip install -e ".[verify]" pytest
 # pytest 必须单独装：13 个测试模块在 import 时就 import pytest，
 # 只装 .[verify] 会看到 "ImportError: No module named 'pytest'"（13 errors + 2 failures），

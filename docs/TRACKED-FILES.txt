@@ -1468,6 +1468,7 @@ docs/gateway-conformance-0174.json
 docs/gateway-conformance-0174.md
 docs/governance.md
 docs/independent-grade.json
+docs/live-pointer-audit.json
 docs/mutant-corpus.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots
@@ -2353,6 +2354,7 @@ tests/test_landscape_recheck.py
 tests/test_langchain_live.py
 tests/test_ledger_check.py
 tests/test_lgd_eval_provenance.py
+tests/test_live_pointer_audit.py
 tests/test_live_repository_identity.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py
@@ -2792,6 +2794,7 @@ tools/latency_probe.py
 tools/ledger_check.py
 tools/lens_review.py
 tools/lgd_eval.py
+tools/live_pointer_audit.py
 tools/make_bid_fixture.py
 tools/make_release_bundle.py
 tools/make_release_pin.py

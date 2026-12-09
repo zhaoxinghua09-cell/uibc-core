@@ -19,7 +19,7 @@ those apart, and does not pretend to.
 ## Usage
 
 ```yaml
-- uses: zhaoxinghua09-cell/uibc-core/.github/actions/manifest-verify@main
+- uses: UIBC/uibc-core/.github/actions/manifest-verify@main
   with:
     manifest: VERIFICATION/manifest.sha256   # JSON {"files":[{path,sha256}]} or GNU sha256sum text
     root: .

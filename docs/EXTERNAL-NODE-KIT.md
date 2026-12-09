@@ -15,7 +15,7 @@
 ## 2. 三条命令（约 3 分钟，不含下载）
 
 ```bash
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core
 python tools/external_node_check.py --out external_node_result.json
 ```

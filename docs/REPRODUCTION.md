@@ -7,7 +7,7 @@ The claim this document supports is narrow: **a third party can get from one pub
 Machine: a Linux cloud host that is not the machine the change was authored on (authoring host: Windows). Date: 2026-11-24. **Commit under test: `8a41372`** — every count below is a property of that commit, and a later `main` will not match them. No GitHub token, no AtomGit account, no private network path.
 
 ```
-curl -sSL -o main.tar.gz https://codeload.github.com/zhaoxinghua09-cell/uibc-core/tar.gz/refs/heads/main
+curl -sSL -o main.tar.gz https://codeload.github.com/UIBC/uibc-core/tar.gz/refs/heads/main
 tar xzf main.tar.gz -C tree --strip-components=1     # at 8a41372: 2,568,257 bytes, 1,865 files
 python3 -m venv venv                                  # Python 3.12.11
 ./venv/bin/pip install -e 'tree[verify]'

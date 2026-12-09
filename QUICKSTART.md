@@ -7,7 +7,7 @@ Prerequisites: Python ≥ 3.10. No account, no network, no Docker.
 ## 0. Get the code
 
 ```bash
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone https://github.com/UIBC/uibc-core.git
 cd uibc-core
 ```
 
@@ -84,7 +84,7 @@ A package whose seal cannot be checked (no key, no pin) reports **INCONCLUSIVE**
 ## 0. 获取代码
 
 ```bash
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone https://github.com/UIBC/uibc-core.git
 cd uibc-core
 ```
 

@@ -23,7 +23,7 @@ body:
     attributes:
       label: "The command you ran"
       description: "Paste it exactly, including any flags or branch name."
-      placeholder: "git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git; cd uibc-core; python tools/external_node_check.py"
+      placeholder: "git clone --depth 1 https://github.com/UIBC/uibc-core.git; cd uibc-core; python tools/external_node_check.py"
     validations:
       required: true
 

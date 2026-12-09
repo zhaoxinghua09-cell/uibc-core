@@ -14,7 +14,7 @@ Python 3.10 is the declared floor (`requires-python = ">=3.10"`). Nothing above 
 ## Path A — no install (recommended for a first look)
 
 ```bash
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone https://github.com/UIBC/uibc-core.git
 cd uibc-core
 export PYTHONPATH="$PWD"
 python -m uibc_core.cli demo
@@ -78,7 +78,7 @@ Linux / macOS | ≥ 3.10 | 预期可用，**本次未实测** |
 ## 路径 A — 不安装（首次试用推荐）
 
 ```powershell
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone https://github.com/UIBC/uibc-core.git
 cd uibc-core
 $env:PYTHONPATH = (Get-Location)
 python -m uibc_core.cli demo

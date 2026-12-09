@@ -78,7 +78,7 @@ of the corpus, so the guard can be checked before the numbers are:
 ## Reproducing this page
 
 ```
-git clone https://github.com/zhaoxinghua09-cell/uibc-core.git && cd uibc-core
+git clone https://github.com/UIBC/uibc-core.git && cd uibc-core
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e .
 python tools/reproduce_gate.py --self-test

@@ -44,7 +44,7 @@
 
 ```bash
 # 1. 取代码（公开仓库，只读）
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core
 
 # 2. 跑一条命令（约 30 秒）
@@ -113,7 +113,7 @@ Three minutes of your time changes 2 into 3. We will publish your result as-is, 
 ### Three steps
 
 ```bash
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core
 
 python3 tools/external_node_check.py --out external_node_result.json     # ~30s

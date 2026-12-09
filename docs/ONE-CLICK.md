@@ -29,7 +29,7 @@ installed locally.
 ## Option C: the command, for completeness
 
 ```
-git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core.git
+git clone --depth 1 https://github.com/UIBC/uibc-core.git
 cd uibc-core
 python3 tools/external_node_check.py --out external_node_result.json
 ```

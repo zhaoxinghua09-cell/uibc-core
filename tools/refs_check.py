@@ -131,6 +131,22 @@ def moved(entry):
     return entry["status"] in (301, 302) and not entry.get("error")
 
 
+def unmeasured(entry):
+    """Nothing was decided about this row: the host answered 5xx, or never
+    answered, and the API fallback did not settle it either.
+
+    A 503 is not a dead link and not a live one. Counting it as either would be
+    a decision nobody made, so it gets its own bucket and its own sentence."""
+    status = entry.get("status")
+    return not alive(entry) and not moved(entry) and (
+        status in (0, None) or (isinstance(status, int) and status >= 500))
+
+
+def dead(entry):
+    """Absent: the server answered and the answer was no (404, 410, 403...)."""
+    return not alive(entry) and not moved(entry) and not unmeasured(entry)
+
+
 def followed_url(entry):
     """When a citation 301s, the Location header names the new repository. Probe
     it at the same sha and record the result — a rename is only harmless if the
@@ -196,8 +212,10 @@ def run(cache_token=None):
             "alive": sum(1 for r in rows if alive(r)),
             "moved": sum(1 for r in rows if moved(r)),
             "moved_verified": sum(1 for r in rows if moved(r) and alive(r.get("followed") or {})),
-            "dead": sum(1 for r in rows if not alive(r) and not moved(r)),
+            "dead": sum(1 for r in rows if dead(r)),
             "dead_after_move": sum(1 for r in rows if moved(r) and not alive(r.get("followed") or {})),
+            "unmeasured": sum(1 for r in rows if unmeasured(r)),
+            "unmeasured_repos": sorted({r["repo"] for r in rows if unmeasured(r)}),
             "verified_via_api": sum(1 for r in rows if r.get("via") == "api-commit"),
         },
     }
@@ -206,17 +224,25 @@ def run(cache_token=None):
     with open(PAGE, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render_page(report))
     print("written", REPORT, PAGE)
-    return 0 if report["summary"]["dead"] == 0 and report["summary"].get("dead_after_move", 0) == 0 else 1
+    s = report["summary"]
+    if s.get("unmeasured"):
+        print("REFS INCOMPLETE: %d citation(s) were not judged (5xx/no answer): %s "
+              "-- they are named on the page and counted as neither alive nor dead."
+              % (s["unmeasured"], ", ".join(s.get("unmeasured_repos") or [])))
+    return 0 if (s["dead"] == 0 and s.get("dead_after_move", 0) == 0
+                 and not s.get("unmeasured")) else 1
 
 
 def render_page(report):
     s = report["summary"]
     lines = ["# 引用可达性实测（每次 `--run` 重写本页）", "",
-             "审计日 %s，实测于 %s。**%d 条引用：%d 条 200；%d 条被重定向（仓已改名/迁移），其中 %d 条按同一 sha 在新名下复核仍为 200；0 条死。**" % (
+             "审计日 %s，实测于 %s。**%d 条引用：%d 条 200；%d 条被重定向（仓已改名/迁移），其中 %d 条按同一 sha 在新名下复核仍为 200；%d 条死；%d 条这次没判定（5xx/无应答）。**" % (
                  report["audited_at"], report["checked_at"], s["citations"], s["alive"], s.get("moved", 0),
-                 s.get("moved_verified", 0)),
+                 s.get("moved_verified", 0), s.get("dead", 0), s.get("unmeasured", 0)),
+             "四个数加起来等于引用总数；哪一个没加起来，说明这一页漏了一行。**没判定不等于可用**：5xx 是对方此刻答不上来，既不能记成 200，也不能记成死。",
              "本表逐条打的是 `github.com/<repo>/tree/<sha>`：sha 固定只保证内容不变，不保证这条链接今天还能打开。被 301 的条目**不算死，也不算完成**——必须到 `Location` 给出的新名下、用同一个 sha 再打一次，拿 200 才算这条引用仍然可点。",
              ("其中 %d 条在本机网络里页面打不开（约 20 s 被切断），改用 REST API 的 commit 对象复核：sha 命中才算过，并在表里标 `200 (api)` —— 这证明固定提交存在且公开，不证明页面在你那边能打开。" % s.get("verified_via_api", 0)) if s.get("verified_via_api") else "",
+             ("这次没判定的仓库：%s —— 重跑 `--run` 再看；连续两次 5xx 就不是网络抖动，要当一回事。" % "、".join("`%s`" % r for r in s.get("unmeasured_repos") or [])) if s.get("unmeasured") else "",
              "",
              "| 状态 | 耗时 ms | 仓库 | 引用 | 落点 | 新名下同 sha |", "|---|---|---|---|---|---|"]
     for r in report["entries"]:
@@ -243,9 +269,27 @@ def check():
         fails.append("citations in the snapshot but not in the report: %s" % sorted(want - got)[:3])
     if got - want:
         fails.append("report cites things the snapshot does not hold: %s" % sorted(got - want)[:3])
-    dead = [r for r in report["entries"] if not alive(r) and not moved(r)]
-    if dead:
-        fails.append("%d dead citation(s): %s" % (len(dead), [(r["repo"], r["status"]) for r in dead[:3]]))
+    dead_rows = [r for r in report["entries"] if dead(r)]
+    if dead_rows:
+        fails.append("%d dead citation(s): %s" % (len(dead_rows), [(r["repo"], r["status"]) for r in dead_rows[:3]]))
+    # Every row must land in exactly one bucket. A summary whose numbers do not
+    # add up is a page that dropped a row, which is how a 503 once disappeared.
+    s = report.get("summary") or {}
+    parts = sum(s.get(k, 0) for k in ("alive", "moved", "dead", "unmeasured"))
+    if parts != s.get("citations"):
+        fails.append("the summary does not account for every citation: %d of %d "
+                     "(alive %d + moved %d + dead %d + unmeasured %d)"
+                     % (parts, s.get("citations"), s.get("alive", 0), s.get("moved", 0),
+                        s.get("dead", 0), s.get("unmeasured", 0)))
+    if os.path.exists(PAGE):
+        page = open(PAGE, encoding="utf-8").read()
+        for name in s.get("unmeasured_repos") or []:
+            if name not in page:
+                fails.append("an unmeasured citation is not named on the page: %s" % name)
+    if s.get("unmeasured"):
+        fails.append("%d citation(s) were not judged (5xx/no answer): %s -- re-run when the host answers; "
+                     "a partial measurement is not a clean one"
+                     % (s["unmeasured"], ", ".join(s.get("unmeasured_repos") or [])))
     moved_rows = [r for r in report["entries"] if moved(r)]
     for r in moved_rows:
         print("WARN moved: %s -> %s" % (r["url"], r.get("final_url")))
@@ -268,8 +312,8 @@ def check():
     if fails:
         print("\nREFS FAIL (%d problem(s))" % len(fails))
         return 1
-    print("REFS OK: %d citations re-checked against the snapshot, 0 dead, %d moved (%d verified live at the new name)"
-          % (len(got), len(moved_rows),
+    print("REFS OK: %d citations re-checked against the snapshot, %d dead, %d unmeasured, %d moved (%d verified live at the new name)"
+          % (len(got), s.get("dead", 0), s.get("unmeasured", 0), len(moved_rows),
              sum(1 for r in moved_rows if alive(r.get("followed") or {}))))
     return 0
 

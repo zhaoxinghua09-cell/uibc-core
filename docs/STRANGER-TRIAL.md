@@ -13,7 +13,7 @@ matters.
 ## Route 1: clone and run the audit
 
 ```
-$ git clone --depth 1 https://github.com/zhaoxinghua09-cell/uibc-core
+$ git clone --depth 1 https://github.com/UIBC/uibc-core
 real  0m2.3s          # 6.4 MB, 626 files without .git
 
 $ python3 tools/outsider_audit.py

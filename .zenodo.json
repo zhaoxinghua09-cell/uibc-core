@@ -28,12 +28,12 @@
   "related_identifiers": [
     {
       "relation": "isSupplementTo",
-      "identifier": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "identifier": "https://github.com/UIBC/uibc-core",
       "resource_type": "software"
     },
     {
       "relation": "isDocumentedBy",
-      "identifier": "https://github.com/zhaoxinghua09-cell/uibc-core/blob/main/docs/api-scope.md",
+      "identifier": "https://github.com/UIBC/uibc-core/blob/main/docs/api-scope.md",
       "resource_type": "publication-technicalnote"
     }
   ],

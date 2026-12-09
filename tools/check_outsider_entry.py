@@ -30,7 +30,11 @@ import sys
 import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO_SLUG = "zhaoxinghua09-cell/uibc-core"
+REPO_SLUG = "UIBC/uibc-core"
+# Was "zhaoxinghua09-cell/uibc-core" until the repository moved. The slug is not
+# cosmetic here: this checker asserts that the URL the documents print answers and
+# serves the pinned bytes, so it has to name the repository the reader will reach.
+# Verified by --probe on 2026-12-09 against the same pinned digest.
 def _declared_version():
     """The version this repository ships, so this checker cannot verify an old asset."""
     import io as _io

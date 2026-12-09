@@ -1,7 +1,7 @@
 {
   "schema": "uibc-core/ownership/1",
   "system": "uibc-core",
-  "namespace": "zhaoxinghua09-cell/uibc-core",
+  "namespace": "UIBC/uibc-core",
   "claimed_by": {
     "github_account": "zhaoxinghua09-cell",
     "role": "repository maintainer and the author of the mapped implementation"

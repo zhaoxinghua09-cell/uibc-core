@@ -16,9 +16,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/zhaoxinghua09-cell/uibc-core"
-Repository = "https://github.com/zhaoxinghua09-cell/uibc-core"
-Issues = "https://github.com/zhaoxinghua09-cell/uibc-core/issues"
+Homepage = "https://github.com/UIBC/uibc-core"
+Repository = "https://github.com/UIBC/uibc-core"
+Issues = "https://github.com/UIBC/uibc-core/issues"
 
 [project.scripts]
 uibc = "uibc_core.cli:main"

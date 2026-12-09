@@ -3,7 +3,7 @@
 
 ## Verify it yourself
 - pip install uibc-core
-- git clone https://github.com/zhaoxinghua09-cell/uibc-core && python tools/external_node_check.py
+- git clone https://github.com/UIBC/uibc-core && python tools/external_node_check.py
 
 ## Related
 - Open review bench: https://github.com/SynomosAI/open-review-bench (one claim in, one scoped verdict out; records in REPORTS.md)

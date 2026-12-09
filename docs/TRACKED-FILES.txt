@@ -2340,6 +2340,7 @@ tests/test_landscape_recheck.py
 tests/test_langchain_live.py
 tests/test_ledger_check.py
 tests/test_lgd_eval_provenance.py
+tests/test_live_repository_identity.py
 tests/test_manifest_expect_reconcile.py
 tests/test_manifest_expectation_reconcile.py
 tests/test_manifest_path_prefix_reconcile.py

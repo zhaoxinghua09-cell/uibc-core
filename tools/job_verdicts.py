@@ -193,17 +193,33 @@ def main() -> int:
                     help="a file holding `toJSON(needs)`: {job: {result: ...}}")
     ap.add_argument("--expect-skip", action="append", default=[], metavar="JOB",
                     help="a job whose skip is by design (PR-only, dispatch-only, schedule-only)")
+    ap.add_argument("--declare-from", metavar="FILE",
+                    help="a declarations file (docs/volatile-jobs.json): every job listed there "
+                         "is treated as an expected skip. A table that lives in the repository can "
+                         "be reviewed and dated; three flags in a Makefile recipe cannot.")
     ap.add_argument("--ignore", action="append", default=[], metavar="JOB",
                     help="a job that must not be counted: the judge itself, when the dump "
                          "contains it (a red run otherwise reports red N+1 - its own verdict job)")
     ap.add_argument("--json", action="store_true", help="print the verdict document instead of the lines")
     args = ap.parse_args()
+    expected = list(args.expect_skip)
+    declared_from = None
+    if args.declare_from:
+        table = json.loads(Path(args.declare_from).read_text(encoding="utf-8"))
+        names = [row["job"] for row in table.get("jobs", [])]
+        for row in table.get("jobs", []):
+            if not row.get("why"):
+                print("usage: every declared skip needs a `why` in %s" % args.declare_from,
+                      file=sys.stderr)
+                return 2
+        expected += names
+        declared_from = str(args.declare_from)
     if bool(args.path) == bool(args.from_needs):
         print("usage: job_verdicts.py <jobs.json> | --from-needs <needs.json>", file=sys.stderr)
         return 2
     if args.from_needs:
         raw_needs = json.loads(Path(args.from_needs).read_text(encoding="utf-8"))
-        doc = verdicts(_drop(from_needs(raw_needs), args.ignore), args.expect_skip)
+        doc = verdicts(_drop(from_needs(raw_needs), args.ignore), expected)
         doc["view"] = "needs"
         doc["ignored"] = sorted(args.ignore)
         doc["view_note"] = ("seen from inside the workflow: no runner name and no step name are "
@@ -213,7 +229,7 @@ def main() -> int:
         raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
         jobs = _jobs(raw)
         judge = [j for j in jobs if j.get("name") == "verdict"]
-        doc = verdicts(_drop(jobs, args.ignore), args.expect_skip)
+        doc = verdicts(_drop(jobs, args.ignore), expected)
         doc["view"] = "api"
         doc["ignored"] = sorted(args.ignore)
         # Round 64: the count must not be able to include the tool that wrote it. Say so
@@ -226,6 +242,9 @@ def main() -> int:
                   "      Counting it makes the tool's own verdict part of the evidence; pass\n"
                   "      --ignore verdict when the question is about the code."
                   % (judge[0].get("conclusion") or "pending"), file=sys.stderr)
+    if declared_from:
+        doc["declared_from"] = declared_from
+        doc["declared_jobs"] = sorted(set(expected))
     print(json.dumps(doc, indent=2, sort_keys=True) if args.json else render(doc))
     return doc["code"]
 

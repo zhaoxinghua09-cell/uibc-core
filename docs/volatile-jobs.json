@@ -1,0 +1,24 @@
+{
+  "schema": "uibc-volatile-jobs/1",
+  "note": "Jobs that are skipped by design. `job_verdicts.py --declare-from` reads this file and treats every job here as an expected skip; `make ci-verdicts` passes it, so the recipe carries no hand-written flags. A skip is not a pass: it is counted in its own column and the head line says how many.",
+  "jobs": [
+    {
+      "job": "reseal-gate",
+      "why": "runs only when a pull request touches the tree - a push that changes nothing has nothing to re-seal",
+      "evidence": [48198944036, 48209932105, 48214753000, 48252295247],
+      "declared_by": "round 62, restated here in round 66"
+    },
+    {
+      "job": "pin-recompute",
+      "why": "workflow_dispatch only: it rebuilds ten published pins, which is minutes of work and is asked for on purpose",
+      "evidence": [48198944036, 48209932105, 48214753000, 48252295247],
+      "declared_by": "round 56, restated here in round 66"
+    },
+    {
+      "job": "chase-nightly",
+      "why": "schedule only: it runs the whole generator pipeline at night, not on every push",
+      "evidence": [48198944036, 48209932105, 48214753000, 48252295247],
+      "declared_by": "round 58, restated here in round 66"
+    }
+  ]
+}

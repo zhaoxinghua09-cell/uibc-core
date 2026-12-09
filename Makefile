@@ -219,7 +219,7 @@ reseal-dry:
 # to keep. People read the lines; the pipeline reads verdicts.rc.
 ci-verdicts:
 	@$(PYTHON) tools/job_verdicts.py --from-needs needs.json \
-		--expect-skip reseal-gate --expect-skip pin-recompute --expect-skip chase-nightly \
+		--declare-from docs/volatile-jobs.json \
 		> verdicts.txt 2>&1; rc=$$?; echo $$rc > verdicts.rc; cat verdicts.txt; \
 		echo "VERDICT-EXIT $$rc (0 green, 3 cannot judge, 1 red; make exits 0 by design, see above)"
 

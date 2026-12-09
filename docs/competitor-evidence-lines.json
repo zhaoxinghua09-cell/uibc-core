@@ -15,14 +15,14 @@
    "evidence": {
     "D1": [
      {
-      "file": "src/test/java/com/webank/weid/full/auth/TestAddIssuerIntoIssuerType.java",
-      "line": 286,
-      "text": "* case: invalid issuer."
+      "file": "src/test/java/com/webank/weid/full/credentialpojo/TestCreateCredentialPojo.java",
+      "line": 595,
+      "text": "* case： issuer is invalid."
      },
      {
-      "file": "src/test/java/com/webank/weid/full/auth/TestQueryAuthorityIssuerInfo.java",
-      "line": 100,
-      "text": "* case: WeIdentity DID is invalid."
+      "file": "src/test/java/com/webank/weid/full/credentialpojo/TestCreateSelectiveCredential.java",
+      "line": 467,
+      "text": "* case：credentialPojo.issuer is a invalid issuer."
      },
      {
       "file": "src/test/java/com/webank/weid/full/auth/TestRegisterAuthorityIssuer.java",
@@ -32,7 +32,24 @@
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "src/test/java/com/webank/weid/full/credentialpojo/TestCreateCredentialPojo.java",
+      "line": 179,
+      "text": "// SD credential should fail."
+     },
+     {
+      "file": "src/test/java/com/webank/weid/full/evidence/TestCreateEvidence.java",
+      "line": 66,
+      "text": "// Direct call of add - should fail"
+     },
+     {
+      "file": "src/test/java/com/webank/weid/full/evidence/TestCreateEvidence.java",
+      "line": 109,
+      "text": "// Here it should fail, since: signer's sig ! from privatekey, and issuer != signer"
+     }
+    ]
    }
   },
   {
@@ -49,7 +66,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -66,7 +84,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -82,28 +101,23 @@
    "evidence": {
     "D1": [
      {
-      "file": "packages/codecs/test/binary.test.ts",
-      "line": 22,
-      "text": "test('throws on invalid encoding', () => {"
+      "file": "packages/dids/test/jws-verification-behavior.test.ts",
+      "line": 172,
+      "text": "await expect(did.verifyJWS(jwsV0)).rejects.toThrow("
      },
      {
-      "file": "packages/did-session/test/lib.test.ts",
-      "line": 225,
-      "text": "await expect(DIDSession.get(account, authMethod, {})).rejects.toThrow(/Required:/)"
+      "file": "packages/dids/test/jws-verification-behavior.test.ts",
+      "line": 207,
+      "text": "await expect(did.verifyJWS(jwsV0, { atTime: afterRotation })).rejects.toThrow("
      },
      {
-      "file": "packages/did-session/test/lib.test.ts",
-      "line": 226,
-      "text": "await expect(DIDSession.get(account, authMethod, { resources: [] })).rejects.toThrow("
+      "file": "packages/dids/test/jws-verification-behavior.test.ts",
+      "line": 238,
+      "text": ").rejects.toThrow(/invalid_jws: signature authored with a revoked DID version/)"
      }
     ],
     "D2": [],
     "D3": [
-     {
-      "file": "packages/did-session/test/lib.test.ts",
-      "line": 450,
-      "text": "const address = toString(ed25519.getPublicKey(walletKey.subarray(0, 32)), 'base58btc')"
-     },
      {
       "file": "packages/dids/test/jws-verification-behavior.test.ts",
       "line": 15,
@@ -113,9 +127,15 @@
       "file": "packages/dids/test/jws-verification-behavior.test.ts",
       "line": 21,
       "text": "publicKeyBase58: 'HZCZPM7PzCGow5WxopEKeQaKNGQgsZH2d9baiK3FpCYf',"
+     },
+     {
+      "file": "packages/dids/test/jws-verification-behavior.test.ts",
+      "line": 29,
+      "text": "publicKeyBase58: '2BS946XE3ZGDEsFSq5G3ndodLnAz2TZu1SN1FUw8EwZUC',"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -149,22 +169,27 @@
     "D2": [],
     "D3": [
      {
-      "file": "src/__tests__/didkey.test.ts",
-      "line": 9,
-      "text": "publicKeyBase58: 'A12q688RGRdqshXhL9TW8QXQaX9H82ejU9DnqztLaAgy',"
-     },
-     {
-      "file": "src/__tests__/didkey.test.ts",
-      "line": 37,
-      "text": "publicKeyBase58: '4zvwRjXUKGfvwnParsHAS3HuSVzV5cA4McphgmoCtajS',"
-     },
-     {
-      "file": "src/__tests__/EdDSASigner.test.ts",
+      "file": "src/__tests__/ES256Signer.test.ts",
       "line": 1,
-      "text": "import { base64ToBytes, base58ToBytes, hexToBytes } from '../util.js'"
+      "text": "import { hexToBytes, base58ToBytes, base64ToBytes } from '../util.js'"
+     },
+     {
+      "file": "src/__tests__/ES256Signer.test.ts",
+      "line": 26,
+      "text": "it('signs data: privateKey base58', async () => {"
+     },
+     {
+      "file": "src/__tests__/ES256Signer.test.ts",
+      "line": 29,
+      "text": "const signer = ES256Signer(base58ToBytes(privateKey))"
      }
     ],
     "D4": [
+     {
+      "file": "canary/unpack.mjs",
+      "line": 38,
+      "text": "process.exit(1)"
+     },
      {
       "file": "canary/canary.cjs.cjs",
       "line": 56,
@@ -174,13 +199,9 @@
       "file": "canary/canary.cjs.cjs",
       "line": 178,
       "text": "process.exit(1)"
-     },
-     {
-      "file": "canary/unpack.mjs",
-      "line": 38,
-      "text": "process.exit(1)"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -208,7 +229,8 @@
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -219,42 +241,42 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "examples/ethr-7702/test/cross-chain-sync.test.ts",
-      "line": 109,
-      "text": "it('rejects replayed signature (nonce already used)', async () => {"
+      "file": "packages/ethr-did-registry/src/__tests__/testUtils.ts",
+      "line": 40,
+      "text": "* explicitly to craft a payload that will be rejected as bad_signature."
      },
      {
-      "file": "examples/ethr-7702/test/cross-chain-sync.test.ts",
-      "line": 147,
-      "text": ").rejects.toThrow()"
+      "file": "packages/ethr-did-resolver/src/__tests__/wrap-did-document.test.ts",
+      "line": 83,
+      "text": "it('4.4 drops an invalid controller public key instead of crashing', () => {"
      },
      {
-      "file": "examples/ethr-7702/test/cross-chain-sync.test.ts",
-      "line": 150,
-      "text": "it('rejects signature with wrong chain ID', async () => {"
+      "file": "packages/ethr-did-resolver/src/__tests__/wrap-did-document.test.ts",
+      "line": 85,
+      "text": "// resolve() rejects such identifiers up front; wrapping defensively drops the key."
      }
     ],
     "D2": [],
     "D3": [
      {
+      "file": "packages/ethr-did-resolver/src/__tests__/resolver.regression.test.ts",
+      "line": 70,
+      "text": "it('Ed25519VerificationKey2020 in base58 (https://github.com/decentralized-identity/ethr-did-resolver/pull/106)', async () => {"
+     },
+     {
+      "file": "packages/ethr-did-resolver/src/__tests__/resolver.regression.test.ts",
+      "line": 75,
+      "text": "'did/pub/Ed25519/veriKey/base58',"
+     },
+     {
       "file": "examples/ethr-7702/test/batched-updates.test.ts",
       "line": 98,
       "text": "// 'ed25519pubkey' → publicKeyMultibase (base58btc of 0xed01 || bytes)"
-     },
-     {
-      "file": "examples/ethr-7702/test/simple-update.test.ts",
-      "line": 55,
-      "text": "// (base58btc of 0xed01 || bytes). 'base64encodedpubkey' → zFaHNPrHzCnSudUfDV1Vfo1hkkrR4t"
-     },
-     {
-      "file": "examples/ethr-7702/test/simple-update.test.ts",
-      "line": 91,
-      "text": "// (base58btc of 0xed01 || bytes) per the Multikey spec"
      }
     ],
     "D4": [
@@ -272,6 +294,23 @@
       "file": "examples/ethr-7702/scripts/diagnose-did.ts",
       "line": 147,
       "text": "main().catch((e) => { console.error('FATAL:', e?.shortMessage ?? e); process.exit(1) })"
+     }
+    ],
+    "D5": [
+     {
+      "file": "packages/ethr-did-registry/src/__tests__/registry.test.ts",
+      "line": 109,
+      "text": "it('should fail', async () => {"
+     },
+     {
+      "file": "packages/ethr-did-registry/src/__tests__/registry.test.ts",
+      "line": 115,
+      "text": "it('should fail', async () => {"
+     },
+     {
+      "file": "packages/ethr-did-registry/src/__tests__/registry.test.ts",
+      "line": 156,
+      "text": "it('should fail', async () => {"
      }
     ]
    }
@@ -312,7 +351,8 @@
       "line": 124,
       "text": "process.exit(1);"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -351,7 +391,8 @@
       "text": "For example, an implementer may support projecting `publicKeyBase58` into the resolution result for the `Ed25519VerificationKey2018` suite."
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -367,24 +408,25 @@
    "evidence": {
     "D1": [
      {
+      "file": "ci/pr-test/test/safety.test.ts",
+      "line": 11,
+      "text": "it('rejects host access', () => {"
+     },
+     {
+      "file": "ci/pr-test/test/cli.test.ts",
+      "line": 28,
+      "text": "it('rejects missing and invalid options', () => {"
+     },
+     {
       "file": "ci/pr-check/test/application-yml.test.ts",
       "line": 23,
       "text": "it('reports invalid YAML with its position', () => {"
-     },
-     {
-      "file": "ci/pr-check/test/application-yml.test.ts",
-      "line": 26,
-      "text": "assert.match(messages(s)[0] ?? '', /^error: Invalid YAML at line 4, column 1: /);"
-     },
-     {
-      "file": "ci/pr-check/test/application-yml.test.ts",
-      "line": 32,
-      "text": "assert.match(messages(s)[0] ?? '', /^error: Invalid YAML at line 4, column 7: Map keys must be unique$/);"
      }
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -395,59 +437,76 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "packages/cli/src/__tests__/objectCreator.test.ts",
-      "line": 37,
-      "text": ").rejects.toThrow(/Error creating .*\\['undefined']/)"
+      "file": "__tests__/mediation.test.ts",
+      "line": 217,
+      "text": "await new Promise((resolve, reject) => didCommEndpointServer?.close(resolve) ?? reject('no server'))"
      },
      {
-      "file": "packages/cli/src/__tests__/objectCreator.test.ts",
-      "line": 91,
-      "text": ").rejects.toThrow(/Error creating .*does-not-exist\\.js\\['Foo']/)"
+      "file": "__tests__/shared/credentialStatus.ts",
+      "line": 42,
+      "text": "throw new Error('Invalid state.')"
      },
      {
-      "file": "packages/cli/src/__tests__/objectCreator.test.ts",
-      "line": 100,
-      "text": ").rejects.toThrow(/Error creating .*\\['doesNotExist']/)"
+      "file": "__tests__/shared/credentialStatus.ts",
+      "line": 135,
+      "text": "await expect(agent.verifyCredential({ credential: vc })).rejects.toThrow("
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "packages/credential-ld/src/__tests__/golden-compat.test.ts",
-      "line": 51,
-      "text": "const DID_KEY = `did:key:${bytesToMultibase(hexToBytes(ED25519.publicKeyHex), 'base58btc', 'ed25519-pub')}`"
+      "file": "__tests__/shared/ethrDidFlowSigned.ts",
+      "line": 154,
+      "text": "'base58btc',"
      },
      {
-      "file": "packages/credential-ld/src/__tests__/jws-detached-signature.test.ts",
-      "line": 10,
-      "text": "bytesToBase58,"
+      "file": "__tests__/shared/didCommWithEthrDidFlow.ts",
+      "line": 255,
+      "text": "bytesToMultibase(hexToBytes(dummyKey.publicKeyHex), 'base58btc', 'ed25519-pub'),"
      },
      {
-      "file": "packages/credential-ld/src/__tests__/jws-detached-signature.test.ts",
-      "line": 22,
-      "text": "const multikey = (prefix: number[], key: Uint8Array) => 'z' + bytesToBase58(concat([prefix, key]))"
+      "file": "__tests__/shared/didCommWithEthrDidFlow.ts",
+      "line": 597,
+      "text": "'base58btc',"
      }
     ],
     "D4": [
      {
-      "file": "packages/cli/src/config.ts",
-      "line": 25,
+      "file": "packages/test-rn-app/harness/run.mjs",
+      "line": 155,
       "text": "process.exit(1)"
      },
      {
-      "file": "packages/cli/src/execute.ts",
-      "line": 44,
+      "file": "packages/cli/src/setup.ts",
+      "line": 36,
       "text": "process.exit(1)"
      },
      {
-      "file": "packages/cli/src/execute.ts",
-      "line": 54,
+      "file": "packages/cli/src/setup.ts",
+      "line": 45,
       "text": "process.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "__tests__/shared/credentialStatus.ts",
+      "line": 21,
+      "text": "const simulateStatusVerificationFailure = 'https://example.com/status/unexpected-failure-during-status-verification'"
+     },
+     {
+      "file": "__tests__/shared/credentialStatus.ts",
+      "line": 128,
+      "text": "it('should fail checking credentialStatus with exception during verification', async () => {"
+     },
+     {
+      "file": "__tests__/shared/credentialStatus.ts",
+      "line": 141,
+      "text": "it('should fail checking credentialStatus when agent doesn`t have the status type', async () => {"
      }
     ]
    }
@@ -466,7 +525,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -477,59 +537,76 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "packages/ap2/tests/mandates.test.js",
-      "line": 188,
-      "text": "test('rejects a Closed Checkout Mandate with a tampered checkout_hash', async () => {"
+      "file": "packages/vc-delegation-engine/tests/examples.test.js",
+      "line": 144,
+      "text": "staffPresentations.invalid,"
      },
      {
-      "file": "packages/ap2/tests/mandates.test.js",
-      "line": 225,
-      "text": "test('rejects a Closed Checkout Mandate closed by an unauthorized key', async () => {"
+      "file": "packages/vc-delegation-engine/tests/examples.test.js",
+      "line": 148,
+      "text": "console.error('staff invalid verification failure', invalidResult.verification.failures);"
      },
      {
-      "file": "packages/ap2/tests/mandates.test.js",
-      "line": 300,
-      "text": "test('with userPublicKey, verifies the issuer signature and rejects the wrong key', async () => {"
+      "file": "packages/vc-delegation-engine/tests/integration/policy-examples.integration.test.js",
+      "line": 186,
+      "text": "it('rejects delegationPolicyDigest mismatch', async () => {"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "packages/credential-sdk/tests/base-x.test.js",
-      "line": 4,
-      "text": "encodeAsBase58,"
+      "file": "packages/credential-sdk/tests/document.test.js",
+      "line": 51,
+      "text": "// this document contains verificationMaterial in multibase, SDK should detect and convert to base58"
      },
      {
-      "file": "packages/credential-sdk/tests/base-x.test.js",
-      "line": 5,
-      "text": "decodeFromBase58,"
+      "file": "packages/credential-sdk/tests/document.test.js",
+      "line": 104,
+      "text": "\"publicKeyBase58\": \"EEhtFjGByASuuNrtF1ugcke9iLLie213XWnuANif8PJt\""
      },
      {
-      "file": "packages/credential-sdk/tests/base-x.test.js",
-      "line": 6,
-      "text": "encodeAsBase58btc,"
+      "file": "packages/credential-sdk/tests/document.test.js",
+      "line": 348,
+      "text": "publicKeyBase58: \"EaNp37NGpe8KViTKxAdknyvUP44doH1fHnFpYqEcfUjE\","
      }
     ],
     "D4": [
      {
-      "file": "examples/src/blob.js",
-      "line": 112,
+      "file": "scripts/create-jira-ticket-on-release.js",
+      "line": 17,
       "text": "process.exit(1);"
      },
      {
-      "file": "examples/src/chain-ops.js",
-      "line": 240,
+      "file": "scripts/create-jira-ticket-on-release.js",
+      "line": 242,
       "text": "process.exit(1);"
      },
      {
       "file": "examples/src/claim-deduction.js",
       "line": 143,
       "text": "process.exit(1);"
+     }
+    ],
+    "D5": [
+     {
+      "file": "packages/credential-sdk/tests/serialize.test.js",
+      "line": 9,
+      "text": "test(\"VerifiableCredential fromJSON should fail if no type is provided\", () => {"
+     },
+     {
+      "file": "packages/credential-sdk/tests/serialize.test.js",
+      "line": 18,
+      "text": "test(\"VerifiableCredential fromJSON should fail if no context is provided\", () => {"
+     },
+     {
+      "file": "packages/credential-sdk/tests/serialize.test.js",
+      "line": 27,
+      "text": "test(\"VerifiablePresentation fromJSON should fail if no type is provided\", () => {"
      }
     ]
    }
@@ -542,59 +619,76 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "acapy_agent/admin/tests/test_admin_server.py",
-      "line": 152,
-      "text": "side_effect=jwt.InvalidTokenError(\"Invalid token\")"
+      "file": "acapy_agent/didcomm_v2/tests/test_adapters.py",
+      "line": 58,
+      "text": "invalid = await self.res_adapter.is_resolvable(self.invalid_did)"
      },
      {
-      "file": "acapy_agent/admin/tests/test_admin_server.py",
-      "line": 256,
-      "text": "mock_extract.return_value = {\"field\": [\"Invalid input\"]}"
+      "file": "acapy_agent/didcomm_v2/tests/test_adapters.py",
+      "line": 59,
+      "text": "assert not invalid"
      },
      {
-      "file": "acapy_agent/admin/tests/test_admin_server.py",
-      "line": 265,
-      "text": "validation_error = ValidationError({\"field\": [\"Invalid input\"]})"
+      "file": "acapy_agent/config/tests/test_injector.py",
+      "line": 107,
+      "text": "\"\"\"Test empty and invalid provider results.\"\"\""
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "acapy_agent/anoncreds/default/legacy_indy/tests/test_recover.py",
-      "line": 7,
-      "text": "import base58"
+      "file": "acapy_agent/did/tests/test_did_key_bls12381g1.py",
+      "line": 10,
+      "text": "TEST_BLS12381G1_BASE58_KEY = ("
      },
      {
-      "file": "acapy_agent/anoncreds/default/legacy_indy/tests/test_recover.py",
-      "line": 206,
-      "text": "base58,"
+      "file": "acapy_agent/did/tests/test_did_key_bls12381g1.py",
+      "line": 19,
+      "text": "[b\"\\xea\\x01\", b58_to_bytes(TEST_BLS12381G1_BASE58_KEY)]"
      },
      {
-      "file": "acapy_agent/anoncreds/default/legacy_indy/tests/test_registry.py",
-      "line": 11,
-      "text": "from base58 import alphabet"
+      "file": "acapy_agent/did/tests/test_did_key_bls12381g1.py",
+      "line": 25,
+      "text": "key_bytes = b58_to_bytes(TEST_BLS12381G1_BASE58_KEY)"
      }
     ],
     "D4": [
      {
-      "file": "acapy_agent/commands/start.py",
-      "line": 97,
-      "text": "sys.exit(1)"
-     },
-     {
-      "file": "acapy_agent/commands/start.py",
-      "line": 137,
+      "file": "demo/runners/performance.py",
+      "line": 339,
       "text": "sys.exit(1)"
      },
      {
       "file": "demo/runners/agent_container.py",
       "line": 1475,
       "text": "sys.exit(1)"
+     },
+     {
+      "file": "demo/runners/support/utils.py",
+      "line": 258,
+      "text": "sys.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "acapy_agent/config/tests/test_argparse.py",
+      "line": 107,
+      "text": "\"\"\"JWKS validation without an audience must fail (aud binding).\"\"\""
+     },
+     {
+      "file": "acapy_agent/config/tests/test_argparse.py",
+      "line": 154,
+      "text": "\"\"\"--oauth-enabled alone must fail: no way to validate tokens.\"\"\""
+     },
+     {
+      "file": "acapy_agent/wallet/tests/test_askar.py",
+      "line": 42,
+      "text": "# Set endpoint for a Web DID should fail"
      }
     ]
    }
@@ -612,45 +706,40 @@
    "evidence": {
     "D1": [
      {
-      "file": "test/aries-js-worker/init.js",
-      "line": 47,
-      "text": "return new Promise((resolve, reject) => {"
+      "file": "test/component/storage/storage.go",
+      "line": 2168,
+      "text": "t.Run(\"Invalid expression formats\", func(t *testing.T) {"
      },
      {
-      "file": "test/aries-js-worker/fixtures/data/agent-startup-contexts.json",
-      "line": 82,
-      "text": "\"invalid\":          \"odrl:invalid\","
+      "file": "test/component/storage/storage.go",
+      "line": 3777,
+      "text": "\"Invalid test case. Expected keys, values and tags slices must be the same length.\")"
      },
      {
-      "file": "test/aries-js-worker/test/common.js",
-      "line": 21,
-      "text": "return new Promise((resolve, reject) => {"
+      "file": "test/bdd/bddtests_test.go",
+      "line": 118,
+      "text": "panic(fmt.Sprintf(\"Invalid value found in 'TEST_SLEEP': %s\", e))"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "test/aries-js-worker/karma.conf.js",
-      "line": 34,
-      "text": "pattern: \"node_modules/base-58/Base58.js\","
+      "file": "test/bbs/package-lock.json",
+      "line": 21,
+      "text": "\"bs58\": \"4.0.1\","
      },
      {
-      "file": "test/aries-js-worker/test/presentproof/presentproof.js",
-      "line": 11,
-      "text": "import \"/base/node_modules/base-58/Base58.js\";"
+      "file": "test/bbs/package-lock.json",
+      "line": 33,
+      "text": "\"bs58\": \"4.0.1\","
      },
      {
-      "file": "test/aries-js-worker/test/presentproof/presentproof.js",
-      "line": 418,
-      "text": "let methodID = Base58.encode("
+      "file": "test/bbs/package-lock.json",
+      "line": 419,
+      "text": "\"bs58\": {"
      }
     ],
     "D4": [
-     {
-      "file": "cmd/aries-js-worker/src/worker-impl-node.js",
-      "line": 24,
-      "text": "process.exit(1);"
-     },
      {
       "file": "component/log/internal/modlog/deflog.go",
       "line": 44,
@@ -660,8 +749,14 @@
       "file": "component/log/internal/modlog/deflog.go",
       "line": 47,
       "text": "os.Exit(1)"
+     },
+     {
+      "file": "component/models/verifiable/test-suite/verifiable_suite_test.go",
+      "line": 327,
+      "text": "os.Exit(1)"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -672,10 +767,15 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
+     {
+      "file": "libindy/tests/payments.rs",
+      "line": 438,
+      "text": "let res = payments::prepare_extra_with_acceptance_data(Some(\"Invalid extra string\"),"
+     },
      {
       "file": "libindy/tests/anoncreds_demos.rs",
       "line": 1791,
@@ -685,11 +785,6 @@
       "file": "libindy/tests/anoncreds_demos.rs",
       "line": 1792,
       "text": "// - provide hacked proof: specify requested timestamp, actually use invalid TS"
-     },
-     {
-      "file": "libindy/tests/ledger.rs",
-      "line": 2527,
-      "text": "let res = ledger::append_txn_author_agreement_acceptance_to_request(\"Invalid request string\","
      }
     ],
     "D2": [],
@@ -700,17 +795,22 @@
       "text": "let res = anoncreds::issuer_create_schema(INVALID_BASE58_DID,"
      },
      {
-      "file": "libindy/tests/crypto.rs",
-      "line": 23,
-      "text": "use rust_base58::FromBase58;"
+      "file": "libindy/tests/did.rs",
+      "line": 266,
+      "text": "let res = did::set_did_metadata(setup.wallet_handle, INVALID_BASE58_DID, METADATA);"
      },
      {
-      "file": "libindy/tests/crypto.rs",
-      "line": 29,
-      "text": "assert_eq!(verkey.from_base58().unwrap().len(), 32);"
+      "file": "libindy/tests/did.rs",
+      "line": 382,
+      "text": "use rust_base58::FromBase58;"
      }
     ],
     "D4": [
+     {
+      "file": "vcx/ci/scripts/gzip_so_file.py",
+      "line": 35,
+      "text": "sys.exit(1)"
+     },
      {
       "file": "vcx/ci/scripts/create_npm_deb.py",
       "line": 15,
@@ -720,11 +820,23 @@
       "file": "vcx/ci/scripts/create_npm_deb.py",
       "line": 19,
       "text": "sys.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "libindy/tests/pool.rs",
+      "line": 420,
+      "text": "/* Now any request to API can failed, if pool::close works incorrect in case of pending requests."
      },
      {
-      "file": "vcx/ci/scripts/create_npm_deb.py",
-      "line": 48,
-      "text": "sys.exit(1)"
+      "file": "wrappers/nodejs/test/index.js",
+      "line": 59,
+      "text": "t.fail('should fail b/c not enough arguments were given')"
+     },
+     {
+      "file": "wrappers/nodejs/test/index.js",
+      "line": 65,
+      "text": "t.fail('should fail b/c too many arguments were given')"
      }
     ]
    }
@@ -742,19 +854,19 @@
    "evidence": {
     "D1": [
      {
-      "file": "libindy_vdr/tests/attrib.rs",
-      "line": 406,
+      "file": "libindy_vdr/tests/nym.rs",
+      "line": 673,
       "text": "helpers::check_response_type(&err, \"REJECT\");"
      },
      {
-      "file": "libindy_vdr/tests/author_agreement.rs",
-      "line": 371,
-      "text": "helpers::check_response_type(&err, \"REJECT\");"
+      "file": "libindy_vdr/tests/genesis.rs",
+      "line": 54,
+      "text": "//     let mut txns = GenesisTransactions::from_transactions([r#\"{invalid}\"#]);"
      },
      {
-      "file": "libindy_vdr/tests/author_agreement.rs",
-      "line": 396,
-      "text": "// Try to send transactions using invalid TAA"
+      "file": "libindy_vdr/tests/get_txn.rs",
+      "line": 93,
+      "text": "// Get txn by invalid seq_no"
      }
     ],
     "D2": [],
@@ -781,7 +893,8 @@
       "line": 77,
       "text": "process.exit(1)"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -798,7 +911,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -809,24 +923,24 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "packages/contact-manager/__tests__/shared/contactManagerAgentLogic.ts",
-      "line": 73,
-      "text": "await expect(agent.cmGetContact({ contactId })).rejects.toThrow(`No party found for id: ${contactId}`)"
+      "file": "packages/vc-status-list-issuer/__tests__/status-list-vc-handling.test.ts",
+      "line": 155,
+      "text": "it('should reject non-JWT proof formats like LD-Signatures when creating OAuth status list', async () => {"
      },
      {
-      "file": "packages/contact-manager/__tests__/shared/contactManagerAgentLogic.ts",
-      "line": 219,
-      "text": "await expect(agent.cmUpdateContact({ contact })).rejects.toThrow(`No party found for id: ${contactId}`)"
+      "file": "packages/vc-status-list-issuer/__tests__/status-list-vc-handling.test.ts",
+      "line": 167,
+      "text": ").rejects.toThrow(\"Invalid proof format 'lds' for OAuthStatusList\")"
      },
      {
-      "file": "packages/contact-manager/__tests__/shared/contactManagerAgentLogic.ts",
-      "line": 235,
-      "text": ").rejects.toThrow(`No identity found for id: ${identityId}`)"
+      "file": "packages/vc-status-list-issuer/__tests__/status-list-vc-handling.test.ts",
+      "line": 439,
+      "text": "await expect(agent.slGetStatusList({ id: 'nonexistent' })).rejects.toThrow('No status list found for id nonexistent')"
      }
     ],
     "D2": [],
@@ -842,9 +956,9 @@
       "text": "publicKeyBase58: 'A92PXJXX1ddJJdj6Av89WYvSWV5KgrhuqNcPMgpvPxj8',"
      },
      {
-      "file": "packages/credential-vcdm-jsonld-provider/src/__tests__/diwala.test.ts",
-      "line": 121,
-      "text": "// publicKeyBase58: 'DYGA3LbwgD66VokM9CQsB3XwrPNzoyX79P19mpPjTp4m',"
+      "file": "packages/did-resolver-key/src/__tests__/secp521r1.test.ts",
+      "line": 3,
+      "text": "import { base58btc } from 'multiformats/bases/base58'"
      }
     ],
     "D4": [
@@ -862,6 +976,23 @@
       "file": "packages/agent-config/src/agentCreator.ts",
       "line": 82,
       "text": "process.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "packages/linked-vp/src/__tests__/shared/linkedVPManagerAgentLogic.ts",
+      "line": 81,
+      "text": "it('should fail to publish already published credential', async () => {"
+     },
+     {
+      "file": "packages/linked-vp/src/__tests__/shared/linkedVPManagerAgentLogic.ts",
+      "line": 98,
+      "text": "it('should fail to publish duplicate linkedVpId (after tenant appending)', async () => {"
+     },
+     {
+      "file": "packages/sd-jwt/src/__tests__/sd-jwt-dc-itb.test.ts",
+      "line": 101,
+      "text": "it('should fail sd-jwt verification due to signature mismatch', async () => {"
      }
     ]
    }
@@ -886,7 +1017,19 @@
       "text": "return \"{\\\"@context\\\":[\\\"https://www.w3.org/2018/credentials/v1\\\"],\\\"id\\\":\\\"urn:uuid:5905fb5a-238d-4677-b925-b7c422b62650\\\",\\\"type\\\":[\\\"VerifiablePresentation\\\""
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "lib/web/test/index.test.js",
+      "line": 81,
+      "text": "test(\"should fail if parameters are empty objects\", async () => {"
+     },
+     {
+      "file": "lib/web/test/index.test.js",
+      "line": 154,
+      "text": "test(\"should fail if parameters are empty objects\", async () => {"
+     }
+    ]
    }
   },
   {
@@ -902,40 +1045,41 @@
    "evidence": {
     "D1": [
      {
-      "file": "crates/dids/core/tests/document.rs",
-      "line": 58,
-      "text": "//     #[should_panic(expected = \"Invalid context\")]"
+      "file": "tests/ucan-v0.9.0-invalid.json",
+      "line": 3,
+      "text": "\"comment\": \"UCAN sections contain invalid base64 characters\","
      },
      {
-      "file": "crates/dids/methods/test/src/main.rs",
-      "line": 505,
-      "text": "//         \"did:key;invalid\", // should return invalidDid error"
+      "file": "tests/ucan-v0.9.0-invalid.json",
+      "line": 12,
+      "text": "\"comment\": \"UCAN header section is malformed\","
      },
      {
-      "file": "crates/dids/methods/test/src/main.rs",
-      "line": 688,
-      "text": "//         \"bad:invalid\","
+      "file": "tests/ucan-v0.9.0-invalid.json",
+      "line": 46,
+      "text": "\"comment\": \"UCAN signature is invalid\","
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "crates/dids/core/tests/document.rs",
-      "line": 121,
-      "text": "//     fn vmm_bs58_to_jwk() {"
+      "file": "tests/did-example-foo.json",
+      "line": 7,
+      "text": "\"publicKeyBase58\": \"https://w3id.org/security#publicKeyBase58\","
      },
      {
-      "file": "crates/dids/core/tests/document.rs",
-      "line": 122,
-      "text": "//         // publicKeyBase58 (deprecated) -> JWK"
+      "file": "tests/did-example-foo.json",
+      "line": 40,
+      "text": "\"publicKeyBase58\": \"2sXRz2VfrpySNEL6xmXJWQg6iY94qwNp1qrJJFBuPWmH\""
      },
      {
-      "file": "crates/dids/core/tests/document.rs",
-      "line": 130,
-      "text": "//             public_key_base58: Some(\"2sXRz2VfrpySNEL6xmXJWQg6iY94qwNp1qrJJFBuPWmH\".to_string()),"
+      "file": "tests/did-key-uniresolver-resp.json",
+      "line": 12,
+      "text": "\"publicKeyBase58\" : \"1eskLvf2fvy5A912VimK3DZRRzgwKayUKbHjpU589vE\""
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -968,7 +1112,8 @@
       "text": "const k1Base58 = await k1.export({"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -1007,7 +1152,14 @@
       "text": "it('supports base58 keys as hexstring', async () => {"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "src/__tests__/index.test.ts",
+      "line": 577,
+      "text": "it('should fail', () => {"
+     }
+    ]
    }
   },
   {
@@ -1024,7 +1176,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -1040,19 +1193,19 @@
    "evidence": {
     "D1": [
      {
-      "file": "test/latest/10-identifier.js",
-      "line": 84,
-      "text": "await util.generate('did/invalid-method-parameter.did', generatorOptions);"
+      "file": "test/latest/util.js",
+      "line": 28,
+      "text": "return new Promise((resolve, reject) => {"
      },
      {
-      "file": "test/latest/20-document.js",
-      "line": 150,
-      "text": "await util.generate('jsonld/invalid-id.jsonld', generatorOptions);"
+      "file": "test/latest/util.js",
+      "line": 44,
+      "text": "reject(error);"
      },
      {
-      "file": "test/latest/20-document.js",
-      "line": 168,
-      "text": "await util.generate('jsonld/invalid.txt', generatorOptions);"
+      "file": "test/latest/util.js",
+      "line": 52,
+      "text": "return new Promise((resolve, reject) => {"
      }
     ],
     "D2": [],
@@ -1063,7 +1216,8 @@
       "text": "\"keyMustHaveKeyMaterialType\": \" The value property of a public key MUST be exactly one of publicKeyPem, publicKeyJwk, publicKeyHex, publicKeyBase64, publicKeyBa"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -1082,21 +1236,22 @@
     "D3": [],
     "D4": [
      {
-      "file": "credential/exchange/schema_test.go",
-      "line": 15,
-      "text": "os.Exit(1)"
-     },
-     {
-      "file": "credential/exchange/schema_test.go",
-      "line": 19,
+      "file": "credential/manifest/schema_test.go",
+      "line": 18,
       "text": "os.Exit(1)"
      },
      {
       "file": "credential/manifest/schema_test.go",
-      "line": 18,
+      "line": 23,
+      "text": "os.Exit(1)"
+     },
+     {
+      "file": "credential/rendering/schema_test.go",
+      "line": 16,
       "text": "os.Exit(1)"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -1107,29 +1262,46 @@
     "D2": 0,
     "D3": 0,
     "D4": 0,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "tests/core/protocol-authorization.spec.ts",
-      "line": 40,
-      "text": "method: 'invalid-method'"
+      "file": "tests/store/index-level.spec.ts",
+      "line": 57,
+      "text": "await expect(successfulIndex).to.eventually.not.be.rejected;"
      },
      {
-      "file": "tests/event-log/event-log.spec.ts",
-      "line": 164,
-      "text": "it('skips if cid is invalid', async () => {"
+      "file": "tests/store/index-level.spec.ts",
+      "line": 218,
+      "text": "it('returns empty array if sort property is invalid', async () => {"
      },
      {
-      "file": "tests/features/author-delegated-grant.spec.ts",
-      "line": 873,
-      "text": "// 4. Bob's DWN should reject Device X's message"
+      "file": "tests/store/index-level.spec.ts",
+      "line": 236,
+      "text": "// sort by invalid property returns no results"
      }
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "tests/handlers/records-write.spec.ts",
+      "line": 881,
+      "text": "it('should fail with 400 if modifying a record but its initial write cannot be found in DB', async () => {"
+     },
+     {
+      "file": "tests/handlers/records-write.spec.ts",
+      "line": 2345,
+      "text": "it('should fail authorization if protocol definition cannot be found for a protocol-based RecordsWrite', async () => {"
+     },
+     {
+      "file": "tests/handlers/records-write.spec.ts",
+      "line": 2362,
+      "text": "it('should fail authorization if record schema is incorrect for a protocol-based RecordsWrite', async () => {"
+     }
+    ]
    }
   },
   {
@@ -1140,7 +1312,7 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
@@ -1180,11 +1352,6 @@
     ],
     "D4": [
      {
-      "file": "cmd/cheqd-noded/main.go",
-      "line": 16,
-      "text": "os.Exit(1)"
-     },
-     {
       "file": "installer/installer.py",
       "line": 2814,
       "text": "sys.exit(1)"
@@ -1193,6 +1360,28 @@
       "file": "installer/installer.py",
       "line": 2831,
       "text": "sys.exit(1)"
+     },
+     {
+      "file": "installer/installer.py",
+      "line": 2835,
+      "text": "sys.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "tests/integration/cli_diddoc_pricing_negative_test.go",
+      "line": 157,
+      "text": "It(\"should fail in create diddoc message - case: fixed fee, lower amount than required\", func() {"
+     },
+     {
+      "file": "tests/integration/cli_diddoc_pricing_negative_test.go",
+      "line": 169,
+      "text": "It(\"should fail in update diddoc message - case: fixed fee, lower amount than required\", func() {"
+     },
+     {
+      "file": "tests/integration/cli_diddoc_pricing_negative_test.go",
+      "line": 203,
+      "text": "It(\"should fail in deactivate diddoc message - case: fixed fee, lower amount than required\", func() {"
      }
     ]
    }
@@ -1210,40 +1399,57 @@
    "evidence": {
     "D1": [
      {
-      "file": "cjs/tests/signer.test.ts",
+      "file": "esm/tests/signer.test.ts",
       "line": 88,
       "text": ").rejects.toThrow();"
      },
      {
-      "file": "cjs/tests/signer.test.ts",
+      "file": "esm/tests/signer.test.ts",
       "line": 103,
       "text": "await expect(signer.getDidSigner(nonExistingKeyId, protobufVerificationMethod!)).rejects.toThrow();"
      },
      {
-      "file": "cjs/tests/signer.test.ts",
-      "line": 166,
+      "file": "esm/tests/signer.test.ts",
+      "line": 164,
       "text": ").rejects.toThrow();"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "cjs/tests/signer.test.ts",
+      "file": "esm/tests/signer.test.ts",
       "line": 63,
       "text": "const verificationKeys = createVerificationKeys(keyPair.publicKey, MethodSpecificIdAlgo.Base58, 'key-1');"
      },
      {
-      "file": "cjs/tests/signer.test.ts",
+      "file": "esm/tests/signer.test.ts",
       "line": 95,
       "text": "const verificationKeys = createVerificationKeys(keyPair.publicKey, MethodSpecificIdAlgo.Base58, 'key-1');"
      },
      {
-      "file": "cjs/tests/signer.test.ts",
+      "file": "esm/tests/signer.test.ts",
       "line": 112,
       "text": "const verificationKeys = createVerificationKeys(keyPair.publicKey, MethodSpecificIdAlgo.Base58, 'key-1');"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "esm/tests/modules/key-operations.test.ts",
+      "line": 130,
+      "text": "'should fail key rotation with only old key signature',"
+     },
+     {
+      "file": "esm/tests/modules/key-operations.test.ts",
+      "line": 288,
+      "text": "'should fail key replacement with only old key signature',"
+     },
+     {
+      "file": "esm/tests/modules/key-operations.test.ts",
+      "line": 619,
+      "text": "'should fail combined operation with missing signatures',"
+     }
+    ]
    }
   },
   {
@@ -1282,6 +1488,23 @@
       "line": 515,
       "text": "${ce}`)}else ae.length>1&&!A&&L.reportError(27,`${G.prettyDescriptor(r,U)} has multiple possible upgrade strategies; use -i to disambiguate manually`)}});if(x.h"
      }
+    ],
+    "D5": [
+     {
+      "file": "integration-tests/chopsticks/src/tests/switchPallet/switchConfig/failingOnReceiver/index.test.ts",
+      "line": 59,
+      "text": "// Tx should fail on receiver"
+     },
+     {
+      "file": "integration-tests/chopsticks/src/tests/switchPallet/switchConfig/noSwitchPair/index.test.ts",
+      "line": 57,
+      "text": "// Tx should fail on receiver"
+     },
+     {
+      "file": "integration-tests/chopsticks/src/tests/switchPallet/pause/sendRelayToken/index.test.ts",
+      "line": 62,
+      "text": "// Tx should fail on receiver"
+     }
     ]
    }
   },
@@ -1289,33 +1512,50 @@
    "repo": "iotaledger/identity.rs",
    "sha": "7dd527087b96bf26ea97d486225eff8278c9a89c",
    "dims": {
-    "D1": 0,
+    "D1": 1,
     "D2": 0,
     "D3": 0,
     "D4": 0,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "bindings/grpc/tests/api/domain_linkage.rs",
-      "line": 143,
-      "text": "invalid: vec![],"
+      "file": "identity_storage/src/storage/tests/credential_validation.rs",
+      "line": 65,
+      "text": "// Test invalid expiration date."
      },
      {
-      "file": "bindings/grpc/tests/api/domain_linkage.rs",
-      "line": 196,
-      "text": "invalid: vec![invalid_domain],"
+      "file": "identity_storage/src/storage/tests/credential_validation.rs",
+      "line": 88,
+      "text": "// Test invalid issuance date."
      },
      {
-      "file": "bindings/grpc/tests/api/helpers.rs",
-      "line": 355,
-      "text": "let (cached_id, cached_network_id) = cache.split_once(';').ok_or(anyhow!(\"Invalid or empty cached data\"))?;"
+      "file": "identity_storage/src/storage/tests/presentation_validation.rs",
+      "line": 161,
+      "text": "// > Validation fails due to invalid signature since key material changed."
      }
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "identity_storage/src/key_storage/tests/utils.rs",
+      "line": 25,
+      "text": "// INVALID: Inserting a Jwk without an `alg` parameter should fail."
+     },
+     {
+      "file": "identity_storage/src/key_storage/tests/utils.rs",
+      "line": 33,
+      "text": "// INVALID: Inserting a Jwk with all private key components unset should fail."
+     },
+     {
+      "file": "bindings/wasm/identity_wasm/tests/jwk_storage.ts",
+      "line": 48,
+      "text": "// INVALID: Inserting a JWK without the private key component should fail."
+     }
+    ]
    }
   },
   {
@@ -1332,7 +1572,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -1381,7 +1622,24 @@
       "text": "\"publicKeyBase58\": \"6uKsWVfFUShCv9qiCgHisBNeJpW3UhsVinEUHjzRuTrK\""
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "test/10-verify.spec.js",
+      "line": 630,
+      "text": "it('should fail to verify a vc with a negative status check',"
+     },
+     {
+      "file": "test/10-verify.spec.js",
+      "line": 686,
+      "text": "it('should fail to verify a changed ECDSA-SD derived vc', async () => {"
+     },
+     {
+      "file": "test/10-verify.spec.js",
+      "line": 737,
+      "text": "it('should fail to verify a changed BBS derived vc', async () => {"
+     }
+    ]
    }
   },
   {
@@ -1397,40 +1655,57 @@
    "evidence": {
     "D1": [
      {
-      "file": "packages/ed25519-signature-2018/src/__tests__/dates/suiteConstructor.test.ts",
-      "line": 299,
-      "text": "describe(\"Handling errors for invalid provided into suite\", () => {"
+      "file": "packages/vc.js/src/__tests__/jose-vc-jwt/generate-signatures.test.ts",
+      "line": 42,
+      "text": "throw new Error(\"Invalid alg.\");"
      },
      {
-      "file": "packages/ed25519-signature-2018/src/__tests__/dates/suiteConstructor.test.ts",
-      "line": 300,
-      "text": "// Pattern 3, invalid date value causes error to be thrown"
+      "file": "packages/vc.js/src/__tests__/jose-vc-jwt/transmute-issue-jose-verify.test.ts",
+      "line": 29,
+      "text": "throw new Error(\"Invalid alg.\");"
      },
      {
-      "file": "packages/linked-data-proof/src/__tests__/1-comparison.test.ts",
-      "line": 20,
-      "text": "files = await new Promise((resolve, reject) => {"
+      "file": "packages/vc.js/src/vc-ld/__tests__/recognizing-unsigned-presentations/unsigned-vp.test.ts",
+      "line": 69,
+      "text": "it(\"should fail when credentials are invalid json ld\", async () => {"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "packages/ed25519-key-pair/src/__tests__/Ed25519VerificationKey2018.test.ts",
-      "line": 28,
-      "text": "publicKeyBase58: '6fioC1zcDPyPEL19pXRS2E4iJ46zH7xP6uSgAaPdwDrx',"
+      "file": "packages/vc.js/src/__tests__/did-key/__fixtures__/controllers.ts",
+      "line": 12,
+      "text": "delete vm.privateKeyBase58;"
      },
      {
-      "file": "packages/ed25519-key-pair/src/__tests__/Ed25519VerificationKey2018.test.ts",
-      "line": 29,
-      "text": "privateKeyBase58:"
+      "file": "packages/vc.js/src/vc-ld/__tests__/Ed25519Signature2018.digitalbazaar/__fixtures__/key.json",
+      "line": 5,
+      "text": "\"publicKeyBase58\": \"3yJ4w7NYJ11zRma9pPMgjAbC13mVShugN4VLg6PZXjrr\","
      },
      {
-      "file": "packages/ed25519-key-pair/src/__tests__/Ed25519VerificationKey2018.test.ts",
-      "line": 40,
-      "text": "publicKeyBase58: '6fioC1zcDPyPEL19pXRS2E4iJ46zH7xP6uSgAaPdwDrx',"
+      "file": "packages/vc.js/src/vc-ld/__tests__/Ed25519Signature2018.digitalbazaar/__fixtures__/key.json",
+      "line": 6,
+      "text": "\"privateKeyBase58\": \"5XqneHyVySNCmmPWrsAxiT38KgFPzBZ4bbRodKgrRyQEcMd166oMA4kuPCUb18HdKabb7L3ENTmSgyKVHkYZVDAi\""
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "packages/vc.js/src/__tests__/presentations-tests/presentation-request-1.test.ts",
+      "line": 25,
+      "text": "it(\"should fail to verify which no checkStatus is provided\", async () => {"
+     },
+     {
+      "file": "packages/vc.js/src/__tests__/presentations-tests/presentation-request-0.test.ts",
+      "line": 22,
+      "text": "it(\"should fail when domain is changed\", async () => {"
+     },
+     {
+      "file": "packages/vc.js/src/__tests__/presentations-tests/presentation-request-0.test.ts",
+      "line": 36,
+      "text": "it(\"should fail when challenge is changed\", async () => {"
+     }
+    ]
    }
   },
   {
@@ -1446,11 +1721,6 @@
    "evidence": {
     "D1": [
      {
-      "file": "test/registry/AlastriaCredentialRegistry.js",
-      "line": 166,
-      "text": "it('Change to invalid Status by issuer1, will fail & revert', done => {"
-     },
-     {
       "file": "test/registry/AlastriaPresentationRegistry.js",
       "line": 147,
       "text": "it('Change to invalid Status by subject1, will fail & revert', async() => {"
@@ -1459,11 +1729,23 @@
       "file": "test/registry/AlastriaPresentationRegistry.js",
       "line": 175,
       "text": "it('Change to invalid Status by Receiver1, will fail & revert', async() => {"
+     },
+     {
+      "file": "test/registry/AlastriaPresentationRegistry.js",
+      "line": 432,
+      "text": "it('Change to invalid Status by subject1, will fail & revert', async() => {"
      }
     ],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "test/alastriaIdentityIssuer.js",
+      "line": 37,
+      "text": "assert.fail(\"The call to getEidasLevel must fail if the address in't an identity provider.\");"
+     }
+    ]
    }
   },
   {
@@ -1486,7 +1768,8 @@
       "line": 85,
       "text": "process.exit(1);"
      }
-    ]
+    ],
+    "D5": []
    }
   },
   {
@@ -1497,45 +1780,50 @@
     "D2": 0,
     "D3": 1,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "packages/anoncreds/src/anoncreds-rs/__tests__/AnonCredsRsHolderService.test.ts",
-      "line": 370,
-      "text": "test('invalid referent', async () => {"
+      "file": "tests/setup.ts",
+      "line": 45,
+      "text": "console.error('Unhandled rejection in test', {"
      },
      {
-      "file": "packages/anoncreds/src/anoncreds-rs/__tests__/AnonCredsRsHolderService.test.ts",
-      "line": 376,
-      "text": ").rejects.toThrow()"
+      "file": "tests/setup.ts",
+      "line": 49,
+      "text": "testLogger.error('Unhandled rejection in test', {"
      },
      {
-      "file": "packages/anoncreds/src/anoncreds-rs/__tests__/AnonCredsRsHolderService.test.ts",
-      "line": 485,
-      "text": "await expect(anonCredsHolderService.deleteCredential(agentContext, 'credentialId')).rejects.toThrow()"
+      "file": "tests/setup.ts",
+      "line": 58,
+      "text": "JSON.stringify([{ testPath: relativeTestPath, source: 'unhandled-rejection' }, ...logEntries])"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "packages/anoncreds/src/formats/__tests__/anoncreds-format-services.test.ts",
-      "line": 27,
-      "text": "import { indyDidFromPublicKeyBase58 } from '../../../../core/src/utils/did'"
+      "file": "packages/node/tests/NodeFileSystem.test.ts",
+      "line": 35,
+      "text": "hash: TypedArrayEncoder.fromBase58('4B1NxYuGxwYMe5BAyP9NXkUmbEkDATo4oGZCgjXQ3y1p'),"
      },
      {
-      "file": "packages/anoncreds/src/formats/__tests__/anoncreds-format-services.test.ts",
-      "line": 121,
-      "text": "const namespaceIdentifier = indyDidFromPublicKeyBase58("
+      "file": "packages/didcomm/tests/dcql-proof-format.e2e.test.ts",
+      "line": 741,
+      "text": "recipientKeys: [TypedArrayEncoder.toBase58(publicJwk.publicKey.publicKey)],"
      },
      {
-      "file": "packages/anoncreds/src/formats/__tests__/anoncreds-format-services.test.ts",
-      "line": 122,
-      "text": "TypedArrayEncoder.toBase58(Kms.PublicJwk.fromPublicJwk(key.publicJwk).publicKey.publicKey)"
+      "file": "packages/didcomm/src/__tests__/getDidCommOutboundMessageContext.test.ts",
+      "line": 33,
+      "text": "publicKey: TypedArrayEncoder.fromBase58(ourVerkey),"
      }
     ],
     "D4": [
+     {
+      "file": "packages/drizzle-storage/cli/cli.ts",
+      "line": 10,
+      "text": "process.exit(1)"
+     },
      {
       "file": "packages/drizzle-storage/cli/cli-definition.ts",
       "line": 61,
@@ -1545,11 +1833,23 @@
       "file": "packages/drizzle-storage/cli/cli-definition.ts",
       "line": 107,
       "text": "process.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "packages/webvh/src/dids/__tests__/WebVhDidRegistrar.test.ts",
+      "line": 123,
+      "text": "it('should fail if DID record already exists', async () => {"
      },
      {
-      "file": "packages/drizzle-storage/cli/cli-definition.ts",
-      "line": 152,
-      "text": "process.exit(1)"
+      "file": "packages/webvh/src/dids/__tests__/WebVhDidRegistrar.test.ts",
+      "line": 162,
+      "text": "it('should fail if DID record not exists', async () => {"
+     },
+     {
+      "file": "packages/core/src/modules/w3c-di/__tests__/EddsaJcs2022Cryptosuite.test.ts",
+      "line": 343,
+      "text": "// Even if context prefix would fail in step 4.1, an invalid proofValue MUST fail at decode first."
      }
     ]
    }
@@ -1567,27 +1867,27 @@
    "evidence": {
     "D1": [
      {
-      "file": "cheqd/cheqd/did/tests/test_registrar.py",
-      "line": 43,
-      "text": "# invalid type"
+      "file": "webvh/webvh/did/tests/test_controller_manager.py",
+      "line": 116,
+      "text": "\"description\": \"Invalid request\","
      },
      {
-      "file": "cheqd/cheqd/did/tests/test_registrar.py",
-      "line": 93,
-      "text": "# invalid type"
+      "file": "webvh/webvh/resolver/tests/test_resolver.py",
+      "line": 242,
+      "text": "with self.assertRaisesRegex(ResolverError, \"Invalid resource identifier\"):"
      },
      {
-      "file": "cheqd/cheqd/did/tests/test_registrar.py",
-      "line": 144,
-      "text": "# invalid type"
+      "file": "redis_events/redis_events/v1_0/services/relay/tests/test_relay.py",
+      "line": 12,
+      "text": "test_retry_msg_a = str.encode(json.dumps([\"invalid\", \"list\", \"require\", \"dict\"]))"
      }
     ],
     "D2": [],
     "D3": [
      {
-      "file": "cheqd/integration/tests/test_example.py",
-      "line": 254,
-      "text": "\"publicKeyBase58\": test_verkey,"
+      "file": "hedera/integration/tests/test_hedera_did.py",
+      "line": 70,
+      "text": "\"publicKeyBase58\": ver_key_no_multibase,"
      },
      {
       "file": "hedera/hedera/tests/did/test_resolver.py",
@@ -1595,12 +1895,29 @@
       "text": "\"publicKeyBase58\": \"HNJ37tiLbGxD7XPvnTkaZCAV3PCe5P4HJFGMGUkVVZAJ\","
      },
      {
-      "file": "hedera/integration/tests/test_hedera_did.py",
-      "line": 70,
-      "text": "\"publicKeyBase58\": ver_key_no_multibase,"
+      "file": "cheqd/integration/tests/test_example.py",
+      "line": 254,
+      "text": "\"publicKeyBase58\": test_verkey,"
      }
     ],
-    "D4": []
+    "D4": [],
+    "D5": [
+     {
+      "file": "status_list/status_list/v1_0/tests/test_status_handler.py",
+      "line": 86,
+      "text": "content = b\"should fail\""
+     },
+     {
+      "file": "oid4vc/auth_server/tests/tenant/test_tenant_deps.py",
+      "line": 122,
+      "text": "def __init__(self, should_fail=True):"
+     },
+     {
+      "file": "oid4vc/auth_server/tests/tenant/test_tenant_deps.py",
+      "line": 123,
+      "text": "self.should_fail = should_fail"
+     }
+    ]
    }
   },
   {
@@ -1650,6 +1967,23 @@
       "line": 112,
       "text": "process.exit(1);"
      }
+    ],
+    "D5": [
+     {
+      "file": "packages/snap/tests/unit/ceramic.spec.ts",
+      "line": 71,
+      "text": "it('should fail saving wrong object on ceramic network', async () => {"
+     },
+     {
+      "file": "packages/snap/tests/unit/Veramo.service.spec.ts",
+      "line": 174,
+      "text": "it.todo('should fail saving invalid object');"
+     },
+     {
+      "file": "packages/snap/tests/e2e/createVerifiableCredential.spec.ts",
+      "line": 192,
+      "text": "it.skip('Should fail creating a VC without minimalUnsignedCredential', async () => {"
+     }
     ]
    }
   },
@@ -1667,7 +2001,8 @@
     "D1": [],
     "D2": [],
     "D3": [],
-    "D4": []
+    "D4": [],
+    "D5": []
    }
   },
   {
@@ -1678,24 +2013,24 @@
     "D2": 0,
     "D3": 0,
     "D4": 1,
-    "D5": 0
+    "D5": 1
    },
    "evidence": {
     "D1": [
      {
-      "file": "build-logic/src/test/kotlin/LicenseePoliciesTest.kt",
-      "line": 9,
-      "text": "fun `only distributed binary and SaaS policies admit LGPL and all reject plain GPL and AGPL`() {"
+      "file": "waltid-services/waltid-wallet-api/src/test/resources/credential-status/status-list-credential/revocation-list-with-status-message-vc-wrapped.json",
+      "line": 19,
+      "text": "\"message\": \"invalid\""
      },
      {
-      "file": "build-logic/src/test/kotlin/WalletVisualVerificationTest.kt",
-      "line": 31,
-      "text": "fun `CI rejects explicitly disabled verification`() {"
+      "file": "waltid-services/waltid-wallet-api/src/test/resources/credential-status/status-list-credential/revocation-list-with-status-message.json",
+      "line": 18,
+      "text": "\"message\": \"invalid\""
      },
      {
-      "file": "build-logic/src/test/kotlin/WalletVisualVerificationTest.kt",
-      "line": 38,
-      "text": "fun `CI rejects recording and compare-only properties and tasks`() {"
+      "file": "waltid-services/waltid-wallet-api/src/test/kotlin/E2EWalletTestLocal.kt",
+      "line": 157,
+      "text": "check(localWalletClient.get(\"/wallet-api/wallet/$user1Wallet/credentials\").status == HttpStatusCode.Forbidden) { \"Accessing strangers wallet should not work\" }"
      }
     ],
     "D2": [],
@@ -1705,6 +2040,23 @@
       "file": "scripts/qualify-wallet-recovery.py",
       "line": 220,
       "text": "sys.exit(1)"
+     }
+    ],
+    "D5": [
+     {
+      "file": "waltid-services/waltid-wallet-api/src/test/kotlin/E2EWalletTestBase.kt",
+      "line": 373,
+      "text": "* Test importing a credential with a DID mismatch (should fail)"
+     },
+     {
+      "file": "waltid-services/waltid-wallet-api/src/test/kotlin/E2EWalletTestBase.kt",
+      "line": 376,
+      "text": "println(\"\\nUse Case -> Test Import Credential with Mismatched DID (should fail)\\n\")"
+     },
+     {
+      "file": "waltid-services/waltid-wallet-api/src/test/kotlin/E2EWalletTestBase.kt",
+      "line": 388,
+      "text": "// Should fail with BadRequest or NotFound"
      }
     ]
    }

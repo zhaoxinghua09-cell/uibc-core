@@ -87,7 +87,7 @@ def write_doc(rec):
               "结论没有翻：%d 家里只有 %d 家（`%s`）因放宽而 +1 分，最好仍是 %d/10。"
               % (len(rows), len(rec["changed"]), "`, `".join(rec["changed"]) if rec["changed"] else "无",
                  rec["best_window"]), "",
-              "这说明「最好 3/10」不是我们正则拼写方式的产物。反过来，如果哪天有人在宽松规则下拿到 4 分，`--check` 会直接失败并写出"
+              "这说明「最好 %d/10」不是我们正则拼写方式的产物。" % rec["best_strict"] + "反过来，如果哪天有竞品在任一条规则下超过本页记录的最好值，`--check` 会直接失败并写出"
               "「withdraw the headline」——那时该撤回的是主张，不是改规则。", "",
               "复跑：`python tools/parity_sensitivity.py --run --cache <tarball 缓存目录>`（需重新取 25 个固定 commit 的 tarball）；"
               "离线判定：`python tools/parity_sensitivity.py --check`。", ""]

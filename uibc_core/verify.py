@@ -25,6 +25,33 @@ _SPEC_ID = spec_id()
 
 REQUIRED_FILES = ["manifest.json", "identity.json", "lifecycle.json", "evidence/index.json"]
 
+# docs/EXIT-CODES.md fixes the number a gate reads for each verdict. It lived in
+# three places (this module's callers, the CLI, and the prose), and on 2026-12-09
+# the CLI was measured saying 1 for a package whose report says INCONCLUSIVE: a
+# sound but unsigned package, refused as a violation. The shipped fixture
+# `fixtures/clean.uibc` reads INCONCLUSIVE and exited 1, which is the whole
+# failure this contract exists to prevent -- "cannot judge" reported as "failed".
+# One table, imported by every caller, so there is nothing to disagree with.
+EXIT_FOR_RESULT = {
+    "PASS": 0,          # VERIFIED
+    "FAIL": 1,          # FAILED
+    "INCONCLUSIVE": 3,  # nothing failed, something could not be judged
+    "EXPIRED": 4,       # a conclusion whose own window has passed
+    "REVOKED": 5,       # a conclusion withdrawn by its issuer
+    "ERROR": 6,         # the tool itself is wrong; not a verdict about the input
+}
+
+
+def exit_code(report):
+    """The number that belongs to this report, or 6 if the verdict is novel.
+
+    A verdict that reaches a gate without a line in this table is a tool defect,
+    not a pass: the caller is handed the code for ERROR rather than a guess.
+    """
+    if not isinstance(report, dict):
+        return 6
+    return EXIT_FOR_RESULT.get(str(report.get("result")), 6)
+
 # draft-noa-scitt-ai-agent-receipt-00 Section 3 fixes this vocabulary; adopting
 # it verbatim means a uibc principal_type maps 1:1 into a NOA receipt.
 PRINCIPAL_TYPES = {"HUMAN", "SERVICE", "POLICY", "SANDBOX_SIM"}

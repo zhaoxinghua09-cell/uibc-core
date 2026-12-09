@@ -35,7 +35,7 @@
 |---|---|---|
 | `tools/verify_rekor_inclusion.py` | `conclusion` + `_exit_for()`；读不到输入 → **2** | 判定三值（0/1/3）成立；**读不到/没有条目 → 2**，此前 `{}` 走成未捕获的 `StopIteration`、**退出 1 并打 traceback**（2026-12-09 实测，已修） |
 | `ls/scripts/evaluate.py`（LGD-Eval） | `sys.exit(2)` for INVALID_SUBJECT / no_executable_surface | 已改（2），评分不因"没内容"给出分数 |
-| `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → **3**（并照常写一行报告） | 与 §一 的"路径不存在 → 2"有意不同，理由见下 |
+| `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → **3**（并照常写一行报告） | **2026-12-09 实测更正**：此前代码是 `0 if PASS else 1`，于是 `INCONCLUSIVE` 的包（如仓里的 `fixtures/clean.uibc`：没有任何检查失败、只缺印章）退出 **1**，被门禁读成"违规"。退出码现在只由 `uibc_core/verify.py` 的 `EXIT_FOR_RESULT` 一张表给出，`--report` 行里的 `exit` 与进程退出码同源；理由见下 |
 | `tools/verify-js/verify.mjs` | `PASS→0 / FAIL→1 / INCONCLUSIVE→3 / INVALID_INPUT→2 / 抛出→6`；路径不存在 → 3 | **已改**：此前任何判定都退出 0，FAIL 也不例外 |
 
 第二、三、四行都是 2026-12-08/09 加的（"三个"而非"两个"，见上表）。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。第一行同一天被同一个判器抓到另一处：`{}` 让 `next(iter(...))` 抛 `StopIteration`，于是"读不到输入"被报成"证明不成立"（退出 1 + traceback）。两者是同一类缺陷——**把没有判定当成判定**。

@@ -41,7 +41,7 @@
 | `vectors` | 29 |
 | `failure_corpus` | 10 |
 | `test_assets` | 97 |
-| `all_authors` | 4 |
+| `all_authors` | 1 |
 | `external_authors` | 0 |
 | `adoption_at_trial` | 0 |
 | `adoption_metrics` | 11 |

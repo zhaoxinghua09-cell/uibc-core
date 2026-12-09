@@ -37,10 +37,10 @@
  },
  "ours": {
   "repo": "zhaoxinghua09-cell/uibc-core",
-  "commit": "014623cbd61c123cb532b8e539ff91940d550d87",
-  "code_files": 2510,
-  "test_files": 426,
-  "test_text_kb": 1725,
+  "commit": "6ab713305a15927664b342006df05c54afb16237",
+  "code_files": 2518,
+  "test_files": 428,
+  "test_text_kb": 1739,
   "test_hits": {
    "fuzz": 1,
    "mutation_testing": 10,
@@ -48,7 +48,7 @@
    "bit_level": 1,
    "address_derive": 42,
    "exit_code_gate": 2,
-   "reject_assertion": 274
+   "reject_assertion": 279
   },
   "nontest_hits": {
    "fuzz": 31,
@@ -57,7 +57,7 @@
    "bit_level": 7,
    "address_derive": 211,
    "exit_code_gate": 81,
-   "reject_assertion": 3285
+   "reject_assertion": 3294
   },
   "dims": {
    "D1": 2,

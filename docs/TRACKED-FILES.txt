@@ -1733,6 +1733,7 @@ docs/verdict-and-seal-semantics.md
 docs/visuals/demo-flow.html
 docs/zh-guide.md
 drafts/draft-zhao-uibc-evidence-chain-00.md
+drafts/draft-zhao-uibc-evidence-chain-00.txt
 drafts/draft-zhao-uibc-evidence-chain-00.xml
 examples/README.md
 examples/SHOWCASE.md
@@ -1834,6 +1835,8 @@ failure_corpus/F-006.json
 failure_corpus/F-007.json
 failure_corpus/F-008.json
 failure_corpus/F-009.json
+failure_corpus/F-010.json
+failure_corpus/F-011.json
 failure_corpus/README.md
 fixtures-v041/README.md
 fixtures-v041/RESULTS.json
@@ -2119,6 +2122,7 @@ tests/test_bring_your_own.py
 tests/test_bundle_builder_args.py
 tests/test_cal_date.py
 tests/test_candidate_score.py
+tests/test_capabilities.py
 tests/test_case_description_reconcile.py
 tests/test_case_digest.py
 tests/test_certificate.py
@@ -2369,6 +2373,7 @@ tests/test_revocation_delta_corpus.py
 tests/test_revocation_list.py
 tests/test_revocation_list_corpus.py
 tests/test_revocation_overlay.py
+tests/test_revocation_reasons.py
 tests/test_robustness.py
 tests/test_row_note_reconcile.py
 tests/test_row_ok_reconcile.py
@@ -2561,6 +2566,7 @@ tools/build_dashboard.py
 tools/build_decision_vectors.py
 tools/build_evidence_index.py
 tools/build_grounds_page.py
+tools/build_ietf_txt.py
 tools/build_outside_kit.py
 tools/build_parity_table.py
 tools/build_reach_ladder_svg.py
@@ -2573,6 +2579,7 @@ tools/build_thesis_tables.py
 tools/build_translog_explorer.py
 tools/build_upstream_ledger.py
 tools/build_zipapp.py
+tools/capabilities_check.py
 tools/check_adoption.py
 tools/check_base_image_pin.py
 tools/check_bid_vectors.py
@@ -2890,6 +2897,7 @@ uibc_core/bid_protocol.py
 uibc_core/bound_packet.py
 uibc_core/cal_date.py
 uibc_core/canonical.py
+uibc_core/capabilities.py
 uibc_core/case_description_reconcile.py
 uibc_core/case_digest.py
 uibc_core/certificate.py
@@ -2924,6 +2932,7 @@ uibc_core/did_peer.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
 uibc_core/expected_reconcile.py
+uibc_core/explain.py
 uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py

@@ -1,0 +1,23 @@
+{
+  "page": "verify.html",
+  "page_sha256": "16fa3e3fc11970415cfe14c89be4808b7955e6ee6583de93d43f3a44fc59a5ac",
+  "browser_path": "/usr/local/bin/chromium",
+  "browser_version": "Chromium 146.0.7680.31",
+  "transport": "file:// in a headless browser, two button clicks (#btnSample, #btnRun)",
+  "verdict": "PASS",
+  "checks_run": 10,
+  "checks": [
+    "S11",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S12",
+    "S7",
+    "S8",
+    "S5",
+    "S6"
+  ],
+  "output_sha256": "2b06d659462661cbdc701879aa3db48f107c2d411b06278ec618962b02972318",
+  "observed": "2026-12-09T20:44:33Z"
+}

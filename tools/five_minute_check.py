@@ -20,13 +20,17 @@ record it, and the tracked file is then covered by the receipt.
 Exit codes: 0 all seven ran and passed, 1 something failed, 6 the check itself
 could not build the demo it measures.
 
-What it does NOT do: open a browser. F2 is the page at `verify.html`; what runs
-here is the same verifier module the page loads, driven headless by node. That is
-one step short of "a stranger opened the page", and the output says so.
+F2 is the page at `verify.html`. What runs here is the same verifier module the
+page loads, driven headless by node -- one step short of "a stranger opened the
+page". That step is covered separately by `tools/verify_page_browser.py`, which
+loads the page in a real browser and presses the two buttons; when its record at
+`docs/verify-page-browser.json` matches the current page bytes, this script prints
+the measured line instead of the caveat. When it does not, the caveat stays.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -173,6 +177,38 @@ def item_f7():
     return ok, {"rc": rc, "seconds": round(secs, 2)}
 
 
+BROWSER_RECORD = os.path.join(ROOT, "docs", "verify-page-browser.json")
+PAGE = os.path.join(ROOT, "verify.html")
+
+
+def _sha256(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def f2_browser_note(record_path=None, page_path=None):
+    """One line about F2: measured if a browser actually opened the page, else the caveat."""
+    record_path = record_path or BROWSER_RECORD
+    page_path = page_path or PAGE
+    caveat = "F2 caveat: the page's verifier ran; the page did not load in a browser."
+    if not (os.path.exists(record_path) and os.path.exists(page_path)):
+        return caveat
+    try:
+        with open(record_path, encoding="utf-8") as fh:
+            record = json.load(fh)
+        current = _sha256(page_path)
+    except (OSError, ValueError):
+        return caveat
+    if record.get("page_sha256") != current:
+        return (caveat[:-1] + "; the browser record is stale: it was taken on page sha256 "
+                + str(record.get("page_sha256", "?"))[:16] + ", the page is now "
+                + current[:16] + ".")
+    return ("F2 measured: %s loaded the page and pressed the buttons (%s), verdict %s, "
+            "%d checks, page sha256 %s."
+            % (record.get("browser_version", "a browser"), record.get("transport", "?"),
+               record.get("verdict", "?"), int(record.get("checks_run", 0)), current[:16]))
+
+
 ITEMS = [
     ("F1", "Quick Start", "docs walkthrough executed end to end", item_f1, True),
     ("F2", "online demo", "verify.html's verifier, headless (page not opened)", item_f2, True),
@@ -214,7 +250,8 @@ def main(argv):
         "items_run": len(ran),
         "items_failed": len(fails),
         "items_skipped": len(skipped),
-        "note": "F2 is the page's verifier run headless; the page itself is not opened by this script",
+        "note": f2_browser_note(),
+        "f2_browser_record": os.path.relpath(BROWSER_RECORD, ROOT),
         "rows": rows,
     }
     if write_state:
@@ -232,7 +269,7 @@ def main(argv):
             print(f"{r['status']:4} {r['id']}  {r['item']:<24} {r['seconds']:>6.2f}s  {r['what']}")
         print()
         print(f"run: {len(ran)} of {len(ITEMS)}   failed: {len(fails)}   skipped: {len(skipped)}")
-        print("F2 caveat: the page's verifier ran; the page did not load in a browser.")
+        print(f2_browser_note())
     return 1 if fails else 0
 
 

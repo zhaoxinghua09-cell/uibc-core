@@ -1,0 +1,181 @@
+{
+  "api": "https://api.github.com/repos/UIBC/uibc-core/actions/runs/48308871572/jobs?per_page=40",
+  "bytes": 61757,
+  "head": "7ebb01c",
+  "instances": 24,
+  "job_definitions": [
+    "chase-nightly",
+    "crosswalk-gate",
+    "docs-claims",
+    "fuzz-smoke",
+    "generated-in-sync",
+    "lint",
+    "pin-recompute",
+    "register-self-check",
+    "reseal-gate",
+    "sdist-self-check",
+    "second-implementation",
+    "test",
+    "test-macos",
+    "test-with-extras",
+    "trust-chain",
+    "verdict",
+    "windows-clone-bytes",
+    "windows-probes"
+  ],
+  "run": "48308871572",
+  "sha256": "b63da22d0baaeb9ce657e41297edf1330d9b2c5aecbbb7866945317e8cdf5967",
+  "sidecar": 3,
+  "steps": {
+    "crosswalk-gate": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Install the package",
+      "Every crosswalk reproduces its committed result",
+      "The evidence index matches its sources"
+    ],
+    "docs-claims": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python",
+      "Install",
+      "Documentation claims",
+      "Negative control (a wrong version must fail)",
+      "Negative control (a wrong published number must fail)",
+      "Negative control (a wrong citation year must fail)",
+      "Negative control (a control page that lies must fail)"
+    ],
+    "fuzz-smoke": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install the package and the fuzzer",
+      "Fuzz the canonicaliser for 30 seconds"
+    ],
+    "generated-in-sync": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python",
+      "The reseal loop would commit nothing here",
+      "And that check can fail",
+      "Install what the generators import",
+      "No generated document is stale",
+      "And that check can fail",
+      "The receipt is sealed at the commit that carries it",
+      "And that check can fail",
+      "Nine writers converge in one pass",
+      "And that check can fail"
+    ],
+    "lint": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python",
+      "Install ruff",
+      "Lint",
+      "Score gate",
+      "Registry coverage",
+      "Provenance",
+      "Rule freeze"
+    ],
+    "register-self-check": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "The checker's own tests",
+      "Every row in the shipped register is well formed"
+    ],
+    "sdist-self-check": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Build an sdist",
+      "Run the suite from the unpacked archive",
+      "Assert the archive carried the whole suite"
+    ],
+    "second-implementation": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python",
+      "Install test deps",
+      "Node the runner already ships is enough",
+      "Read the receipt this pull request ships, instead of writing one",
+      "Export the conformance suite",
+      "Hostile input is a verdict, not a traceback",
+      "Two implementations, one set of failing checks",
+      "The tree digest has a second implementation too",
+      "A competitor's \"reject\" must come from the numbers",
+      "Every check has an artefact that makes it fail",
+      "Two defects at once must not explain each other away",
+      "A forgery that agrees with itself",
+      "An anchor must arrive from outside the bundle",
+      "One file, no install",
+      "The anchor in the tree still verifies",
+      "The dashboard and the runner agree on seven checks",
+      "The X pin is still plain sha256sum",
+      "The anchor channel is named in exactly one place",
+      "The witness constants still match what we cite",
+      "The line of anchors, judged by both implementations",
+      "A stale anchor has to be distinguishable from a current one",
+      "The publisher check, done twice",
+      "An anchor can carry a moment, and must not lie about it",
+      "The second implementation must not drift"
+    ],
+    "test": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Install the package (exercises the build backend + console entry point)",
+      "Read the receipt this pull request ships, instead of writing one",
+      "The CI test leg, as the Makefile defines it"
+    ],
+    "test-macos": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Install Go, because one test really runs it",
+      "The platform-dependent branches, named",
+      "Read the receipt this pull request ships, instead of writing one",
+      "Run the suite",
+      "The lock, on this platform"
+    ],
+    "test-with-extras": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install the suite with every optional dependency present",
+      "Read the receipt this pull request ships, instead of writing one",
+      "Run the whole suite and refuse a dependency-shaped skip"
+    ],
+    "trust-chain": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Install the package",
+      "The whole chain, in order"
+    ],
+    "verdict": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "Record this run's needs",
+      "Sort this run's jobs",
+      "Say what the verdict means"
+    ],
+    "windows-clone-bytes": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Re-checkout the tree the way Git-for-Windows does by default",
+      "Measure where this checkout differs from the stored blobs",
+      "Publish the measurement",
+      "No file may disagree with the blob its hash was recorded over"
+    ],
+    "windows-probes": [
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Set up Python X",
+      "Install test deps",
+      "Install the package",
+      "Every crosswalk reproduces its committed result under cmd.exe",
+      "The probe command is wired to more than one family",
+      "Why the probes failed (diagnosis only)"
+    ]
+  },
+  "steps_unsampled": [
+    "chase-nightly",
+    "pin-recompute",
+    "reseal-gate"
+  ],
+  "total_count": 24
+}

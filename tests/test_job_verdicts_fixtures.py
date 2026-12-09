@@ -50,6 +50,9 @@ EXPECTED = {
     # was not captured for eight days because the API rate-limited every exit this host has;
     # the payload is what the API finally answered, not what the run page said.
     "48287317427": ("d73735d", 23, 20, 3, 0, 0),
+    # the run on the tree that carries the with:/uses: fingerprinting itself - the one
+    # payload whose green conclusion was produced by the check it now backs
+    "48308871572": ("7ebb01c", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.

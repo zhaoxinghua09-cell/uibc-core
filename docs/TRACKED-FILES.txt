@@ -2462,6 +2462,7 @@ tests/test_sm2.py
 tests/test_snapshot_delta.py
 tests/test_source_check_title_reconcile.py
 tests/test_sources.py
+tests/test_stamp_refuses_stale_proof.py
 tests/test_standards_report.py
 tests/test_state_collapse.py
 tests/test_status_page.py

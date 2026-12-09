@@ -2393,6 +2393,7 @@ tests/test_reachability_class.py
 tests/test_readme_crosswalk_counts.py
 tests/test_readme_version_claim.py
 tests/test_readout.py
+tests/test_realrun_dependencies.py
 tests/test_reason_coverage.py
 tests/test_reason_locator.py
 tests/test_receipt_node_parity.py

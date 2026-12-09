@@ -2201,6 +2201,7 @@ docs/provenance-binding-payload.json
 docs/provenance-binding.json
 docs/push-guard-payload.json
 docs/push-guard.json
+docs/push-workflows.json
 docs/py-pin.json
 docs/pypi-0.3.0-release.md
 docs/pypi-provenance-payload.json
@@ -2829,9 +2830,15 @@ tests/fixtures/jobs/jobs-48323664941.json.gz
 tests/fixtures/jobs/jobs-48323664941.provenance.json
 tests/fixtures/jobs/jobs-48333622025.json.gz
 tests/fixtures/jobs/jobs-48333622025.provenance.json
+tests/fixtures/jobs/jobs-48380013324.json.gz
+tests/fixtures/jobs/jobs-48380013324.provenance.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
+tests/fixtures/synthetic/cancelled-after-a-runner-no-steps.json
+tests/fixtures/synthetic/cancelled-after-a-runner-no-steps.marker.json
+tests/fixtures/synthetic/cancelled-after-a-runner.json
+tests/fixtures/synthetic/cancelled-after-a-runner.marker.json
 tests/stress_test.py
 tests/test_a2a_adapter.py
 tests/test_aac_emit.py
@@ -3089,6 +3096,7 @@ tests/test_job_verdicts.py
 tests/test_job_verdicts_fixtures.py
 tests/test_job_verdicts_run.py
 tests/test_job_verdicts_steps.py
+tests/test_job_verdicts_synthetic.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py
 tests/test_lab_bundle.py
@@ -3186,6 +3194,7 @@ tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
 tests/test_push_guard.py
 tests/test_push_runbook.py
+tests/test_push_workflows.py
 tests/test_pypi_provenance.py
 tests/test_quickstart.py
 tests/test_rate_limit.py
@@ -3819,6 +3828,7 @@ tools/watch_upstream_corpus.py
 tools/weekly_report.py
 tools/wexp_negative_control.py
 tools/whoami_github.py
+tools/workflows_on_push.py
 tools/zambo_interop_check.py
 translog/checkpoint.json
 translog/explorer.html

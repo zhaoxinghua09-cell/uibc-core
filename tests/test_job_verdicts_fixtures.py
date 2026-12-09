@@ -46,6 +46,10 @@ EXPECTED = {
     "48209932105": ("7990ad2", 23, 20, 3, 0, 0),
     "48214753000": ("4d4f7dc", 23, 20, 3, 0, 0),
     "48257346067": ("736398a", 23, 20, 3, 0, 0),
+    # the run that proved round 67's fix: the same tree with the sdist guard in place. It
+    # was not captured for eight days because the API rate-limited every exit this host has;
+    # the payload is what the API finally answered, not what the run page said.
+    "48287317427": ("d73735d", 23, 20, 3, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -208,31 +212,34 @@ def test_the_body_of_every_step_still_hashes_to_what_the_fixture_saw():
     runs and it stays green, because `Lint` would still be called `Lint` while running
     something else. A step's command is the part that decides what CI proves.
 
-    So the digest file records sha256[:8] of each named step's `run:` body at the time the
-    payloads were taken in, and this test re-derives the same digests from `ci.yml` as it is
-    now. When it goes red, the message says which step and both digests: rewriting the
-    commands of CI is a decision, and this test does not get to make it silently.
+    Round 67 fingerprinted the `run:` body. Round 68 adds the other half of a `uses:` step:
+    the action is pinned by its 40-hex sha, but the parameters it is *given* are not covered
+    by that sha. `python-version: "3.13"` under the same pinned setup-python runs a different
+    interpreter, and a digest of the bodies would never notice. So each row now carries
+    `uses`, `uses_sha` and `with_digest`, and this test compares all four fields.
 
-    A `uses:` step has no body of ours - its identity is the pinned 40-hex sha in the
-    workflow - so its digest is None and only the name is compared.
+    When it goes red the message says which job, which step, which field, and both values:
+    rewriting the commands or parameters of CI is a decision, and this test does not get to
+    make it silently.
     """
     recorded = _digests_file()
     now = jobs_fixture_sidecar.workflow_steps()
-    for job, steps in sorted(now.items()):
+    assert recorded["schema"] == "uibc-ci-steps/2", (
+        "this digest file predates the with:/uses fields")
+    for job, rows in sorted(now.items()):
         assert job in recorded["jobs"], (
             "the workflow has job %r, which no digest was ever taken for - the fixtures "
             "describe a pipeline that gained a job" % job)
-        want = [(row["step"], row["digest"]) for row in recorded["jobs"][job]]
-        got = [(name, d) for name, d in steps]
-        if want == got:
-            continue
-        for i, (w, g) in enumerate(zip(want, got)):
-            assert w == g, ("step %d of %s changed: %r (%s) -> %r (%s)\n"
-                            "  this payload was taken in against the first one; either take a "
-                            "fresh payload or write down that the pipeline changed"
-                            % (i + 1, job, w[0], w[1], g[0], g[1]))
-        assert len(want) == len(got), ("job %s has %d step(s) now and %d when the payload was "
-                                       "taken in" % (job, len(got), len(want)))
+        want = recorded["jobs"][job]
+        for i, (w, g) in enumerate(zip(want, rows)):
+            for field in ("step", "uses", "uses_sha", "digest", "with_digest"):
+                assert w[field] == g[field], (
+                    "step %d of %s changed its %s: %r -> %r\n"
+                    "  this payload was taken in against the first one; either take a fresh "
+                    "payload or write down that the pipeline changed"
+                    % (i + 1, job, field, w[field], g[field]))
+        assert len(want) == len(rows), ("job %s has %d step(s) now and %d when the payload "
+                                        "was taken in" % (job, len(rows), len(want)))
 
 
 def test_the_digest_file_was_derived_from_this_workflow():
@@ -288,53 +295,26 @@ def test_the_line_a_reader_keeps_says_the_judge_is_in_the_dump(run):
 def _workflow_steps():
     """{job: (named run steps in order, how many steps are `uses:` actions)}.
 
-    Read as text, like `_workflow_jobs`: pyyaml is not a dependency, and the shape this test
-    needs is shallow - a step begins at the six-space indent with `- `, and a step that says
-    `uses:` somewhere in its block is an action, named by its action rather than by the
-    workflow (`Set up Python` carries both a name and a `uses:`).
+    Derived from the same reader the digest file comes from, so there is one parse of
+    `ci.yml` in this repository rather than three that can disagree: a row with `uses` set is
+    an action step (named by its action), a row with a `digest` is a step we run.
     """
     path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
     if not os.path.exists(path):
         pytest.skip("this archive is an sdist and carries no .github/, so the step list "
                     "cannot be read here - the comparison runs in a git clone")
-    with open(path, encoding="utf-8") as fh:
-        lines = fh.read().splitlines()
-    start = [i for i, line in enumerate(lines) if line.strip() == "jobs:"][0]
-    jobs, order, cur, block = {}, [], None, []
-    for line in lines[start + 1:]:
-        m = re.match(r"^  ([A-Za-z0-9_\-]+):\s*$", line)
-        if m:
-            if cur:
-                order.append((cur, block))
-            cur, block = m.group(1), []
-            jobs[cur] = None
-            continue
-        if cur is None:
-            continue
-        if re.match(r"^      - ", line):
-            order.append((cur, block))
-            block = [line]
-            continue
-        block.append(line)
-    if cur:
-        order.append((cur, block))
-    named, actions = {}, {}
-    for job in jobs:
-        named[job], actions[job] = [], 0
-    for job, block in order:
-        if block is None:
-            continue
-        body = "\n".join(block)
-        is_action = re.search(r"\buses:", body) is not None
-        if is_action:
-            actions[job] += 1
-            continue
-        name = re.search(r"^      - name:\s*(.+)$", block[0])
-        if name:
-            named[job].append(jobs_fixture_sidecar.normalise(name.group(1)))
-        elif block[0].startswith("      - "):
-            named[job].append(jobs_fixture_sidecar.normalise(block[0][8:].strip()))
-    return {job: (named[job], actions[job]) for job in jobs}
+    out = {}
+    rows_by_job = jobs_fixture_sidecar.workflow_steps(path)
+    # an action step is counted whether or not it has a `name:` - `- uses:` alone is one too,
+    # and the payload names it after the action ("Run actions/checkout@<sha>")
+    counts = {}
+    for job, block in jobs_fixture_sidecar._blocks(path):
+        counts[job] = counts.get(job, 0) + (1 if re.search(r"\buses:", "\n".join(block)) else 0)
+    for job in rows_by_job:
+        named = [jobs_fixture_sidecar.normalise(r["step"]) for r in rows_by_job[job]
+                 if r["uses"] is None]
+        out[job] = (named, counts.get(job, 0))
+    return out
 
 
 @pytest.mark.parametrize("run", runs())

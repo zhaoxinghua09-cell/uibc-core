@@ -2,453 +2,909 @@
   "jobs": {
     "chase-nightly": [
       {
+        "digest": null,
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": null,
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
+      },
+      {
         "digest": "aa7d7ef7",
-        "step": "Install what the generators import"
+        "step": "Install what the generators import",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "c818efdf",
-        "step": "The whole pipeline again, and name what moved"
+        "step": "The whole pipeline again, and name what moved",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "crosswalk-gate": [
       {
         "digest": null,
-        "step": "Set up Python 3.12"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.12",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "1be038b0",
-        "step": "Install the package"
+        "step": "Install the package",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "4ae7cdb8",
-        "step": "Every crosswalk reproduces its committed result"
+        "step": "Every crosswalk reproduces its committed result",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "2ba936e8",
-        "step": "The evidence index matches its sources"
+        "step": "The evidence index matches its sources",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "docs-claims": [
       {
         "digest": null,
-        "step": "Set up Python"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "b759d459",
-        "step": "Install"
+        "step": "Install",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "b89d4bda",
-        "step": "Documentation claims"
+        "step": "Documentation claims",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "22b5190a",
-        "step": "Negative control (a wrong version must fail)"
+        "step": "Negative control (a wrong version must fail)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "7963ef59",
-        "step": "Negative control (a wrong published number must fail)"
+        "step": "Negative control (a wrong published number must fail)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "677ef389",
-        "step": "Negative control (a wrong citation year must fail)"
+        "step": "Negative control (a wrong citation year must fail)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "90018daa",
-        "step": "Negative control (a control page that lies must fail)"
+        "step": "Negative control (a control page that lies must fail)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "fuzz-smoke": [
       {
         "digest": null,
-        "step": "Set up Python 3.12"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.12",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "9d47362f",
-        "step": "Install the package and the fuzzer"
+        "step": "Install the package and the fuzzer",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "8520af3b",
-        "step": "Fuzz the canonicaliser for 30 seconds"
+        "step": "Fuzz the canonicaliser for 30 seconds",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "generated-in-sync": [
       {
         "digest": null,
-        "step": "Set up Python"
-      },
-      {
-        "digest": "36565be8",
-        "step": "The reseal loop would commit nothing here"
-      },
-      {
-        "digest": "f4129237",
-        "step": "And that check can fail"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
       },
       {
         "digest": null,
-        "step": "Install what the generators import"
+        "step": "Set up Python",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
+      },
+      {
+        "digest": "36565be8",
+        "step": "The reseal loop would commit nothing here",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": "f4129237",
+        "step": "And that check can fail",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install what the generators import",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "e53617fc",
-        "step": "No generated document is stale"
+        "step": "No generated document is stale",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "71f3cc4c",
-        "step": "And that check can fail"
+        "step": "And that check can fail",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "8dee40f7",
-        "step": "The receipt is sealed at the commit that carries it"
+        "step": "The receipt is sealed at the commit that carries it",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "48bffe4d",
-        "step": "And that check can fail"
+        "step": "And that check can fail",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "8f38f970",
-        "step": "Nine writers converge in one pass"
+        "step": "Nine writers converge in one pass",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "caef67b2",
-        "step": "And that check can fail"
+        "step": "And that check can fail",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "lint": [
       {
         "digest": null,
-        "step": "Set up Python"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "71badf44",
-        "step": "Install ruff"
+        "step": "Install ruff",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "5b81e1c7",
-        "step": "Lint"
+        "step": "Lint",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "99a8db8b",
-        "step": "Score gate"
+        "step": "Score gate",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d59e40b2",
-        "step": "Registry coverage"
+        "step": "Registry coverage",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "56b9081b",
-        "step": "Provenance"
+        "step": "Provenance",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "2e193f04",
-        "step": "Rule freeze"
+        "step": "Rule freeze",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "pin-recompute": [
       {
+        "digest": null,
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": null,
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
+      },
+      {
         "digest": "8bf8d714",
-        "step": "Does every pin rebuild from the commit that publishes it?"
+        "step": "Does every pin rebuild from the commit that publishes it?",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "register-self-check": [
       {
         "digest": null,
-        "step": "Set up Python 3.13"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.13",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
       },
       {
         "digest": "50906e70",
-        "step": "The checker's own tests"
+        "step": "The checker's own tests",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "36d80a9b",
-        "step": "Every row in the shipped register is well formed"
+        "step": "Every row in the shipped register is well formed",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "reseal-gate": [
       {
         "digest": null,
-        "step": "Set up Python 3.12"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.12",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "65b64c04",
-        "step": "A tree change must arrive with a re-sealed receipt"
+        "step": "A tree change must arrive with a re-sealed receipt",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "sdist-self-check": [
       {
         "digest": null,
-        "step": "Set up Python 3.13"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.13",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
       },
       {
         "digest": "31226150",
-        "step": "Build an sdist"
+        "step": "Build an sdist",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "81c0773c",
-        "step": "Run the suite from the unpacked archive"
+        "step": "Run the suite from the unpacked archive",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "5d109624",
-        "step": "Assert the archive carried the whole suite"
+        "step": "Assert the archive carried the whole suite",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "second-implementation": [
       {
         "digest": null,
-        "step": "Set up Python"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "3313497c",
-        "step": "Node the runner already ships is enough"
+        "step": "Node the runner already ships is enough",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "6337789b",
-        "step": "Read the receipt this pull request ships, instead of writing one"
+        "step": "Read the receipt this pull request ships, instead of writing one",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d7d95f6f",
-        "step": "Export the conformance suite"
+        "step": "Export the conformance suite",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "bb96c6e9",
-        "step": "Hostile input is a verdict, not a traceback"
+        "step": "Hostile input is a verdict, not a traceback",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "5861c4fb",
-        "step": "Two implementations, one set of failing checks"
+        "step": "Two implementations, one set of failing checks",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "c57c7dbe",
-        "step": "The tree digest has a second implementation too"
+        "step": "The tree digest has a second implementation too",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "71b96bcd",
-        "step": "A competitor's \"reject\" must come from the numbers"
+        "step": "A competitor's \"reject\" must come from the numbers",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "20807736",
-        "step": "Every check has an artefact that makes it fail"
+        "step": "Every check has an artefact that makes it fail",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "ded85323",
-        "step": "Two defects at once must not explain each other away"
+        "step": "Two defects at once must not explain each other away",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "2c5970ab",
-        "step": "A forgery that agrees with itself"
+        "step": "A forgery that agrees with itself",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "18adc0c5",
-        "step": "An anchor must arrive from outside the bundle"
+        "step": "An anchor must arrive from outside the bundle",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "76b72dae",
-        "step": "One file, no install"
+        "step": "One file, no install",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d427a2ac",
-        "step": "The anchor in the tree still verifies"
+        "step": "The anchor in the tree still verifies",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d43a79a5",
-        "step": "The dashboard and the runner agree on seven checks"
+        "step": "The dashboard and the runner agree on seven checks",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "115db03f",
-        "step": "The 0.4.0 pin is still plain sha256sum"
+        "step": "The 0.4.0 pin is still plain sha256sum",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "afd3b73b",
-        "step": "The anchor channel is named in exactly one place"
+        "step": "The anchor channel is named in exactly one place",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "e0c4647f",
-        "step": "The witness constants still match what we cite"
+        "step": "The witness constants still match what we cite",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "f9885876",
-        "step": "The line of anchors, judged by both implementations"
+        "step": "The line of anchors, judged by both implementations",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "7843d959",
-        "step": "A stale anchor has to be distinguishable from a current one"
+        "step": "A stale anchor has to be distinguishable from a current one",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "2227ce82",
-        "step": "The publisher check, done twice"
+        "step": "The publisher check, done twice",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "9ad1a4a5",
-        "step": "An anchor can carry a moment, and must not lie about it"
+        "step": "An anchor can carry a moment, and must not lie about it",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "c534cf21",
-        "step": "The second implementation must not drift"
+        "step": "The second implementation must not drift",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "test": [
       {
         "digest": null,
-        "step": "Set up Python ${{ matrix.python-version }}"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python ${{ matrix.python-version }}",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "d4c64b9b"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "1be038b0",
-        "step": "Install the package (exercises the build backend + console entry point)"
+        "step": "Install the package (exercises the build backend + console entry point)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "6337789b",
-        "step": "Read the receipt this pull request ships, instead of writing one"
+        "step": "Read the receipt this pull request ships, instead of writing one",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "f1f02ed0",
-        "step": "The CI test leg, as the Makefile defines it"
+        "step": "The CI test leg, as the Makefile defines it",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "test-macos": [
       {
         "digest": null,
-        "step": "Set up Python 3.13"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.13",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "26c2fc4f",
-        "step": "Install Go, because one test really runs it"
+        "step": "Install Go, because one test really runs it",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "8eabc304",
-        "step": "The platform-dependent branches, named"
+        "step": "The platform-dependent branches, named",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "6337789b",
-        "step": "Read the receipt this pull request ships, instead of writing one"
+        "step": "Read the receipt this pull request ships, instead of writing one",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d66d02ef",
-        "step": "Run the suite"
+        "step": "Run the suite",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "19f1d766",
-        "step": "The lock, on this platform"
+        "step": "The lock, on this platform",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "test-with-extras": [
       {
         "digest": null,
-        "step": "Set up Python 3.13"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.13",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
       },
       {
         "digest": "ce479a46",
-        "step": "Install the suite with every optional dependency present"
+        "step": "Install the suite with every optional dependency present",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "6337789b",
-        "step": "Read the receipt this pull request ships, instead of writing one"
+        "step": "Read the receipt this pull request ships, instead of writing one",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "248582d1",
-        "step": "Run the whole suite and refuse a dependency-shaped skip"
+        "step": "Run the whole suite and refuse a dependency-shaped skip",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "trust-chain": [
       {
         "digest": null,
-        "step": "Set up Python ${{ matrix.python-version }}"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python ${{ matrix.python-version }}",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "d4c64b9b"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "1be038b0",
-        "step": "Install the package"
+        "step": "Install the package",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "962f22f9",
-        "step": "The whole chain, in order"
+        "step": "The whole chain, in order",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "verdict": [
       {
+        "digest": null,
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": null,
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
+      },
+      {
         "digest": "b5b8a215",
-        "step": "Record this run's needs"
+        "step": "Record this run's needs",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "eede7141",
-        "step": "Sort this run's jobs"
+        "step": "Sort this run's jobs",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "a0c1148c",
-        "step": "Say what the verdict means"
+        "step": "Say what the verdict means",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "windows-clone-bytes": [
       {
         "digest": null,
-        "step": "Set up Python 3.13"
-      },
-      {
-        "digest": "aa7d7ef7",
-        "step": "Install test deps"
-      },
-      {
-        "digest": "e981dd43",
-        "step": "Re-checkout the tree the way Git-for-Windows does by default"
-      },
-      {
-        "digest": "73254592",
-        "step": "Measure where this checkout differs from the stored blobs"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": "e677931c"
       },
       {
         "digest": null,
-        "step": "Publish the measurement"
+        "step": "Set up Python 3.13",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "bb447500"
+      },
+      {
+        "digest": "aa7d7ef7",
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": "e981dd43",
+        "step": "Re-checkout the tree the way Git-for-Windows does by default",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": "73254592",
+        "step": "Measure where this checkout differs from the stored blobs",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Publish the measurement",
+        "uses": "actions/upload-artifact",
+        "uses_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "with_digest": "adad643b"
       },
       {
         "digest": "ff907e0e",
-        "step": "No file may disagree with the blob its hash was recorded over"
+        "step": "No file may disagree with the blob its hash was recorded over",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ],
     "windows-probes": [
       {
         "digest": null,
-        "step": "Set up Python 3.12"
+        "step": null,
+        "uses": "actions/checkout",
+        "uses_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Set up Python 3.12",
+        "uses": "actions/setup-python",
+        "uses_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "with_digest": "1afc7abe"
       },
       {
         "digest": "aa7d7ef7",
-        "step": "Install test deps"
+        "step": "Install test deps",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "1be038b0",
-        "step": "Install the package"
+        "step": "Install the package",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "6a59b9ff",
-        "step": "Every crosswalk reproduces its committed result under cmd.exe"
+        "step": "Every crosswalk reproduces its committed result under cmd.exe",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "bf2360c8",
-        "step": "The probe command is wired to more than one family"
+        "step": "The probe command is wired to more than one family",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       },
       {
         "digest": "d5ebbc80",
-        "step": "Why the probes failed (diagnosis only)"
+        "step": "Why the probes failed (diagnosis only)",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
       }
     ]
   },
-  "note": "What each named step of .github/workflows/ci.yml ran, fingerprinted. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command did turns red.",
-  "schema": "uibc-ci-steps/1"
+  "note": "What each named step of .github/workflows/ci.yml is and does: the run: body it executes, the action it calls with its 40-hex sha, and the `with:` parameters that action receives. Written when a jobs payload was taken in; compared with the workflow as it is now, so a step whose name did not change but whose command, action or parameters did turns red.",
+  "schema": "uibc-ci-steps/2"
 }

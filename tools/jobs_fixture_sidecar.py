@@ -64,16 +64,8 @@ def step_digest(body):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
 
-def workflow_steps(path=CI):
-    """{job definition: [(step name, digest of its run: body or None for a `uses:` step)]}.
-
-    Read as text: pyyaml is not a dependency of this package and this is the third place a
-    workflow is read that way. A step begins at the six-space indent; a step that says
-    `uses:` has no body of ours to fingerprint, so its digest is None - the action is pinned
-    by its 40-hex sha in the workflow itself.
-    """
-    if not os.path.exists(path):
-        raise SystemExit("no workflow at %s - this runs in a git clone, not in an sdist" % path)
+def _blocks(path):
+    """Yield (job definition, [lines of one step]) for every step in the workflow."""
     with open(path, encoding="utf-8") as fh:
         lines = fh.read().splitlines()
     start = [i for i, line in enumerate(lines) if line.strip() == "jobs:"][0]
@@ -94,52 +86,114 @@ def workflow_steps(path=CI):
         block.append(line)
     if cur:
         order.append((cur, block))
-    out = {}
     for job, text in order:
-        if not job:
-            continue
-        body_text = "\n".join(text)
-        is_action = re.search(r"\buses:", body_text) is not None
-        name = re.search(r"^      - name:\s*(.+)$", text[0])
-        if not name:
-            continue
-        steps = out.setdefault(job, [])
-        if is_action:
-            steps.append((name.group(1).strip(), None))
-            continue
-        # the `run:` body: everything indented deeper than the `run:` key, until the next key
-        run_at = [i for i, line in enumerate(text) if re.match(r"^\s+run:\s*(\||>)", line)]
-        if run_at:
-            i = run_at[0]
-            body, indent = [], None
-            for line in text[i + 1:]:
-                if not line.strip():
-                    body.append("")
-                    continue
-                this = len(line) - len(line.lstrip())
-                if indent is None:
-                    if this <= 6:
-                        break
-                    indent = this
-                if this < indent:
+        # a job's preamble (`runs-on:`, `strategy:`) arrives as a block that is not a step
+        if job and text and text[0].startswith("      - "):
+            yield job, text
+
+
+def _run_body(text):
+    """The `run:` body of a step: everything deeper than the `run:` key, dedented later."""
+    run_at = [i for i, line in enumerate(text) if re.match(r"^\s+run:\s*(\||>)", line)]
+    if run_at:
+        body, indent = [], None
+        for line in text[run_at[0] + 1:]:
+            if not line.strip():
+                body.append("")
+                continue
+            this = len(line) - len(line.lstrip())
+            if indent is None:
+                if this <= 6:
                     break
-                body.append(line)
-            steps.append((name.group(1).strip(), step_digest("\n".join(body))))
+                indent = this
+            if this < indent:
+                break
+            body.append(line)
+        return "\n".join(body)
+    one = [line for line in text if re.match(r"^\s+run:\s*[^|>]", line)]
+    return one[0].split("run:", 1)[1] if one else None
+
+
+def _with_body(text):
+    """The `with:` block of a step, as sorted `key=value` lines.
+
+    Round 68: an action is pinned by its sha, but the *parameters* it is given are not
+    covered by that - `python-version: "3.13"` under the same pinned setup-python runs a
+    different interpreter, and nothing in a digest of the `run:` bodies would notice. So
+    the parameters get their own fingerprint, normalised (strip, sort keys) so that
+    re-ordering keys does not move it while changing a value does.
+    """
+    with_at = [i for i, line in enumerate(text) if re.match(r"^\s+with:\s*$", line)]
+    if not with_at:
+        return None
+    indent, body = None, []
+    for line in text[with_at[0] + 1:]:
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        this = len(line) - len(line.lstrip())
+        if indent is None:
+            if this <= 6:
+                break
+            indent = this
+        if this < indent:
+            break
+        body.append(line.strip())
+    pairs = []
+    for line in body:
+        key, _, value = line.partition(":")
+        pairs.append("%s=%s" % (key.strip(), value.strip()))
+    return "\n".join(sorted(pairs)) if pairs else None
+
+
+def workflow_steps(path=CI):
+    """{job definition: [row]} where a row says what that step is and what it does.
+
+    row = {"step": name, "uses": "owner/repo" or None, "uses_sha": 40-hex or None,
+           "digest": sha256[:8] of the run: body (None for a `uses:` step),
+           "with_digest": sha256[:8] of its `with:` block (None when it has none)}
+
+    Read as text: pyyaml is not a dependency of this package and this is the third place a
+    workflow is read that way. A step begins at the six-space indent.
+    """
+    if not os.path.exists(path):
+        raise SystemExit("no workflow at %s - this runs in a git clone, not in an sdist" % path)
+    out = {}
+    for job, text in _blocks(path):
+        name = re.search(r"^      - name:\s*(.+)$", text[0])
+        step = name.group(1).strip() if name else None
+        # only a line that *is* the key counts: a `run:` body or a comment may contain the
+        # word (`# the same extra the test job uses: ...`), and that is not an action step
+        uses = [line for line in text if re.match(r"^\s*(-\s*)?uses:\s*\S", line)]
+        row = {"step": step, "uses": None, "uses_sha": None, "digest": None, "with_digest": None}
+        if uses:
+            pass
+            ref = uses[0].split("uses:", 1)[1].strip().split("#")[0].strip()
+            at = ref.rpartition("@")[0]
+            sha = ref.rpartition("@")[2]
+            row["uses"] = at or ref
+            row["uses_sha"] = sha if re.fullmatch(r"[0-9a-f]{40}", sha) else ref
+            row["with_digest"] = step_digest(_with_body(text)) if _with_body(text) else None
         else:
-            one = [line for line in text if re.match(r"^\s+run:\s*[^|>]", line)]
-            steps.append((name.group(1).strip(),
-                          step_digest(one[0].split("run:", 1)[1]) if one else None))
+            if step is None:
+                # `- uses:` with no `name:` - an action step, and it is still a step whose
+                # action sha can change under a green run
+                out.setdefault(job, []).append(row)
+                continue
+            body = _run_body(text)
+            row["digest"] = step_digest(body) if body else None
+        out.setdefault(job, []).append(row)
     return out
 
 
 def digests():
     return {
-        "schema": "uibc-ci-steps/1",
-        "note": "What each named step of .github/workflows/ci.yml ran, fingerprinted. Written "
-                "when a jobs payload was taken in; compared with the workflow as it is now, so "
-                "a step whose name did not change but whose command did turns red.",
-        "jobs": {job: [{"step": name, "digest": d} for name, d in steps]
-                 for job, steps in sorted(workflow_steps().items())},
+        "schema": "uibc-ci-steps/2",
+        "note": "What each named step of .github/workflows/ci.yml is and does: the run: body "
+                "it executes, the action it calls with its 40-hex sha, and the `with:` "
+                "parameters that action receives. Written when a jobs payload was taken in; "
+                "compared with the workflow as it is now, so a step whose name did not change "
+                "but whose command, action or parameters did turns red.",
+        "jobs": {job: steps for job, steps in sorted(workflow_steps().items())},
     }
 
 

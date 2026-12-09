@@ -436,6 +436,7 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - **性能读数与回归门**：[docs/PERFORMANCE.md](docs/PERFORMANCE.md) — 同一台机器上对 `uibc_core.verify` 实测：100 / 1,000 / 10,000 次规模，p95 约 16–19 ms、吞吐 55–62 次/秒、10,000 次规模下重复三遍判定逐位一致、8 线程并发 0 个判定改变、20 次验证后用例目录字节变化 0。判器要求指纹逐项相同才比较，p95 超基线 2 倍或吞吐低于基线一半即判退；单次运行不下结论。`ORB`/`AITB`/`LGD-Eval`/`UIBC-Bench` **没有测**，页面上不写 0。
 - **隐私、数据主权与合规**：[docs/PRIVACY.md](docs/PRIVACY.md)（[中文页](docs/PRIVACY.zh-CN.md)） — 五级数据分类（D0–D4），每级写清谁能读、存哪、能否导出、怎么验证、怎么记日志、留多久；`tools/data_policy_gate.py` 用 AST 校验每行策略引用的代码是否真的存在，留空或与执行令矛盾即拒绝。八项探针在真实运行上取数：敏感值不进日志、报告格式没有原始输入字段、越权导出被拒、测试资产里 0 密钥 0 真实个人信息、租户互不可读、四种路径逃逸全拒、远端只收六个字段、关掉 socket 仍能本地出结论。**8 PASS / 0 FAIL / 0 UNKNOWN**。跨境合规的法律适用一律记 `UNKNOWN`，见 [docs/CROSS-BORDER-COMPLIANCE.md](docs/CROSS-BORDER-COMPLIANCE.md)：技术功能不能替代法律审查。
 - **公平评价与技术中立**：[docs/FAIRNESS.md](docs/FAIRNESS.md)（[中文页](docs/FAIRNESS.zh-CN.md)） — 三块看板的维度、权重、测试版本、评分规则、数据来源、适用范围与变更历史先公开，`tools/fairness_gate.py` 拒绝权重不等于 1、历史条目缺日期或理由、付费类规则变更、资助方影响评分；反操纵审计查重复证据与混版本排行（当前 0 / 0 / 0）；五项中立性探针：必需依赖 0 个厂商 SDK、验证路径 0 个网络模块、关 socket 与关 DNS 都仍出结论、存在两个非 Python 实现。利益冲突照实写：维护者同时是三块看板的唯一评分者，`independent_review: ABSENT`。
+- **技术主张与可证伪性**：[docs/CLAIMS.md](docs/CLAIMS.md)（[中文页](docs/CLAIMS.zh-CN.md)） — 七条主张逐条登记九项字段与六个可证伪问题，等级按证据计算而不是自己申报（当前最高 C2，C3 及以上为 0）；`tools/claims_gate.py` 拒绝证据撑不起的等级、缺日期或理由的状态变更、未处置的反例、没写平台与组织的复现行；反例台账 5 条全部已处置，复现矩阵 7 行里含 1 条失败与 1 条无法复现；年度报告 `docs/ANNUAL-SCIENCE-2026.md`。
 
 ## Golden Fixtures
 

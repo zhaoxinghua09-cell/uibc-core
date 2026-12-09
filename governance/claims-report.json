@@ -1,0 +1,48 @@
+{
+  "audited_at": "2026-12-09",
+  "ceilings": {
+    "CLAIM-001": "C2",
+    "CLAIM-002": "C2",
+    "CLAIM-003": "C2",
+    "CLAIM-004": "C2",
+    "CLAIM-005": "C2",
+    "CLAIM-006": "C2",
+    "CLAIM-007": "C0"
+  },
+  "credible": {
+    "claims_at_c2_or_better": 6,
+    "claims_with_outside_reproduction": 0,
+    "corrections_in_errata": 3,
+    "counterexamples_open": 0,
+    "counterexamples_total": 5,
+    "highest_grade_in_force": "C2",
+    "outside_organisation_rows": 0,
+    "outside_reviewers": 0,
+    "overturned_claims": 0,
+    "recorded_failures": 1,
+    "reproduction_rows": 7,
+    "stale_claims": 0,
+    "unreproducible_rows": 1
+  },
+  "gaps": [],
+  "grades": {
+    "C0": 1,
+    "C1": 0,
+    "C2": 6,
+    "C3": 0,
+    "C4": 0,
+    "C5": 0
+  },
+  "overclaimed": [],
+  "stale": [],
+  "states": {
+    "DEPRECATED": 0,
+    "DISPUTED": 0,
+    "NOT_VERIFIED": 1,
+    "PARTIALLY_VERIFIED": 1,
+    "REJECTED": 0,
+    "SELF_TESTED": 5,
+    "VERIFIED": 0
+  },
+  "verdict": "CLAIMS OK: 7 claims, 5 counterexamples, highest grade in force C2"
+}

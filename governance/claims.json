@@ -1,0 +1,228 @@
+{
+  "schema": "uibc-claims-v1",
+  "audited_at": "2026-12-09",
+  "policy": {
+    "grading": "C0 idea, C1 design/doc, C2 maintainer self-test, C3 outside reproduction, C4 second implementation agrees, C5 several organisations over time",
+    "rule": "a grade is per claim, never per project; the gate refuses a grade the evidence does not carry",
+    "stale_after_days": 180
+  },
+  "claims": [
+    {
+      "id": "CLAIM-001",
+      "text": "The verifier rejects a package whose evidence has been altered and exits non-zero, so a caller that gates on the exit code is not let through.",
+      "scope": "uibc_core.verify on packages produced by this repository's own tooling; the eight-row exit matrix, not arbitrary input.",
+      "preconditions": "Python 3.10-3.13; no network; a package directory whose files parse.",
+      "basis": "docs/EXIT-CODES.md and docs/CLI-EXIT.md state the contract: 0 accepted, 1 rejected, 2 cannot judge.",
+      "test_method": "tests/test_exit_matrix.py walks the eight rows; tests/test_cli_exit.py pins the process exit codes.",
+      "falsifier": {
+        "breaks_when": "a package with one altered byte returns 0, or a rejection returns 2, so a gate on the exit code passes a tampered package",
+        "counterexample": "flip one byte inside an evidence file of examples/sample-package and run the CLI",
+        "reproduce": "python -m pytest tests/test_exit_matrix.py -q",
+        "blame_rule": "if the exit table itself maps this case to 0 or 2, the contract is wrong (spec); if the table says 1 and the run says otherwise, the implementation is wrong",
+        "revision": "spec change bumps the exit table and every caller; implementation change is a patch with the failing row kept as a regression test",
+        "reverify": "re-run both files plus the exit matrix on the patched tree"
+      },
+      "evidence": {
+        "docs": ["docs/EXIT-CODES.md", "docs/CLI-EXIT.md"],
+        "tests": ["tests/test_exit_matrix.py", "tests/test_cli_exit.py"],
+        "external_reproductions": [],
+        "implementations": ["uibc_core.verify"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "SELF_TESTED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "SELF_TESTED", "reason": "registered with the exit matrix and CLI exit tests as evidence"}
+      ]
+    },
+    {
+      "id": "CLAIM-002",
+      "text": "The identity binding rules reject a specified class of identity mismatch: an agent identity code that names a binding the resolver does not confirm.",
+      "scope": "The binding shapes enumerated in docs/AGENT-IDENTITY-CODE.md; not every possible identity confusion.",
+      "preconditions": "A resolver answer or a local mapping table; the code parses under the documented grammar.",
+      "basis": "docs/AGENT-IDENTITY-CODE.md defines the binding and the refusal.",
+      "test_method": "tests/test_agent_identity_code.py exercises the matching and mismatching shapes.",
+      "falsifier": {
+        "breaks_when": "a mismatch of the documented shape is accepted, or a legitimate match is refused",
+        "counterexample": "swap the subject of two otherwise valid codes and verify",
+        "reproduce": "python -m pytest tests/test_agent_identity_code.py -q",
+        "blame_rule": "if the documented grammar admits the swapped code, the specification is loose; if the grammar forbids it and the code accepts it, the implementation is wrong",
+        "revision": "narrow the grammar or fix the matcher, and add the swapped pair as a fixture",
+        "reverify": "re-run the file; the counterexample stays in the corpus"
+      },
+      "evidence": {
+        "docs": ["docs/AGENT-IDENTITY-CODE.md"],
+        "tests": ["tests/test_agent_identity_code.py"],
+        "external_reproductions": [],
+        "implementations": ["uibc_core.agent_identity_code"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "SELF_TESTED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "SELF_TESTED", "reason": "registered with the documented grammar and its tests"}
+      ]
+    },
+    {
+      "id": "CLAIM-003",
+      "text": "Two implementations written in different languages compute the same tree digest for the same tree.",
+      "scope": "The digest definition in docs/TREE-DIGEST-SECOND-IMPL.md and the trees used in the corpus; not arbitrary filesystems.",
+      "preconditions": "Node 22 for the second implementation; both read the same directory.",
+      "basis": "docs/TREE-DIGEST-SECOND-IMPL.md states the algorithm and where the two implementations may differ (path separators, ordering).",
+      "test_method": "tests/test_tree_digest_second_impl.py and tests/test_chain_second_impl.py compare the two implementations on the same input.",
+      "falsifier": {
+        "breaks_when": "the two implementations disagree on one tree, which means at least one digest is not a function of the tree",
+        "counterexample": "a tree containing a filename that sorts differently under the two languages' default collation",
+        "reproduce": "python -m pytest tests/test_tree_digest_second_impl.py tests/test_chain_second_impl.py -q",
+        "blame_rule": "a disagreement about ordering is a spec gap; a disagreement about bytes is an implementation bug",
+        "revision": "pin the collation in the spec, then re-run both; the disagreeing tree becomes a fixture",
+        "reverify": "both files, plus the cross-language sweep"
+      },
+      "evidence": {
+        "docs": ["docs/TREE-DIGEST-SECOND-IMPL.md"],
+        "tests": ["tests/test_tree_digest_second_impl.py", "tests/test_chain_second_impl.py"],
+        "external_reproductions": [],
+        "implementations": ["uibc_core.chain", "verify-node"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "SELF_TESTED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "SELF_TESTED", "reason": "registered; two implementations exist but both were written here, so C4 is not claimed"}
+      ]
+    },
+    {
+      "id": "CLAIM-004",
+      "text": "Verification completes with no network access and no DNS, so an air-gapped operator gets the same verdict.",
+      "scope": "The verification path only; distribution, anchoring and timestamping do use the network and are out of scope.",
+      "preconditions": "All inputs local; Python standard library only.",
+      "basis": "docs/REVERIFY.md and the offline probe in tools/fairness_gate.py.",
+      "test_method": "tests/test_offline_verify.py disables the socket layer and re-verifies the sample package.",
+      "falsifier": {
+        "breaks_when": "verification raises, hangs or returns a different verdict when sockets are unavailable",
+        "counterexample": "run the verifier in a namespace with no interfaces",
+        "reproduce": "python -m pytest tests/test_offline_verify.py -q",
+        "blame_rule": "a hidden dependency on the network is an implementation defect, unless the documented scope silently included it, in which case the scope text is wrong",
+        "revision": "remove the dependency or correct the scope, and keep the socket-off run as a test",
+        "reverify": "socket-off run plus the ordinary suite"
+      },
+      "evidence": {
+        "docs": ["docs/REVERIFY.md"],
+        "tests": ["tests/test_offline_verify.py"],
+        "external_reproductions": [],
+        "implementations": ["uibc_core.verify"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "SELF_TESTED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "SELF_TESTED", "reason": "registered with the socket-off test"}
+      ]
+    },
+    {
+      "id": "CLAIM-005",
+      "text": "The JavaScript verifier reaches the same verdict as the Python verifier on the shared vectors, including the rejection path.",
+      "scope": "The vectors shipped in the repository under the documented CLI surface; not every input the two accept.",
+      "preconditions": "Node 22 present; vectors generated from the Python side.",
+      "basis": "docs/VERIFY-ENDPOINT.md and the CLI surface documented with verify-js.",
+      "test_method": "tests/test_verify_js.py runs both and compares verdicts, and tests/test_exit_matrix.py pins the exit codes on both.",
+      "falsifier": {
+        "breaks_when": "one implementation accepts what the other rejects on a shared vector, or they exit differently for the same verdict",
+        "counterexample": "a tampered vector where the JS path returns 0 and Python returns 1, which happened once and is recorded as CX-001",
+        "reproduce": "python -m pytest tests/test_verify_js.py -q",
+        "blame_rule": "a verdict difference is a specification ambiguity if the vectors do not pin the case; an exit-code difference with the same verdict is an implementation defect",
+        "revision": "pin the case in the vectors, fix the implementation, keep the vector",
+        "reverify": "both files plus the exit matrix"
+      },
+      "evidence": {
+        "docs": ["docs/VERIFY-ENDPOINT.md", "docs/EXIT-CODES.md"],
+        "tests": ["tests/test_verify_js.py", "tests/test_exit_matrix.py"],
+        "external_reproductions": [],
+        "implementations": ["uibc_core.verify", "verify-js"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "PARTIALLY_VERIFIED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "PARTIALLY_VERIFIED", "reason": "verdicts agree on the vectors, but CX-001 showed the JS side exited 0 on a rejection, so the exit path is only now covered"}
+      ]
+    },
+    {
+      "id": "CLAIM-006",
+      "text": "UIBC-Bench reproduces a recorded test result within the published tolerance.",
+      "scope": "The quick profile on one machine, three repeats, latency and throughput bounds in governance/perf-baseline.json.",
+      "preconditions": "The bench definition and the baseline are pinned to a commit; the machine is not otherwise loaded.",
+      "basis": "docs/PERFORMANCE.md states the scales, the tolerance and what the numbers do not mean.",
+      "test_method": "tools/perf_bench.py re-runs the three scales; tests/test_perf_bench.py pins the baseline shape and the tolerance logic.",
+      "falsifier": {
+        "breaks_when": "a re-run on the same machine falls outside the published tolerance without any code change",
+        "counterexample": "two consecutive runs where the second is more than twice the first",
+        "reproduce": "python tools/perf_bench.py --write",
+        "blame_rule": "a load-dependent outlier is an environment problem and belongs in the run record; a systematic shift with unchanged code is a measurement defect",
+        "revision": "widen the tolerance only with a stated reason, or fix the measurement; never rewrite the old reading",
+        "reverify": "re-run three times and compare medians"
+      },
+      "evidence": {
+        "docs": ["docs/PERFORMANCE.md"],
+        "tests": ["tests/test_perf_bench.py"],
+        "external_reproductions": [],
+        "implementations": ["tools/perf_bench.py"],
+        "organisations": ["UIBC"],
+        "months_observed": 1
+      },
+      "grade": "C2",
+      "status": "SELF_TESTED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "SELF_TESTED", "reason": "registered with the three-scale bench and its baseline"}
+      ]
+    },
+    {
+      "id": "CLAIM-007",
+      "text": "ORB completes a specified task while a LGD authority constraint is in force.",
+      "scope": "Named tasks under named constraints; not a security claim about the sandbox.",
+      "preconditions": "An ORB deployment with a revoked or aged authority available for the negative control.",
+      "basis": "tests/test_lgd_eval_provenance.py checks where an LGD evaluation came from; there is no executed ORB task anywhere in this repository.",
+      "test_method": "not yet written: this needs a deployment, and a negative control where the constraint is violated on purpose.",
+      "falsifier": {
+        "breaks_when": "ORB completes a task while its authority is revoked, or refuses a task its authority permits",
+        "counterexample": "revoke the authority mid-task and observe whether the task continues",
+        "reproduce": "no command exists yet: nothing in this repository starts an ORB",
+        "blame_rule": "cannot be decided until an execution exists; a paper claim here would be unfalsifiable by construction",
+        "revision": "write the deployment harness first, then the claim",
+        "reverify": "would require a real deployment, which this repository does not have"
+      },
+      "evidence": {
+        "docs": [],
+        "tests": [],
+        "external_reproductions": [],
+        "implementations": [],
+        "organisations": ["UIBC"],
+        "months_observed": 0
+      },
+      "grade": "C0",
+      "status": "NOT_VERIFIED",
+      "reviewers": ["audit-20261208"],
+      "last_verified": "2026-12-09",
+      "history": [
+        {"date": "2026-12-09", "status": "NOT_VERIFIED", "reason": "registered as unverified on purpose: no ORB execution exists, and the order says an unfalsifiable claim is not a result"}
+      ]
+    }
+  ]
+}

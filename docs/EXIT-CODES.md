@@ -29,7 +29,7 @@
  "engine_version": "0.5.1"}
 ```
 
-## 三、四个实现的落点
+## 三、五个实现的落点
 
 | 实现 | 位置 | 当前状态 |
 |---|---|---|
@@ -38,10 +38,11 @@
 | `uibc verify`（CLI） | 包判定 → 0/1/3；路径不存在 → **3**（并照常写一行报告） | **2026-12-09 实测更正**：此前代码是 `0 if PASS else 1`，于是 `INCONCLUSIVE` 的包（如仓里的 `fixtures/clean.uibc`：没有任何检查失败、只缺印章）退出 **1**，被门禁读成"违规"。退出码现在只由 `uibc_core/verify.py` 的 `EXIT_FOR_RESULT` 一张表给出，`--report` 行里的 `exit` 与进程退出码同源；理由见下 |
 | `uibc verify-mcp-authz --dir` | 语料符合度 → 0/1/3 | **2026-12-09 实测更正**：读不了的成员原先被 `continue` 掉、不计入分母，于是一份含一个缺失文件的语料打印 `1/1 符合` 并退出 **0**——放行——而它自己给该成员写的那行报告写的是 `exit 3`。现在 `unjudged` 单独计数：有成员没判成 → **3**，判了但与答案键不符 → **1**，只有每个成员都判过且都符合才是 **0**。同一次更正还修了报告行的 `exit`：schema 说的是"对这一条观测的判定"（valid 0 / 拒绝 1 / 未判 3），旧代码按"是否与答案键相符"写，于是答案键期望拒绝时，一行 `FAIL` 挂着 `exit 0` |
 | `tools/verify-js/verify.mjs` | `PASS→0 / FAIL→1 / INCONCLUSIVE→3 / INVALID_INPUT→2 / 抛出→6`；路径不存在 → 3 | **已改**：此前任何判定都退出 0，FAIL 也不例外 |
+| `uibc verify-revocation-list / verify-key-revocation-list / verify-agent-card-receipt --dir` | 语料符合度 → 0/1/3 | **2026-12-09 实测更正**：语料里的成员是磁盘上的目录，成员缺文件（如 `roots.json` 不在）原先让 `judge_corpus` 抛 `FileNotFoundError`，CLI 打 traceback 并退出 **1**——没人判过的语料被报成 FAILED，还附一堆调用栈；`verify-agent-card-receipt` 已把该成员记成 `ERROR` 但仍退出 **1**。三者现在都按同一口径：判了但不符 → **1**，有成员没判成 → **3**（并在 stderr 点名），每个成员都判过且都符合才是 **0**。矩阵为撤销表语料加两行 |
 
-第二、三、四、五行都是 2026-12-08/09 加的。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。第一行同一天被同一个判器抓到另一处：`{}` 让 `next(iter(...))` 抛 `StopIteration`，于是"读不到输入"被报成"证明不成立"（退出 1 + traceback）。第四行是第三行同一类缺陷在另一个入口上的复发——**把没有判定当成判定**，只是这次被丢掉的不是唯一那条，而是分母里的一个成员。
+第二、三、四、五、六行都是 2026-12-08/09 加的。第三行是这张表存在以来最严重的一处：JS 验证器对篡改包打印 `"result": "FAIL"` 却退出 `0`，按退出码判定的门禁会把篡改包放行。第一行同一天被同一个判器抓到另一处：`{}` 让 `next(iter(...))` 抛 `StopIteration`，于是"读不到输入"被报成"证明不成立"（退出 1 + traceback）。第四、六行是第三行同一类缺陷在别的入口上的复发——**把没有判定当成判定**，被丢掉的从"唯一那条"变成"分母里的一个成员"，再变成"整个语料直接崩掉"。
 
-改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对**三个**实现的可达码逐条实测（11 行），不一致即非零退出。
+改动与钉住它的判器见 `docs/FIVE-MINUTE-EVIDENCE.md` §三；`tools/exit_matrix.py` 对**五个**实现的可达码逐条实测（15 行），不一致即非零退出。
 
 **一处有意的偏离，写清楚比藏起来好。** §一 把"路径不存在"列在 `2 INVALID_INPUT`。`uibc verify` 与 `verify.mjs` 都返回 `3`，理由：参数矛盾（`--did` 与 `--pubkey` 同时给）才是输入无效；"要判定的东西不在这里"是"无法判定"，而且 CLI 在这种情况下仍会写一行报告给 harness——`tests/test_verify_report.py::test_an_unreadable_input_still_gets_a_line` 钉的就是这个形状，"exit 2 且没有行"正是外来 rail 曾报过的 external-output-absent。要改回 2 的话，需要同时改契约、两个实现与 harness 的消费方式，不能只改一处。
 

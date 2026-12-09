@@ -37,10 +37,10 @@
  },
  "ours": {
   "repo": "zhaoxinghua09-cell/uibc-core",
-  "commit": "e04b32c7a33e2a9bf2c595681a6c9a75d1ecd3e9",
-  "code_files": 2599,
-  "test_files": 448,
-  "test_text_kb": 1853,
+  "commit": "bf97abde46c5ada7fd22149975c2d08d360699e4",
+  "code_files": 2600,
+  "test_files": 449,
+  "test_text_kb": 1858,
   "test_hits": {
    "fuzz": 2,
    "mutation_testing": 10,

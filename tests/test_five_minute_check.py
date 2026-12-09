@@ -74,7 +74,10 @@ class TheSevenItems(unittest.TestCase):
             self.assertEqual(self.recorded[key], self.state[key], key)
         self.assertEqual({r["id"]: r["status"] for r in self.recorded["rows"]},
                          {r["id"]: r["status"] for r in self.state["rows"]})
-        self.assertIn("not opened", self.recorded["note"])
+        # F2's note is now conditional: measured in a browser when the record matches the
+        # page, the caveat when it does not. Either way the tracked file has to agree with
+        # what the tool says today -- pinning a phrase would pin yesterday's state.
+        self.assertEqual(self.recorded["note"], self.state["note"])
 
     def test_a_plain_run_leaves_the_tracked_file_alone(self):
         # Writing is opt-in, so the suite cannot move the tree the receipt

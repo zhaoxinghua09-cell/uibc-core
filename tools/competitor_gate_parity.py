@@ -162,6 +162,25 @@ def measured_paths(root=None):
     return None if tracked is None else (tracked - SELF_OUTPUTS)
 
 
+LOCKFILE_NAMES = ("pnpm-lock.yaml", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock")
+
+
+def lockfile_of(root):
+    """The dependency lockfile at the pinned commit, by name and bytes.
+
+    "It ran on the author's machine" is not reproducible; "it ran against these
+    exact resolved dependencies" is checkable by anyone who unpacks the same
+    tarball. A repository with no lockfile is recorded as none, and the gate
+    refuses a record that claims one the tarball does not contain.
+    """
+    for name in LOCKFILE_NAMES:
+        p = os.path.join(root, name)
+        if os.path.isfile(p):
+            data = open(p, "rb").read()
+            return {"name": name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    return None
+
+
 def survey_tree(root, only=None, exclude=None):
     """Count files under root. `only` is a set of repository-relative paths:
     with it the survey sees exactly what a clone would check out, so a cache
@@ -978,6 +997,7 @@ def refresh(snap, cache):
         row.pop("error", None)
         row.update(raw)
         row.update({"tarball_sha256": tsha, "tarball_bytes": tsize})
+        row["lockfile"] = lockfile_of(root)
         row["dims"] = score_one(raw)
     snap["audited_at"] = time.strftime("%Y-%m-%d")
     snap["measured_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

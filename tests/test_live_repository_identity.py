@@ -142,3 +142,29 @@ def test_machine_read_discovery_files_name_the_current_owner():
         text = read(rel)
         assert "github.com/UIBC/uibc-core" in text, rel
         assert "github.com/zhaoxinghua09-cell/uibc-core" not in text, rel
+
+
+def test_the_registry_descriptor_keeps_its_name_and_moves_its_urls():
+    """server.json: the assigned registry name is frozen; the URLs a client dereferences are not.
+
+    The icon path was the one place I previously argued had to stay on the old owner because
+    "a CDN does not follow GitHub's 301". That was an assumption, and it was wrong: measured
+    on 2026-12-10, both jsdelivr paths returned 200 and 588 bytes with the same sha256
+    (017574ba54cf0cd5...), so the canonical owner is used and the v0.3.3 tag pin is kept -
+    that tag names the release, not a measurement.
+    """
+    server = load("server.json")
+    assert server["name"] == "io.github.zhaoxinghua09-cell/uibc-core", (
+        "the registry name was assigned at publication; renaming it here would not rename "
+        "the listing and would make this file lie about which entry is registered")
+    assert server["websiteUrl"] == "https://github.com/" + NOW
+    assert server["repository"]["url"] == "https://github.com/" + NOW
+    icon = server["icons"][0]["src"]
+    assert "cdn.jsdelivr.net/gh/" + NOW + "@v0.3.3/icon.svg" in icon
+
+
+def test_the_citation_files_name_the_repository_that_exists():
+    cff = read("CITATION.cff")
+    assert 'repository-code: "https://github.com/%s"' % NOW in cff
+    bib = read("CITATION.bib")
+    assert "url          = {https://github.com/%s}" % NOW in bib

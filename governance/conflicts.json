@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "audited_at": "2026-12-09",
+  "note": "Who grades what, what they own, and whether anyone independent has looked. A conflict that is written down is manageable; a conflict that is not is the whole problem. `independent_review: ABSENT` is a reported finding, not a failure to hide: it means every number on these boards was produced by the person who maintains the code being measured.",
+  "maintainers": [
+    {
+      "name": "audit-20261208",
+      "role": "maintainer of this repository and author of every measurement board",
+      "owns": ["competitor-parity", "resilience-comparison", "performance-gate"],
+      "evaluates": ["competitor-parity", "resilience-comparison", "performance-gate"],
+      "disclosures": [
+        "maintains the repository that is measured as 'ours' on the parity and resilience boards",
+        "no external funding; no sponsor, no client, no paid engagement behind any board",
+        "no commercial relationship with any of the 41 audited projects and no contribution to them",
+        "the two excluded repositories were excluded for truncated archives, a reason that can be re-checked by anyone"
+      ],
+      "independent_review": "ABSENT"
+    }
+  ],
+  "reviewers": [
+    {
+      "name": "audit-20261208",
+      "note": "the same person; listed so the dispute checker can prove it is not pretending otherwise"
+    }
+  ]
+}

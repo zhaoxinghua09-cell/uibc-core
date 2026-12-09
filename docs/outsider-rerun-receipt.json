@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-09T06:13:02Z",
- "tree_sha256": "9515443c3b50a5a1953e3014bdbb3f784f34d77caa9d51d24f398e9eabe22914",
+ "generated_at": "2026-12-09T07:28:56Z",
+ "tree_sha256": "cf0786549277e9d8184b53961cefc6fede6d6c9ce36a1e9df385f25ff1a5151f",
  "files_hashed": 3047,
- "content_sha256": "45248a3bba6ae01a6c9926f73e65de49ee2fe1df07a145422a9f1b932a247434",
+ "content_sha256": "f6b1685dcbc906e82722a09b286e64058568e68a7a0a106afbc51c02abaa5fe5",
  "content_files": 3047,
- "content_lf_sha256": "6a9d100dfb78f6b35d0a2b0f49af154a30a112283e0351b2b38e25e118ab500a",
+ "content_lf_sha256": "58dbcb9172aab015657a6b680c756a8e43a88549421b44c5f5ed1fc958933a15",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "1a9a14f000b2006c60b4715d0082f7a2c4042a3f23cbd003b8d3121dd7413c09",
+  "sha256": "56b866b2925268b32a5082b445e69b4b4012b609d7eca0680b4a82f45b67085b",
   "entries": 3047
  },
  "digest_excludes": [
@@ -89,7 +89,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -104,7 +104,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.7,
    "stdout_sha256": "c708a39138628d8c76c99883efa12d71c20cf001e99171d2ed29d40f18a469a2",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 3/10, this repository 10/10"
   },
@@ -132,9 +132,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 4.7,
+   "seconds": 5.3,
    "stdout_sha256": "ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc",
-   "tail": "41 passed in 4.22s"
+   "tail": "41 passed in 4.61s"
   }
  ],
  "ok": true

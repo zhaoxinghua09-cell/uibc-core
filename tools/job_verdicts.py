@@ -16,6 +16,11 @@ from `/actions/runs/<id>/jobs`) and sorts every job into one of:
   red              failure / timed_out, or cancelled after a runner had it
   unjustified-skip skipped without being named on the command line
 
+Round 63: a red job is named by the step that failed. The API's jobs answer carries each
+step's number, name and conclusion, so "which step was red" does not need the log endpoint
+(that needs a cross-domain approval and timed out twice). The `needs` view inside the
+workflow carries no steps and no runner names, and the tool says so instead of guessing.
+
 Exit codes follow the repository's habit: 0 all green, 3 something could not be judged
 (a skip or a runner that never came), 1 something is red. A run that is `failure`
 only because nobody ran it therefore reports 3, not 1 - "cannot judge" is its own
@@ -49,6 +54,18 @@ def _jobs(raw) -> list:
     raise SystemExit("JOB-VERDICTS: expected an object with `jobs` or a list")
 
 
+def _drop(jobs: list, ignored: list) -> list:
+    """Remove jobs that must not be counted - in practice, the judge itself.
+
+    A run whose code is red has a red `verdict` job too (exit 1 is a failure by design), so
+    the API dump of that run lists N+1 red jobs. Counting the tool's own job would make the
+    number depend on the tool, which is the one number it must not depend on.
+    """
+    if not ignored:
+        return jobs
+    return [j for j in jobs if j.get("name") not in ignored]
+
+
 def _seconds(job: dict):
     a, b = job.get("started_at"), job.get("completed_at")
     if not a or not b:
@@ -62,6 +79,21 @@ def _seconds(job: dict):
     return (t1 - t0).total_seconds()
 
 
+def _failed_step(job: dict):
+    """The first step that did not pass, as (number, name), when the dump carries steps.
+
+    The API's jobs answer includes each step's number, name and conclusion - that is
+    available without downloading a log. Round 62 recorded that a red job's *reason*
+    was out of reach (the log endpoint needs a cross-domain approval); the step name
+    is not: `--from-needs` has no steps at all, but the API view does.
+    """
+    for step in job.get("steps") or []:
+        if step.get("conclusion") in ("failure", "timed_out", "startup_failure", "cancelled"):
+            name = step.get("name") or "(unnamed step)"
+            return step.get("number"), name
+    return None, None
+
+
 def classify(job: dict) -> tuple:
     """(verdict, why). Verdict is one of green / not-judged / red / unjustified-skip."""
     conclusion = job.get("conclusion") or job.get("status") or "pending"
@@ -70,6 +102,9 @@ def classify(job: dict) -> tuple:
     if conclusion == "skipped":
         return "unjustified-skip", "skipped, and not named on the command line"
     if conclusion in ("failure", "timed_out", "startup_failure"):
+        number, name = _failed_step(job)
+        if name:
+            return "red", "conclusion %s at step %s: %s" % (conclusion, number, name)
         return "red", "conclusion %s" % conclusion
     if conclusion == "cancelled":
         runner = (job.get("runner_name") or "").strip()
@@ -95,9 +130,10 @@ def verdicts(jobs: list, expected_skips: list) -> dict:
         verdict, why = classify(job)
         if verdict == "unjustified-skip" and job.get("name") in expected_skips:
             verdict, why = "declared-skip", "skip declared on the command line"
+        number, _ = _failed_step(job) if verdict == "red" else (None, None)
         rows.append({"job": job.get("name"), "conclusion": job.get("conclusion"),
                      "runner": (job.get("runner_name") or "") or None,
-                     "verdict": verdict, "why": why})
+                     "step": number, "verdict": verdict, "why": why})
     counts = {}
     for r in rows:
         counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
@@ -153,6 +189,9 @@ def main() -> int:
                     help="a file holding `toJSON(needs)`: {job: {result: ...}}")
     ap.add_argument("--expect-skip", action="append", default=[], metavar="JOB",
                     help="a job whose skip is by design (PR-only, dispatch-only, schedule-only)")
+    ap.add_argument("--ignore", action="append", default=[], metavar="JOB",
+                    help="a job that must not be counted: the judge itself, when the dump "
+                         "contains it (a red run otherwise reports red N+1 - its own verdict job)")
     ap.add_argument("--json", action="store_true", help="print the verdict document instead of the lines")
     args = ap.parse_args()
     if bool(args.path) == bool(args.from_needs):
@@ -160,13 +199,14 @@ def main() -> int:
         return 2
     if args.from_needs:
         raw_needs = json.loads(Path(args.from_needs).read_text(encoding="utf-8"))
-        doc = verdicts(from_needs(raw_needs), args.expect_skip)
+        doc = verdicts(_drop(from_needs(raw_needs), args.ignore), args.expect_skip)
         doc["view"] = "needs"
-        doc["view_note"] = ("seen from inside the workflow: no runner name is available here, "
-                            "so a cancelled job is judged not-judged, not red")
+        doc["view_note"] = ("seen from inside the workflow: no runner name and no step name are "
+                            "available here, so a cancelled job is judged not-judged, not red, "
+                            "and a red one is named by its job only")
     else:
         raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
-        doc = verdicts(_jobs(raw), args.expect_skip)
+        doc = verdicts(_drop(_jobs(raw), args.ignore), args.expect_skip)
         doc["view"] = "api"
     print(json.dumps(doc, indent=2, sort_keys=True) if args.json else render(doc))
     return doc["code"]

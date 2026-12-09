@@ -1106,6 +1106,7 @@ docs/ANCHOR-CHANNEL.md
 docs/ANCHOR-SECOND-IMPL.md
 docs/ANCHOR.md
 docs/ANCHORING.md
+docs/ANNUAL-SCIENCE-2026.md
 docs/ANSWER-SCHEMA.md
 docs/ARCHIVE-BASELINE-0.4.2.json
 docs/ARCHIVE-BASELINE.json
@@ -1130,6 +1131,8 @@ docs/CHECKS-REFERENCE.md
 docs/CITATION-REACHABILITY.md
 docs/CITES.md
 docs/CLAIM-REASONS.json
+docs/CLAIMS.md
+docs/CLAIMS.zh-CN.md
 docs/CLI-EXIT.md
 docs/CODE-LIST-NORMALIZE.md
 docs/COMBINATIONS.md
@@ -1999,7 +2002,10 @@ fuzz/fuzz_jcs.py
 governance/adoption.json
 governance/authors.json
 governance/board-manifest.json
+governance/claims-report.json
+governance/claims.json
 governance/conflicts.json
+governance/counterexamples.json
 governance/data-classes.json
 governance/disputes.json
 governance/drills.json
@@ -2011,6 +2017,7 @@ governance/moats.json
 governance/perf-baseline.json
 governance/privacy-probes.json
 governance/published-identities.json
+governance/reproductions.json
 governance/standards.json
 governance/tasks.json
 governance/test-assets.json
@@ -2177,6 +2184,7 @@ tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
 tests/test_ci_gate_commands.py
 tests/test_ckpt_red_team.py
+tests/test_claims.py
 tests/test_claims_against_receipts.py
 tests/test_cli_exit.py
 tests/test_cli_stdout_encoding.py
@@ -2686,6 +2694,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/claims_gate.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
 tools/compare_sut_results.py
@@ -2971,6 +2980,7 @@ uibc_core/case_description_reconcile.py
 uibc_core/case_digest.py
 uibc_core/certificate.py
 uibc_core/chain.py
+uibc_core/claims.py
 uibc_core/cli.py
 uibc_core/cli_exit.py
 uibc_core/code_list_normalize.py

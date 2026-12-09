@@ -33,7 +33,7 @@ THEIRS_PYPI = "agent-action-capsule"
 # own pushes - and a monitor that fires on those is noise.
 DRIFT_FIELDS = ("pypi_latest", "pypi_releases", "pypi_last_upload")
 
-OURS_REPO = "zhaoxinghua09-cell/uibc-core"
+OURS_REPO = "UIBC/uibc-core"
 THEIRS_REPO = "action-state-group/agent-action-capsule"
 
 
@@ -90,11 +90,33 @@ def measure():
 
     try:
         out["ours"]["tests"] = _own_tests()
-        out["ours"]["checks"] = 19
+        out["ours"]["checks"] = _own_checks()
+        out["ours"]["conformance_checks"] = _own_conformance_checks()
         out["ours"]["conformance_cases"] = len(json.load(open(os.path.join(HERE, "conformance", "manifest.json"), encoding="utf-8"))["cases"])
     except Exception as e:  # noqa: BLE001
         out["ours"]["tests_error"] = str(e)
     return out
+
+
+def _own_checks():
+    """The verifier's own check list, counted rather than typed.
+
+    This line used to read `out["ours"]["checks"] = 19`, which was one short:
+    BASIS holds S0..S19, twenty checks. The 19 in circulation is a different
+    denominator -- the checks a conformance case can drive, S0 excluded because
+    robustness asks whether the *program* survives garbage and no package can
+    violate it. Two numbers, both true, neither named -- so a reader comparing
+    "19 checks" here with "20 checks" in the README had no way to tell which was
+    which. Both are now measured and both are named.
+    """
+    from uibc_core.basis import BASIS  # same repo, one list of checks
+    return len(BASIS)
+
+
+def _own_conformance_checks():
+    """Checks a conformance case can drive, as the coverage artefact counts them."""
+    cov = json.load(open(os.path.join(HERE, "conformance", "coverage.json"), encoding="utf-8"))
+    return len(cov["checks"])
 
 
 def _own_tests():

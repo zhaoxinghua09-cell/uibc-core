@@ -1138,18 +1138,32 @@ def cmd_verify_revocation_list(args):
         ident = record["id"]
         got, expected = record["got"], record["expected"]
         if report_path:
-            _append_line(report_path,
-                         _revocation_list_line(ident, got["verdict"] if got.get("decision") else None,
-                                               got["reason"], got["index"],
-                                               0 if record["conforms"] else 1))
+            if got.get("error"):
+                _append_line(report_path, _revocation_list_line(
+                    ident, None, None, None, 3, error=got["error"]))
+            else:
+                _append_line(report_path,
+                             _revocation_list_line(ident, got["verdict"],
+                                                   got["reason"], got["index"],
+                                                   0 if record["conforms"] else 1))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']}, expected {expected['decision']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    # The corpus is a denominator, and every denominator has to be able to say
+    # who it dropped. A member that could not be read is neither a match nor
+    # a disagreement: 1 is "a check ran and said no", 3 is "something was never
+    # judged", and only 0 means every member was judged and agreed.
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 REVOCATION_DELTA_REPORT_FORMAT = "uibc-revocation-delta-report/1"
@@ -1671,18 +1685,28 @@ def cmd_verify_key_revocation_list(args):
         ident = record["id"]
         got, expected = record["got"], record["expected"]
         if report_path:
-            _append_line(report_path, _key_revocation_list_line(
-                ident, got["decision"], got["reason"], record.get("basis"),
-                krl.EXIT_FOR.get(got.get("decision") or "", 3)))
+            if got.get("error"):
+                _append_line(report_path, _key_revocation_list_line(
+                    ident, None, None, None, 3, error=got["error"]))
+            else:
+                _append_line(report_path, _key_revocation_list_line(
+                    ident, got["decision"], got["reason"], record.get("basis"),
+                    krl.EXIT_FOR.get(got.get("decision") or "", 3)))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']} {got['reason']}, expected "
                   f"{expected['decision']} {expected['reason']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 AGENT_CARD_RECEIPT_REPORT_FORMAT = "uibc-agent-card-receipt-report/1"
@@ -1772,13 +1796,19 @@ def cmd_verify_agent_card_receipt(args):
                     got["exit"]))
         if record["conforms"]:
             print(f"{ident}: {got['decision']} {got['reason']} (matches the answer key)")
+        elif got.get("error"):
+            print(f"{ident}: ERROR {got['error'][:120]}", file=sys.stderr)
         else:
             print(f"{ident}: {got['decision']}/{got['reason']}, expected "
                   f"{expected['decision']}/{expected['reason']}; "
                   f"differs on {', '.join(record['mismatched'])}", file=sys.stderr)
     print(f"{summary['conforming']}/{summary['members']} members conform to the corpus answer key")
-    ok = summary["members"] and summary["conforming"] == summary["members"]
-    sys.exit(0 if ok else 1)
+    if summary.get("unjudged"):
+        print(f"{summary['unjudged']} member(s) could not be judged", file=sys.stderr)
+    judged = summary["members"] - summary.get("unjudged", 0)
+    if judged and summary["conforming"] != judged:
+        sys.exit(1)
+    sys.exit(3 if summary.get("unjudged") or not judged else 0)
 
 
 def cmd_verify_cose(args):

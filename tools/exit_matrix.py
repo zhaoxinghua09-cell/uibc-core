@@ -11,13 +11,14 @@ That rule is worth nothing unless something exercises it. This matrix runs a
 real command for each code the local toolchain can reach, and compares the
 number it got against the number the document promises.
 
-All four programs that speak this contract are in here, because any of them is
+All five programs that speak this contract are in here, because any of them is
 something a stranger might wire into a gate:
 
   * the Python CLI (`uibc verify`)
   * the JavaScript verifier (`tools/verify-js/verify.mjs`)
   * the Rekor inclusion verifier (`tools/verify_rekor_inclusion.py`)
   * the MCP authorization corpus judge (`uibc verify-mcp-authz --dir`)
+  * the revocation list corpus judge (`uibc verify-revocation-list --dir`)
 
 Until this file existed, the second one printed `"result": "FAIL"` for a
 tampered package and exited **0**. A pipeline that keys on the exit code -- which
@@ -156,6 +157,44 @@ def main(argv):
             ]}, fh)
         rows.append((1, "authz", "a judged member disagrees with the answer key",
                      py_cli("verify-mcp-authz", "--dir", disagree)))
+
+        # The fifth and sixth rows are the same question asked of the revocation
+        # list corpus judge: a member whose `roots.json` is not there used to
+        # raise out of `judge_corpus`, so the CLI printed a traceback and exited
+        # 1 for a corpus nobody had judged.
+        state = {"head": "", "issuedAt": "", "listId": "",
+                 "revoked": {"agent": [], "build": [], "grant": [], "key": [],
+                             "permit": [], "sponsor": [], "stream": []},
+                 "roots": ["AA"], "seq": 0}
+        conforms = {"decision": "accept", "index": None, "reason": "in_force",
+                    "listDigests": [], "state": state}
+        rl_corpus = os.path.join(tmp, "rl-corpus")
+        os.makedirs(os.path.join(rl_corpus, "cases", "good"), exist_ok=True)
+        with open(os.path.join(rl_corpus, "cases", "good", "roots.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"roots": ["AA"]}, fh)
+        with open(os.path.join(rl_corpus, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "good", "path": os.path.join("cases", "good"), "lists": [],
+                 "expected": conforms},
+                {"id": "ghost", "path": os.path.join("cases", "ghost"), "lists": [],
+                 "expected": conforms},
+            ]}, fh)
+        rows.append((3, "rl", "a member's roots.json is not there (was: traceback, exit 1)",
+                     py_cli("verify-revocation-list", "--dir", rl_corpus)))
+
+        rl_all = os.path.join(tmp, "rl-all")
+        os.makedirs(os.path.join(rl_all, "cases", "good"), exist_ok=True)
+        with open(os.path.join(rl_all, "cases", "good", "roots.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump({"roots": ["AA"]}, fh)
+        with open(os.path.join(rl_all, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+            json.dump({"vectors": [
+                {"id": "good", "path": os.path.join("cases", "good"), "lists": [],
+                 "expected": conforms},
+            ]}, fh)
+        rows.append((0, "rl", "every member judged and agreed",
+                     py_cli("verify-revocation-list", "--dir", rl_all)))
 
         mjs = os.path.join("tools", "verify-js", "verify.mjs")
         if shutil.which("node"):

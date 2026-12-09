@@ -493,13 +493,17 @@ def judge_corpus(corpus):
         expected = vector.get("expected") or {}
         try:
             got = judge_case(case_dir)
+            unjudged = False
         except (OSError, ValueError) as exc:
             # A case we cannot even read is neither accept nor reject: it fails
             # conformance and is reported as an error, never folded into a pass.
             got = {"decision": None, "reason": None, "error": str(exc), "exit": 3}
+            unjudged = True
         mismatched = [f for f in ("decision", "reason") if got.get(f) != expected.get(f)]
         if not mismatched:
             conforming += 1
         records.append({"id": vector.get("id"), "got": got, "expected": expected,
-                        "conforms": not mismatched, "mismatched": mismatched})
-    return {"members": len(records), "conforming": conforming, "records": records}
+                        "conforms": not mismatched, "mismatched": mismatched,
+                        "unjudged": unjudged})
+    return {"members": len(records), "conforming": conforming,
+            "unjudged": sum(1 for r in records if r["unjudged"]), "records": records}

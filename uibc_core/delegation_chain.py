@@ -412,7 +412,12 @@ def load_suite(directory: str) -> list[dict]:
 
 
 def judge_suite(directory: str) -> dict:
-    """Judge the whole corpus: per-case verdicts, and the fields an answer key records."""
+    """Judge the whole corpus: per-case verdicts, and the fields an answer key records.
+
+    A case whose record could not be read is counted in ``unjudged``, apart from
+    the cases that answered wrong: one is a finding about the reader, the other
+    about the chain.
+    """
     cases = load_suite(directory)
     records = []
     for case in cases:
@@ -422,11 +427,15 @@ def judge_suite(directory: str) -> dict:
         if got.get("error"):
             record["conforms"] = False
             record["mismatched"] = ["unreadable"]
+            record["unjudged"] = True
         else:
             fields = [name for name in ("decision", "reason") if got.get(name) != expected.get(name)]
             record["conforms"] = not fields
             record["mismatched"] = fields
+            record["unjudged"] = False
         records.append(record)
     members = len(records)
     conforming = sum(1 for record in records if record["conforms"])
-    return {"suite": SUITE, "members": members, "conforming": conforming, "records": records}
+    unjudged = sum(1 for record in records if record["unjudged"])
+    return {"suite": SUITE, "members": members, "conforming": conforming,
+            "unjudged": unjudged, "records": records}

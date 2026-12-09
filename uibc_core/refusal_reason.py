@@ -506,8 +506,14 @@ def load_suite(root: str) -> dict:
     members = []
     for entry in manifest.get("vectors", []):
         path = os.path.join(root, entry["path"], "record.json")
-        payload = open(path, "rb").read()
-        digest = _sha256(payload)
+        # A member whose record.json is not there is not a disagreement and not a
+        # pass: the judge_case below reads it again and reports the error, so the
+        # corpus keeps the member in its denominator instead of crashing here.
+        try:
+            payload = open(path, "rb").read()
+            digest = _sha256(payload)
+        except OSError:
+            digest = None
         members.append({
             "id": entry.get("id"),
             "path": entry["path"],
@@ -515,7 +521,8 @@ def load_suite(root: str) -> dict:
             "retained": entry.get("retained") or {},
             "files": entry.get("files") or {},
             "digest": digest,
-            "digest_matches": (entry.get("files") or {}).get("record.json") in (None, digest),
+            "digest_matches": digest is not None
+            and (entry.get("files") or {}).get("record.json") in (None, digest),
         })
     corpus_digest = manifest.get("corpusDigest")
     recomputed = _sha256((json.dumps(manifest.get("vectors", []), indent=2, sort_keys=True,
@@ -526,24 +533,35 @@ def load_suite(root: str) -> dict:
 
 
 def judge_suite(root: str) -> dict:
-    """Judge every member of a corpus and compare each with the answer key."""
+    """Judge every member of a corpus and compare each with the answer key.
+
+    A member whose bytes could not be read is counted apart from the ones that
+    disagreed: ``unjudged`` says how many of ``members`` never produced an answer,
+    so a caller can tell "one member answered wrong" (exit 1) from "one member was
+    never answered" (exit 3).
+    """
     corpus = load_suite(root)
-    rows, conforming = [], 0
+    rows, conforming, unjudged = [], 0, 0
     for entry in corpus["members"]:
         row = judge_case(os.path.join(root, entry["path"], "record.json"))
         got = {"decision": row["decision"], "reason": row["reason"]}
-        agrees = (got == entry["expected"]
-                  and row["retained"] == entry["retained"]
-                  and entry["digest_matches"])
+        if row["error"]:
+            unjudged += 1
+            agrees = False
+        else:
+            agrees = (got == entry["expected"]
+                      and row["retained"] == entry["retained"]
+                      and entry["digest_matches"])
         conforming += int(bool(agrees))
         rows.append({"id": entry["id"], "got": got, "conforms": bool(agrees),
                      "expected": entry["expected"], "finding": row["finding"],
                      "retained": row["retained"],
                      "record_digest": row["record_digest"],
+                     "error": row["error"], "unjudged": bool(row["error"]),
                      "digest_matches": entry["digest_matches"],
                      "retained_matches": row["retained"] == entry["retained"]})
     return {"suite": corpus["suite"], "members": len(corpus["members"]),
-            "conforming": conforming,
+            "conforming": conforming, "unjudged": unjudged,
             "corpus_digest": corpus["corpus_digest"],
             "corpus_digest_matches": corpus["corpus_digest_matches"],
             "records": rows}

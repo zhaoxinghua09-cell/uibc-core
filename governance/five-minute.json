@@ -1,17 +1,18 @@
 {
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "items_present": 7,
   "items_run": 7,
   "items_failed": 0,
   "items_skipped": 0,
-  "note": "F2 is the page's verifier run headless; the page itself is not opened by this script",
+  "note": "F2 measured: Chromium 146.0.7680.31 loaded the page and pressed the buttons (file:// in a headless browser, two button clicks (#btnSample, #btnRun)), verdict PASS, 10 checks, page sha256 16fa3e3fc1197041.",
+  "f2_browser_record": "docs/verify-page-browser.json",
   "rows": [
     {
       "id": "F1",
       "item": "Quick Start",
       "what": "docs walkthrough executed end to end",
       "status": "PASS",
-      "seconds": 0.33,
+      "seconds": 0.34,
       "detail": {
         "demo": {
           "rc": 0,
@@ -32,7 +33,7 @@
       "item": "online demo",
       "what": "verify.html's verifier, headless (page not opened)",
       "status": "PASS",
-      "seconds": 0.27,
+      "seconds": 0.19,
       "detail": {
         "sound": 3,
         "tampered": 1,
@@ -44,11 +45,11 @@
       "item": "local run, no install",
       "what": "import + zero runtime dependencies",
       "status": "PASS",
-      "seconds": 0.07,
+      "seconds": 0.13,
       "detail": {
         "import_rc": 0,
         "runtime_dependencies_empty": true,
-        "read_from": "pyproject.toml",
+        "read_from": "distribution metadata",
         "requirements": []
       }
     },
@@ -57,7 +58,7 @@
       "item": "minimal SDK",
       "what": "one import, one canonical-JSON call",
       "status": "PASS",
-      "seconds": 0.04,
+      "seconds": 0.08,
       "detail": {
         "rc": 0,
         "canonical": "{'a': 2, 'b': 1}"
@@ -68,10 +69,10 @@
       "item": "sample project",
       "what": "examples/showcase.py",
       "status": "PASS",
-      "seconds": 0.11,
+      "seconds": 0.15,
       "detail": {
         "rc": 0,
-        "seconds": 0.11
+        "seconds": 0.15
       }
     },
     {
@@ -79,10 +80,10 @@
       "item": "error reference",
       "what": "every reachable documented exit code",
       "status": "PASS",
-      "seconds": 2.06,
+      "seconds": 2.09,
       "detail": {
         "rc": 0,
-        "seconds": 2.06,
+        "seconds": 2.09,
         "failures_line": [
           "FAILURES: 0"
         ]

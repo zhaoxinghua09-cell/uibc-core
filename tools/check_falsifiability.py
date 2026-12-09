@@ -37,7 +37,17 @@ from uibc_core.verify import verify  # noqa: E402
 CASES = os.path.join(_REPO, "conformance", "cases")
 BASE = os.path.join(_REPO, "fixtures", "clean.uibc")
 
-CHECKS = ["S%d" % i for i in range(1, 19)]
+from uibc_core.basis import BASIS  # noqa: E402 - same repo, one list of checks
+
+# The denominator is the verifier's own check list, not a literal typed into this
+# file. `range(1, 19)` used to produce S1..S18 and the report then said
+# "checks with no falsifying artefact: none" over a denominator that had silently
+# dropped S19 -- the one sentence whose whole job is to say who is missing.
+# S0 is excluded here and named in the output: robustness asks whether the
+# program crashes on garbage, and no package can be built that violates it,
+# so there is nothing for a reader to run.
+EXCLUDED = {"S0": "robustness is a property of the program, not of a package"}
+CHECKS = [c for c in sorted(BASIS, key=lambda k: int(k[1:])) if c not in EXCLUDED]
 
 
 def suite_hits():
@@ -83,16 +93,30 @@ def s16_mutations():
     return got
 
 
-def s9_reachable():
-    """Run the pinned control and the rollback attack; report the attack."""
+def pinned_reachable():
+    """Run the pinned stage and file each attack under the check it actually fails.
+
+    This used to return one flat list of the stage's FAIL-expected rows, and the
+    caller filed all of them under S9. The stage runs two attacks: a rollback
+    against an outside pin (S9) and an older package against a head the verifier
+    remembered (S19). The second one was therefore credited to S9 while S19 was
+    reported as having no artefact at all -- the entry that proves S19 is
+    falsifiable was sitting in the wrong column.
+    """
     import outsider_audit as oa
 
     stage = oa.run_pinned(BASE, "INCONCLUSIVE")
-    attack = [r for r in stage["rows"] if r["expectation"] == "FAIL"]
-    ok = [r["name"] for r in attack if r["ok"]]
-    if not ok:
-        print("  S9 rollback attack did not produce FAIL", file=sys.stderr)
-    return ok
+    got = {}
+    for row in stage["rows"]:
+        if row["expectation"] != "FAIL":
+            continue
+        if not row["ok"]:
+            print("  pinned attack %r did not produce FAIL" % row["name"],
+                  file=sys.stderr)
+            continue
+        for cid in row.get("failed_checks") or []:
+            got.setdefault(cid, []).append(row["name"])
+    return got
 
 
 def _mut_s1_drop_required(pkg):
@@ -184,9 +208,9 @@ def main():
         print("  deep mutations unavailable: %s: %s" % (type(e).__name__, e),
               file=sys.stderr)
     try:
-        s9 = s9_reachable()
-        if s9:
-            extra["S9"] = ["outsider_audit: " + s for s in s9]
+        pinned = pinned_reachable()
+        for cid, names in pinned.items():
+            extra.setdefault(cid, []).extend("outsider_audit: " + n for n in names)
     except Exception as e:  # noqa: BLE001
         print("  S9 stage unavailable: %s: %s" % (type(e).__name__, e),
               file=sys.stderr)
@@ -203,6 +227,10 @@ def main():
             holes.append(cid)
 
     print()
+    print("asked about %d of %d checks; excluded: %s"
+          % (len(CHECKS), len(BASIS),
+             ", ".join("%s (%s)" % (k, v) for k, v in sorted(EXCLUDED.items())))
+          )
     print("checks with no falsifying artefact:", ", ".join(holes) if holes else "none")
     sys.exit(1 if holes else 0)
 

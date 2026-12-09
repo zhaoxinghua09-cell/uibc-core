@@ -84,3 +84,43 @@ no network is touched.
 Most verifier projects can list their checks. Fewer can hand a stranger a
 package that breaks each one. The difference between those two claims is the
 difference between "we check this" and "you can check that we check this".
+
+## Correction, 2026-12-10: the table was missing a row
+
+The page above was written 2026-11-19 and its table lists the conformance source
+as covering `S1–S8, S10–S15, S17, S18` and the outsider stage as covering `S16,
+S9`. S19 appears in neither column. That was not a wording problem: the tool
+behind the table enumerated `range(1, 19)`, i.e. S1..S18, so **S19 was never
+asked** — and the closing line "checks with no falsifying artefact: none" was
+answering a question about eighteen checks while the heading said nineteen.
+
+The artefact for S19 did exist and was being run every time: `run_pinned()`
+runs two attacks, a rollback against an outside pin (S9) and an older package
+against a head the verifier remembered (S19). Both were collected by one flat
+list and filed under S9, so the entry that proves S19 falsifiable sat in the
+wrong column and S19 was reported as having nothing.
+
+What changed on 2026-12-10, all mechanical:
+
+- the check list is now `sorted(BASIS)` minus `S0`, not a literal;
+- `S0` is excluded by name with its reason printed in the run — robustness asks
+  whether the program crashes on garbage, and no package can be built that
+  violates it, so there is nothing for a reader to run;
+- each pinned attack is filed under the ids in its own `failed_checks`.
+
+Run today:
+
+```
+$ python3 tools/check_falsifiability.py
+...
+asked about 19 of 20 checks; excluded: S0 (robustness is a property of the program, not of a package)
+checks with no falsifying artefact: none
+| S9  | 1 | outsider_audit: a rolled-back package against the old pin |
+| S19 | 1 | outsider_audit: an older package against a remembered head |
+```
+
+`tests/test_falsifiability_denominator.py` holds both halves: the denominator
+equals the verifier's own list minus the named exclusion, and the two pinned
+attacks land on the two different checks they fail. The retrospective claim in
+`PAPER-EVIDENCE.md` ("all nineteen checks produce a non-zero result") was true
+of the artefacts; it was not true of the enumeration that collected them.

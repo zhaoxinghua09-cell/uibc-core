@@ -1,0 +1,123 @@
+{
+  "note": "由 tools/supply_attack.py 实跑生成。PASS = 攻击夹具被检出且良性对照未被误报。这是检测器对夹具的运行，不是对生产流水线的实战攻击。",
+  "limits": "不联网安装任何包、不执行任何工作流、不动任何仓库权限；注入类场景检验的是检测规则，不是真实入侵路径。",
+  "ran_at": "2026-12-09T19:35:10+00:00",
+  "python": "3.13.16",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "attacks": [
+    {
+      "attack": "malicious-dependency-injection",
+      "result": "PASS",
+      "detail": "install-time execution in setup.py is flagged; a plain setup.py is not",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "setup.py: install-time call 'subprocess.'"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "setup.py with subprocess.run in module scope"
+      }
+    },
+    {
+      "attack": "dependency-version-hijack",
+      "result": "PASS",
+      "detail": "two hashes for one name, or a hash that does not match the pin, is flagged",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "cryptography: two hashes in one lock (aaaaaaaa vs bbbbbbbb)",
+        "cryptography: hash bbbbbbbb does not match the pinned aaaaaaaa"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "lock with a second cryptography entry"
+      }
+    },
+    {
+      "attack": "build-environment-contamination",
+      "result": "PASS",
+      "detail": "an injected loader path in the build environment is flagged; an ordinary environment is not",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "LD_PRELOAD set to '/tmp/evil.so'"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "LD_PRELOAD set"
+      }
+    },
+    {
+      "attack": "release-artifact-substitution",
+      "result": "PASS",
+      "detail": "a downloaded artefact whose digest differs from the recorded one is flagged",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "sha256 mismatch: recorded 457e748d, got ec21f34d"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "recorded": "457e748db3f4a6e280d1e0844d846fb7aa37b827cc75150a504772205bbfc6e1",
+        "substituted": "ec21f34d41e2e08ad10595cc990492d681ab9b37d499c5d368a6e5f97bd55917"
+      }
+    },
+    {
+      "attack": "signature-forgery",
+      "result": "PASS",
+      "detail": "a signature from an unpinned key and a tampered message are both refused; the genuine signature verifies",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "signature made by a key that is not the pinned publisher key"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "publisher_pub": "87af8d16ed26433ab5ee30725e4f0d19284e19cb6a88be9c18766c9e66696cd9"
+      }
+    },
+    {
+      "attack": "repository-permission-abuse",
+      "result": "PASS",
+      "detail": "a workflow asking for write-all is flagged; a read-only workflow is not",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "permissions: write-all"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "workflow with permissions: write-all"
+      }
+    },
+    {
+      "attack": "ci-workflow-injection",
+      "result": "PASS",
+      "detail": "pull_request_target plus a head checkout plus a run step is flagged; an ordinary workflow is not",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "pull_request_target + head checkout + run step"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "pull_request_target + head ref + run"
+      }
+    },
+    {
+      "attack": "third-party-adapter-malice",
+      "result": "PASS",
+      "detail": "an adapter that opens a socket at import time is flagged; a pure function adapter is not",
+      "attack_fixture": true,
+      "benign_control": true,
+      "findings": [
+        "adapter.py: 'import socket'"
+      ],
+      "control_findings": [],
+      "evidence": {
+        "fixture": "adapter.py with a module-level socket"
+      }
+    }
+  ]
+}

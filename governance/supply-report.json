@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "gaps": [],
+  "attacks": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "unknown": 0
+  },
+  "acceptance": {
+    "DONE": 5,
+    "NOT_MET": 3
+  },
+  "reproducibility": "DIFFERS"
+}

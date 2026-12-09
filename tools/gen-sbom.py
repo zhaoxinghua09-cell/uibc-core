@@ -25,11 +25,17 @@ import re
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 仓库在 2026-12 从 zhaoxinghua09-cell/uibc-core 迁到 UIBC/uibc-core；
+# GitHub 对旧名返回 301，所以旧名一直"看起来没坏"。SBOM 是给机器读的，
+# 必须写现在真实存在的那个。
+REPO = "UIBC/uibc-core"
+
+
 def _read_version():
     """版本号只从包自身读，避免像 0.2.1 那样在发版时漏改。"""
     init = os.path.join(ROOT, "uibc_core", "__init__.py")
     with open(init, encoding="utf-8") as fh:
-        m = re.search(r'__version__\\s*=\\s*"([^"]+)"', fh.read())
+        m = re.search(r'__version__\s*=\s*"([^"]+)"', fh.read())
     if not m:
         raise SystemExit("cannot find __version__ in uibc_core/__init__.py")
     return m.group(1)
@@ -75,7 +81,7 @@ def build(files):
         # 命名空间只带版本号：带 commit 短哈希时，任何 squash 合并都会让
         # 文档里写的 commit 与真正承载这个 SBOM 的 commit 对不上。
         "documentNamespace": (
-            "https://github.com/zhaoxinghua09-cell/uibc-core/spdx/"
+            "https://github.com/UIBC/uibc-core/spdx/"
             f"{VERSION}"
         ),
         "creationInfo": {
@@ -98,7 +104,7 @@ def build(files):
                 "name": "uibc-core",
                 "SPDXID": "SPDXRef-Package-uibc-core",
                 "versionInfo": VERSION,
-                "downloadLocation": "https://github.com/zhaoxinghua09-cell/uibc-core",
+                "downloadLocation": "https://github.com/UIBC/uibc-core",
                 "filesAnalyzed": True,
                 "licenseConcluded": "Apache-2.0",
                 "licenseDeclared": "Apache-2.0",

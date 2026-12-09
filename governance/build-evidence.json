@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "backend": "setuptools.build_meta",
+    "backend_version": "84.2.1",
+    "source_date_epoch": ""
+  },
+  "workflow": ".github/workflows/release-integrity.yml",
+  "sbom": "sbom.spdx.json",
+  "log": "docs/BUILD-REPRO-LOG.txt",
+  "artifact_sha256": "bc23f207a4c3fb50739ac6e935ff44cfe6d1117ab1082a7bd592f784d8bda96f",
+  "reproducibility": {
+    "state": "DIFFERS",
+    "digests": [
+      "bc23f207a4c3fb50739ac6e935ff44cfe6d1117ab1082a7bd592f784d8bda96f",
+      "171267b53c90e4f5284196c47588b7b6331af23557df516846f4be09a5c46c7d"
+    ],
+    "report": "docs/BUILD-REPRO-DIFF.md",
+    "cause": "gzip header carries a wall-clock mtime and tar members carry build-time mtimes; SOURCE_DATE_EPOCH is not set, so the two archives differ byte-for-byte while their contents match",
+    "differing_members": []
+  },
+  "note": "由 tools/build_repro.py 实跑生成：同一台机器、同一 venv 连建两次。跨机器复现需要第二台机器，本轮没有。",
+  "log_full": "logs/build-repro.log"
+}

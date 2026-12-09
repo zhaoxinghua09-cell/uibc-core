@@ -961,6 +961,19 @@ def stamp_receipt(restamp=False):
     if not os.path.exists(OTS):
         print(f"FAIL no proof was written to {OTS}")
         return 1
+    # The proof has to be about the receipt that is on disk *now*. A stamping run
+    # whose client is missing leaves the previous proof exactly where it was, so
+    # "the file exists" is not evidence that anything was stamped: measured
+    # 2026-12-09, a venv without `opentimestamps` kept a 1566-byte proof of the
+    # retired digest, anchor_ots reported that no calendar accepted the digest,
+    # and this function still printed "stamped" and returned 0.
+    if proc.returncode != 0:
+        print(f"FAIL the stamping run exited {proc.returncode}; the proof on disk was not "
+              f"replaced for this receipt")
+        return 1
+    if not check_timestamp():
+        print("FAIL the proof on disk is not about this receipt; nothing was stamped")
+        return 1
     print(f"stamped: {os.path.relpath(OTS, HERE)} ({os.path.getsize(OTS)} bytes)")
     return 0
 

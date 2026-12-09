@@ -1,6 +1,6 @@
 # 外人重跑：换一个目录、换一套环境，还成不成立
 
-生成时间 2026-12-09T06:40:36Z，运行环境 Python 3.12.11 / Linux。
+生成时间 2026-12-09T07:34:15Z，运行环境 Python 3.12.11 / Linux。
 
 做法：把仓库整棵拷到临时目录（不含 `.git`、不含任何缓存），用只保留白名单变量的干净环境，在该目录下跑四个公开入口；每一步记录退出码与输出末行；整棵树的 sha256 一并记下。
 
@@ -9,7 +9,7 @@
 | gate | `tools/mutation_gate.py` | `0 failed` | 0 | PASS | 0.2s |
 | parity | `tools/competitor_gate_parity.py` | `repositories pinned`；`re-scored` | 0 | PASS | 0.3s |
 | demo | `tools/demo_bid_binary.py` | `ALL OK` | 0 | PASS | 0.1s |
-| tests | `-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q` | `passed` | 0 | PASS | 1.9s |
+| tests | `-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q` | `passed` | 0 | PASS | 1.6s |
 
 **为什么记的是字样而不只是退出码**：`rc=0` 只说明进程没崩。每一步还记下它必须印出的几处字样（例如 `0 failed`、`repositories pinned`、`passed`），重跑时任何一处没出现，这一步就判 FAIL——所以陌生人不必相信 "PASS" 这个词，他可以看这几处字样自己有没有看见。
 
@@ -18,7 +18,7 @@
 
 **每一步的输出也有指纹**（把 `in 5.32s` 这类秒数去掉后逐字节取 sha256）：
 - `gate`：`5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2`
-- `parity`：`44c96b3fcc4d66d61d780785b2de40f49d8f2998163c4f66c7c025e6b42b51cc`
+- `parity`：`146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6`
 - `demo`：`96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309`
 - `tests`：`ec2f02dd08839abcf9b2cd9ae69d74d2594ef160ab6a460837c26b4ab34f70cc`
 自己按同一规则（去掉秒数、行尾空格、末尾空行）处理后与上面对比：对不上就说明输出真的变了。这同时管住了「脚本只要印出字样就算过」这条路——字样是被测代码印的，而印出的整段字节记在收据里，改动测试逻辑就会改掉这段字节。
@@ -32,13 +32,13 @@
 第二实现也要在这个环境里成立：`docker/node.pin` 用 tarball 的 sha256 钉住 Node（不是版本号），解包前重算摘要，解包只装 node/npm/npx 三个链接，不装 apt 包；于是容器里那条依赖 node 的测试不再被跳过，`python tools/tree_digest_second_impl.py --check` 也在同一个镜像里跑出 `VERDICT: TREE OK`。（第一版镜像没装 node，第四步报的是「40 passed, 1 skipped」——数字对，理由没说，现在理由没了。）
 它证明的是「这四步在一个由摘要决定、而不是由标签决定的解释器里同样成立」；它**不**证明容器文件系统逐字节可复现——层里的时间戳是构建那一刻的钟。这是钉住的环境，不是可复现的环境。
 
-**树摘要 `0d037600e90dd2f2…`（3045 个文件，排除本页与 receipt 自身）**。
-**内容摘要 `e660101acce700e0…`（只看每个文件的字节，不看文件名）**。
+**树摘要 `2ac9f717d9dd3f53…`（3046 个文件，排除本页与 receipt 自身）**。
+**内容摘要 `f534f8a608dda0d8…`（只看每个文件的字节，不看文件名）**。
 
 为什么有两根轴：路径与内容一起算的那个摘要最严，但也会被解包器连累。Windows 自带的 `tar` 把 UTF-8 文件名当 CP936 解，出来的 `r茅sum茅.md` 一个字节都没错，严摘要却红。于是收据同时记一根只算内容的摘要，`--check` 因此能说出是 `NAMES-ONLY`（字节全同、名字坏了，问题在你的解包器）还是 `CONTENT`（真的有字节动了）。
 在 Windows 上解包请用 `python -c "import tarfile,sys;tarfile.open(sys.argv[1]).extractall(sys.argv[2])" <包> <目录>`，或直接在 POSIX 上解包。
 
-**第三根轴 `ed5b0a836b17fefc…`：内容摘要再折一次换行（CRLF→LF）**，收据记的是 `commit` 这一路的字节。原因实测：本仓有 83 个文件的 blob 按 CRLF 存，而 `.gitattributes` 写的是 `text=auto eol=lf`——`git archive` 给的是存储的字节，检出给的是规整后的字节，同一个提交两条通道给两套字节。这一根轴用来把"换行差异"与"有人改了字节"分开，`--check` 因此能报 `VERDICT: DELIVERY MATCH`（同名同内容、只差换行）。
+**第三根轴 `a851fb9e6ea5ca63…`：内容摘要再折一次换行（CRLF→LF）**，收据记的是 `commit` 这一路的字节。原因实测：本仓有 83 个文件的 blob 按 CRLF 存，而 `.gitattributes` 写的是 `text=auto eol=lf`——`git archive` 给的是存储的字节，检出给的是规整后的字节，同一个提交两条通道给两套字节。这一根轴用来把"换行差异"与"有人改了字节"分开，`--check` 因此能报 `VERDICT: DELIVERY MATCH`（同名同内容、只差换行）。
 
 **先拿归档**：`conformance/uibc-conformance-0.7.0.zip`，1087869 字节，sha256 `fbdb7b80d341f9fd7761b201175fdcfde40b3f227f1426f95184730865604602`。
 这一份不需要我们的任何程序，也不需要信任本页的任何数字——下载后自己算 sha256，对上就说明拿到的正是收据描述的那一份：

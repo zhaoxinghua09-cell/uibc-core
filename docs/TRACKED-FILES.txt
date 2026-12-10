@@ -1369,6 +1369,8 @@ docs/THRESHOLDS.md
 docs/TIMESTAMP-IN-ANCHOR.md
 docs/TLOG-INCLUSION.md
 docs/TRACKED-FILES.txt
+docs/TRANSPARENCY-LOG.md
+docs/TRANSPARENCY-LOG.zh-CN.md
 docs/TRANSPARENCY_LOG.md
 docs/TREE-DIGEST-SECOND-IMPL.md
 docs/TRUST-STATE-MACHINE.md
@@ -2047,9 +2049,12 @@ governance/standards.json
 governance/supply-report.json
 governance/tasks.json
 governance/test-assets.json
+governance/transparency-log.json
+governance/transparency-report.json
 governance/verifier-network-report.json
 governance/verifier-network.json
 governance/verifier-probe.json
+governance/witnesses.json
 icon.svg
 independent_verifier/CHECK-MAP.md
 independent_verifier/cross_check.py
@@ -2512,6 +2517,7 @@ tests/test_thesis_tables.py
 tests/test_thresholds.py
 tests/test_tlog_inclusion.py
 tests/test_translog.py
+tests/test_transparency.py
 tests/test_tree_digest_second_impl.py
 tests/test_trust_state.py
 tests/test_uibc_core.py
@@ -2961,6 +2967,7 @@ tools/third_party/go-merklecheck/go.sum
 tools/third_party/go-merklecheck/main.go
 tools/third_party/sigstore_merkle.py
 tools/translog.py
+tools/transparency_gate.py
 tools/tree_digest_second_impl.py
 tools/uibc_to_epaec.py
 tools/validate_case_records.py
@@ -3121,6 +3128,7 @@ uibc_core/supply.py
 uibc_core/thresholds.py
 uibc_core/tlog.py
 uibc_core/translog.py
+uibc_core/transparency.py
 uibc_core/trust_state.py
 uibc_core/tsa.py
 uibc_core/verdict_reconcile.py

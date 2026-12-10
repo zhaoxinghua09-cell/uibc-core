@@ -40,6 +40,10 @@ EVIDENCE = (
     ("competitor-parity", "docs/competitor-parity.json"),
     ("refs-report", "docs/refs-report.json"),
     ("sbom", "sbom.spdx.json"),
+    # The adoption zeros go on the tree too: "nobody uses it yet" is the claim
+    # we would most like to quietly improve later, so it is the one that most
+    # needs to be sealed.
+    ("pilot-report", "governance/pilot-report.json"),
 )
 
 

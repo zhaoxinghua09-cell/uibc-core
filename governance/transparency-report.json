@@ -1,16 +1,19 @@
 {
   "append_only": false,
-  "entries": 5,
+  "entries": 6,
   "gaps": [
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity snapshot re-rendered after the two CRLF tests changed this repository's line counts); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (a sixth leaf: the pilot report, so the zero-adoption reading is on the tree too); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (parity counts moved after the pilot module and its tests); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (refs report re-checked at the merged main so it covers the snapshot); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 4,
-  "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
-  "sth": "eb997fc2bb2cf7b945784d573fe18f97bcfb73b3b850f7d21496b04520758590",
+  "resets": 7,
+  "root": "2f9257a424a2dda5428b4b39eb7e819cd924cb53479db4ab24cec0db7756b4fb",
+  "sth": "d7eae4249ea20133d1ba5ce851cdd92ea73206c32f8f645e6d15a623ff50a988",
   "witness_established": false,
   "witnesses": 0
 }

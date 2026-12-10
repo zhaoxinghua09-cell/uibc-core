@@ -1,0 +1,31 @@
+{
+  "kind": "uibc-pilot-report-v0",
+  "verdict": "OK",
+  "state": "NO_PILOT",
+  "independent_trials": 0,
+  "summary": "PILOT NO_PILOT: trials=0 pilots=0 complete=0 operations_answers=1/1",
+  "problems": [],
+  "trials": 0,
+  "pilots": 0,
+  "releases": [
+    "0.5.8"
+  ],
+  "reasons": [
+    "no production pilot is recorded"
+  ],
+  "adoption": "ADOPTION NOT_MET: deployments=ZERO implementations=ZERO independent_runs=ZERO integrations=ZERO unknown=3",
+  "adoption_verdict": {
+    "established": false,
+    "reasons": [
+      "external_deployments is ZERO",
+      "third_party_implementations is ZERO",
+      "independent_test_runs is ZERO",
+      "no independent run by a non-maintainer"
+    ],
+    "unknown": [
+      "first_success_seconds",
+      "upgrade_success_rate",
+      "retained_users"
+    ]
+  }
+}

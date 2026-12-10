@@ -1,0 +1,17 @@
+{
+  "schema": "uibc-pilots/1",
+  "as_of": "2026-12-11",
+  "note": "A production pilot carries nine facts (order 20 section 3). Eight of nine is not a pilot: the gate names the blank one and refuses to call it complete. A staging deployment is not a pilot either, and must not be entered as one.",
+  "required_fields": [
+    "scenario",
+    "deployment_record",
+    "version_and_config",
+    "risk_assessment",
+    "permission_boundary",
+    "test_and_run_log",
+    "incident_record",
+    "user_feedback",
+    "exit_and_erasure"
+  ],
+  "pilots": []
+}

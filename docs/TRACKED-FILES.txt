@@ -2201,6 +2201,7 @@ docs/provenance-binding-payload.json
 docs/provenance-binding.json
 docs/push-guard-payload.json
 docs/push-guard.json
+docs/push-readiness-20261211.json
 docs/push-workflows.json
 docs/py-pin.json
 docs/pypi-0.3.0-release.md
@@ -3204,6 +3205,7 @@ tests/test_published_anchor.py
 tests/test_published_bytes_are_never_rewritten.py
 tests/test_publisher_attestation.py
 tests/test_push_guard.py
+tests/test_push_readiness.py
 tests/test_push_runbook.py
 tests/test_push_workflows.py
 tests/test_pypi_provenance.py
@@ -3738,6 +3740,7 @@ tools/publish_gate.py
 tools/publish_plan.py
 tools/push_guard.ps1
 tools/push_guard.py
+tools/push_readiness.py
 tools/push_safe.py
 tools/pypi_provenance.py
 tools/quote_audit.py

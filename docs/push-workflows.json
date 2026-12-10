@@ -1,5 +1,5 @@
 {
- "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text - an upper bound of 16. `predictions` evaluates branches/tags/paths for four real branch pushes and gets 6 each, equal to the runs GitHub created. `tag_probe` records the one prediction that was wrong: a tag push runs the paths-only workflow too, because GitHub does not evaluate paths for tags. What is still not recomputed: whether a run is actually created once a workflow is eligible (concurrency, quotas, disabled workflows are outside this evaluator). Round 75 adds the fourth push and the one thing the first three could not show: that push's CI run is green (48428415614) with `test-macos` assigned a machine - so `platform-only` is a fact about the queue, not a permanent property of this pipeline.",
+ "boundary": "This file lists the workflows that *declare* a push trigger, read from `on:` as text - an upper bound of 16. `predictions` evaluates branches/tags/paths for five real branch pushes and gets 6 each, equal to the runs GitHub created. `tag_probe` records the one prediction that was wrong: a tag push runs the paths-only workflow too, because GitHub does not evaluate paths for tags. What is still not recomputed: whether a run is actually created once a workflow is eligible (concurrency, quotas, disabled workflows are outside this evaluator). Round 75 adds the fourth push and the one thing the first three could not show: that push's CI run is green (48428415614) with `test-macos` assigned a machine - so `platform-only` is a fact about the queue, not a permanent property of this pipeline. Round 77 waits for round 76's own push: head 465deba created the same six runs, all six success, and its CI run (48442137080) is now a fixture - so four greens in a row are four payloads on disk, not four remembered conclusions.",
  "branch": "feat/verifiable-by-a-stranger-r2",
  "count_declared": 16,
  "declared": [
@@ -278,6 +278,55 @@
     "codeql-sast": 48428415127
    },
    "runs_created": 6
+  },
+  {
+   "head": "465deba",
+   "base": "95222d68",
+   "branch": "feat/verifiable-by-a-stranger-r2",
+   "changed_path_source": "git diff --name-only 95222d68..465deba",
+   "changed_paths": [
+    "docs/EVIDENCE-INDEX.md",
+    "docs/OUR-STANDING.md",
+    "docs/OUTSIDER-BOARD.html",
+    "docs/OUTSIDER-FILES.txt",
+    "docs/OUTSIDER-RERUN.md",
+    "docs/SKIP-LEDGER.md",
+    "docs/TRACKED-FILES.txt",
+    "docs/foreign-to-product.json",
+    "docs/our-standing.json",
+    "docs/outsider-rerun-receipt.json",
+    "docs/outsider-rerun-receipt.json.ots",
+    "tests/fixtures/jobs/jobs-48433390460.json.gz",
+    "tests/fixtures/jobs/jobs-48433390460.provenance.json",
+    "tests/test_job_verdicts_fixtures.py"
+   ],
+   "predicted": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "measured_names": [
+    "CI",
+    "Case record schema",
+    "Repro build",
+    "Vector package",
+    "codeql-sast",
+    "manifest-verify demo"
+   ],
+   "runs_created": 6,
+   "run_ids": {
+    "CI": 48442137080,
+    "Case record schema": 48442137265,
+    "Repro build": 48442137150,
+    "Vector package": 48442137353,
+    "codeql-sast": 48442137097,
+    "manifest-verify demo": 48442136998
+   },
+   "agrees": true,
+   "note": "round 76's own push, waited for: all six runs success, and the CI run (48442137080) is the fourth green payload in tests/fixtures/jobs"
   }
  ],
  "predictions_note": "Two real pushes. The filter evaluation in tools/workflows_on_push.py turns the 16 declared workflows into the 6 that should start on this branch: the three tag-only workflows, the main-only ones, and draft-xml (paths: drafts/**) drop out. Both predictions equal what GitHub did. The changed-path lists are stored here so the prediction can be recomputed without git history.",

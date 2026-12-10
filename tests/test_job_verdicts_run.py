@@ -41,7 +41,7 @@ def _window_doc():
 
 def test_the_queue_window_is_a_dated_document_not_only_a_constant():
     doc = _window_doc()
-    assert doc.get("schema") == "uibc-queue-window/3"  # /1 said 3600, which was never measured
+    assert doc.get("schema") == "uibc-queue-window/4"  # /1 said 3600, which was never measured
     assert isinstance(doc["window_seconds"], int) and doc["window_seconds"] > 0
     assert doc["why"].strip(), "a threshold that decides red needs a reason beside it"
     assert job_verdicts.queue_window()[0] == doc["window_seconds"], (
@@ -111,6 +111,39 @@ def test_the_fallback_constant_is_the_number_in_the_document():
     assert job_verdicts.NO_RUNNER_WINDOW_S == _window_doc()["window_seconds"], (
         "the fallback for a tree without docs/ disagrees with the document: %r vs %r"
         % (job_verdicts.NO_RUNNER_WINDOW_S, _window_doc()["window_seconds"]))
+
+
+def test_the_window_is_ours_and_the_platforms_timeout_is_a_different_number():
+    """Until round 77 the number had two readers and no neighbour: ours, derived from our
+    measurements, with nothing to compare it against.
+
+    The platform does publish a queue timeout - 24 hours in the self-hosted runner reference -
+    and that is the number this window is *not*. Writing both down, with the source and the
+    quotes, is what stops the next round from saying "GitHub gives up at 1200 s" as if the
+    platform had said it, and what keeps a future edit from quietly importing the 24-hour
+    figure into a judge that is supposed to be skeptical within two pushes.
+
+    It also pins the 60-second re-queue rule: a leg queued for 901 s means either no runner
+    matched the labels or the match kept being lost, and the reader can tell which question
+    to ask from that number alone.
+    """
+    doc = _window_doc()
+    platform = doc.get("platform")
+    assert platform, "the document no longer says which number is the platform's"
+    assert platform["source"] == ("https://docs.github.com/en/actions/reference/runners/"
+                                  "self-hosted-runners"), platform["source"]
+    assert platform["queue_timeout_seconds"] == 24 * 3600, platform["queue_timeout_seconds"]
+    assert platform["requeue_after_seconds"] == 60, platform["requeue_after_seconds"]
+    quoted = " ".join(platform["quoted"])
+    for phrase in ("more than 24 hours", "within 60 seconds", "remain queued until a runner "
+                   "comes online"):
+        assert phrase in quoted, "the platform block no longer quotes %r" % phrase
+    assert doc["window_seconds"] < platform["queue_timeout_seconds"], (
+        "the window is at or past the platform's own timeout, so it would no longer be a "
+        "skepticism threshold - it would be the platform's deadline, misquoted")
+    assert (platform["queue_timeout_seconds"] // doc["window_seconds"]) == 72, (
+        "the ratio recorded in `relation` no longer matches the two numbers")
+    assert "/72" in platform["relation"], platform["relation"]
 
 
 def test_the_window_rests_on_three_measurements_and_says_it_is_not_wider_than_them():

@@ -1,7 +1,7 @@
 {
-  "schema": "uibc-queue-window/3",
+  "schema": "uibc-queue-window/4",
   "window_seconds": 1200,
-  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Round 71 set one hour on two measurements; round 75 cut it to 1200 s on a third one and admitted that 1200 was still a round number somebody picked. Round 76 stops picking it: the window is now `ceil(1.3 * widest_measurement / 100) * 100` over the measurements below - 914 s x 1.3 = 1188.2, ceiling to the next hundred = 1200 s. Twice the data (1828 s) is the guard the rule may not cross, because a threshold twice the widest observation is not derived from anything a reader can see. Change the measurements and the number follows; change the number without them and the tool refuses to answer. No measurement exists yet outside this window: the number is the rule applied to data that stops at 914 s, and saying so is part of the number.",
+  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Round 71 set one hour on two measurements; round 75 cut it to 1200 s on a third one and admitted that 1200 was still a round number somebody picked. Round 76 stops picking it: the window is now `ceil(1.3 * widest_measurement / 100) * 100` over the measurements below - 914 s x 1.3 = 1188.2, ceiling to the next hundred = 1200 s. Twice the data (1828 s) is the guard the rule may not cross, because a threshold twice the widest observation is not derived from anything a reader can see. Change the measurements and the number follows; change the number without them and the tool refuses to answer. No measurement exists yet outside this window: the number is the rule applied to data that stops at 914 s, and saying so is part of the number. Round 77 adds the one number that is not ours: the platform's own queue timeout. GitHub's self-hosted runner reference says a job that stays queued for more than 24 hours fails, and that a runner which does not pick up an assigned job within 60 seconds loses it to re-queueing. So 1200 s is not when GitHub gives up - GitHub waits 72 times longer than this. It is the point where *we* stop reading a leg with no machine as a statement about our code. Two different numbers answering two different questions, and the block below keeps them apart.",
   "measured": [
     {
       "run": "48158889935",
@@ -25,5 +25,19 @@
     "value_from_rule": 1200,
     "guard": "the window must stay below 2 * widest_measurement (1828 s); wider than twice the data is headroom, not a measurement",
     "note": "the rule is executable: tools/job_verdicts.py::derive_window, and queue_window() refuses to answer when this file's number and its own measurements disagree"
+  },
+  "platform": {
+    "source": "https://docs.github.com/en/actions/reference/runners/self-hosted-runners",
+    "source_section": "Routing precedence for self-hosted runners",
+    "read_on": "2026-12-10",
+    "queue_timeout_seconds": 86400,
+    "requeue_after_seconds": 60,
+    "quoted": [
+      "If the runner doesn't pick up the assigned job within 60 seconds, the job is re-queued so that a new runner can accept it.",
+      "If GitHub doesn't find an online and idle runner that matches the job's `runs-on` labels and groups, then the job will remain queued until a runner comes online.",
+      "If the job remains queued for more than 24 hours, the job will fail."
+    ],
+    "relation": "our_window_seconds is 1200, which is 1/72 of the platform timeout - a threshold we chose on our own measurements, not the platform's limit renamed",
+    "consequence": "a leg queued for less than our window says nothing about the code; a leg queued for more than 24 hours is the platform refusing, not us guessing"
   }
 }

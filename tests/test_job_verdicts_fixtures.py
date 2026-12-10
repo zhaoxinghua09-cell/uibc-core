@@ -78,6 +78,15 @@ EXPECTED = {
     # round 76's second payload: the next push (d3fbff67) came back green as well, so
     # the tree now carries two consecutive greens instead of one good afternoon.
     "48433390460": ("d3fbff6", 23, 20, 3, 0, 0, 0),
+    # round 77's fixture: the third green. Round 76 reported three greens and could show
+    # two payloads; the third was a line in a readout. Now every one of the three is bytes
+    # on disk, so "three in a row" is recomputable rather than remembered.
+    "48435412528": ("95222d6", 23, 20, 3, 0, 0, 0),
+    # round 77's second fixture: the fourth green, and the one that closes round 76's own
+    # left-over. Round 76 pushed 465deba and shipped the readout while its CI was still
+    # in_progress - "six runs, conclusions not awaited". It is green now, and the payload is
+    # here, so the streak is four payloads rather than four remembered conclusions.
+    "48442137080": ("465deba", 23, 20, 3, 0, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -258,6 +267,47 @@ def test_two_consecutive_greens_are_on_disk_and_not_a_story():
     first_head, second_head = _provenance("48428415614")["head"], _provenance("48433390460")["head"]
     assert (first_head, second_head) == ("faab88c", "d3fbff6"), (
         "these two payloads are no longer the consecutive heads this record claims")
+
+
+FOUR_GREENS = ("48428415614", "48433390460", "48435412528", "48442137080")
+
+
+def test_four_greens_are_four_payloads_on_disk_over_four_pushes():
+    """Round 76 wrote "three consecutive greens" into a readout with two of them on disk, and
+    pushed a fourth head whose CI it did not wait for.
+
+    Round 77 closes both halves: the third run (`48435412528`) and the fourth
+    (`48442137080`, the very tree round 76 pushed) are fixtures, each read the same way -
+    agree, nothing cancelled, the macOS leg had a machine and ran steps. Four greens in a
+    row is now four files, not four remembered conclusions.
+
+    The word "consecutive" is doing real work here and it is narrower than it sounds: the
+    greens sit on four consecutive *pushes*, not on consecutive commits - 2 commits between
+    the first and second head, 3 between the second and third, 3 between the third and
+    fourth, every one of them a reseal. That is what a green run measures: the tree as it
+    was pushed, reseal commits included. The ancestry check below is what stops a run from
+    another branch being dropped into this list as a fifth green.
+    """
+    heads = []
+    for run in FOUR_GREENS:
+        payload = json.loads(_payload(run))
+        doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(payload), ["verdict"]),
+                                    DECLARED)
+        reading = job_verdicts.run_reading("success", doc["counts"])
+        assert reading["agreement"] == "agree", (run, reading)
+        assert reading["not_judged_jobs"] == 0, (run, "a green with a leg that never started")
+        assert doc["counts"] == {"green": 20, "declared-skip": 3}, (run, doc["counts"])
+        macos = [j for j in payload["jobs"] if j["name"] == "test-macos"][0]
+        assert macos["conclusion"] == "success" and macos["runner_name"] and macos["steps"], run
+        assert generation(payload) == generation(json.loads(_payload(FOUR_GREENS[0]))), run
+        heads.append(_provenance(run)["head"])
+    assert heads == ["faab88c", "d3fbff6", "95222d6", "465deba"], heads
+
+    if not os.path.isdir(os.path.join(ROOT, ".git")):
+        pytest.skip("an sdist has the payloads but not the history, so ancestry cannot be checked")
+    for older, newer in zip(heads, heads[1:]):
+        out = subprocess.run(["git", "merge-base", "--is-ancestor", older, newer], cwd=ROOT)
+        assert out.returncode == 0, "%s is not an ancestor of %s" % (older, newer)
 
 
 def generation(payload):

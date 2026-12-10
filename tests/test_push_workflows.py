@@ -199,8 +199,14 @@ def test_a_tag_that_matches_nothing_in_the_tree_still_runs_the_bare_push_ones():
 def test_the_third_and_fourth_branch_predictions_are_now_in_the_record():
     doc = _record()
     preds = doc["predictions"]
-    assert len(preds) >= 4, "round 75's push is the fourth; a record that stops at three is a record of a coincidence"
+    assert len(preds) >= 5, "round 75's push is the fourth; a record that stops at three is a record of a coincidence"
     assert preds[2]["head"] == "fd687b3"
-    assert preds[-1]["head"] == "faab88c"
-    names = workflows_on_push.predict(preds[-1]["branch"], preds[-1]["changed_paths"])
-    assert names == sorted(preds[-1]["measured_names"])
+    assert preds[3]["head"] == "faab88c"
+    # Round 77: round 76's own push, the one round 76 shipped without waiting for. Five
+    # predictions but six runs and no counter-example would still be a record of agreement;
+    # this entry is the first one whose CI outcome round 77 could read before writing it down.
+    assert preds[-1]["head"] == "465deba"
+    assert preds[-1]["run_ids"]["CI"] == 48442137080
+    for entry in preds:
+        names = workflows_on_push.predict(entry["branch"], entry["changed_paths"])
+        assert names == sorted(entry["measured_names"]), entry["head"]

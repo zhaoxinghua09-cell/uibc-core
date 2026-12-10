@@ -17,14 +17,16 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 一条被取消、又从未分配过 runner 的作业，只对队列说话。判定它需要一个时间阈值：在窗口内取消，记 `not-judged`；超过窗口仍没有 runner，记 `red`。
 
-这个阈值现在写在 `docs/queue-window.json`（第 76 轮升到 `uibc-queue-window/3`：数字不再由人挑，由规则算）：
+这个阈值现在写在 `docs/queue-window.json`（第 76 轮升到 `uibc-queue-window/3`：数字不再由人挑，由规则算；第 77 轮升到 `/4`：把「不是我们的数」也写进去）：
 
 ```json
-{"schema": "uibc-queue-window/3", "window_seconds": 1200,
+{"schema": "uibc-queue-window/4", "window_seconds": 1200,
  "derived": {"rule": "ceil(1.3 * widest_measurement / 100) * 100", "widest_measurement": 914, ...},
+ "platform": {"queue_timeout_seconds": 86400, "requeue_after_seconds": 60, "source": "...", ...},
  "why": "...", "measured": [...]}
 ```
 
+- **1200 秒不是平台的超时，是我们的怀疑门槛。** 平台自己那条线是 24 小时：GitHub 的自托管 runner 参考文档写着，没有在线空闲 runner 匹配标签时作业就一直排队，**排队超过 24 小时作业才失败**；而分到 runner 却在 **60 秒**内没被接走，会被重新排队。24 小时是这个窗口的 72 倍。两个数字回答两个问题——一个是平台什么时候放弃，一个是我们在什么时候不再把「没有机器」当成代码的问题。把这两个混成一个，就是拿平台的行为冒充自己的判据。
 - **规则是可执行的**：`tools/job_verdicts.py::derive_window()` 就是那一条；914 × 1.3 = 1188.2，向上取到下一个百位 = 1200。第 75 轮把数字收到 1200 时，理由写的是「比最宽实测高 286 秒」——真，但 1200 仍是有人挑的圆整数，1188 才是算出来的。
 - **读的时候就校验**：`queue_window()` 现在会用同一份文件里的 `measured` 重算数字，不等于文档写的 `window_seconds` 就直接退出（`...its own measurements derive N s - the rule and the number disagree`）。所以手改数字不必等 CI 才发现。
 - **上限是数据的 2 倍**：规则加了一条不许越过的护栏——窗口不得宽于最宽实测的两倍（1828 秒）。宽于两倍就不是从数据推的，是估的。

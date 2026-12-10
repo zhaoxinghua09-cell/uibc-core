@@ -107,9 +107,13 @@ lease needs the remote's sha, and `ls-remote` supplies that sha without any obje
 clone that cannot count is still a clone that can push. `ahead` says `unknown` and why.
 
 The reading this round wrote down, on a build host with no credential
-(`docs/push-readiness-20261211.json`, exit code 3). The block below was taken at local
-head `ece393b`; committing anything moves `local_head` and `ahead`, so the file in the tree
-is the authority for those two fields and this block is the shape of the answer:
+(`docs/push-readiness-20261211.json`, exit code 3). One thing the file cannot say about
+itself: **a reading cannot quote the commit that carries it.** `local_head` and `ahead`
+move with every commit after the file is written - on this round alone `ahead` read 17 at
+`ece393b`, then 20 after the first reseal, then 22. So the two numbers here are what they
+were when the file was taken, and the file undercounts by however many commits follow it.
+What travels intact is the shape and the reasons - `verdict`, `blocked_by`, `credential`,
+`gates` - and that is why they, not the counters, are what the next round should quote:
 
 ```
 schema=uibc-push-readiness/1  branch=feat/verifiable-by-a-stranger-r2

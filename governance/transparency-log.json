@@ -17,7 +17,7 @@
       "added": "2026-12-10",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "a2cb87e116d4189ddb8f2a7fc97fe7c750b2da26b1b4aafbccaf12cbbb26a4c6"
+      "sha256": "98ddda799a712acd29926a762313c1ae90690f1d729cb9f7dbf7185ede15065c"
     },
     {
       "added": "2026-12-10",
@@ -35,9 +35,9 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T17:13:51+00:00",
+      "created": "2026-12-10T18:49:19+00:00",
       "prev": "",
-      "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
+      "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
       "size": 5
     }
   ],
@@ -51,21 +51,21 @@
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "refs-report": [
-      "30a9c5c7da89787296d15d962b6a307495956e431728c6db63f8938d00436797",
+      "6cf353ae3204a7f7eb40affc71a5f5a075c7e6d83fd2e5dfc9bd670667367a70",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "sbom": [
-      "df2d4fc83232f414aece091b5e03692f428f3d655cb4fb9d9ba927c945017c57"
+      "cbdb66b44483242d46e8f8eebe64f3b4db69970a04ae4409f40002b53429b9fa"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "e313f5be675a40e2c18b75914da2a3c4f4550eab226a91f84bd7295276313d4f",
+      "54bfd8a8ae05bfc74bfb0f275fcca9575db40a60737895e7210f8f1456fc85f9",
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "e313f5be675a40e2c18b75914da2a3c4f4550eab226a91f84bd7295276313d4f",
+      "54bfd8a8ae05bfc74bfb0f275fcca9575db40a60737895e7210f8f1456fc85f9",
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ]
   },
@@ -105,13 +105,25 @@
       },
       "dropped_heads": 1,
       "why": "leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T17:13:51+00:00",
+        "prev": "",
+        "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
+        "size": 5
+      },
+      "dropped_heads": 1,
+      "why": "parity snapshot re-rendered after the two CRLF tests changed this repository's line counts"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T17:13:51+00:00",
+    "created": "2026-12-10T18:49:19+00:00",
     "prev": "",
-    "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
+    "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
     "size": 5
   }
 }

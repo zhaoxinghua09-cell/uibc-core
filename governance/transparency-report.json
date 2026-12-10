@@ -5,11 +5,12 @@
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (parity snapshot re-rendered after the two CRLF tests changed this repository's line counts); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 3,
-  "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
-  "sth": "f71649cee08744db60d50be27dfb03ea68b52bbcd45add597b98b82e91d7a24f",
+  "resets": 4,
+  "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
+  "sth": "eb997fc2bb2cf7b945784d573fe18f97bcfb73b3b850f7d21496b04520758590",
   "witness_established": false,
   "witnesses": 0
 }

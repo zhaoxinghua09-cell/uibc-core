@@ -33,13 +33,13 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-RELEASE = "https://github.com/zhaoxinghua09-cell/uibc-core/releases/download"
+RELEASE = "https://github.com/UIBC/uibc-core/releases/download"
 FILES = ("CORPUS-DIGESTS.txt", "anchor_freetsa.tsr", "anchor_freetsa_ca.pem")
 
 
 
 PIN = os.path.join(ROOT, "anchors", "pins", "uibc-release-{tag}.json")
-REPO = "zhaoxinghua09-cell/uibc-core"
+REPO = "UIBC/uibc-core"
 
 
 def _live_manifest(tag):

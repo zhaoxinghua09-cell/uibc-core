@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_release_anchors as cra  # noqa: E402
 
-REPO = "zhaoxinghua09-cell/uibc-core"
+REPO = "UIBC/uibc-core"
 PIN_NAME = "uibc-release-pin.json"
 
 

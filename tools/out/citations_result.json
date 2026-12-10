@@ -1,9 +1,9 @@
 {
   "meta": {
-    "generated_at_utc": "2026-11-20T10:17:34Z",
+    "generated_at_utc": "2026-12-09T23:52:32Z",
     "checked": 49,
-    "reachable": 46,
-    "blocked": 2,
+    "reachable": 45,
+    "blocked": 3,
     "unreachable": 1,
     "mirrored": 1,
     "blocked_detail": [
@@ -15,6 +15,13 @@
         "note": "厂商页被 Cloudflare 拦截（无浏览器指纹一律 403）。该类引用只作“存在此能力”的旁证，主张由监管文本支撑。"
       },
       {
+        "name": "ComplianceQuest 器械 QMS",
+        "url": "https://www.compliancequest.com/medical-device/",
+        "status": 403,
+        "error": "HTTPError",
+        "note": ""
+      },
+      {
         "name": "ISO/IEC 24970 标准页",
         "url": "https://www.iso.org/standard/88723.html",
         "status": 403,
@@ -23,7 +30,7 @@
       },
       {
         "name": "IMDRF PCCP N90",
-        "url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs%20(1).pdf",
+        "url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs.pdf",
         "status": null,
         "error": "TimeoutError: The read operation timed out",
         "note": "imdrf.org 整站在本网络无响应（首页也超时）。材料引用必须随附 PDF 文件，不让读者依赖该站可达性。"
@@ -39,7 +46,7 @@
       "final_url": "https://www.rfc-editor.org/rfc/rfc9943.html",
       "content_type": "text/html",
       "bytes_probed": 4096,
-      "secs": 0.78,
+      "secs": 3.7,
       "ok": true,
       "attempts": 1
     },
@@ -51,7 +58,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-noa-scitt-ai-agent-receipt-01.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.2,
+      "secs": 1.23,
       "ok": true,
       "attempts": 1
     },
@@ -63,7 +70,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-noa-scitt-ai-agent-receipt/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.12,
+      "secs": 1.22,
       "ok": true,
       "attempts": 1
     },
@@ -75,7 +82,7 @@
       "final_url": "https://datatracker.ietf.org/doc/html/draft-sato-soos-gar-08",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.86,
+      "secs": 0.96,
       "ok": true,
       "attempts": 1
     },
@@ -87,7 +94,7 @@
       "final_url": "https://datatracker.ietf.org/doc/html/draft-schrock-ep-authorization-evidence-chain-02",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.78,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -99,7 +106,7 @@
       "final_url": "https://datatracker.ietf.org/doc/html/draft-raskar-scitt-agent-provenance-00",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.75,
+      "secs": 0.85,
       "ok": true,
       "attempts": 1
     },
@@ -111,7 +118,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-maintainer-1f916-agent-record-01.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.79,
+      "secs": 0.92,
       "ok": true,
       "attempts": 1
     },
@@ -123,7 +130,7 @@
       "final_url": "https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.87,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -135,7 +142,7 @@
       "final_url": "https://datatracker.ietf.org/doc/html/draft-pidlisnyi-aps",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.74,
+      "secs": 0.91,
       "ok": true,
       "attempts": 1
     },
@@ -147,7 +154,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-munoz-scitt-permit-profile/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.14,
+      "secs": 0.81,
       "ok": true,
       "attempts": 1
     },
@@ -159,7 +166,7 @@
       "final_url": "https://arxiv.org/abs/2606.04193",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 3.16,
+      "secs": 0.79,
       "ok": true,
       "attempts": 1
     },
@@ -171,7 +178,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-mih-scitt-agent-action-capsule-04.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.87,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -183,7 +190,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-bailey-scitt-agent-session-receipt/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.75,
+      "secs": 0.82,
       "ok": true,
       "attempts": 1
     },
@@ -195,7 +202,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-emirdag-scitt-ai-agent-execution-00.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 2.95,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -207,7 +214,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-wilder-scitt-physical-site-engage-receipt-04.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.49,
+      "secs": 0.88,
       "ok": true,
       "attempts": 1
     },
@@ -219,7 +226,7 @@
       "final_url": "https://www.rfc-editor.org/rfc/rfc9864.html",
       "content_type": "text/html",
       "bytes_probed": 4096,
-      "secs": 0.76,
+      "secs": 1.08,
       "ok": true,
       "attempts": 1
     },
@@ -231,7 +238,7 @@
       "final_url": "https://www.rfc-editor.org/rfc/rfc8785.html",
       "content_type": "text/html",
       "bytes_probed": 4096,
-      "secs": 3.07,
+      "secs": 1.08,
       "ok": true,
       "attempts": 1
     },
@@ -243,7 +250,7 @@
       "final_url": "https://www.rfc-editor.org/rfc/rfc6962.html",
       "content_type": "text/html",
       "bytes_probed": 4096,
-      "secs": 1.11,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -255,7 +262,7 @@
       "final_url": "https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id",
       "content_type": "text/html",
       "bytes_probed": 4096,
-      "secs": 2.56,
+      "secs": 1.67,
       "ok": true,
       "attempts": 1
     },
@@ -263,10 +270,10 @@
       "name": "ERC-8004 EIP",
       "url": "https://eips.ethereum.org/EIPS/eip-8004",
       "cite_class": "mirror",
-      "status": null,
+      "status": 503,
       "final_url": "https://eips.ethereum.org/EIPS/eip-8004",
-      "error": "URLError: <urlopen error [WinError 10060] 由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。>",
-      "secs": 42.09,
+      "error": "HTTPError",
+      "secs": 4.11,
       "ok": true,
       "attempts": 3,
       "alternate": "https://raw.githubusercontent.com/ethereum/ERCs/master/ERCS/erc-8004.md",
@@ -281,7 +288,7 @@
       "final_url": "https://www.gleif.org/en",
       "content_type": "text/html; charset=UTF-8",
       "bytes_probed": 4096,
-      "secs": 1.71,
+      "secs": 3.03,
       "ok": true,
       "attempts": 1
     },
@@ -293,7 +300,7 @@
       "final_url": "https://www.houndtag.xyz/whitepaper",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.54,
+      "secs": 1.17,
       "ok": true,
       "attempts": 1
     },
@@ -305,7 +312,7 @@
       "final_url": "https://arxiv.org/pdf/2605.11032",
       "content_type": "application/pdf",
       "bytes_probed": 4096,
-      "secs": 1.66,
+      "secs": 1.59,
       "ok": true,
       "attempts": 1
     },
@@ -317,7 +324,7 @@
       "final_url": "https://arxiv.org/pdf/2606.26028",
       "content_type": "application/pdf",
       "bytes_probed": 4096,
-      "secs": 1.77,
+      "secs": 0.79,
       "ok": true,
       "attempts": 1
     },
@@ -329,7 +336,7 @@
       "final_url": "https://assaylabs.xyz/Assay_Whitepaper.pdf",
       "content_type": "application/pdf",
       "bytes_probed": 4096,
-      "secs": 0.48,
+      "secs": 2.0,
       "ok": true,
       "attempts": 1
     },
@@ -341,7 +348,7 @@
       "final_url": "https://vanzik.lictorate.com/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.54,
+      "secs": 1.87,
       "ok": true,
       "attempts": 1
     },
@@ -353,7 +360,7 @@
       "final_url": "https://scopegate.dev/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.61,
+      "secs": 1.14,
       "ok": true,
       "attempts": 1
     },
@@ -365,7 +372,7 @@
       "final_url": "https://pypi.org/project/mcp-vanguard/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 3038,
-      "secs": 0.67,
+      "secs": 0.48,
       "ok": true,
       "attempts": 1
     },
@@ -377,19 +384,19 @@
       "final_url": "https://agentgateway.dev/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.24,
+      "secs": 1.6,
       "ok": true,
       "attempts": 1
     },
     {
       "name": "uibc-core 公开仓",
-      "url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "url": "https://github.com/UIBC/uibc-core",
       "cite_class": "direct",
       "status": 200,
-      "final_url": "https://github.com/zhaoxinghua09-cell/uibc-core",
+      "final_url": "https://github.com/UIBC/uibc-core",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.33,
+      "secs": 0.94,
       "ok": true,
       "attempts": 1
     },
@@ -401,7 +408,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-sharif-agent-audit-trail-03.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.5,
+      "secs": 2.34,
       "ok": true,
       "attempts": 1
     },
@@ -413,7 +420,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-stone-aivs-01.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.65,
+      "secs": 0.88,
       "ok": true,
       "attempts": 1
     },
@@ -425,7 +432,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-kuehlewind-audit-architecture-00.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.66,
+      "secs": 0.91,
       "ok": true,
       "attempts": 1
     },
@@ -437,7 +444,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-mih-agent-accountability-conformance-00.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.89,
+      "secs": 0.98,
       "ok": true,
       "attempts": 1
     },
@@ -449,7 +456,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-noctem-cogitator-witness-protocol-00.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.51,
+      "secs": 0.86,
       "ok": true,
       "attempts": 1
     },
@@ -461,7 +468,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-ruvalcaba-nhe-audit/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.82,
+      "secs": 0.84,
       "ok": true,
       "attempts": 1
     },
@@ -473,7 +480,7 @@
       "final_url": "https://aport.io/about/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 5.69,
+      "secs": 1.14,
       "ok": true,
       "attempts": 1
     },
@@ -485,7 +492,7 @@
       "final_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-892/subpart-B/section-892.2055",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.83,
+      "secs": 1.4,
       "ok": true,
       "attempts": 1
     },
@@ -496,7 +503,7 @@
       "status": 403,
       "final_url": "https://www.modernrequirements.com/fr-ca/med-tech/",
       "error": "HTTPError",
-      "secs": 15.21,
+      "secs": 1.08,
       "ok": false,
       "attempts": 1
     },
@@ -508,20 +515,19 @@
       "final_url": "https://www.cloudtheapp.com/blog/predetermined-change-control-plans-pccps-fdas-framework-for-managing-ai-ml-device-updates",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.92,
+      "secs": 1.12,
       "ok": true,
       "attempts": 1
     },
     {
       "name": "ComplianceQuest 器械 QMS",
       "url": "https://www.compliancequest.com/medical-device/",
-      "cite_class": "direct",
-      "status": 200,
+      "cite_class": "blocked",
+      "status": 403,
       "final_url": "https://www.compliancequest.com/medical-device/",
-      "content_type": "text/html; charset=UTF-8",
-      "bytes_probed": 4096,
-      "secs": 0.52,
-      "ok": true,
+      "error": "HTTPError",
+      "secs": 0.79,
+      "ok": false,
       "attempts": 1
     },
     {
@@ -532,7 +538,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-zambo-aer1-12.txt",
       "content_type": "text/plain; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.78,
+      "secs": 0.83,
       "ok": true,
       "attempts": 1
     },
@@ -544,7 +550,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-zambo-aer1/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.07,
+      "secs": 1.11,
       "ok": true,
       "attempts": 1
     },
@@ -556,7 +562,7 @@
       "final_url": "https://datatracker.ietf.org/doc/draft-zambo-aer1-wimse-mapping/",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.75,
+      "secs": 0.84,
       "ok": true,
       "attempts": 1
     },
@@ -568,7 +574,7 @@
       "final_url": "https://kenpriore.ai/papers/certificate-of-action.pdf",
       "content_type": "application/pdf",
       "bytes_probed": 4096,
-      "secs": 2.52,
+      "secs": 1.33,
       "ok": true,
       "attempts": 1
     },
@@ -580,7 +586,7 @@
       "final_url": "https://www.ietf.org/archive/id/draft-sahu-agent-action-receipts-00.html",
       "content_type": "text/html; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 0.5,
+      "secs": 0.91,
       "ok": true,
       "attempts": 1
     },
@@ -591,18 +597,18 @@
       "status": 403,
       "final_url": "https://www.iso.org/standard/88723.html",
       "error": "HTTPError",
-      "secs": 0.5,
+      "secs": 1.25,
       "ok": false,
       "attempts": 1
     },
     {
       "name": "IMDRF PCCP N90",
-      "url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs%20(1).pdf",
+      "url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs.pdf",
       "cite_class": "unreachable",
       "status": null,
-      "final_url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs%20(1).pdf",
+      "final_url": "https://www.imdrf.org/sites/default/files/2026-08/IMDRF%20SaMD%20WG%20N90%20FINAL%20Essential%20Principles%20and%20Content%20PCCPs.pdf",
       "error": "TimeoutError: The read operation timed out",
-      "secs": 26.56,
+      "secs": 25.08,
       "ok": false,
       "attempts": 3
     },
@@ -614,7 +620,7 @@
       "final_url": "https://zambo.dev/aer1/corpus.json",
       "content_type": "application/json; charset=utf-8",
       "bytes_probed": 4096,
-      "secs": 1.15,
+      "secs": 1.0,
       "ok": true,
       "attempts": 1
     }

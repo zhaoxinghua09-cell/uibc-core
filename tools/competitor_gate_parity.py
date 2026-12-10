@@ -54,7 +54,7 @@ DOC = os.path.join(HERE, "docs", "COMPETITOR-GATE-PARITY.md")
 SVG = os.path.join(HERE, "docs", "COMPETITOR-GATE-PARITY.svg")
 BOARD = os.path.join(HERE, "docs", "parity-board.html")
 GATE = os.path.join(HERE, "tools", "mutation_gate.py")
-OURS = "zhaoxinghua09-cell/uibc-core"
+OURS = "UIBC/uibc-core"
 # The audit may grow; it may not quietly shrink back to the first nine. Anybody
 # who wants to remove a repository has to say so in the document.
 MIN_REPOS = 41

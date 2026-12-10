@@ -39,6 +39,6 @@ than someone's memory. A green run means "the evidence chain is intact", not
 
 ## If you are on another machine
 
-Clone `zhaoxinghua09-cell/uibc-core`, install the test extras, and run the same
+Clone `UIBC/uibc-core`, install the test extras, and run the same
 command from the clone root. The only external dependency in the offline path is
 Python; the `-Network` path also needs outbound HTTPS to `iaisp.teleinfo.cn`.

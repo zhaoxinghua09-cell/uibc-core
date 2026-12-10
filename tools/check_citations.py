@@ -47,7 +47,7 @@ URLS = [
     ("ScopeGate", "https://scopegate.dev/"),
     ("McpVanguard (PyPI)", "https://pypi.org/project/mcp-vanguard/"),
     ("agentgateway", "https://agentgateway.dev/"),
-    ("uibc-core 公开仓", "https://github.com/zhaoxinghua09-cell/uibc-core"),
+    ("uibc-core 公开仓", "https://github.com/UIBC/uibc-core"),
     # --- 第五轮（2026-11-17 下午）新增 ---
     ("AAT 审计轨迹 -03", "https://www.ietf.org/archive/id/draft-sharif-agent-audit-trail-03.txt"),
     ("AIVS -01", "https://www.ietf.org/archive/id/draft-stone-aivs-01.html"),

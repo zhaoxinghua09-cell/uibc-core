@@ -23,7 +23,7 @@ import urllib.request
 
 PROJECT = sys.argv[1] if len(sys.argv) > 1 else "uibc-core"
 VERSION = sys.argv[2] if len(sys.argv) > 2 else "0.4.0"
-ASSET = "https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/release-pins-%s/uibc-core-%s.sha256" % (VERSION, VERSION)
+ASSET = "https://github.com/UIBC/uibc-core/releases/download/release-pins-%s/uibc-core-%s.sha256" % (VERSION, VERSION)
 
 
 def get_json(url):

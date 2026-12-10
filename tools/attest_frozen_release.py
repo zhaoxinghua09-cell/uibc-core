@@ -15,7 +15,7 @@ import shutil
 import subprocess
 import sys
 
-REPO = "zhaoxinghua09-cell/uibc-core"
+REPO = "UIBC/uibc-core"
 SEED_DPAPI = r"D:\Workbuddy\05-工具\vault\uibc_release_seed.dpapi"
 TAG = "v0.4.1"
 NAME = "CORPUS-DIGESTS.txt"

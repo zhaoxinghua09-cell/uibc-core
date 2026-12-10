@@ -1,0 +1,16 @@
+{
+  "schema": "uibc-operations/1",
+  "as_of": "2026-12-11",
+  "note": "Order 20 section 8: every release owes seven answers. Where an answer is a document, it names the path so a reader can open it; where the honest answer is 'none', the word none is written rather than a promise. There is one maintainer and no SLA; both are recorded as they are.",
+  "releases": {
+    "0.5.8": {
+      "maintainer": "one maintainer: zhaoxinghua09-cell (commits as audit-20261208); no second person can cut a release",
+      "support_window": "no committed window; fixes land on main and are released when they are ready, not on a calendar",
+      "security_response": "GitHub private security advisory on UIBC/uibc-core; acknowledged best effort, no response time promised",
+      "sla": "none",
+      "migration_note": "CHANGELOG.md",
+      "backup_and_restore": "docs/BACKUP-RESTORE.md",
+      "end_of_life_notice": "no release has been retired; if one is, the notice goes in CHANGELOG.md and on the release page before the tag stops being supported"
+    }
+  }
+}

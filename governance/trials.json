@@ -1,0 +1,13 @@
+{
+  "schema": "uibc-trials/1",
+  "as_of": "2026-12-11",
+  "note": "Order 20 section 2 asks for trials by five kinds of party. A trial is recorded only when the scenario, the deployment, the problems and the result are all known; `who` names the person or organisation, and `maintainer` is written rather than left blank when we ran it ourselves. An empty list here means nobody outside this repository has tried UIBC on a real job yet -- it does not mean nobody will.",
+  "kinds": [
+    "agent_team",
+    "mcp_tool_developer",
+    "ai_enterprise_app",
+    "security_assessor",
+    "university"
+  ],
+  "trials": []
+}

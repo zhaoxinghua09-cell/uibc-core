@@ -17,28 +17,34 @@
       "added": "2026-12-10",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "98ddda799a712acd29926a762313c1ae90690f1d729cb9f7dbf7185ede15065c"
+      "sha256": "0b2531c38e34a12ae72afa244367d24607dcdedc87f56522b732433a5671e768"
     },
     {
       "added": "2026-12-10",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "3a666e482643c0ff6d199211e942438423d81f66a38e33f7b3df55e7ecf61ea3"
+      "sha256": "6458a734b201b57ebfaf4ed5e78833ed3ade59620e01544b1808ab87ade37cc6"
     },
     {
       "added": "2026-12-10",
       "id": "sbom",
       "path": "sbom.spdx.json",
       "sha256": "7e3face0bce6fe93f0225ff40b312aedf3688e6f9836a29cb75fbb2ccc84717e"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "pilot-report",
+      "path": "governance/pilot-report.json",
+      "sha256": "0b58492951f3c0129ab735e49b72e4683f24b28fa0b6e1ec638cf2e5db2b86ca"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T18:49:19+00:00",
+      "created": "2026-12-10T22:24:32+00:00",
       "prev": "",
-      "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
-      "size": 5
+      "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+      "size": 6
     }
   ],
   "maintainers": [
@@ -46,27 +52,32 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "aca2405a3263e4f83528bf8e44afacfec686b42ff86d73723f4eb968e8210088",
+      "ac68dc9f6add7c8f8bd2b94b447b5c4f6d0119099779f60d15346e61fc0a40f9",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+    ],
+    "pilot-report": [
+      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
+      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
     ],
     "refs-report": [
-      "6cf353ae3204a7f7eb40affc71a5f5a075c7e6d83fd2e5dfc9bd670667367a70",
+      "ee3814eca5519e6407fffc5436196d6a5f8c262cd9bcac4fbd6831894095b542",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
     ],
     "sbom": [
-      "cbdb66b44483242d46e8f8eebe64f3b4db69970a04ae4409f40002b53429b9fa"
+      "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
+      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "54bfd8a8ae05bfc74bfb0f275fcca9575db40a60737895e7210f8f1456fc85f9",
-      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
+      "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "54bfd8a8ae05bfc74bfb0f275fcca9575db40a60737895e7210f8f1456fc85f9",
-      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
+      "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
     ]
   },
   "rewrites": [
@@ -117,13 +128,85 @@
       },
       "dropped_heads": 1,
       "why": "parity snapshot re-rendered after the two CRLF tests changed this repository's line counts"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T18:49:19+00:00",
+        "prev": "",
+        "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
+        "size": 5
+      },
+      "dropped_heads": 1,
+      "why": "a sixth leaf: the pilot report, so the zero-adoption reading is on the tree too"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T21:26:56+00:00",
+        "prev": "",
+        "root": "aa7c3aac1286ae738b39622db7c572409b5a3b0071123c207861bd524f735d8f",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "parity counts moved after the pilot module and its tests"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T21:27:33+00:00",
+        "prev": "",
+        "root": "7ad7aefea88dd5907c97c58a43e246747d5357a845deb4aeafc6c34851d401d9",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "refs report re-checked at the merged main so it covers the snapshot"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T21:39:34+00:00",
+        "prev": "",
+        "root": "2f9257a424a2dda5428b4b39eb7e819cd924cb53479db4ab24cec0db7756b4fb",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "merged main, whose gates changed the tree the log digests"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T21:54:07+00:00",
+        "prev": "",
+        "root": "9c2afc5ac26dcab7d5ccf62b33096f99fd513c6ccbd44490681610329a4b1d76",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "refs re-checked after the merge, so the report covers the snapshot again"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T22:01:47+00:00",
+        "prev": "",
+        "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "the adoption rows moved and the paper count changed"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T18:49:19+00:00",
+    "created": "2026-12-10T22:24:32+00:00",
     "prev": "",
-    "root": "1057f0922fc29f67c954f5bed7f8e8e2d7734cbd7ea5a2c848319e3a9076318d",
-    "size": 5
+    "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+    "size": 6
   }
 }

@@ -1,88 +1,310 @@
 {
   "schema": "uibc-adoption/1",
-  "as_of": "2026-12-08",
-  "tiers": ["NONE", "注册", "访问", "下载", "试用", "集成", "生产使用", "独立验证"],
-  "maintainer_aliases": ["Xinghua Zhao", "Zhao Xinghua", "Steven Zhao", "zhaoxinghua09-cell", "audit-20261208"],
+  "as_of": "2026-12-11",
+  "tiers": [
+    "NONE",
+    "注册",
+    "访问",
+    "下载",
+    "试用",
+    "集成",
+    "生产使用",
+    "独立验证"
+  ],
+  "maintainer_aliases": [
+    "Xinghua Zhao",
+    "Zhao Xinghua",
+    "Steven Zhao",
+    "zhaoxinghua09-cell",
+    "audit-20261208"
+  ],
   "reach": {
     "note": "Reach, not adoption. Execution order nine section 9 forbids counting downloads or stars as adoption; these numbers are recorded so that nobody has to guess them, and the validator refuses to let them back a tier above 下载.",
-    "pypi_downloads": {"last_day": 13, "last_week": 170, "last_month": 2487,
-                       "source": "https://pypistats.org/api/packages/uibc-core/recent", "fetched": "2026-12-08"},
-    "github": {"stars": 11, "forks": 2, "watchers": 0, "open_issues_and_prs": 16,
-               "source": "GET /repos/UIBC/uibc-core", "fetched": "2026-12-08"}
+    "pypi_downloads": {
+      "last_day": 13,
+      "last_week": 170,
+      "last_month": 2487,
+      "source": "https://pypistats.org/api/packages/uibc-core/recent",
+      "fetched": "2026-12-08"
+    },
+    "github": {
+      "stars": 11,
+      "forks": 2,
+      "watchers": 0,
+      "open_issues_and_prs": 16,
+      "source": "GET /repos/UIBC/uibc-core",
+      "fetched": "2026-12-08"
+    }
   },
   "funnel": [
-    {"id": "F1", "item": "Quick Start", "path": "QUICKSTART.md", "verified": true,
-     "how": "2026-12-08 新 venv 从 PyPI 装 0.5.8，只照这一页走完 demo → verify 三步"},
-    {"id": "F2", "item": "在线演示", "path": "verify.html", "verified": true,
-     "how": "页面所用的验证器由 node 无头跑通（干净包 3、篡改包 1）；页面本身未在浏览器打开，此差别写在 tools/five_minute_check.py 输出里"},
-    {"id": "F3", "item": "本地运行示例", "path": "docs/ZERO-INSTALL.md", "verified": true,
-     "how": "venv 10.1s + pip 3.5s + demo 1.8s，实跑"},
-    {"id": "F4", "item": "最小 SDK", "path": "pyproject.toml", "verified": true,
-     "how": "pip install uibc-core 后在干净进程里 import uibc_core，版本 0.5.8"},
-    {"id": "F5", "item": "示例项目", "path": "examples", "verified": true,
-     "how": "examples/showcase.py 实跑 rc=0，0.45s，走到 lifecycle complete"},
-    {"id": "F6", "item": "常见错误说明", "path": "docs/EXIT-CODES.md", "verified": true,
-     "how": "tools/exit_matrix.py 对 0/1/2/3 四个可达码各造一次错，两个实现共 7 例全一致；4/5/6 明记未造"},
-    {"id": "F7", "item": "一键生成测试报告", "path": "docs/ONE-COMMAND-AUDIT.md", "verified": true,
-     "how": "tools/outsider_chain_audit.py 实跑 rc=0，1.86s，VERDICT: OK，四个问题两套实现并排"}
+    {
+      "id": "F1",
+      "item": "Quick Start",
+      "path": "QUICKSTART.md",
+      "verified": true,
+      "how": "2026-12-08 新 venv 从 PyPI 装 0.5.8，只照这一页走完 demo → verify 三步"
+    },
+    {
+      "id": "F2",
+      "item": "在线演示",
+      "path": "verify.html",
+      "verified": true,
+      "how": "页面所用的验证器由 node 无头跑通（干净包 3、篡改包 1）；页面本身未在浏览器打开，此差别写在 tools/five_minute_check.py 输出里"
+    },
+    {
+      "id": "F3",
+      "item": "本地运行示例",
+      "path": "docs/ZERO-INSTALL.md",
+      "verified": true,
+      "how": "venv 10.1s + pip 3.5s + demo 1.8s，实跑"
+    },
+    {
+      "id": "F4",
+      "item": "最小 SDK",
+      "path": "pyproject.toml",
+      "verified": true,
+      "how": "pip install uibc-core 后在干净进程里 import uibc_core，版本 0.5.8"
+    },
+    {
+      "id": "F5",
+      "item": "示例项目",
+      "path": "examples",
+      "verified": true,
+      "how": "examples/showcase.py 实跑 rc=0，0.45s，走到 lifecycle complete"
+    },
+    {
+      "id": "F6",
+      "item": "常见错误说明",
+      "path": "docs/EXIT-CODES.md",
+      "verified": true,
+      "how": "tools/exit_matrix.py 对 0/1/2/3 四个可达码各造一次错，两个实现共 7 例全一致；4/5/6 明记未造"
+    },
+    {
+      "id": "F7",
+      "item": "一键生成测试报告",
+      "path": "docs/ONE-COMMAND-AUDIT.md",
+      "verified": true,
+      "how": "tools/outsider_chain_audit.py 实跑 rc=0，1.86s，VERDICT: OK，四个问题两套实现并排"
+    }
   ],
   "metrics": [
-    {"id": "ADOPT-01", "label": "独立贡献者数量", "value": 0, "unit": "people", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "git log --pretty=%an | sort -u",
-                   "note": "作者名全部为维护者别名或 bot（dependabot[bot]、lgd-bot、steven-bot）"},
-                  {"kind": "repo_scan", "ref": "GET /repos/UIBC/uibc-core/issues?state=all",
-                   "note": "100 条 issue 作者同一人；100 条 PR 作者同一人（分页上限 100，未见第二个作者）"}],
-     "party": "", "method": "按提交作者与 issue/PR 作者去重，剔除 bot 与维护者别名"},
-    {"id": "ADOPT-02", "label": "独立维护者数量", "value": 0, "unit": "people", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/BUS_FACTOR.md", "note": "bus factor 仍为 1"}],
-     "party": "", "method": "谁能在没有维护者的情况下发版，见 BUS_FACTOR"},
-    {"id": "ADOPT-03", "label": "第三方实现数量", "value": 0, "unit": "implementations", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "tools/ecosystem_selfcheck.py",
-                   "note": "Q5 FAIL：Python 与 JS 两套验证器作者集合交集非空，属第三方执行而非独立实现"}],
-     "party": "", "method": "作者集合交集为空的实现才计数"},
-    {"id": "ADOPT-04", "label": "外部验证节点数量", "value": 2, "unit": "nodes", "depth": "注册",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/EXTERNAL-NODES.md",
-                   "note": "两个节点记录、两个运营主体（Wang Guigui / Iman Schrock）"}],
-     "party": "", "method": "只计已登记节点；与本项目的关系未定性，故停在注册层"},
-    {"id": "ADOPT-05", "label": "外部项目集成数量", "value": 0, "unit": "projects", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/ADOPTION-MEASUREMENT.md",
-                   "note": "没有任何一个可称为集成的案例"}],
-     "party": "", "method": "仓库外的项目调用验证器算集成"},
-    {"id": "ADOPT-06", "label": "外部复现的测试报告数量", "value": 0, "unit": "reports", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/outsider-rerun-receipt.json",
-                   "note": "2 份回执均为同操作者干跑，不计为外部复现"}],
-     "party": "", "method": "报告由无关系第三方跑出才计数"},
-    {"id": "ADOPT-07", "label": "活跃组织数量", "value": 0, "unit": "organisations", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "GET /orgs/UIBC/repos",
-                   "note": "6 个仓同属一个组织，提交方无第二个实体"}],
-     "party": "", "method": "按提交者所属组织计"},
-    {"id": "ADOPT-08", "label": "外部问题与 PR 数量", "value": 0, "unit": "items", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "GET /repos/UIBC/uibc-core/issues?state=all&per_page=100",
-                   "note": "100/100 由维护者开；PR 同样 100/100"}],
-     "party": "", "method": "作者不在维护者集合内才计数"},
-    {"id": "ADOPT-09", "label": "五分钟入口跑通项", "value": 7, "unit": "of 7 run", "depth": "访问",
-     "evidence": [{"kind": "machine_run", "ref": "governance/five-minute.json",
-                   "note": "tools/five_minute_check.py 实跑 7/7 全 PASS；F2 是页面验证器无头跑，页面未在浏览器打开"}],
-     "party": "", "method": "区分「提供」与「本轮跑通」，只数跑通的"},
-    {"id": "ADOPT-10", "label": "真实企业试用数量", "value": 0, "unit": "companies", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/ADOPTION-MEASUREMENT.md",
-                   "note": "无企业试用记录"}],
-     "party": "", "method": "有可联系的试用方与使用场景才计数"},
-    {"id": "ADOPT-11", "label": "复用测试资产数量", "value": 0, "unit": "assets", "depth": "NONE",
-     "evidence": [{"kind": "repo_scan", "ref": "docs/REPRODUCTION-REGISTER.md",
-                   "note": "无外部复用的登记"}],
-     "party": "", "method": "外部仓库引用本仓向量/语料才计数"}
+    {
+      "id": "ADOPT-01",
+      "label": "独立贡献者数量",
+      "value": 0,
+      "unit": "people",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "git log --pretty=%an | sort -u",
+          "note": "作者名全部为维护者别名或 bot（dependabot[bot]、lgd-bot、steven-bot）"
+        },
+        {
+          "kind": "repo_scan",
+          "ref": "GET /repos/UIBC/uibc-core/issues?state=all",
+          "note": "100 条 issue 作者同一人；100 条 PR 作者同一人（分页上限 100，未见第二个作者）"
+        }
+      ],
+      "party": "",
+      "method": "按提交作者与 issue/PR 作者去重，剔除 bot 与维护者别名"
+    },
+    {
+      "id": "ADOPT-02",
+      "label": "独立维护者数量",
+      "value": 0,
+      "unit": "people",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/BUS_FACTOR.md",
+          "note": "bus factor 仍为 1"
+        }
+      ],
+      "party": "",
+      "method": "谁能在没有维护者的情况下发版，见 BUS_FACTOR"
+    },
+    {
+      "id": "ADOPT-03",
+      "label": "第三方实现数量",
+      "value": 0,
+      "unit": "implementations",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "tools/ecosystem_selfcheck.py",
+          "note": "Q5 FAIL：Python 与 JS 两套验证器作者集合交集非空，属第三方执行而非独立实现"
+        }
+      ],
+      "party": "",
+      "method": "作者集合交集为空的实现才计数"
+    },
+    {
+      "id": "ADOPT-04",
+      "label": "外部验证节点数量",
+      "value": 2,
+      "unit": "nodes",
+      "depth": "注册",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/EXTERNAL-NODES.md",
+          "note": "两个节点记录、两个运营主体（Wang Guigui / Iman Schrock）"
+        }
+      ],
+      "party": "",
+      "method": "只计已登记节点；与本项目的关系未定性，故停在注册层"
+    },
+    {
+      "id": "ADOPT-05",
+      "label": "外部项目集成数量",
+      "value": 0,
+      "unit": "projects",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/ADOPTION-MEASUREMENT.md",
+          "note": "没有任何一个可称为集成的案例"
+        }
+      ],
+      "party": "",
+      "method": "仓库外的项目调用验证器算集成"
+    },
+    {
+      "id": "ADOPT-06",
+      "label": "外部复现的测试报告数量",
+      "value": 0,
+      "unit": "reports",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/outsider-rerun-receipt.json",
+          "note": "2 份回执均为同操作者干跑，不计为外部复现"
+        }
+      ],
+      "party": "",
+      "method": "报告由无关系第三方跑出才计数"
+    },
+    {
+      "id": "ADOPT-07",
+      "label": "活跃组织数量",
+      "value": 0,
+      "unit": "organisations",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "GET /orgs/UIBC/repos",
+          "note": "6 个仓同属一个组织，提交方无第二个实体"
+        }
+      ],
+      "party": "",
+      "method": "按提交者所属组织计"
+    },
+    {
+      "id": "ADOPT-08",
+      "label": "外部问题与 PR 数量",
+      "value": 0,
+      "unit": "items",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "GET /repos/UIBC/uibc-core/issues?state=all&per_page=100",
+          "note": "100/100 由维护者开；PR 同样 100/100"
+        }
+      ],
+      "party": "",
+      "method": "作者不在维护者集合内才计数"
+    },
+    {
+      "id": "ADOPT-09",
+      "label": "五分钟入口跑通项",
+      "value": 7,
+      "unit": "of 7 run",
+      "depth": "访问",
+      "evidence": [
+        {
+          "kind": "machine_run",
+          "ref": "governance/five-minute.json",
+          "note": "tools/five_minute_check.py 实跑 7/7 全 PASS；F2 是页面验证器无头跑，页面未在浏览器打开"
+        }
+      ],
+      "party": "",
+      "method": "区分「提供」与「本轮跑通」，只数跑通的"
+    },
+    {
+      "id": "ADOPT-10",
+      "label": "真实企业试用数量",
+      "value": 0,
+      "unit": "companies",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/ADOPTION-MEASUREMENT.md",
+          "note": "无企业试用记录"
+        }
+      ],
+      "party": "",
+      "method": "有可联系的试用方与使用场景才计数"
+    },
+    {
+      "id": "ADOPT-11",
+      "label": "复用测试资产数量",
+      "value": 0,
+      "unit": "assets",
+      "depth": "NONE",
+      "evidence": [
+        {
+          "kind": "repo_scan",
+          "ref": "docs/REPRODUCTION-REGISTER.md",
+          "note": "无外部复用的登记"
+        }
+      ],
+      "party": "",
+      "method": "外部仓库引用本仓向量/语料才计数"
+    }
   ],
   "loops": [
-    {"id": "L1", "name": "开发者增加 → 测试案例增加 → 基准质量提升", "state": "NO-SIGNAL",
-     "reading": "外部贡献者为 0，循环的入口没有启动。判据：外部提交的测试案例数（当前 0）。", "backing": []},
-    {"id": "L2", "name": "验证者增加 → 结果交叉验证 → 公信力提升", "state": "NO-SIGNAL",
-     "reading": "两套验证器同作者，外部验证节点 2 个但关系未定性。判据：无关系第三方给出的交叉验证结果（当前 0）。", "backing": []},
-    {"id": "L3", "name": "企业使用增加 → 真实需求增加 → 工具完善", "state": "NO-SIGNAL",
-     "reading": "无企业试用。判据：试用方提出的、被采纳的需求（当前 0）。", "backing": []},
-    {"id": "L4", "name": "研究人员增加 → 公开研究增加 → 规范质量提升", "state": "NO-SIGNAL",
-     "reading": "无外部研究引用或批评。判据：外部论文/报告对本规范的引用或反驳（当前 0）。", "backing": []},
-    {"id": "L5", "name": "第三方实现增加 → 互操作能力提升 → 采用成本下降", "state": "NO-SIGNAL",
-     "reading": "第三方实现 0，互操作只能在自家两套实现之间测。判据：不同作者的实现通过同一批向量（当前 0）。", "backing": []}
+    {
+      "id": "L1",
+      "name": "开发者增加 → 测试案例增加 → 基准质量提升",
+      "state": "NO-SIGNAL",
+      "reading": "外部贡献者为 0，循环的入口没有启动。判据：外部提交的测试案例数（当前 0）。",
+      "backing": []
+    },
+    {
+      "id": "L2",
+      "name": "验证者增加 → 结果交叉验证 → 公信力提升",
+      "state": "NO-SIGNAL",
+      "reading": "两套验证器同作者，外部验证节点 2 个但关系未定性。判据：无关系第三方给出的交叉验证结果（当前 0）。",
+      "backing": []
+    },
+    {
+      "id": "L3",
+      "name": "企业使用增加 → 真实需求增加 → 工具完善",
+      "state": "NO-SIGNAL",
+      "reading": "无企业试用。判据：试用方提出的、被采纳的需求（当前 0）。",
+      "backing": []
+    },
+    {
+      "id": "L4",
+      "name": "研究人员增加 → 公开研究增加 → 规范质量提升",
+      "state": "NO-SIGNAL",
+      "reading": "无外部研究引用或批评。判据：外部论文/报告对本规范的引用或反驳（当前 0）。",
+      "backing": []
+    },
+    {
+      "id": "L5",
+      "name": "第三方实现增加 → 互操作能力提升 → 采用成本下降",
+      "state": "NO-SIGNAL",
+      "reading": "第三方实现 0，互操作只能在自家两套实现之间测。判据：不同作者的实现通过同一批向量（当前 0）。",
+      "backing": []
+    }
   ]
 }

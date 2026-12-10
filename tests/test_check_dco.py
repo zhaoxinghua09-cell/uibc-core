@@ -154,6 +154,24 @@ class TestTheWorkflowUsesThatFallback(unittest.TestCase):
         if not self.WORKFLOW.is_file():
             self.skipTest("no .github/workflows in this tree (sdist), nothing to guard")
 
+    def test_only_the_push_branch_allows_platform_commits(self):
+        """The exemption must not be reachable from a pull request.
+
+        The push branch judges the object main actually received, which may be
+        the squash commit GitHub wrote. The pull_request branch does not pass
+        the flag, so a proposal cannot earn it by setting a committer field.
+        """
+        import re
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        run_lines = [ln.strip() for ln in text.splitlines()
+                     if ln.strip().startswith("python") and "check_dco.py" in ln]
+        self.assertTrue(run_lines, text)
+        for line in run_lines:
+            # every judge invocation in this workflow is a push-path invocation,
+            # and none of them is the audit-only --all
+            self.assertIn("--allow-platform", line, line)
+            self.assertIsNone(re.search(r"--all(?![-\w])", line), line)
+
     def test_zero_base_branch_names_one_commit(self):
         text = self.WORKFLOW.read_text(encoding="utf-8")
         self.assertIn('--commit "$HEAD_SHA"', text)
@@ -163,11 +181,91 @@ class TestTheWorkflowUsesThatFallback(unittest.TestCase):
         text = self.WORKFLOW.read_text(encoding="utf-8")
         run_block = text.split("BASE_SHA:", 1)[1]
         # The command, not the word: the comment is allowed to name --all to say
-        # why it is not used.
-        self.assertNotIn("check_dco.py --all", run_block)
+        # why it is not used, and --allow-platform must not match as a prefix.
+        import re
+        self.assertIsNone(re.search(r"check_dco\.py\s+--all\b", run_block))
         # The reason, not just the fix: --all measured 1066 unsigned here.
         self.assertIn("1066 unsigned", run_block)
 
+
+class TestPlatformCommits(unittest.TestCase):
+    """A squash commit GitHub writes is not a person's statement.
+
+    Measured on 2026-12-11: the merge commit for #864 had committer
+    `GitHub <noreply@github.com>` and no trailer, and the push gate judged main
+    red on the very check that had just been made required. The exemption is a
+    caller-supplied flag so that a pull request -- which never passes it -- still
+    refuses an unsigned proposal whose author merely set a committer field.
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="uibc-dco-platform-"))
+        git(self.tmp, "init", "-q")
+        git(self.tmp, "config", "user.name", "Test Author")
+        git(self.tmp, "config", "user.email", "author@example.org")
+
+    def commit(self, message: str, sign: bool) -> str:
+        args = ["commit", "-q", "--allow-empty", "-m", message]
+        if sign:
+            args.append("-s")
+        out = git(self.tmp, *args)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return git(self.tmp, "rev-parse", "HEAD").stdout.strip()
+
+    def commit_by_github(self, message: str, sign: bool) -> str:
+        args = ["commit", "-q", "--allow-empty", "-m", message]
+        if sign:
+            # The trailer names the author; the committer stays GitHub, which
+            # is what a merge produces when the merger's identity is recorded
+            # in the message rather than in the committer field.
+            args += ["-m", "Signed-off-by: Test Author <author@example.org>"]
+        env = {"GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"}
+        import os
+        full = dict(os.environ, **env)
+        out = subprocess.run(["git", *args], cwd=str(self.tmp), capture_output=True,
+                             text=True, env=full)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return git(self.tmp, "rev-parse", "HEAD").stdout.strip()
+
+    def run_tool(self, *flags: str):
+        return subprocess.run(
+            [sys.executable, str(TOOL), *flags],
+            cwd=str(self.tmp), capture_output=True, text=True,
+        )
+
+    def test_the_commit_github_wrote_passes_when_the_caller_says_so(self):
+        base = self.commit("first signed", sign=True)
+        sha = self.commit_by_github("squashed on merge", sign=False)
+        proc = self.run_tool("--allow-platform", f"{base}..{sha}")
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("1 platform-exempt", proc.stdout)
+        self.assertIn("committed by GitHub on merge, not by a person", proc.stdout)
+
+    def test_the_same_commit_is_refused_without_the_flag(self):
+        """A pull request is judged as a range and cannot borrow the exemption."""
+        base = self.commit("first signed", sign=True)
+        sha = self.commit_by_github("squashed on merge", sign=False)
+        proc = self.run_tool(f"{base}..{sha}")
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("UNSIGNED", proc.stdout)
+        self.assertIn("0 platform-exempt", proc.stdout)
+
+    def test_the_flag_does_not_excuse_a_person(self):
+        """The exemption is about who wrote the object, not about asking nicely."""
+        base = self.commit("first signed", sign=True)
+        sha = self.commit("a person, unsigned", sign=False)
+        proc = self.run_tool("--allow-platform", f"{base}..{sha}")
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("0 platform-exempt", proc.stdout)
+
+    def test_a_signed_platform_commit_counts_as_signed(self):
+        """Signing it beats excusing it: the trailer is checked first."""
+        base = self.commit("first signed", sign=True)
+        sha = self.commit_by_github("squashed with a trailer", sign=True)
+        proc = self.run_tool("--allow-platform", f"{base}..{sha}")
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("1 signed", proc.stdout)
+        self.assertIn("0 platform-exempt", proc.stdout)
 
 if __name__ == "__main__":
     unittest.main()

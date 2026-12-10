@@ -110,3 +110,38 @@ merge:    HTTP 405 {"message":"5 of 6 required status checks have not succeeded:
 - 必需 contexts 里现在有六个，其中 `sign-off` 是判「落地那一笔」的，`lint` 是判整棵树的；
 - `enforce_admins=true` 才让规则对能按按钮的人生效，代价是红了真的合不进去——包括自己；
 - 负控一那次误合是实测证据，不是传闻：它证明「加进 contexts」单独不够，绕过路径必须一起关掉。回滚没有抹掉这条记录，`main` 的历史里两个提交都在。
+
+### 门判的是提案，不是落下来的那一笔
+
+上面这条结论刚写完，它自己就被证伪了一次。合并之后去读 main 的头：
+
+```
+073e33bb  sign-off = completed/failure
+committer = GitHub <noreply@github.com>
+```
+
+PR 头 `c8a90f20` 上 `sign-off` 是 success，main 头上是 failure。差在哪：squash 合并**新造**了一个提交，它的 committer 是 GitHub，消息是 PR 标题加合并人写的正文。我们给 PR 加了必需检查，但没有一个地区把「落下来那一笔」也判一遍——它其实在判，只是判红没有任何人看。
+
+本地复现两遍，同一个提交、两条路径：
+
+```
+$ check_dco.py "e861f278..073e33bb"            # 提案路径
+UNSIGNED 073e33b  ...
+DCO: 1 checked, 0 signed, 1 unsigned, 0 bot-exempt, 0 platform-exempt
+exit=1
+
+$ check_dco.py --allow-platform "e861f278..073e33bb"   # 落地路径
+PLATFORM-EXEMPT 073e33b  ...
+    committed by GitHub on merge, not by a person
+DCO: 1 checked, 0 signed, 0 unsigned, 0 bot-exempt, 1 platform-exempt
+exit=0
+```
+
+修法有两条，都写进了工具里：
+
+- 落地路径显式传 `--allow-platform`：committer 是 `GitHub <noreply@github.com>` 的提交可以不带 trailer，但**单独计数**列出来，不混进 signed；
+- 提案路径永不传这个参数。谁想在提案里冒充平台，先得改 workflows 文件，而那是另一道门的事。测试里钉了这条：同一段范围，带 flag 是 0，不带 flag 是 1 unsigned。
+
+历史里 `--all` 仍是 `1098 checked, 14 signed, 1072 unsigned, 12 bot-exempt, 0 platform-exempt`——`0 platform-exempt` 就是「这个豁免永远走不到审计历史的路径上」的读数。
+
+还没解决的：`--allow-platform` 信任的是 committer 字段，而 Git 允许任何人设置它；它现在是安全的，只因为唯一能往 main 直接推的人是平台自己。若哪天开了直接推送的口子，这条豁免要跟着收。

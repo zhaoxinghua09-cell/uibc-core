@@ -1,0 +1,22 @@
+{
+  "id": "PROBE-001",
+  "what": "git archive of HEAD, then tools/five_minute_check.py in the export",
+  "commit": "734d580e5c8ea4f09beee7acfb041becb14910b0",
+  "export_sha256": "f00990f69d10515a0030638a8b64f60dd0c02d3b553fcd95bd4a32007355e8ee",
+  "export_files": 3132,
+  "returncode": 0,
+  "stdout_tail": [
+    "PASS F5  sample project             0.41s  examples/showcase.py",
+    "PASS F6  error reference            5.81s  every reachable documented exit code",
+    "PASS F7  one-command report         2.36s  tools/outsider_chain_audit.py",
+    "",
+    "run: 7 of 7   failed: 0   skipped: 0",
+    "F2 measured: Chromium 146.0.7680.31 loaded the page and pressed the buttons (file:// in a headless browser, two button clicks (#btnSample, #btnRun)), verdict PASS, 10 checks, page sha256 16fa3e3fc1197041."
+  ],
+  "log": "docs/VERIFIER-PROBE-LOG.txt",
+  "log_full": "logs/verifier-probe.log",
+  "operator": "audit-20261208 (same operator as the authors)",
+  "independence": "NOT_INDEPENDENT",
+  "dry_run": true,
+  "note": "同操作者、同机器、同解释器的干跑。它证明「只靠文件就能跑通快速开始」，不证明任何外部组织跑过。"
+}

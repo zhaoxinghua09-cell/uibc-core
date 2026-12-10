@@ -61,6 +61,21 @@ GENERATED = {"docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md",
              "docs/outsider-rerun-receipt.json.ots"}
 OTS = os.path.join(HERE, "docs", "outsider-rerun-receipt.json.ots")
 
+
+def shown(path):
+    """A path the way a reader can retype it: relative to the repo when we can.
+
+    `os.path.relpath` raises on Windows as soon as the two paths sit on different
+    drives - the receipt is read from a temp directory on `C:` while the checkout
+    lives on `D:` - and the crash landed *after* a successful stamp, so the tool
+    exited non-zero on a proof it had just written. Same drive: relative as
+    before; different drive: the absolute path, which is still the honest answer.
+    """
+    try:
+        return os.path.relpath(path, HERE)
+    except ValueError:
+        return os.path.abspath(path)
+
 # The serialized tag of `BitcoinBlockHeaderAttestation` in the OpenTimestamps
 # serialization: a 0x05 varbytes length prefix, then `88 96 0d 73 d7 19 01`.
 # Fixed by the format, so a proof can be asked "does it name a block" as bytes,
@@ -965,7 +980,7 @@ def stamp_receipt(restamp=False):
     has_block, names_this = proof_carries_block()
     if has_block and names_this and not restamp:
         print("refusing to stamp: this proof already carries a Bitcoin block attestation")
-        print(f"  {os.path.relpath(OTS, HERE)} is {os.path.getsize(OTS)} bytes and names this "
+        print(f"  {shown(OTS)} is {os.path.getsize(OTS)} bytes and names this "
               f"receipt; stamping would replace the block with a pending proof")
         print("  and move the tree back from bitcoin_attested to pending_calendar,")
         print("  for the same bytes; pass --restamp if the old block is really unwanted")
@@ -991,7 +1006,7 @@ def stamp_receipt(restamp=False):
     if not check_timestamp():
         print("FAIL the proof on disk is not about this receipt; nothing was stamped")
         return 1
-    print(f"stamped: {os.path.relpath(OTS, HERE)} ({os.path.getsize(OTS)} bytes)")
+    print(f"stamped: {shown(OTS)} ({os.path.getsize(OTS)} bytes)")
     return 0
 
 

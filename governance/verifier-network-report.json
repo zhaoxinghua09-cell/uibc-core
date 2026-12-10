@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-12-10",
+  "ok": true,
+  "accepted": false,
+  "network_established": false,
+  "metrics": {
+    "independent_implementations": 0,
+    "independent_organisations": 0,
+    "external_reproduction_rate": "UNDEFINED",
+    "independently_found_issues": 0,
+    "dispute_cycle_days": "UNDEFINED",
+    "coi_disclosure_rate": "UNDEFINED",
+    "official_vs_third_party_gap": "UNDEFINED",
+    "fixed_and_open_issues": {
+      "fixed": 0,
+      "open": 0
+    },
+    "node_count": 0,
+    "independent_node_count": 0,
+    "records": 1,
+    "reproduced_records": 0
+  },
+  "gaps": [],
+  "findings": [
+    {
+      "code": "SINGLE_SUBJECT_CONTROL",
+      "detail": "UIBC maintainers",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "任命至少一名与实现无关系的复核者并移交 evidence_review 与 dispute_adjudication；在那之前六权归一人，登记为未解决",
+      "status": "OPEN"
+    },
+    {
+      "code": "CAPABILITY_NOT_EXTERNAL",
+      "detail": "run",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "四项能力（运行/复核/质疑/公开报告）目前都只有本项目自己在做；找到第一个外部组织后逐项换成外部证据",
+      "status": "OPEN"
+    },
+    {
+      "code": "CAPABILITY_NOT_EXTERNAL",
+      "detail": "recheck",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "四项能力（运行/复核/质疑/公开报告）目前都只有本项目自己在做；找到第一个外部组织后逐项换成外部证据",
+      "status": "OPEN"
+    },
+    {
+      "code": "CAPABILITY_NOT_EXTERNAL",
+      "detail": "question",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "四项能力（运行/复核/质疑/公开报告）目前都只有本项目自己在做；找到第一个外部组织后逐项换成外部证据",
+      "status": "OPEN"
+    },
+    {
+      "code": "CAPABILITY_NOT_EXTERNAL",
+      "detail": "publish",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "四项能力（运行/复核/质疑/公开报告）目前都只有本项目自己在做；找到第一个外部组织后逐项换成外部证据",
+      "status": "OPEN"
+    }
+  ]
+}

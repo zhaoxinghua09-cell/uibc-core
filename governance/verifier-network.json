@@ -1,0 +1,93 @@
+{
+  "as_of": "2026-12-10",
+  "official_org": "UIBC",
+  "note": "这一轮诚实的起点：独立验证者网络里只有维护者本人。participants 与 nodes 的零值不是待填的占位，是事实。",
+  "participants": [
+    {
+      "id": "zhaoxinghua09-cell",
+      "role": "implementer",
+      "affiliation": "UIBC",
+      "independence": "NOT_INDEPENDENT",
+      "declared_at": "2026-12-10",
+      "evidence": "既是仓库维护者也是唯一实现者；令 §二 明确官方开发者不能自动获得独立验证者身份"
+    }
+  ],
+  "records": [
+    {
+      "id": "PROBE-001",
+      "participant": "zhaoxinghua09-cell",
+      "affiliation": "UIBC",
+      "independence": "NOT_INDEPENDENT",
+      "verifier_version": "uibc-core 0.5.8",
+      "verifier_source": "UIBC/uibc-core, git archive of HEAD",
+      "protocol_version": "0.5.8",
+      "vectors": "tests/ (pytest suite) + docs quick start, at this commit",
+      "raw_result": "governance/verifier-probe.json",
+      "failures": [],
+      "coi": "author of the code being verified; also the operator of this run",
+      "dry_run": true,
+      "note": "同操作者干跑。按证据纪律记为干跑，不进外部复现的分母。"
+    }
+  ],
+  "nodes": [],
+  "disputes": [],
+  "issues": [],
+  "exceptions": [
+    {
+      "code": "CAPABILITY_NOT_EXTERNAL",
+      "status": "OPEN",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "四项能力（运行/复核/质疑/公开报告）目前都只有本项目自己在做；找到第一个外部组织后逐项换成外部证据"
+    },
+    {
+      "code": "CAPABILITY_EVIDENCE_MISSING",
+      "status": "OPEN",
+      "owner": "发起人（stevenzhao）",
+      "next_step": "同上；证据缺失项待外部组织出现后补齐"
+    }
+  ],
+  "powers": {
+    "protocol_maintenance": "UIBC maintainers",
+    "test_rule_maintenance": "UIBC maintainers",
+    "test_execution": "UIBC maintainers",
+    "evidence_review": "UIBC maintainers",
+    "release_approval": "UIBC maintainers",
+    "dispute_adjudication": "UIBC maintainers",
+    "exceptions": [
+      {
+        "code": "SINGLE_SUBJECT_CONTROL",
+        "status": "OPEN",
+        "owner": "发起人（stevenzhao）",
+        "next_step": "任命至少一名与实现无关系的复核者并移交 evidence_review 与 dispute_adjudication；在那之前六权归一人，登记为未解决"
+      },
+      {
+        "code": "ADJUDICATION_BY_OFFICIAL",
+        "status": "OPEN",
+        "owner": "发起人（stevenzhao）",
+        "next_step": "争议裁决权移交无利益冲突第三方；本轮无第三方可移交"
+      }
+    ]
+  },
+  "capabilities": {
+    "run": {
+      "by_external": false,
+      "evidence": "governance/verifier-probe.json",
+      "note": "同操作者干跑：证明只靠文件能跑通，不证明外部组织跑过"
+    },
+    "recheck": {
+      "by_external": false,
+      "evidence": "docs/OUTSIDER-RERUN.md",
+      "note": "outsider_rerun 是同一操作者的复跑，按证据纪律不计为外人复核"
+    },
+    "question": {
+      "by_external": false,
+      "evidence": "CONTRIBUTING.md",
+      "note": "质疑通道存在（issue 模板与反例提交通道），但尚无外部提出的反例"
+    },
+    "publish": {
+      "by_external": false,
+      "evidence": "docs/OUTSIDER-BOARD.html",
+      "note": "看板可公开，但发布者仍是本项目"
+    }
+  }
+}

@@ -439,6 +439,8 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 - **跨代兼容**：[docs/EVOLUTION.md](docs/EVOLUTION.md)（[中文页](docs/EVOLUTION.zh-CN.md)） — 七个抽象层各指向树里真实模块，适配器不许改核心；八个未来适配器里只有 MCP 是 `IMPLEMENTED_TESTED`（且独立列为 false），其余七个老实写 `RESEARCH`；七个跨代场景实跑六个，旧 Agent 接新验证器一条写 `UNKNOWN`；版本演进七要素与算法状态是硬约束，指标由 `tools/evolution_gate.py` 算出并核对自报值。
 - **供应链证据**：[docs/SUPPLY-CHAIN.md](docs/SUPPLY-CHAIN.md)（[中文页](docs/SUPPLY-CHAIN.zh-CN.md)） — 运行时依赖 0、构建/测试/lint/CI 四条依赖逐条登记并如实标注未哈希锁定；同机连建两次 sdist：成员全同、字节不同（`DIFFERS`，附差异报告），跨机器复现未做；八类供应链攻击各配攻击夹具与良性对照，8/8 检出且零误报；发布记录链上八样东西，PyPI 上 0.5.8 无 provenance 被实查证实并写 `ABSENT`；验收八条 DONE 5 / NOT_MET 3。
 
+- **独立验证者网络**：[docs/VERIFIER-NETWORK.md](docs/VERIFIER-NETWORK.md)（[中文页](docs/VERIFIER-NETWORK.zh-CN.md)） — 四角色与八项验证记录、反官方特权以"等级看不见说话人"实现为不变式（`source_blind` 每次重算五种 source）、节点独立性查控制关系/代码来源/实际运行、争议七步有序且无复现不得裁定、六权分离；实跑 `PROBE OK rc=0 files=3124`（同操作者干跑，`independence: NOT_INDEPENDENT`）；指标分母为 0 写 `UNDEFINED`；`network_established = FALSE`、`accepted = FALSE`，六权仍归一人，均登记为 OPEN finding。
+
 ## Golden Fixtures
 
 **Two sets, and the difference matters if you are about to run one command.**

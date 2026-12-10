@@ -346,7 +346,7 @@ def test_the_fixture_still_describes_the_workflow_it_was_taken_from(run):
     a person makes; neither is one a test may make for them.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 5, "this sidecar predates the run-colour field"
+    assert prov.get("sidecar") == 6, "this sidecar predates the run-colour field"
     assert prov["instances"] == len(json.loads(_payload(run))["jobs"]) == 24
     now = _workflow_jobs()
     assert sorted(prov["job_definitions"]) == now, (
@@ -590,7 +590,7 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
     be checked this way; the sidecar lists it under `steps_unsampled` instead of pretending.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 5, "this sidecar predates the run-colour field"
+    assert prov.get("sidecar") == 6, "this sidecar predates the run-colour field"
     now = _workflow_steps()
     for job, (named, uses) in sorted(now.items()):
         if job in prov["steps_unsampled"]:
@@ -957,10 +957,12 @@ def test_the_colour_we_claim_for_each_fixture_is_one_its_jobs_make_possible():
     for run, claim in CLAIMED_COLOURS.items():
         colour = claim["colour"]
         prov = _provenance(run)
-        assert prov.get("sidecar") == 5, run
-        assert prov["run_conclusion"] is None, (
-            "%s now carries a run conclusion - then the doc and this bound must be updated, "
-            "not silently left" % run)
+        assert prov.get("sidecar") == 6, run
+        if prov["run_conclusion"] is not None:
+            assert claim["source"] == "api" and claim["observed_on"], (
+                "%s carries a colour from a machine read, but its claim still says `%s` "
+                "with no observation date - the two files would disagree about who saw it"
+                % (run, claim["source"]))
         assert "does not carry" in prov["run_conclusion_why"] or "not the run's" in prov[
             "run_conclusion_why"], prov["run_conclusion_why"]
         doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(json.loads(_payload(run))),
@@ -1043,3 +1045,47 @@ def test_no_colour_here_is_recheckable_offline_yet_and_the_gap_is_counted():
         "give the row an `artifact` path that exists (%s)" % (len(offline), ", ".join(offline)))
     assert len(CLAIMED_COLOURS) == 15, (
         "the count in this docstring is part of the claim - update both together")
+
+
+def test_a_run_answer_becomes_the_colour_and_the_moment_the_sidecar_lacks():
+    """Round 83: fetching the `/runs/<id>` answer became a command last round. This is the
+    other half - the answer must be usable, and the sidecar must be able to hold it.
+
+    Two refusals, both of them the same mistake in different clothes: an answer that
+    belongs to another run (evidence under the wrong name), and a run with no conclusion
+    yet (a running run stored as a colour).
+    """
+    good = {"id": 48442137080, "conclusion": "success",
+            "status": "completed", "updated_at": "2026-12-10T04:11:22Z",
+            "created_at": "2026-12-10T04:01:00Z"}
+
+    conclusion, at = jobs_fixture_sidecar.run_conclusion_from(good, "48442137080")
+    assert conclusion == "success"
+    assert at == "2026-12-10T04:11:22Z", "the moment must be the read moment, not created_at"
+
+    with pytest.raises(SystemExit) as exc:
+        jobs_fixture_sidecar.run_conclusion_from(good, "48198944036")
+    assert "was offered to fixture" in str(exc.value)
+
+    running = dict(good, conclusion=None, status="in_progress")
+    with pytest.raises(SystemExit) as exc:
+        jobs_fixture_sidecar.run_conclusion_from(running, "48442137080")
+    assert "no conclusion yet" in str(exc.value)
+
+
+def test_no_fixture_carries_a_colour_yet_and_the_cross_file_rule_is_vacuous():
+    """The rule above binds only when a sidecar has a colour. Fifteen of them do not, so
+    the rule is true today for the least interesting reason: both files say nothing.
+
+    Written as a count, so that the first machine-read colour is a code change with a
+    fetch behind it, not a doc sentence somebody edited.
+    """
+    filled = [r for r in runs() if _provenance(r)["run_conclusion"] is not None]
+    assert filled == [], (
+        "%d fixture(s) now carry a machine-read colour (%s): the claim rows for those must "
+        "name `api` and a real `observed_on`, and the doc paragraph about the null must go"
+        % (len(filled), ", ".join(filled)))
+    for run in runs():
+        prov = _provenance(run)
+        assert prov["run_conclusion_at"] is None, run
+        assert prov["run_conclusion_why"], run

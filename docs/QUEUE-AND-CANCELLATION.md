@@ -47,7 +47,7 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 第 79 轮把它变成两道机器检查：
 
-- **sidecar 加 `run_conclusion: null` 与 `run_conclusion_why`**（schema `/5`）。缺什么写成字段，不写成习惯——将来哪一轮真把颜色记下来，要填一个键、改这一段，而不是让"没人注意到"继续。
+- **sidecar 加 `run_conclusion: null` 与 `run_conclusion_why`**（第 79 轮 schema `/5`，第 83 轮升 `/6` 并加 `run_conclusion_at`）。缺什么写成字段，不写成习惯——将来哪一轮真把颜色记下来，要填一个键、改这一段，而不是让"没人注意到"继续。
 - **`possible_run_colours()` 把载荷变成对颜色的约束**：有作业红了，这个 run 不可能是 `success`；有腿从未拿到机器，也不可能是 `success`；全是绿或声明跳过的，不可能是 `failure`。每份夹具都要过这一道。
 
 这是**界限，不是确认**——「可能」与「确认」的差别，正是那个 `null` 存在的原因。跑完全部十五份，结果是**三份排除了绿**：`48198944036`（六个红作业）、`48333622025`（一条腿从未启动）、`48410666734`（红全来自没拿到机器的腿）。我原本写「两份」，载荷说三份。
@@ -84,6 +84,14 @@ python tools/fetch_run_jobs.py <run_id> --endpoint jobs|run --out <file>
 - **失败不落文件**。403 / 401 与断网都以退出码 3 结束，并把 GitHub 自己那句话原样带出——"rate limit for <某个 IP>" 和 "Bad credentials" 都是凭据问题，但方向相反，不该被压成一句"取不到"。
 
 本机实测（匿名，2026-12-10）：`403 API rate limit exceeded for 45.78.224.20`，退出码 3，目录里没有半份文件。同一件事 20 分钟前从另一个出口 IP 得到的是 `101.47.175.200`——共享出口地址会变，配额总是别人的。
+
+## 那个 `null` 现在有填进去的路，只是还没有一次填
+
+第 83 轮把「填颜色」这件事做成可执行的：`tools/jobs_fixture_sidecar.py --write --run-answer <file>`。给一份 `/actions/runs/<id>` 的答案，它会写 `run_conclusion` 与 `run_conclusion_at`（读的那一刻 = `updated_at`），并把 `run_conclusion_why` 清空——没有东西需要再解释了。
+
+两条拒绝，都是同一类错误换皮：**答案不是这个 run 的**（证据挂在错名字下），以及**这个 run 还没有结论**（`conclusion: null`、`status: in_progress`）。「还没跑完」和「绿」是两件事，不许存成一件。
+
+同时新增一条跨文件规则：sidecar 里一旦有颜色，`CLAIMED_COLOURS` 对应行必须 `source: api` 且 `observed_on` 非空——两个文件不许对"谁看见的"各说一套。**今天这条规则是空真的**：15 份 sidecar 全是 `null`，两边都在说"没有"，所以它成立得毫无内容。测试把这一点数出来（`filled == []`），将来第一次有机器读到的颜色时，它变成一个要对齐的约束。
 
 ## 这一页不管什么
 

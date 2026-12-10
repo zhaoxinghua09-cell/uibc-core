@@ -25,9 +25,10 @@
   ],
   "run": "48433390460",
   "run_conclusion": null,
+  "run_conclusion_at": null,
   "run_conclusion_why": "the /runs/<id>/jobs answer carries jobs, not the run's conclusion; the colour is recorded in readouts, not here",
   "sha256": "299205a422979519cdabf74dc7a7e920b12f2a2bdff1c10b05bba571ffb65d5b",
-  "sidecar": 5,
+  "sidecar": 6,
   "steps": {
     "crosswalk-gate": [
       "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",

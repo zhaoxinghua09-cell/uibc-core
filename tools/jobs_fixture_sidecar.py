@@ -344,7 +344,29 @@ def _never_ran_why(jobs):
     return "%s, and no step ever ran" % "/".join(names)
 
 
-def derive(run_dir, run):
+def run_conclusion_from(doc, run):
+    """Read the colour out of a `/actions/runs/<id>` answer, or refuse.
+
+    Round 82 made fetching that answer one command. Round 83 makes the answer usable: the
+    sidecar can state the colour, and `run_conclusion_at` says which moment it was read.
+    Two things are refused rather than guessed - an answer that is not this run's, and a
+    run that has not finished (`conclusion` null), because "no conclusion yet" is a
+    different fact from "green" and must not be stored as one.
+    """
+    if str(doc.get("id", "")) != str(run):
+        raise SystemExit("a run answer for %r was offered to fixture %s"
+                         % (doc.get("id"), run))
+    conclusion = doc.get("conclusion")
+    if not conclusion:
+        raise SystemExit("run %s has no conclusion yet (%r); a running run is not a colour"
+                         % (run, doc.get("status")))
+    at = doc.get("updated_at") or doc.get("created_at")
+    if not at:
+        raise SystemExit("run %s carries no timestamp to say when it was read" % run)
+    return conclusion, at
+
+
+def derive(run_dir, run, run_answer=None):
     payload_path = os.path.join(run_dir, "jobs-%s.json.gz" % run)
     with gzip.open(payload_path, "rb") as fh:
         raw = fh.read()
@@ -364,16 +386,23 @@ def derive(run_dir, run):
         "steps": {},
         "steps_unsampled": [],
         "steps_never_ran": [],
-        "sidecar": 5,
+        "sidecar": 6,
         # The jobs answer does not carry the run's own colour. Every `agreement` this
         # project prints is therefore "the jobs" vs "a conclusion written beside them",
         # and round 79 makes the absence a field instead of a habit: `null` plus the
-        # reason. A future round that records the colour has one key to fill in and one
-        # doc paragraph to rewrite; nobody has to notice it was missing.
+        # reason. Round 83 adds the other half of the same field: given the `/runs/<id>`
+        # answer, the colour and the moment are recorded here - and the reason disappears,
+        # because there is no longer anything to explain away.
         "run_conclusion": None,
+        "run_conclusion_at": None,
         "run_conclusion_why": ("the /runs/<id>/jobs answer carries jobs, not the run's "
                                "conclusion; the colour is recorded in readouts, not here"),
     }
+    if run_answer is not None:
+        conclusion, at = run_conclusion_from(run_answer, run)
+        out["run_conclusion"] = conclusion
+        out["run_conclusion_at"] = at
+        out["run_conclusion_why"] = None
     by_def = {}
     for j in doc["jobs"]:
         by_def.setdefault(_definition(j["name"]), []).append(j)
@@ -408,6 +437,8 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if a sidecar disagrees with the payload beside it")
     ap.add_argument("--write", action="store_true", help="rewrite the sidecars")
+    ap.add_argument("--run-answer", metavar="FILE",
+                    help="a /actions/runs/<id> answer; --write records its colour")
     ap.add_argument("--digests", action="store_true",
                     help="rewrite ci-workflow-digests.json from the workflow as it is now")
     args = ap.parse_args()
@@ -418,13 +449,26 @@ def main():
         print("wrote %s" % os.path.basename(DIGESTS))
         return 0
     if not (args.check or args.write):
-        print("usage: jobs_fixture_sidecar.py --check | --write | --digests", file=sys.stderr)
+        print("usage: jobs_fixture_sidecar.py --check | --write [--run-answer FILE] | --digests",
+              file=sys.stderr)
         return 2
     runs = sorted({re.match(r"jobs-(\d+)\.json\.gz$", n).group(1)
                    for n in os.listdir(FIXTURES) if re.match(r"jobs-(\d+)\.json\.gz$", n)})
+    answer = None
+    if args.run_answer:
+        if not args.write:
+            print("--run-answer only means something with --write", file=sys.stderr)
+            return 2
+        with open(args.run_answer, encoding="utf-8") as fh:
+            answer = json.load(fh)
+        if str(answer.get("id", "")) not in runs:
+            print("this answer is run %r, which has no fixture here" % answer.get("id"),
+                  file=sys.stderr)
+            return 2
     bad = 0
     for run in runs:
-        fresh = derive(FIXTURES, run)
+        fresh = derive(FIXTURES, run,
+                       answer if answer is not None and str(answer.get("id")) == run else None)
         old = _existing(FIXTURES, run)
         # `fetched` is the one field that cannot be derived from the bytes; keep what is on
         # disk rather than inventing a date the payload does not carry.

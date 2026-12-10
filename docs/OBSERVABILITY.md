@@ -68,13 +68,13 @@ UNKNOWN is not a soft pass. It means the repository does not record the fact the
 
 | series | state | detail |
 |---|---|---|
-| test_pass_rate | UNKNOWN | 1 point(s); a trend needs two |
-| interop_failure_rate | UNKNOWN | 1 point(s); a trend needs two |
-| verification_latency | UNKNOWN | 1 point(s); a trend needs two |
-| evidence_integrity | UNKNOWN | 1 point(s); a trend needs two |
-| security_events | UNKNOWN | 1 point(s); a trend needs two |
-| version_regressions | UNKNOWN | 1 point(s); a trend needs two |
-| external_impl_divergence | UNKNOWN | 1 point(s); a trend needs two |
-| fix_cycle | UNKNOWN | 1 point(s); a trend needs two |
+| test_pass_rate | MEASURED | 3 points |
+| interop_failure_rate | MEASURED | 3 points |
+| verification_latency | MEASURED | 3 points |
+| evidence_integrity | MEASURED | 3 points |
+| security_events | MEASURED | 3 points |
+| version_regressions | MEASURED | 3 points |
+| external_impl_divergence | MEASURED | 3 points |
+| fix_cycle | MEASURED | 3 points |
 
-History holds 1 point(s), one per run that changed something. A trend needs two; until then the row says UNKNOWN instead of a slope drawn through a single dot.
+History holds 3 point(s), one per run that changed something. A trend needs two; until then the row says UNKNOWN instead of a slope drawn through a single dot.

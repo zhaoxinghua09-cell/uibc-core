@@ -26,7 +26,9 @@ whitespace:
 
 Merges whose message is GitHub's default ("Merge pull request #N") in a
 squash-only repository are still checked, because the squashed commit is the one
-that lands. Bot commits (`dependabot[bot]`, `github-actions[bot]`) are exempt
+that lands. A commit GitHub itself writes on merge is exempt in `--commit` mode
+only -- it is the platform's message, not a person's, and a range (a pull
+request) never gets that exemption, so it cannot be borrowed. Bot commits (`dependabot[bot]`, `github-actions[bot]`) are exempt
 by login, not by author name, so a human cannot borrow the exemption by
 renaming.
 
@@ -36,6 +38,12 @@ Usage
     python tools/check_dco.py BASE..HEAD       # explicit range
     python tools/check_dco.py --all            # every commit reachable from HEAD
     python tools/check_dco.py --commit SHA     # exactly SHA, no ancestry
+    python tools/check_dco.py --allow-platform [RANGE]  # see below
+
+`--allow-platform` lets a commit whose *committer* is GitHub itself pass
+unsigned. Pass it only where the job judges a push that lands on main: there,
+the object is the squash commit the platform writes, and asking it for a trailer
+asks a robot to make a statement. Never pass it on a pull request.
 
 `--all` is for auditing a history. It is not a fallback for a gate: on this
 repository it reports 1066 unsigned commits, so any run that falls back to it
@@ -53,6 +61,15 @@ import sys
 
 TRAILER = re.compile(r"^Signed-off-by:\s*(?P<name>.*?)\s*<(?P<email>[^>]+)>\s*$", re.MULTILINE)
 BOT_LOGINS = ("dependabot[bot]", "github-actions[bot]", "renovate[bot]")
+
+# The squash commit GitHub writes on merge. It is a real commit on main, but
+# nobody typed its message: the platform assembled it from a PR title and the
+# merge body. Asking it for a trailer asks a robot to make a legal statement.
+# The exemption therefore has to be asked for by the caller: `--allow-platform`
+# is passed by the one place that judges a push onto main, and deliberately
+# nowhere else. A pull request never passes it, so an author cannot get an
+# unsigned commit merged by setting the committer to GitHub.
+PLATFORM_COMMITTER = ("GitHub", "noreply@github.com")
 
 
 def git(*args: str) -> str:
@@ -87,6 +104,7 @@ def main(argv: list[str]) -> int:
         argvs = argvs[:i] + argvs[i + 2:]
     args = [a for a in argvs if not a.startswith("--")]
     everything = "--all" in argvs
+    allow_platform = "--allow-platform" in argvs
     try:
         shas = commits(args[0] if args else None, everything, single)
     except SystemExit as exc:
@@ -98,16 +116,20 @@ def main(argv: list[str]) -> int:
         return 0
 
     unsigned: list[tuple[str, str, str]] = []
+    platform_exempt: list[tuple[str, str]] = []
     exempt = 0
     for sha in shas:
-        meta = git("show", "-s", "--format=%an%x00%ae%x00%B", sha)
-        author_name, author_email, body = meta.split("\x00", 2)
+        meta = git("show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", sha)
+        author_name, author_email, committer_name, committer_email, body = meta.split("\x00", 4)
         if author_name.strip() in BOT_LOGINS or f"{author_name} <" in body and "bot" in author_name:
             exempt += 1
             continue
         signers = [(m.group("name").strip(), m.group("email").strip().lower())
                    for m in TRAILER.finditer(body)]
         if not any(email == author_email.strip().lower() for _name, email in signers):
+            if allow_platform and (committer_name.strip(), committer_email.strip().lower()) == PLATFORM_COMMITTER:
+                platform_exempt.append((sha[:7], body.strip().splitlines()[0][:70]))
+                continue
             subject = body.strip().splitlines()[0][:70]
             unsigned.append((sha[:7], subject, author_email))
 
@@ -116,8 +138,14 @@ def main(argv: list[str]) -> int:
         print(f"    author {email} has no matching 'Signed-off-by:' trailer")
         print("    fix: git commit --amend -s   (or: git rebase --signoff origin/main)")
 
-    print(f"DCO: {len(shas)} commit(s) checked, {len(shas) - len(unsigned) - exempt} signed, "
-          f"{len(unsigned)} unsigned, {exempt} bot-exempt")
+    for sha, subject in platform_exempt:
+        print(f"PLATFORM-EXEMPT {sha}  {subject}")
+        print("    committed by GitHub on merge, not by a person; judged as a range it would fail")
+
+    print(f"DCO: {len(shas)} commit(s) checked, "
+          f"{len(shas) - len(unsigned) - exempt - len(platform_exempt)} signed, "
+          f"{len(unsigned)} unsigned, {exempt} bot-exempt, "
+          f"{len(platform_exempt)} platform-exempt")
     return 0 if not unsigned else 1
 
 

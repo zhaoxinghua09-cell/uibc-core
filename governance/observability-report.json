@@ -41,7 +41,7 @@
       "component": "Evidence Engine",
       "record": "docs/refs-report.json",
       "present": true,
-      "sha256": "6458a734b201b57ebfaf4ed5e78833ed3ade59620e01544b1808ab87ade37cc6"
+      "sha256": "289c62aa1f71e82c6dca80d1d45b57d3c3410d474d071c39980fa9da01ce58a1"
     },
     {
       "component": "ORB",
@@ -109,36 +109,36 @@
   ],
   "trends": {
     "test_pass_rate": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "interop_failure_rate": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "verification_latency": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "evidence_integrity": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "security_events": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "version_regressions": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "external_impl_divergence": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     },
     "fix_cycle": {
-      "state": "UNKNOWN",
-      "detail": "1 point(s); a trend needs two"
+      "state": "MEASURED",
+      "detail": "3 points"
     }
   },
   "selftests": [

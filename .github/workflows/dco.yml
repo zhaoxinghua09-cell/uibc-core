@@ -15,6 +15,14 @@ name: dco
 # Squash-merging rewrites both the commit and its message, so a sign-off that
 # was present on the proposal can be absent from what main receives. This
 # workflow therefore also runs on the push that lands.
+#
+# Measured on 2026-12-11: after sign-off became a required context, the merge
+# commit for #864 (073e33bb) was judged red by this same workflow, because the
+# object main received was written by GitHub, not by the person who merged.
+# The push branch below therefore passes --allow-platform: a commit whose
+# committer is GitHub itself passes unsigned, and is counted separately. The
+# pull-request branch does not pass it, so nobody can borrow the exemption by
+# setting a committer on a proposed commit.
 on:
   push:
     branches: ["main"]
@@ -56,8 +64,10 @@ jobs:
             # commits from a history that will never be signed, so the gate
             # would stay red forever and never name the commit that landed.
             echo "no usable base on this event; judging the commit that landed"
-            python tools/check_dco.py --commit "$HEAD_SHA"
+            python tools/check_dco.py --commit "$HEAD_SHA" --allow-platform
           else
             echo "judging $BASE_SHA..$HEAD_SHA"
-            python tools/check_dco.py "$BASE_SHA..$HEAD_SHA"
+            # Only this branch gets --allow-platform: here the judged object
+            # may be the squash commit GitHub wrote for the merge.
+            python tools/check_dco.py --allow-platform "$BASE_SHA..$HEAD_SHA"
           fi

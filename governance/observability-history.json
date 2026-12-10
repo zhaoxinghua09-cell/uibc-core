@@ -8,6 +8,24 @@
       "interop_dead": 0,
       "components_present": 6,
       "selftests_ok": 7
+    },
+    {
+      "at": "2026-12-11T07:38:51",
+      "events": 9,
+      "alerts": 1,
+      "unknown": 4,
+      "interop_dead": null,
+      "components_present": 5,
+      "selftests_ok": 7
+    },
+    {
+      "at": "2026-12-11T07:39:33",
+      "events": 10,
+      "alerts": 1,
+      "unknown": 3,
+      "interop_dead": 0,
+      "components_present": 6,
+      "selftests_ok": 7
     }
   ],
   "note": "one point per gate run; two are needed for a trend"

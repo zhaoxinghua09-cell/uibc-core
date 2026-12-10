@@ -2,19 +2,19 @@
 
 每条检查对应到：验证器里的定义、覆盖它的测试、指向它的红队攻击、以及提到它的文档。**重新生成即可复核**，不会随记忆漂移。
 
-**测试套件：3917 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
+**测试套件：3946 个用例**（静态计数：`tests/` 下 `def test_*` 的个数，跨平台一致；这是**源码里有几个测试函数**，不等于运行期收集到的用例数——pytest 会把参数化展开成多条（实跑更多），平台跳过又会少一些。别处只引用本页，不再抄写这个数字）。
 
 
 | 检查 | 名称 | 出厂包是否走到 | 测试 | 红队 | 文档 |
 |---|---|---|---|---|---|
 | S0 | verifier robustness | 否 | 10 | 0 | 17 |
-| S1 | package structure | 是 | 37 | 1 | 45 |
-| S2 | identity consistency | 是 | 24 | 1 | 27 |
-| S3 | lifecycle state machine + semantics | 是 | 13 | 1 | 26 |
-| S4 | evidence integrity | 是 | 36 | 3 | 56 |
-| S5 | evidence root | 是 | 16 | 3 | 40 |
-| S6 | seal signature | 是 | 29 | 1 | 46 |
-| S7 | evidence index metadata | 否 | 8 | 1 | 21 |
+| S1 | package structure | 是 | 37 | 1 | 46 |
+| S2 | identity consistency | 是 | 24 | 1 | 28 |
+| S3 | lifecycle state machine + semantics | 是 | 13 | 1 | 27 |
+| S4 | evidence integrity | 是 | 36 | 3 | 57 |
+| S5 | evidence root | 是 | 16 | 3 | 41 |
+| S6 | seal signature | 是 | 29 | 1 | 47 |
+| S7 | evidence index metadata | 否 | 8 | 1 | 22 |
 | S8 | package checkpoint head | 否 | 10 | 2 | 34 |
 | S9 | head pinned out-of-band | 否 | 16 | 1 | 48 |
 | S10 | attestation closure declared | 否 | 7 | 2 | 14 |

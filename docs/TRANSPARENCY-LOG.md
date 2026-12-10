@@ -8,8 +8,8 @@ which is what ``uibc_core.transparency`` and ``--check`` do.
 | | |
 |---|---|
 | tree size | 5 |
-| root | `da441c59fb9f921ed1b73830a23f0637f98bfcb1724db76158ebea596e97071e` |
-| head id | `add1856000e46c7a6d24abeff8384067c64c63a1d446ea2dbd471a338ed17e71` |
+| root | `b8c48aa76376f89f6243d691bc522b6200e2244106b8b736e0ae8fb590511e5f` |
+| head id | `841b44b9ac73cbb7cd8dfbef5b31147999c4166095b36fc6be393de61fcfb5c3` |
 | algorithm | `rfc6962-sha256` |
 | witnesses | 0 |
 | witness established | **FALSE** |
@@ -21,7 +21,7 @@ which is what ``uibc_core.transparency`` and ``--check`` do.
 | verifier-probe | `governance/verifier-probe.json` | `381b77f371ca4b7d` |
 | verifier-network | `governance/verifier-network-report.json` | `b2e0388f4db24f08` |
 | competitor-parity | `docs/competitor-parity.json` | `66a729575de51c47` |
-| refs-report | `docs/refs-report.json` | `b141f70ee2d6e827` |
+| refs-report | `docs/refs-report.json` | `a6d1a3e0f8c669b8` |
 | sbom | `sbom.spdx.json` | `ce2a990ee2e2019d` |
 
 ## What this proves, and what it does not

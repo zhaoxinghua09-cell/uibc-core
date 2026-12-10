@@ -192,6 +192,23 @@ def run(cache_token=None):
             f = followed_url(row)
             if f:
                 fr = probe_retry(f["url"])
+                # A rename is only harmless if the pinned sha is still there under
+                # the new name -- but "the page did not answer" is not "gone".
+                # Measured 2026-12-10: hyperledger/indy-sdk 301s to
+                # hyperledger-indy/indy-sdk, the tree page timed out (status 0) from
+                # this network, and the row was counted dead_after_move -- while the
+                # REST API answers 200 for the same sha and reports archived=true.
+                # A network cut must not be recorded as a deletion, so the API
+                # settles it and the row says which source settled it.
+                if fr.get("status") in (0, None) or (isinstance(fr.get("status"), int)
+                                                     and fr["status"] >= 500):
+                    a = commit_via_api(f["repo_now"], row["sha"], token)
+                    fr["api"] = a
+                    if a.get("status") == 200 and a.get("sha") == row["sha"]:
+                        fr["html_status"] = fr.get("status")
+                        fr["status"] = 200
+                        fr["via"] = "api-commit"
+                        fr["error"] = ""
                 row["followed"] = dict(f, **fr)
         rows.append(row)
         note = row.get("error") or r.get("final_url") or ""
@@ -212,8 +229,13 @@ def run(cache_token=None):
             "alive": sum(1 for r in rows if alive(r)),
             "moved": sum(1 for r in rows if moved(r)),
             "moved_verified": sum(1 for r in rows if moved(r) and alive(r.get("followed") or {})),
+            "moved_via_api": sum(1 for r in rows
+                                 if moved(r) and (r.get("followed") or {}).get("via") == "api-commit"),
             "dead": sum(1 for r in rows if dead(r)),
-            "dead_after_move": sum(1 for r in rows if moved(r) and not alive(r.get("followed") or {})),
+            # Only a definite "no" counts as gone after a rename. Anonymous is
+            # `moved_unmeasured`, and REFS INCOMPLETE names it.
+            "dead_after_move": sum(1 for r in rows if moved(r) and dead(r.get("followed") or {})),
+            "moved_unmeasured": sum(1 for r in rows if moved(r) and unmeasured(r.get("followed") or {})),
             "unmeasured": sum(1 for r in rows if unmeasured(r)),
             "unmeasured_repos": sorted({r["repo"] for r in rows if unmeasured(r)}),
             "verified_via_api": sum(1 for r in rows if r.get("via") == "api-commit"),
@@ -225,12 +247,14 @@ def run(cache_token=None):
         fh.write(render_page(report))
     print("written", REPORT, PAGE)
     s = report["summary"]
-    if s.get("unmeasured"):
-        print("REFS INCOMPLETE: %d citation(s) were not judged (5xx/no answer): %s "
-              "-- they are named on the page and counted as neither alive nor dead."
-              % (s["unmeasured"], ", ".join(s.get("unmeasured_repos") or [])))
+    if s.get("unmeasured") or s.get("moved_unmeasured"):
+        print("REFS INCOMPLETE: %d citation(s) were not judged (5xx/no answer), plus %d "
+              "renamed citation(s) whose new name did not answer: %s "
+              "-- they are counted as neither alive nor dead."
+              % (s["unmeasured"], s.get("moved_unmeasured", 0),
+                 ", ".join(s.get("unmeasured_repos") or []) or "-"))
     return 0 if (s["dead"] == 0 and s.get("dead_after_move", 0) == 0
-                 and not s.get("unmeasured")) else 1
+                 and not s.get("unmeasured") and not s.get("moved_unmeasured")) else 1
 
 
 def render_page(report):

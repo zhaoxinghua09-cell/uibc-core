@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-10T15:45:10Z",
- "tree_sha256": "0ae8a941fa595f62f48452f314a4e1ef0f7fd2cbcfaf82358f8501abcecfbc85",
+ "generated_at": "2026-12-10T16:11:50Z",
+ "tree_sha256": "1b4716f9affb3d94fe7cd369ec735c778f311ee5c2538a0fc2ee2c15ff8f884b",
  "files_hashed": 3141,
- "content_sha256": "f706bb899ec0c8d677d94e2234a2dce4d7f1b3e74081385029c747849051203c",
+ "content_sha256": "97686e6a7298709a6328e42acecafbd3e61905cb9e505bce597eefd0e01f74b9",
  "content_files": 3141,
- "content_lf_sha256": "622746a655a6413cf7bb1d32901116ea58d4557ef40c95939238c7b6e4b8ce19",
+ "content_lf_sha256": "bae16b3995b147f0873094ad0889775fdc7c59a5a52ddcc768cfba27621d0011",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "7df8da43e2e7b3e860aa76a0d00787b7744ab041dd7b7254deec8d0f2c5b907d",
+  "sha256": "9ea55b94619302a529241b68fc3f9a41ee71b7c56b5ad1d7657a36477e261299",
   "entries": 3141
  },
  "digest_excludes": [
@@ -91,7 +91,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.2,
+   "seconds": 0.8,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -127,17 +127,17 @@
   {
    "step": "tests",
    "cmd": "-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q",
-   "rc": 1,
+   "rc": 0,
    "expect": "passed",
    "asserts": [
     "passed"
    ],
    "missing": [],
-   "ok": false,
-   "seconds": 11.4,
-   "stdout_sha256": "b6cffed9389f97c23f288059a1419b59eee67c5110aad4203b7888af9fecf64e",
-   "tail": "1 failed, 43 passed in 10.17s"
+   "ok": true,
+   "seconds": 12.8,
+   "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
+   "tail": "45 passed in 11.48s"
   }
  ],
- "ok": false
+ "ok": true
 }

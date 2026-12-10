@@ -23,7 +23,7 @@
       "added": "2026-12-10",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "b141f70ee2d6e8270d451db64c2a4e684faccab4c478efa005a622ac0c42478e"
+      "sha256": "a6d1a3e0f8c669b8db727626ca548802556b35869236b08e73655f430d6d95e0"
     },
     {
       "added": "2026-12-10",
@@ -53,6 +53,13 @@
       "prev": "d5a23a747b5fe9526c962ae0f2b0206eb70cfb56bad0312e88283a7445b8de71",
       "root": "da441c59fb9f921ed1b73830a23f0637f98bfcb1724db76158ebea596e97071e",
       "size": 5
+    },
+    {
+      "algorithm": "rfc6962-sha256",
+      "created": "2026-12-10T16:11:13+00:00",
+      "prev": "add1856000e46c7a6d24abeff8384067c64c63a1d446ea2dbd471a338ed17e71",
+      "root": "b8c48aa76376f89f6243d691bc522b6200e2244106b8b736e0ae8fb590511e5f",
+      "size": 5
     }
   ],
   "maintainers": [
@@ -60,7 +67,7 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "38f094bd8852091d6171b96225facc18fb87ce785ba2d32d1e899748cbe358d8",
+      "c3ecc730c2ce6568c25f2c5df44ed0fa5f74890046c8ed3c7ae5765f24ad30d7",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
@@ -70,24 +77,24 @@
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
     "sbom": [
-      "ee30004f63041fea988095bd98d88b6f6232f592e05008492df4071eec39bdae"
+      "85f0064cd58940b731b02ace7192bf90b18d45b39630456d844ba051b6b87736"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "fc4eaded359dcd11f9dcd6dc59b6bc8e94851be63ccf83684a467965fa2efd84",
+      "b28eb621e7b4303d74574bb66def30b8a69ba7a48800c07af71391739610956b",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "fc4eaded359dcd11f9dcd6dc59b6bc8e94851be63ccf83684a467965fa2efd84",
+      "b28eb621e7b4303d74574bb66def30b8a69ba7a48800c07af71391739610956b",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ]
   },
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T15:43:37+00:00",
-    "prev": "d5a23a747b5fe9526c962ae0f2b0206eb70cfb56bad0312e88283a7445b8de71",
-    "root": "da441c59fb9f921ed1b73830a23f0637f98bfcb1724db76158ebea596e97071e",
+    "created": "2026-12-10T16:11:13+00:00",
+    "prev": "add1856000e46c7a6d24abeff8384067c64c63a1d446ea2dbd471a338ed17e71",
+    "root": "b8c48aa76376f89f6243d691bc522b6200e2244106b8b736e0ae8fb590511e5f",
     "size": 5
   }
 }

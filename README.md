@@ -441,6 +441,8 @@ python independent_verifier/cross_check.py  # 独立第二实现交叉核验（7
 
 - **独立验证者网络**：[docs/VERIFIER-NETWORK.md](docs/VERIFIER-NETWORK.md)（[中文页](docs/VERIFIER-NETWORK.zh-CN.md)） — 四角色与八项验证记录、反官方特权以"等级看不见说话人"实现为不变式（`source_blind` 每次重算五种 source）、节点独立性查控制关系/代码来源/实际运行、争议七步有序且无复现不得裁定、六权分离；实跑 `PROBE OK rc=0 files=3124`（同操作者干跑，`independence: NOT_INDEPENDENT`）；指标分母为 0 写 `UNDEFINED`；`network_established = FALSE`、`accepted = FALSE`，六权仍归一人，均登记为 OPEN finding。
 
+- **证据透明日志**：[docs/TRANSPARENCY-LOG.md](docs/TRANSPARENCY-LOG.md)（[中文页](docs/TRANSPARENCY-LOG.zh-CN.md)） — 六份证据（回执、探针、对照表、引用报告、网络报告、SBOM）的摘要进 RFC 6962 Merkle 树，任何一条都能用"摘要 + 根 + 审计路径"离线验明在树上（`verify_inclusion`，1–9 叶全索引自测通过）；树头按 `prev` 成链，`verify_append_only` 用**记录的旧头**判断历史有没有被改写——**只有别人替你留着旧头时才成立**，因此 `witnesses 0`、`witness_established = FALSE` 是明写的结论，不是待办。两个见证必须来自两个不同机构、且不能是日志维护者本人；树头是摘要不是签名，页面不写"已签名"。
+
 ## Golden Fixtures
 
 **Two sets, and the difference matters if you are about to run one command.**

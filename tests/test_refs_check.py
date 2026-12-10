@@ -185,3 +185,14 @@ def test_the_page_counts_every_bucket(refs):
     assert "%d 条这次没判定（5xx/无应答）" % s["unmeasured"] in page
     assert "没判定不等于可用" in page
 
+
+
+def test_a_renamed_row_that_did_not_answer_is_not_counted_dead(refs):
+    """A network cut is not a deletion: status 0 stays unmeasured after a rename,
+    and only a definite no (404) is dead. Measured 2026-12-10: indy-sdk 301s to
+    hyperledger-indy/indy-sdk, the tree page timed out here, and the API answers
+    200 for the same sha with archived=true -- so the row must not read as dead."""
+    silent = {"status": 0, "error": "timeout"}
+    gone = {"status": 404, "error": ""}
+    assert refs.unmeasured(silent) and not refs.dead(silent)
+    assert refs.dead(gone) and not refs.unmeasured(gone)

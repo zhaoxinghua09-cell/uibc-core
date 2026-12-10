@@ -1,0 +1,7 @@
+{
+  "maintainers": [
+    "audit-20261208"
+  ],
+  "witnesses": [],
+  "note": "No second party has recorded a tree head. An entry here needs operator, affiliation, sth_digest (exactly the current head id from governance/transparency-log.json) and observed_at; a maintainer of the log cannot witness it, and two records from one affiliation are one witness."
+}

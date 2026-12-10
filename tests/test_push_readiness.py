@@ -1,0 +1,197 @@
+"""The preflight, checked without a network and without a credential.
+
+Round 84 exists because five delivery notes retyped the same sentence - "push failed,
+seventeen commits ahead" - and a sentence retyped from memory is not a reading. The tests
+below hold the tool to the two rules the sentence never had:
+
+1. **`unknown` never becomes `ready`.** A machine that cannot reach the remote, or cannot
+   tell whose credential it holds, is not a machine that may push.
+2. **it never pushes.** Not with a flag, not "just a dry run" - the recorded commands are
+   inspected and `git push` must not be one of them.
+
+The default runner is replaced everywhere, so these tests answer on a host that has no
+token, no credential store, and no route to GitHub.
+"""
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import push_readiness as pr  # noqa: E402
+
+
+class Recorder(object):
+    """A stand-in for subprocess.run that answers by argv and remembers every call."""
+
+    def __init__(self, answers=None, default=(1, "", "not configured")):
+        self.answers = answers or {}
+        self.default = default
+        self.calls = []
+
+    def __call__(self, argv, cwd, env=None, stdin=None):
+        self.calls.append(list(argv))
+        for key, value in self.answers.items():
+            if key in " ".join(argv):
+                return value
+        return self.default
+
+    def git_subcommands(self):
+        return [c[1] for c in self.calls if c and c[0] == "git" and len(c) > 1]
+
+
+HAPPY = {
+    "remote get-url": (0, "git@github.com:UIBC/uibc-core.git\n", ""),
+    "ls-remote": (0, "127433cf5ca6bc110e476f36facc615a6975d2be\trefs/heads/b\n", ""),
+    "rev-parse HEAD": (0, "ece393bca3b3a5fb2d7baa502063c760c9bbe8ed\n", ""),
+    "rev-parse --abbrev-ref": (0, "b\n", ""),
+    "cat-file": (0, "", ""),
+    "rev-list": (0, "17\n", ""),
+    "config credential.helper": (0, "manager\n", ""),
+    "credential fill": (0, "password=tok\n", ""),
+}
+
+
+def test_a_ready_answer_needs_a_credential_a_reachable_remote_and_a_matching_account():
+    rec = Recorder(dict(HAPPY, **{"pre_push_gate": (0, "remote_owner=uibc  credential_login=uibc  -> OK", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    assert report["verdict"] == "ready", report["blocked_by"]
+    assert report["blocked_by"] == []
+    assert report["ahead"]["commits"] == 17, "the count is a reading, not a guess"
+
+
+def test_a_remote_that_cannot_be_reached_is_blocked_not_ready():
+    rec = Recorder({"remote get-url": (0, "git@github.com:UIBC/uibc-core.git\n", ""),
+                    "ls-remote": (1, "", "Could not resolve host: github.com"),
+                    "pre_push_gate": (0, "-> OK", "")},
+                   default=(0, "", ""))
+    report = pr.assess(cwd="/repo", branch="b",
+                       env={"GITHUB_TOKEN": "tok"}, run=rec, home="/nonexistent")
+    assert report["remote_head"]["state"] == "unknown"
+    assert report["verdict"] == "blocked"
+    assert "remote_unreachable" in report["blocked_by"], report["blocked_by"]
+
+
+def test_no_credential_is_a_named_reason_and_the_gate_is_not_even_consulted():
+    rec = Recorder(dict(HAPPY, **{"credential fill": (0, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    assert report["credential"]["state"] == "absent"
+    assert report["blocked_by"] == ["no_credential"]
+    assert "pre_push_gate" not in rec.git_subcommands()
+    assert not any("pre_push_gate.py" in " ".join(c) for c in rec.calls), (
+        "with nothing to identify, asking the gate would only produce a second absence")
+
+
+def test_a_token_can_exist_and_the_account_can_still_be_wrong():
+    rec = Recorder(dict(HAPPY, **{"pre_push_gate": (
+        1, "GATE FAIL: this credential belongs to 'other', but the remote belongs to 'uibc'", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "tok"},
+                       run=rec, home="/nonexistent")
+    assert report["credential"]["state"] == "present"
+    assert report["account"]["state"] == "mismatch"
+    assert report["blocked_by"] == ["account_mismatch"]
+    assert report["verdict"] == "blocked"
+
+
+def test_the_ahead_count_says_unknown_when_the_remote_objects_are_missing():
+    rec = Recorder(dict(HAPPY, **{"cat-file": (1, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "tok"},
+                       run=rec, home="/nonexistent")
+    ahead = report["ahead"]
+    assert ahead["state"] == "unknown" and ahead["commits"] is None
+    assert "fetch" in ahead["why"], "the reason has to name what would fix it"
+    assert report["verdict"] == "ready", (
+        "counting is advisory: the lease needs the sha, and the sha came from ls-remote")
+
+
+def test_a_branch_that_is_not_on_the_remote_is_absent_not_unknown():
+    rec = Recorder(dict(HAPPY, **{"ls-remote": (0, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "tok"},
+                       run=rec, home="/nonexistent")
+    assert report["remote_head"]["state"] == "absent"
+    assert report["ahead"]["state"] == "unknown"
+    assert "remote_unreachable" not in report["blocked_by"], (
+        "a new branch is not an unreachable remote; the first push is allowed to create it")
+
+
+def test_the_tool_never_pushes():
+    rec = Recorder(dict(HAPPY, **{"pre_push_gate": (0, "-> OK", "")}))
+    for env in ({}, {"GITHUB_TOKEN": "tok"}):
+        pr.assess(cwd="/repo", branch="b", env=env, run=rec, home="/nonexistent")
+    assert "push" not in rec.git_subcommands(), rec.git_subcommands()
+    assert not any("git-upload-pack" in " ".join(c) for c in rec.calls)
+    assert not any(c[:2] == ["git", "remote"] and "set-url" in c for c in rec.calls), (
+        "a preflight that edits the remote is not a preflight")
+
+
+def test_the_states_are_only_the_three_words_and_the_account_has_its_own_two():
+    rec = Recorder(dict(HAPPY, **{"pre_push_gate": (1, "-> MISMATCH", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    for key in ("remote_head", "ahead", "credential"):
+        assert report[key]["state"] in ("present", "absent", "unknown"), (key, report[key])
+    assert report["account"]["state"] in ("absent", "match", "mismatch")
+    assert report["gates"]["gate_tool"] in ("present", "absent")
+    assert report["gates"]["hook"] in ("present", "absent")
+
+
+def test_the_report_carries_exactly_the_keys_this_note_promised():
+    rec = Recorder(dict(HAPPY, **{"pre_push_gate": (0, "-> OK", "")}))
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "tok"},
+                       run=rec, home="/nonexistent")
+    assert set(report) == {"schema", "branch", "verdict", "blocked_by", "local_head",
+                           "remote_head", "ahead", "credential", "account", "gates"}
+    assert report["schema"] == "uibc-push-readiness/1"
+    assert json.dumps(report), "the report has to survive being written out"
+
+
+def test_exit_codes_are_zero_three_and_two():
+    ready = Recorder(dict(HAPPY, **{"pre_push_gate": (0, "-> OK", "")}))
+    blocked = Recorder(dict(HAPPY, **{"credential fill": (0, "", "")}))
+    argv = ["--branch", "b"]
+    saved = pr._run
+    try:
+        pr._run = ready
+        assert pr.main(argv) == 0
+        pr._run = blocked
+        assert pr.main(argv) == 3
+        pr._run = blocked
+        assert pr.main(["--bogus"]) == 2
+        assert pr.main(["--nope", "x"]) == 2
+    finally:
+        pr._run = saved
+
+
+def test_the_real_repository_answers_with_a_named_reason_or_ready():
+    """No assertion about *which* - the credential may come back tomorrow.
+
+    What is asserted is that the answer is one of the two, and that a blocked answer
+    names at least one reason. That is the whole difference from the retyped sentence.
+    """
+    report = pr.assess(cwd=ROOT)
+    assert report["verdict"] in ("ready", "blocked")
+    if report["verdict"] == "blocked":
+        assert report["blocked_by"], "a blocked verdict without a reason is the old sentence"
+    assert report["local_head"]["state"] == "present"
+
+
+def test_the_dated_reading_on_disk_is_still_machine_readable():
+    """The reading a round quotes has to be a file a machine can re-parse, not prose.
+
+    This is the one axis the five competitor repositories came out at 0/5 on (round 84):
+    none of them keeps a dated measurement of its own state in the tree. Keeping it here
+    means the next round cannot retype the numbers - it has to agree with this file or
+    change it.
+    """
+    path = os.path.join(ROOT, "docs", "push-readiness-20261211.json")
+    assert os.path.exists(path), "the reading this round quotes is not on disk"
+    doc = json.load(open(path, encoding="utf-8"))
+    assert doc["schema"] == "uibc-push-readiness/1"
+    assert doc["verdict"] in ("ready", "blocked")
+    assert isinstance(doc["blocked_by"], list)
+    known = {"remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch"}
+    assert set(doc["blocked_by"]) <= known, (
+        "a reason outside the vocabulary cannot be looked up by the next round")
+    if doc["verdict"] == "blocked":
+        assert doc["blocked_by"]

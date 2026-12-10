@@ -37,3 +37,22 @@ python tools/pre_push_gate.py
 - 只对 **GitHub + HTTPS 凭证**有效；SSH key 走的是另一条链路（当前本机没有 SSH key）；
 - 依赖网络：API 不可达时**按失败处理**（fail-closed），不会"查不到就放行"；
 - 它不判断权限是否足够，只判断"是不是同一个号"。
+
+## 一个实测出来的边界：钩子不在新克隆里
+
+`git clone` 不复制 `.git/hooks/`，所以本轮的预检读数里出现了一行 `hook=absent`：
+
+```
+gates:       gate_tool=present  hook=absent
+```
+
+意思是：在这台机器上，**门禁只存在于 `tools/push_safe.py` 这一条路上**；直接敲 `git push`，`pre_push_gate.py` 根本不会被调用。这不是门禁失效，而是"装了钩子"这件事本身没有被检查。`tools/push_readiness.py` 现在把 `hook` 与 `gate_tool` 分开列，就是为了让这一行能被看见，而不是等下一次推送落空时才回想。
+
+装法（需要时）：
+
+```bash
+printf '#!/bin/sh\nexec python tools/pre_push_gate.py "$@"\n' > .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+```
+
+钩子是便利，`push_safe.py` 才是约定：钩子可以被跳过、可以不在，而包装器不会。

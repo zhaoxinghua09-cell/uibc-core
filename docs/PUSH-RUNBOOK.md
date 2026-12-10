@@ -74,3 +74,55 @@ deliberately not here; this file is in the repository and the repository is publ
 as `refs/heads/...`, the page says out loud that `HEAD` is the checkout rather than the
 fetch, the lease is described as the remote's sha, and step 5 keeps the three rules the
 network taught — probe with the pushing client, pin per call, bounded retry that re-reads.
+
+## Step 0: ask which layer is stopping it, before asking anyone
+
+Five delivery notes in a row carried the same sentence — "push failed, seventeen commits
+ahead" — and each one retyped it from memory. A sentence retyped from memory is not a
+reading, and it cannot be checked by anyone else. So the preflight is now a command:
+
+```
+python tools/push_readiness.py                 # text, one fact per line
+python tools/push_readiness.py --json          # the same facts as a document
+```
+
+It reads four things and never writes any: the remote's url, the remote's head for the
+branch (`git ls-remote`, which needs no credential), the local head, and whether a
+credential exists at all — an env token, a store file, and what `git credential fill`
+actually answers, kept as three separate facts because they disagree in practice. If a
+credential exists it then asks `tools/pre_push_gate.py` for the account verdict, rather
+than re-deriving the account from a second place.
+
+Two rules make the answer usable:
+
+- **`unknown` never counts as `ready`.** A machine that cannot reach the remote, or cannot
+  learn whose credential it holds, is not a machine that may push. Every unknown becomes
+  a named reason in `blocked_by` — `remote_url_unreadable`, `remote_unreachable`,
+  `no_credential`, `account_mismatch` — so the next round quotes a name.
+- **The tool never pushes.** The tests inspect every recorded command and fail if `git`
+  is ever called with `push`.
+
+One exception, stated instead of hidden: how many commits we are ahead is **advisory**. The
+lease needs the remote's sha, and `ls-remote` supplies that sha without any objects; a
+clone that cannot count is still a clone that can push. `ahead` says `unknown` and why.
+
+The reading this round wrote down, on a build host with no credential
+(`docs/push-readiness-20261211.json`, exit code 3):
+
+```
+schema=uibc-push-readiness/1  branch=feat/verifiable-by-a-stranger-r2
+local_head:  ece393bca3b3a5fb2d7baa502063c760c9bbe8ed
+remote_head: 127433cf5ca6bc110e476f36facc615a6975d2be (present)
+ahead:       17
+credential:  absent  env_token=-  store_file=False  fill=False  helper=-
+account:     absent
+gates:       gate_tool=present  hook=absent
+VERDICT: blocked  blocked_by=no_credential
+```
+
+Two things in that block are worth saying out loud. The remote head was readable without
+any credential — so "we cannot push" and "we cannot see the remote" are different facts,
+and this machine only has the first. And **`hook=absent`**: a fresh clone has no
+`.git/hooks/pre-push`, because git does not copy hooks. On this host the account gate
+therefore exists only on the `push_safe.py` path; a bare `git push` is not gated at all
+here, which is the situation `push_safe.py` was written for in the first place.

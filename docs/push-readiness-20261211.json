@@ -1,0 +1,39 @@
+{
+ "schema": "uibc-push-readiness/1",
+ "branch": "feat/verifiable-by-a-stranger-r2",
+ "verdict": "blocked",
+ "blocked_by": [
+  "no_credential"
+ ],
+ "local_head": {
+  "state": "present",
+  "sha": "ece393bca3b3a5fb2d7baa502063c760c9bbe8ed",
+  "why": null
+ },
+ "remote_head": {
+  "state": "present",
+  "sha": "127433cf5ca6bc110e476f36facc615a6975d2be",
+  "why": null
+ },
+ "ahead": {
+  "state": "present",
+  "commits": 17,
+  "why": null
+ },
+ "credential": {
+  "env_token": null,
+  "store_file": false,
+  "helper": null,
+  "git_credential_fill": false,
+  "state": "absent"
+ },
+ "account": {
+  "state": "absent",
+  "line": null,
+  "why": "no credential to identify"
+ },
+ "gates": {
+  "gate_tool": "present",
+  "hook": "absent"
+ }
+}

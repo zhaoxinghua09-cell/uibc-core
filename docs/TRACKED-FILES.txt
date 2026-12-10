@@ -3063,6 +3063,7 @@ tests/test_external_run_receipt.py
 tests/test_external_runs.py
 tests/test_f6_rotation_revocation.py
 tests/test_family_coverage.py
+tests/test_fetch_run_jobs.py
 tests/test_field_coverage.py
 tests/test_fixture_eras.py
 tests/test_fixture_expectations.py
@@ -3601,6 +3602,7 @@ tools/export_conformance.py
 tools/external_crypto_check.py
 tools/external_node_check.py
 tools/external_node_regression.py
+tools/fetch_run_jobs.py
 tools/foreign_negative_receipts.py
 tools/foreign_to_product.py
 tools/foreign_vectors_crossrun.py

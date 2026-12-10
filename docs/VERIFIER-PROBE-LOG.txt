@@ -1,0 +1,36 @@
+# Verifier probe log (excerpt)
+
+Full log: `logs/verifier-probe.log` (gitignored, exists only on the machine that ran it).
+Command: `python tools/verifier_probe.py`.
+
+```
+FIVE MINUTES, SEVEN ITEMS  (order nine §2 / 令九 §2)
+
+PASS F1  Quick Start                0.91s  docs walkthrough executed end to end
+PASS F2  online demo                0.45s  verify.html's verifier, headless (page not opened)
+PASS F3  local run, no install      0.28s  import + zero runtime dependencies
+PASS F4  minimal SDK                0.14s  one import, one canonical-JSON call
+PASS F5  sample project             0.41s  examples/showcase.py
+PASS F6  error reference            5.81s  every reachable documented exit code
+PASS F7  one-command report         2.36s  tools/outsider_chain_audit.py
+
+run: 7 of 7   failed: 0   skipped: 0
+F2 measured: Chromium 146.0.7680.31 loaded the page and pressed the buttons (file:// in a headless browser, two button clicks (#btnSample, #btnRun)), verdict PASS, 10 checks, page sha256 16fa3e3fc1197041.
+```
+
+… 0 line(s) omitted …
+
+```
+FIVE MINUTES, SEVEN ITEMS  (order nine §2 / 令九 §2)
+
+PASS F1  Quick Start                0.91s  docs walkthrough executed end to end
+PASS F2  online demo                0.45s  verify.html's verifier, headless (page not opened)
+PASS F3  local run, no install      0.28s  import + zero runtime dependencies
+PASS F4  minimal SDK                0.14s  one import, one canonical-JSON call
+PASS F5  sample project             0.41s  examples/showcase.py
+PASS F6  error reference            5.81s  every reachable documented exit code
+PASS F7  one-command report         2.36s  tools/outsider_chain_audit.py
+
+run: 7 of 7   failed: 0   skipped: 0
+F2 measured: Chromium 146.0.7680.31 loaded the page and pressed the buttons (file:// in a headless browser, two button clicks (#btnSample, #btnRun)), verdict PASS, 10 checks, page sha256 16fa3e3fc1197041.
+```

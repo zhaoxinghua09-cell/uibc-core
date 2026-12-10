@@ -5,7 +5,7 @@
   "name": "uibc-core-0.5.8",
   "documentNamespace": "https://github.com/UIBC/uibc-core/spdx/0.5.8",
   "creationInfo": {
-    "created": "2026-12-09T22:47:45Z",
+    "created": "2026-12-09T23:53:20Z",
     "creators": [
       "Person: Xinghua Zhao (Steven Zhao)",
       "Tool: gen-sbom.py (Python standard library)"
@@ -647,6 +647,11 @@
     {
       "spdxElementId": "SPDXRef-Package-uibc-core",
       "relatedSpdxElement": "SPDXRef-File-uibc-core-verdict-reconcile.py",
+      "relationshipType": "CONTAINS"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-uibc-core",
+      "relatedSpdxElement": "SPDXRef-File-uibc-core-verifier-network.py",
       "relationshipType": "CONTAINS"
     },
     {
@@ -2125,6 +2130,18 @@
         {
           "algorithm": "SHA256",
           "checksumValue": "e781ab51729d35062bc5adf276befcf92757249c38eb6df7e1ff8fd6d14ae6d1"
+        }
+      ],
+      "licenseConcluded": "Apache-2.0",
+      "copyrightText": "Copyright 2026 Xinghua Zhao (Steven Zhao)"
+    },
+    {
+      "fileName": "uibc_core/verifier_network.py",
+      "SPDXID": "SPDXRef-File-uibc-core-verifier-network.py",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cb55ff5ea1d0c5986c0bd3e7222c8c348e7734c971214e5390cd2febdfac4c8e"
         }
       ],
       "licenseConcluded": "Apache-2.0",

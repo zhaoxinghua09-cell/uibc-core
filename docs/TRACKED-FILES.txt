@@ -1383,6 +1383,9 @@ docs/USE-CASE-regulated-agent-team-delivery.md
 docs/VERDICT-RECONCILE.md
 docs/VERDICT-VOCABULARY-VALUE.md
 docs/VERDICT-VOCABULARY.json
+docs/VERIFIER-NETWORK.md
+docs/VERIFIER-NETWORK.zh-CN.md
+docs/VERIFIER-PROBE-LOG.txt
 docs/VERIFY-ENDPOINT.md
 docs/WITNESSES.md
 docs/ZERO-INSTALL.md
@@ -2044,6 +2047,9 @@ governance/standards.json
 governance/supply-report.json
 governance/tasks.json
 governance/test-assets.json
+governance/verifier-network-report.json
+governance/verifier-network.json
+governance/verifier-probe.json
 icon.svg
 independent_verifier/CHECK-MAP.md
 independent_verifier/cross_check.py
@@ -2537,6 +2543,7 @@ tests/test_v15_conformance_corpus.py
 tests/test_v15_symlink_containment.py
 tests/test_vendored_corpus.py
 tests/test_verdict_reconcile.py
+tests/test_verifier_network.py
 tests/test_verify_external_node_report.py
 tests/test_verify_js.py
 tests/test_verify_page_browser.py
@@ -2957,6 +2964,8 @@ tools/translog.py
 tools/tree_digest_second_impl.py
 tools/uibc_to_epaec.py
 tools/validate_case_records.py
+tools/verifier_gate.py
+tools/verifier_probe.py
 tools/verify-js/README.md
 tools/verify-js/anchor.mjs
 tools/verify-js/bid.mjs
@@ -3115,6 +3124,7 @@ uibc_core/translog.py
 uibc_core/trust_state.py
 uibc_core/tsa.py
 uibc_core/verdict_reconcile.py
+uibc_core/verifier_network.py
 uibc_core/verify.py
 uibc_core/witness.py
 uibc_core/witness_registry.py

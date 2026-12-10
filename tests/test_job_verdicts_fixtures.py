@@ -729,3 +729,75 @@ def test_the_sidecar_says_what_the_dump_says(run):
     assert prov["total_count"] == d["total_count"] == len(d["jobs"])
     assert prov["instances"] == len(d["jobs"])
     assert prov["job_definitions"] == sorted({re.sub(r"\s*\(.*\)$", "", j["name"]) for j in d["jobs"]})
+
+
+def _window_doc():
+    with open(os.path.join(ROOT, "docs", "queue-window.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def test_the_measured_legs_are_recomputed_from_the_payloads_not_from_their_own_row():
+    """Until round 78 the three `measured` rows were three numbers a person had typed after
+    reading an API answer in a terminal. Two of those runs are fixtures now, so the number
+    can be recomputed from the bytes; the third is not on disk, and the point of this test
+    is that it says so in its own row instead of sitting in the list looking equally solid.
+
+    It also pins the semantics: a job that never got a machine comes back with
+    `started_at == created_at`, so the span is "time until GitHub gave up", not "time it
+    ran". Without that assertion, 901 s reads like a run time.
+    """
+    doc = _window_doc()
+    for row in doc["measured"]:
+        run, seconds = row["run"], row["queued_seconds"]
+        path = os.path.join(FIXTURES, "jobs-%s.json.gz" % run)
+        if not os.path.exists(path):
+            assert row["on_disk"] is False, (
+                "%s has no payload on disk but the row claims to be recomputable" % run)
+            assert row["fixture"] is None
+            continue
+        assert row["on_disk"] is True and row["fixture"] == (
+            "tests/fixtures/jobs/jobs-%s.json.gz" % run), row
+        payload = json.loads(_payload(run))
+        leg = [j for j in payload["jobs"]
+               if j["conclusion"] not in ("success", "skipped") and not j.get("steps")]
+        assert len(leg) == 1, (run, [j["name"] for j in leg])
+        job = leg[0]
+        assert job["runner_name"] == "", "%s had a runner, so it is not a queue statement" % run
+        assert job["started_at"] == job["created_at"], (
+            "this leg started at %s and was cancelled at %s: reading the span as a run time "
+            "would be wrong" % (job["started_at"], job["completed_at"]))
+        assert job_verdicts._seconds(job) == seconds, (
+            "%s: the payload says %r s, the document says %r s"
+            % (run, job_verdicts._seconds(job), seconds))
+
+
+def test_the_window_is_wider_than_every_wait_the_payloads_show():
+    """A threshold checked only against the legs that triggered it is a threshold fitted to
+    three points. There are 360 job waits on disk across fifteen payloads - every job of
+    every run, including all the ones that got a machine - and the widest of them is 610 s.
+
+    Round 78 writes that number down and this test recomputes it, so the window is now
+    compared with a distribution rather than with its own evidence. If a future fixture
+    carries a successful wait longer than the window, this goes red and the question is the
+    real one: did the window get too narrow, or did the platform get slower?
+    """
+    doc = _window_doc()
+    scale = doc["for_scale"]
+    waits = []
+    for run in runs():
+        for job in json.loads(_payload(run))["jobs"]:
+            if job.get("started_at") and job.get("runner_name"):
+                from datetime import datetime
+                t0 = datetime.strptime(job["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+                t1 = datetime.strptime(job["started_at"], "%Y-%m-%dT%H:%M:%SZ")
+                waits.append(((t1 - t0).total_seconds(), run, job["name"]))
+    assert len(waits) == scale["job_waits_measured"], (
+        "the document says %d job waits were measured; the payloads hold %d"
+        % (scale["job_waits_measured"], len(waits)))
+    assert scale["fixtures"] == len(runs()), scale["fixtures"]
+    widest = max(waits)
+    assert widest[0] == scale["widest_successful_wait_seconds"], widest
+    assert "%s %s" % (widest[1], widest[2]) == scale["widest_successful_wait_from"], widest
+    assert widest[0] < doc["window_seconds"], (
+        "a leg waited %s s and then ran successfully - the window (%s s) is narrower than a "
+        "wait this pipeline already survived" % (widest[0], doc["window_seconds"]))

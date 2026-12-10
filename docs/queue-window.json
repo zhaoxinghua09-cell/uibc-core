@@ -1,22 +1,29 @@
 {
-  "schema": "uibc-queue-window/4",
+  "schema": "uibc-queue-window/5",
   "window_seconds": 1200,
-  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Round 71 set one hour on two measurements; round 75 cut it to 1200 s on a third one and admitted that 1200 was still a round number somebody picked. Round 76 stops picking it: the window is now `ceil(1.3 * widest_measurement / 100) * 100` over the measurements below - 914 s x 1.3 = 1188.2, ceiling to the next hundred = 1200 s. Twice the data (1828 s) is the guard the rule may not cross, because a threshold twice the widest observation is not derived from anything a reader can see. Change the measurements and the number follows; change the number without them and the tool refuses to answer. No measurement exists yet outside this window: the number is the rule applied to data that stops at 914 s, and saying so is part of the number. Round 77 adds the one number that is not ours: the platform's own queue timeout. GitHub's self-hosted runner reference says a job that stays queued for more than 24 hours fails, and that a runner which does not pick up an assigned job within 60 seconds loses it to re-queueing. So 1200 s is not when GitHub gives up - GitHub waits 72 times longer than this. It is the point where *we* stop reading a leg with no machine as a statement about our code. Two different numbers answering two different questions, and the block below keeps them apart.",
+  "why": "A cancelled job with no runner_name inside this window is read as a queue statement, not a regression. Round 71 set one hour on two measurements; round 75 cut it to 1200 s on a third one and admitted that 1200 was still a round number somebody picked. Round 76 stops picking it: the window is now `ceil(1.3 * widest_measurement / 100) * 100` over the measurements below - 914 s x 1.3 = 1188.2, ceiling to the next hundred = 1200 s. Twice the data (1828 s) is the guard the rule may not cross, because a threshold twice the widest observation is not derived from anything a reader can see. Change the measurements and the number follows; change the number without them and the tool refuses to answer. No measurement exists yet outside this window: the number is the rule applied to data that stops at 914 s, and saying so is part of the number. Round 77 adds the one number that is not ours: the platform's own queue timeout. GitHub's self-hosted runner reference says a job that stays queued for more than 24 hours fails, and that a runner which does not pick up an assigned job within 60 seconds loses it to re-queueing. So 1200 s is not when GitHub gives up - GitHub waits 72 times longer than this. It is the point where *we* stop reading a leg with no machine as a statement about our code. Two different numbers answering two different questions, and the block below keeps them apart. Round 78 checks the three rows below against the payloads instead of against themselves: two of the three legs are fixtures on disk and their spans recompute to the same second, and the one that is not on disk now says so in its own row (`on_disk: false`) rather than sitting in the list looking like the other two. The window is also checked against every job in every fixture - 313 waits that got a machine, widest successful 610 s - so it is a threshold over an observed distribution and not only over the three legs that got cancelled.",
   "measured": [
     {
       "run": "48158889935",
       "queued_seconds": 900,
-      "runner_name": ""
+      "runner_name": "",
+      "on_disk": false,
+      "fixture": null,
+      "note": "captured from the API into a readout only; no payload of this run is on disk, so this row cannot be recomputed here"
     },
     {
       "run": "48333622025",
       "queued_seconds": 914,
-      "runner_name": ""
+      "runner_name": "",
+      "on_disk": true,
+      "fixture": "tests/fixtures/jobs/jobs-48333622025.json.gz"
     },
     {
       "run": "48410666734",
       "queued_seconds": 901,
-      "runner_name": ""
+      "runner_name": "",
+      "on_disk": true,
+      "fixture": "tests/fixtures/jobs/jobs-48410666734.json.gz"
     }
   ],
   "derived": {
@@ -39,5 +46,14 @@
     ],
     "relation": "our_window_seconds is 1200, which is 1/72 of the platform timeout - a threshold we chose on our own measurements, not the platform's limit renamed",
     "consequence": "a leg queued for less than our window says nothing about the code; a leg queued for more than 24 hours is the platform refusing, not us guessing"
-  }
+  },
+  "for_scale": {
+    "fixtures": 15,
+    "jobs_with_timestamps": 360,
+    "job_waits_measured": 313,
+    "widest_successful_wait_seconds": 610,
+    "widest_successful_wait_from": "48308871572 test-macos",
+    "note": "313 is the number of jobs that got a machine (created_at -> started_at); the other 47 carry timestamps too - they are the legs that never started, where the API sets started_at equal to created_at, so counting them as waits would inflate the distribution with the very rows the window is about"
+  },
+  "cancelled_leg_semantics": "a job that never got a machine comes back with started_at == created_at, so the span the judge reads for it is 'time until GitHub gave up', not 'time it ran'. Every on_disk row above asserts that equality, because reading 901 s as a run time is the mistake this file would invite"
 }

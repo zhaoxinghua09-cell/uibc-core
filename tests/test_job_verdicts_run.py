@@ -41,7 +41,7 @@ def _window_doc():
 
 def test_the_queue_window_is_a_dated_document_not_only_a_constant():
     doc = _window_doc()
-    assert doc.get("schema") == "uibc-queue-window/4"  # /1 said 3600, which was never measured
+    assert doc.get("schema") == "uibc-queue-window/5"  # /1 said 3600, which was never measured
     assert isinstance(doc["window_seconds"], int) and doc["window_seconds"] > 0
     assert doc["why"].strip(), "a threshold that decides red needs a reason beside it"
     assert job_verdicts.queue_window()[0] == doc["window_seconds"], (

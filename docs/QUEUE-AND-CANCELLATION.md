@@ -69,6 +69,22 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 所以这一栏的现状要这样读：颜色是有人在网页上看过、要信人的眼睛；作业表能约束它（`possible_run_colours`），约束不等于确认。
 
+## 取那份载荷现在是个命令
+
+前几轮取载荷是手工作业：浏览器里点 run、抄 URL、另存、上传、下载、再核字节。三次下来就是三次抄错号的机会，而 sidecar 只核字节与 sha256——它没法核"这真是你要的那个 run"。
+
+第 82 轮把它写成 `tools/fetch_run_jobs.py`：
+
+```
+python tools/fetch_run_jobs.py <run_id> --endpoint jobs|run --out <file>
+```
+
+- 两个端点分开：`jobs` 是作业表（`job_verdicts.py` 读的），`run` 是 run 自己（含 `conclusion`，第 79–81 轮一直想要的那个字段）。
+- token 从 `GITHUB_TOKEN` / `GH_TOKEN` 取，空串算没有；有没有带 token 会打印出来，后来的人能分清"机器读的"和"没人读"。
+- **失败不落文件**。403 / 401 与断网都以退出码 3 结束，并把 GitHub 自己那句话原样带出——"rate limit for <某个 IP>" 和 "Bad credentials" 都是凭据问题，但方向相反，不该被压成一句"取不到"。
+
+本机实测（匿名，2026-12-10）：`403 API rate limit exceeded for 45.78.224.20`，退出码 3，目录里没有半份文件。同一件事 20 分钟前从另一个出口 IP 得到的是 `101.47.175.200`——共享出口地址会变，配额总是别人的。
+
 ## 这一页不管什么
 
 - 不管**日志**。作业日志要跨域授权，至今没有一次直读成功；本页只用 `/actions/runs/<id>/jobs` 的作业表。

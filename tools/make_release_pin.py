@@ -26,7 +26,7 @@ import shutil
 import subprocess
 import sys
 
-REPO = "zhaoxinghua09-cell/uibc-core"
+REPO = "UIBC/uibc-core"
 PIN_NAME = "uibc-release-pin.json"
 KIND = "uibc-release-pin-v0"
 

@@ -106,7 +106,7 @@ uibc-core v0.2.1 的**固化发布包**已在 Zenodo 存证，得到一个**版�
 | 大小 | 155,450 字节 |
 | 记录页 | https://zenodo.org/records/22821835 |
 | 元数据 | Open Access · Apache-2.0 · version 0.2.1 · publication_date 2026-09-18（注：初版记录曾误填 MIT，2026-09-18 已按专家核验通过 Zenodo API 修正为 Apache-2.0，与仓库 LICENSE 一致） |
-| 关联标识 | `isSupplementTo` → https://github.com/zhaoxinghua09-cell/uibc-core |
+| 关联标识 | `isSupplementTo` → https://github.com/UIBC/uibc-core |
 
 **给引用者的建议**：正文写可点击的 `https://doi.org/...`；artifact 说明里**同时给出 SHA256**，第三方才能核验下载物与本文所述一致。
 

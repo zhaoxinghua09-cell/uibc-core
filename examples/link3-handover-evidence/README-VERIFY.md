@@ -25,7 +25,7 @@ pip install uibc-core
 ```
 
 (You also need this demo folder: clone
-https://github.com/zhaoxinghua09-cell/uibc-core.git and use
+https://github.com/UIBC/uibc-core.git and use
 `examples/link3-handover-evidence/`, or take the folder you were given.)
 
 **Step 3 — Go to the demo pack.**
@@ -85,7 +85,7 @@ pip install uibc-core
 ```
 
 (You also need this demo folder: clone
-https://github.com/zhaoxinghua09-cell/uibc-core.git and use
+https://github.com/UIBC/uibc-core.git and use
 `examples/link3-handover-evidence/`, or take the folder you were given.)
 
 **第三步：进到工具目录。**

@@ -1,0 +1,108 @@
+{
+  "format": "uibc-live-pointer-dispositions/1",
+  "rule": "每一处仍带旧仓库名的 live 指针都必须有一条 keep 记录并写明理由；没有理由的指针算 undecided，工具以退出码 8 报错，测试失败。要修的不写进来——修好的证据是它不再出现在扫描结果里，而不是在这张表里声明。",
+  "old": "zhaoxinghua09-cell/uibc-core",
+  "reason_set_at": "2026-12-10",
+  "keep": [
+    {
+      "file": "CITATION.cff",
+      "text": "Software Heritage origin identifier for https://github.com/zhaoxinghua09-cell/uibc-core",
+      "why": "identifier：SWH 归档的是迁移前的那个 origin，swh:1:ori 是那一次归档的编号。换成新名等于把一个已存在的归档说成不存在的编号。"
+    },
+    {
+      "file": "docs/AUDIT-KIT.md",
+      "text": "Measured 2026-11-27: `GET /repos/zhaoxinghua09-cell/uibc-core/releases/tags/v0.5.6` → 404",
+      "why": "record：2026-11-27 那次测量打的就是这个名字，当时的 404 是这个结果的一部分。改写日期或名字都会让这条记录变成编的。"
+    },
+    {
+      "file": "docs/anchors/ROOT-28a23ff.txt",
+      "text": "repository: https://github.com/zhaoxinghua09-cell/uibc-core",
+      "why": "record：锚点文件写于迁移前，且它本身被摘要与 OTS 时间戳绑定；改一个字，锚点就不再锚它当初锚的东西。"
+    },
+    {
+      "file": "docs/axis-registry.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：这张登记表记的是「对象在某日被看到的样子」，first_seen 2026-12-01 早于迁移；登记表的规则是对象可以换状态、不可以消失，改 url 等于抹掉它被看到的位置。"
+    },
+    {
+      "file": "docs/PEERS.json",
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同行表记的是某次抓取时的仓库身份与固定提交；抓取发生在迁移前，改名字会让一条抓取记录说出它没看到的东西。"
+    },
+    {
+      "file": "docs/platform-suite-readings.json",
+      "text": "\"repo\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：这个文件记的是 2026-12-02 那次 test-macos 作业的 head（repo/branch/commit 三元组），commit 属于迁移前的仓库。"
+    },
+    {
+      "file": "docs/resilience-comparison.json",
+      "text": "\"repo\": \"zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：对比表里的每一行都是某日抓到的字节与摘要；名字是那批字节的来源，不是今天的入口。"
+    },
+    {
+      "file": "interop/CONSUMERS.json",
+      "text": "\"project\": \"zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：文件自带 updated 2026-11-29 与「每条 measured 都是跑过的、带日期」的规矩；它是那一天的自述。"
+    },
+    {
+      "file": "tools/check_outsider_entry.py",
+      "text": "# Was \"zhaoxinghua09-cell/uibc-core\" until the repository moved.",
+      "why": "record：这是一句解释历史的注释，写的正是「以前叫什么、为什么这里不写旧名」。"
+    },
+    {
+      "file": "tools/check_witnesses.py",
+      "text": "urllib.parse.quote(\"https://github.com/zhaoxinghua09-cell/uibc-core\", safe=\"\")",
+      "why": "identifier：这里查的是 Software Heritage 对「被归档的那个 origin」的编号，必须用归档时的地址去查；用新名查不到任何 origin，这项检查就失去它要核的对象。"
+    },
+    {
+      "file": "tools/check_witnesses.py",
+      "text": "url.startswith(\"https://github.com/zhaoxinghua09-cell/uibc-core\")",
+      "why": "identifier：上一行查回来的 origin url 必须与归档地址一致，这是它的判据。"
+    },
+    {
+      "file": "tools/gen-sbom.py",
+      "text": "# 仓库在 2026-12 从 zhaoxinghua09-cell/uibc-core 迁到 UIBC/uibc-core",
+      "why": "record：注释在说明这次搬迁本身，删掉它，下一轮又会有人把旧名当成漏网。"
+    },
+    {
+      "file": "tools/repro_axis.py",
+      "text": "(\"uibc-core(我方)\", \"https://github.com/zhaoxinghua09-cell/uibc-core\", \"main\")",
+      "why": "record：复现快照的 provenance 用 tool_sha256 绑住产生它的那份工具；改这一行会让 `--verify-provenance` 对已存档的七份快照全部失配，而它测出来的字节一个都没变。留旧名，并在这一条里写明原因，比悄悄改常量更诚实。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：复现轴向快照是带时间戳的测量结果，被 provenance 摘要绑定；改名要连 rows_sha256 一起变，那是重测，不是改名。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T0253Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，这一份是 2026-12-02T02:53Z 的存档。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T0743Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，2026-12-02T07:43Z。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T0808Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，2026-12-02T08:08Z。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T0825Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，2026-12-02T08:25Z。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T1028Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，2026-12-02T10:28Z。"
+    },
+    {
+      "file": "docs/repro-axis-snapshot-20261202T1355Z.json",
+      "text": "\"url\": \"https://github.com/zhaoxinghua09-cell/uibc-core\"",
+      "why": "record：同上，2026-12-02T13:55Z。"
+    }
+  ]
+}

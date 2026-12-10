@@ -27,7 +27,7 @@ import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCAL = os.path.join(REPO, "anchors", "001")
-URL = "https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/anchor-001/anchor.json"
+URL = "https://github.com/UIBC/uibc-core/releases/download/anchor-001/anchor.json"
 
 
 def sha256(path):

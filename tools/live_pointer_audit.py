@@ -47,6 +47,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEDGER = os.path.join(HERE, "docs", "live-pointer-audit.json")
+DISPOSITIONS = os.path.join(HERE, "docs", "live-pointer-dispositions.json")
 OLD = "zhaoxinghua09-cell/uibc-core"
 NEW = "UIBC/uibc-core"
 
@@ -65,7 +66,7 @@ RECORD_FILES = ("CHANGELOG.md", "docs/RUN-RECORD-linux-20261119.md",
 # fresh judgement: counting the counter made the total read 267 instead of 180,
 # and every one of those extra hits was this file talking about itself.
 SELF_FILES = ("tools/live_pointer_audit.py", "tests/test_live_pointer_audit.py",
-              "docs/live-pointer-audit.json")
+              "docs/live-pointer-audit.json", "docs/live-pointer-dispositions.json")
 IDENTIFIER_PATTERNS = (
     "io.github." + OLD,
     "$id", "$schema", "swh:1:", "swhid", "anchors/pins",
@@ -106,6 +107,43 @@ def corpus():
     return walked, "filesystem-walk"
 
 
+def judge_keeps(keeps, live_hits, present):
+    """Which keeps are stale, and which are merely about a file that is not here.
+
+    Stale means the file is in this corpus and the quoted line is not: somebody
+    edited the line and did not re-decide. Out of scope means the file is not in
+    this corpus at all -- a wheel ships a subset -- and that is a fact about the
+    shard, not a decision anyone has to re-make.
+    """
+    used = {(h["file"], h.get("why")) for h in live_hits if h.get("why")}
+    stale = [k for k in keeps
+             if k.get("file") in present and (k.get("file"), k.get("why")) not in used]
+    out_of_scope = [k for k in keeps if k.get("file") not in present]
+    return stale, out_of_scope
+
+
+def load_dispositions():
+    """The keep-decisions: file + the text they are about, and why.
+
+    A hit is only live if nobody has said what to do with it. The decisions live
+    in a file instead of in this docstring because a reason has to be quotable
+    and checkable, and because the set changes as documents change.
+    """
+    try:
+        with open(DISPOSITIONS, encoding="utf-8") as fh:
+            return json.load(fh).get("keep") or []
+    except (OSError, ValueError):
+        return []
+
+
+def disposition_for(hit, keeps):
+    for k in keeps:
+        if (k.get("file") == hit["file"] and k.get("text", "")
+                and k["text"] in (hit.get("raw") or hit["text"])):
+            return k
+    return None
+
+
 def classify(rel, line):
     """One label per occurrence. Order matters: name-forms first, then records."""
     if any(p in line for p in IDENTIFIER_PATTERNS):
@@ -124,6 +162,7 @@ def scan():
     LAST.clear()
     LAST.update({"source": source, "files": len(paths), "read": 0})
     hits = []
+    present = set()
     for rel in paths:
         if rel in SELF_FILES:
             continue
@@ -132,12 +171,21 @@ def scan():
         except (IsADirectoryError, FileNotFoundError, OSError):
             continue
         LAST["read"] += 1
+        present.add(rel)
         if OLD not in text:
             continue
         for i, line in enumerate(text.splitlines(), 1):
             if OLD in line:
                 hits.append({"file": rel, "line": i, "class": classify(rel, line),
-                             "text": line.strip()[:160]})
+                             "text": line.strip()[:160], "raw": line.strip()})
+    keeps = load_dispositions()
+    for h in hits:
+        if h["class"].startswith("live"):
+            d = disposition_for(h, keeps)
+            h["decision"] = "keep" if d else "undecided"
+            h["why"] = (d or {}).get("why")
+    LAST["keeps"] = keeps
+    LAST["corpus_files"] = present
     return hits
 
 
@@ -160,11 +208,26 @@ def main(argv=None):
     source = LAST.get("source")
     measured = bool(hits) or source == "git-index"
 
+    live_hits = [h for h in hits if h["class"].startswith("live")]
+    undecided = [h for h in live_hits if h["decision"] == "undecided"]
+    keeps = LAST.get("keeps") or []
+    used = {(h["file"], h["why"]) for h in live_hits if h.get("why")}
+    # A distribution does not ship every file, so a keep for a file that is not
+    # here is out of scope, not stale. Stale means: the file is here, the reason
+    # is not on the line any more -- somebody edited the line and did not re-decide.
+    present = set(LAST.get("corpus_files") or ())
+    stale, out_of_scope = judge_keeps(keeps, live_hits, present)
+
     led = {"old": OLD, "new": NEW, "occurrences": len(hits), "files": files,
            "classes": counts,
+           "dispositions": {"keep": len(live_hits) - len(undecided),
+                            "undecided": len(undecided),
+                            "stale": [{"file": k.get("file"), "text": k.get("text")}
+                                      for k in stale],
+                            "out_of_scope": [k.get("file") for k in out_of_scope]},
            "corpus": {"source": source, "files": LAST.get("files", 0),
                       "read": LAST.get("read", 0), "measured": measured},
-           "live": [h for h in hits if h["class"].startswith("live")]}
+           "live": live_hits}
     if args.write:
         with open(LEDGER, "w", encoding="utf-8") as fh:
             json.dump(led, fh, indent=2, sort_keys=True)
@@ -173,7 +236,8 @@ def main(argv=None):
     if args.json:
         print(json.dumps(led, indent=2, sort_keys=True))
         return 7 if not measured else (
-            1 if counts.get("live-command") or counts.get("live-other") else 0)
+            1 if counts.get("live-command")
+            else (8 if undecided or stale else 0))
 
     print("%d occurrences of %s in %d files (corpus: %s, %d files read)"
           % (len(hits), OLD, files, source, LAST.get("files", 0)))
@@ -186,8 +250,20 @@ def main(argv=None):
               " this tree is not the repository, so a clean count here means nothing.")
         return 7
     live = len(led["live"])
-    print("\nlive pointers: %d (commands %d, other %d)"
-          % (live, counts.get("live-command", 0), counts.get("live-other", 0)))
+    print("\nlive pointers: %d (commands %d, other %d) -- keep %d, undecided %d%s"
+          % (live, counts.get("live-command", 0), counts.get("live-other", 0),
+             led["dispositions"]["keep"], len(undecided),
+             (", %d stale keep(s)" % len(stale)) if stale else ""))
+    for h in undecided:
+        print("  UNDECIDED %s:%d  %s" % (h["file"], h["line"], h["text"][:100]))
+    for k in stale:
+        print("  STALE KEEP %s  %s" % (k.get("file"), (k.get("text") or "")[:80]))
+    if counts.get("live-command"):
+        print("\nLIVE COMMAND: a command in a document that still clones the old slug.")
+        return 1
+    if undecided or stale:
+        print("\nUNJUDGED: a live pointer without a reason is a decision nobody made.")
+        return 8
     return 1 if live else 0
 
 

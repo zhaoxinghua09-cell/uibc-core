@@ -92,3 +92,55 @@ def test_the_ledger_is_a_snapshot_of_a_run_that_happened():
     assert led.get("corpus", {}).get("source") == "git-index", (
         "the committed ledger must come from a clone, not from a distribution")
     assert led["corpus"]["measured"] is True and led["corpus"]["files"] > 0
+
+
+def test_no_live_pointer_is_left_without_a_reason():
+    """The count is not the point: the point is that every remaining one was judged.
+
+    A pointer that merely survives because nobody looked is indistinguishable,
+    from the outside, from one that was checked and kept on purpose. So the
+    decision has to be written down with a reason, and the reason has to be
+    attached to the exact text it is about -- otherwise the entry goes stale the
+    first time that line is edited and the file starts claiming things that are
+    no longer on disk.
+    """
+    hits = a.scan()
+    live = [h for h in hits if h["class"].startswith("live")]
+    undecided = [h for h in live if h.get("decision") != "keep"]
+    assert not undecided, "undecided live pointer(s): %s" % [
+        "%s:%d" % (h["file"], h["line"]) for h in undecided]
+    assert all(h.get("why") and len(h["why"]) > 20 for h in live), (
+        "a reason shorter than a sentence is a shrug")
+
+    keeps = a.load_dispositions()
+    stale, _ = a.judge_keeps(keeps, live, set(a.LAST.get("corpus_files") or ()))
+    assert not stale, "keep entries that no longer match any line: %s" % [
+        k.get("file") for k in stale]
+
+
+def test_a_new_live_pointer_switches_the_exit_code_to_undecided():
+    """If a document starts naming the old slug in a live way, nobody decided that."""
+    led = json.load(open(os.path.join(ROOT, "docs", "live-pointer-audit.json"),
+                        encoding="utf-8"))
+    assert led["dispositions"]["undecided"] == 0
+    assert led["dispositions"]["stale"] == []
+    assert led["dispositions"]["keep"] == led["classes"].get("live-other", 0), (
+        "every live-other hit must be one of the keeps; the ledger records both")
+
+
+def test_a_keep_for_a_file_that_is_not_here_is_out_of_scope_not_stale():
+    """A wheel ships a subset, and that is not an edit to the line.
+
+    Both branches are asserted, because a rule that excused every keep would pass
+    the first one: the file present with its line rewritten is still stale.
+    """
+    why = "a reason longer than a shrug, written down once"
+    keeps = [{"file": "gone.md", "text": a.OLD, "why": why},
+             {"file": "rewritten.md", "text": a.OLD, "why": why},
+             {"file": "unchanged.md", "text": a.OLD, "why": why}]
+    live = [{"file": "unchanged.md", "class": "live-other", "why": why,
+             "text": a.OLD, "line": 1}]
+    present = {"rewritten.md", "unchanged.md"}
+    stale, oos = a.judge_keeps(keeps, live, present)
+    assert [k["file"] for k in stale] == ["rewritten.md"], stale
+    assert [k["file"] for k in oos] == ["gone.md"], oos

@@ -1,6 +1,6 @@
 {
- "audited_at": "2026-12-09",
- "snapshot_audited_at": "2026-12-09",
+ "audited_at": "2026-12-10",
+ "snapshot_audited_at": "2026-12-10",
  "window": 2,
  "rule_strict": "assertion line must also contain the reject word",
  "rule_window": "assertion line counts if a reject word is within +/-2 lines",

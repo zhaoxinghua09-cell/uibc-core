@@ -35,6 +35,12 @@ Usage
     python tools/check_dco.py                  # merge-base(origin/main, HEAD)..HEAD
     python tools/check_dco.py BASE..HEAD       # explicit range
     python tools/check_dco.py --all            # every commit reachable from HEAD
+    python tools/check_dco.py --commit SHA     # exactly SHA, no ancestry
+
+`--all` is for auditing a history. It is not a fallback for a gate: on this
+repository it reports 1066 unsigned commits, so any run that falls back to it
+stays red forever and never names the commit that landed. When an event gives no
+usable base, judge the one commit it landed -- `--commit "$HEAD_SHA"`.
 
 Exit codes: 0 all pass, 1 at least one unsigned commit, 2 usage/git error.
 """
@@ -56,7 +62,11 @@ def git(*args: str) -> str:
     return out.stdout
 
 
-def commits(rev_range: str | None, everything: bool) -> list[str]:
+def commits(rev_range: str | None, everything: bool, single: str | None = None) -> list[str]:
+    if single:
+        # --no-walk: this commit and nothing behind it. A root commit has no
+        # parent, so `<sha>^!` is not usable here.
+        return git("rev-list", "--no-walk", single).split()
     if everything:
         return git("rev-list", "HEAD").split()
     if rev_range:
@@ -66,10 +76,19 @@ def commits(rev_range: str | None, everything: bool) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    everything = "--all" in argv[1:]
+    argvs = argv[1:]
+    single = None
+    if "--commit" in argvs:
+        i = argvs.index("--commit")
+        if i + 1 >= len(argvs):
+            print("--commit needs a sha")
+            return 2
+        single = argvs[i + 1]
+        argvs = argvs[:i] + argvs[i + 2:]
+    args = [a for a in argvs if not a.startswith("--")]
+    everything = "--all" in argvs
     try:
-        shas = commits(args[0] if args else None, everything)
+        shas = commits(args[0] if args else None, everything, single)
     except SystemExit as exc:
         print(exc)
         return 2

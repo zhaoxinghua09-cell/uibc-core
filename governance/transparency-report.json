@@ -11,11 +11,12 @@
     "RESET_RECORDED: the log was reset on 2026-12-10 (refs report re-checked at the merged main so it covers the snapshot); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (merged main, whose gates changed the tree the log digests); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (refs re-checked after the merge, so the report covers the snapshot again); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (the adoption rows moved and the paper count changed); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 9,
+  "resets": 10,
   "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-  "sth": "b975bf111c410021e7eccb8a91c8575c4ef4ff3851636cbbd0da837d5c67c66d",
+  "sth": "836c1d75f476a235c1589d9cb5d4794e5aec1b547dad420234a46de31f7d3506",
   "witness_established": false,
   "witnesses": 0
 }

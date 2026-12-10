@@ -41,7 +41,7 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T22:01:47+00:00",
+      "created": "2026-12-10T22:24:32+00:00",
       "prev": "",
       "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
       "size": 6
@@ -188,11 +188,23 @@
       },
       "dropped_heads": 1,
       "why": "refs re-checked after the merge, so the report covers the snapshot again"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T22:01:47+00:00",
+        "prev": "",
+        "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "the adoption rows moved and the paper count changed"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T22:01:47+00:00",
+    "created": "2026-12-10T22:24:32+00:00",
     "prev": "",
     "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
     "size": 6

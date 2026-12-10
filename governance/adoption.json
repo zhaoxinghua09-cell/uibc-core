@@ -268,54 +268,6 @@
       ],
       "party": "",
       "method": "外部仓库引用本仓向量/语料才计数"
-    },
-    {
-      "id": "ADOPT-12",
-      "label": "新用户首次成功时间",
-      "value": null,
-      "unit": "seconds",
-      "depth": "UNKNOWN",
-      "evidence": [
-        {
-          "kind": "none",
-          "ref": "governance/five-minute.json",
-          "note": "7/7 由维护者本机实跑；没有任何外部新用户的计时记录，故记 UNKNOWN，不把自家耗时冒充新用户耗时"
-        }
-      ],
-      "party": "",
-      "method": "外部新用户从拿到包到跑出第一份报告的实际耗时，需其自报"
-    },
-    {
-      "id": "ADOPT-13",
-      "label": "版本升级成功率",
-      "value": null,
-      "unit": "ratio",
-      "depth": "UNKNOWN",
-      "evidence": [
-        {
-          "kind": "none",
-          "ref": "governance/releases.json",
-          "note": "只有一个正式版本 0.5.8，没有从旧版升级到新版的真实案例可算"
-        }
-      ],
-      "party": "",
-      "method": "外部部署从旧版升到新版的成功次数 / 尝试次数"
-    },
-    {
-      "id": "ADOPT-14",
-      "label": "用户持续使用情况",
-      "value": null,
-      "unit": "organisations",
-      "depth": "UNKNOWN",
-      "evidence": [
-        {
-          "kind": "none",
-          "ref": "docs/ADOPTION-MEASUREMENT.md",
-          "note": "无外部部署，故无所谓留存或流失"
-        }
-      ],
-      "party": "",
-      "method": "同一外部主体在 30 天后仍在使用；无主体时为 UNKNOWN 而非 0"
     }
   ],
   "loops": [

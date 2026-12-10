@@ -1,6 +1,6 @@
 # Sources
 
-- Canonical repository: https://github.com/zhaoxinghua09-cell/uibc-core
+- Canonical repository: https://github.com/UIBC/uibc-core
 - Author / maintainer: Steven Zhao (zhaoxinghua09-cell), independent
   researcher. This is a personal research project (LGD/UIBC),
   not a corporate or standards-body artifact.

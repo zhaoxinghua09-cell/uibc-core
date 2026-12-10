@@ -8,7 +8,7 @@
 
 ```
 $ python3 tools/check_channel.py
-anchor from the release : https://github.com/zhaoxinghua09-cell/uibc-core/releases/download/anchor-001/anchor.json
+anchor from the release : https://github.com/UIBC/uibc-core/releases/download/anchor-001/anchor.json
 repo copy               : anchors/001/anchor.json
 sha256 equal            : yes
 seq 1  key_id 75935681213e00a1  head sha256:2935c3f497b00949bff

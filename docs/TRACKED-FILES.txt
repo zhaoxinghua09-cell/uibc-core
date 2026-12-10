@@ -1469,6 +1469,7 @@ docs/gateway-conformance-0174.md
 docs/governance.md
 docs/independent-grade.json
 docs/live-pointer-audit.json
+docs/live-pointer-dispositions.json
 docs/mutant-corpus.json
 docs/outsider-rerun-receipt.json
 docs/outsider-rerun-receipt.json.ots

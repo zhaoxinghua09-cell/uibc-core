@@ -43,7 +43,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = "zhaoxinghua09-cell/uibc-core"
+REPO = "UIBC/uibc-core"
 
 CHECKS = (
     ("own-corpus-receipt", ("tools/measure_own_corpus.py", "--check")),

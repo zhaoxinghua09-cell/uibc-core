@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SNAPSHOT = os.path.join(HERE, "docs", "competitor-parity.json")
 REPORT = os.path.join(HERE, "docs", "refs-report.json")
 PAGE = os.path.join(HERE, "docs", "REFS-DIRECT.md")
-UA = "uibc-refs-check/1 (+https://github.com/zhaoxinghua09-cell/uibc-core)"
+UA = "uibc-refs-check/1 (+https://github.com/UIBC/uibc-core)"
 
 
 def citations(snap):

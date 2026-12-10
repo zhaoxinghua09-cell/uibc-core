@@ -7,7 +7,7 @@ type. Some readers stop at the first of those. This page exists for them.
 
 Open **Actions → one-click outsider run → Run workflow**.
 
-<https://github.com/zhaoxinghua09-cell/uibc-core/actions/workflows/one-click.yml>
+<https://github.com/UIBC/uibc-core/actions/workflows/one-click.yml>
 
 The run page then shows the verdict line, the commit it ran on, the Python
 version, and the sha256 of the result file. The result file is attached to the

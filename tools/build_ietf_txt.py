@@ -299,7 +299,7 @@ Authors' Addresses
 
    X. Zhao
    Independent
-   URI:   https://github.com/zhaoxinghua09-cell/uibc-core
+   URI:   https://github.com/UIBC/uibc-core
 """
 
 

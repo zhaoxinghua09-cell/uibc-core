@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="784" height="1558" viewBox="0 0 784 1558">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="12" y="24" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#161616">Which layers an outsider can re-run (2 = systematic + gate, 1 = point evidence, 0 = none found)</text>
-<text x="12" y="42" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#6b6b6b">audited 2026-12-09, pinned commits, see docs/COMPETITOR-GATE-PARITY.md</text>
+<text x="12" y="42" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#6b6b6b">audited 2026-12-10, pinned commits, see docs/COMPETITOR-GATE-PARITY.md</text>
 <text x="349.0" y="46" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#3a3a3a">D1</text>
 <text x="427.0" y="46" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#3a3a3a">D2</text>
 <text x="505.0" y="46" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#3a3a3a">D3</text>
@@ -350,7 +350,7 @@
 <rect x="624" y="1414" width="74" height="30" rx="3" fill="#b8d8c6"/>
 <text x="661.0" y="1434" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">1</text>
 <text x="724" y="1434" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#161616">3/10</text>
-<text x="12" y="1468" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1f6f4a">zhaoxinghua09-cell/uibc-core  (this repo)</text>
+<text x="12" y="1468" font-family="Helvetica,Arial,sans-serif" font-size="10" fill="#1f6f4a">UIBC/uibc-core  (this repo)</text>
 <rect x="312" y="1448" width="74" height="30" rx="3" fill="#1f6f4a"/>
 <text x="349.0" y="1468" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff">2</text>
 <rect x="390" y="1448" width="74" height="30" rx="3" fill="#1f6f4a"/>

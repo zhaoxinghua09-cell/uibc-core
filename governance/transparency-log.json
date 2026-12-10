@@ -17,13 +17,13 @@
       "added": "2026-12-10",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "3d2ec09ef5fbb9b6ca47830f66bc6bd001211834197d3738e7999b7f23b4ebec"
+      "sha256": "66a729575de51c47daad8983691a2a813cff1ed015a4e82463daffb084804519"
     },
     {
       "added": "2026-12-10",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "04c3020aa409286a5d15fe83abbdfec0295d0452014c5b693c92bc30907f8c46"
+      "sha256": "b141f70ee2d6e8270d451db64c2a4e684faccab4c478efa005a622ac0c42478e"
     },
     {
       "added": "2026-12-10",
@@ -39,6 +39,20 @@
       "prev": "",
       "root": "d936c20509c0b6f1cec605fb473dc6fd7559fc8c59578303c794ae95aac0c4c4",
       "size": 5
+    },
+    {
+      "algorithm": "rfc6962-sha256",
+      "created": "2026-12-10T15:29:10+00:00",
+      "prev": "40824642b809bb22dcb20612a74acfb20a613806bdcc831b64599f00ddab8e53",
+      "root": "e309df08ceaf6dddffb8b78ddf5417c46cf63344d0453e0717011eca6810e14a",
+      "size": 5
+    },
+    {
+      "algorithm": "rfc6962-sha256",
+      "created": "2026-12-10T15:43:37+00:00",
+      "prev": "d5a23a747b5fe9526c962ae0f2b0206eb70cfb56bad0312e88283a7445b8de71",
+      "root": "da441c59fb9f921ed1b73830a23f0637f98bfcb1724db76158ebea596e97071e",
+      "size": 5
     }
   ],
   "maintainers": [
@@ -46,34 +60,34 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "0b55398d9a823c724661b92b2b24ac75c41fbb568f72bf99f1e4fb5ef143494b",
+      "38f094bd8852091d6171b96225facc18fb87ce785ba2d32d1e899748cbe358d8",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
     "refs-report": [
-      "82bb70b082eef93bef2e72b24ec439ca4b3de26eba064e3b0575d0a38650cce4",
+      "db0e5d408400169b2d3510d8894a49019bcb202998c3c595d092995c9c00b1bf",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
     "sbom": [
-      "b5a841e6c8b80d9a0a76508b335d7aab9c76bbbcbda9e130a5209c13f2177f3e"
+      "ee30004f63041fea988095bd98d88b6f6232f592e05008492df4071eec39bdae"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "9de060d136095e4cd0c4f72bb77184025b51e74990c8e281cd6e93c675810598",
+      "fc4eaded359dcd11f9dcd6dc59b6bc8e94851be63ccf83684a467965fa2efd84",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "9de060d136095e4cd0c4f72bb77184025b51e74990c8e281cd6e93c675810598",
+      "fc4eaded359dcd11f9dcd6dc59b6bc8e94851be63ccf83684a467965fa2efd84",
       "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
     ]
   },
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T14:45:21+00:00",
-    "prev": "",
-    "root": "d936c20509c0b6f1cec605fb473dc6fd7559fc8c59578303c794ae95aac0c4c4",
+    "created": "2026-12-10T15:43:37+00:00",
+    "prev": "d5a23a747b5fe9526c962ae0f2b0206eb70cfb56bad0312e88283a7445b8de71",
+    "root": "da441c59fb9f921ed1b73830a23f0637f98bfcb1724db76158ebea596e97071e",
     "size": 5
   }
 }

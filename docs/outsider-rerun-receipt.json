@@ -1,7 +1,7 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-10T21:42:21Z",
+ "generated_at": "2026-12-10T21:54:39Z",
  "tree_sha256": "618ef3221f25be748ec1875691ca178b01baafa981bf48f2f958a20241b42728",
  "files_hashed": 3151,
  "content_sha256": "89230f8b771274bdb47506bf588c881e381a338bb3a5e752c233720c8a950c22",
@@ -91,7 +91,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -127,17 +127,17 @@
   {
    "step": "tests",
    "cmd": "-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q",
-   "rc": 0,
+   "rc": 1,
    "expect": "passed",
    "asserts": [
     "passed"
    ],
    "missing": [],
-   "ok": true,
-   "seconds": 7.4,
-   "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.57s"
+   "ok": false,
+   "seconds": 7.6,
+   "stdout_sha256": "0e045fa269ea7732fb7475e2a8034dbcdee73c76a541f7de91be584960eeeacb",
+   "tail": "1 failed, 44 passed in 6.85s"
   }
  ],
- "ok": true
+ "ok": false
 }

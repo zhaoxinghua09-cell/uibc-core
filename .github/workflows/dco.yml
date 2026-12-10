@@ -11,7 +11,13 @@ name: dco
 # What it does NOT establish: that the author is who the email claims (no key
 # signatures are checked). Do not describe a passing run as "authenticated".
 
+# A pull request is a proposal; the commit that lands is a different object.
+# Squash-merging rewrites both the commit and its message, so a sign-off that
+# was present on the proposal can be absent from what main receives. This
+# workflow therefore also runs on the push that lands.
 on:
+  push:
+    branches: ["main"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -37,11 +43,21 @@ jobs:
 
       - name: Check sign-off trailers
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # `||` falls back the same way trusted-verify.yml does: on the push
+          # event the pull_request payload is empty, and on the first push of a
+          # branch `before` is forty zeros -- neither is a base.
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [ -n "$BASE_SHA" ] && [ -n "$HEAD_SHA" ]; then
-            python tools/check_dco.py "$BASE_SHA..$HEAD_SHA"
+          zeroes="0000000000000000000000000000000000000000"
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$zeroes" ]; then
+            # No usable base, so judge the one commit the event landed on.
+            # Not `--all`: measured on this repository that reads 1066 unsigned
+            # commits from a history that will never be signed, so the gate
+            # would stay red forever and never name the commit that landed.
+            echo "no usable base on this event; judging the commit that landed"
+            python tools/check_dco.py --commit "$HEAD_SHA"
           else
-            python tools/check_dco.py --all
+            echo "judging $BASE_SHA..$HEAD_SHA"
+            python tools/check_dco.py "$BASE_SHA..$HEAD_SHA"
           fi

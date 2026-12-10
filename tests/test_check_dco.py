@@ -40,11 +40,14 @@ class TestDcoChecker(unittest.TestCase):
         out = git(self.tmp, *args)
         self.assertEqual(out.returncode, 0, out.stderr)
 
-    def run_tool(self):
+    def run_tool(self, *flags: str):
         return subprocess.run(
-            [sys.executable, str(TOOL), "--all"],
+            [sys.executable, str(TOOL), *(flags or ("--all",))],
             cwd=str(self.tmp), capture_output=True, text=True,
         )
+
+    def head(self) -> str:
+        return git(self.tmp, "rev-parse", "HEAD").stdout.strip()
 
     def test_unsigned_commit_is_refused(self):
         self.commit("no trailer here", sign=False)
@@ -78,6 +81,92 @@ class TestDcoChecker(unittest.TestCase):
         proc = self.run_tool()
         self.assertEqual(proc.returncode, 0, proc.stdout)
         self.assertIn("1 bot-exempt", proc.stdout)
+
+
+class TestCommitFlag(unittest.TestCase):
+    """`--commit SHA` judges that commit and nothing behind it.
+
+    This is the fallback the workflow uses when an event carries no usable base
+    (a first push whose `before` is forty zeros, or a manual dispatch). If it
+    walked the ancestry instead, one old unsigned commit would hold the gate red
+    forever and the failure would not name the commit that landed.
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="uibc-dco-commit-"))
+        git(self.tmp, "init", "-q")
+        git(self.tmp, "config", "user.name", "Test Author")
+        git(self.tmp, "config", "user.email", "author@example.org")
+
+    def commit(self, message: str, sign: bool) -> str:
+        args = ["commit", "-q", "--allow-empty", "-m", message]
+        if sign:
+            args.append("-s")
+        out = git(self.tmp, *args)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return git(self.tmp, "rev-parse", "HEAD").stdout.strip()
+
+    def run_tool(self, *flags: str):
+        return subprocess.run(
+            [sys.executable, str(TOOL), *flags],
+            cwd=str(self.tmp), capture_output=True, text=True,
+        )
+
+    def test_an_unsigned_commit_on_top_of_unsigned_history_still_passes(self):
+        """The point of --commit: the ancestors are not judged."""
+        self.commit("old and unsigned", sign=False)
+        sha = self.commit("new and signed", sign=True)
+        proc = self.run_tool("--commit", sha)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("1 commit(s) checked", proc.stdout)
+        self.assertIn("1 signed", proc.stdout)
+
+    def test_the_one_commit_it_judges_is_refused_when_unsigned(self):
+        sha = self.commit("landed without a trailer", sign=False)
+        proc = self.run_tool("--commit", sha)
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("1 commit(s) checked", proc.stdout)
+        self.assertIn(sha[:7], proc.stdout)
+
+    def test_all_would_have_failed_that_same_history(self):
+        """The negative control for the fallback: --all reads the ancestors.
+
+        Same two commits, two questions: the one that landed passes under
+        `--commit`, and the history under `--all` fails on the old one.
+        """
+        self.commit("old and unsigned", sign=False)
+        sha = self.commit("new and signed", sign=True)
+        self.assertEqual(self.run_tool("--commit", sha).returncode, 0)
+        proc = self.run_tool("--all")
+        self.assertEqual(proc.returncode, 1, proc.stdout)
+        self.assertIn("1 unsigned", proc.stdout)
+
+
+class TestTheWorkflowUsesThatFallback(unittest.TestCase):
+    """A disposition only counts where it lands: in the workflow file."""
+
+    WORKFLOW = ROOT / ".github" / "workflows" / "dco.yml"
+
+    def setUp(self):
+        # A source distribution ships no .github/workflows, so there is no file
+        # here to guard. Skipping is not the same as passing: the guard ran in
+        # the tree that has the file, which is where it is meant to run.
+        if not self.WORKFLOW.is_file():
+            self.skipTest("no .github/workflows in this tree (sdist), nothing to guard")
+
+    def test_zero_base_branch_names_one_commit(self):
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn('--commit "$HEAD_SHA"', text)
+        self.assertIn("judging the commit that landed", text)
+
+    def test_zero_base_branch_does_not_walk_the_history(self):
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        run_block = text.split("BASE_SHA:", 1)[1]
+        # The command, not the word: the comment is allowed to name --all to say
+        # why it is not used.
+        self.assertNotIn("check_dco.py --all", run_block)
+        # The reason, not just the fix: --all measured 1066 unsigned here.
+        self.assertIn("1066 unsigned", run_block)
 
 
 if __name__ == "__main__":

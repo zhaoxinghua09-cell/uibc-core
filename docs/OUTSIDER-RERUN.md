@@ -1,15 +1,15 @@
 # 外人重跑：换一个目录、换一套环境，还成不成立
 
-生成时间 2026-12-10T21:42:21Z，运行环境 Python 3.13.16 / Windows。
+生成时间 2026-12-10T21:54:39Z，运行环境 Python 3.13.16 / Windows。
 
 做法：把仓库整棵拷到临时目录（不含 `.git`、不含任何缓存），用只保留白名单变量的干净环境，在该目录下跑四个公开入口；每一步记录退出码与输出末行；整棵树的 sha256 一并记下。
 
 | 步骤 | 命令 | 必须出现的字样 | 退出码 | 结果 | 耗时 |
 |---|---|---|---|---|---|
-| gate | `tools/mutation_gate.py` | `0 failed` | 0 | PASS | 0.7s |
+| gate | `tools/mutation_gate.py` | `0 failed` | 0 | PASS | 0.6s |
 | parity | `tools/competitor_gate_parity.py` | `repositories pinned`；`re-scored` | 0 | PASS | 1.0s |
 | demo | `tools/demo_bid_binary.py` | `ALL OK` | 0 | PASS | 0.3s |
-| tests | `-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q` | `passed` | 0 | PASS | 7.4s |
+| tests | `-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q` | `passed` | 1 | FAIL | 7.6s |
 
 **为什么记的是字样而不只是退出码**：`rc=0` 只说明进程没崩。每一步还记下它必须印出的几处字样（例如 `0 failed`、`repositories pinned`、`passed`），重跑时任何一处没出现，这一步就判 FAIL——所以陌生人不必相信 "PASS" 这个词，他可以看这几处字样自己有没有看见。
 
@@ -20,7 +20,7 @@
 - `gate`：`5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2`
 - `parity`：`146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6`
 - `demo`：`96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309`
-- `tests`：`ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289`
+- `tests`：`0e045fa269ea7732fb7475e2a8034dbcdee73c76a541f7de91be584960eeeacb`
 自己按同一规则（去掉秒数、行尾空格、末尾空行）处理后与上面对比：对不上就说明输出真的变了。这同时管住了「脚本只要印出字样就算过」这条路——字样是被测代码印的，而印出的整段字节记在收据里，改动测试逻辑就会改掉这段字节。
 
 **收据还带一枚时间戳**：`docs/outsider-rerun-receipt.json.ots`（OpenTimestamps，同一份字节同时提交给三个日历）。它证明的是「这些字节在提交那一刻就已经是这些字节」——不是我们事后补的。核验：`python tools/anchor_ots.py --verify docs/outsider-rerun-receipt.json`。`--verify` 只会印这几个词：`pending_calendar`（日历收下了，区块还没把它记下来）、`bitcoin_attested`（证明里有区块头证实）、`still_pending_calendar`（升级还没拿到）。它**不**替你核对区块头，所以 `bitcoin_attested` 之后还要拿证明里算出的 merkle root 去和区块浏览器上该高度的 merkle root 逐字节比一次，比中了才叫锚定。本页刻意不写死区块号：每次重封都会换一枚新证明，写死的号会跟着过期；以 `--verify` 当下印出的状态为准。

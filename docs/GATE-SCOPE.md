@@ -145,3 +145,18 @@ exit=0
 历史里 `--all` 仍是 `1098 checked, 14 signed, 1072 unsigned, 12 bot-exempt, 0 platform-exempt`——`0 platform-exempt` 就是「这个豁免永远走不到审计历史的路径上」的读数。
 
 还没解决的：`--allow-platform` 信任的是 committer 字段，而 Git 允许任何人设置它；它现在是安全的，只因为唯一能往 main 直接推的人是平台自己。若哪天开了直接推送的口子，这条豁免要跟着收。
+
+### 问 GitHub 的那个工具，被这次改动落下了
+
+`tools/check_branch_policy.py` 是「去问 GitHub main 到底怎么护着」的工具。它里面写死了一张单子：required contexts 四个。`#864` 之后真实是六个。
+
+```
+PROMISED_CONTEXTS  四个（2026-12-08 的读数）
+实际 required      六个（#864 加了 sign-off 和 lint）
+```
+
+于是它会对一个**已经丢掉 sign-off 和 lint 的分支**回答 `VERDICT: AS EXPECTED`。一个把昨天的策略钉死、并称今天的读数不对的判器，比没有判器更坏：它报的是一个没人问过的读数，还叫它一致。
+
+同一处还有第二个漏判：`enforce_admins` 它根本不看。`#861` 就是这么合的——`sign-off` 判红，合了，因为合并用的账号是管理员。**规则对唯一能按按钮的人无效时，它描述的是意图，不是行为。**
+
+改法两张单子一起补齐：contexts 六条（各自带上它守的那句话），`enforce_admins` 必须为 `enabled`。测试钉住两侧：老的「四个」读数必须被拒（正好两条，点名 `sign-off` 与 `lint`），管理员豁免必须被点名。

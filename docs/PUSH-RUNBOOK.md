@@ -153,7 +153,10 @@ about itself), `liable_to_change` for verdict, credential, gates and the remote 
 facts that are allowed to differ tomorrow. Only a difference in the branch or an
 inconsistency is a refusal; a state that moved is not a lie.
 
-The run on this round's own file, with `ahead` at 20 in the file and 24 in the tree:
+The run below is on this round's own file, from an earlier pass of the round. The two
+counters in it are what they were at that moment - `ahead` read 20 in the file and 24 in
+the tree, then 27 after the next reseal. Quoting them as "now" would repeat the mistake
+this file was written to end:
 
 ```
 schema       uibc-push-readiness/1 -> uibc-push-readiness/1   [same]

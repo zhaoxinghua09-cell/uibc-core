@@ -1298,6 +1298,8 @@ docs/PEER-SURVEY.md
 docs/PEERS.json
 docs/PERF-LOG.md
 docs/PERFORMANCE.md
+docs/PILOTS.md
+docs/PILOTS.zh-CN.md
 docs/PRIVACY.md
 docs/PRIVACY.zh-CN.md
 docs/PROJECT-CONTROL.md
@@ -2039,7 +2041,10 @@ governance/fairness-report.json
 governance/five-minute.json
 governance/layers.json
 governance/moats.json
+governance/operations.json
 governance/perf-baseline.json
+governance/pilot-report.json
+governance/pilots.json
 governance/privacy-probes.json
 governance/protocol-versions.json
 governance/published-identities.json
@@ -2051,6 +2056,7 @@ governance/tasks.json
 governance/test-assets.json
 governance/transparency-log.json
 governance/transparency-report.json
+governance/trials.json
 governance/verifier-network-report.json
 governance/verifier-network.json
 governance/verifier-probe.json
@@ -2420,6 +2426,7 @@ tests/test_parity_recompute.py
 tests/test_parity_sensitivity.py
 tests/test_parity_table.py
 tests/test_perf_bench.py
+tests/test_pilot.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_platform_suite_readings.py
@@ -2891,6 +2898,7 @@ tools/parity_sensitivity.py
 tools/passport_matrix.py
 tools/pccp_case.py
 tools/perf_bench.py
+tools/pilot_gate.py
 tools/pin_release.py
 tools/pre_push_gate.py
 tools/preflight_release.py
@@ -3012,6 +3020,7 @@ uibc-bench-run-20261124/summary.json
 uibc_core/__init__.py
 uibc_core/absence.py
 uibc_core/acps_identity_code.py
+uibc_core/adoption.py
 uibc_core/aee.py
 uibc_core/agent_card_receipt.py
 uibc_core/agent_identity_code.py
@@ -3100,6 +3109,7 @@ uibc_core/packet_chain.py
 uibc_core/parity_recompute.py
 uibc_core/parity_table.py
 uibc_core/phantom.py
+uibc_core/pilot.py
 uibc_core/policy.py
 uibc_core/privacy.py
 uibc_core/readout.py

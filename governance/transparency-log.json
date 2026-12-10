@@ -1,0 +1,105 @@
+{
+  "algorithm": "rfc6962-sha256",
+  "entries": [
+    {
+      "added": "2026-12-10",
+      "id": "verifier-probe",
+      "path": "governance/verifier-probe.json",
+      "sha256": "381b77f371ca4b7de1ccfb06edc7b33be5e6ceb381eeb7af41addaaadedffd07"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "verifier-network",
+      "path": "governance/verifier-network-report.json",
+      "sha256": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "competitor-parity",
+      "path": "docs/competitor-parity.json",
+      "sha256": "1c8ae0f5d16b178ef447d08c223b6191a89169dc7f3f26da6c69a444491768c9"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "refs-report",
+      "path": "docs/refs-report.json",
+      "sha256": "3a666e482643c0ff6d199211e942438423d81f66a38e33f7b3df55e7ecf61ea3"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "sbom",
+      "path": "sbom.spdx.json",
+      "sha256": "ce2a990ee2e2019dc11489f8cf3176b65965bec912af90d060e2ce5c7fd74342"
+    }
+  ],
+  "history": [
+    {
+      "algorithm": "rfc6962-sha256",
+      "created": "2026-12-10T16:38:58+00:00",
+      "prev": "",
+      "root": "f92f106c3624374a37c132efdba5e9218ceec81cb12b2c45cef5be12200fd621",
+      "size": 5
+    }
+  ],
+  "maintainers": [
+    "audit-20261208"
+  ],
+  "proofs": {
+    "competitor-parity": [
+      "aca2405a3263e4f83528bf8e44afacfec686b42ff86d73723f4eb968e8210088",
+      "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "refs-report": [
+      "9eb2342416d0bee7e82403accf58e2397cd5e1be0424881833686f4efd711775",
+      "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "sbom": [
+      "5d05141d6ea16c33aab47a199689117db3f2cc9bf85e9d2b582dfa86606f56e2"
+    ],
+    "verifier-network": [
+      "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
+      "08a8791fd76e2ab58857b4e9c2810c24e78437930cf6776811e6dbee5ef0fa39",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "verifier-probe": [
+      "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
+      "08a8791fd76e2ab58857b4e9c2810c24e78437930cf6776811e6dbee5ef0fa39",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ]
+  },
+  "rewrites": [
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T16:21:20+00:00",
+        "prev": "e6ee503355e7e71ba695fd1d9cad88fd59eb6a9316ca119b2efe17dcf4aac5b6",
+        "root": "decdb295e4969100b569a99aff7b0b56bcdbe4ce8ec1d64eeafc8b62d505cf9d",
+        "size": 5
+      },
+      "dropped_heads": 7,
+      "why": "the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T16:21:48+00:00",
+        "prev": "",
+        "root": "decdb295e4969100b569a99aff7b0b56bcdbe4ce8ec1d64eeafc8b62d505cf9d",
+        "size": 5
+      },
+      "dropped_heads": 1,
+      "why": "parity and refs evidence re-rendered after the merge with main"
+    }
+  ],
+  "sth": {
+    "algorithm": "rfc6962-sha256",
+    "created": "2026-12-10T16:38:58+00:00",
+    "prev": "",
+    "root": "f92f106c3624374a37c132efdba5e9218ceec81cb12b2c45cef5be12200fd621",
+    "size": 5
+  }
+}

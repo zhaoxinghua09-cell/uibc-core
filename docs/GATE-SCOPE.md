@@ -41,7 +41,9 @@ SCOPE OK: every workflow that does not see the landing says why (2 keep, reasons
 
 ## 它不做什么
 
-它不问这个工作流**判得对不对**，也不问它是不是必需检查。它只问：main 变成的那棵树，有没有东西自动去判。`lint` 与 `dco` 至今不在四个必需 contexts 里，红了拦不住合并——那是分支保护设置的事，不是这个工具的事。
+它不问这个工作流**判得对不对**。它只问：main 变成的那棵树，有没有东西自动去判。
+
+至于「跑起来了」和「拦得住」的差别，是分支保护的事，不是这个工具的事——见下一节，那里记着 2026-12-11 之前它确实拦不住。
 
 ## 没有 base 的时候判哪一笔
 
@@ -64,3 +66,47 @@ exit 0
 ```
 
 `--all` 保留为审计历史的用法，不再是门的回退。三条断言把它钉在测试里：`--commit` 只数一条、未签名的那一条仍然红、`--all` 在同样的历史下会红——并且 `dco.yml` 的零 base 分支里不许出现 `check_dco.py --all`。理由（1066）写在 YAML 的注释里，因为理由过期与没有理由是同一件事。
+
+
+## 跑起来了，不等于拦得住
+
+2026-12-11 之前，`sign-off` 已经在 main 的落地提交上跑，但 `dco` 与 `lint` 不在必需 contexts 里，所以它红了也只是红：**判器看得见落地，却没有否决权**。这一节记的是把它变成门的实测过程，包括一次失败。
+
+分支保护读数（`GET /branches/main/protection`）：
+
+```
+strict=True
+contexts: test (3.13) | second-implementation | container-check | sdist-self-check
+enforce_admins=False
+```
+
+第一次 PUT，只在 contexts 里加上 `sign-off` 与 `lint`，`enforce_admins` 保持 False。随后做负控：造一笔没有 `Signed-off-by` trailer 的提交，开 PR **#861**。
+
+```
+sign-off: failure
+merge:    MERGED=True
+```
+
+红了却合进去了。原因是这个 token 是管理员，而 `enforce_admins=False` 意味着管理员绕过所有必需检查——**规则写在纸上，唯一能按按钮的人不受它约束**。那笔提交只带了一个 fixture 文件 `docs/_NEGCTL-UNSIGNED.md`，随即用 PR **#862** 回滚（`main` = `736771d9`），回滚提交本身带签名。
+
+于是把 `enforce_admins` 改成 `true`，再读数：
+
+```
+enforce_admins=True
+contexts: test (3.13) | second-implementation | container-check | sdist-self-check | sign-off | lint
+```
+
+负控二：再一笔无 trailer 的提交，PR **#863**。
+
+```
+sign-off: failure
+merge:    HTTP 405 {"message":"5 of 6 required status checks have not succeeded: 1 failing."}
+```
+
+这一次合不进去。PR 关闭、分支删除，fixture 没有落地。
+
+结论三条：
+
+- 必需 contexts 里现在有六个，其中 `sign-off` 是判「落地那一笔」的，`lint` 是判整棵树的；
+- `enforce_admins=true` 才让规则对能按按钮的人生效，代价是红了真的合不进去——包括自己；
+- 负控一那次误合是实测证据，不是传闻：它证明「加进 contexts」单独不够，绕过路径必须一起关掉。回滚没有抹掉这条记录，`main` 的历史里两个提交都在。

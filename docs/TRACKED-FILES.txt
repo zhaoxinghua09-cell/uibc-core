@@ -2836,6 +2836,8 @@ tests/fixtures/jobs/jobs-48410666734.json.gz
 tests/fixtures/jobs/jobs-48410666734.provenance.json
 tests/fixtures/jobs/jobs-48428415614.json.gz
 tests/fixtures/jobs/jobs-48428415614.provenance.json
+tests/fixtures/jobs/jobs-48433390460.json.gz
+tests/fixtures/jobs/jobs-48433390460.provenance.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem

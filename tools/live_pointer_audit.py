@@ -211,7 +211,6 @@ def main(argv=None):
     live_hits = [h for h in hits if h["class"].startswith("live")]
     undecided = [h for h in live_hits if h["decision"] == "undecided"]
     keeps = LAST.get("keeps") or []
-    used = {(h["file"], h["why"]) for h in live_hits if h.get("why")}
     # A distribution does not ship every file, so a keep for a file that is not
     # here is out of scope, not stale. Stale means: the file is here, the reason
     # is not on the line any more -- somebody edited the line and did not re-decide.

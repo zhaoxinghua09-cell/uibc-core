@@ -803,42 +803,138 @@ def test_the_window_is_wider_than_every_wait_the_payloads_show():
         "wait this pipeline already survived" % (widest[0], doc["window_seconds"]))
 
 
+# Round 80 gave each claimed colour a source. Round 81 found the date was the wrong
+# date: `read_on: 2026-12-10` had been stamped on all fifteen rows by the edit that wrote
+# them, so it recorded the day I typed, not the day anybody looked at a run page.
+# `claimed_on` is the day the claim entered this repository; `observed_on` is the day
+# somebody saw the page. Nobody wrote that day down, so it is null, and the reason for
+# the null travels with the row instead of living in a comment somebody can drop.
+CLAIM_OBSERVED_WHY = (
+    "the day the page was read was never written down; what was kept is the sentence, "
+    "not the moment")
+
 CLAIMED_COLOURS = {
-    # run -> what the tests beside this fixture assume, and where that came from.
-    # Round 80: "readout" means a human read a green/red run page and wrote it down in a
-    # round brief. That is not a machine reading, and it cannot be re-checked from the
-    # repository alone - so each entry says so, instead of the tests asserting a bare
-    # word and hoping nobody asks.
-    "48198944036": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48209932105": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48214753000": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48257346067": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48287317427": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48308871572": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48315608145": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48323664941": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48333622025": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48380013324": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48410666734": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48428415614": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48433390460": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48435412528": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
-    "48442137080": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
-              "rereadable_offline": False},
+
+    "48198944036": {
+        "colour": "failure",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48209932105": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48214753000": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48257346067": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48287317427": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48308871572": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48315608145": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48323664941": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48333622025": {
+        "colour": "failure",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48380013324": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48410666734": {
+        "colour": "failure",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48428415614": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48433390460": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48435412528": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
+    "48442137080": {
+        "colour": "success",
+        "source": "readout",
+        "claimed_on": "2026-12-10",
+        "observed_on": None,
+        "observed_on_why": CLAIM_OBSERVED_WHY,
+        "rereadable_offline": False,
+    },
 }
 
 
@@ -896,25 +992,42 @@ def test_at_least_two_fixtures_rule_out_the_green_claim():
 CLAIM_SOURCES = ("run_page", "readout", "api")
 
 
-def test_every_claimed_colour_says_where_it_came_from():
-    """Round 79 made the fixture admit the colour is not in the payload. Round 80 asks the
-    next question out: where did the colour come from, and can anyone re-check it?
+def test_every_claim_names_its_source_and_which_date_is_which():
+    """Round 79 made the fixture admit the colour is not in the payload; round 80 made the
+    claim name its source; round 81 is the date.
 
-    A claim whose source is a page somebody looked at once is a record of a glance, not of
-    a reading. The table is not allowed to hide that behind a bare word any more: each row
-    names a source and says whether the repository alone can re-derive it.
+    Fifteen rows had `read_on: 2026-12-10`, which is the day the table was written, not the
+    day anybody looked at a run page - a field that answers a question nobody asked and
+    leaves the one that matters empty. Now `claimed_on` is when the claim entered the
+    repository, `observed_on` is when somebody saw the page, and the second one is null
+    with its reason attached.
     """
     import datetime
 
     for run, claim in CLAIMED_COLOURS.items():
-        assert sorted(claim) == sorted(["colour", "source", "read_on", "rereadable_offline"]), run
+        assert sorted(claim) == sorted([
+            "colour", "source", "claimed_on", "observed_on", "observed_on_why",
+            "rereadable_offline"]), run
         assert claim["colour"] in ("success", "failure", "cancelled"), run
         assert claim["source"] in CLAIM_SOURCES, (run, claim["source"])
-        datetime.date.fromisoformat(claim["read_on"])  # a real day, not "recently"
+        datetime.date.fromisoformat(claim["claimed_on"])
         if claim["source"] != "api":
             assert claim["rereadable_offline"] is False, (
                 "%s says it can be re-read offline, but its source is `%s`; only a stored "
                 "machine answer can be re-read" % (run, claim["source"]))
+        if claim["observed_on"] is None:
+            assert claim["observed_on_why"].strip(), (
+                "%s has no observation date and no reason - a null has to say why it is "
+                "null" % run)
+            assert "never written down" in claim["observed_on_why"], (
+                "%s: if the reason changed, change it in one place (%s)"
+                % (run, claim["observed_on_why"]))
+        else:
+            datetime.date.fromisoformat(claim["observed_on"])
+            assert claim["source"] == "api", (
+                "%s can date the observation but its source is `%s` - only a machine read "
+                "carries the moment it read" % (run, claim["source"]))
+            assert not claim["observed_on_why"], run
 
 
 def test_no_colour_here_is_recheckable_offline_yet_and_the_gap_is_counted():

@@ -65,6 +65,8 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 - `api.github.com/repos/UIBC/uibc-core/actions/runs` 从这台 VM 匿名读回 **403, `API rate limit exceeded for 101.47.175.200`**（共享出口 IP，配额早被用光）。没有 token 读不到。
 - 退一步去抓 run 网页（`/actions/runs/<id>`，HTTP 200、约 210 KB），页面里**没有结构化的 `conclusion` 字段**——它是客户端渲染的，静态 HTML 里那句 `Success` 是界面文案，不是数据。拿它当机器读数就是在拿按钮文字冒充答案。
 
+**日期也错过一次。** 第 80 轮给每行加的那把日期叫 `read_on`，十五行一律写 `2026-12-10`——那是**我写这张表的那天**，不是谁看过网页的那天。一个字段回答没人问的问题，而真正的问题（什么时候看见的）留空。第 81 轮拆成两个键：`claimed_on` 是这条声称进入仓库日，`observed_on` 是有人看见网页日。后者十五行全是 `null`，理由随行携带（`observed_on_why`），因为当年只留下了那句话，没留下那个时刻。测试里写死：`observed_on` 为空就必须有理由，非空则必须 `source: api` 且不许再带理由。
+
 所以这一栏的现状要这样读：颜色是有人在网页上看过、要信人的眼睛；作业表能约束它（`possible_run_colours`），约束不等于确认。
 
 ## 这一页不管什么

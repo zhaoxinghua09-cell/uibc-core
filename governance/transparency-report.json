@@ -9,11 +9,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-10 (a sixth leaf: the pilot report, so the zero-adoption reading is on the tree too); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity counts moved after the pilot module and its tests); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (refs report re-checked at the merged main so it covers the snapshot); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (merged main, whose gates changed the tree the log digests); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (refs re-checked after the merge, so the report covers the snapshot again); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 7,
-  "root": "2f9257a424a2dda5428b4b39eb7e819cd924cb53479db4ab24cec0db7756b4fb",
-  "sth": "d7eae4249ea20133d1ba5ce851cdd92ea73206c32f8f645e6d15a623ff50a988",
+  "resets": 9,
+  "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+  "sth": "b975bf111c410021e7eccb8a91c8575c4ef4ff3851636cbbd0da837d5c67c66d",
   "witness_established": false,
   "witnesses": 0
 }

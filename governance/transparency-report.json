@@ -1,0 +1,11 @@
+{
+  "append_only": true,
+  "entries": 5,
+  "gaps": [
+    "WITNESS_NONE: no second party has recorded a tree head"
+  ],
+  "root": "d936c20509c0b6f1cec605fb473dc6fd7559fc8c59578303c794ae95aac0c4c4",
+  "sth": "40824642b809bb22dcb20612a74acfb20a613806bdcc831b64599f00ddab8e53",
+  "witness_established": false,
+  "witnesses": 0
+}

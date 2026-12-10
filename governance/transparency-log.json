@@ -1,0 +1,79 @@
+{
+  "algorithm": "rfc6962-sha256",
+  "entries": [
+    {
+      "added": "2026-12-10",
+      "id": "verifier-probe",
+      "path": "governance/verifier-probe.json",
+      "sha256": "381b77f371ca4b7de1ccfb06edc7b33be5e6ceb381eeb7af41addaaadedffd07"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "verifier-network",
+      "path": "governance/verifier-network-report.json",
+      "sha256": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "competitor-parity",
+      "path": "docs/competitor-parity.json",
+      "sha256": "3d2ec09ef5fbb9b6ca47830f66bc6bd001211834197d3738e7999b7f23b4ebec"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "refs-report",
+      "path": "docs/refs-report.json",
+      "sha256": "04c3020aa409286a5d15fe83abbdfec0295d0452014c5b693c92bc30907f8c46"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "sbom",
+      "path": "sbom.spdx.json",
+      "sha256": "ce2a990ee2e2019dc11489f8cf3176b65965bec912af90d060e2ce5c7fd74342"
+    }
+  ],
+  "history": [
+    {
+      "algorithm": "rfc6962-sha256",
+      "created": "2026-12-10T14:45:21+00:00",
+      "prev": "",
+      "root": "d936c20509c0b6f1cec605fb473dc6fd7559fc8c59578303c794ae95aac0c4c4",
+      "size": 5
+    }
+  ],
+  "maintainers": [
+    "audit-20261208"
+  ],
+  "proofs": {
+    "competitor-parity": [
+      "0b55398d9a823c724661b92b2b24ac75c41fbb568f72bf99f1e4fb5ef143494b",
+      "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "refs-report": [
+      "82bb70b082eef93bef2e72b24ec439ca4b3de26eba064e3b0575d0a38650cce4",
+      "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "sbom": [
+      "b5a841e6c8b80d9a0a76508b335d7aab9c76bbbcbda9e130a5209c13f2177f3e"
+    ],
+    "verifier-network": [
+      "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
+      "9de060d136095e4cd0c4f72bb77184025b51e74990c8e281cd6e93c675810598",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ],
+    "verifier-probe": [
+      "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
+      "9de060d136095e4cd0c4f72bb77184025b51e74990c8e281cd6e93c675810598",
+      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+    ]
+  },
+  "sth": {
+    "algorithm": "rfc6962-sha256",
+    "created": "2026-12-10T14:45:21+00:00",
+    "prev": "",
+    "root": "d936c20509c0b6f1cec605fb473dc6fd7559fc8c59578303c794ae95aac0c4c4",
+    "size": 5
+  }
+}

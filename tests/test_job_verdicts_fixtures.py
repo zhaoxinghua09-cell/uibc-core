@@ -804,22 +804,41 @@ def test_the_window_is_wider_than_every_wait_the_payloads_show():
 
 
 CLAIMED_COLOURS = {
-    # run -> the colour the tests beside this fixture assume, and where it came from
-    "48198944036": "failure",
-    "48209932105": "success",
-    "48214753000": "success",
-    "48257346067": "success",
-    "48287317427": "success",
-    "48308871572": "success",
-    "48315608145": "success",
-    "48323664941": "success",
-    "48333622025": "failure",
-    "48380013324": "success",
-    "48410666734": "failure",
-    "48428415614": "success",
-    "48433390460": "success",
-    "48435412528": "success",
-    "48442137080": "success",
+    # run -> what the tests beside this fixture assume, and where that came from.
+    # Round 80: "readout" means a human read a green/red run page and wrote it down in a
+    # round brief. That is not a machine reading, and it cannot be re-checked from the
+    # repository alone - so each entry says so, instead of the tests asserting a bare
+    # word and hoping nobody asks.
+    "48198944036": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48209932105": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48214753000": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48257346067": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48287317427": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48308871572": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48315608145": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48323664941": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48333622025": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48380013324": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48410666734": {"colour": "failure", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48428415614": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48433390460": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48435412528": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
+    "48442137080": {"colour": "success", "source": "readout", "read_on": "2026-12-10",
+              "rereadable_offline": False},
 }
 
 
@@ -839,7 +858,8 @@ def test_the_colour_we_claim_for_each_fixture_is_one_its_jobs_make_possible():
     """
     assert set(CLAIMED_COLOURS) == set(runs()), (
         "a fixture has no claimed colour, or a claim names no fixture")
-    for run, colour in CLAIMED_COLOURS.items():
+    for run, claim in CLAIMED_COLOURS.items():
+        colour = claim["colour"]
         prov = _provenance(run)
         assert prov.get("sidecar") == 5, run
         assert prov["run_conclusion"] is None, (
@@ -858,8 +878,9 @@ def test_the_colour_we_claim_for_each_fixture_is_one_its_jobs_make_possible():
 def test_at_least_two_fixtures_rule_out_the_green_claim():
     """If every payload made every colour possible, the bound above would be decoration.
 
-    Two of them do not: 48198944036 has six red jobs, and 48410666734 is the run whose red
-    came entirely from a leg that never got a machine. So "success" is not a colour these
+    Three of them do not: 48198944036 has red jobs, 48333622025 and 48410666734 are the
+    runs whose red came from legs that never got a machine. (The first draft of this
+    docstring said "two" from memory; the assertion below is what corrected it.) So "success" is not a colour these
     fixtures can be read with, and the shape of the set is visible in the constraint rather
     than in a doc sentence.
     """
@@ -870,3 +891,42 @@ def test_at_least_two_fixtures_rule_out_the_green_claim():
         if not job_verdicts.possible_run_colours(doc["counts"])["success"]:
             ruled_out.append(run)
     assert ruled_out == ["48198944036", "48333622025", "48410666734"], ruled_out
+
+
+CLAIM_SOURCES = ("run_page", "readout", "api")
+
+
+def test_every_claimed_colour_says_where_it_came_from():
+    """Round 79 made the fixture admit the colour is not in the payload. Round 80 asks the
+    next question out: where did the colour come from, and can anyone re-check it?
+
+    A claim whose source is a page somebody looked at once is a record of a glance, not of
+    a reading. The table is not allowed to hide that behind a bare word any more: each row
+    names a source and says whether the repository alone can re-derive it.
+    """
+    import datetime
+
+    for run, claim in CLAIMED_COLOURS.items():
+        assert sorted(claim) == sorted(["colour", "source", "read_on", "rereadable_offline"]), run
+        assert claim["colour"] in ("success", "failure", "cancelled"), run
+        assert claim["source"] in CLAIM_SOURCES, (run, claim["source"])
+        datetime.date.fromisoformat(claim["read_on"])  # a real day, not "recently"
+        if claim["source"] != "api":
+            assert claim["rereadable_offline"] is False, (
+                "%s says it can be re-read offline, but its source is `%s`; only a stored "
+                "machine answer can be re-read" % (run, claim["source"]))
+
+
+def test_no_colour_here_is_recheckable_offline_yet_and_the_gap_is_counted():
+    """Fifteen claims, and none of them can be re-checked from this repository: the colour
+    lives on a page, the bytes on disk stop at the jobs table.
+
+    Written as a count rather than a sentence, so that closing the gap is a code change
+    with an artefact attached - a flipped boolean would not do.
+    """
+    offline = [r for r, c in CLAIMED_COLOURS.items() if c["rereadable_offline"]]
+    assert offline == [], (
+        "%d claim(s) became re-readable: store the machine answer beside the payload and "
+        "give the row an `artifact` path that exists (%s)" % (len(offline), ", ".join(offline)))
+    assert len(CLAIMED_COLOURS) == 15, (
+        "the count in this docstring is part of the claim - update both together")

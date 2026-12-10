@@ -346,7 +346,7 @@ def test_the_fixture_still_describes_the_workflow_it_was_taken_from(run):
     a person makes; neither is one a test may make for them.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 4, "this sidecar predates the job-definition list"
+    assert prov.get("sidecar") == 5, "this sidecar predates the run-colour field"
     assert prov["instances"] == len(json.loads(_payload(run))["jobs"]) == 24
     now = _workflow_jobs()
     assert sorted(prov["job_definitions"]) == now, (
@@ -590,7 +590,7 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
     be checked this way; the sidecar lists it under `steps_unsampled` instead of pretending.
     """
     prov = _provenance(run)
-    assert prov.get("sidecar") == 4, "this sidecar predates the step list"
+    assert prov.get("sidecar") == 5, "this sidecar predates the run-colour field"
     now = _workflow_steps()
     for job, (named, uses) in sorted(now.items()):
         if job in prov["steps_unsampled"]:
@@ -801,3 +801,72 @@ def test_the_window_is_wider_than_every_wait_the_payloads_show():
     assert widest[0] < doc["window_seconds"], (
         "a leg waited %s s and then ran successfully - the window (%s s) is narrower than a "
         "wait this pipeline already survived" % (widest[0], doc["window_seconds"]))
+
+
+CLAIMED_COLOURS = {
+    # run -> the colour the tests beside this fixture assume, and where it came from
+    "48198944036": "failure",
+    "48209932105": "success",
+    "48214753000": "success",
+    "48257346067": "success",
+    "48287317427": "success",
+    "48308871572": "success",
+    "48315608145": "success",
+    "48323664941": "success",
+    "48333622025": "failure",
+    "48380013324": "success",
+    "48410666734": "failure",
+    "48428415614": "success",
+    "48433390460": "success",
+    "48435412528": "success",
+    "48442137080": "success",
+}
+
+
+def test_the_colour_we_claim_for_each_fixture_is_one_its_jobs_make_possible():
+    """Round 79's question was embarrassing and simple: the fixture holds the jobs answer,
+    which does not carry the run's colour - so who decided the colour?
+
+    The answer was "the test, from a note in a readout". Every agreement this project
+    prints is therefore jobs-vs-a-colour-written-beside-them, and nothing checked that the
+    colour was even possible for that tree. `possible_run_colours` is as far as the bytes
+    reach: a red job rules out `success`, a leg with no machine rules it out too, and a run
+    of nothing but green jobs rules out `failure`.
+
+    This is a bound, not a confirmation. The test says so out loud because the difference
+    between "possible" and "confirmed" is the whole reason the sidecar now carries
+    `run_conclusion: null`.
+    """
+    assert set(CLAIMED_COLOURS) == set(runs()), (
+        "a fixture has no claimed colour, or a claim names no fixture")
+    for run, colour in CLAIMED_COLOURS.items():
+        prov = _provenance(run)
+        assert prov.get("sidecar") == 5, run
+        assert prov["run_conclusion"] is None, (
+            "%s now carries a run conclusion - then the doc and this bound must be updated, "
+            "not silently left" % run)
+        assert "does not carry" in prov["run_conclusion_why"] or "not the run's" in prov[
+            "run_conclusion_why"], prov["run_conclusion_why"]
+        doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(json.loads(_payload(run))),
+                                                       ["verdict"]), DECLARED)
+        possible = job_verdicts.possible_run_colours(doc["counts"])
+        assert possible[colour] is True, (
+            "%s: the tests claim `%s` but its jobs make that impossible (%s)"
+            % (run, colour, possible["based_on"]))
+
+
+def test_at_least_two_fixtures_rule_out_the_green_claim():
+    """If every payload made every colour possible, the bound above would be decoration.
+
+    Two of them do not: 48198944036 has six red jobs, and 48410666734 is the run whose red
+    came entirely from a leg that never got a machine. So "success" is not a colour these
+    fixtures can be read with, and the shape of the set is visible in the constraint rather
+    than in a doc sentence.
+    """
+    ruled_out = []
+    for run in runs():
+        doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(json.loads(_payload(run))),
+                                                       ["verdict"]), DECLARED)
+        if not job_verdicts.possible_run_colours(doc["counts"])["success"]:
+            ruled_out.append(run)
+    assert ruled_out == ["48198944036", "48333622025", "48410666734"], ruled_out

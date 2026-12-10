@@ -230,6 +230,36 @@ def run_reading(conclusion, counts: dict) -> dict:
                         "that never ran" % (conclusion, not_judged))}
 
 
+def possible_run_colours(counts: dict) -> dict:
+    """Which run conclusions the jobs themselves make possible - round 79.
+
+    The payload in a fixture is `/runs/<id>/jobs`, which carries jobs and not the run's
+    own colour. So every `agreement` this project prints is "the jobs" against "a
+    conclusion somebody wrote beside them", and until round 79 the fixtures left that
+    half of the comparison unexamined: the tests passed `run_reading("success", ...)`
+    because the round that took the payload had seen a green run page.
+
+    This function turns the payload into a *constraint* on the colour, which is as far
+    as the bytes can reach:
+
+      a run with a red job cannot be `success`   (the platform colours it red)
+      a run with a leg that never got a machine cannot be `success`
+      a run where every job is green or a declared skip cannot be `failure`
+
+    So a fixture can be checked for "the conclusion we claim is at least possible",
+    which catches the case that matters - a claim invented for a tree where it could
+    not have happened - without pretending the payload confirms it.
+    """
+    red = counts.get("red", 0) + counts.get("unjustified-skip", 0)
+    not_judged = counts.get("not-judged", 0)
+    return {
+        "success": red == 0 and not_judged == 0,
+        "failure": red > 0 or not_judged > 0,
+        "cancelled": not_judged > 0,
+        "based_on": {"red": red, "not_judged": not_judged},
+    }
+
+
 def render(doc: dict) -> str:  # noqa: C901 - one linear walk over the counts
     head = "JOB-VERDICTS: %d job(s) - %s" % (
         doc["jobs"], ", ".join("%s %d" % (k, v) for k, v in sorted(doc["counts"].items())))

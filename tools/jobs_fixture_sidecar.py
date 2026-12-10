@@ -364,7 +364,15 @@ def derive(run_dir, run):
         "steps": {},
         "steps_unsampled": [],
         "steps_never_ran": [],
-        "sidecar": 4,
+        "sidecar": 5,
+        # The jobs answer does not carry the run's own colour. Every `agreement` this
+        # project prints is therefore "the jobs" vs "a conclusion written beside them",
+        # and round 79 makes the absence a field instead of a habit: `null` plus the
+        # reason. A future round that records the colour has one key to fill in and one
+        # doc paragraph to rewrite; nobody has to notice it was missing.
+        "run_conclusion": None,
+        "run_conclusion_why": ("the /runs/<id>/jobs answer carries jobs, not the run's "
+                               "conclusion; the colour is recorded in readouts, not here"),
     }
     by_def = {}
     for j in doc["jobs"]:

@@ -24,8 +24,10 @@
     "windows-probes"
   ],
   "run": "48333622025",
+  "run_conclusion": null,
+  "run_conclusion_why": "the /runs/<id>/jobs answer carries jobs, not the run's conclusion; the colour is recorded in readouts, not here",
   "sha256": "5c6439fd0d49ec5b3fca18c1d87dcaadda1afd22685c171f4488a99ce889327d",
-  "sidecar": 4,
+  "sidecar": 5,
   "steps": {
     "crosswalk-gate": [
       "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",

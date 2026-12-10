@@ -63,7 +63,15 @@ def load(path, default):
         return json.load(f)
 
 
-def build():
+def build(rewrite_reason=None):
+    """Extend the log. A rebuild that would break the chain has to say so.
+
+    Rebuilding after the evidence changed produces a different set of leaves, so
+    the previous head is no longer a prefix -- which is exactly what a rewrite
+    looks like from the outside. Rather than quietly replacing the history, the
+    old head is moved into `rewrites` with the reason, and `check` reports it:
+    append-only is a property of the file, and a reset says so in the file.
+    """
     old = load(LOG, {})
     history = list(old.get("history") or [])
     prev = T.sth_id(old["sth"]) if old.get("sth") else None
@@ -75,12 +83,25 @@ def build():
             continue
         entries.append({"id": ident, "path": rel, "sha256": sha256_file(full), "added": today()})
     leaves = [bytes.fromhex(e["sha256"]) for e in entries]
+    rewrites = list(old.get("rewrites") or [])
+    if history and not T.verify_append_only(leaves, history[-1]) and not rewrite_reason:
+        print("REFUSING TO BUILD: the new leaves do not extend the last recorded head "
+              "(%s, size %d). That is a rewrite, not an append. Pass "
+              "--build --rewrite \"<why>\" to record it."
+              % (str(history[-1].get("root"))[:12], history[-1].get("size", 0)))
+        return 1
+    if rewrite_reason and history:
+        rewrites.append({"dropped_head": history[-1], "dropped_heads": len(history),
+                         "at": today(), "why": rewrite_reason})
+        history = []
+        prev = None
+        print("REWRITE RECORDED:", rewrite_reason)
     head = T.sth(leaves, datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                  prev=prev or "")
     history.append(head)
     proofs = {e["id"]: [p.hex() for p in T.audit_path(leaves, i)] for i, e in enumerate(entries)}
     doc = {"algorithm": T.ALGORITHM, "entries": entries, "sth": head,
-           "history": history, "proofs": proofs,
+           "history": history, "proofs": proofs, "rewrites": rewrites,
            "maintainers": sorted({m for m in (old.get("maintainers") or ["audit-20261208"])})}
     with open(LOG, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, sort_keys=True)
@@ -125,14 +146,22 @@ def check(verbose=True):
         if not T.verify_append_only(leaves, h):
             gaps.append("REWRITTEN: head size=%s root=%s is no longer a prefix"
                         % (h.get("size"), str(h.get("root"))[:12]))
+    # 3b. a recorded reset is not a pass: it says append-only does not span it
+    rewrites = doc.get("rewrites") or []
+    for w in rewrites:
+        gaps.append("RESET_RECORDED: the log was reset on %s (%s); "
+                    "append-only cannot be claimed across it" % (w.get("at"), w.get("why")))
     # 4. witnesses
     wit = load(WIT, {"witnesses": [], "maintainers": doc.get("maintainers") or []})
     maintainers = wit.get("maintainers") or doc.get("maintainers") or []
     wgaps = T.witness_gaps(wit.get("witnesses"), maintainers, head)
     summary = {
         "entries": len(entries), "root": head.get("root", ""), "sth": T.sth_id(head),
-        "append_only": all(T.verify_append_only(leaves, h) for h in (doc.get("history") or [])[:-1])
-        if (doc.get("history") or [])[:-1] else True,
+        # A recorded reset means append-only cannot be claimed across it, so the
+        # number goes False even though the file is internally consistent.
+        "append_only": (all(T.verify_append_only(leaves, h) for h in (doc.get("history") or [])[:-1])
+                        if (doc.get("history") or [])[:-1] else True) and not rewrites,
+        "resets": len(rewrites),
         "witnesses": len(wit.get("witnesses") or []),
         "witness_established": not wgaps,
         "gaps": gaps + wgaps,
@@ -143,7 +172,9 @@ def check(verbose=True):
     for g in summary["gaps"]:
         if verbose:
             print("FINDING", g)
-    ok = not gaps
+    # A recorded reset is an answer, not an error: the log says what happened and
+    # `append_only` carries the consequence. Everything else is a failure.
+    ok = not [g for g in gaps if not g.startswith("RESET_RECORDED")]
     print("TRANSPARENCY %s: %d entries, root=%s, append_only=%s, witnesses %d (%d independent), "
           "witness_established=%s, %d finding(s)"
           % ("OK" if ok else "FAIL", summary["entries"], summary["root"][:16],
@@ -213,7 +244,13 @@ def write_page():
 
 def main(argv):
     if "--build" in argv:
-        build()
+        reason = None
+        if "--rewrite" in argv:
+            i = argv.index("--rewrite")
+            reason = argv[i + 1] if i + 1 < len(argv) else ""
+        rc = build(reason)
+        if rc:
+            return rc
     if "--write" in argv:
         write_page()
     if "--check" in argv or not any(a.startswith("--") for a in argv):

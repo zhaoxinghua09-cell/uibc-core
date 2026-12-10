@@ -179,3 +179,60 @@ def test_the_summary_cannot_be_green_with_zero_witnesses_but_a_perfect_log():
 
 def test_an_entry_that_is_not_an_object_is_a_gap_not_a_crash():
     assert any("not an object" in g for g in T.entry_gaps([b"raw-bytes"]))
+
+# --- the gate's own safety: a rebuild that breaks the chain says so ----------
+import importlib.util  # noqa: E402
+import os  # noqa: E402
+
+_GATE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "tools", "transparency_gate.py")
+_spec = importlib.util.spec_from_file_location("transparency_gate_for_tests", _GATE_PATH)
+G = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(G)
+
+
+def _gate(tmp_path, monkeypatch, content="one"):
+    ev = tmp_path / "evidence.json"
+    ev.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(G, "LOG", str(tmp_path / "log.json"))
+    monkeypatch.setattr(G, "WIT", str(tmp_path / "witnesses.json"))
+    monkeypatch.setattr(G, "REPORT", str(tmp_path / "report.json"))
+    monkeypatch.setattr(G, "PAGE", str(tmp_path / "page.md"))
+    monkeypatch.setattr(G, "EVIDENCE", (("evidence", "evidence.json"),))
+    monkeypatch.setattr(G, "HERE", str(tmp_path))
+    (tmp_path / "witnesses.json").write_text('{"witnesses": [], "maintainers": ["audit"]}',
+                                             encoding="utf-8")
+    return ev
+
+
+def test_a_rebuild_that_breaks_the_chain_is_refused(tmp_path, monkeypatch, capsys):
+    ev = _gate(tmp_path, monkeypatch, "one")
+    assert G.build() == 0
+    ev.write_text("two", encoding="utf-8")
+    assert G.build() == 1
+    assert "REFUSING TO BUILD" in capsys.readouterr().out
+    assert G.check(verbose=False) == 1
+
+
+def test_a_declared_rewrite_is_recorded_and_append_only_stops_being_claimed(tmp_path, monkeypatch):
+    ev = _gate(tmp_path, monkeypatch, "one")
+    assert G.build() == 0
+    ev.write_text("two", encoding="utf-8")
+    assert G.build("evidence regenerated") == 0
+    assert G.check(verbose=False) == 0
+    import json
+    doc = json.load(open(G.LOG, encoding="utf-8"))
+    assert doc["rewrites"][0]["why"] == "evidence regenerated"
+    assert len(doc["history"]) == 1
+    rep = json.load(open(G.REPORT, encoding="utf-8"))
+    assert rep["append_only"] is False and rep["resets"] == 1
+    assert rep["witness_established"] is False
+
+
+def test_an_evidence_file_that_changed_after_the_build_is_drift(tmp_path, monkeypatch):
+    ev = _gate(tmp_path, monkeypatch, "one")
+    assert G.build() == 0
+    ev.write_text("one and a half", encoding="utf-8")
+    assert G.check(verbose=False) == 1
+    import json
+    assert any("DRIFT_CONTENT" in g for g in json.load(open(G.REPORT, encoding="utf-8"))["gaps"])

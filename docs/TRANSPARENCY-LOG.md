@@ -8,8 +8,8 @@ which is what ``uibc_core.transparency`` and ``--check`` do.
 | | |
 |---|---|
 | tree size | 5 |
-| root | `b8c48aa76376f89f6243d691bc522b6200e2244106b8b736e0ae8fb590511e5f` |
-| head id | `841b44b9ac73cbb7cd8dfbef5b31147999c4166095b36fc6be393de61fcfb5c3` |
+| root | `decdb295e4969100b569a99aff7b0b56bcdbe4ce8ec1d64eeafc8b62d505cf9d` |
+| head id | `37fa871080b38a4f713a14f55316d5b11f7800e30487a5937ae2c8643d0ac29c` |
 | algorithm | `rfc6962-sha256` |
 | witnesses | 0 |
 | witness established | **FALSE** |
@@ -20,8 +20,8 @@ which is what ``uibc_core.transparency`` and ``--check`` do.
 |---|---|---|
 | verifier-probe | `governance/verifier-probe.json` | `381b77f371ca4b7d` |
 | verifier-network | `governance/verifier-network-report.json` | `b2e0388f4db24f08` |
-| competitor-parity | `docs/competitor-parity.json` | `66a729575de51c47` |
-| refs-report | `docs/refs-report.json` | `a6d1a3e0f8c669b8` |
+| competitor-parity | `docs/competitor-parity.json` | `44a2ef260474285a` |
+| refs-report | `docs/refs-report.json` | `04c3020aa409286a` |
 | sbom | `sbom.spdx.json` | `ce2a990ee2e2019d` |
 
 ## What this proves, and what it does not
@@ -43,4 +43,8 @@ which is what ``uibc_core.transparency`` and ``--check`` do.
 
 ## Findings
 
+- `REWRITTEN: head size=5 root=d936c20509c0 is no longer a prefix`
+- `REWRITTEN: head size=5 root=e309df08ceaf is no longer a prefix`
+- `REWRITTEN: head size=5 root=da441c59fb9f is no longer a prefix`
+- `REWRITTEN: head size=5 root=b8c48aa76376 is no longer a prefix`
 - `WITNESS_NONE: no second party has recorded a tree head`

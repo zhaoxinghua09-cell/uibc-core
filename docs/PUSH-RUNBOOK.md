@@ -107,7 +107,9 @@ lease needs the remote's sha, and `ls-remote` supplies that sha without any obje
 clone that cannot count is still a clone that can push. `ahead` says `unknown` and why.
 
 The reading this round wrote down, on a build host with no credential
-(`docs/push-readiness-20261211.json`, exit code 3):
+(`docs/push-readiness-20261211.json`, exit code 3). The block below was taken at local
+head `ece393b`; committing anything moves `local_head` and `ahead`, so the file in the tree
+is the authority for those two fields and this block is the shape of the answer:
 
 ```
 schema=uibc-push-readiness/1  branch=feat/verifiable-by-a-stranger-r2

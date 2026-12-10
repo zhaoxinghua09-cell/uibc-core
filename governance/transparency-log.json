@@ -17,7 +17,7 @@
       "added": "2026-12-10",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "1c8ae0f5d16b178ef447d08c223b6191a89169dc7f3f26da6c69a444491768c9"
+      "sha256": "a2cb87e116d4189ddb8f2a7fc97fe7c750b2da26b1b4aafbccaf12cbbb26a4c6"
     },
     {
       "added": "2026-12-10",
@@ -29,15 +29,15 @@
       "added": "2026-12-10",
       "id": "sbom",
       "path": "sbom.spdx.json",
-      "sha256": "ce2a990ee2e2019dc11489f8cf3176b65965bec912af90d060e2ce5c7fd74342"
+      "sha256": "7e3face0bce6fe93f0225ff40b312aedf3688e6f9836a29cb75fbb2ccc84717e"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T16:38:58+00:00",
+      "created": "2026-12-10T17:13:51+00:00",
       "prev": "",
-      "root": "f92f106c3624374a37c132efdba5e9218ceec81cb12b2c45cef5be12200fd621",
+      "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
       "size": 5
     }
   ],
@@ -48,25 +48,25 @@
     "competitor-parity": [
       "aca2405a3263e4f83528bf8e44afacfec686b42ff86d73723f4eb968e8210088",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "refs-report": [
-      "9eb2342416d0bee7e82403accf58e2397cd5e1be0424881833686f4efd711775",
+      "30a9c5c7da89787296d15d962b6a307495956e431728c6db63f8938d00436797",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "sbom": [
-      "5d05141d6ea16c33aab47a199689117db3f2cc9bf85e9d2b582dfa86606f56e2"
+      "df2d4fc83232f414aece091b5e03692f428f3d655cb4fb9d9ba927c945017c57"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "08a8791fd76e2ab58857b4e9c2810c24e78437930cf6776811e6dbee5ef0fa39",
-      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+      "e313f5be675a40e2c18b75914da2a3c4f4550eab226a91f84bd7295276313d4f",
+      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "08a8791fd76e2ab58857b4e9c2810c24e78437930cf6776811e6dbee5ef0fa39",
-      "a7e5b6dfca5d77916f729db3f40f49c5008bd6086df907f2618c8c969115f40a"
+      "e313f5be675a40e2c18b75914da2a3c4f4550eab226a91f84bd7295276313d4f",
+      "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619"
     ]
   },
   "rewrites": [
@@ -93,13 +93,25 @@
       },
       "dropped_heads": 1,
       "why": "parity and refs evidence re-rendered after the merge with main"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T16:38:58+00:00",
+        "prev": "",
+        "root": "f92f106c3624374a37c132efdba5e9218ceec81cb12b2c45cef5be12200fd621",
+        "size": 5
+      },
+      "dropped_heads": 1,
+      "why": "leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T16:38:58+00:00",
+    "created": "2026-12-10T17:13:51+00:00",
     "prev": "",
-    "root": "f92f106c3624374a37c132efdba5e9218ceec81cb12b2c45cef5be12200fd621",
+    "root": "7a57587c735b743038cb7702ea1e5c19b227b79ec4a71234e02488c015fcd539",
     "size": 5
   }
 }

@@ -236,3 +236,19 @@ def test_an_evidence_file_that_changed_after_the_build_is_drift(tmp_path, monkey
     assert G.check(verbose=False) == 1
     import json
     assert any("DRIFT_CONTENT" in g for g in json.load(open(G.REPORT, encoding="utf-8"))["gaps"])
+
+
+def test_the_leaf_does_not_depend_on_how_git_checked_the_file_out(tmp_path):
+    lf = tmp_path / "lf.json"
+    crlf = tmp_path / "crlf.json"
+    lf.write_bytes(b'{"a": 1}\n')
+    crlf.write_bytes(b'{"a": 1}\r\n')
+    assert G.sha256_file(lf) == G.sha256_file(crlf)
+
+
+def test_a_binary_file_is_still_hashed_byte_for_byte(tmp_path):
+    a = tmp_path / "a.bin"
+    b = tmp_path / "b.bin"
+    a.write_bytes(b"\x00\x0d\x0a")
+    b.write_bytes(b"\x00\x0a")
+    assert G.sha256_file(a) != G.sha256_file(b)

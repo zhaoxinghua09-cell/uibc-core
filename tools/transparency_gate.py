@@ -44,11 +44,22 @@ EVIDENCE = (
 
 
 def sha256_file(path):
+    """Hash the file's text with line endings normalised to LF.
+
+    A byte-for-byte hash of the working copy would depend on how git happened
+    to check the file out (core.autocrlf writes CRLF on Windows and LF
+    elsewhere), so the same commit would produce two different leaves on two
+    machines. The log has to be checkable by someone who cloned it anywhere,
+    so CRLF is folded to LF before hashing; binary files are hashed as-is.
+    """
     import hashlib
+
     h = hashlib.sha256()
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
+        raw = f.read()
+    if b"\0" not in raw:
+        raw = raw.replace(b"\r\n", b"\n")
+    h.update(raw)
     return h.hexdigest()
 
 

@@ -75,6 +75,9 @@ EXPECTED = {
     # skips, nothing cancelled. The run is green *and* the judge agrees, which is the pair
     # rounds 70-74 never had on this branch.
     "48428415614": ("faab88c", 23, 20, 3, 0, 0, 0),
+    # round 76's second payload: the next push (d3fbff67) came back green as well, so
+    # the tree now carries two consecutive greens instead of one good afternoon.
+    "48433390460": ("d3fbff6", 23, 20, 3, 0, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -231,6 +234,30 @@ def test_the_green_run_is_a_fixture_so_the_good_day_is_recomputable():
     assert macos["conclusion"] == "success", macos["conclusion"]
     assert macos["runner_name"], "a cancelled leg has no runner name; this one must have"
     assert macos["steps"], "every step that ran here is what the other payload could not show"
+
+
+def test_two_consecutive_greens_are_on_disk_and_not_a_story():
+    """Round 75 could claim one green run. One green is a day; two in a row on consecutive
+    heads is a property of the pipeline, and until it is on disk it is only a sentence.
+
+    The pair (`48428415614` at faab88c and `48433390460` at d3fbff67) is the evidence, and
+    the assertion that they are consecutive - the second run's head must be the tree that
+    carried the first one's reseal - keeps a future fixture from being read as a streak
+    when it is two unrelated days.
+    """
+    first = json.loads(_payload("48428415614"))
+    second = json.loads(_payload("48433390460"))
+    for payload in (first, second):
+        doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(payload), ["verdict"]),
+                                    DECLARED)
+        reading = job_verdicts.run_reading("success", doc["counts"])
+        assert reading["agreement"] == "agree" and reading["not_judged_jobs"] == 0
+        macos = [j for j in payload["jobs"] if j["name"] == "test-macos"][0]
+        assert macos["conclusion"] == "success" and macos["runner_name"]
+    assert generation(first) == generation(second)
+    first_head, second_head = _provenance("48428415614")["head"], _provenance("48433390460")["head"]
+    assert (first_head, second_head) == ("faab88c", "d3fbff6"), (
+        "these two payloads are no longer the consecutive heads this record claims")
 
 
 def generation(payload):

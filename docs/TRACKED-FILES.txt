@@ -1229,6 +1229,7 @@ docs/FIRST-ANCHOR.md
 docs/FIVE-MINUTE-EVIDENCE.md
 docs/FORGERY-ENVELOPE.md
 docs/GATE-RESULTS.md
+docs/GATE-SCOPE.md
 docs/GROUNDS.md
 docs/GROUP-SEMANTICS-RECONCILE.md
 docs/ID-SPACES.md
@@ -1779,6 +1780,7 @@ docs/upstream-package/scitt-rfc9162/v1/valid-tree9-index8/expected.json
 docs/verdict-and-seal-semantics.md
 docs/verify-page-browser.json
 docs/visuals/demo-flow.html
+docs/workflow-scope-dispositions.json
 docs/zh-guide.md
 drafts/draft-zhao-uibc-evidence-chain-00.md
 drafts/draft-zhao-uibc-evidence-chain-00.txt
@@ -2216,6 +2218,7 @@ tests/test_channel.py
 tests/test_check_dco.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
+tests/test_check_workflow_scope.py
 tests/test_checks_reference.py
 tests/test_ci_gate_commands.py
 tests/test_ckpt_red_team.py
@@ -2739,6 +2742,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/check_workflow_scope.py
 tools/claims_gate.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py

@@ -1,0 +1,16 @@
+{
+  "format": "uibc-workflow-scope-dispositions/1",
+  "default_branch": "main",
+  "rule": "每一个不在 main 落地提交上自动运行的工作流，都必须有一条 keep 记录写明理由；没有理由的算 undocumented，工具以退出码 8 报错。理由过期（该工作流现在看得见落地，或文件已不在）也算红。看得见 = 有 push 且分支过滤覆盖 main，或有 schedule。workflow_dispatch 不算：它确实能在 main 上跑，但只在有人按按钮时跑，任何一次合并都不会触发它，因此合并本身仍然没人判。",
+  "reason_set_at": "2026-12-10",
+  "keep": [
+    {
+      "file": ".github/workflows/trusted-verify.yml",
+      "why": "提案专用：《the pull request cannot grade itself》。判器是 base 树的代码，必须拿 PR 声称的 base 去装；在 push 上没有「另一侧」可以独立取出，改成在落地提交上跑就等于让它给自己打分。所以它只能判提案，这是它的定义，不是遗漏。落地提交由 ci.yml 在 push main 上判。"
+    },
+    {
+      "file": ".github/workflows/one-click.yml",
+      "why": "手动演示：给不想装任何东西的读者一个按钮，跑出与 README 同一行。它不是门，任何合并都不该触发它；它记录的是「某人在某台非我方机器上点了一下」，不是「main 上这一版通过」。若让它自动跑，会把需要外部动作的东西伪装成常驻检查。"
+    }
+  ]
+}

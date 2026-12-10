@@ -36,15 +36,27 @@
       "id": "pilot-report",
       "path": "governance/pilot-report.json",
       "sha256": "0b58492951f3c0129ab735e49b72e4683f24b28fa0b6e1ec638cf2e5db2b86ca"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "event-log",
+      "path": "governance/event-log.json",
+      "sha256": "e9779d96a1427c06bd741fef3f0c5bff1ab0dbd5d5948e422e7cc74e0121c3c2"
+    },
+    {
+      "added": "2026-12-10",
+      "id": "observability-report",
+      "path": "governance/observability-report.json",
+      "sha256": "23893c9897faa603c717815ec4f173691c560662704e6b37491c150520d880f3"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T22:24:32+00:00",
+      "created": "2026-12-10T22:55:45+00:00",
       "prev": "",
-      "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-      "size": 6
+      "root": "45bcc97bc657b0ec007cb61c343023edbb1169ea2c676b91af9a04e091154fa1",
+      "size": 8
     }
   ],
   "maintainers": [
@@ -54,30 +66,42 @@
     "competitor-parity": [
       "ac68dc9f6add7c8f8bd2b94b447b5c4f6d0119099779f60d15346e61fc0a40f9",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "1f62589b32221f20028d9d09da8983d201cedcaf8ea8860e6ddc116921f8462b"
+    ],
+    "event-log": [
+      "22d90162b63573c97ca847248bc957e0ba4be3d511940ac57b438648b30ce2c1",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
+      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
+    ],
+    "observability-report": [
+      "51f0647304c2201488b432a4b61f9dddcb9fc6568eb84211f4319db4d3baa74d",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
+      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
+      "0f69df8de0ad80e3ea324772fb9ead357910f59fbdf4561d99b9efc969a3e6ab",
       "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
     ],
     "refs-report": [
       "ee3814eca5519e6407fffc5436196d6a5f8c262cd9bcac4fbd6831894095b542",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "1f62589b32221f20028d9d09da8983d201cedcaf8ea8860e6ddc116921f8462b"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
+      "0f69df8de0ad80e3ea324772fb9ead357910f59fbdf4561d99b9efc969a3e6ab",
       "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
       "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "1f62589b32221f20028d9d09da8983d201cedcaf8ea8860e6ddc116921f8462b"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
       "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "1f62589b32221f20028d9d09da8983d201cedcaf8ea8860e6ddc116921f8462b"
     ]
   },
   "rewrites": [
@@ -200,13 +224,37 @@
       },
       "dropped_heads": 1,
       "why": "the adoption rows moved and the paper count changed"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T22:24:32+00:00",
+        "prev": "",
+        "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "two leaves added: the event log and the observability report"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T22:47:08+00:00",
+        "prev": "",
+        "root": "45bcc97bc657b0ec007cb61c343023edbb1169ea2c676b91af9a04e091154fa1",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "rebuild after ruff fix"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T22:24:32+00:00",
+    "created": "2026-12-10T22:55:45+00:00",
     "prev": "",
-    "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-    "size": 6
+    "root": "45bcc97bc657b0ec007cb61c343023edbb1169ea2c676b91af9a04e091154fa1",
+    "size": 8
   }
 }

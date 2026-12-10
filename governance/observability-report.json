@@ -1,0 +1,197 @@
+{
+  "schema": "uibc-observability-report/1",
+  "kinds": {
+    "IDENTITY": "an identity was registered or changed",
+    "AUTHORIZATION": "a grant or a revocation was issued",
+    "VERIFICATION": "a verification task was created or executed",
+    "TEST_RESULT": "a test passed or failed",
+    "EVIDENCE": "evidence was generated or checked",
+    "RELEASE": "a version moved",
+    "RULE": "a rule or protocol version changed",
+    "SECURITY": "a security-relevant event",
+    "INTEROP": "an interoperability anomaly",
+    "PUBLISH": "a publication or a rollback"
+  },
+  "components": [
+    {
+      "component": "UIBC-Core",
+      "record": "governance/releases.json",
+      "present": true,
+      "sha256": "053755f58eb2409adb269f682d9a38d98b1fb93691d0231e3c126ac7851e4a1b"
+    },
+    {
+      "component": "UIBC-Bench",
+      "record": "governance/test-assets.json",
+      "present": true,
+      "sha256": "38a3e5d7ca3683f9552e14befb277cd67ce3ad78f0f2dbc866c81fdf4bb04350"
+    },
+    {
+      "component": "AITB",
+      "record": "governance/attack-sim.json",
+      "present": true,
+      "sha256": "a9e424c849a3e6d04d2daf06cf9cc0bac22023bb9adf154c7805e152927b4e99"
+    },
+    {
+      "component": "LGD-Eval",
+      "record": "governance/fairness-report.json",
+      "present": true,
+      "sha256": "29a311abb58684b90e25d2bd2c4e8e6f6dd4ca00d1a23ef6c1cf5f6629ce372a"
+    },
+    {
+      "component": "Evidence Engine",
+      "record": "docs/refs-report.json",
+      "present": true,
+      "sha256": "6458a734b201b57ebfaf4ed5e78833ed3ade59620e01544b1808ab87ade37cc6"
+    },
+    {
+      "component": "ORB",
+      "record": "governance/operations.json",
+      "present": true,
+      "sha256": "4e36245dec88832a7d9084397ab16297389bdde30f9a09084af254e893807bf6"
+    }
+  ],
+  "events": 10,
+  "alerts": [
+    {
+      "rule": "A1_RESULT_SHIFT",
+      "state": "UNKNOWN",
+      "detail": "1 interop snapshot(s); a shift needs two",
+      "evidence": "docs/refs-report.json"
+    },
+    {
+      "rule": "A2_NONDETERMINISM",
+      "state": "PASS",
+      "detail": "repeats=3 consistency={'cases': 100, 'passes': 3, 'identical': True, 'verdicts': {'FAIL': 88, 'INCONCLUSIVE': 10, 'PASS': 2}}",
+      "evidence": "governance/perf-baseline.json"
+    },
+    {
+      "rule": "A3_EVIDENCE_REF",
+      "state": "PASS",
+      "detail": "dead=0 moved_unmeasured=0",
+      "evidence": "docs/refs-report.json"
+    },
+    {
+      "rule": "A4_UNAUTHORISED",
+      "state": "ALERT",
+      "detail": "releases without provenance: ['v0.5.8']",
+      "evidence": "governance/releases.json"
+    },
+    {
+      "rule": "A5_DEPENDENCY_VULN",
+      "state": "UNKNOWN",
+      "detail": "pins are recorded; no advisory lookup is wired, so a clean result cannot be claimed",
+      "evidence": "governance/dependencies.json"
+    },
+    {
+      "rule": "A6_RULE_VERSION",
+      "state": "PASS",
+      "detail": "gaps=0",
+      "evidence": "governance/evolution-report.json"
+    },
+    {
+      "rule": "A7_THIRD_PARTY_REGRESSION",
+      "state": "PASS",
+      "detail": "ok=True",
+      "evidence": "governance/verifier-network-report.json"
+    },
+    {
+      "rule": "A8_AUTOMATION_LOOP",
+      "state": "PASS",
+      "detail": "tasks=38 repeated=none",
+      "evidence": "governance/tasks.json"
+    },
+    {
+      "rule": "A9_ENV_CONTAMINATION",
+      "state": "UNKNOWN",
+      "detail": "the ledger lists 58 pre-rule case(s) and records no asset origin, so contamination cannot be tested from it",
+      "evidence": "governance/test-assets.json"
+    }
+  ],
+  "trends": {
+    "test_pass_rate": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "interop_failure_rate": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "verification_latency": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "evidence_integrity": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "security_events": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "version_regressions": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "external_impl_divergence": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    },
+    "fix_cycle": {
+      "state": "UNKNOWN",
+      "detail": "1 point(s); a trend needs two"
+    }
+  },
+  "selftests": [
+    {
+      "test": "S1_TAMPER_DETECTED",
+      "ok": true,
+      "detail": "1 violation(s) after editing the last event"
+    },
+    {
+      "test": "S2_TRUNCATION_DETECTED",
+      "ok": true,
+      "detail": "1 violation(s) after dropping event 1"
+    },
+    {
+      "test": "S3_CLOCK_REGRESSION_DETECTED",
+      "ok": true,
+      "detail": "1 violation(s) with a 1970 timestamp"
+    },
+    {
+      "test": "S4_TRUE_POSITIVE",
+      "ok": true,
+      "detail": "synthetic ABSENT provenance raises A4"
+    },
+    {
+      "test": "S5_NO_FALSE_ALARM",
+      "ok": true,
+      "detail": "synthetic SIGNED provenance does not raise A4"
+    },
+    {
+      "test": "S6_PERMISSION_ISOLATION",
+      "ok": true,
+      "detail": "no secret material in the log; file mode is not meaningful on Windows"
+    },
+    {
+      "test": "S7_DEGRADED_REPORTED",
+      "ok": true,
+      "detail": "0 component record(s) missing; verdict degrades accordingly"
+    }
+  ],
+  "verdict": {
+    "state": "ATTENTION",
+    "chain_violations": [],
+    "alerts": [
+      "A4_UNAUTHORISED"
+    ],
+    "unknown_rules": [
+      "A1_RESULT_SHIFT",
+      "A5_DEPENDENCY_VULN",
+      "A9_ENV_CONTAMINATION"
+    ],
+    "components_missing": [],
+    "selftests_failed": [],
+    "no_composite_score": "section 6 forbids one; read the rows below"
+  },
+  "note": "No composite score: order 21 section 6 forbids one, because a single number is how a P0 hides behind a 97%."
+}

@@ -44,6 +44,12 @@ EVIDENCE = (
     # we would most like to quietly improve later, so it is the one that most
     # needs to be sealed.
     ("pilot-report", "governance/pilot-report.json"),
+    # The monitor's own output goes on the tree as well. Order 21 section 7 says the
+    # monitoring system must not become a new single point of trust; a monitor whose
+    # output can be edited after the fact is exactly that, so this leaf seals the
+    # event log and the report it produced.
+    ("event-log", "governance/event-log.json"),
+    ("observability-report", "governance/observability-report.json"),
 )
 
 

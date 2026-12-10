@@ -1,0 +1,42 @@
+{
+  "schema": "uibc-incidents/1",
+  "note": "Order 21 section 5: every event that matters gets a record with ten fields. Records are added when something actually happened, not when a template asks for one. An entry with an empty field is a finding, not a formatting problem.",
+  "fields": [
+    "incident_id",
+    "severity",
+    "scope",
+    "raw_evidence",
+    "containment",
+    "owner",
+    "root_cause",
+    "fix",
+    "regression",
+    "closed_by"
+  ],
+  "incidents": [
+    {
+      "incident_id": "INC-2026-12-10-01",
+      "severity": "P2",
+      "scope": "Pull-request creation and merge on UIBC/uibc-core returned HTTP 500 for roughly half an hour on 2026-12-10. Push, comment and status endpoints stayed up.",
+      "raw_evidence": "Audit package 44 (UIBC审计包_20261208/44_令二十_证据透明日志与Git写接口故障.md) records the failing calls, the two-PAT cross-check, the tiny-diff probe and the probe on UIBC/spec.",
+      "containment": "Stopped retrying the failing PR endpoint; kept local commits; probed with a minimal diff on both repositories to establish the fault was not in our payload.",
+      "owner": "maintainer (one person, see governance/operations.json)",
+      "root_cause": "External: the GitHub pull-request write path failed while reads and pushes worked. Not reproduced locally, not caused by repository content.",
+      "fix": "None on our side. Waited for the service to recover, then created the PR from a fresh single-commit branch.",
+      "regression": "PR #857 was created and merged through the same path afterwards, and CI ran 31/31 green on db758d8.",
+      "closed_by": "maintainer, 2026-12-10"
+    },
+    {
+      "incident_id": "INC-2026-12-11-01",
+      "severity": "P3",
+      "scope": "The squash merge of PR #860 landed as e861f278 without a Signed-off-by trailer, so the dco job on main went red immediately after the merge.",
+      "raw_evidence": "check-runs on e861f278: dco job 3s, failure 'sign-off'; tools/check_dco.py named the commit. The branch commits themselves were signed off, so the trailer was lost in the merge, not in the work.",
+      "containment": "Stopped merging further pull requests until the merge path was understood; no other branch was merged in the window.",
+      "owner": "maintainer (one person, see governance/operations.json)",
+      "root_cause": "D:\\_uibc_push\\merge.py passed merge_method=squash together with an explicit commit_message. GitHub replaces the assembled squash message with the one supplied, which dropped every trailer. This is our own tooling bug, not a GitHub fault.",
+      "fix": "merge.py now appends the trailer when the supplied body lacks one, and refuses to send a body without it. Verified by reading the generated payload before the next merge.",
+      "regression": "The next merge (this one) lands with the trailer; the dco job on main is the check, and it is not assumed green in advance.",
+      "closed_by": "maintainer, 2026-12-11"
+    }
+  ]
+}

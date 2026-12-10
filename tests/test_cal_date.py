@@ -55,8 +55,13 @@ def test_the_probe_names_our_own_string_ordered_sites():
             for p in sorted((ROOT / "uibc_core").glob("*.py"))]
     hits = probe_string_order_sites(srcs)
     files = {h["file"] for h in hits}
-    assert files == {"revocation_delta.py", "revocation_list.py"}
-    assert len(hits) == 4
+    # observability.py is the third site and it is a justified one: the value is
+    # parsed with `fromisoformat` two lines above and the comparison is between
+    # datetimes, not strings. The probe names it because the variable is called
+    # `at`, which is in DATE_NAMES. Renaming the variable would hide the site from
+    # the probe, and a probe you can hide from is not a probe.
+    assert files == {"revocation_delta.py", "revocation_list.py", "observability.py"}
+    assert len(hits) == 5
 
 
 def test_the_probe_does_not_flag_a_module_that_parses_first():

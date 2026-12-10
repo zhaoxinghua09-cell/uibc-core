@@ -1,0 +1,14 @@
+{
+  "points": [
+    {
+      "at": "2026-12-11T06:45:29",
+      "events": 10,
+      "alerts": 1,
+      "unknown": 3,
+      "interop_dead": 0,
+      "components_present": 6,
+      "selftests_ok": 7
+    }
+  ],
+  "note": "one point per gate run; two are needed for a trend"
+}

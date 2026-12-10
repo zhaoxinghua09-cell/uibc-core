@@ -3,6 +3,16 @@
  "refused_by_cal_date": 4,
  "sites": [
   {
+   "file": "observability.py",
+   "line": 135,
+   "op": "<",
+   "code": "if last_at is not None and at < last_at:",
+   "fields": [
+    "at"
+   ],
+   "gate": "no reader found"
+  },
+  {
    "file": "revocation_delta.py",
    "line": 305,
    "op": "<",

@@ -195,3 +195,151 @@ def test_the_dated_reading_on_disk_is_still_machine_readable():
         "a reason outside the vocabulary cannot be looked up by the next round")
     if doc["verdict"] == "blocked":
         assert doc["blocked_by"]
+
+
+# --------------------------------------------------------------------------------------
+# Round 85: a reading that is on disk can be read back. The tests below are about the two
+# questions a stranger asks - "does this document contradict itself?" and "what moved?"
+# --------------------------------------------------------------------------------------
+
+def _reading(tmp_path, **changes):
+    """A real report from the fake runner, optionally doctored, written to disk."""
+    rec = Recorder(dict(HAPPY, **{"credential fill": (0, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    doc = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    doc.update(changes)
+    path = tmp_path / "reading.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return doc, str(path)
+
+
+def _current(**changes):
+    rec = Recorder(dict(HAPPY, **{"credential fill": (0, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    doc = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    doc.update(changes)
+    return doc
+
+
+def test_a_reading_that_agrees_with_itself_and_this_tree_holds(tmp_path):
+    doc, path = _reading(tmp_path)
+    result = pr.check(path, _current())
+    assert result["result"] == "HOLDS", result["problems"]
+    assert all(r["class"] == "same" for r in result["rows"])
+
+
+def test_a_ready_verdict_that_names_a_reason_is_refused_not_read(tmp_path):
+    doc, path = _reading(tmp_path)
+    doc["verdict"] = "ready"
+    path = tmp_path / "doctored.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(path), _current())
+    assert result["result"] == "REFUSED"
+    assert any("ready" in p and "blocked_by" in p for p in result["problems"]), result["problems"]
+
+
+def test_a_blocked_verdict_with_no_reason_is_refused(tmp_path):
+    doc, path = _reading(tmp_path, verdict="blocked", blocked_by=[])
+    result = pr.check(path, _current())
+    assert result["result"] == "REFUSED"
+    assert any("no reason" in p for p in result["problems"]), result["problems"]
+
+
+def test_a_reason_outside_the_vocabulary_is_refused(tmp_path):
+    doc, path = _reading(tmp_path, blocked_by=["something_i_felt"])
+    result = pr.check(path, _current())
+    assert result["result"] == "REFUSED"
+    assert any("vocabulary" in p for p in result["problems"]), result["problems"]
+
+
+def test_a_reason_that_contradicts_the_facts_beside_it_is_refused(tmp_path):
+    # says "no credential" while carrying one in the same document
+    doc, path = _reading(tmp_path)
+    doc["credential"] = dict(doc["credential"], state="present", env_token="GITHUB_TOKEN")
+    path2 = tmp_path / "contradiction.json"
+    path2.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(path2), _current())
+    assert result["result"] == "REFUSED"
+    assert any("no_credential" in p for p in result["problems"]), result["problems"]
+
+    # says "account mismatch" while the account field says match
+    doc2, path3 = _reading(tmp_path, blocked_by=["account_mismatch"])
+    doc2["account"] = dict(doc2["account"], state="match", line="-> OK")
+    p3 = tmp_path / "contradiction2.json"
+    p3.write_text(json.dumps(doc2), encoding="utf-8")
+    result = pr.check(str(p3), _current())
+    assert result["result"] == "REFUSED"
+
+
+def test_a_missing_or_extra_key_is_refused_because_the_next_round_cannot_look_it_up(tmp_path):
+    doc, path = _reading(tmp_path)
+    del doc["gates"]
+    p1 = tmp_path / "missing.json"
+    p1.write_text(json.dumps(doc), encoding="utf-8")
+    assert pr.check(str(p1), _current())["result"] == "REFUSED"
+
+    doc2, path2 = _reading(tmp_path, unrecorded_field="a guess")
+    p2 = tmp_path / "extra.json"
+    p2.write_text(json.dumps(doc2), encoding="utf-8")
+    result = pr.check(str(p2), _current())
+    assert result["result"] == "REFUSED"
+    assert any("unknown key" in p for p in result["problems"]), result["problems"]
+
+
+def test_a_reading_taken_on_another_branch_is_refused(tmp_path):
+    doc, path = _reading(tmp_path, branch="some-other-branch")
+    result = pr.check(path, _current())
+    assert result["result"] == "REFUSED"
+    assert any("branch" in p for p in result["problems"]), result["problems"]
+
+
+def test_the_two_counters_drift_and_the_rest_is_labelled_when_it_moves(tmp_path):
+    doc, path = _reading(tmp_path)
+    doc["local_head"] = dict(doc["local_head"], sha="0" * 40)
+    doc["ahead"] = dict(doc["ahead"], commits=3)
+    doc["verdict"] = "ready"
+    doc["blocked_by"] = []
+    doc["credential"] = dict(doc["credential"], state="present", env_token="GITHUB_TOKEN")
+    p = tmp_path / "moved.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+
+    result = pr.check(str(p), _current())
+    assert result["result"] == "HOLDS", (
+        "a state that moved is not a lie: the reading was honest when it was written")
+    cls = {r["field"]: r["class"] for r in result["rows"]}
+    assert cls["local_head"] == "drift_by_design"
+    assert cls["ahead"] == "drift_by_design"
+    assert cls["verdict"] == "liable_to_change"
+    assert cls["credential"] == "liable_to_change"
+    assert cls["schema"] == "same"
+
+
+def test_a_file_that_is_not_json_is_refused_with_the_reason(tmp_path):
+    p = tmp_path / "not.json"
+    p.write_text("push failed, seventeen commits ahead", encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "REFUSED"
+    assert any("not json" in s for s in result["problems"]), result["problems"]
+
+
+def test_the_reading_this_repository_carries_still_holds_against_this_tree():
+    path = os.path.join(ROOT, "docs", "push-readiness-20261211.json")
+    result = pr.check(path)
+    assert result["result"] == "HOLDS", result["problems"]
+    moved = [r for r in result["rows"] if r["class"] != "same"]
+    assert all(r["class"] == "drift_by_design" for r in moved), (
+        "if anything other than the two counters moved, the round has to say why: %r" % moved)
+
+
+def test_check_exits_zero_when_it_holds_three_when_it_refuses(tmp_path):
+    doc, path = _reading(tmp_path)
+    saved = pr._run
+    try:
+        pr._run = Recorder(dict(HAPPY, **{"credential fill": (0, "", ""),
+                                          "pre_push_gate": (0, "-> OK", "")}))
+        assert pr.main(["--check", path, "--branch", "b"]) == 0
+        doc["verdict"] = "ready"  # now self-contradictory
+        p = tmp_path / "bad.json"
+        p.write_text(json.dumps(doc), encoding="utf-8")
+        assert pr.main(["--check", str(p), "--branch", "b"]) == 3
+        assert pr.main(["--check"]) == 2
+    finally:
+        pr._run = saved

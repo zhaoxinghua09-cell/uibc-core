@@ -24,6 +24,14 @@ is **advisory**, not a blocker. The runbook's lease needs the remote's sha, and 
 comes from `ls-remote` without any objects at all; a clone that cannot count is still a
 clone that can push. `ahead` says `unknown` and why, and the verdict ignores it.
 
+**Reading a reading back.** `--check docs/push-readiness-20261211.json` re-reads a dated
+report and answers two questions a stranger would ask: is it self-consistent (a `ready`
+that names a reason, or a `no_credential` that carries a credential, is refused, not
+read), and what has moved since. Each field that moved is put in one of two boxes -
+`drift_by_design` (the local head and the ahead count, which the file cannot record about
+itself) and `liable_to_change` (verdict, credential, gates: facts that are allowed to
+differ tomorrow). Exit codes: 0 holds, 3 refused.
+
 Exit codes: 0 = ready, 3 = blocked (with reasons), 2 = usage.
 """
 import json
@@ -32,6 +40,7 @@ import subprocess
 import sys
 
 SCHEMA = "uibc-push-readiness/1"
+USAGE = "usage: push_readiness.py [--branch NAME] [--json] [--check FILE]"
 TOKEN_ENV = ("GITHUB_TOKEN", "GH_TOKEN")
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 
@@ -179,6 +188,129 @@ def assess(cwd=None, branch=None, env=None, run=None, home=None):
     }
 
 
+KEYS = ("schema", "branch", "verdict", "blocked_by", "local_head", "remote_head",
+        "ahead", "credential", "account", "gates")
+REASONS = ("remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch")
+# What a reading cannot say about itself: the two counters move with every commit after it
+# is written. Everything else is either fixed by the moment (verdict, credential, gates) or
+# fixed by the schema.
+DRIFTS_BY_DESIGN = ("local_head", "ahead")
+
+
+def problems(reading):
+    """A reading whose verdict contradicts its own facts is refused, not read.
+
+    The list below is the same shape as "pending must never be written as verified": a
+    document that says `ready` while naming a reason, or says `no_credential` while carrying
+    a credential, is not an older snapshot - it is a wrong one.
+    """
+    out = []
+    if not isinstance(reading, dict):
+        return ["not an object"]
+    missing = [k for k in KEYS if k not in reading]
+    if missing:
+        out.append("missing key(s): %s" % ", ".join(missing))
+    extra = [k for k in reading if k not in KEYS]
+    if extra:
+        out.append("unknown key(s): %s" % ", ".join(extra))
+    if reading.get("schema") != SCHEMA:
+        out.append("schema is %r, not %r" % (reading.get("schema"), SCHEMA))
+
+    verdict = reading.get("verdict")
+    reasons = reading.get("blocked_by")
+    if verdict not in ("ready", "blocked"):
+        out.append("verdict is %r, not ready/blocked" % (verdict,))
+    if not isinstance(reasons, list):
+        out.append("blocked_by is not a list")
+        reasons = []
+    for r in reasons:
+        if r not in REASONS:
+            out.append("reason outside the vocabulary: %r" % (r,))
+    if verdict == "ready" and reasons:
+        out.append("verdict says ready, but blocked_by names %s" % ", ".join(reasons))
+    if verdict == "blocked" and not reasons:
+        out.append("verdict says blocked, but no reason is named")
+
+    cred = reading.get("credential") or {}
+    acct = reading.get("account") or {}
+    rhead = reading.get("remote_head") or {}
+    # `remote_url_unreadable` has no field to check itself against: the report records the
+    # remote's *head*, not its url. Said here rather than silently passing.
+    if "no_credential" in reasons and cred.get("state") != ABSENT:
+        out.append("blocked_by says no_credential, but credential.state is %r"
+                   % (cred.get("state"),))
+    if "account_mismatch" in reasons and acct.get("state") != "mismatch":
+        out.append("blocked_by says account_mismatch, but account.state is %r"
+                   % (acct.get("state"),))
+    if "remote_unreachable" in reasons and rhead.get("state") != UNKNOWN:
+        out.append("blocked_by says remote_unreachable, but remote_head.state is %r"
+                   % (rhead.get("state"),))
+    return out
+
+
+def _flat(value):
+    """One line per field, for the comparison table - not a second serialisation."""
+    if isinstance(value, dict):
+        known = ("state", "sha", "commits", "why")
+        if any(k in value for k in known):
+            return "  ".join("%s=%s" % (k, value[k]) for k in known
+                             if k in value and value[k] is not None)
+        return "  ".join("%s=%s" % (k, value[k]) for k in value) or "-"
+    if isinstance(value, list):
+        return ",".join(str(v) for v in value) or "-"
+    return value
+
+
+def compare(reading, current):
+    """Say what moved, and put each move in one of two boxes."""
+    rows = []
+    for key in KEYS:
+        was, now = reading.get(key), current.get(key)
+        if was == now:
+            rows.append({"field": key, "was": _flat(was), "now": _flat(now),
+                         "class": "same"})
+            continue
+        cls = "drift_by_design" if key in DRIFTS_BY_DESIGN else "liable_to_change"
+        rows.append({"field": key, "was": _flat(was), "now": _flat(now), "class": cls})
+    return rows
+
+
+def check(path, current=None, run=None):
+    """Read a dated reading back and say whether it still means what it said."""
+    text = open(path, encoding="utf-8").read()
+    try:
+        reading = json.loads(text)
+    except ValueError as exc:
+        return {"path": path, "problems": ["not json: %s" % exc], "rows": [],
+                "result": "REFUSED"}
+    bad = problems(reading)
+    if bad:
+        return {"path": path, "problems": bad, "rows": [], "result": "REFUSED"}
+    current = assess(run=run) if current is None else current
+    rows = compare(reading, current)
+    if reading.get("branch") != current.get("branch"):
+        bad.append("the reading was taken on branch %r, this tree is %r"
+                   % (reading.get("branch"), current.get("branch")))
+        return {"path": path, "problems": bad, "rows": rows, "result": "REFUSED"}
+    return {"path": path, "problems": [], "rows": rows, "result": "HOLDS"}
+
+
+def render_check(result):
+    lines = ["CHECKING %s" % result["path"]]
+    for row in result["rows"]:
+        lines.append("%-12s %s -> %s   [%s]" % (row["field"], row["was"], row["now"],
+                                               row["class"]))
+    if result["result"] == "REFUSED":
+        lines += ["REFUSED:"] + ["  - " + p for p in result["problems"]]
+    else:
+        moved = [r for r in result["rows"] if r["class"] != "same"]
+        drift = [r["field"] for r in moved if r["class"] == "drift_by_design"]
+        lines.append("READING HOLDS: %d field(s) agree, %d moved (%s), %d drift by design"
+                     % (len(result["rows"]) - len(moved), len(moved),
+                        ", ".join(r["field"] for r in moved) or "-", len(drift)))
+    return "\n".join(lines)
+
+
 def render(report):
     lines = ["schema=%s  branch=%s" % (report["schema"], report["branch"]),
              "local_head:  %s" % (report["local_head"]["sha"] or report["local_head"]["why"]),
@@ -202,25 +334,38 @@ def render(report):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    branch, as_json = None, False
+    branch, as_json, check_path = None, False, None
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--json":
             as_json = True
+        elif a == "--check":
+            if i + 1 >= len(argv):
+                print(USAGE)
+                return 2
+            check_path = argv[i + 1]
+            i += 1
         elif a == "--branch":
             if i + 1 >= len(argv):
-                print("usage: push_readiness.py [--branch NAME] [--json]")
+                print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
                 return 2
             branch = argv[i + 1]
             i += 1
         elif a in ("-h", "--help"):
-            print("usage: push_readiness.py [--branch NAME] [--json]")
+            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
             return 0
         else:
-            print("usage: push_readiness.py [--branch NAME] [--json]")
+            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
             return 2
         i += 1
+
+    if check_path is not None:
+        current = assess(branch=branch)
+        result = check(check_path, current)
+        print(json.dumps(result, ensure_ascii=False, indent=1) if as_json
+              else render_check(result))
+        return 0 if result["result"] == "HOLDS" else 3
 
     report = assess(branch=branch)
     print(json.dumps(report, ensure_ascii=False, indent=1) if as_json else render(report))

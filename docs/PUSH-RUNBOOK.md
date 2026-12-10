@@ -132,3 +132,43 @@ and this machine only has the first. And **`hook=absent`**: a fresh clone has no
 `.git/hooks/pre-push`, because git does not copy hooks. On this host the account gate
 therefore exists only on the `push_safe.py` path; a bare `git push` is not gated at all
 here, which is the situation `push_safe.py` was written for in the first place.
+
+## Reading the reading back
+
+A dated report is worth as much as what a stranger can do with it. One command does the
+only thing a stranger can do without a credential:
+
+```
+python tools/push_readiness.py --check docs/push-readiness-20261211.json
+```
+
+It answers two questions and refuses to answer a third. **Is this document consistent with
+itself?** A `ready` verdict that also names a blocked reason, or a `no_credential` that
+carries a credential in the same file, is refused rather than read - the same rule as
+"pending is never written as verified", applied to a file instead of an anchor. A key that
+is missing or extra is also a refusal, because the next round cannot look up a field that
+is not there. **What moved?** Every field that differs is put in one of two boxes:
+`drift_by_design` for the local head and the ahead count (the two the file cannot record
+about itself), `liable_to_change` for verdict, credential, gates and the remote head -
+facts that are allowed to differ tomorrow. Only a difference in the branch or an
+inconsistency is a refusal; a state that moved is not a lie.
+
+The run on this round's own file, with `ahead` at 20 in the file and 24 in the tree:
+
+```
+schema       uibc-push-readiness/1 -> uibc-push-readiness/1   [same]
+branch       feat/verifiable-by-a-stranger-r2 -> ...          [same]
+verdict      blocked -> blocked                               [same]
+blocked_by   no_credential -> no_credential                   [same]
+local_head   sha=10b12e2c... -> sha=b4e39937...               [drift_by_design]
+remote_head  sha=127433cf... -> sha=127433cf...               [same]
+ahead        commits=20 -> commits=24                         [drift_by_design]
+credential   state=absent -> state=absent                     [same]
+account      state=absent -> state=absent                     [same]
+gates        gate_tool=present hook=absent -> same            [same]
+READING HOLDS: 8 field(s) agree, 2 moved (local_head, ahead), 2 drift by design
+```
+
+One reason has no field to be checked against: `remote_url_unreadable`. The report records
+the remote's *head*, not its url, so that reason is carried through the vocabulary but
+cannot be tested against the document that names it. Said here instead of passed silently.

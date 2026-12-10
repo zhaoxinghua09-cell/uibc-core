@@ -51,8 +51,12 @@ jobs:
         run: |
           zeroes="0000000000000000000000000000000000000000"
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$zeroes" ]; then
-            echo "no usable base on this event; judging every commit instead"
-            python tools/check_dco.py --all
+            # No usable base, so judge the one commit the event landed on.
+            # Not `--all`: measured on this repository that reads 1066 unsigned
+            # commits from a history that will never be signed, so the gate
+            # would stay red forever and never name the commit that landed.
+            echo "no usable base on this event; judging the commit that landed"
+            python tools/check_dco.py --commit "$HEAD_SHA"
           else
             echo "judging $BASE_SHA..$HEAD_SHA"
             python tools/check_dco.py "$BASE_SHA..$HEAD_SHA"

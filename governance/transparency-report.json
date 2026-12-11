@@ -2,8 +2,6 @@
   "append_only": false,
   "entries": 8,
   "gaps": [
-    "DRIFT_CONTENT: governance/event-log.json changed since it was logged",
-    "DRIFT_CONTENT: governance/observability-report.json changed since it was logged",
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
@@ -20,11 +18,12 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (references re-checked against the merged snapshot); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (observability gate can read a copy so the suite stops rewriting a tracked page); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (parity and refs re-run after the observability tests grew; the snapshot is re-pinned); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (leaves rebuilt after the observability pages were regenerated, so the log describes the tree it signs); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 16,
-  "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
-  "sth": "03e44655cf5bd49143b09d26c2199dfe538a6470687c20dcfcf75490633119be",
+  "resets": 17,
+  "root": "5d45509b16d94e7c66a9a06deae3326ffcf1f490f1d2d9944655ea5e47a357f1",
+  "sth": "78dbd732551cba5f22406cae52e1f19cc7a5710d3901efac72f9eb0ac4c7fd4f",
   "witness_established": false,
   "witnesses": 0
 }

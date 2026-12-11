@@ -311,8 +311,7 @@ def probe_offline_demo(root):
         shutil.rmtree(guard_dir, ignore_errors=True)
     # No path and no tail is kept: the demo prints temp directories, and a report
     # that changes because a temp path changed cannot be checked.
-    return {"ran": rc == 0, "returncode": rc,
-            "saw_pass": "expected PASS" in out}
+    return {"ran": rc == 0, "saw_pass": "expected PASS" in out}
 
 
 def probe_offline_verify(root, dataset_dir):
@@ -326,7 +325,7 @@ def probe_offline_verify(root, dataset_dir):
                        cwd=root, env={"PYTHONPATH": guard_dir})
     finally:
         shutil.rmtree(guard_dir, ignore_errors=True)
-    return {"ran": rc == 0, "returncode": rc}
+    return {"ran": rc == 0}
 
 
 def probe_install(root):
@@ -338,31 +337,26 @@ def probe_install(root):
     `--no-index --no-deps`. What is proven is the wheel path; the source path
     still needs a backend, which is recorded rather than glossed over.
     """
-    has_backend = subprocess.run([_py(), "-c", "import setuptools"],
-                                 capture_output=True).returncode == 0
     tmp = tempfile.mkdtemp(prefix="uibc-venv-")
     try:
         wheels = os.path.join(tmp, "whl")
         rc, out = _run([_py(), os.path.join("tools", "make_wheel.py"),
                         "--out", wheels], cwd=root)
         if rc != 0:
-            return {"ok": False, "method": "wheel", "attempted": True,
-                    "has_backend": has_backend,
+            return {"ok": False, "method": "wheel",
                     "reason": "wheel build failed: " + out.strip()[-160:]}
         names = sorted(n for n in os.listdir(wheels) if n.endswith(".whl"))
         wheel = os.path.join(wheels, names[0])
         venv = os.path.join(tmp, "v")
         rc, out = _run([_py(), "-m", "venv", venv], cwd=root)
         if rc != 0:
-            return {"ok": False, "method": "wheel", "attempted": True,
-                    "has_backend": has_backend, "reason": "venv creation failed"}
+            return {"ok": False, "method": "wheel", "reason": "venv creation failed"}
         py = os.path.join(venv, "Scripts", "python.exe") if os.name == "nt" \
             else os.path.join(venv, "bin", "python")
         rc, out = _run([py, "-m", "pip", "install", "-q", "--no-index", "--no-deps",
                         wheel], cwd=tmp)
         if rc != 0:
-            return {"ok": False, "method": "wheel", "attempted": True,
-                    "has_backend": has_backend,
+            return {"ok": False, "method": "wheel",
                     "reason": "pip install --no-index failed: "
                               + out.strip().splitlines()[-1][:120]}
         rc, out = _run([py, "-c", "import uibc_core, sys; "
@@ -372,7 +366,7 @@ def probe_install(root):
         cli = os.path.join(venv, "Scripts", "uibc.exe") if os.name == "nt" \
             else os.path.join(venv, "bin", "uibc")
         cli_ok = os.path.exists(cli) and _run([cli, "--version"], cwd=tmp)[0] == 0
-        return {"ok": ran and cli_ok, "method": "wheel", "attempted": True,
+        return {"ok": ran and cli_ok, "method": "wheel",
                 "console_script": cli_ok,
                 "reason": "wheel built by the standard library, installed into a "
                           "fresh venv with --no-index --no-deps; the source path "
@@ -397,7 +391,6 @@ def probe_docker(root):
     digest = bool(from_lines) and len(digests) >= len(from_lines)
     nonroot = bool(re.search(r"(?im)^\s*USER\s+(?!root)", text))
     remote_add = bool(re.search(r"(?im)^\s*ADD\s+https?://", text))
-    cli = shutil.which("docker") is not None
     problems = []
     if not digest:
         problems.append("D1 base image is not pinned by digest")
@@ -408,9 +401,9 @@ def probe_docker(root):
         problems.append("D3 ADD from a URL (unverifiable at build time)")
     return {"present": True, "executed": False, "ok": bool(digest),
             "digest_pinned": digest, "non_root": nonroot,
-            "remote_add": remote_add, "docker_cli": cli,
-            "reason": "the image was not built on this host"
-                      + ("" if cli else " (no docker CLI)"),
+            "remote_add": remote_add,
+            "reason": "the image was never built here: that needs a daemon and a "
+                      "deliberate decision, neither of which this gate has",
             "problems": problems}
 
 
@@ -438,17 +431,12 @@ def probe_resources(root, dataset_dir):
     for line in out.splitlines():
         if line.startswith("PEAK_BYTES"):
             peak = int(line.split()[1])
-    size = 0
-    for dirpath, _, names in os.walk(dataset_dir):
-        for n in names:
-            size += os.path.getsize(os.path.join(dirpath, n))
     # Everything below is environment-invariant on purpose: this report is compared
     # across machines (a Windows host and three Linux runners), so a peak in MB, a
     # Python version or a wheel size would make it "stale" on every other machine.
     # What survives is the claim that matters: it stayed under 64 MB.
     return {"ran": rc == 0 and peak > 0,
-            "under_64_mb": peak > 0 and peak < 64e6,
-            "dataset_bytes": size}
+            "under_64_mb": peak > 0 and peak < 64e6}
 
 
 def probe_quick_report(root):
@@ -459,8 +447,7 @@ def probe_quick_report(root):
                         os.path.join(tmp, "r.md")], cwd=root, timeout=900)
         data = load_json(os.path.join(tmp, "r.json"), {}) or {}
         return {"ran": rc == 0, "steps": len(data.get("steps", [])),
-                "ok": bool(data.get("ok")), "detail": out.strip().splitlines()[-1:]
-                if rc != 0 else []}
+                "ok": bool(data.get("ok"))}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -529,8 +516,7 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
 
     add("RESOURCE_FLOOR", "PARTIAL",
         f"peak under 64 MB of Python allocations for the demo "
-        f"({deployment['resources']['under_64_mb']}); dataset "
-        f"{deployment['resources']['dataset_bytes']} bytes",
+        f"(measured={deployment['resources']['under_64_mb']})",
         "no low-resource *mode* exists — only a small footprint, which is not "
         "the same thing")
 

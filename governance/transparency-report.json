@@ -35,11 +35,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (v34: index rebuilt after portability); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v35: accessibility gate added); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v35: index rebuilt after portability); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v35: accessibility gate added); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v35: index rebuilt after portability); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 33,
-  "root": "706982c6265960d8b81e06205fb7aa436a9baf37025cf1bf9cd1e49bdd954407",
-  "sth": "e91281fe9de14432bb2fa975d1876e483c0efb2ac2cdc3a2dd17075ebdbc82d8",
+  "resets": 35,
+  "root": "00609d1a6821614bfb856237170abb3538b55f8d5c4f1e5c31d8ee4196b70b13",
+  "sth": "4968f5c4a6c4f2a96f58a38645965e735a7a1a2279bfafd64454bba61fcf876d",
   "witness_established": false,
   "witnesses": 0
 }

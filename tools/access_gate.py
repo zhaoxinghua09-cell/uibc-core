@@ -101,21 +101,22 @@ def render(report):
 
     dep = report["deployment"]
     w("\n## What was actually executed\n\n")
+    w("Only cross-machine facts are kept here. Exit codes, megabyte peaks and the "
+      "presence of a docker binary are properties of the host, and this page is "
+      "compared on a Windows box and three Linux runners; keeping them would make "
+      "the page 'stale' on every machine but the one that wrote it.\n\n")
     z = dep["zero_install"]
-    w(f"- zero-install demo: ran={z['ran']}, exit={z['returncode']}, "
-      f"printed the expected verdict={z['saw_pass']} — `python -S -m uibc_core.cli demo` "
-      f"with `connect()` refusing\n")
+    w(f"- zero-install demo: ran={z['ran']}, printed the expected verdict="
+      f"{z['saw_pass']} — `python -S -m uibc_core.cli demo` with `connect()` "
+      f"refusing\n")
     vo = dep["verify_offline"]
-    w(f"- offline verify of the dataset's sealed case: ran={vo['ran']}, "
-      f"exit={vo['returncode']}\n")
+    w(f"- offline verify of the dataset's sealed case: ran={vo['ran']}\n")
     inst = dep["install"]
     w(f"- install without an index: ok={inst['ok']} — {inst.get('reason', '')}\n")
     w(f"- local test mode: ran={dep['local_test_mode']['ran']}\n")
     r = dep["resources"]
     w(f"- peak Python allocations for the demo: under 64 MB "
-      f"(measured={r['under_64_mb']}), dataset {r['dataset_bytes']} bytes. "
-      f"Deliberately not reported in MB: this page is compared across a Windows "
-      f"host and three Linux runners, and a peak in MB would differ on each.\n")
+      f"(measured={r['under_64_mb']})\n")
 
     w("\n## Example dataset\n\n| case | expected | actual | ok |\n|---|---|---|---|\n")
     for c in report["dataset"]:

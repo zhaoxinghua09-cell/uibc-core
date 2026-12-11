@@ -52,7 +52,7 @@
       "state": "MET"
     },
     {
-      "detail": "the image was not built on this host (no docker CLI)",
+      "detail": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
       "gap": "the image was never built on a machine with a docker daemon",
       "id": "DOCKER_TESTED",
       "state": "NOT_MET"
@@ -70,7 +70,7 @@
       "state": "MET"
     },
     {
-      "detail": "peak under 64 MB of Python allocations for the demo (True); dataset 6029 bytes",
+      "detail": "peak under 64 MB of Python allocations for the demo (measured=True)",
       "gap": "no low-resource *mode* exists \u2014 only a small footprint, which is not the same thing",
       "id": "RESOURCE_FLOOR",
       "state": "PARTIAL"
@@ -110,7 +110,6 @@
   ],
   "deployment": {
     "install": {
-      "attempted": true,
       "console_script": true,
       "method": "wheel",
       "ok": true,
@@ -121,23 +120,19 @@
       "ran": true
     },
     "resources": {
-      "dataset_bytes": 6029,
       "ran": true,
       "under_64_mb": true
     },
     "verify_offline": {
-      "ran": true,
-      "returncode": 0
+      "ran": true
     },
     "zero_install": {
       "ran": true,
-      "returncode": 0,
       "saw_pass": true
     }
   },
   "docker": {
     "digest_pinned": true,
-    "docker_cli": false,
     "executed": false,
     "non_root": false,
     "ok": true,
@@ -145,7 +140,7 @@
     "problems": [
       "D2 no non-root USER: the image runs as root, and the outsider re-run writes into the tree it copies"
     ],
-    "reason": "the image was not built on this host (no docker CLI)",
+    "reason": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
     "remote_add": false
   },
   "docs": [
@@ -231,7 +226,6 @@
   },
   "order": 24,
   "quick_report": {
-    "detail": [],
     "ok": true,
     "ran": true,
     "steps": 5

@@ -18,20 +18,22 @@
 | `DOCS_EIGHT_ROLES` | MET | 8/8 English pages, 8/8 zh-CN pages |  |
 | `ZERO_INSTALL_OFFLINE` | MET | `python -S -m uibc_core.cli demo` with sockets refused |  |
 | `PACKAGE_INSTALL_OFFLINE` | MET | wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend |  |
-| `DOCKER_TESTED` | NOT_MET | the image was not built on this host (no docker CLI) | the image was never built on a machine with a docker daemon |
+| `DOCKER_TESTED` | NOT_MET | the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has | the image was never built on a machine with a docker daemon |
 | `EXAMPLE_DATASET` | MET | 3 case(s), 3 as expected |  |
 | `ONE_CLICK_REPORT` | MET | tools/quick_report.py produced 5 step(s) |  |
-| `RESOURCE_FLOOR` | PARTIAL | peak under 64 MB of Python allocations for the demo (True); dataset 6029 bytes | no low-resource *mode* exists — only a small footprint, which is not the same thing |
+| `RESOURCE_FLOOR` | PARTIAL | peak under 64 MB of Python allocations for the demo (measured=True) | no low-resource *mode* exists — only a small footprint, which is not the same thing |
 | `CONTRIBUTOR_LADDER` | PARTIAL | eight rungs documented; 0 recorded outside contribution(s) | no outside contributor has climbed any rung |
 | `EXTERNAL_PARTICIPANTS` | NOT_MET | 0 participant(s) completed deployment, test and report with no maintainer operating the keyboard | this is the order's own acceptance test and it has not been run |
 
 ## What was actually executed
 
-- zero-install demo: ran=True, exit=0, printed the expected verdict=True — `python -S -m uibc_core.cli demo` with `connect()` refusing
-- offline verify of the dataset's sealed case: ran=True, exit=0
+Only cross-machine facts are kept here. Exit codes, megabyte peaks and the presence of a docker binary are properties of the host, and this page is compared on a Windows box and three Linux runners; keeping them would make the page 'stale' on every machine but the one that wrote it.
+
+- zero-install demo: ran=True, printed the expected verdict=True — `python -S -m uibc_core.cli demo` with `connect()` refusing
+- offline verify of the dataset's sealed case: ran=True
 - install without an index: ok=True — wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend
 - local test mode: ran=True
-- peak Python allocations for the demo: under 64 MB (measured=True), dataset 6029 bytes. Deliberately not reported in MB: this page is compared across a Windows host and three Linux runners, and a peak in MB would differ on each.
+- peak Python allocations for the demo: under 64 MB (measured=True)
 
 ## Example dataset
 
@@ -43,7 +45,7 @@
 
 ## Docker
 
-present=True, digest pinned=True, non-root user=False, executed=False — the image was not built on this host (no docker CLI)
+present=True, digest pinned=True, non-root user=False, executed=False — the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has
 
 - D2 no non-root USER: the image runs as root, and the outsider re-run writes into the tree it copies
 

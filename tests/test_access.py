@@ -118,7 +118,7 @@ def test_the_dockerfile_is_read_and_not_pretended_to_be_built():
     assert probe["present"] is True
     assert probe["executed"] is False
     assert probe["digest_pinned"] is True
-    assert "not built" in probe["reason"]
+    assert "never built" in probe["reason"]
 
 
 def test_peak_memory_is_reported_as_a_bound_that_travels_between_machines(tmp_path):

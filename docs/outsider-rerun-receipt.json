@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T00:06:03Z",
- "tree_sha256": "5cf99b0694160bd667ffaa24c4d9378bdd341b77f91983dd0b93d52184c01ab7",
+ "generated_at": "2026-12-11T00:12:52Z",
+ "tree_sha256": "32da662486c285a86c8e04eac28bd335ee0430d7811c7d47f2025c0d49bcf9f0",
  "files_hashed": 3164,
- "content_sha256": "4fde05f53773fb007c45da476701d39fb7c62de7a74bb2ffbfc65d0f2b7ef514",
+ "content_sha256": "3fb7df3152f43cdd08ed9dc9f2ada7e17fe06468614b3da87f475d89d5b0e0f0",
  "content_files": 3164,
- "content_lf_sha256": "9da720785f12564dfab34d942d93c06e13577c1880b15112cdea7f7e72f2ed53",
+ "content_lf_sha256": "930adb9b8184b0dd35485f03e0144cf5818579717df7d61e7f6b0d6a3bc5eaa4",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "6762a3d4ee7d3f0aba010f100439434196774c6ddeed34e7e5bc24c6869138ba",
+  "sha256": "a9e14134ab874f41b0dbae6fb7784e2bac07eb4ee99134980a516b933bc91560",
   "entries": 3164
  },
  "digest_excludes": [
@@ -127,17 +127,17 @@
   {
    "step": "tests",
    "cmd": "-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q",
-   "rc": 1,
+   "rc": 0,
    "expect": "passed",
    "asserts": [
     "passed"
    ],
    "missing": [],
-   "ok": false,
-   "seconds": 7.3,
-   "stdout_sha256": "bbd2aae64d9d76feb89154a9e163687efbced422d335a485f938b13718dfab9d",
-   "tail": "1 failed, 44 passed in 6.48s"
+   "ok": true,
+   "seconds": 6.9,
+   "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
+   "tail": "45 passed in 6.17s"
   }
  ],
- "ok": false
+ "ok": true
 }

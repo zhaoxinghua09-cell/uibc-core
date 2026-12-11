@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **150** 个，分布在 **88** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **64** 个，用例级 **68** 个。
+- 跳过点 **152** 个，分布在 **89** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **66** 个，用例级 **68** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -170,6 +170,8 @@
 | `tests/test_prove_kernel_mutants.py` | 32 | marker | z3-solver is not installed; proofs cannot run here |
 | `tests/test_published_anchor.py` | 29 | marker | no published anchor in this tree |
 | `tests/test_published_anchor.py` | 53 | marker | node is not installed here |
+| `tests/test_push_readiness.py` | 502 | marker | sdist does not ship .github/workflows |
+| `tests/test_push_readiness.py` | 526 | marker | sdist does not ship .github/workflows |
 | `tests/test_push_workflows.py` | 26 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_reach_ladder_svg.py` | 18 | test | 'artefact not built in this checkout: %s' % os.path.basename(path) |
 | `tests/test_readme_crosswalk_counts.py` | 31 | test | committed crosswalk results are not shipped inside the sdist |

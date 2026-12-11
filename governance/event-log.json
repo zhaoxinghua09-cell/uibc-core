@@ -52,25 +52,6 @@
       "digest": "8eddd4a038b0086028d2dc698d402ea93e3e37b343d7797035fb484c876af896"
     },
     {
-      "event_id": "918acd5d5f38f16084f61304e54fa2fc",
-      "kind": "EVIDENCE",
-      "at": null,
-      "at_source": "absent",
-      "source": {
-        "path": "governance/transparency-report.json",
-        "sha256": "2634137ffdf8e58c9580404f5b80a472325bb93a24fd4fb008fe01089e1ccf6c"
-      },
-      "subject": "transparency-log",
-      "payload": {
-        "entries": 6,
-        "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-        "append_only": false,
-        "witnesses": 0
-      },
-      "previous_event": "88967979cf03ca20c16dbc4765a4111c",
-      "digest": "99c0545f8c3507ae0950954d7f091ba8282766bf60ebbe49111a357a51a5a4e8"
-    },
-    {
       "event_id": "963b5c42ab2bcf6fa983d91e8ce38de6",
       "kind": "IDENTITY",
       "at": null,
@@ -83,8 +64,27 @@
       "payload": {
         "declared": 4
       },
-      "previous_event": "918acd5d5f38f16084f61304e54fa2fc",
-      "digest": "680194947fe580a1de482538a78cc030e7afc3394d2849093a0845edf1ef4aa9"
+      "previous_event": "88967979cf03ca20c16dbc4765a4111c",
+      "digest": "d2d6d9f718664afcb253b739fe910a7e213f92d947c5c661961132a4ad3e122c"
+    },
+    {
+      "event_id": "da6965439bcd319b6fb28f043d75cc2a",
+      "kind": "EVIDENCE",
+      "at": null,
+      "at_source": "absent",
+      "source": {
+        "path": "governance/transparency-report.json",
+        "sha256": "fc488b7bec5fb8e1f7c4349146088c8e2fef1639f58fe5f8cddf34434570d03c"
+      },
+      "subject": "transparency-log",
+      "payload": {
+        "entries": 8,
+        "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
+        "append_only": false,
+        "witnesses": 0
+      },
+      "previous_event": "963b5c42ab2bcf6fa983d91e8ce38de6",
+      "digest": "e425006ee9787dc1818b54cffb6cbbdf9dca863ff03a28cd872f8c13354ef73e"
     },
     {
       "event_id": "dc7f7afe2fd2d490a8fc5d2fcc34fc97",
@@ -100,8 +100,8 @@
         "measured_at": "2026-12-09",
         "not_measured": 4
       },
-      "previous_event": "963b5c42ab2bcf6fa983d91e8ce38de6",
-      "digest": "17d4cec1204eb1e64425b15413d961d47b6abd81cc0f76020578c97b98f3ab09"
+      "previous_event": "da6965439bcd319b6fb28f043d75cc2a",
+      "digest": "6cb46875eef8f20b244a1781b91cd52ee95753a66921705632b647e09161b4ca"
     },
     {
       "event_id": "debf44ac43464340e6bb371960476044",
@@ -193,13 +193,13 @@
       "digest": "51a9dda043e65b70a6783dd34964966ebdd23baac760193acf3f16dd49bf8fa4"
     },
     {
-      "event_id": "422f50d320e3d5e843b870e71a3c430a",
+      "event_id": "718886af87eff2b7816a9106fa9a2b49",
       "kind": "INTEROP",
-      "at": "2026-12-11T08:12:20",
+      "at": "2026-12-11T09:55:33",
       "at_source": "artifact",
       "source": {
         "path": "docs/refs-report.json",
-        "sha256": "b405e6dbb45e89cbf3ad69d3386f037b5d5427b95bb372ce810139a9abc23bb8"
+        "sha256": "25b10d199096bd45b5c3c4011e639889e35b4262601b58d1416de414b9bac80c"
       },
       "subject": "citation-references",
       "payload": {
@@ -209,8 +209,8 @@
         "citations": 42
       },
       "previous_event": "f8020b0ef172700b7dfee07617c4169e",
-      "digest": "50a554327065c16e463598ab7c0732a5ef21581fb5da0a004b9aac5702caa39d"
+      "digest": "36e41c26c6b105f0c85f28ad5ac93c3466384a5e9bc2163a2db8057516970581"
     }
   ],
-  "chain_head": "422f50d320e3d5e843b870e71a3c430a"
+  "chain_head": "718886af87eff2b7816a9106fa9a2b49"
 }

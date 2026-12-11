@@ -214,9 +214,14 @@ def test_a_missing_artifact_degrades_instead_of_passing(tmp_path):
     assert len(rep["verdict"]["components_missing"]) == 6
 
 
-def test_the_gate_refuses_to_call_a_degraded_monitor_ok():
+def test_the_gate_refuses_to_call_a_degraded_monitor_ok(tmp_path):
+    # Also pointed at a copy: --require-ok still writes before it judges, and a
+    # judge that edits the repository it is judging is the defect this test file
+    # was fixed for.
+    root = _fixture(tmp_path)
     out = subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
-                          "--require-ok"], cwd=ROOT, capture_output=True, text=True)
+                          "--root", str(root), "--require-ok"], cwd=ROOT,
+                         capture_output=True, text=True)
     # A published release with ABSENT provenance is a standing alert, so "OK" is not
     # available. The gate must say so rather than print it.
     assert out.returncode == 2, out.stdout + out.stderr

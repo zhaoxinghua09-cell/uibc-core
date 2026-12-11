@@ -1,7 +1,9 @@
 {
   "append_only": false,
-  "entries": 6,
+  "entries": 8,
   "gaps": [
+    "DRIFT_CONTENT: governance/event-log.json changed since it was logged",
+    "DRIFT_CONTENT: governance/observability-report.json changed since it was logged",
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
@@ -12,11 +14,17 @@
     "RESET_RECORDED: the log was reset on 2026-12-10 (merged main, whose gates changed the tree the log digests); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (refs re-checked after the merge, so the report covers the snapshot again); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (the adoption rows moved and the paper count changed); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-10 (merge main: the event log and its report stay on the tree); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (references re-checked against the merged tree); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (merge main (#866): the tree moves, the leaves move with it); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (references re-checked against the merged snapshot); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (observability gate can read a copy so the suite stops rewriting a tracked page); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (parity and refs re-run after the observability tests grew; the snapshot is re-pinned); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 10,
-  "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-  "sth": "836c1d75f476a235c1589d9cb5d4794e5aec1b547dad420234a46de31f7d3506",
+  "resets": 16,
+  "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
+  "sth": "03e44655cf5bd49143b09d26c2199dfe538a6470687c20dcfcf75490633119be",
   "witness_established": false,
   "witnesses": 0
 }

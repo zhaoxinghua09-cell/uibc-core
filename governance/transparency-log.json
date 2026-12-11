@@ -17,13 +17,13 @@
       "added": "2026-12-11",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "057f1146c00c40ad0cf065b8c27e754084d7eb6d6139f6e8fefd966df3295de0"
+      "sha256": "3ec583dcced2011951a478a8acaabacfb5f4cb4eaa54602180fc9a2dcc78d160"
     },
     {
       "added": "2026-12-11",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "b405e6dbb45e89cbf3ad69d3386f037b5d5427b95bb372ce810139a9abc23bb8"
+      "sha256": "25b10d199096bd45b5c3c4011e639889e35b4262601b58d1416de414b9bac80c"
     },
     {
       "added": "2026-12-11",
@@ -53,9 +53,9 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-11T01:34:15+00:00",
+      "created": "2026-12-11T01:56:06+00:00",
       "prev": "",
-      "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+      "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
       "size": 8
     }
   ],
@@ -64,43 +64,43 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "cffa356ca021efbdb9dffd38b042eb1f6dd9d6e35864fb6b1acafa08470b9174",
+      "9df1b9c9a057ede76162c5cb3972382c0057b0b44557f0bf7372b0f190145d3f",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "fe3b488d558d7ae9648baf1896a38d124585e6e4d2e64de2e74bc37807edc6ed"
     ],
     "event-log": [
       "f26a6fe3bd8260ad44b762166bae63611d9e731ce834d861443f7f07d2c1e5da",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "b5a6ac49ff4b470377465fbac40580099f9a38f81b87d0825c74165951a16c47"
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "observability-report": [
       "46982d834e191a3553ce5a7f39221e865828469d4da5cc7d77ec574bfed04842",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "b5a6ac49ff4b470377465fbac40580099f9a38f81b87d0825c74165951a16c47"
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
       "e4c993a273430882e39e131db6af6c865c42857804d49d4e55f155bfe9e8d9e6",
-      "b5a6ac49ff4b470377465fbac40580099f9a38f81b87d0825c74165951a16c47"
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "refs-report": [
-      "55711f332b60556d7d701bbb9a41c23c2ba44cb9c6c6596410072b3c84a82b0a",
+      "d7995d6eb0ba762b6436ba0b2cf14d6b648e71c2e311a42249218efa55bdbea7",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
       "fe3b488d558d7ae9648baf1896a38d124585e6e4d2e64de2e74bc37807edc6ed"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
       "e4c993a273430882e39e131db6af6c865c42857804d49d4e55f155bfe9e8d9e6",
-      "b5a6ac49ff4b470377465fbac40580099f9a38f81b87d0825c74165951a16c47"
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "72290e9a0ebf7cb8bbc3d57db1429365d80975fc219479a5b1062978ee0d1890",
+      "900463dd91c00c4baaa5d707b426689f19851e657ac1ac5530849c1a7c6632f5",
       "fe3b488d558d7ae9648baf1896a38d124585e6e4d2e64de2e74bc37807edc6ed"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "72290e9a0ebf7cb8bbc3d57db1429365d80975fc219479a5b1062978ee0d1890",
+      "900463dd91c00c4baaa5d707b426689f19851e657ac1ac5530849c1a7c6632f5",
       "fe3b488d558d7ae9648baf1896a38d124585e6e4d2e64de2e74bc37807edc6ed"
     ]
   },
@@ -284,13 +284,25 @@
       },
       "dropped_heads": 1,
       "why": "observability gate can read a copy so the suite stops rewriting a tracked page"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T01:34:15+00:00",
+        "prev": "",
+        "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "parity and refs re-run after the observability tests grew; the snapshot is re-pinned"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-11T01:34:15+00:00",
+    "created": "2026-12-11T01:56:06+00:00",
     "prev": "",
-    "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+    "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
     "size": 8
   }
 }

@@ -26,11 +26,14 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (v32: rebuild after evidence index); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v32: parity re-render after new readers); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v32: portability rebuilt over evidence index); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v33: node importer and tamper corpus); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v33: leaves rebuilt after the node importer and the tamper corpus); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v33: parity re-rendered on the committed tree); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 24,
-  "root": "7ba95e7f008a8dd90338376f9b564d6dd41b9657415d3552539a5a2b60a2e4a2",
-  "sth": "7c55ea7ab215462adf37572f66a6967e20270c09e5b853d8c447d746c75faaf1",
+  "resets": 27,
+  "root": "a5df9d6af7d7a13e65692a286f1f3a86f24148d406390bb5e28197fcabd103c6",
+  "sth": "6c1c47f92de4abd82d430ee74b0d254fde08212d5f621e0bb1bbe2dab726b24c",
   "witness_established": false,
   "witnesses": 0
 }

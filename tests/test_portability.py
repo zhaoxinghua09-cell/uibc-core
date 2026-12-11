@@ -378,3 +378,96 @@ def test_the_report_names_what_the_receiving_side_did(tmp_path):
     assert report["import_rehearsal"]["files_restored"] > 0
     assert "not a takeover" in report["import_rehearsal"]["operator"]
     assert "two languages" in report["independent_readers"]["operator"]
+
+
+
+# ---------------------------------------------------------------------------
+# v33: the receiving side without Python, and the tamper corpus.
+
+def _node():
+    import shutil
+    if not shutil.which("node"):
+        import pytest
+        pytest.skip("node is not installed here")
+
+
+def test_the_node_importer_restores_every_file(tmp_path):
+    _node()
+    out = subprocess.run(["node", os.path.join("tools", "import_bundle.mjs"),
+                          os.path.join("governance", "export-bundle.json"),
+                          "--into", str(tmp_path), "--apply", "--json"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    payload = json.loads(out.stdout[out.stdout.index("{"):])
+    assert payload["counts"]["create"] > 0
+    assert payload["counts"]["conflict"] == 0
+    assert payload["counts"]["unavailable"] == 0
+    # Every created path must exist on disk afterwards.
+    created = [r["path"] for r in payload["plan"] if r["action"] == "create"]
+    assert created and all((tmp_path / p).exists() for p in created)
+
+
+def test_the_node_importer_is_idempotent(tmp_path):
+    _node()
+    args = ["node", os.path.join("tools", "import_bundle.mjs"),
+            os.path.join("governance", "export-bundle.json"), "--into", str(tmp_path)]
+    subprocess.run(args + ["--apply"], cwd=ROOT, capture_output=True, text=True)
+    again = subprocess.run(args + ["--json"], cwd=ROOT, capture_output=True, text=True)
+    payload = json.loads(again.stdout[again.stdout.index("{"):])
+    assert payload["counts"]["create"] == 0
+    assert payload["counts"]["identical"] > 0
+
+
+def test_the_node_importer_refuses_a_conflict(tmp_path):
+    _node()
+    bundle = port.export_bundle(ROOT)
+    first = next(e for s in bundle["kinds"].values() for e in s["entries"]
+                 if e.get("embedded"))
+    dest = tmp_path / first["path"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text("newer work\n", encoding="utf-8")
+    path = tmp_path / "bundle.json"
+    path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    out = subprocess.run(["node", os.path.join("tools", "import_bundle.mjs"), str(path),
+                          "--into", str(tmp_path), "--apply", "--json"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 1
+    payload = json.loads(out.stdout[out.stdout.index("{"):])
+    assert payload["counts"]["conflict"] == 1
+    assert dest.read_text(encoding="utf-8") == "newer work\n"
+
+
+def test_a_duplicate_path_is_refused():
+    bundle = port.export_bundle(ROOT)
+    kind, ent = next((k, e) for k, s in bundle["kinds"].items()
+                     for e in s["entries"] if e.get("embedded"))
+    twin = json.loads(json.dumps(ent))
+    twin["content"] = twin["content"] + "\n# second claim\n"
+    twin["sha256"] = port._sha(twin["content"].encode("utf-8"))
+    bundle["kinds"][kind]["entries"].append(twin)
+    errors = port.verify_bundle(bundle)
+    assert any(e.startswith("P8") for e in errors), errors
+
+
+def test_both_standalone_readers_reject_an_unknown_kind():
+    _node()
+    import tempfile
+    bundle = port.export_bundle(ROOT)
+    bundle["kinds"]["INVENTED"] = {"label": "x", "format": "json", "declared": [],
+                                   "absent": [], "count": 0, "entries": []}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "b.json")
+        open(path, "w", encoding="utf-8").write(json.dumps(bundle))
+        py = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"), path],
+                            cwd=ROOT, capture_output=True, text=True)
+        js = subprocess.run(["node", os.path.join("tools", "verify_bundle.mjs"), path],
+                            cwd=ROOT, capture_output=True, text=True)
+    assert py.returncode == 1 and js.returncode == 1
+    assert "eight kinds" in py.stdout and "eight kinds" in js.stdout
+
+
+def test_the_tamper_corpus_passes():
+    out = subprocess.run([sys.executable, os.path.join("tools", "bundle_tamper_check.py"),
+                          "--check"], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "BUNDLE TAMPER OK" in out.stdout

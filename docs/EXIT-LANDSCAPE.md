@@ -50,11 +50,12 @@ type. The notable choices are canonical JSON inside and a version number outside
 | Export the user's data in full | CIR 2024/2979 Art 13 | `governance/export-bundle.json`, 80 files, every kind non-empty, every digest recomputable | the endpoint is a CLI and a file, not a hosted service |
 | Export the transaction log | CIR 2024/2979 Art 9 | `AUDIT_EVENT` kind in the bundle | our log is the repository's own event chain, not a wallet's per-relying-party log |
 | Migration keeps high assurance | CIR 2024/2979 Art 13 | bundle records `verifier_version` and `rule_version` per entry | no level-of-assurance claim is carried, so a receiver cannot check that the level survived |
-| Import from another provider's export | CIR 2024/2979 Art 13 | `import_bundle()` + `--import`, rehearsed into an empty directory: 80/80 files restored | only our own format; no importer for anyone else's |
+| Import from another provider's export | CIR 2024/2979 Art 13 | `import_bundle()` + `--import`, rehearsed into an empty directory: 80/80 files restored; the same restore exists in Node (`tools/import_bundle.mjs`), so a receiver needs no Python | only our own format; no importer for anyone else's |
 | No private key or seed in the export | IT-Wallet migration object | `hygiene()` scans every embedded entry for PEM blocks and seed fields: CLEAN, 80 scanned | a scan finds markers, it does not prove absence of key material in an unexpected encoding |
 | Encrypted, password-protected export file | ARF DASH_07, BRC-39 | **not implemented** | our bundle is plaintext JSON. It carries no personal data today, which is a reason it is not urgent, not a reason it is right |
 | Portable by stable address | DIF EDV | not implemented | we export files; we do not keep stable URLs across providers |
-| Format does not need our package | this page's premise | two standalone standard-library readers, Python and Node, both pass and agree | same operator; the criterion stays PARTIAL |
+| Format does not need our package | this page's premise | two standalone standard-library readers, Python and Node, both pass and agree; the restore path exists in Node too | same operator; the criterion stays PARTIAL |
+| Tampering is caught, and the catches are published | none of the four sources publishes a corpus | `tools/bundle_tamper_check.py`: 14 cases derived from the live bundle, 11/11 rejected by all four checkers, 3/3 legitimate rewrites accepted — see `docs/BUNDLE-TAMPER.md` | our corpus, our readers, our run |
 
 ## What was taken from the field, this round
 
@@ -75,6 +76,16 @@ Three things, each now in code rather than in prose:
 3. **A hygiene rule with a scanner behind it.** No private keys, no seed phrases, no
    device-bound attestation copies in a bundle -- borrowed directly from the IT-Wallet
    constraints, which are the only public text that enumerates them.
+
+A fourth arrived in the next round, and it is the one that keeps paying: **a tamper
+corpus**. Fourteen bundles, each derived from the live export at run time, each with a
+named mutation and an expected answer; four checkers run as separate processes; a
+matrix published as `docs/BUNDLE-TAMPER.md`. It found two real holes on its first run
+-- the standalone readers accepted an invented ninth kind and an entry marked "not
+embedded" while still carrying content, both of which the package's own verifier
+rejected. Fixed in both readers, and a third hole (two entries claiming one path) was
+closed in the format itself as P8. A corpus that finds nothing on its first run was
+not looking.
 
 ## What was deliberately not taken
 

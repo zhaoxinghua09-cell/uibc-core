@@ -136,6 +136,16 @@ def main(argv=None) -> int:
     elif args.verbose:
         print("OK   evidence index: current")
 
+    rc, tail = delegate([sys.executable, "tools/bundle_tamper_check.py", "--check"])
+    if rc != 0:
+        problems.append(("tamper corpus",
+                         f"the tamper matrix no longer matches the format ({tail})",
+                         ["python tools/bundle_tamper_check.py --write",
+                          "git add docs/bundle-tamper.json docs/BUNDLE-TAMPER.md",
+                          "git commit -m 'docs: rebuild tamper corpus'"]))
+    elif args.verbose:
+        print("OK   tamper corpus: current")
+
     if not args.skip_slow:
         rc, tail = delegate([sys.executable, "tools/outsider_rerun.py", "--check"])
         if rc != 0:

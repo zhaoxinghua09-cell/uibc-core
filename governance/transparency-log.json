@@ -17,13 +17,13 @@
       "added": "2026-12-11",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "78d29df30fe69b35bb397941c25dcad337969c9083b8ebb2b2e5a33b9ecd63d0"
+      "sha256": "a70526192003bc9ccccd40aba500e32c1116a81b1aed3bbbd9895093c1992baa"
     },
     {
       "added": "2026-12-11",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "d0482f1ca430be3f07f2059d9bd13ad041c8a7e175eb294972eda2c91e2178ad"
+      "sha256": "6b635fd42d93bde3217ab12ad3a6f0b043b169e71e49a95eb5db73cefa00719b"
     },
     {
       "added": "2026-12-11",
@@ -41,33 +41,33 @@
       "added": "2026-12-11",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "54f4e9dbed50bef75732ee5d4df21c1d46880ca4c22abef1bf8d2f2fd40a8f3c"
+      "sha256": "a64bf457aed40a969f7f1e8a076147ad3168641f889de46e83903aaa4f81efe0"
     },
     {
       "added": "2026-12-11",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "f92de48a0d78205cf19350a7ca72100dfe1a21b2a33818f7232ea85316084e26"
+      "sha256": "0ddf8bf6346426141388b9ed804ab8d7d5d58371d871152a108bc4a5e7eb2468"
     },
     {
       "added": "2026-12-11",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "74be7547940e20791079b3bbacaa6f150e9b8536d30790d8badbc83cd64c757a"
+      "sha256": "fed6289e3f556145bbb4e16dc76dd6939151c448e9269f9f29681aeda0ad0e55"
     },
     {
       "added": "2026-12-11",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "2ccb4cdb47aa2eaaed8753b84dfe83f3b9f4b48973c94c78b1f91b8c08b026f4"
+      "sha256": "ed4809a1ae3a21cffa5db185ae92a4d1b281dc32174824c984ee244d5a8c1d79"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-11T04:33:20+00:00",
+      "created": "2026-12-11T05:41:52+00:00",
       "prev": "",
-      "root": "7ba95e7f008a8dd90338376f9b564d6dd41b9657415d3552539a5a2b60a2e4a2",
+      "root": "a5df9d6af7d7a13e65692a286f1f3a86f24148d406390bb5e28197fcabd103c6",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "980d84a4df6692b47b8db203e3cc94ed8052a2a27aed6c86dfbef71fe2be66d7",
+      "ab948abd2551a7639697f572538fb5047744111f7dc2f711cee228484594d976",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "d7676ec8fa6222e3387437e5aee8dfa93ed451550686203cbe0abb01df7ec7b9",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "e221295dacc2c16235840fda9ee6db3e0999639e252c54d794296b1498aed2b9",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "event-log": [
-      "e2a270e1b2c1feb2d6a0ea68305a8651a895f2a524b1563e2346664b05e48052",
+      "61539cbf42a8d0ce172a7fefb655421201afb97471d3a298cde2d4dc3e4d4d62",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "fb400aaa1a622ebced50d42d1ffb3d502d79450bd32bee6f93af047267576ab5",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "c315ae7cbd9b16922b0b957fc171900970398bac3cdf6234002eb5d3e00c930a",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "export-bundle": [
-      "02621fb43fd3423712de7e6bf008aaae296c06e1230a03363a1f9746bf46eb13",
-      "634131f55e6d982eedbeb8c43e36ba09f7b935de070a082c542468d87128d251"
+      "36fe93a50a64f027b98cfb3128a32a296ef87cb517961231091a99c0f9304309",
+      "4f84985bcbfa59ef5e119409146fe08b02e048ab9ff422c8f9ffb093f9bb3288"
     ],
     "observability-report": [
-      "88025f14588051203fa1bcdecfbb2f72eb780750bcff8516976519151a736a83",
+      "ba00185298dac087b5fbc5cf12b3646970e0ef93a27ecd5a7a37028b58a3d8a6",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "fb400aaa1a622ebced50d42d1ffb3d502d79450bd32bee6f93af047267576ab5",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "c315ae7cbd9b16922b0b957fc171900970398bac3cdf6234002eb5d3e00c930a",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "6ec976bb19fffa62a3cfa927f2ee7c7d13f2a9df58ca97fee7524bda7c55cdeb",
-      "fb400aaa1a622ebced50d42d1ffb3d502d79450bd32bee6f93af047267576ab5",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "8acfa0c2e9196d7a73888717f4447ac9f4db0349fb2ca26cdddd2625ac626355",
+      "c315ae7cbd9b16922b0b957fc171900970398bac3cdf6234002eb5d3e00c930a",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "portability-report": [
-      "ccffd5af17d763ce06be045df3ddc500425249a8221a57441aaf19a6e1a8a7c6",
-      "634131f55e6d982eedbeb8c43e36ba09f7b935de070a082c542468d87128d251"
+      "741fb68d0558eb57bbdac7a20bb537a0802b824d2fe7d474adf3a88279b358ab",
+      "4f84985bcbfa59ef5e119409146fe08b02e048ab9ff422c8f9ffb093f9bb3288"
     ],
     "refs-report": [
-      "37ef838ab3924ec2caf6de2a49b1b16d64728723ae2fa11f60ac9fcf311f5139",
+      "e4e3fb7d247347691c9185dc0e2ae4533854f1d77bb904e72a344ffe39109630",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "d7676ec8fa6222e3387437e5aee8dfa93ed451550686203cbe0abb01df7ec7b9",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "e221295dacc2c16235840fda9ee6db3e0999639e252c54d794296b1498aed2b9",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "6ec976bb19fffa62a3cfa927f2ee7c7d13f2a9df58ca97fee7524bda7c55cdeb",
-      "fb400aaa1a622ebced50d42d1ffb3d502d79450bd32bee6f93af047267576ab5",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "8acfa0c2e9196d7a73888717f4447ac9f4db0349fb2ca26cdddd2625ac626355",
+      "c315ae7cbd9b16922b0b957fc171900970398bac3cdf6234002eb5d3e00c930a",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "0443cca404f2c496f668063264619e234d91412b0e74065abdd0ff2158feaf3f",
-      "d7676ec8fa6222e3387437e5aee8dfa93ed451550686203cbe0abb01df7ec7b9",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "33db20e1d7fdecdbe893481c7fedfc356dc2c3e64c83191695393fd82b4a5cc0",
+      "e221295dacc2c16235840fda9ee6db3e0999639e252c54d794296b1498aed2b9",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "0443cca404f2c496f668063264619e234d91412b0e74065abdd0ff2158feaf3f",
-      "d7676ec8fa6222e3387437e5aee8dfa93ed451550686203cbe0abb01df7ec7b9",
-      "6476443bc46e9770c8bf96faaceea3becfeb8082b7a49deba267d545bebf846f"
+      "33db20e1d7fdecdbe893481c7fedfc356dc2c3e64c83191695393fd82b4a5cc0",
+      "e221295dacc2c16235840fda9ee6db3e0999639e252c54d794296b1498aed2b9",
+      "8360f6987c63026c8babf08ec31bab7ea0438e09d64bd04bc0f3b60af59cf82c"
     ]
   },
   "rewrites": [
@@ -420,13 +420,49 @@
       },
       "dropped_heads": 1,
       "why": "v32: portability rebuilt over evidence index"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T04:33:20+00:00",
+        "prev": "",
+        "root": "7ba95e7f008a8dd90338376f9b564d6dd41b9657415d3552539a5a2b60a2e4a2",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "v33: node importer and tamper corpus"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T05:18:35+00:00",
+        "prev": "",
+        "root": "7c4a77804f81ff0d0a022a9f16c347546ba05fb8811277f4acda3cd8af655750",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "v33: leaves rebuilt after the node importer and the tamper corpus"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T05:19:35+00:00",
+        "prev": "",
+        "root": "ed0f9e8f618a0dbc38fe90558442b9ba0d72b595caddaddd0a558aef01ff5081",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "v33: parity re-rendered on the committed tree"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-11T04:33:20+00:00",
+    "created": "2026-12-11T05:41:52+00:00",
     "prev": "",
-    "root": "7ba95e7f008a8dd90338376f9b564d6dd41b9657415d3552539a5a2b60a2e4a2",
+    "root": "a5df9d6af7d7a13e65692a286f1f3a86f24148d406390bb5e28197fcabd103c6",
     "size": 10
   }
 }

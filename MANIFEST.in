@@ -114,6 +114,15 @@ include QUICKSTART.md verify.html
 # ledger: a failure register whose evidence is not in the archive is a form.
 include SECURITY.md VERSIONING.md AGENTS.md
 
+# Fifteenth pass, 2026-12-11. The accessibility gate declares four role pages at
+# the repository root and the sdist carried only two of them (QUICKSTART.md and
+# SECURITY.md were already listed); tests/test_access.py opens ARCHITECTURE.md and
+# CONTRIBUTING.md, and the gate itself rewrites docs/ACCESSIBILITY.md from those
+# files, so in the archive the page was regenerated against a tree missing two of
+# its own inputs and --check called it stale. Same failure class as all fourteen
+# passes above, this time a bilingual page given as a declared language pair.
+include ARCHITECTURE.md CONTRIBUTING.md
+
 # Built output and byte-code never belong in a source distribution.
 prune tools/out
 prune build

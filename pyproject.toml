@@ -5,7 +5,7 @@ description = "UIBC Core reference implementation - agent lifecycle evidence pac
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "LICENSE-TEXT"]
 authors = [{ name = "Xinghua Zhao" }]
 keywords = ["ai-agent", "provenance", "evidence", "attestation", "verification", "ed25519", "lifecycle", "governance"]
 classifiers = [

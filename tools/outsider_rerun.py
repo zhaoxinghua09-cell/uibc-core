@@ -474,6 +474,13 @@ def run(steps_only=None):
     name, (digest, cdigest, lfdigest, count) = all_digests(HERE)[0]
     blobs = commit_blobs(HERE) if name == "commit" else None
     files_manifest = manifest_from_blobs(blobs) if blobs is not None else file_manifest(HERE)
+    # The same file set with CRLF folded, so the checker can name a line-ending
+    # difference per file instead of inferring it from a tree-level digest. Without
+    # it, one folded file makes the strict list say "edited" and the tree list say
+    # "the other channel", and neither answers the question a reader asks.
+    files_manifest_lf = folded_manifest(
+        set(files_manifest),
+        blob_reader(blobs) if blobs is not None else disk_reader(HERE))
     delivery = name if name == "commit" else ("worktree" if os.path.isdir(os.path.join(HERE, ".git")) else "archive")
     ccount = count
     tmp = tempfile.mkdtemp(prefix="uibc-outsider-")
@@ -508,6 +515,7 @@ def run(steps_only=None):
             "content_files": ccount, "content_lf_digest": lfdigest,
             "delivery": delivery, "distributions": installed_distributions(env),
             "files_manifest": files_manifest,
+            "files_manifest_lf": files_manifest_lf,
             "results": results}
 
 
@@ -542,6 +550,46 @@ def manifest_from_blobs(blobs):
     a correct receipt would report 83 files as drifted on every CI run.
     """
     return {p: hashlib.sha256(b).hexdigest() for p, b in blobs.items() if p not in GENERATED}
+
+
+def folded_manifest(manifest_like, source):
+    """Per-file sha256 with CRLF folded to LF, over exactly the same file set.
+
+    Why this exists next to the strict manifest: on 2026-12-11 the delivery test
+    failed on Linux and passed on Windows for the same commit, because the strict
+    per-file list can only say "these bytes differ" and the *tree-level* folded
+    digest can only say "the whole tree is the other channel's bytes". When one
+    file is folded, neither number can name it as a line-ending difference: the
+    strict hash disagrees by construction and the tree hash is over a different
+    input. Comparing the two channels file by file, both folded, answers the only
+    question that matters here -- did a human edit this file, or did the delivery
+    change its line endings.
+    """
+    out = {}
+    for rel in sorted(manifest_like):
+        if rel in GENERATED:
+            continue
+        raw = source(rel)
+        if raw is None:
+            out[rel] = "unreadable"
+        else:
+            out[rel] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    return out
+
+
+def disk_reader(root):
+    def read(rel):
+        p = os.path.join(root, rel.replace("/", os.sep))
+        try:
+            with open(p, "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+    return read
+
+
+def blob_reader(blobs):
+    return lambda rel: blobs.get(rel)
 
 
 def serialise_manifest(manifest):
@@ -590,7 +638,8 @@ def anchor_scope_note():
 
 
 def write_receipt(digest, files, results, content=None, content_files=None,
-                  content_lf=None, delivery=None, files_manifest=None, distributions=None):
+                  content_lf=None, delivery=None, files_manifest=None, distributions=None,
+                  files_manifest_lf=None):
     receipt = {
         # in-toto Statement v1 framing. The predicate URI lives under this repository
         # on purpose: a stranger can resolve it to the tool that produced the body
@@ -609,6 +658,7 @@ def write_receipt(digest, files, results, content=None, content_files=None,
             "sha256": write_manifest(files_manifest) if files_manifest else None,
             "entries": len(files_manifest or {}),
         },
+        "files_manifest_lf": files_manifest_lf or {},
         "digest_excludes": sorted(GENERATED),
         "runner": {"python": platform.python_version(), "machine": platform.machine(),
                    "system": platform.system()},
@@ -818,14 +868,37 @@ def check(verify_timestamp=True):
             if blobs is not None:
                 now = manifest_from_blobs(blobs)
         now = now or file_manifest(HERE)
+        # Name the files whose bytes moved, and separate the ones that moved only
+        # in their line endings. Without this split, a tree that is the same commit
+        # delivered through the other channel reports one "edited" file per CRLF
+        # blob - a true list answering the wrong question, and on 2026-12-11 it
+        # turned a Windows-green test red on Linux for the same commit.
+        #
+        # Two sources for the other channel, in order: the folded manifest the
+        # receipt now carries (works with no git and on either platform), then the
+        # other digest view when one exists. The first is what makes the answer the
+        # same on Windows and Linux.
+        receipt_lf_map = receipt.get("files_manifest_lf") or {}
+        mine_lf = folded_manifest(set(manifest) | set(now), disk_reader(HERE))
+        lf_only = []
         for rel in sorted(set(manifest) | set(now)):
-            if manifest.get(rel) != now.get(rel):
+            if manifest.get(rel) == now.get(rel):
+                continue
+            folded_now = mine_lf.get(rel)
+            if folded_now and folded_now == receipt_lf_map.get(rel):
+                lf_only.append(rel)
+            else:
                 drift.append(rel)
-        for rel in drift[:8]:
-            print(f"DRIFT {rel}: receipt {str(manifest.get(rel))[:12]} now "
-                  f"{str(now.get(rel))[:12]}")
-        if len(drift) > 8:
-            print(f"DRIFT ... and {len(drift) - 8} more")
+        if drift:
+            for rel in drift[:8]:
+                print(f"DRIFT {rel}: receipt {str(manifest.get(rel))[:12]} now "
+                      f"{str(now.get(rel))[:12]}")
+            if len(drift) > 8:
+                print(f"DRIFT ... and {len(drift) - 8} more")
+        elif lf_only:
+            delivery_only = True
+            print(f"DELIVERY: {len(lf_only)} file(s) differ only in line endings "
+                  f"({', '.join(lf_only[:3])}{'...' if len(lf_only) > 3 else ''})")
     for f in fails:
         print("FAIL", f)
     if names_only:
@@ -1150,7 +1223,8 @@ def main():
                            content=out["content_digest"], content_files=out["content_files"],
                            content_lf=out["content_lf_digest"], delivery=out["delivery"],
                            distributions=out.get("distributions"),
-                           files_manifest=out.get("files_manifest") or file_manifest(HERE))
+                           files_manifest=out.get("files_manifest") or file_manifest(HERE),
+                           files_manifest_lf=out.get("files_manifest_lf") or {})
     else:
         rc = check()
     if args.json:

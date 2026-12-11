@@ -1267,6 +1267,8 @@ docs/NATIONAL-ID-METHODS.json
 docs/NATIONAL-ID-METHODS.md
 docs/NEGATIVE-CONTROL.md
 docs/NOSTR-ANCHOR.md
+docs/OBSERVABILITY.md
+docs/OBSERVABILITY.zh-CN.md
 docs/ONE-CLICK.md
 docs/ONE-COMMAND-AUDIT.md
 docs/ONE-PAGER.html
@@ -2036,13 +2038,17 @@ governance/dependencies.json
 governance/disputes.json
 governance/drills.json
 governance/errata.json
+governance/event-log.json
 governance/evolution-declared.json
 governance/evolution-report.json
 governance/failure-modes.json
 governance/fairness-report.json
 governance/five-minute.json
+governance/incidents.json
 governance/layers.json
 governance/moats.json
+governance/observability-history.json
+governance/observability-report.json
 governance/operations.json
 governance/perf-baseline.json
 governance/pilot-report.json
@@ -2398,6 +2404,7 @@ tests/test_neutral_anchor.py
 tests/test_newest_release_is_the_one_checked.py
 tests/test_nightly_covers_the_documents.py
 tests/test_nostr_anchor.py
+tests/test_observability.py
 tests/test_offline_verify.py
 tests/test_oracle.py
 tests/test_oracle_case_directory_reconcile.py
@@ -2836,6 +2843,7 @@ tools/mutation_corpus.py
 tools/mutation_gate.py
 tools/national_methods_snapshot.py
 tools/nostr_anchor.py
+tools/observability_gate.py
 tools/open_pr.py
 tools/oracle_check.py
 tools/ots_container.py
@@ -3102,6 +3110,7 @@ uibc_core/memory.py
 uibc_core/merkle.py
 uibc_core/metamorphic.py
 uibc_core/neutral_anchor.py
+uibc_core/observability.py
 uibc_core/oracle_case_directory_reconcile.py
 uibc_core/oracle_expected_reconcile.py
 uibc_core/oracle_grounds_reconcile.py

@@ -2,49 +2,61 @@
   "algorithm": "rfc6962-sha256",
   "entries": [
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "verifier-probe",
       "path": "governance/verifier-probe.json",
       "sha256": "381b77f371ca4b7de1ccfb06edc7b33be5e6ceb381eeb7af41addaaadedffd07"
     },
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "verifier-network",
       "path": "governance/verifier-network-report.json",
       "sha256": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8"
     },
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "0b2531c38e34a12ae72afa244367d24607dcdedc87f56522b732433a5671e768"
+      "sha256": "3ec583dcced2011951a478a8acaabacfb5f4cb4eaa54602180fc9a2dcc78d160"
     },
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "6458a734b201b57ebfaf4ed5e78833ed3ade59620e01544b1808ab87ade37cc6"
+      "sha256": "25b10d199096bd45b5c3c4011e639889e35b4262601b58d1416de414b9bac80c"
     },
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "sbom",
       "path": "sbom.spdx.json",
       "sha256": "7e3face0bce6fe93f0225ff40b312aedf3688e6f9836a29cb75fbb2ccc84717e"
     },
     {
-      "added": "2026-12-10",
+      "added": "2026-12-11",
       "id": "pilot-report",
       "path": "governance/pilot-report.json",
       "sha256": "0b58492951f3c0129ab735e49b72e4683f24b28fa0b6e1ec638cf2e5db2b86ca"
+    },
+    {
+      "added": "2026-12-11",
+      "id": "event-log",
+      "path": "governance/event-log.json",
+      "sha256": "b787a5a6173646f448f303844bf176310b30cfb3374df6d2de320e630b038f05"
+    },
+    {
+      "added": "2026-12-11",
+      "id": "observability-report",
+      "path": "governance/observability-report.json",
+      "sha256": "e09d8a80c6df9ed28086a18b6dd6de4e136207c3de24b142d5097c72dada451c"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-10T22:24:32+00:00",
+      "created": "2026-12-11T01:56:48+00:00",
       "prev": "",
-      "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-      "size": 6
+      "root": "5d45509b16d94e7c66a9a06deae3326ffcf1f490f1d2d9944655ea5e47a357f1",
+      "size": 8
     }
   ],
   "maintainers": [
@@ -52,32 +64,44 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "ac68dc9f6add7c8f8bd2b94b447b5c4f6d0119099779f60d15346e61fc0a40f9",
+      "9df1b9c9a057ede76162c5cb3972382c0057b0b44557f0bf7372b0f190145d3f",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "6b014af7cf1f5d76736f79931ab1928909ef7deb969388a206184cc487498597"
+    ],
+    "event-log": [
+      "4ad8298ed8258ee2d0e39f5c134c3bd944052f2dcc0e826ee398e2699655f690",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
+    ],
+    "observability-report": [
+      "776b85087b3548107e2ff97621526831c8d3fd5615e8575dba8046fd627928b9",
+      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
+      "ba455e83515eefabb47b449358d605b64170c3c4d06e807f989defa5cf28b6ed",
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "refs-report": [
-      "ee3814eca5519e6407fffc5436196d6a5f8c262cd9bcac4fbd6831894095b542",
+      "d7995d6eb0ba762b6436ba0b2cf14d6b648e71c2e311a42249218efa55bdbea7",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "6b014af7cf1f5d76736f79931ab1928909ef7deb969388a206184cc487498597"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "08ac6db0908b65a5c591a30a7d3f371a7447d8e9f2e31be071ca66c45820f078"
+      "ba455e83515eefabb47b449358d605b64170c3c4d06e807f989defa5cf28b6ed",
+      "e5c37b49855a34772bebc2035d5ea4cf8aab8a79ec868c6bcdb3761559e9217e"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "900463dd91c00c4baaa5d707b426689f19851e657ac1ac5530849c1a7c6632f5",
+      "6b014af7cf1f5d76736f79931ab1928909ef7deb969388a206184cc487498597"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "2ff9a499b113be610e7ee043aff2d69b48217f3332d5e59cc7bf35e880262d68",
-      "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca"
+      "900463dd91c00c4baaa5d707b426689f19851e657ac1ac5530849c1a7c6632f5",
+      "6b014af7cf1f5d76736f79931ab1928909ef7deb969388a206184cc487498597"
     ]
   },
   "rewrites": [
@@ -200,13 +224,97 @@
       },
       "dropped_heads": 1,
       "why": "the adoption rows moved and the paper count changed"
+    },
+    {
+      "at": "2026-12-10",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T22:24:32+00:00",
+        "prev": "",
+        "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
+        "size": 6
+      },
+      "dropped_heads": 1,
+      "why": "merge main: the event log and its report stay on the tree"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-10T23:39:57+00:00",
+        "prev": "",
+        "root": "6233a1e1543a8e3edacedcfbeab703ca7425f46a42f2113f742a46eaa49fd0f0",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "references re-checked against the merged tree"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T00:00:26+00:00",
+        "prev": "",
+        "root": "8909b1a2614482e9376723f0f2c7594d8c37ba9559f3b8d25cd556c31df97839",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "merge main (#866): the tree moves, the leaves move with it"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T00:04:25+00:00",
+        "prev": "",
+        "root": "f440516d130124b17acd9baf6eb8bd4c423784cc9e1a0f2d948a15c5b1dc788c",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "references re-checked against the merged snapshot"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T00:12:29+00:00",
+        "prev": "",
+        "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "observability gate can read a copy so the suite stops rewriting a tracked page"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T01:34:15+00:00",
+        "prev": "",
+        "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "parity and refs re-run after the observability tests grew; the snapshot is re-pinned"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T01:56:06+00:00",
+        "prev": "",
+        "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "leaves rebuilt after the observability pages were regenerated, so the log describes the tree it signs"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-10T22:24:32+00:00",
+    "created": "2026-12-11T01:56:48+00:00",
     "prev": "",
-    "root": "b3c2e9e12cb7b1741bf30abd6273ae845cc7399e8724a6e224fc73e15b1c9aaf",
-    "size": 6
+    "root": "5d45509b16d94e7c66a9a06deae3326ffcf1f490f1d2d9944655ea5e47a357f1",
+    "size": 8
   }
 }

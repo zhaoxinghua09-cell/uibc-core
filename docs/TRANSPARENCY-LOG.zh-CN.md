@@ -30,7 +30,7 @@ verify_append_only(entries, old_head) -> bool
 TRANSPARENCY OK: 5 entries, root=d936c20509c0b6f1, append_only=True, witnesses 0 (0 independent), witness_established=False, 1 finding(s)
 ```
 
-六条证据：验证探针、验证者网络报告、竞品对照表、引用核查报告、SBOM，以及**采用与试点的读数**（`governance/pilot-report.json`）。最后一条是故意放上去的：`trials=0 pilots=0` 这种"还没人用"的结论，是我们将来最想悄悄改漂亮的一句话，正因为如此，它必须上树。
+八条证据：验证探针、验证者网络报告、竞品对照表、引用核查报告、SBOM、**采用与试点的读数**（`governance/pilot-report.json`），以及**监控自己的产物**（`governance/event-log.json` 与 `governance/observability-report.json`）。前一条是故意放上去的：`trials=0 pilots=0` 这种"还没人用"的结论，是我们将来最想悄悄改漂亮的一句话；后两条同理——令二十一 §七 说监控系统不能变成新的单点信任，一个事后能改的监控输出恰恰就是单点信任。
 
 一条 finding：`WITNESS_NONE`——没有任何第三方记录过树头。
 

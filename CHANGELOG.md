@@ -1,3 +1,11 @@
+## 未发布 — 2026-12-11（F6：被撤销的密钥封的包，此前和好包一模一样）
+
+- **洞**：`verify()` 只查签名有效、`key_id` 与记录的公钥相符，密钥本身是否已被撤销，一条检查都没问。零件都在邻近模块里（授权历史状态机、同行撤销列表读者），没有一件碰封。F6 自 2026-11-12 红队审计起开着，今天补上，检查号 **S20**。
+- **不造第三种格式**：链就是本包已读的 delta 撤销列表（`revocation_delta.py`，`{roots, lists}`，`key` 条目可带 `successor`）。复用是精确的：delta 的 key id 与封的 `key_id` 都是原始公钥的 SHA-256。根由验证器钉，`--key-chain-root` 可钉死；红队第一轮就抓到攻击者自带根的干净链能 PASS，于是加了这个钉。
+- **裁决口径写死**：撤销时已封（已签 manifest 的日期在 `revokedAt` 当时或之后）→ FAIL 并点名；覆盖 `signatures/seal.json` 的已验 RFC 3161 时间戳证明封在撤销前 → PASS，且时间戳双向压过 manifest 自己的日期；其余一律 INCONCLUSIVE（NOT EVALUABLE / HOLD）——manifest 的日期是被撤销的密钥自己签的，不能当证据；诚实封在撤销前的包确实存在，也不能一律拒。覆盖 manifest 的时间戳不够：被撤销的密钥今天能封旧 manifest。链缺失（要求时）、空链、过期、未来日期、截断对不上钉住的链头、伪造 successor、轮换想把已撤销密钥扶正，全部有向量。
+- **向量与测试**：`conformance/key-lifecycle/` 11 件（独立于 58 件套件，因为 S20 需要验证器侧输入，包里装不下撤销它的那张表；58 件覆盖表如实记 S20 未覆盖），`tests/test_key_lifecycle_s20.py` 51 条，outsider audit 的 pinned 阶段加了一次「被撤销密钥的有效封」攻击。测试密钥是公开标注的 TEST-ONLY 派生种子，不是 owner 密钥。
+- **边界明说**：S20 答「这条链里有没有撤销它」，不答「这把钥有没有权封这个 agent」（那是 S6 的钉）；未钉链头/未设年龄上限时，截断或过期的链藏得住撤销；JS 与独立验证器都还没实现 S20；尚无外部复跑；F6 关闭不等于生命周期防篡改。`CITATION.cff` 里「0.5.5 存档与仓同检查」一句自今天起不成立，引用声明按仓规等 owner 定。
+
 ## 未发布 — 2026-12-09（本仓那一行的"计数"是十二个提交前的，而 `--check` 不管它）
 
 - **一条指向不存在的取证**：`docs/COMPETITOR-GATE-PARITY.md` 第三节把"RFC-011 本轮前没有公开实现"的证据指到 `docs/CODEC.md`；`git log --all -- docs/CODEC.md` 一条都没有——这个文件从来没有存在过。取证其实在 `docs/COMPETITOR-EVIDENCE.md` 的"附：RFC-011"一节（四个 code search 查询 `total_count` 全是 1、全站 `unitId bidDocument` 51 条只命中正文）。已改指过去，并且是在**生成器字符串**里改的，重渲染后文档与生成器不会再说两套话。

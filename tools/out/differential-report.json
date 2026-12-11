@@ -5,11 +5,11 @@
     "reference_false_alarms": 0
   },
   "blind_verdict": {
-    "independent": "INCONCLUSIVE",
+    "independent": "FAIL",
     "note": "the reference has a rule the second does not; the second must not answer PASS here",
     "reference": "FAIL"
   },
-  "cases": 30,
+  "cases": 31,
   "cells_disagreeing_with_the_oracle": 0,
   "checks_evaluated": [
     "S1",
@@ -30,9 +30,10 @@
     "S16",
     "S17",
     "S18",
-    "S19"
+    "S19",
+    "S20"
   ],
-  "checks_total": 19,
+  "checks_total": 20,
   "exact_pairs": [
     {
       "check": "S1",
@@ -57,12 +58,44 @@
     {
       "check": "S6",
       "second_implementation_rule": "V6"
+    },
+    {
+      "check": "S12",
+      "second_implementation_rule": "V10"
+    },
+    {
+      "check": "S12",
+      "second_implementation_rule": "V11"
+    },
+    {
+      "check": "S13",
+      "second_implementation_rule": "V12"
+    },
+    {
+      "check": "S11+S14",
+      "second_implementation_rule": "V13"
+    },
+    {
+      "check": "S17",
+      "second_implementation_rule": "V14"
+    },
+    {
+      "check": "S15",
+      "second_implementation_rule": "V15"
+    },
+    {
+      "check": "S18",
+      "second_implementation_rule": "V16"
+    },
+    {
+      "check": "S10",
+      "second_implementation_rule": "V17"
     }
   ],
-  "exact_pairs_count": 6,
-  "generated_at": "2026-11-19T16:57:13+0800",
+  "exact_pairs_count": 14,
+  "generated_at": "2026-12-11T04:14:33+0000",
   "hostile": {
-    "declined_to_judge": 9,
+    "declined_to_judge": 1,
     "false_pass": 0,
     "total": 18
   },
@@ -124,9 +157,9 @@
     },
     {
       "case": "oracle-s12-id-only",
-      "independent_first": "None",
+      "independent_first": "S12",
       "independent_matches_oracle": null,
-      "independent_verdict": "INCONCLUSIVE",
+      "independent_verdict": "FAIL",
       "oracle_first": "S12",
       "oracle_verdict": "FAIL",
       "reference_first": "S12",
@@ -299,6 +332,17 @@
       "reference_verdict": "FAIL"
     },
     {
+      "case": "oracle-s20-revoked-seal",
+      "independent_first": "n/a",
+      "independent_matches_oracle": null,
+      "independent_verdict": "n/a",
+      "oracle_first": "S20",
+      "oracle_verdict": "FAIL",
+      "reference_first": "S20",
+      "reference_matches_oracle": true,
+      "reference_verdict": "FAIL"
+    },
+    {
       "case": "accept-one-file",
       "independent_first": "None",
       "independent_matches_oracle": true,
@@ -390,7 +434,7 @@
       "case": "accept-anchored-policy",
       "independent_first": "None",
       "independent_matches_oracle": true,
-      "independent_verdict": "INCONCLUSIVE",
+      "independent_verdict": "PASS",
       "oracle_first": "—",
       "oracle_verdict": "PASS",
       "reference_first": "None",
@@ -445,7 +489,15 @@
     "V6",
     "V7",
     "V8",
-    "V9"
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17"
   ],
   "unmapped_second_implementation_rules": [
     "V7",

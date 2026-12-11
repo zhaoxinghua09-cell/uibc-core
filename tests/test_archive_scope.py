@@ -1,6 +1,7 @@
 """A citation is a promise that the link leads to the thing described.
 
-The archived 0.2.1 verifier implements six checks; the tree implements nineteen.
+The archived 0.2.1 verifier implements six checks; the tree declares
+twenty-one ids (S0-S20).
 These tests hold the statement of that scope in place, because the convenient
 version of this problem -- quietly bump the version string -- is the one that
 would make a reader's download disagree with our claim.
@@ -37,11 +38,11 @@ class TestArchiveScope(unittest.TestCase):
         self.assertEqual(self.r["archived_checks"],
                          ["S1", "S2", "S3", "S4", "S5", "S6"])
 
-    def test_fourteen_ids_are_not_in_the_archive(self):
+    def test_fifteen_ids_are_not_in_the_archive(self):
         unsupported = self.r["not_supported_by_the_doi"]
-        for cid in ("S7", "S8", "S9", "S10", "S13", "S16", "S18", "S19"):
+        for cid in ("S7", "S8", "S9", "S10", "S13", "S16", "S18", "S19", "S20"):
             self.assertIn(cid, unsupported)
-        self.assertEqual(len(unsupported), 14)  # S0 plus S7-S19
+        self.assertEqual(len(unsupported), 15)  # S0 plus S7-S20
 
     def test_nothing_vanished(self):
         self.assertEqual(self.r["checks_that_vanished"], [])
@@ -77,8 +78,10 @@ class TestArchiveScope(unittest.TestCase):
 class TestTheGapIsClosed(unittest.TestCase):
     """A second archive now exists. The point of these tests is that closure is
     a measurement too: the baseline records the hash of the verifier inside the
-    downloaded archive, and the tool must report zero unsupported checks
-    against it."""
+    downloaded archive. It reported zero unsupported checks when it was made;
+    since S20 landed in the tree it reports exactly that one, and that is the
+    statement these tests now hold -- a closed gap reopens by one check every
+    time the tree grows past the last archive, until a new archive is made."""
 
     @classmethod
     def setUpClass(cls):
@@ -92,8 +95,12 @@ class TestTheGapIsClosed(unittest.TestCase):
         self.assertEqual(self.baseline["verify_py_bytes"], 69835)
         self.assertTrue(self.baseline["limits_of_this_measurement"])
 
-    def test_the_new_archive_carries_every_current_check(self):
-        self.assertEqual(self.r["not_supported_by_the_doi"], [])
+    def test_the_new_archive_carries_every_check_except_s20(self):
+        # 0.4.2 is a dated measurement and stays one: S20 (sealing-key
+        # revocation/rotation) is in no archived artifact, so no DOI here
+        # may be cited for it. Closing this needs a new archive, an outbound
+        # act, not an edit to a baseline.
+        self.assertEqual(self.r["not_supported_by_the_doi"], ["S20"])
         self.assertEqual(self.r["checks_that_vanished"], [])
         for cid in ("S7", "S12", "S16", "S19"):
             self.assertIn(cid, self.r["supported_by_the_doi"])

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Which attacks reach which checks.
 
-The audit says 37 attacks pass. It does not say whether they are *distinct*
+The audit says its attacks pass (38 since the S20 revoked-sealing-key
+attack joined the pinned stage). It does not say whether they are *distinct*
 attacks: if every one of them lit up six checks at once, the suite would
 over-report, and if one check were never reached by any attack, that check
 would be untested decoration.

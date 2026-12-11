@@ -95,4 +95,4 @@ def test_summary_reports_counts():
     text = ms.summary(ROOT)
     parsed = json.loads(text)
     assert parsed["cases"] == 58
-    assert parsed["declared_checks"] == 19
+    assert parsed["declared_checks"] == 20

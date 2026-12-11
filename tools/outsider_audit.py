@@ -1055,6 +1055,57 @@ def run_pinned(package, baseline_verdict):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # attack: a valid seal by a revoked key. S6 is satisfied -- the signature
+    # is real and the key_id matches -- so only the chain the verifier holds
+    # can see it, which is what S20 exists for. The manifest is dated after
+    # the revocation, so the package's own signed claim settles it: FAIL, not
+    # the HOLD a backdated manifest would earn.
+    tmp = tempfile.mkdtemp()
+    try:
+        pkg = _prepare(package, tmp)
+        build_ckpt(pkg)
+        import base64 as _b
+        import hashlib as _h
+        from uibc_core import aee as _aee, ed25519 as _ed
+        from uibc_core import revocation_delta as _rd
+        from uibc_core.signing import ed_key_id, ed_seal_sign
+        root_seed = _h.sha256(b"uibc-audit-root").digest()
+        seal_seed = _h.sha256(b"uibc-audit-revoked-sealer").digest()
+        manifest = _json(os.path.join(pkg, "manifest.json"))
+        manifest["created_at"] = "2026-11-25T00:00:00Z"
+        _dump(os.path.join(pkg, "manifest.json"), manifest)
+        sig, pub = ed_seal_sign(seal_seed, _json(os.path.join(pkg, "identity.json")),
+                                manifest, _json(os.path.join(pkg, "lifecycle.json")))
+        os.makedirs(os.path.join(pkg, "signatures"), exist_ok=True)
+        _dump(os.path.join(pkg, "signatures", "seal.json"),
+              {"algorithm": "Ed25519", "key_id": ed_key_id(_ed.publickey(seal_seed)),
+               "public_key": pub, "signed": "identity+manifest+lifecycle",
+               "signature": sig, "created_at": "2026-11-25T00:00:00Z"})
+        body = {"entries": [{"kind": "key", "id": ed_key_id(_ed.publickey(seal_seed)),
+                             "revokedAt": "2026-11-20T00:00:00Z",
+                             "reason": "key compromise"}],
+                "issuedAt": "2026-11-21T00:00:00Z",
+                "issuerKey": _b.b64encode(_ed.publickey(root_seed)).decode("ascii"),
+                "listId": "audit-revocations", "previous": None, "seq": 1,
+                "type": _rd.LIST_TYPE}
+        chain = {"roots": [ed_key_id(_ed.publickey(root_seed))],
+                 "lists": [{"body": body,
+                            "sig": _b.b64encode(_ed.sign(
+                                root_seed, _rd.DOMAIN + _aee._jcs_dumps(body))
+                            ).decode("ascii")}]}
+        checks = {c["id"]: c for c in _v(pkg, key_chain=chain)["checks"]}
+        got = checks.get("S20", {}).get("result")
+        rows.append({"name": "a valid seal by a revoked key",
+                     "expectation": "FAIL", "got": got,
+                     "failed_checks": ["S20"] if got == "FAIL" else [],
+                     "ok": got == "FAIL" and checks.get("S6", {}).get("result") == "PASS",
+                     "expectation_note": "",
+                     "why": "S20: the signature is valid, so S6 passes; the "
+                            "revocation chain the verifier holds is the only "
+                            "thing that can refuse it"})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     return {
         "stage": "red-team-pinned",
         "rows": rows,
@@ -1062,7 +1113,9 @@ def run_pinned(package, baseline_verdict):
         "failed": [r["name"] for r in rows if not r["ok"]],
         "count": len(rows),
         "note": "S9 is unreachable from inside; this stage supplies the outside "
-                "observation and then tries the rollback it exists for",
+                "observation and then tries the rollback it exists for; "
+                "S19 and S20 are the same shape, a remembered head and a "
+                "revocation chain",
     }
 
 

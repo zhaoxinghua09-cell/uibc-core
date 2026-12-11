@@ -8,9 +8,9 @@
  },
  "totals": {
   "cases": 58,
-  "checks": 19,
+  "checks": 20,
   "covered": 16,
-  "uncovered": 3,
+  "uncovered": 4,
   "oracle_cases": 20,
   "oracle_cases_total": 30,
   "oracle_checks": 19
@@ -241,6 +241,12 @@
    "oracle_cases": [
     "oracle-s19-stale-state"
    ]
+  },
+  {
+   "id": "S20",
+   "title": "sealing-key revocation and rotation",
+   "cases": [],
+   "oracle_cases": []
   }
  ],
  "excluded": [
@@ -273,6 +279,12 @@
    "oracle_cases": [
     "oracle-s19-stale-state"
    ]
+  },
+  {
+   "id": "S20",
+   "title": "sealing-key revocation and rotation",
+   "reason": "需要验证器侧的撤销/轮换链（包不能自带撤销自己的列表），58 例包语料不覆盖；由 conformance/key-lifecycle/ 的 11 个向量（链作为验证器侧输入，tools/run_key_lifecycle_conformance.py 复跑）与 tests/test_key_lifecycle_s20.py 覆盖，尚无外部复跑",
+   "oracle_cases": []
   }
  ],
  "also_covered_by_oracle": [

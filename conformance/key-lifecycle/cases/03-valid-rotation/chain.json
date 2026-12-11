@@ -1,0 +1,38 @@
+{
+  "roots": [
+    "17aa71217d5c5f405227f60ec0141ac312886a34cf8150df28673e6fe69c38b1"
+  ],
+  "lists": [
+    {
+      "body": {
+        "entries": [
+          {
+            "id": "17aa71217d5c5f405227f60ec0141ac312886a34cf8150df28673e6fe69c38b1",
+            "kind": "key",
+            "revokedAt": "2026-11-20T00:00:00Z",
+            "successor": "ueIAliBj5pp6Lva1H8C/LPoaVDnL9LQrFsk9cu7X+uQ="
+          }
+        ],
+        "issuedAt": "2026-11-20T00:00:00Z",
+        "issuerKey": "n7VeL9q0V97A2Wmg8T9+aeqa7uwh6U3Hq+5nEraesw4=",
+        "listId": "uibc-key-lifecycle-test-revocations",
+        "previous": null,
+        "seq": 1,
+        "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+      },
+      "sig": "lfVDjHiCOqlo5r+jcdA7gcVoL/2pacsEaHDS5OkKauipM0+wjcqNF0TvM6o82u4CpT+Zkswx/XPWyNPoe5WCBQ=="
+    },
+    {
+      "body": {
+        "entries": [],
+        "issuedAt": "2026-11-21T00:00:00Z",
+        "issuerKey": "ueIAliBj5pp6Lva1H8C/LPoaVDnL9LQrFsk9cu7X+uQ=",
+        "listId": "uibc-key-lifecycle-test-revocations",
+        "previous": "sha256:75e044e897acc16b1f254634d4f9d57f8103619b75ef55354b03d3e383f91701",
+        "seq": 2,
+        "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+      },
+      "sig": "HqUCvyIOv+w8qDQ9RmXkFs/AA4FCJuGO1SzsQ+pb4ecPXVdI7wGLjSB/cZAocyouMtNKz+zOZjx1hL1iiJG2Bg=="
+    }
+  ]
+}

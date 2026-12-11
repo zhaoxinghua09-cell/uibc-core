@@ -75,7 +75,8 @@ def test_the_check_map_is_read_from_the_document_that_auditors_read():
     assert mapping["S17"] == ["V14"] and mapping["S10"] == ["V17"]
     assert mapping["S15"] == ["V15"] and mapping["S18"] == ["V16"], "mapped vs missing must both be read"
     assert mapping["S9"] == [], "missing coverage must stay empty"
-    assert len(mapping) == 20, sorted(mapping)
+    assert mapping["S20"] == [], "the second implementation has no key-chain rule yet"
+    assert len(mapping) == 21, sorted(mapping)
 
 
 def test_a_refusal_for_an_unmapped_check_is_not_a_pass():

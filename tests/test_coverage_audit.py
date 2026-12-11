@@ -39,9 +39,9 @@ def test_this_repository_reconciles_today():
     verdict, checks = audit(ROOT)
     assert verdict == "ready", [c.reason for c in checks if c.verdict != "pass"]
     pairs = [c for c in checks if c.name.startswith("pair:")]
-    assert len(pairs) == 19
+    assert len(pairs) == 20
     s = summary(ROOT)
-    assert s == {"checks": 19, "covered": 16, "oracle_cases": 20, "cases": 58}
+    assert s == {"checks": 20, "covered": 16, "oracle_cases": 20, "cases": 58}
 
 
 def test_a_consistent_pair_of_tables_is_ready():

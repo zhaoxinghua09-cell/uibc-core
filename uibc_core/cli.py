@@ -780,7 +780,14 @@ def cmd_verify(args):
         report = verify(pkg, key=key, pubkey=pubkey,
                         expect_head=getattr(args, "expect_head", None),
                         strict=getattr(args, "strict", False),
-                        state_file=getattr(args, "state_file", None))
+                        state_file=getattr(args, "state_file", None),
+                        key_chain=getattr(args, "key_chain", None),
+                        require_key_chain=getattr(args, "require_key_chain", False),
+                        expect_key_chain_head=getattr(
+                            args, "expect_key_chain_head", None),
+                        key_chain_max_age_seconds=getattr(
+                            args, "key_chain_max_age_seconds", None),
+                        key_chain_roots=getattr(args, "key_chain_roots", None))
     except SystemExit:
         raise
     except Exception as exc:                        # a package we cannot even read
@@ -2242,6 +2249,28 @@ def main():
                         "next run, so a rollback is refused without the caller "
                         "supplying --expect-head every time. First observation is "
                         "INCONCLUSIVE, not PASS")
+    p.add_argument("--key-chain", dest="key_chain", default=None, metavar="JSON",
+                   help="delta revocation chain ({roots, lists}) to judge the seal "
+                        "key against (S20): revoked at sealing FAILS; revoked with "
+                        "nothing independent dating the sealing before it is "
+                        "INCONCLUSIVE (NOT EVALUABLE), never PASS")
+    p.add_argument("--require-key-chain", dest="require_key_chain",
+                   action="store_true",
+                   help="an absent key chain is INCONCLUSIVE instead of silent (S20)")
+    p.add_argument("--expect-key-chain-head", dest="expect_key_chain_head",
+                   default=None, metavar="HEAD",
+                   help="pin the key chain head observed elsewhere: a truncated "
+                        "chain, the only way a revocation disappears from a "
+                        "valid-looking chain, FAILS S20")
+    p.add_argument("--key-chain-max-age-seconds", dest="key_chain_max_age_seconds",
+                   default=None, type=int, metavar="SECONDS",
+                   help="a list in force older than this cannot establish that a "
+                        "key is unrevoked: INCONCLUSIVE, not PASS (S20)")
+    p.add_argument("--key-chain-root", dest="key_chain_roots", action="append",
+                   default=None, metavar="KEY_ID",
+                   help="pin a root key id the chain must name (repeatable, S20): "
+                        "a chain authenticates against whatever roots it "
+                        "carries, so a fetched chain needs its roots pinned")
     p.add_argument("--report", default=None, metavar="JSONL",
                    help="append one JSON line describing this run, in a shape another "
                         "harness can read: vector, result, checks_failed, verifier "

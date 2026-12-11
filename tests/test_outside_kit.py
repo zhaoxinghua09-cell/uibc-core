@@ -103,7 +103,7 @@ class OutsideKitTests(unittest.TestCase):
                               cwd=root, capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         decl = json.loads(proc.stdout)
-        self.assertEqual(len(decl["checks"]), 20)
+        self.assertEqual(len(decl["checks"]), 21)
         with open(os.path.join(root, "uibc_core", "gate.py"), encoding="utf-8") as f:
             self.assertIn("REVOCATION_REASONS", f.read())
 

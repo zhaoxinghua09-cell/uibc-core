@@ -748,6 +748,38 @@ def main():
         rows.append(("oracle-s19-regressed", "FAIL", "S19", r_verdict, str(r_first),
                      "n/a", "n/a", r_ok, None))
 
+        # --- S20: a valid seal whose key the verifier's chain already revoked ---
+        # Opt-in like S9 and S19: a revocation chain is verifier-side evidence, so
+        # no package on its own ever reaches S20 and, without this row, the count
+        # below would go on saying 19 about a verifier that declares 20 checks --
+        # a declared check no package reaches, which is what that count exists to
+        # catch. The chain is built with the conformance builder's own helpers and
+        # its published TEST-ONLY root, so the delta format here cannot drift from
+        # the one conformance/key-lifecycle/ ships; the revocation is dated from
+        # the package's signed claim rather than a typed day, so the row does not
+        # depend on when it is run. The second implementation has no key-chain
+        # rule, so its cell is n/a, not a disagreement.
+        import datetime as _datetime
+
+        import build_key_lifecycle_vectors as klv
+        pkg_d, key_d = build(tmp, "oracle-s20-revoked-seal", "none")
+        seal_d = json.load(open(os.path.join(pkg_d, "signatures", "seal.json"),
+                                encoding="utf-8"))
+        claimed = json.load(open(os.path.join(pkg_d, "manifest.json"),
+                                 encoding="utf-8"))["created_at"]
+        revoked = (_datetime.datetime.strptime(claimed, "%Y-%m-%dT%H:%M:%SZ")
+                   - _datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        chain_doc = klv.chain([klv.signed_list(
+            "root", 1, claimed,
+            [klv.key_entry(seal_d["key_id"], revoked_at=revoked)])])
+        rep = verify(pkg_d, key=key_d, key_chain=chain_doc, now=claimed)
+        seen |= {c["id"] for c in rep["checks"]}
+        r_verdict, r_first = ref_view(pkg_d, None, rep=rep)
+        r_ok = (r_verdict == "FAIL" and r_first == "S20")
+        bad += 0 if r_ok else 1
+        rows.append(("oracle-s20-revoked-seal", "FAIL", "S20", r_verdict, str(r_first),
+                     "n/a", "n/a", r_ok, None))
+
         # --- measured correspondence for the rules CHECK_MAP does not translate ---
         corr = measure_rule_correspondence(tmp)
         blind_ref, blind_ind = measure_blind_verdict(tmp)

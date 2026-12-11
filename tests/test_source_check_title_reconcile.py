@@ -65,4 +65,4 @@ def test_title_mismatch_is_named():
 
 def test_summary_reports_real_counts():
     parsed = json.loads(sct.summary(ROOT))
-    assert parsed == {"index_rows": 20, "source_checks": 20, "verdict": "ready"}
+    assert parsed == {"index_rows": 21, "source_checks": 21, "verdict": "ready"}

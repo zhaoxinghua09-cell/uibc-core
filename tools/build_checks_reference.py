@@ -1,6 +1,6 @@
-"""A reference sheet for the eighteen checks, generated from the verifier.
+"""A reference sheet for the verifier's checks, generated from the verifier.
 
-A thesis appendix cannot say "the verifier performs eighteen checks" and stop
+A thesis appendix cannot say "the verifier performs N checks" and stop
 there: a reader needs, for each one, what question it answers, what makes it
 fail, and whether any external document says it should exist at all. The
 verifier source holds the ids and the failure messages; the one-line questions
@@ -39,6 +39,9 @@ QUESTIONS = {
     "S17": "收据链线性、无分叉、无伪造的创世前驱？",
     "S18": "策略产物存在，且其摘要与收据引用的摘要一致？",
     "S19": "包比这个验证器上次接受的那份更新（而不是一个更旧但签名合法的包）？",
+    "S20": "封签密钥在验证器自己持有的撤销/轮换链里未被撤销（包不能自带撤销自己的列表；"
+           "已撤销时，只有覆盖 seal 的独立 RFC 3161 时间戳证明封在撤销之前才 PASS，"
+           "链缺失、过期或无独立证据时 INCONCLUSIVE，永不 PASS）？",
 }
 
 

@@ -88,7 +88,7 @@ def test_stale_oracle_counts_are_named():
 def test_summary_reports_real_counts():
     parsed = json.loads(ctr.summary(ROOT))
     assert parsed == {
-        "cases": 58, "checks": 19, "covered": 16, "uncovered": 3,
+        "cases": 58, "checks": 20, "covered": 16, "uncovered": 4,
         "oracle_checks": 19, "oracle_cases": 20, "oracle_cases_total": 30,
         "verdict": "ready",
     }

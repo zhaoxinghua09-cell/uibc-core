@@ -1,0 +1,186 @@
+{
+  "suite": "uibc-key-lifecycle-conformance/1",
+  "check": "S20",
+  "source_package": "conformance/cases/06-a-package-sealed-with-ed25519",
+  "test_keys": {
+    "warning": "TEST-ONLY published seeds; not owner keys, protect nothing, never seal a real package with them",
+    "derivation": "sha256('uibc TEST-ONLY key-lifecycle conformance seed v1: ' + name)",
+    "key_ids": {
+      "attacker": "568543df6eba6561bc7dbf373c28bf2ef741777294f64eb482d5ba3d6d2c4c12",
+      "root": "17aa71217d5c5f405227f60ec0141ac312886a34cf8150df28673e6fe69c38b1",
+      "seal": "4806a97bf35b01cbdb5e89b81d798a4765c66eaeb9530c3ebe521abf40c05e87",
+      "successor": "e2121f8bb2706192bb1c0215cbc3810745850639b0e1808b82e63d9d31634ec8",
+      "unrelated": "eea694d5754fdccec14140256b5fb938191ef82f1a03551ec461a67de276e659"
+    }
+  },
+  "vectors": [
+    {
+      "id": "01-revoked-at-sealing",
+      "package": "cases/01-revoked-at-sealing/package",
+      "chain": "cases/01-revoked-at-sealing/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "was revoked at 2026-11-20T00:00:00Z",
+        "revoked at sealing"
+      ],
+      "why": "The seal key was revoked on 2026-11-20 and the signed manifest dates the package 2026-11-25. Revoked at sealing, by the package's own signed claim; no clock of the verifier's is involved."
+    },
+    {
+      "id": "02-revoked-claimed-before-no-timestamp",
+      "package": "cases/02-revoked-claimed-before-no-timestamp/package",
+      "chain": "cases/02-revoked-claimed-before-no-timestamp/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "INCONCLUSIVE",
+      "expected_result": "INCONCLUSIVE",
+      "expected_s20_detail_contains": [
+        "NOT EVALUABLE (HOLD)",
+        "signed by the revoked key"
+      ],
+      "why": "The manifest claims 2026-11-18, before the 2026-11-20 revocation, and nothing independent dates the sealing. That claim is signed by the revoked key, so it is not a pass; honestly pre-revocation packages exist, so it is not a failure either. HOLD."
+    },
+    {
+      "id": "03-valid-rotation",
+      "package": "cases/03-valid-rotation/package",
+      "chain": "cases/03-valid-rotation/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "PASS",
+      "expected_result": "PASS",
+      "expected_s20_detail_contains": [
+        "is not revoked in the authenticated chain",
+        "seq 2"
+      ],
+      "why": "The root revokes itself naming a successor, the successor signs the next list -- which only a root in force may do -- and the successor seals the package. Rotation is a chain of signatures, not an announcement."
+    },
+    {
+      "id": "04-forged-successor-non-root",
+      "package": "cases/04-forged-successor-non-root/package",
+      "chain": "cases/04-forged-successor-non-root/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "key chain refused",
+        "revocation_list_signer_not_a_root"
+      ],
+      "why": "A non-root signs a list revoking the root and naming itself successor, then seals the package. The chain is refused by name; an unauthenticated chain is never read as 'not revoked'."
+    },
+    {
+      "id": "05-forged-successor-bad-signature",
+      "package": "cases/05-forged-successor-bad-signature/package",
+      "chain": "cases/05-forged-successor-bad-signature/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "key chain refused",
+        "revocation_list_signature_unverified"
+      ],
+      "why": "The same rotation with the root's public key in the body and the attacker's signature under it. Naming the root is not being the root."
+    },
+    {
+      "id": "06-rotation-cannot-unrevoke",
+      "package": "cases/06-rotation-cannot-unrevoke/package",
+      "chain": "cases/06-rotation-cannot-unrevoke/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "was revoked at 2026-11-20T00:00:00Z",
+        "revoked at sealing"
+      ],
+      "why": "The seal key is revoked in list 1 and named the root's successor in list 2. A revoked key never rejoins the roots, and the earlier entry still stands: a package it seals on 2026-11-25 fails on the 2026-11-20 revocation, not on the promotion."
+    },
+    {
+      "id": "07-stale-list",
+      "package": "cases/07-stale-list/package",
+      "chain": "cases/07-stale-list/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z",
+        "key_chain_max_age_seconds": 86400
+      },
+      "expected_s20": "INCONCLUSIVE",
+      "expected_result": "INCONCLUSIVE",
+      "expected_s20_detail_contains": [
+        "NOT EVALUABLE (HOLD)",
+        "past the 86400s limit"
+      ],
+      "why": "The seal key is not revoked in a list issued 2026-11-20, judged on 2026-11-26 under a one-day age limit. Not revoked as of then says nothing about since, so HOLD -- and 'now' is recorded in the vector, so the verdict does not depend on the day it is re-run."
+    },
+    {
+      "id": "08-rollback-truncated-vs-pin",
+      "package": "cases/08-rollback-truncated-vs-pin/package",
+      "chain": "cases/08-rollback-truncated-vs-pin/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z",
+        "expect_key_chain_head": "sha256:7c852a982f6d974c98c5cd92545e0d0f6687d155b04cedc7f29992900c14b8ff"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "is not the head pinned out of band"
+      ],
+      "why": "The verifier is handed list 1 alone -- perfectly signed, seal key nowhere in it -- while the head it pinned out of band is list 2, the one that revokes the seal key. Truncation is the only way a revocation disappears from a valid-looking chain, and the pin is the only thing that sees it."
+    },
+    {
+      "id": "09-rollback-internal-seq",
+      "package": "cases/09-rollback-internal-seq/package",
+      "chain": "cases/09-rollback-internal-seq/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z"
+      },
+      "expected_s20": "FAIL",
+      "expected_result": "FAIL",
+      "expected_s20_detail_contains": [
+        "key chain refused at list 2",
+        "revocation_list_rollback:1<=2"
+      ],
+      "why": "The chain itself walks backwards: seq 1, seq 2, then seq 1 again. Refused inside the fold, with no pin needed."
+    },
+    {
+      "id": "10-chain-required-absent",
+      "package": "cases/10-chain-required-absent/package",
+      "chain": null,
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z",
+        "require_key_chain": true
+      },
+      "expected_s20": "INCONCLUSIVE",
+      "expected_result": "INCONCLUSIVE",
+      "expected_s20_detail_contains": [
+        "NOT EVALUABLE (HOLD)",
+        "none was supplied"
+      ],
+      "why": "No chain, and the caller said one was required. Whether the seal key is revoked cannot be judged, and missing evidence is not a pass. Without the requirement S20 does not run at all and the report lists sealing-key revocation under not_checked -- that absence is unit-tested, because a vector with no S20 result would record nothing."
+    },
+    {
+      "id": "11-clean-current-chain",
+      "package": "cases/11-clean-current-chain/package",
+      "chain": "cases/11-clean-current-chain/chain.json",
+      "verify_options": {
+        "now": "2026-11-26T00:00:00Z",
+        "key_chain_max_age_seconds": 604800
+      },
+      "expected_s20": "PASS",
+      "expected_result": "PASS",
+      "expected_s20_detail_contains": [
+        "is not revoked in the authenticated chain",
+        "roots in force"
+      ],
+      "why": "An unrelated key is revoked, the list is current under the caller's age limit, and the seal key is not in it. PASS, with the detail naming which lists that 'not revoked' was read from."
+    }
+  ]
+}

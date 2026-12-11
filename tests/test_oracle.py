@@ -39,7 +39,8 @@ class TestOracle(unittest.TestCase):
         self.assertEqual(verdicts, {"PASS", "FAIL"}, "an oracle of one verdict cannot fail")
 
     def test_every_extension_case_names_a_check_that_exists(self):
-        """A row pointing at S20 is a typo that silently tests nothing."""
+        """A row pointing past S19 is a typo here: S20 needs a verifier-side chain,
+        so it lives with S9/S19 in main(), not in this package-only table."""
         import importlib.util
         spec = importlib.util.spec_from_file_location("oracle_check", TOOL)
         mod = importlib.util.module_from_spec(spec)
@@ -62,15 +63,15 @@ class TestOracle(unittest.TestCase):
     def test_the_coverage_numbers_are_computed_not_claimed(self):
         """The three numbers the docs quote must come out of the run.
 
-        "19", "9 rules" and "6 of 19" used to be sentences in a document. A declared check
+        "20", "17 rules" and "13 of 20" used to be sentences in a document. A declared check
         that no package ever reaches is indistinguishable from a check that does not
         exist, so all three are now printed by the tool and asserted here.
         """
         r = subprocess.run([sys.executable, TOOL], cwd=ROOT, capture_output=True)
         out = (r.stdout + r.stderr).decode("utf-8", "replace")
-        self.assertIn("checks evaluated by the reference across these cases: 19", out)
+        self.assertIn("checks evaluated by the reference across these cases: 20", out)
         self.assertIn("rules the independent implementation emits: 17", out)
-        self.assertIn("exact id-mapped pairs (CHECK_MAP): 13 of 19", out)
+        self.assertIn("exact id-mapped pairs (CHECK_MAP): 13 of 20", out)
         self.assertIn("S12->V10+V11", out)
         self.assertIn("S13->V12", out)
         self.assertIn("S17->V14", out)

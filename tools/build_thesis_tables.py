@@ -104,7 +104,8 @@ def md(d):
     for cid, note, cls, cite in d["checks"]:
         out.append("| %s | %s | %s | %s |" % (cid, note, cls, cite))
     out += ["", "注：依据类别按「草案或 RFC 明文规定」「思想来源」「本项目自定」三分；"
-            "标为本项目自定的四项，其 citation 字段为空字符串，论文中不得补写条款号。",
+            "标为本项目自定的 %d 项，其 citation 字段为空字符串，论文中不得补写条款号。"
+            % d["basis"]["none"],
             "数据来源：`python3 -c \"from uibc_core import basis; basis.for_check('S1')\"`。", ""]
 
     # 表 5-2
@@ -126,7 +127,9 @@ def md(d):
             "| 未被任何攻击触达的检查 | %s |" % ("、".join(mx["unreached"]) or "无"),
             "| 参与矩阵的检查项 | %d（不含 S0） |" % len(mx["checks"]), ""]
     out.append("注：S0 是异常兜底，不属于可被单独触发的检查项，故不进入矩阵；"
-               "因此此处为 18 项，而表 5-5 的仓库渠道报 19 项（含 S0）。")
+               "因此此处为 %d 项，而表 5-5 的仓库渠道报 %d 项（含 S0）。"
+               % (len(mx["checks"]),
+                  len(d["parity"]["channels"]["repository"]["checks"])))
     multi = [r for r in mx["rows"] if r["n"] > 1]
     if multi:
         out += ["同时触发多项检查的攻击（耦合项，已在正文注明）：", "",

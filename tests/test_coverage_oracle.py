@@ -51,12 +51,20 @@ def test_the_oracle_total_matches_the_oracle_file():
     assert doc["totals"]["oracle_cases"] <= doc["totals"]["oracle_cases_total"]
 
 
-def test_the_oracle_names_every_check_the_package_suite_knows():
-    """The regression this round was about: 16/19 looked like 16/19 overall."""
+def test_the_oracle_names_every_check_except_the_verifier_side_one():
+    """The regression this round was about: 16/19 looked like 16/19 overall.
+
+    Since S20 the honest statement is narrower: the oracle names 19 of the
+    20 package checks, and the one it does not name is exactly S20, whose
+    chain is verifier-side input no package case can carry. Its cases are
+    conformance/key-lifecycle/ (coverage_audit reads that suite off disk);
+    this table must not borrow them into the oracle column.
+    """
     doc = _coverage()
-    assert doc["totals"]["oracle_checks"] == doc["totals"]["checks"] == 19
+    assert doc["totals"]["checks"] == 20
+    assert doc["totals"]["oracle_checks"] == 19
     named = {row["id"] for row in doc["checks"] if row["oracle_cases"]}
-    assert named == {row["id"] for row in doc["checks"]}
+    assert {row["id"] for row in doc["checks"]} - named == {"S20"}
 
 
 def test_the_package_case_count_is_unchanged_by_the_second_suite():
@@ -69,7 +77,7 @@ def test_the_package_verdict_still_names_its_empty_cells():
     """The second suite must not turn an empty cell into a covered one."""
     doc = _coverage()
     uncovered = {row["id"] for row in doc["uncovered"]}
-    assert uncovered == {"S9", "S16", "S19"}, uncovered
+    assert uncovered == {"S9", "S16", "S19", "S20"}, uncovered
     assert doc["totals"]["covered"] == doc["totals"]["checks"] - len(uncovered)
 
 

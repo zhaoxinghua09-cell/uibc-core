@@ -4,7 +4,7 @@ checks have no case at all.
 
 The second half is the point. A coverage table that lists only what you test
 invites a reader to assume the rest is covered; publishing the empty cells, with
-a reason each, is the cheap way to stop that assumption. Three checks here have
+a reason each, is the cheap way to stop that assumption. Four checks here have
 no self-contained case by construction, and this tool names them rather than
 quietly leaving them out.
 
@@ -36,6 +36,7 @@ UNCOVERED_REASONS = {
     "S9": "需要带外参数（钉住的链头），不在包内，无法由包本身判定；由 head-pinned 模式的篡改基准 M20 与延迟/复跑脚本覆盖",
     "S16": "需要外部 RFC 3161 时间戳 token，不在包内；由 `tools/anchor_tsa.py --verify`（仓内已附 token 与 CA）覆盖",
     "S19": "需要跨包的新鲜度状态（重放/旧序号），单包无法自证；由红队 RT16 与 head-pinned 模式覆盖",
+    "S20": "需要验证器侧的撤销/轮换链（包不能自带撤销自己的列表），58 例包语料不覆盖；由 conformance/key-lifecycle/ 的 11 个向量（链作为验证器侧输入，tools/run_key_lifecycle_conformance.py 复跑）与 tests/test_key_lifecycle_s20.py 覆盖，尚无外部复跑",
 }
 
 

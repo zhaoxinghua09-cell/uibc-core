@@ -47,11 +47,19 @@ BRANCH = "main"
 # merged anyway, because only `test (3.13)` and `second-implementation` were required.
 # Main was then red for one job. The list below is the set of jobs whose failure
 # means the repository is claiming something it cannot deliver.
+# Measured 2026-12-11: this list said four, which was the reading on 2026-12-08.
+# #864 added `sign-off` and `lint`, and this file was not updated -- so the tool
+# that asks GitHub "is main protected the way the receipt depends on" would have
+# answered PASS for a branch that had lost both. A checker that pins the policy
+# of a previous day is worse than no checker: it reports a reading nobody asked
+# for and calls it agreement.
 PROMISED_CONTEXTS = (
     ("test (3.13)", "the suite the published numbers are measured from"),
     ("second-implementation", "a second implementation agreeing on the receipt"),
     ("container-check", "the same tree reproducing in the pinned container"),
     ("sdist-self-check", "the package an installer receives being able to check itself"),
+    ("sign-off", "the commit that lands naming who wrote it"),
+    ("lint", "the tree the numbers are read from being the tree that is published"),
 )
 REQUIRED_CONTEXTS = tuple(c for c, _ in PROMISED_CONTEXTS)
 
@@ -90,6 +98,16 @@ def judge(payload: dict) -> list[str]:
         problems.append(
             "up-to-date requirement is off: a pull request opened against an older "
             "main can merge and land a tree nobody resealed")
+    # Admins bypass every required check when enforcement is off. Measured
+    # 2026-12-10: a deliberately unsigned pull request (#861) reported
+    # sign-off=failure and merged anyway, because the token merging it is an
+    # admin and `enforce_admins` was false. A policy that the only person with
+    # the button is exempt from is a description of intent, not of behaviour.
+    if not (payload.get("enforce_admins") or {}).get("enabled"):
+        problems.append(
+            "admins are exempt from the required checks (enforce_admins is off), so a "
+            "red required check does not stop the only accounts that can merge")
+
     contexts = list(rsc.get("contexts") or [])
     for c in (rsc.get("checks") or []):
         if isinstance(c, dict) and c.get("context"):

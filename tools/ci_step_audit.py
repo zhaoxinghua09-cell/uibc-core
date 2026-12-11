@@ -189,11 +189,23 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--only")
+    ap.add_argument("--from", dest="frm", help="render a saved audit instead of running one again")
     ap.add_argument("--timeout", type=int, default=45)
     a = ap.parse_args(argv)
-    rows = audit(a.only, a.timeout)
+    if a.frm:
+        # Rendering must not re-measure. A second run is a second reading, and round 89 saw
+        # the same block answer `red_real` in one run and `green` in the next: the table has
+        # to say which run it came from, or the count is a coincidence dressed as a result.
+        with open(a.frm, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        rows, budget = doc["rows"], doc.get("budget_seconds")
+        print("rendering %s: %d row(s), taken with a %ss budget"
+              % (a.frm, len(rows), budget), file=sys.stderr)
+        a.timeout = budget
+    else:
+        rows = audit(a.only, a.timeout)
     doc = {"schema": "uibc-ci-step-audit/1", "rows": rows, "counts": summarise(rows),
-           "budget_seconds": a.timeout,
+           "budget_seconds": a.timeout, "rendered_from": a.frm,
            # What this machine handed the blocks. It is not neutral: a venv on PATH makes a
            # block that would fail on `No module named pytest` get further and fail later,
            # which is a different finding. Written down so the reading can be re-taken.
@@ -201,7 +213,7 @@ def main(argv=None):
                    "GITHUB_TOKEN": "removed from the copy",
                    "GITHUB_STEP_SUMMARY": "a file this tool owns",
                    "cwd": "a --shared clone of the repository"}}
-    if a.out:
+    if a.out and not a.frm:
         with open(a.out, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, indent=2, sort_keys=True)
             fh.write("\n")

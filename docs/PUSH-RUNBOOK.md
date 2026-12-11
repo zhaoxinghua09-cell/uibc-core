@@ -268,11 +268,13 @@ The two `red_real` rows are both real, and both are things this repository alrea
 
 - `pin-recompute` prints `1 of 10 pinned archive(s) rebuild from the commit that publishes
   them` - the open pin debt, now also a CI failure that a push would surface;
-- `chase-nightly` fails one step past that debt, because `pytest` is on PATH here and is not
-  in the interpreter the chase harness reaches for. Take the venv off PATH and it fails one
-  level earlier on `No module named pytest`. The audit records its own environment in the
-  JSON (`env.PATH_head`) precisely because the same block gives two different readings
-  depending on what is in the path - and a reading you cannot re-take is not a reading.
+- `chase-nightly` is **not stable here**: the recorded run says `red_real`, and a re-run twenty
+  minutes later says `green`, with the same command, the same clone and the same PATH. The
+  failing step in the first run was one the chase harness drives through an interpreter that
+  did not have `pytest`; the re-run got past it. So the row is evidence of something real -
+  this block does not answer the same way twice on this machine - and it is not evidence that
+  the block is broken. `--from` exists because of this: rendering a table must not re-measure
+  it, or a count becomes a coincidence dressed as a result.
 
 **The self-catch matters more than the counts.** The first classifier treated `make: ***
 [target] Error 1` as an excuse, because GNU make prints it for every failing recipe. It read

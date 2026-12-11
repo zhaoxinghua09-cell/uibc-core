@@ -84,3 +84,13 @@ def test_the_audit_runs_in_a_copy_and_never_in_the_repository():
     assert 'subprocess.run(["git", "clone", "-q", "--shared", ROOT, dest]' in src
     assert 'env.pop("GITHUB_TOKEN", None)' in src, (
         "a copy must not be handed a credential: the audit is not the place a token leaks")
+
+
+def test_rendering_a_table_does_not_measure_again():
+    """Round 89's own reading flipped: `chase-nightly` was `red_real` in one run and `green` in
+    the next, same command and same clone. A table is a snapshot, and a snapshot has to name
+    which run it came from - so `--from` reads a saved audit and never re-runs one."""
+    src = open(os.path.join(ROOT, "tools", "ci_step_audit.py"), encoding="utf-8").read()
+    assert 'ap.add_argument("--from"' in src
+    assert "rows = audit(a.only, a.timeout)" in src, (
+        "the live path must still exist - --from is for rendering, not for avoiding measurement")

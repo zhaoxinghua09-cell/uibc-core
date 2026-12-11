@@ -1217,6 +1217,8 @@ docs/DIDCN-PROBE.md
 docs/DISPOSITIONS.md
 docs/ECOSYSTEM-MAP.md
 docs/ECOSYSTEM-TRUST.md
+docs/ECOSYSTEM.md
+docs/ECOSYSTEM.zh-CN.md
 docs/ENDPOINT-CENSUS-BOARD.html
 docs/ENDPOINT-CENSUS.json
 docs/ENDPOINT-CENSUS.md
@@ -2071,6 +2073,10 @@ governance/data-classes.json
 governance/dependencies.json
 governance/disputes.json
 governance/drills.json
+governance/econ-report.json
+governance/econ/contributors.json
+governance/econ/funding.json
+governance/econ/license-lock.json
 governance/errata.json
 governance/event-log.json
 governance/evolution-declared.json
@@ -2360,6 +2366,7 @@ tests/test_doc_facts.py
 tests/test_doc_facts_cite.py
 tests/test_doc_version_gate.py
 tests/test_drill_runner.py
+tests/test_econ.py
 tests/test_ecosystem_selfcheck.py
 tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
@@ -2838,6 +2845,7 @@ tools/demo_bid_binary.py
 tools/demo_bid_trusted.py
 tools/demo_revocation.py
 tools/drill_runner.py
+tools/econ_gate.py
 tools/ecosystem_selfcheck.py
 tools/embed_verifier.py
 tools/emit_aac_capsule.py
@@ -3136,6 +3144,7 @@ uibc_core/delegator_right.py
 uibc_core/did.py
 uibc_core/did_cn.py
 uibc_core/did_peer.py
+uibc_core/econ.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
 uibc_core/evolution.py

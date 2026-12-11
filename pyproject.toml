@@ -55,7 +55,7 @@ interop = [
   "langchain-core>=0.3",
   "opentimestamps-client>=0.7",
   "pynostr>=0.6",
-  "coincurve>=18",
+  "coincurve>=21.0.0",
 ]
 
 [build-system]

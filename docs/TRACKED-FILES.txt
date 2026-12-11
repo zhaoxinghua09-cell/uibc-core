@@ -1139,6 +1139,7 @@ docs/CLI-EXIT.md
 docs/CODE-LIST-NORMALIZE.md
 docs/COMBINATIONS.md
 docs/COMPARISON-CAPABILITY.md
+docs/COMPATIBILITY.md
 docs/COMPETITIVE-COVERAGE-AAC.md
 docs/COMPETITIVE-CROSSWALL-TOOLS-20261124.md
 docs/COMPETITIVE-LANDSCAPE.md
@@ -1161,6 +1162,7 @@ docs/COMPOSITION-VERIFIER.md
 docs/CONCURRENCY.md
 docs/CONFIG-CONTROL.md
 docs/CONFORMANCE.md
+docs/CONTRIBUTING.md
 docs/CONTRIBUTION-FALSIFIABILITY.md
 docs/CORPUS-CASE-DIRECTORY-RECONCILE.md
 docs/CORPUS-DISCIPLINE.md
@@ -1197,6 +1199,8 @@ docs/DECISION-PKG-MEMBERS-RECONCILE.md
 docs/DECISION-PKG-PREFIX-RECONCILE.md
 docs/DECISION-SIDECAR-PREFIX-RECONCILE.md
 docs/DELEGATION.md
+docs/DEPLOY.md
+docs/DEPRECATION.md
 docs/DIAGNOSTICS.md
 docs/DID-LANDSCAPE.md
 docs/DIDCN-PROBE.md
@@ -1303,6 +1307,8 @@ docs/PERF-LOG.md
 docs/PERFORMANCE.md
 docs/PILOTS.md
 docs/PILOTS.zh-CN.md
+docs/PORTABILITY.md
+docs/PORTABILITY.zh-CN.md
 docs/PRIVACY.md
 docs/PRIVACY.zh-CN.md
 docs/PROJECT-CONTROL.md
@@ -2041,6 +2047,7 @@ governance/errata.json
 governance/event-log.json
 governance/evolution-declared.json
 governance/evolution-report.json
+governance/export-bundle.json
 governance/failure-modes.json
 governance/fairness-report.json
 governance/five-minute.json
@@ -2053,6 +2060,8 @@ governance/operations.json
 governance/perf-baseline.json
 governance/pilot-report.json
 governance/pilots.json
+governance/portability-history.json
+governance/portability-report.json
 governance/privacy-probes.json
 governance/protocol-versions.json
 governance/published-identities.json
@@ -2440,6 +2449,7 @@ tests/test_pilot.py
 tests/test_pin_resolvability.py
 tests/test_platform_matrix.py
 tests/test_platform_suite_readings.py
+tests/test_portability.py
 tests/test_pre_push_hook.py
 tests/test_prepush_obligations.py
 tests/test_prepush_sdist_sim.py
@@ -2912,6 +2922,7 @@ tools/pccp_case.py
 tools/perf_bench.py
 tools/pilot_gate.py
 tools/pin_release.py
+tools/portability_gate.py
 tools/pre_push_gate.py
 tools/preflight_release.py
 tools/prepush_sdist_sim.py
@@ -3124,6 +3135,7 @@ uibc_core/parity_table.py
 uibc_core/phantom.py
 uibc_core/pilot.py
 uibc_core/policy.py
+uibc_core/portability.py
 uibc_core/privacy.py
 uibc_core/readout.py
 uibc_core/reason_coverage.py

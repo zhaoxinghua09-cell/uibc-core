@@ -28,7 +28,7 @@ def _build(outdir: str) -> tuple[int, str]:
     proc = subprocess.run(
         [sys.executable, "-m", "build", "--sdist", "--no-isolation",
          "--outdir", outdir],
-        cwd=HERE, capture_output=True, text=True)
+        cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 

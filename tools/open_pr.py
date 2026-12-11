@@ -43,7 +43,7 @@ def tokens():
             break
         r = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass",
                             "-File", VAULT_SCRIPT, "-Account", account],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         tok = (r.stdout or "").strip().splitlines()[-1].strip() if (r.stdout or "").strip() else ""
         if len(tok) >= 20 and not tok.lower().startswith(("exception", "error")):
             found.append(tok)

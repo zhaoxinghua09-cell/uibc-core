@@ -41,7 +41,7 @@ def build_sdist(src, outdir):
     must not be able to enter a commit through the tool that inspects it.
     """
     cp = subprocess.run([sys.executable, "-m", "build", "--sdist", "--no-isolation", "--outdir", str(outdir)],
-                        cwd=src, capture_output=True, text=True)
+                        cwd=src, capture_output=True, text=True, encoding="utf-8", errors="replace")
     tarballs = sorted(outdir.glob("*.tar.gz"))
     if cp.returncode != 0 or not tarballs:
         raise SystemExit(f"sdist build failed (rc={cp.returncode}):\n{cp.stdout[-2000:]}\n{cp.stderr[-2000:]}")
@@ -91,10 +91,10 @@ def measure(repo):
     tree = unpack(tarball, tmp / "unpacked")
     has_git = (tree / ".git").exists()
     cp = subprocess.run([sys.executable, "-m", "pytest", "-q", "-rs", "--no-header", "tests"],
-                        cwd=tree, capture_output=True, text=True)
+                        cwd=tree, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = cp.stdout + cp.stderr
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo,
-                          capture_output=True, text=True).stdout.strip()
+                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
     result = {
         "repo_head": head,
         "sdist": tarball.name,

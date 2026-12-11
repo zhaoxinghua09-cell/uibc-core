@@ -144,7 +144,7 @@ def resolve_with_docker_cli(reference):
         return False, "no docker CLI here either"
     try:
         p = subprocess.run([exe, "manifest", "inspect", reference],
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except Exception as e:                                          # noqa: BLE001
         return False, f"docker CLI could not run ({type(e).__name__}: {e})"
     if p.returncode == 0:

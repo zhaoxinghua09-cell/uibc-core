@@ -86,7 +86,7 @@ def _gh_token():
         gh = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"
         if not os.path.exists(gh) and not shutil.which("gh"):
             return None
-        out = subprocess.run([gh, "auth", "token"], capture_output=True, text=True, timeout=8)
+        out = subprocess.run([gh, "auth", "token"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=8)
         value = out.stdout.strip()
         return value if out.returncode == 0 and value else None
     except Exception:  # noqa: BLE001

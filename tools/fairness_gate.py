@@ -183,7 +183,7 @@ def neutrality_probes() -> list[dict]:
     node = shutil.which("node")
     if node:
         try:
-            out = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=30)
+            out = subprocess.run([node, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
             node_version = out.stdout.strip() or "unknown"
         except (OSError, subprocess.SubprocessError):
             node_version = "unknown"

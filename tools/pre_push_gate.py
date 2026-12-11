@@ -32,7 +32,7 @@ def remote_owner(url):
 def stored_secret():
     p = subprocess.run(["git", "credential", "fill"],
                        input="protocol=https\nhost=%s\n\n" % HOST,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     for line in (p.stdout or "").splitlines():
         if line.startswith("password="):
             return line.split("=", 1)[1]
@@ -57,7 +57,7 @@ def main(argv=None):
     # One call, and the exit code is read: a git that cannot answer is a gate
     # that must refuse, not a gate that reasons about an empty string.
     proc = subprocess.run(["git", "remote", "get-url", "origin"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         print("GATE FAIL: cannot read origin: %s"
               % (proc.stderr.strip() or proc.returncode))

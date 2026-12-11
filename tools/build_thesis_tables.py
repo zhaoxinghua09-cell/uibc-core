@@ -31,7 +31,7 @@ DOCS = os.path.join(_REPO, "docs")
 
 def run(tool, *args):
     proc = subprocess.run([sys.executable, os.path.join(TOOLS, tool), *args],
-                          capture_output=True, text=True, cwd=_REPO, timeout=900)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=900)
     if proc.returncode != 0:
         raise SystemExit("%s failed: %s" % (tool, proc.stderr[-300:]))
     return proc.stdout

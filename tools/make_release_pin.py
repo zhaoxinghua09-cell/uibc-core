@@ -72,7 +72,7 @@ def _asset_rows(tag):
     proc = subprocess.run([gh, "release", "view", tag, "-R", REPO,
                            "--json", "assets,isDraft",
                            "--jq", jq],
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     if proc.returncode == 0:
         rows = rows_from(proc.stdout)
         if rows:
@@ -88,7 +88,7 @@ def _asset_rows(tag):
     ]
     for url, query in queries:
         proc = subprocess.run([gh, "api", url, "--jq", query],
-                              capture_output=True, text=True, timeout=60)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if proc.returncode != 0:
             last_err = proc.stderr.strip()[:200]
             continue
@@ -104,7 +104,7 @@ def _download_and_hash(tag, name, tmpdir):
     gh = shutil.which("gh")
     proc = subprocess.run([gh, "release", "download", tag, "-R", REPO,
                            "-p", name, "-D", tmpdir, "--clobber"],
-                          capture_output=True, text=True, timeout=600)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     if proc.returncode != 0:
         raise RuntimeError("cannot download %s from %s: %s"
                            % (name, tag, proc.stderr.strip()[:200]))

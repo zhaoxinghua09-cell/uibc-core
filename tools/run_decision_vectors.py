@@ -93,7 +93,7 @@ def external_gate(template, plain_template=None):
         if any("{" in t for t in tokens):
             return {"decision": None, "exit_code": None,
                     "error": "could not fill every placeholder: %s" % " ".join(tokens)}
-        proc = subprocess.run(tokens, capture_output=True, text=True, timeout=120)
+        proc = subprocess.run(tokens, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         try:
             out = json.loads(proc.stdout)
         except json.JSONDecodeError:

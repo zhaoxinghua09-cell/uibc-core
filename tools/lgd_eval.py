@@ -56,7 +56,7 @@ def _git(*args):
     not a value: a null commit must not read like a recorded one."""
     try:
         cp = subprocess.run(["git", "-C", ROOT, *args], capture_output=True,
-                            text=True, timeout=30)
+                            text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.SubprocessError) as e:
         return None, "git could not be run: %s" % type(e).__name__
     if cp.returncode != 0:

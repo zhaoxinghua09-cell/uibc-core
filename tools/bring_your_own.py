@@ -71,7 +71,7 @@ def resolve_pyz(spec, workdir):
 
 def run_one(pyz, pkg, timeout=180):
     proc = subprocess.run([sys.executable, pyz, "verify", pkg],
-                          capture_output=True, text=True, timeout=timeout)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     try:
         got = json.loads(proc.stdout)
     except Exception:

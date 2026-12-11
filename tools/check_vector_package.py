@@ -104,7 +104,7 @@ def main() -> int:
         failures += bad
     print("%-18s running" % "suite", end="", flush=True)
     run = subprocess.run([sys.executable, os.path.join("tools", "run_conformance.py"), "--json"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     try:
         res = json.loads(run.stdout)
         print("\r%-18s %d/%d strict, refused %d/%d" % ("suite", res["passed"], res["cases"],

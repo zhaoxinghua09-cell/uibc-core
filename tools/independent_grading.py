@@ -202,7 +202,7 @@ def run_blocked(tmp):
     env = {"PATH": os.environ.get("PATH", ""), "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}
     env = {k: v for k, v in env.items() if v}
     r = subprocess.run([sys.executable, "-I", probe, IVERIFY, MANIFEST, out],
-                       cwd=tmp, env=env, capture_output=True, text=True, timeout=600)
+                       cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     if r.returncode != 0:
         raise RuntimeError("the independent process failed: %s\n%s" % (r.stdout, r.stderr))
     rows = [json.loads(l) for l in open(out, encoding="utf-8") if l.strip()]
@@ -229,7 +229,7 @@ sys.exit(mod["main"](sys.argv[2:]))
 ''' % (FORBIDDEN,))
     r = subprocess.run([sys.executable, "-I", probe, VCHECK, "--json"],
                        cwd=tmp, env={"PATH": os.environ.get("PATH", "") if os.environ.get("PATH") else "",
-                                     }, capture_output=True, text=True, timeout=600)
+                                     }, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     payload = None
     for line in r.stdout.splitlines():
         line = line.strip()

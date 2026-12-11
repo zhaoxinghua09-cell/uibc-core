@@ -49,7 +49,7 @@ def step_selftests():
         if not f.exists():  # 归档包里可能只带部分门
             rows.append({"gate": g, "skipped": True, "why": "本包未带此门"})
             continue
-        r = subprocess.run([sys.executable, str(f), "--selftest"], capture_output=True, text=True, cwd=str(ROOT), timeout=600)
+        r = subprocess.run([sys.executable, str(f), "--selftest"], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT), timeout=600)
         tail = (r.stdout or "").strip().splitlines()[-1:] or [""]
         passed = r.returncode == 0
         ok &= passed
@@ -66,7 +66,7 @@ def step_gate():
     # 临时文件走系统临时目录：写死 /tmp 在 Windows 上等于写进不存在的路径
     tmp_out = Path(tempfile.gettempdir()) / "_replay_gate.json"
     subprocess.run([sys.executable, "participation_gate.py", "--out", str(tmp_out)],
-                   capture_output=True, text=True, cwd=str(ROOT), timeout=300)
+                   capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT), timeout=300)
     after = json.loads(tmp_out.read_text(encoding="utf-8"))
     if before is None:
         return False, "包内没有归档回执，无法比对", after

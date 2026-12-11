@@ -150,7 +150,7 @@ def bench_report():
     tool = os.path.join(HERE, "tools", "failure_register.py")
     t0 = time.perf_counter()
     proc = subprocess.run([sys.executable, tool], cwd=HERE, capture_output=True,
-                          text=True, timeout=300)
+                          text=True, encoding="utf-8", errors="replace", timeout=300)
     return {"tool": "tools/failure_register.py",
             "wall_s": round(time.perf_counter() - t0, 3),
             "rc": proc.returncode}

@@ -73,7 +73,7 @@ PLATFORM_COMMITTER = ("GitHub", "noreply@github.com")
 
 
 def git(*args: str) -> str:
-    out = subprocess.run(["git", *args], capture_output=True, text=True)
+    out = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         raise SystemExit(f"git {' '.join(args)} failed: {out.stderr.strip()[:300]}")
     return out.stdout

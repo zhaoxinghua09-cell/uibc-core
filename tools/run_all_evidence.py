@@ -46,7 +46,7 @@ CHECKS = [
 
 def run(cmd):
     t0 = time.time()
-    r = subprocess.run([sys.executable] + cmd, cwd=REPO, capture_output=True, text=True, timeout=900)
+    r = subprocess.run([sys.executable] + cmd, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     return r, time.time() - t0
 
 

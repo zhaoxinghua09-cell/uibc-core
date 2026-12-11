@@ -35,7 +35,7 @@ def _env():
 
 
 def run(cmd, cwd):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=_env())
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd, env=_env())
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":", 1)[1].strip() if lines else "NO-VERDICT"), r.returncode, r
 
@@ -53,7 +53,7 @@ def main():
                "--out", out, "--seed-hex", seed]
         if prev:
             cmd += ["--prev-anchor", prev]
-        r = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp, env=_env())
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=tmp, env=_env())
         if r.returncode != 0:
             print("build failed: " + r.stderr[-200:])
             return 2

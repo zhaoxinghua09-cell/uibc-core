@@ -38,7 +38,7 @@ def tags():
     if not gh:
         return None
     proc = subprocess.run([gh, "api", "repos/%s/releases" % REPO,
-                           "--jq", ".[].tag_name"], capture_output=True, text=True,
+                           "--jq", ".[].tag_name"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=60)
     if proc.returncode != 0:
         return None
@@ -56,7 +56,7 @@ def self_pin(tag, tmpdir):
         return None
     proc = subprocess.run([gh, "api", "repos/%s/releases/tags/%s" % (REPO, tag),
                            "--jq", '.assets[] | select(.name=="%s") | .id' % PIN_NAME],
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     asset_id = (proc.stdout or "").strip()
     if proc.returncode != 0 or not asset_id:
         return None

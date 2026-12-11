@@ -24,7 +24,7 @@ JS = os.path.join(REPO, "tools", "verify-js", "verify.mjs")
 
 
 def run_js(pkg):
-    p = subprocess.run(["node", JS, pkg], capture_output=True, text=True, timeout=120)
+    p = subprocess.run(["node", JS, pkg], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     return p
 
 
@@ -35,7 +35,7 @@ def run_py(pkg):
             "print(json.dumps({'result': r.get('result'), "
             "'failed': [c['id'] for c in r.get('checks', []) if c.get('result') == 'FAIL']}))\n"
             % (REPO, pkg))
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def verdict(proc):

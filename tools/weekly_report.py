@@ -43,7 +43,7 @@ def git_commits(root: Path, since: str, until: str) -> list[dict]:
     out = subprocess.run(
         ["git", "-C", str(root), "log", f"--since={since}", f"--until={until} 23:59:59",
          "--date=short", "--pretty=format:%h%x09%ad%x09%s"],
-        capture_output=True, text=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         return []
     rows = []

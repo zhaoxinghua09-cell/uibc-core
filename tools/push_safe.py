@@ -22,7 +22,7 @@ ROOT = os.path.dirname(HERE)
 def main(argv=None):
     argv = list(argv if argv is not None else sys.argv[1:])
     gate = subprocess.run([sys.executable, os.path.join(HERE, "pre_push_gate.py")],
-                          cwd=ROOT, text=True, capture_output=True)
+                          cwd=ROOT, text=True, encoding="utf-8", errors="replace", capture_output=True)
     out = (gate.stdout or "") + (gate.stderr or "")
     print(out.strip())
     if gate.returncode != 0:

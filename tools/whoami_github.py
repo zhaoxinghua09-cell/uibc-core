@@ -15,7 +15,7 @@ HOST = "github.com"
 def credential():
     p = subprocess.run(["git", "credential", "fill"],
                        input="protocol=https\nhost=%s\n\n" % HOST,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     kv = {}
     for line in (p.stdout or "").splitlines():
         if "=" in line:

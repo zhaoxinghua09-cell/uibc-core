@@ -139,7 +139,7 @@ def main(argv=None):
         proc = subprocess.run(
             [sys.executable, "-B", driver, "--baseline", "comparison.json", ".",
              args.ref, out_json, os.path.join(tampered, "corpus.json"), other],
-            cwd=args.check, env=env, capture_output=True, text=True, timeout=900)
+            cwd=args.check, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         text = (proc.stdout or "") + (proc.stderr or "")
 
         markers = {k: (v in text) for k, v in MARKERS.items()}

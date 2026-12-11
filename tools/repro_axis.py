@@ -127,7 +127,7 @@ def clone(url, ref, dst):
     # reading into an hour. Abort and let the ssh fallback take the row.
     r = subprocess.run(["git", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=25",
                         "clone", "--filter=blob:none", "--depth", "1", "--no-checkout", "-q",
-                        "-b", ref, url, str(dst)], capture_output=True, text=True, timeout=180)
+                        "-b", ref, url, str(dst)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     return r.returncode == 0, (r.stderr or "").strip().splitlines()[-1:] or [""], dst
 
 
@@ -179,13 +179,13 @@ def measure(url, ref, dst):
         return {"status": "NOT_REACHABLE", "score": None, "note": err[0][:120],
                 "failure_class": cls, "attempts": attempt}
     r = subprocess.run(["git", "-C", str(dst), "ls-tree", "-r", "--name-only", "HEAD"],
-                       capture_output=True, text=True, timeout=180)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     files = [f for f in r.stdout.splitlines() if f.strip()]
     ci = [f for f in files if CI.match(f)]
     corpus = [f for f in files if CORPUS.match(f) and CORPUS_EXT.search(f)]
     sums = [f for f in files if SUMS.search(f)]
     entry = [f for f in files if ENTRY.match(f) and not f.lower().endswith((".html", ".md", ".txt", ".json"))]
-    sha = subprocess.run(["git", "-C", str(dst), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    sha = subprocess.run(["git", "-C", str(dst), "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
     score = sum([1 if ci else 0, 1 if corpus else 0, 1 if entry else 0, 1 if sums else 0])
     return {"status": "OK", "head": sha[:12], "files": len(files), "via": via,
             "ci": len(ci), "corpus": len(corpus), "entry": entry[:4], "sums": sums[:3],

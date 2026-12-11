@@ -31,7 +31,7 @@ STAGES = ("stage_redteam", "stage_redteam_v11", "stage_redteam_ext",
 
 def audit():
     proc = subprocess.run([sys.executable, os.path.join(TOOLS, "outsider_audit.py"),
-                           "--json"], capture_output=True, text=True, cwd=_REPO,
+                           "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO,
                           timeout=900)
     if proc.returncode != 0 and not proc.stdout.strip():
         raise SystemExit("outsider_audit failed: %s" % proc.stderr[-400:])

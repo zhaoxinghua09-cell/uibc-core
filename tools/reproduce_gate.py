@@ -49,7 +49,7 @@ def sha256_file(path):
 
 def run(cmd, cwd=None, timeout=600):
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     return p.returncode, (p.stdout or "") + (p.stderr or ""), time.time() - t0
 
 

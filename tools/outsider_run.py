@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, "tools", "out")
 def run(cmd, cwd, timeout=300):
     t0 = time.perf_counter()
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=timeout)
         out = (p.stdout or "") + (p.stderr or "")
         return {"cmd": " ".join(cmd), "rc": p.returncode,

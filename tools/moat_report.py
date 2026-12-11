@@ -56,7 +56,7 @@ def _count_files(path):
 def _authors():
     try:
         r = subprocess.run(["git", "log", "--format=%ae"], cwd=HERE,
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except (OSError, subprocess.SubprocessError):
         return []
     return sorted({line.strip().lower() for line in r.stdout.splitlines() if line.strip()})

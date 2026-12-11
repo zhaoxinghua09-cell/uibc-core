@@ -142,7 +142,7 @@ def _make_receipt(tmpdir):
                     "--adapter", "%s %s" % (sys.executable,
                                             os.path.join(REPO, "conformance", "adapters",
                                                          "reference_python.py")),
-                    "--out", out], check=True, capture_output=True, text=True)
+                    "--out", out], check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
     with open(out, encoding="utf-8") as fh:
         return json.load(fh)
 

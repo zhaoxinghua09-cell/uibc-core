@@ -47,7 +47,7 @@ def browser():
         if path:
             try:
                 version = subprocess.run([path, "--version"], capture_output=True,
-                                         text=True, timeout=20).stdout.strip()
+                                         text=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip()
             except (OSError, subprocess.SubprocessError):
                 version = "version unknown"
             return path, version

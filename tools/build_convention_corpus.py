@@ -36,7 +36,7 @@ CLEAN_N = 2
 
 
 def verify(uibc, pkg):
-    p = subprocess.run([uibc, "verify", pkg], capture_output=True, text=True, timeout=120)
+    p = subprocess.run([uibc, "verify", pkg], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     out = (p.stdout or "") + (p.stderr or "")
     try:
         doc = json.loads(out[out.index("{"):out.rindex("}") + 1])

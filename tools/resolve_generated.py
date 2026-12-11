@@ -54,7 +54,7 @@ def _git(args):
     prefix = ["git"]
     if exe:
         prefix = ["cmd", "/c", exe] if exe.lower().endswith((".cmd", ".bat")) else [exe]
-    return subprocess.run(prefix + args, cwd=REPO, capture_output=True, text=True)
+    return subprocess.run(prefix + args, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def conflicted_paths():
@@ -70,7 +70,7 @@ def in_rebase():
 
 def regenerate(path):
     cmd = GENERATORS[path]
-    r = subprocess.run([sys.executable] + cmd, cwd=REPO, capture_output=True, text=True,
+    r = subprocess.run([sys.executable] + cmd, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=900)
     return r.returncode, (r.stdout or "")[-2000:]
 

@@ -42,7 +42,7 @@ def our_verifier(pkg):
 def external(command):
     def run(pkg):
         argv = command.replace("{pkg}", pkg).split()
-        proc = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         try:
             out = json.loads(proc.stdout)
         except json.JSONDecodeError:

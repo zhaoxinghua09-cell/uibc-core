@@ -28,7 +28,7 @@ PY = sys.executable
 
 def cli(*args, cwd=None):
     proc = subprocess.run([PY, "-m", "uibc_core.cli", *args],
-                          capture_output=True, text=True, cwd=REPO)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     if proc.returncode != 0:
         raise SystemExit("cli failed: %s\n%s\n%s" % (args, proc.stdout, proc.stderr))
     return proc.stdout

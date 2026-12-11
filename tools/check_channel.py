@@ -66,7 +66,7 @@ def main():
         shutil.copy(remote, os.path.join(bundle, "anchor.json"))
 
         r = subprocess.run([sys.executable, "tools/anchor_check.py", bundle],
-                           cwd=REPO, capture_output=True, text=True, timeout=180)
+                           cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         verdict = "ANCHORED" if "ANCHORED" in r.stdout else ("FAIL" if "FAIL" in r.stdout else "?")
         print("reassembled bundle      : %s" % verdict)
         for line in r.stdout.splitlines():

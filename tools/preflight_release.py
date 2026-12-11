@@ -62,7 +62,7 @@ def run_isolated(package, import_dir, pin=None, state=None):
         env.pop("UBC_STATE", None)
     argv = [sys.executable, "-c", RUNNER, package]
     out = subprocess.run(argv,
-                         capture_output=True, text=True, env=env, timeout=120)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     if out.returncode != 0:
         raise RuntimeError((out.stderr or out.stdout)[-400:])
     return json.loads(out.stdout.strip().splitlines()[-1])

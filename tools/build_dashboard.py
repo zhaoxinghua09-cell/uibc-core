@@ -42,7 +42,7 @@ def _run_json(tool):
     JSON. Importing it here would let in a different import order, and then the
     picture and the table could disagree while both look right."""
     proc = subprocess.run([sys.executable, os.path.join(_TOOLS, tool), "--json"],
-                          capture_output=True, text=True, cwd=_REPO, timeout=600)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=600)
     if proc.returncode != 0:
         raise SystemExit("%s failed: %s" % (tool, proc.stderr[-400:]))
     return json.loads(proc.stdout)

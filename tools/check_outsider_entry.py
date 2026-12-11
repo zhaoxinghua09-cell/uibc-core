@@ -167,7 +167,7 @@ def probe(pin, attempts=3):
             try:
                 proc = subprocess.run([curl, "-fsSL", "--retry", "2", "--retry-all-errors",
                                        "--max-time", "90", "-o", tmp, RAW_URL],
-                                      capture_output=True, text=True)
+                                      capture_output=True, text=True, encoding="utf-8", errors="replace")
                 if proc.returncode == 0:
                     body = open(tmp, "rb").read()
                 else:

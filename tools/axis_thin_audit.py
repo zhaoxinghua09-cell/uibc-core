@@ -41,7 +41,7 @@ def thin_axes(empty_by_axis):
 def read_tree(clone):
     """(names, empty-flags) for a clone, without needing the blobs themselves."""
     r = subprocess.run(["git", "-C", str(clone), "ls-tree", "-r", "HEAD"],
-                       capture_output=True, text=True, timeout=180)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     names, empty = [], {}
     for line in r.stdout.splitlines():
         meta, _, path = line.partition("\t")
@@ -66,7 +66,7 @@ def audit(snapshot, work, regex):
             continue
         names, empty = read_tree(clone)
         head = subprocess.run(["git", "-C", str(clone), "rev-parse", "HEAD"],
-                              capture_output=True, text=True).stdout.strip()[:12]
+                              capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()[:12]
         axes = {
             "ci": [empty[n] for n in names if regex["CI"].match(n)],
             "corpus": [empty[n] for n in names if regex["CORPUS"].match(n) and regex["EXT"].search(n)],

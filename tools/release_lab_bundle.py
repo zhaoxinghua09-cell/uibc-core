@@ -40,7 +40,7 @@ print(json.dumps({"result": "PASS", "checks": []}))
 
 
 def _run(cmd, cwd, env=None, timeout=300):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=timeout, env=env)
 
 

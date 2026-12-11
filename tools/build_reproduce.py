@@ -30,7 +30,7 @@ PY = sys.executable
 
 
 def run(args, cwd=_REPO):
-    proc = subprocess.run(args, capture_output=True, text=True, cwd=cwd, timeout=900)
+    proc = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd, timeout=900)
     return proc.stdout, proc.returncode
 
 

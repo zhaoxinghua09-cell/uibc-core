@@ -32,7 +32,7 @@ DISCLAIMER = (
 
 
 def sh(*args):
-    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True,
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           check=False).stdout.strip()
 
 

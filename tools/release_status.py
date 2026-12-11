@@ -22,7 +22,7 @@ BRANCH = "main"
 def git(*args, timeout=25):
     try:
         r = subprocess.run(["git"] + list(args), cwd=ROOT, capture_output=True,
-                           text=True, timeout=timeout)
+                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
     except subprocess.TimeoutExpired:
         return 124, "", "timeout"

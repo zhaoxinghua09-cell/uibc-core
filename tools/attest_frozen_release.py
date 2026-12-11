@@ -43,7 +43,7 @@ def unprotect(path):
 def fetch(tag, name, dest):
     os.makedirs(dest, exist_ok=True)
     proc = subprocess.run(["gh", "release", "download", tag, "-R", REPO, "-p", name,
-                           "-D", dest, "--clobber"], capture_output=True, text=True,
+                           "-D", dest, "--clobber"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=300)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip()[:300])

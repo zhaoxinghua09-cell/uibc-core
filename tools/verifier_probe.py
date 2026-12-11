@@ -101,7 +101,7 @@ def main() -> int:
             print("PROBE FAIL: tools/five_minute_check.py not in the export")
             return 1
         proc = subprocess.run([sys.executable, os.path.join("tools", "five_minute_check.py")],
-                              cwd=work, capture_output=True, text=True, timeout=900)
+                              cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         os.makedirs(os.path.dirname(LOG), exist_ok=True)
         with open(LOG, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(proc.stdout or "")
@@ -112,7 +112,7 @@ def main() -> int:
             "id": "PROBE-001",
             "what": "git archive of HEAD, then tools/five_minute_check.py in the export",
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE,
-                                     capture_output=True, text=True).stdout.strip(),
+                                     capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip(),
             "export_sha256": tree_sha,
             "export_files": files,
             "returncode": proc.returncode,

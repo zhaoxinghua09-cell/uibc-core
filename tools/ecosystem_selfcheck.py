@@ -46,7 +46,7 @@ PASS, FAIL, UNKNOWN = "PASS", "FAIL", "UNKNOWN"
 
 
 def git(*args: str) -> str:
-    out = subprocess.run(["git", *args], cwd=str(ROOT), capture_output=True, text=True)
+    out = subprocess.run(["git", *args], cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
     return out.stdout if out.returncode == 0 else ""
 
 

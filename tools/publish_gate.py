@@ -35,7 +35,7 @@ def load(name):
 
 def run_tests():
     r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests",
-                        "-p", "test_*.py"], cwd=ROOT, capture_output=True, text=True)
+                        "-p", "test_*.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = (r.stderr or "") + (r.stdout or "")
     m = re.search(r"Ran (\d+) tests?", text)
     ran = int(m.group(1)) if m else 0
@@ -190,7 +190,7 @@ th{{color:var(--dim);font-weight:500}} code{{font-size:12px;color:#9ecbff;word-b
     tokens = {
         "WHEN": subprocess.run([sys.executable, "-c",
                                 "import time;print(time.strftime('%Y-%m-%d %H:%M'))"],
-                               capture_output=True, text=True).stdout.strip(),
+                               capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip(),
         "CARDS": cards, "MODES": mode_rows or '<tr><td colspan="3">无</td></tr>',
         "RT": rt_table or '<tr><td colspan="3">无</td></tr>',
         "CITES": cite_rows or '<tr><td colspan="3">全部直达</td></tr>',

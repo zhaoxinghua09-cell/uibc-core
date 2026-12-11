@@ -802,7 +802,7 @@ def score_ours(root=None, gate_json=None):
 def run_gate():
     if not os.path.exists(GATE):
         return None
-    p = subprocess.run([sys.executable, GATE, "--json"], cwd=HERE, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, GATE, "--json"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace")
     try:
         return json.loads(p.stdout)
     except json.JSONDecodeError:
@@ -818,7 +818,7 @@ def _tracked(root=None):
         # -z: without it git quotes non-ASCII paths as C-style escapes and the
         # set silently loses them (two tracked documents here are Chinese-named).
         out = subprocess.run(["git", "ls-files", "-z"], cwd=root or HERE, capture_output=True,
-                             text=True, env=env).stdout
+                             text=True, encoding="utf-8", errors="replace", env=env).stdout
     except Exception:                                                # noqa: BLE001
         return None
     rows = [l.replace("\\", "/") for l in out.split("\0") if l.strip()]
@@ -852,7 +852,7 @@ def _date_of_last_commit_on(path_rel):
     """
     try:
         p = subprocess.run(["git", "log", "-1", "--format=%cs", "--", path_rel], cwd=HERE,
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         return p.stdout.strip() if p.returncode == 0 else ""
     except OSError:
         return ""
@@ -870,7 +870,7 @@ def _git_head():
             env.pop(var, None)
         for ref in ("origin/main", "HEAD"):
             p = subprocess.run(["git", "rev-parse", "--verify", "-q", ref], cwd=HERE,
-                               capture_output=True, text=True, env=env)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
             if p.returncode == 0 and p.stdout.strip():
                 return p.stdout.strip()
         head = ""
@@ -913,7 +913,7 @@ def check(snap, scorer_day=None):
     if not os.path.exists(GATE):
         fails.append("tools/mutation_gate.py is gone")
     else:
-        p = subprocess.run([sys.executable, GATE, "--json"], cwd=HERE, capture_output=True, text=True)
+        p = subprocess.run([sys.executable, GATE, "--json"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace")
         try:
             gate = json.loads(p.stdout)
         except json.JSONDecodeError:

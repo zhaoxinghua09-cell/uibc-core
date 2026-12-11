@@ -51,7 +51,7 @@ def _git(args, cwd):
         env.pop(var, None)
     env["GIT_AUTHOR_NAME"] = env["GIT_COMMITTER_NAME"] = "drill"
     env["GIT_AUTHOR_EMAIL"] = env["GIT_COMMITTER_EMAIL"] = "drill@example.invalid"
-    return subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True,
+    return subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           env=env, timeout=180)
 
 

@@ -128,7 +128,7 @@ def parse_adapter(spec):
 def call_adapter(cmd, request, timeout=30):
     """Start the adapter once per vector and exchange one JSON line each way."""
     payload = json.dumps(request, ensure_ascii=False) + "\n"
-    proc = subprocess.run(cmd, input=payload, capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run(cmd, input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     if proc.returncode != 0 and not proc.stdout.strip():
         raise RuntimeError("adapter exited %d: %s" % (proc.returncode, proc.stderr.strip()[:400]))
     line = (proc.stdout or "").strip().splitlines()

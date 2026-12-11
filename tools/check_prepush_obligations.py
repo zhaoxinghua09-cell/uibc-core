@@ -74,7 +74,7 @@ def uncommitted(root: str):
     however many files are actually inside it.
     """
     proc = subprocess.run(["git", "status", "--porcelain", "-z", "-uall"], cwd=root,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         return []
     return [p[3:] for p in proc.stdout.split("\0") if p.strip()]

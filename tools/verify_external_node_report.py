@@ -62,7 +62,7 @@ def export(ref, dest):
     with tempfile.TemporaryDirectory() as td:
         arc = os.path.join(td, "snapshot.tar")
         r = subprocess.run(["git", "archive", "--format=tar", "-o", arc, ref],
-                           cwd=REPO, capture_output=True, text=True)
+                           cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             return r.returncode, 1, r.stderr or r.stdout
         try:
@@ -78,14 +78,14 @@ def export(ref, dest):
 
 def run_tests(root):
     r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests",
-                        "-p", "test_*.py"], cwd=root, capture_output=True, text=True,
+                        "-p", "test_*.py"], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=1800, env=dict(os.environ, PYTHONPATH=root))
     return (r.stdout or "") + (r.stderr or "")
 
 
 def run_cross_check(root):
     r = subprocess.run([sys.executable, os.path.join("independent_verifier", "cross_check.py")],
-                       cwd=root, capture_output=True, text=True, timeout=900,
+                       cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
                        env=dict(os.environ, PYTHONPATH=root))
     return (r.stdout or "") + (r.stderr or "")
 

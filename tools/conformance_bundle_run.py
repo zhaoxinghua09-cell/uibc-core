@@ -80,13 +80,13 @@ def verifier_version(command):
         pyz = [t for t in _split(command.replace("{pkg}", "")) if t.endswith(".pyz")]
         if pyz:
             out = subprocess.run([sys.executable, pyz[0], "--version"],
-                                 capture_output=True, text=True, timeout=30)
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
             if out.returncode == 0 and out.stdout.strip():
                 return out.stdout.strip()
             return "unknown"
         out = subprocess.run([sys.executable, "-c",
                               "import uibc_core;print(uibc_core.__version__)"],
-                             capture_output=True, text=True, timeout=30)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         if out.returncode == 0:
             return out.stdout.strip()
     except Exception:
@@ -103,7 +103,7 @@ def call_verifier(command, pkg):
     # verifier that is not installed. Reported as unparsed so the preflight below
     # turns it into exit 3 with no receipt.
     try:
-        proc = subprocess.run(argv, capture_output=True, text=True, timeout=180)
+        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     except OSError as exc:
         return {"result": "FAIL", "checks": [], "unparsed": True,
                 "verifier_unstartable": True, "returncode": None,

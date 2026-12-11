@@ -68,7 +68,7 @@ def tree_hash(pkg):
 
 def cli(py, *args):
     return subprocess.run([py, "-m", "uibc_core.cli", *args],
-                          capture_output=True, text=True, timeout=180)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
 
 
 def build_package(py, work, key_path, pkg=None):

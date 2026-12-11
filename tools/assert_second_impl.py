@@ -47,7 +47,7 @@ def ensure_cases():
         return True
     print("conformance/cases is absent; exporting the suite first")
     r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "export_conformance.py")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         print(r.stdout[-2000:])
         print(r.stderr[-2000:])

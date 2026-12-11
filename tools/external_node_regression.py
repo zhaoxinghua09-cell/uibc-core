@@ -34,7 +34,7 @@ FIXTURE = "fixture:duplicated"
 
 def run_cross_check():
     r = subprocess.run([sys.executable, os.path.join("independent_verifier", "cross_check.py")],
-                       cwd=REPO, capture_output=True, text=True, timeout=600)
+                       cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 

@@ -53,7 +53,7 @@ def _live_manifest(tag):
         return None
     proc = subprocess.run([gh, "api", "repos/%s/releases/tags/%s" % (REPO, tag),
                            "--jq", '.assets[] | .name + " " + (.digest // "")'],
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     if proc.returncode != 0:
         return None
     manifest = {}
@@ -135,7 +135,7 @@ def _fetch(url, dest, attempts=3, timeout=45):
     if curl:
         for _ in range(attempts):
             proc = subprocess.run([curl, "-fsSL", "--max-time", str(timeout), "-o", dest, url],
-                                  capture_output=True, text=True)
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
             if proc.returncode == 0 and os.path.isfile(dest):
                 return os.path.getsize(dest)
         last = "curl exited %s" % proc.returncode
@@ -185,7 +185,7 @@ def _download_sha256(tag, name, tmpdir=None):
     tmpdir = tmpdir or tempfile.mkdtemp(prefix="uibc_hash_")
     proc = subprocess.run([gh, "release", "download", tag, "-R", REPO,
                            "-p", name, "-D", tmpdir, "--clobber"],
-                          capture_output=True, text=True, timeout=600)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     if proc.returncode != 0:
         raise RuntimeError((proc.stderr or proc.stdout).strip()[:200])
     return _sha256(os.path.join(tmpdir, name))
@@ -326,7 +326,7 @@ def _verify_sig(sig, data):
     try:
         proc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "anchor_release_digests.py"),
                                "verify", "--sig", sig, "--file", data, "--json"],
-                              capture_output=True, text=True, timeout=90)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return None, str(exc)
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
@@ -336,7 +336,7 @@ def _verify_token(token, data, cabundle):
     try:
         proc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "anchor_tsa.py"),
                                "--verify", token, "--data", data, "--cabundle", cabundle],
-                              capture_output=True, text=True, timeout=90)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return None, str(exc)
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")

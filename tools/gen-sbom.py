@@ -47,7 +47,7 @@ SPDX_LICENSE_LIST_VERSION = "3.29.0"
 
 def git(*args):
     return subprocess.run(
-        ["git", "-C", ROOT, *args], capture_output=True, text=True
+        ["git", "-C", ROOT, *args], capture_output=True, text=True, encoding="utf-8", errors="replace"
     ).stdout.strip()
 
 

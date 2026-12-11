@@ -22,7 +22,7 @@ COVERED = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "
 
 
 def run_js(pkg):
-    out = subprocess.run(["node", JS, pkg], capture_output=True, text=True)
+    out = subprocess.run(["node", JS, pkg], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0 and not out.stdout:
         return None
     return json.loads(out.stdout)

@@ -49,7 +49,7 @@ def _copy(src, dst):
 
 
 def _changed(repo):
-    cp = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=repo, capture_output=True, text=True)
+    cp = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return sorted({line[3:].strip() for line in cp.stdout.splitlines() if line.strip()})
 
 
@@ -68,7 +68,7 @@ def _only_newlines(a, b):
 
 
 def _run(repo):
-    subprocess.run([sys.executable, GENERATOR], cwd=repo, capture_output=True, text=True)
+    subprocess.run([sys.executable, GENERATOR], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _fields(before, after):
@@ -123,7 +123,7 @@ def measure(repo, twice=False):
             "ruler": {"tool": "tools/conformance_regen_report.py", "sha256": _ruler_sha()},
             "platform": sys.platform,
             "repo_head": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo,
-                                        capture_output=True, text=True).stdout.strip(),
+                                        capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip(),
             "changed_files": len(changed),
             "newline_only_files": len(newline_only),
             "content_files": len(changed) - len(newline_only),

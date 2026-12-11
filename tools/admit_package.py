@@ -153,7 +153,7 @@ def build_inventory_doc(artifact, kind, digest, size, members):
 def _cli(py, *args, **kw):
     """Run the verifier CLI and return (exit, stdout, stderr)."""
     proc = subprocess.run([py, "-m", "uibc_core.cli", *args],
-                          capture_output=True, text=True, timeout=120, **kw)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, **kw)
     return proc.returncode, proc.stdout, proc.stderr
 
 

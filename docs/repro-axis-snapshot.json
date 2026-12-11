@@ -1,17 +1,17 @@
 {
  "kind": "repro_axis",
- "date": "2026-12-02",
- "measured_at_utc": "2026-12-02T14:50:41Z",
+ "date": "2026-12-11",
+ "measured_at_utc": "2026-12-11T03:34:17Z",
  "rule": "四项各 1 分，只看文件名，不判质量",
  "operator_class": "same_operator_dry_run",
  "rows": [
   {
    "status": "OK",
-   "head": "88b9952407ae",
-   "files": 2636,
+   "head": "c3d9a4bcbeee",
+   "files": 3169,
    "via": "https",
-   "ci": 19,
-   "corpus": 792,
+   "ci": 21,
+   "corpus": 795,
    "entry": [
     "repro.sh",
     "reproduce.py"
@@ -33,8 +33,8 @@
   },
   {
    "status": "OK",
-   "head": "43d133aa902a",
-   "files": 107,
+   "head": "62c5d92381c6",
+   "files": 108,
    "via": "https",
    "ci": 0,
    "corpus": 0,
@@ -73,14 +73,16 @@
   },
   {
    "status": "OK",
-   "head": "876749afbe3b",
-   "files": 1534,
+   "head": "de61088d310c",
+   "files": 1547,
    "via": "https",
    "ci": 15,
    "corpus": 19,
    "entry": [],
-   "sums": [],
-   "score": 2,
+   "sums": [
+    "formal/lean/audit/expected-inventory.sha256"
+   ],
+   "score": 3,
    "corpus_sample": [
     "conformance/action-ref-v1/vectors.json",
     "conformance/activation/v0/vectors.json",
@@ -145,7 +147,7 @@
   },
   {
    "status": "OK",
-   "head": "0139b694bd67",
+   "head": "8144cbd89761",
    "files": 446,
    "via": "https",
    "ci": 1,
@@ -162,8 +164,8 @@
   },
   {
    "status": "OK",
-   "head": "471067df97ef",
-   "files": 2773,
+   "head": "5cfd53e69239",
+   "files": 2771,
    "via": "https",
    "ci": 17,
    "corpus": 0,
@@ -194,8 +196,8 @@
   },
   {
    "status": "OK",
-   "head": "4dd85de66275",
-   "files": 2342,
+   "head": "272f06b44e31",
+   "files": 2345,
    "via": "https",
    "ci": 13,
    "corpus": 0,
@@ -260,11 +262,11 @@
   },
   {
    "status": "OK",
-   "head": "3b6f8032cb8a",
-   "files": 662,
+   "head": "86a88a62085f",
+   "files": 666,
    "via": "https",
    "ci": 2,
-   "corpus": 299,
+   "corpus": 301,
    "entry": [
     "verify_v131.py"
    ],
@@ -285,8 +287,8 @@
   },
   {
    "status": "OK",
-   "head": "75942b97af3b",
-   "files": 1256,
+   "head": "b9ef16f5a21a",
+   "files": 1259,
    "via": "https",
    "ci": 5,
    "corpus": 0,
@@ -397,11 +399,11 @@
   },
   {
    "status": "OK",
-   "head": "59ea88092d82",
-   "files": 417,
+   "head": "60e404b564cf",
+   "files": 449,
    "via": "https",
    "ci": 6,
-   "corpus": 170,
+   "corpus": 178,
    "entry": [],
    "sums": [
     "editions/2026-11-20/SHA256SUMS.txt",
@@ -421,9 +423,9 @@
   {
    "status": "NOT_REACHABLE",
    "score": null,
-   "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
-   "failure_class": "no_public_repo",
-   "attempts": 1,
+   "note": "and the repository exists.",
+   "failure_class": "transport",
+   "attempts": 3,
    "name": "agentreceipt",
    "url": "https://github.com/Ayushpund/agentreceipt",
    "ref": "main"
@@ -505,10 +507,10 @@
   },
   {
    "status": "OK",
-   "head": "0eddd1898243",
-   "files": 60,
+   "head": "666b1138f543",
+   "files": 162,
    "via": "https",
-   "ci": 2,
+   "ci": 3,
    "corpus": 0,
    "entry": [],
    "sums": [],
@@ -536,17 +538,17 @@
   {
    "status": "NOT_REACHABLE",
    "score": null,
-   "note": "fatal: could not read Username for 'https://github.com': No such file or directory",
-   "failure_class": "no_public_repo",
-   "attempts": 1,
+   "note": "and the repository exists.",
+   "failure_class": "transport",
+   "attempts": 3,
    "name": "credo-ts-internal",
    "url": "https://github.com/VeriDID/credo-ts-internal",
    "ref": "main"
   },
   {
    "status": "OK",
-   "head": "0c6f77d8c943",
-   "files": 2646,
+   "head": "d93d0c4700ac",
+   "files": 2674,
    "via": "https",
    "ci": 7,
    "corpus": 0,
@@ -560,8 +562,8 @@
   },
   {
    "status": "OK",
-   "head": "8a6f7aae3c48",
-   "files": 484,
+   "head": "af73e52cea69",
+   "files": 533,
    "via": "https",
    "ci": 5,
    "corpus": 0,
@@ -579,8 +581,8 @@
   },
   {
    "status": "OK",
-   "head": "a79221fbd007",
-   "files": 9307,
+   "head": "0df774200e8d",
+   "files": 9339,
    "via": "https",
    "ci": 19,
    "corpus": 1,
@@ -602,16 +604,16 @@
   },
   {
    "status": "OK",
-   "head": "bc91888fe1c4",
-   "files": 3219,
-   "via": "ssh",
+   "head": "d8c19652c3d9",
+   "files": 5552,
+   "via": "https",
    "ci": 4,
-   "corpus": 198,
+   "corpus": 196,
    "entry": [],
    "sums": [
-    "connectors/github/tools/git/push/manifest.json",
-    "connectors/link/tools/link/payment/manifest.json",
-    "connectors/reddit/tools/reddit/brave/manifest.json"
+    "apps/app/public/manifest.webmanifest",
+    "connectors/browser/tools/browser/session/manifest.json",
+    "connectors/github/tools/git/push/manifest.json"
    ],
    "score": 3,
    "corpus_sample": [
@@ -627,7 +629,7 @@
    "status": "OK",
    "head": "3076e938bf84",
    "files": 609,
-   "via": "ssh",
+   "via": "https",
    "ci": 13,
    "corpus": 0,
    "entry": [
@@ -660,9 +662,9 @@
   },
   {
    "status": "OK",
-   "head": "b2e09551d915",
+   "head": "4b2282aa3da3",
    "files": 606,
-   "via": "ssh",
+   "via": "https",
    "ci": 0,
    "corpus": 0,
    "entry": [],
@@ -675,9 +677,9 @@
   },
   {
    "status": "OK",
-   "head": "b69e3f6795f2",
-   "files": 433,
-   "via": "ssh",
+   "head": "ac04a07ef234",
+   "files": 502,
+   "via": "https",
    "ci": 6,
    "corpus": 0,
    "entry": [],
@@ -768,8 +770,8 @@
  ],
  "provenance": {
   "tool": "tools/repro_axis.py",
-  "tool_sha256": "8124853ba7c0d2a66baa269f148685ff830bc47a6c37ed10a55925b2e06f6348",
-  "rows_sha256": "bffad9215fa90755c3ce8f081b4507cdda56b586279421bc6432fc0042679588",
+  "tool_sha256": "d33ecc83c82b5848745de79c0ddae9f1b468b365d83f44d664a0d44553c257b4",
+  "rows_sha256": "25cb9a3b1c637240824b961e55a790a399a489c2a246ee064acda0ce5c86826b",
   "rows": 44,
   "note": "self-hashed, not signed: it catches a hand-edited number and a ruler changed after the reading; it does not stop a determined forger"
  }

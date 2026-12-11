@@ -61,7 +61,7 @@ NEUTRAL, REJECTED, OBSERVED = "verdict-neutral", "rejected-by-both", "observed"
 
 
 def run_js(pkg):
-    out = subprocess.run(["node", JS, pkg], capture_output=True, text=True)
+    out = subprocess.run(["node", JS, pkg], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if not out.stdout.strip():
         return None
     return json.loads(out.stdout)

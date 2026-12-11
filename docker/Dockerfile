@@ -69,6 +69,11 @@ RUN NODE_TARBALL="${NODE_TARBALL}" NODE_SHA256="${NODE_SHA256}" \
 # a non-root USER on every run; if the line disappears the page reports D2 again.
 RUN groupadd --gid 10001 uibc \
     && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin uibc
+# Measured, not assumed: with only USER set, the built image reported HOME=/ and the
+# unprivileged user could not write there. The first CI run proved it - `id -u` said
+# 10001 and the writability check failed silently until it was given a message. HOME
+# is named here rather than inherited from whatever docker decides.
+ENV HOME=/home/uibc
 COPY --chown=uibc:uibc . /repo
 USER uibc
 

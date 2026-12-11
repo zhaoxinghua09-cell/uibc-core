@@ -1,7 +1,7 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T12:52:52Z",
+ "generated_at": "2026-12-11T13:08:47Z",
  "tree_sha256": "9c2a715fef3de08446ae5ddd72f6e5ee657ada01be3644a783e39b0c33bd62cb",
  "files_hashed": 3227,
  "content_sha256": "d3004992ab8697f8ff0e87b8d0e9b4271bc5fcea418c9a374ac8502b1a2e9e48",
@@ -3399,7 +3399,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3427,9 +3427,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 6.7,
+   "seconds": 6.6,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 5.96s"
+   "tail": "45 passed in 5.92s"
   }
  ],
  "ok": true

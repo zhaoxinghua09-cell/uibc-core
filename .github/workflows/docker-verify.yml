@@ -77,8 +77,11 @@ jobs:
         # writes into the tree it copies; if USER broke that, the next step would fail
         # for the wrong reason and the log would read as a protocol failure.
         run: |
-          docker run --rm --entrypoint sh uibc-verify:${{ github.sha }} \
-            -c 'test -w /repo && test -w "$HOME" && echo "writable: /repo and HOME"'
+          docker run --rm --entrypoint sh uibc-verify:${{ github.sha }} -c '
+            echo "uid=$(id -u) home=$HOME pwd=$(pwd)"
+            test -w /repo || { echo "not writable: /repo"; exit 1; }
+            test -w "$HOME" || { echo "not writable: HOME=$HOME"; exit 1; }
+            echo "writable: /repo and HOME"'
 
       - name: State what was built (image id, base, interpreter, pytest, node)
         run: |

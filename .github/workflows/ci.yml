@@ -1099,3 +1099,24 @@ jobs:
             exit 0
           fi
           exit "$rc"
+
+      - name: Ask whether this machine could push
+        # The same command a build host runs, with the job's own token in the environment
+        # instead of a stored credential. The two answers are expected to differ: the gate
+        # behind this tool (tools/pre_push_gate.py) reads only git's stored credential and
+        # cannot see a token handed through the environment, so on a runner it answers
+        # `account_unresolved` while a build host with no token answers `no_credential`.
+        # The block is written either way; a blocked verdict is a reading, not a failure.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python tools/push_readiness.py --step-summary >> "$GITHUB_STEP_SUMMARY" || true
+          python tools/push_readiness.py --json > push-readiness.json || true
+          python -c "import json,sys; d=json.load(open('push-readiness.json')); print('push_readiness: %s %s' % (d['verdict'], ','.join(d['blocked_by']) or '-'))"
+
+      - name: Keep this run's push-readiness reading
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: push-readiness
+          path: push-readiness.json
+          if-no-files-found: ignore

@@ -195,3 +195,35 @@ field for field until the next commit moves the two counters again - which is th
 reason not to print that reading here as if it were a property of the page. The `/1` bytes
 remain in the history at `55c620fa` (added) and `e2c85642` (checked); a reader who wants the
 older shape and the note this page describes should look there, and gets the same verdict.
+
+## The same rule in two environments
+
+The preflight is now run twice per push: once by a person on a build host, once by the
+`verdict` job in `ci.yml`, which appends its block to `$GITHUB_STEP_SUMMARY` and keeps the
+JSON as an artifact named `push-readiness`. Asking the question a second time was not
+ceremony - it found a defect in the first answer, on the first day.
+
+**The defect.** `tools/pre_push_gate.py` reads `git credential fill`, i.e. a credential
+*stored* in git. A runner does not store one; it hands the job a token in the environment.
+So on a runner the gate reports "no credential stored for github.com" while a credential
+plainly exists - and the preflight, which only listened to the gate, called that a
+`mismatch`. Nothing was wrong with the account. The gate simply has a narrower view than
+the report.
+
+The name is now `account_unresolved`, with the reason attached to it, and the vocabulary
+has three separate answers instead of two:
+
+| environment | credential | account | verdict | observed? |
+|---|---|---|---|---|
+| build host with no token (this round) | absent | absent | `blocked` / `no_credential` | **measured** |
+| a runner with `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` | present (env) | unresolved | `blocked` / `account_unresolved` | **not yet** - no push has happened since round 78, so no run exists to read |
+| a machine holding a stored credential | present (store) | match | `ready` | **not yet** by this tool |
+
+The second row is what the code says it will answer, and it is labelled as that rather than
+as a reading. The step is written so that a `blocked` verdict cannot fail the job - the
+block is a reading, and the exit code belongs to the report - and the token's *name* is
+printed, never its value, because a summary page is public.
+
+One more thing the second environment forces: the two answers will **disagree**, and that
+disagreement is the point. A rule that only ever runs where it passes is a rule nobody has
+tested.

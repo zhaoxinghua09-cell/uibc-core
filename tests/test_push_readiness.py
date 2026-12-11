@@ -17,6 +17,8 @@ import json
 import os
 import sys
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -126,12 +128,13 @@ def test_the_tool_never_pushes():
         "a preflight that edits the remote is not a preflight")
 
 
-def test_the_states_are_only_the_three_words_and_the_account_has_its_own_two():
+def test_the_states_are_only_the_three_words_and_the_account_has_its_own_four():
     rec = Recorder(dict(HAPPY, **{"pre_push_gate": (1, "-> MISMATCH", "")}))
     report = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
     for key in ("remote_head", "ahead", "credential"):
         assert report[key]["state"] in ("present", "absent", "unknown"), (key, report[key])
-    assert report["account"]["state"] in ("absent", "match", "mismatch")
+    assert report["account"]["state"] in ("absent", "match", "mismatch", "unresolved"), (
+        "unresolved is the fourth: the gate reads only git's stored credential")
     assert report["gates"]["gate_tool"] in ("present", "absent")
     assert report["gates"]["hook"] in ("present", "absent")
 
@@ -418,3 +421,123 @@ def test_a_schema_this_tool_never_wrote_is_refused(tmp_path):
     result = pr.check(path, _current())
     assert result["result"] == "REFUSED"
     assert any("schema" in s for s in result["problems"]), result["problems"]
+
+
+# --------------------------------------------------------------------------------------
+# Round 87: the same rule in a second environment. Two facts were found by asking what a
+# runner would answer, and both of them are defects rather than predictions.
+# --------------------------------------------------------------------------------------
+
+def _rec(**over):
+    """A recorder with the happy answers, overridden one key at a time."""
+    answers = dict(HAPPY)
+    answers.update(over)
+    return Recorder(answers)
+
+
+GATE_SEES_NOTHING = {"credential fill": (0, "", ""),
+                     "pre_push_gate": (1, "GATE FAIL: no credential stored for github.com", "")}
+
+
+def test_a_token_in_the_environment_is_not_a_mismatch_it_is_a_narrower_gate():
+    """The gate reads `git credential fill`. A CI token is not there, so it says none.
+
+    Calling that `mismatch` would name the wrong thing: nothing is wrong with the account
+    yet - the gate simply cannot see the credential it is being asked about.
+    """
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "s3cr3t"},
+                       run=_rec(**GATE_SEES_NOTHING), home="/nonexistent")
+    assert report["credential"]["state"] == "present"
+    assert report["account"]["state"] == "unresolved"
+    assert report["blocked_by"] == ["account_unresolved"]
+    assert report["verdict"] == "blocked"
+    assert report["account"]["why"], "the narrow gate has to say that it is narrow"
+
+
+def test_the_three_answers_this_one_command_owes_across_two_environments():
+    """No credential, a token the gate cannot see, and a stored credential - three names."""
+    for env, expected in (({}, ["no_credential"]),
+                          ({"GITHUB_TOKEN": "t"}, ["account_unresolved"])):
+        report = pr.assess(cwd="/repo", branch="b", env=env,
+                           run=_rec(**GATE_SEES_NOTHING), home="/nonexistent")
+        assert report["blocked_by"] == expected, (env, report["blocked_by"])
+
+    ready = pr.assess(cwd="/repo", branch="b", env={},
+                      run=_rec(**{"pre_push_gate": (0, "-> OK", "")}), home="/nonexistent")
+    assert ready["verdict"] == "ready"
+
+
+def test_account_unresolved_is_refused_when_the_file_does_not_say_unresolved(tmp_path):
+    doc, path = _reading(tmp_path, blocked_by=["account_unresolved"])
+    p = tmp_path / "wrong-name.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "REFUSED"
+    assert any("account_unresolved" in s for s in result["problems"]), result["problems"]
+
+
+def test_the_step_summary_names_the_token_and_never_prints_it():
+    report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "s3cr3t-value"},
+                       run=_rec(**GATE_SEES_NOTHING), home="/nonexistent")
+    text = pr.render_step_summary(report)
+    assert "s3cr3t-value" not in text, "a summary is a public page"
+    assert "GITHUB_TOKEN" in text, "the name of where the token came from is the useful part"
+    assert "blocked" in text and "account_unresolved" in text
+    assert text.count("###") == 1 and "| field | value |" in text
+
+
+def test_the_step_summary_says_that_blocked_is_not_a_failure():
+    blocked = pr.render_step_summary(pr.assess(cwd="/repo", branch="b", env={},
+                                               run=_rec(**GATE_SEES_NOTHING),
+                                               home="/nonexistent"))
+    assert "reading, not a failure" in blocked
+
+    ready = pr.render_step_summary(pr.assess(cwd="/repo", branch="b", env={},
+                                             run=_rec(**{"pre_push_gate": (0, "-> OK", "")}),
+                                             home="/nonexistent"))
+    assert "reading, not a failure" not in ready
+    assert "does not push" in ready, "ready must not read as 'it pushed'"
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                    reason="sdist does not ship .github/workflows")
+def test_ci_runs_the_same_command_and_writes_the_reading_where_a_stranger_can_get_it():
+    import yaml
+    doc = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "ci.yml"),
+                              encoding="utf-8"))
+    steps = [s for job in doc["jobs"].values() for s in (job.get("steps") or [])]
+
+    ask = [s for s in steps if "push_readiness.py --step-summary" in (s.get("run") or "")]
+    assert len(ask) == 1, "exactly one step asks the question"
+    step = ask[0]
+    assert (step.get("env") or {}).get("GITHUB_TOKEN"), (
+        "the step has to hand the job's own token over, or it measures a different machine "
+        "than the one it runs on")
+    run = step["run"]
+    assert ">> \"$GITHUB_STEP_SUMMARY\" || true" in run, (
+        "a blocked verdict must not fail the job: the exit code belongs to the report")
+    assert "push-readiness.json" in run, "the reading has to be written down, not only shown"
+
+    keep = [s for s in steps if (s.get("with") or {}).get("name") == "push-readiness"]
+    assert keep, "a summary page is not a file: the reading also has to be an artifact"
+    assert "push-readiness.json" in (keep[0]["with"] or {}).get("path", "")
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                    reason="sdist does not ship .github/workflows")
+def test_every_flag_the_workflow_uses_is_a_flag_the_tool_accepts():
+    """Round 63's defect was a command in CI that the tool did not accept."""
+    import yaml
+    doc = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "ci.yml"),
+                              encoding="utf-8"))
+    flags = set()
+    for job in doc["jobs"].values():
+        for s in (job.get("steps") or []):
+            for line in (s.get("run") or "").splitlines():
+                if "tools/push_readiness.py" in line:
+                    for word in line.split():
+                        if word.startswith("--"):
+                            flags.add(word.split("=")[0])
+    assert flags, "the workflow no longer calls this tool"
+    for flag in flags:
+        assert flag in pr.USAGE, "%s is not in %r" % (flag, pr.USAGE)

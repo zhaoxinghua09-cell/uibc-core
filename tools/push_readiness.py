@@ -49,7 +49,7 @@ SCHEMA = "uibc-push-readiness/2"
 # refusing history is not the same as refusing a lie - but a field they could not have is
 # treated as absent by schema, not missing.
 LEGACY_SCHEMAS = ("uibc-push-readiness/1",)
-USAGE = "usage: push_readiness.py [--branch NAME] [--json] [--check FILE]"
+USAGE = "usage: push_readiness.py [--branch NAME] [--json] [--check FILE] [--step-summary]"
 TOKEN_ENV = ("GITHUB_TOKEN", "GH_TOKEN")
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 
@@ -143,15 +143,31 @@ def gates(cwd, run=_run):
 
 
 def account(cwd, cred, run=_run):
-    """Ask the gate itself rather than re-deriving the account from a second place."""
+    """Ask the gate itself rather than re-deriving the account from a second place.
+
+    Measured 2026-12-11: the gate reads *git's stored credential* only. A token handed in
+    through the environment is invisible to it, so on a runner that maps
+    `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` the gate answers "no credential stored"
+    while a credential plainly exists. That is not a mismatch and it is not an absence -
+    it is the gate having a narrower view than this report. Saying `mismatch` would be the
+    wrong name for a real answer, so it gets its own: `unresolved`.
+    """
     if cred["state"] != PRESENT:
         return {"state": ABSENT, "line": None,
                 "why": "no credential to identify"}
+    if cred.get("env_token") and not cred.get("git_credential_fill"):
+        return {"state": "unresolved", "line": None,
+                "why": "the credential is the token in %s; tools/pre_push_gate.py reads "
+                       "only git's stored credential, so it cannot see one" % cred["env_token"]}
     here = os.path.dirname(os.path.abspath(__file__))
     rc, out, err = run([sys.executable, os.path.join(here, "pre_push_gate.py")], cwd)
     line = (out.strip().splitlines() or [""])[0]
     if rc == 0:
         return {"state": "match", "line": line, "why": None}
+    if "no credential stored" in (out + err):
+        return {"state": "unresolved", "line": line or err.strip(),
+                "why": "the gate found no stored credential; there is a token in the "
+                       "environment it does not read"}
     return {"state": "mismatch", "line": line or err.strip(),
             "why": line or err.strip() or "gate exit %d" % rc}
 
@@ -179,6 +195,8 @@ def assess(cwd=None, branch=None, env=None, run=None, home=None):
         blocked_by.append("remote_unreachable")
     if cred["state"] != PRESENT:
         blocked_by.append("no_credential")
+    elif acct["state"] == "unresolved":
+        blocked_by.append("account_unresolved")
     elif acct["state"] != "match":
         blocked_by.append("account_mismatch")
 
@@ -201,7 +219,8 @@ def assess(cwd=None, branch=None, env=None, run=None, home=None):
 KEYS = ("schema", "branch", "verdict", "blocked_by", "remote_url", "local_head",
         "remote_head", "ahead", "credential", "account", "gates")
 LEGACY_MISSING = {"uibc-push-readiness/1": ("remote_url",)}
-REASONS = ("remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch")
+REASONS = ("remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch",
+           "account_unresolved")
 # What a reading cannot say about itself: the two counters move with every commit after it
 # is written. Everything else is either fixed by the moment (verdict, credential, gates) or
 # fixed by the schema.
@@ -251,6 +270,9 @@ def problems(reading):
     if "no_credential" in reasons and cred.get("state") != ABSENT:
         out.append("blocked_by says no_credential, but credential.state is %r"
                    % (cred.get("state"),))
+    if "account_unresolved" in reasons and acct.get("state") != "unresolved":
+        out.append("blocked_by says account_unresolved, but account.state is %r"
+                   % (acct.get("state"),))
     if "account_mismatch" in reasons and acct.get("state") != "mismatch":
         out.append("blocked_by says account_mismatch, but account.state is %r"
                    % (acct.get("state"),))
@@ -355,14 +377,54 @@ def render(report):
     return "\n".join(lines)
 
 
+def render_step_summary(report):
+    """The same answer as a block a workflow can append to `$GITHUB_STEP_SUMMARY`.
+
+    It prints the token's *name*, never its value: a summary is a public page.
+    """
+    def cell(value):
+        return "`%s`" % value if value else "-"
+
+    lines = ["### Could this machine push?", "",
+             "| field | value |", "|---|---|",
+             "| verdict | %s |" % cell(report["verdict"]),
+             "| blocked_by | %s |" % cell(", ".join(report["blocked_by"]) or ""),
+             "| remote | %s |" % cell(report["remote_url"].get("url")),
+             "| remote head | %s |" % cell(report["remote_head"].get("sha")),
+             "| ahead | %s |" % cell(report["ahead"].get("commits")
+                                      if report["ahead"]["state"] == PRESENT else "unknown"),
+             "| credential | %s (%s) |" % (cell(report["credential"]["state"]),
+                                          "token in `%s`" % report["credential"]["env_token"]
+                                          if report["credential"]["env_token"]
+                                          else "no token in the environment"),
+             "| account | %s |" % cell(report["account"].get("state")),
+             "| gates | %s |" % cell("tool=%s hook=%s" % (report["gates"]["gate_tool"],
+                                                        report["gates"]["hook"]))]
+    for key in ("credential", "account", "ahead", "remote_url", "remote_head"):
+        why = (report[key] or {}).get("why")
+        if why:
+            lines.append("")
+            lines.append("%s: %s" % (key, why))
+    lines.append("")
+    if report["verdict"] == "blocked":
+        lines.append("`blocked` here is a reading, not a failure. The step that writes this "
+                     "block exits 0 on purpose; the verdict belongs to the report.")
+    else:
+        lines.append("`ready` means the four facts this tool reads all agree. It does not "
+                     "push; `tools/push_safe.py` is still the only thing that does.")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    branch, as_json, check_path = None, False, None
+    branch, as_json, check_path, summary = None, False, None, False
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--json":
             as_json = True
+        elif a == "--step-summary":
+            summary = True
         elif a == "--check":
             if i + 1 >= len(argv):
                 print(USAGE)
@@ -371,15 +433,15 @@ def main(argv=None):
             i += 1
         elif a == "--branch":
             if i + 1 >= len(argv):
-                print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
+                print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE] [--step-summary]")
                 return 2
             branch = argv[i + 1]
             i += 1
         elif a in ("-h", "--help"):
-            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
+            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE] [--step-summary]")
             return 0
         else:
-            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE]")
+            print("usage: push_readiness.py [--branch NAME] [--json] [--check FILE] [--step-summary]")
             return 2
         i += 1
 
@@ -391,7 +453,10 @@ def main(argv=None):
         return 0 if result["result"] == "HOLDS" else 3
 
     report = assess(branch=branch)
-    print(json.dumps(report, ensure_ascii=False, indent=1) if as_json else render(report))
+    if summary:
+        print(render_step_summary(report))
+    else:
+        print(json.dumps(report, ensure_ascii=False, indent=1) if as_json else render(report))
     return 0 if report["verdict"] == "ready" else 3
 
 

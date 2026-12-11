@@ -22,11 +22,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (order 22: the export bundle and the portability report join the leaves; the monitor stopped quoting the log head because each file would then depend on the other's digest); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (order 22: the monitor no longer fingerprints the log that seals it, so event-log changed once; export bundle and portability report join the leaves); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (parity and refs re-rendered after the lint fix and the new tests); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v32: exit landscape, standalone readers, receiving-side import); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (v32: rebuild after evidence index); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 20,
-  "root": "e2ce4d73ccca2e72900a2039f02bd99ccbf80f7ae512d3f7066eb99aeb3a1bb8",
-  "sth": "c4a9ced1c78469d6480af605b107f21e8a496cfe1d2b5627929810cd7a143ce5",
+  "resets": 22,
+  "root": "0167b3096a8084057baa92f9d6badfed39dcc7b3242c532f6c539bb375aee218",
+  "sth": "619eac2550be26679abc241bf1cd00012eb7504f5432597d93d5295e2e1a9d40",
   "witness_established": false,
   "witnesses": 0
 }

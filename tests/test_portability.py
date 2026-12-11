@@ -247,3 +247,134 @@ def test_the_real_tree_exports_every_kind():
     empty = {k: v["absent"] for k, v in b["kinds"].items() if not v["count"]}
     assert empty == {}, empty
     assert port.verify_bundle(b) == []
+
+# ---------------------------------------------------------------------------
+# v32: the bundle has to be readable and importable by someone who is not us.
+
+def test_the_standalone_python_reader_accepts_the_real_bundle(tmp_path):
+    bundle = port.export_bundle(ROOT)
+    path = tmp_path / "bundle.json"
+    path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    out = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"),
+                          str(path), "--json"], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    verdict = json.loads(out.stdout[out.stdout.index("{"):])
+    assert verdict["ok"] is True and verdict["problems"] == []
+
+
+def test_the_standalone_python_reader_does_not_import_our_package():
+    src = open(os.path.join(ROOT, "tools", "read_bundle.py"), encoding="utf-8").read()
+    # Prose may mention the package; an import would make the reader depend on it.
+    assert "import uibc_core" not in src
+    assert "from uibc_core" not in src
+
+
+def test_the_standalone_python_reader_catches_a_rewritten_stamp(tmp_path):
+    bundle = port.export_bundle(ROOT)
+    kind = next(iter(bundle["kinds"]))
+    bundle["kinds"][kind]["entries"][0]["first_verified"] = "2099-01-01"
+    path = tmp_path / "tampered.json"
+    path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    out = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"),
+                          str(path)], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 1
+    assert "stamp was rewritten" in out.stdout
+
+
+def test_the_two_readers_agree_on_the_real_bundle():
+    import shutil
+    if not shutil.which("node"):
+        import pytest
+        pytest.skip("node is not installed here")
+    bundle = port.export_bundle(ROOT)
+    path = os.path.join("governance", "export-bundle.json")
+    assert port.verify_bundle(bundle) == []
+    rec = port.independent_readers(path, ROOT)
+    assert rec["readers"]["python"]["ok"] is True, rec
+    assert rec["readers"]["node"]["ok"] is True, rec
+    assert rec["agreement"] == "AGREE"
+    assert "same operator" in rec["operator"]
+
+
+def test_readers_report_unknown_when_one_never_ran(tmp_path, monkeypatch):
+    bundle = port.export_bundle(ROOT)
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps(bundle), encoding="utf-8")
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    rec = port.independent_readers(str(path), ROOT)
+    assert rec["agreement"] == "UNKNOWN"
+    assert rec["readers"]["node"]["ran"] is False
+
+
+def test_import_creates_into_an_empty_tree():
+    bundle = port.export_bundle(ROOT)
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = port.import_bundle(bundle, tmp, apply=True)
+        assert plan["ok"] is True
+        assert plan["counts"]["create"] == sum(
+            v["count"] for v in bundle["kinds"].values())
+        assert plan["counts"]["conflict"] == 0
+
+
+def test_import_is_idempotent_on_the_second_run():
+    bundle = port.export_bundle(ROOT)
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        port.import_bundle(bundle, tmp, apply=True)
+        again = port.import_bundle(bundle, tmp)
+        assert again["counts"]["identical"] == sum(
+            v["count"] for v in bundle["kinds"].values())
+        assert again["counts"]["create"] == 0
+
+
+def test_import_refuses_to_overwrite_a_newer_file(tmp_path):
+    bundle = port.export_bundle(ROOT)
+    first = next(e for s in bundle["kinds"].values() for e in s["entries"]
+                 if e.get("embedded"))
+    dest = tmp_path / first["path"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text("newer work that must survive\n", encoding="utf-8")
+    plan = port.import_bundle(bundle, str(tmp_path), apply=True)
+    assert plan["ok"] is False
+    assert plan["counts"]["conflict"] == 1
+    assert dest.read_text(encoding="utf-8") == "newer work that must survive\n"
+
+
+def test_import_refuses_a_broken_bundle(tmp_path):
+    bundle = port.export_bundle(ROOT)
+    bundle["kinds"][next(iter(bundle["kinds"]))]["entries"][0]["content"] += " "
+    plan = port.import_bundle(bundle, str(tmp_path))
+    assert plan["ok"] is False and plan["errors"]
+
+
+def test_import_lists_reference_only_entries_as_unavailable(tmp_path):
+    bundle = port.export_bundle(ROOT)
+    ent = next(e for s in bundle["kinds"].values() for e in s["entries"]
+               if e.get("embedded"))
+    ent["embedded"] = False
+    ent.pop("content", None)
+    plan = port.import_bundle(bundle, str(tmp_path))
+    assert plan["counts"]["unavailable"] == 1
+    assert any(r["action"] == "unavailable" for r in plan["plan"])
+
+
+def test_the_gate_cli_imports_and_reports():
+    out = subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
+                          "--import", os.path.join("governance", "export-bundle.json"),
+                          "--into", os.path.join(os.environ.get("TEMP", "/tmp"),
+                                                 "uibc-import-cli-test")],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert "IMPORT OK" in out.stdout and "dry run" in out.stdout
+
+
+def test_the_report_names_what_the_receiving_side_did(tmp_path):
+    root = _fixture(tmp_path)
+    subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+    report = json.loads((root / "governance" / "portability-report.json")
+                        .read_text(encoding="utf-8"))
+    assert report["import_rehearsal"]["files_restored"] > 0
+    assert "not a takeover" in report["import_rehearsal"]["operator"]
+    assert "two languages" in report["independent_readers"]["operator"]

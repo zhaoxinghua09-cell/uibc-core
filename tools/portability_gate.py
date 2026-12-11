@@ -50,10 +50,13 @@ def build(root="."):
     # first run disagree with the second -- a gate that changes its own reading by
     # writing the file it reads.
     _dump(os.path.join(root, BUNDLE), bundle)
+    bundle_path = os.path.join(root, BUNDLE)
+    readers = port.independent_readers(bundle_path, root)
+    restore = rehearse_import(bundle)
     subs = port.substitution_matrix(root)
     exits = port.exit_scenarios(root)
     sec = port.exit_security(root)
-    acc = port.acceptance(root, bundle, subs, exits, sec, rehearsal)
+    acc = port.acceptance(root, bundle, subs, exits, sec, rehearsal, readers)
     v = port.verdict(acc, bundle, subs)
 
     indep = port.independent_implementations(root)
@@ -65,6 +68,9 @@ def build(root="."):
                       "absent": s["absent"], "format": s["format"]}
                   for k, s in bundle["kinds"].items()},
         "rehearsal": rehearsal,
+        "independent_readers": readers,
+        "import_rehearsal": restore,
+        "hygiene": port.hygiene(bundle),
         "verify_problems": problems,
         "substitution": subs,
         "independent_implementations": indep,
@@ -80,6 +86,31 @@ def build(root="."):
     _dump(os.path.join(root, REPORT), report)
     _page(os.path.join(root, PAGE), report)
     return report
+
+
+def rehearse_import(bundle):
+    """Empty directory, bundle only, no repository: how much comes back?
+
+    `port.import_bundle(..., apply=True)` writes every embedded entry and reports
+    what it could not bring. The point is the *count*: if a restore of the bundle
+    into an empty tree leaves kinds behind, a receiver gets a tree that looks
+    complete and is not."""
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="uibc-import-")
+    plan = port.import_bundle(bundle, tmp, apply=True)
+    restored = 0
+    for row in plan["plan"]:
+        if row["action"] == "create" and os.path.exists(os.path.join(tmp, row["path"])):
+            restored += 1
+    return {
+        "files_restored": restored,
+        "created": plan["counts"]["create"],
+        "unavailable": plan["counts"]["unavailable"],
+        "conflicts": plan["counts"]["conflict"],
+        "ok": plan["ok"],
+        "into_empty_directory": True,
+        "operator": "same operator (UIBC); a restore we performed, not a takeover",
+    }
 
 
 def _append_history(root, report):
@@ -138,6 +169,43 @@ def _page(path, r):
              f"**{'OK' if r['rehearsal']['reparsed_without_the_repository'] else 'FAILED'}** "
              f"— and that is our own dry run, which is not what section 7 asks for.")
     L.append("")
+    L.append("## Reading the bundle without us")
+    L.append("")
+    rd = r.get("independent_readers") or {}
+    if rd:
+        L.append("| reader | language | passed |")
+        L.append("|---|---|---|")
+        for name, res in rd.get("readers", {}).items():
+            state = ("yes" if res.get("ok") else "no") if res.get("ran") else "not run"
+            L.append(f"| `tools/{'read_bundle.py' if name == 'python' else 'verify_bundle.mjs'}` "
+                     f"| {name} | {state} |")
+        L.append("")
+        L.append(f"Agreement: **{rd.get('agreement')}**. Both readers use only their "
+                 f"language's standard library, so a bundle can be checked on a machine "
+                 f"that has never installed this package. It is still one operator "
+                 f"running two programs — which is why the criterion above stays PARTIAL.")
+        L.append("")
+    L.append("## Taking the data back")
+    L.append("")
+    im = r.get("import_rehearsal") or {}
+    if im:
+        L.append(f"Restored **{im['files_restored']} files** into an empty directory "
+                 f"from the bundle alone, {im['unavailable']} by reference only, "
+                 f"{im['conflicts']} conflict(s). "
+                 f"{'Clean.' if im['ok'] else 'Not clean — see the report.'} "
+                 f"The receiving side refuses to overwrite a file whose digest differs: "
+                 f"restoring an old bundle over newer work is how a takeover reverts a "
+                 f"tree without anyone noticing.")
+        L.append("")
+    hy = r.get("hygiene")
+    if hy:
+        L.append(f"Scanned {hy['entries_scanned']} embedded entries for material that "
+                 f"must not travel: **{hy['state']}**"
+                 f"{'' if not hy['findings'] else ' — ' + '; '.join(hy['findings'])}. "
+                 f"The rule comes from the Italian wallet's migration-object "
+                 f"requirements: no private keys, no seed phrase, no device-bound "
+                 f"attestation copy. An export is a copy a stranger may hold.")
+        L.append("")
     L.append("## Substitutability")
     L.append("")
     L.append("| component | state | blocked by |")
@@ -230,8 +298,30 @@ def main(argv=None):
                     help="exit 2 unless all six acceptance criteria are MET")
     ap.add_argument("--root", default=None,
                     help="read and write under this directory instead of the repository")
+    ap.add_argument("--import", dest="import_path", default=None, metavar="BUNDLE",
+                    help="verify a bundle written elsewhere and print the restore plan "
+                         "(add --apply to write it; conflicts are never overwritten)")
+    ap.add_argument("--apply", action="store_true",
+                    help="with --import, actually create the missing files")
+    ap.add_argument("--into", default=None,
+                    help="with --import, restore under this directory "
+                         "(defaults to the repository root)")
     args = ap.parse_args(argv)
     root = args.root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    if args.import_path:
+        with io.open(args.import_path, encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        plan = port.import_bundle(bundle, args.into or root, apply=args.apply)
+        for row in plan["plan"]:
+            if row["action"] != "identical":
+                print(f"{row['action']:12} {row['path']}")
+        print(f"IMPORT {'OK' if plan['ok'] else 'REFUSED'}: "
+              f"{plan['counts']['create']} create, {plan['counts']['identical']} identical, "
+              f"{plan['counts']['conflict']} conflict, "
+              f"{plan['counts']['unavailable']} unavailable"
+              f"{'' if args.apply else ' (dry run)'}")
+        return 0 if plan["ok"] else 1
 
     if args.check:
         return check(root)

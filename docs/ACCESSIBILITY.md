@@ -45,9 +45,7 @@ Only cross-machine facts are kept here. Exit codes, megabyte peaks and the prese
 
 ## Docker
 
-present=True, digest pinned=True, non-root user=False, executed=False — the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has
-
-- D2 no non-root USER: the image runs as root, and the outsider re-run writes into the tree it copies
+present=True, digest pinned=True, non-root user=True, executed=False — the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has
 
 ## Documents and languages
 

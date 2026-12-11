@@ -39,11 +39,15 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (v35: index rebuilt after portability); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v36: economics gate added); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (v36: index rebuilt after portability); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (order 25: the verifier image drops root (uid 10001) and CI asserts id -u inside the built image); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (portability and parity evidence re-rendered after the verifier image dropped root; leaves re-hashed from this tree); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (the verifier image names HOME; leaves re-hashed from this tree); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (/repo owned by the run user; leaves re-hashed from this tree); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 37,
-  "root": "6bf40ff5e41691f0a6266ad83fb7ca51f54a954e55bfde64d9ce30bae3f0b1a5",
-  "sth": "527b3758b8d5bf3947b3bd9a5077e532ab44c90c343d6e1b1ea6c54f945359c1",
+  "resets": 41,
+  "root": "ce6a0214af561132243a9d699fb3edb19dd396cfd59882c05cfea4c50b266f5e",
+  "sth": "8b61e813e6354df8d84a5b1ec29d01640fb4ddcb49bb6a1906354fd37884e07b",
   "witness_established": false,
   "witnesses": 0
 }

@@ -1123,6 +1123,7 @@ docs/BINDING.md
 docs/BOUND-PACKET.md
 docs/BUILD-REPRO-DIFF.md
 docs/BUILD-REPRO-LOG.txt
+docs/BUNDLE-TAMPER.md
 docs/BUS_FACTOR.md
 docs/CAL-DATE.md
 docs/CASE-DESCRIPTION-RECONCILE.md
@@ -1427,6 +1428,7 @@ docs/assurance/far-profile.json
 docs/axis-registry.json
 docs/axis-rule-v1.json
 docs/axis-thin-audit.json
+docs/bundle-tamper.json
 docs/candidate-dispositions-20261202.json
 docs/candidate-queue.json
 docs/candidate-scan-20261202.json
@@ -2720,6 +2722,7 @@ tools/build_thesis_tables.py
 tools/build_translog_explorer.py
 tools/build_upstream_ledger.py
 tools/build_zipapp.py
+tools/bundle_tamper_check.py
 tools/candidate_scan.py
 tools/capabilities_check.py
 tools/check_adoption.py
@@ -2827,6 +2830,7 @@ tools/gen-sbom.py
 tools/gen_must_index.py
 tools/gh_api.py
 tools/guardrail_shim.py
+tools/import_bundle.mjs
 tools/independent_grading.py
 tools/interop/README.md
 tools/interop/dsse_external_check.py

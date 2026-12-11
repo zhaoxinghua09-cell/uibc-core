@@ -1217,6 +1217,8 @@ docs/EVIDENCE-INDEX.md
 docs/EVOLUTION.md
 docs/EVOLUTION.zh-CN.md
 docs/EXIT-CODES.md
+docs/EXIT-LANDSCAPE.md
+docs/EXIT-LANDSCAPE.zh-CN.md
 docs/EXPECTED-RECONCILE.md
 docs/EXTERNAL-ANCHOR.md
 docs/EXTERNAL-BASELINES-2026-11-19.md
@@ -2940,6 +2942,7 @@ tools/prove_quorum_mutants.py
 tools/publish_gate.py
 tools/push_safe.py
 tools/quote_audit.py
+tools/read_bundle.py
 tools/recheck.py
 tools/redteam_robustness.py
 tools/redteam_scale.py
@@ -3012,6 +3015,7 @@ tools/verify-js/rfc3161.mjs
 tools/verify-js/tree-digest.mjs
 tools/verify-js/verify.mjs
 tools/verify_anchor_headers.py
+tools/verify_bundle.mjs
 tools/verify_corpus.py
 tools/verify_decision.py
 tools/verify_external_node_report.py

@@ -1,7 +1,7 @@
 {
   "schema": "uibc-portability-report/1",
   "as_of": "2026-12-09",
-  "bundle_digest": "f663fe1bea5a8f8b398e4fe843687efe373809c8fc1ea2abfe7536e978880c78",
+  "bundle_digest": "fd2c32286c912eec888fbcd793b816a8c77ed305faba4d0529638ca31ef230d5",
   "kinds": {
     "IDENTITY": {
       "label": "identities and identifier records",
@@ -61,6 +61,46 @@
     "errors": [],
     "reparsed_without_the_repository": true,
     "operator": "same operator (UIBC); this is a dry run, not an outside read"
+  },
+  "independent_readers": {
+    "bundle": "export-bundle.json",
+    "readers": {
+      "python": {
+        "ran": true,
+        "ok": true,
+        "notes": [
+          "80 entries read in full, 0 by reference only",
+          "bundle dated 2026-12-09, rule v0.5.8, verifier uibc_core.verify"
+        ],
+        "problems": []
+      },
+      "node": {
+        "ran": true,
+        "ok": true,
+        "notes": [
+          "80 entries read in full, 0 by reference only",
+          "bundle dated 2026-12-09, rule v0.5.8, verifier uibc_core.verify"
+        ],
+        "problems": []
+      }
+    },
+    "agreement": "AGREE",
+    "operator": "same operator (UIBC); two languages, not two organisations"
+  },
+  "import_rehearsal": {
+    "files_restored": 80,
+    "created": 80,
+    "unavailable": 0,
+    "conflicts": 0,
+    "ok": true,
+    "into_empty_directory": true,
+    "operator": "same operator (UIBC); a restore we performed, not a takeover"
+  },
+  "hygiene": {
+    "entries_scanned": 80,
+    "findings": [],
+    "state": "CLEAN",
+    "rule": "no private key material, no seed phrase, no device-bound attestation copy -- a bundle is a copy a stranger may hold"
   },
   "verify_problems": [],
   "substitution": {
@@ -666,7 +706,8 @@
       "question": "a third party can parse the export",
       "state": "PARTIAL",
       "evidence": [
-        "no bundle"
+        "<temp>/bundle.json",
+        "standalone readers in two languages: AGREE"
       ],
       "gap": "the only parser that has read the bundle is ours, in the same session that wrote it; section 7 wants someone unrelated, and that has not happened"
     },
@@ -676,7 +717,7 @@
       "evidence": [
         "0 independent organisations"
       ],
-      "gap": "no second implementation by a second organisation has run the conformance suite"
+      "gap": "no second implementation by a second organisation has run the conformance suite; a receiving-side import path now exists and is rehearsed, which makes a takeover possible to attempt, not done"
     },
     "HISTORY_VERIFIABLE": {
       "question": "historical evidence still verifies, or is marked unverifiable",

@@ -23,6 +23,21 @@ There is no composite score. Six questions, six answers; a percentage would let 
 
 The bundle carries **80 files** in **303243 bytes**, 80 embedded verbatim and 0 by reference. Re-reading it without the repository: **OK** — and that is our own dry run, which is not what section 7 asks for.
 
+## Reading the bundle without us
+
+| reader | language | passed |
+|---|---|---|
+| `tools/read_bundle.py` | python | yes |
+| `tools/verify_bundle.mjs` | node | yes |
+
+Agreement: **AGREE**. Both readers use only their language's standard library, so a bundle can be checked on a machine that has never installed this package. It is still one operator running two programs — which is why the criterion above stays PARTIAL.
+
+## Taking the data back
+
+Restored **80 files** into an empty directory from the bundle alone, 0 by reference only, 0 conflict(s). Clean. The receiving side refuses to overwrite a file whose digest differs: restoring an old bundle over newer work is how a takeover reverts a tree without anyone noticing.
+
+Scanned 80 embedded entries for material that must not travel: **CLEAN**. The rule comes from the Italian wallet's migration-object requirements: no private keys, no seed phrase, no device-bound attestation copy. An export is a copy a stranger may hold.
+
 ## Substitutability
 
 | component | state | blocked by |
@@ -66,7 +81,7 @@ Independent implementations that ran the conformance suite: **0**. Every recorde
 |---|---|---|
 | the user can export their data in full | **MET** | export endpoint is a CLI and a JSON file, not a hosted service |
 | a third party can parse the export | **PARTIAL** | the only parser that has read the bundle is ours, in the same session that wrote it; section 7 wants someone unrelated, and that has not happened |
-| an alternative implementation can take over the core | **NOT_MET** | no second implementation by a second organisation has run the conformance suite |
+| an alternative implementation can take over the core | **NOT_MET** | no second implementation by a second organisation has run the conformance suite; a receiving-side import path now exists and is rehearsed, which makes a takeover possible to attempt, not done |
 | historical evidence still verifies, or is marked unverifiable | **MET** | every entry keeps first_verified apart from revalidations, so a re-check cannot be relabelled as the original run; entries carried by reference cannot be re-verified offline |
 | leaving does not require anyone's permission | **PARTIAL** | the data lives in a public git repository: that is portable, but the exit path assumes the customer can read git |
 | a retired component has a replacement and a migration route | **PARTIAL** | no component has actually been retired, so no retirement has been rehearsed |

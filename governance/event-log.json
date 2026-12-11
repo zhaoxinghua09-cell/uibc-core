@@ -174,13 +174,13 @@
       "digest": "51a9dda043e65b70a6783dd34964966ebdd23baac760193acf3f16dd49bf8fa4"
     },
     {
-      "event_id": "e13b9119ff39e1e71ce3793981b738fa",
+      "event_id": "c5308bc9661ec8df5f2c68398b24cefa",
       "kind": "INTEROP",
-      "at": "2026-12-11T11:10:20",
+      "at": "2026-12-11T12:33:00",
       "at_source": "artifact",
       "source": {
         "path": "docs/refs-report.json",
-        "sha256": "022005a2de0937522b3ae18742bae0dab7b2a9c6f5ebc4b68e50d4d59ad93147"
+        "sha256": "d0482f1ca430be3f07f2059d9bd13ad041c8a7e175eb294972eda2c91e2178ad"
       },
       "subject": "citation-references",
       "payload": {
@@ -190,8 +190,8 @@
         "citations": 42
       },
       "previous_event": "f8020b0ef172700b7dfee07617c4169e",
-      "digest": "6f57750a237210ec931f49c6426b6d8a0d42748d78f8007cc7d1a5a3dc1071b9"
+      "digest": "1c22b70218dc69229eb370dbcd36b81d0ed7995e940110e7f33c8a25b961f8cf"
     }
   ],
-  "chain_head": "e13b9119ff39e1e71ce3793981b738fa"
+  "chain_head": "c5308bc9661ec8df5f2c68398b24cefa"
 }

@@ -1,0 +1,6 @@
+{
+ "version": 1,
+ "as_of": "2026-12-11",
+ "note": "An empty list is the honest state: no grant, no sponsorship, no donation, no customer revenue. There is nothing to disclose, and an empty ledger is not the same claim as a published total of zero.",
+ "records": []
+}

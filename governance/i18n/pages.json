@@ -174,6 +174,20 @@
    "lang": "zh-CN",
    "nature": "summary",
    "source": "docs/ACCESSIBILITY.md"
+  },
+  {
+   "path": "docs/ECOSYSTEM.md",
+   "role": "ecosystem",
+   "lang": "en",
+   "nature": "authoritative",
+   "source": "docs/ECOSYSTEM.md"
+  },
+  {
+   "path": "docs/ECOSYSTEM.zh-CN.md",
+   "role": "ecosystem",
+   "lang": "zh-CN",
+   "nature": "translation",
+   "source": "docs/ECOSYSTEM.md"
   }
  ]
 }

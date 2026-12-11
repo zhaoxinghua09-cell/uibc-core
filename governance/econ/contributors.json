@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "as_of": "2026-12-11",
+ "source": "git log on a full clone, folded by hand: the same person appears under several names and two addresses, and bots are separated rather than counted as people (1104 commits folded to 1 human, 3 automation accounts)",
+ "note": "A ledger, not a live measurement. A CI clone has one commit, so nothing here can be recomputed from history there; the gate checks the shape and the page prints these numbers as what the ledger says.",
+ "people": [
+  {
+   "name": "Xinghua Zhao (identities: Xinghua Zhao, Steven Zhao, Zhao Xinghua, zhaoxinghua09-cell)",
+   "affiliation": "official",
+   "role": "maintainer",
+   "commits": 1090
+  },
+  {
+   "name": "dependabot[bot]",
+   "affiliation": "automation",
+   "role": "automation",
+   "commits": 12
+  },
+  {
+   "name": "lgd-bot",
+   "affiliation": "automation",
+   "role": "automation",
+   "commits": 1
+  },
+  {
+   "name": "steven-bot",
+   "affiliation": "automation",
+   "role": "automation",
+   "commits": 1
+  }
+ ],
+ "totals": {
+  "commits": 1104,
+  "people": 1,
+  "external": 0,
+  "automation": 3
+ }
+}

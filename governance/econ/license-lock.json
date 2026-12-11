@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "note": "A license that can change without a trace is not a promise. These are the hashes of the two license files as published; the gate refuses a tree where either moved. Moving them on purpose means editing this file with a stated reason, in its own commit.",
+ "locks": [
+  {
+   "file": "LICENSE",
+   "spdx": "Apache-2.0",
+   "sha256": "31d805cc507abd0f22819fc7ba1b941d8b44f2980e4a98878daa527722bedd9d"
+  },
+  {
+   "file": "LICENSE-TEXT",
+   "spdx": "CC BY 4.0",
+   "sha256": "b0f3215b895be8c16bd73f67cedb908ebec386bfc98b22814aa72631fab9dcb1"
+  }
+ ],
+ "history": [
+  {
+   "file": "LICENSE",
+   "spdx": "Apache-2.0",
+   "date": "2026-12-11",
+   "why": "locked when the economics gate was introduced (order 25); the hash is the file as it has stood since the first release"
+  }
+ ]
+}

@@ -227,3 +227,27 @@ printed, never its value, because a summary page is public.
 One more thing the second environment forces: the two answers will **disagree**, and that
 disagreement is the point. A rule that only ever runs where it passes is a rule nobody has
 tested.
+
+## The block is executed, not just parsed
+
+`tools/ci_step_body.py` reads a step's `run:` block out of `ci.yml` verbatim and runs it with
+the shell GitHub would use (`bash -e`), with `GITHUB_STEP_SUMMARY` pointing at a file we own.
+It prints, before anything else, that this is a laptop and not a runner - because the tempting
+mistake is to file the output as a CI observation, and it is not one.
+
+Three things it found the day it was written, none of which a YAML lint could have found:
+
+- the push-readiness block depends on being run from the repository root (`python
+  tools/push_readiness.py` is a relative path) - true on a runner, and now written down;
+- a token in the environment produces `blocked / account_unresolved`, and the token's value
+  never appears in the summary: only its name does. There is a test that feeds a sentinel
+  token and fails if the sentinel shows up, in stdout or in stderr, because a summary page is
+  public and a leak there is permanent;
+- step names are not unique inside a job. `generated-in-sync` has four steps called "And that
+  check can fail". The first version of the reader keyed by name and quietly lost three of
+  them, while reporting a smaller - and therefore safer-looking - pipeline. It now labels the
+  repeats `#2`, `#3`, `#4`, and a test compares the number of blocks it can see against a
+  plain count of `run:` in the file.
+
+What it still does not do: answer whether a runner will behave the same way. That needs a run,
+and this repository has not had one since round 78.

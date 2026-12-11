@@ -1,4 +1,4 @@
-"""Is 16 of 19 still true? Re-derive it from a run instead of trusting the table."""
+"""Is 16 of 20 still true? Re-derive it from a run instead of trusting the table."""
 
 from __future__ import annotations
 

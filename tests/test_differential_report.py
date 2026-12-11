@@ -41,7 +41,10 @@ class TestDifferentialReport(unittest.TestCase):
                                             "package the reference rejects")
         self.assertGreater(h["declined_to_judge"], 0,
                            "declining is the honest answer where it has no rule")
-        self.assertEqual(h["false_pass"] + h["declined_to_judge"], 9,
+        # 1, not the 9 this said while the stored report was a 2026-11-19 run:
+        # V10-V17 landed after it, and tests/test_oracle.py already pinned the
+        # live tool at "declines to judge 1" while this file pinned the snapshot.
+        self.assertEqual(h["false_pass"] + h["declined_to_judge"], 1,
                          "the 18 hostile packages must split between false pass and "
                          "declined; the remainder are correctly failed")
 
@@ -52,7 +55,9 @@ class TestDifferentialReport(unittest.TestCase):
         self.assertEqual(a["cases"], 9)
 
     def test_pairs_are_exact_and_unmapped_rules_are_not_called_coverage(self):
-        self.assertEqual(self.d["exact_pairs_count"], 6)
+        # 14 mapped rules (13 checks: S12 takes V10+V11), measured on the
+        # regenerated report; 6 was the 2026-11-19 snapshot, before V10-V17.
+        self.assertEqual(self.d["exact_pairs_count"], 14)
         self.assertEqual(len(self.d["exact_pairs"]), self.d["exact_pairs_count"])
         self.assertEqual(sorted(self.d["unmapped_second_implementation_rules"]),
                          ["V7", "V8", "V9"])

@@ -132,8 +132,13 @@ def compare(coverage: dict) -> tuple[str, list[Check]]:
         "every uncovered entry carries a non-empty reason%s" % (
             "; missing: " + ", ".join(blank_reason) if blank_reason else "")))
 
+    # also_covered_by_oracle is the uncovered rows that HAVE an oracle case,
+    # not every uncovered row: S20 has neither a corpus case nor an oracle
+    # one (its cases are verifier-side, conformance/key-lifecycle/), and
+    # demanding an also-covered copy of it would invent oracle coverage.
+    empty_with_oracle = sorted(cid for cid in empty_cases if _oracle_cases(main[cid]))
     also_mismatch: list[str] = []
-    for cid in empty_cases:
+    for cid in empty_with_oracle:
         entry = also.get(cid)
         if entry is None:
             continue
@@ -141,8 +146,8 @@ def compare(coverage: dict) -> tuple[str, list[Check]]:
             also_mismatch.append(
                 "%s (main %s, also-covered %s)" % (
                     cid, sorted(_oracle_cases(main[cid])), sorted(_oracle_cases(entry))))
-    missing_also = sorted(set(empty_cases) - set(also))
-    extra_also = sorted(set(also) - set(empty_cases))
+    missing_also = sorted(set(empty_with_oracle) - set(also))
+    extra_also = sorted(set(also) - set(empty_with_oracle))
     if missing_also:
         also_mismatch.append("missing: " + ", ".join(missing_also))
     if extra_also:

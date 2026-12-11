@@ -21,9 +21,17 @@ So `audit()` reconciles:
    declared uncovered must in fact have no case.
 4. **unknown ids**. A check id in either table that is not in the other's
    vocabulary is named, not ignored.
+5. **exercised somewhere**. A check with no corpus case and no oracle case
+   fails -- unless a verifier-side suite on disk exercises it. S20 is that
+   case: the 58-case corpus cannot carry the revocation chain a package must
+   not supply about itself, and the oracle does not name it either, so its
+   cases live in `conformance/key-lifecycle/` with the chain as verifier-side
+   input. The suite is read from the tree and its case directories must
+   exist; naming it in a reason string would not be evidence, and the
+   coverage table still calls S20 uncovered by the corpus, because it is.
 
 Every failure names the id and the two differing sets. A count of
-"16 of 19 covered" is not a result; "S7 is declared uncovered but case 42
+"16 of 20 covered" is not a result; "S7 is declared uncovered but case 42
 exercises it" is.
 """
 
@@ -52,6 +60,7 @@ def load_grounds(root: pathlib.Path) -> list[dict]:
 
 
 ORACLE_CASES = "conformance/oracle/cases"
+KEY_LIFECYCLE = "conformance/key-lifecycle"
 
 
 def case_ids_in_tree(root: pathlib.Path) -> set[str]:
@@ -66,6 +75,32 @@ def oracle_cases_in_tree(root: pathlib.Path) -> set[str]:
     if not base.is_dir():
         return set()
     return {p.name for p in base.iterdir() if p.is_dir()}
+
+
+
+def verifier_side_cases(root: pathlib.Path) -> tuple[dict[str, set[str]], list[str]]:
+    """Cases in suites whose input the verifier holds, read from the tree.
+
+    Returns ({check id: case ids whose directory exists}, [phantom ids]).
+    A tree without the suite (the synthetic controls) simply has none.
+    """
+    base = pathlib.Path(root) / KEY_LIFECYCLE
+    doc_path = base / "vectors.json"
+    if not doc_path.is_file():
+        return {}, []
+    try:
+        doc = json.loads(doc_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}, ["%s/vectors.json unreadable" % KEY_LIFECYCLE]
+    cid = doc.get("check")
+    present, phantom = set(), []
+    for v in doc.get("vectors") or []:
+        vid = str(v.get("id", ""))
+        if vid and (base / "cases" / vid).is_dir():
+            present.add(vid)
+        else:
+            phantom.append(vid or "<unnamed vector>")
+    return ({str(cid): present} if cid and present else {}), phantom
 
 
 def audit(root: pathlib.Path) -> tuple[str, list[Check]]:
@@ -119,9 +154,16 @@ def audit(root: pathlib.Path) -> tuple[str, list[Check]]:
                         "" if totals.get("oracle_checks") == with_oracle
                         else "claims %s oracle-covered, %d checks name an oracle case"
                              % (totals.get("oracle_checks"), with_oracle)))
-    nothing = sorted(r["id"] for r in rows if not r.get("cases") and not r.get("oracle_cases"))
+    verifier_side, phantom_v = verifier_side_cases(root)
+    if verifier_side or phantom_v:
+        checks.append(Check("key-lifecycle-cases:exist", PASS if not phantom_v else FAIL,
+                            "" if not phantom_v
+                            else "named but not in %s/cases: %s" % (KEY_LIFECYCLE, ", ".join(phantom_v[:6]))))
+    nothing = sorted(r["id"] for r in rows if not r.get("cases") and not r.get("oracle_cases")
+                     and not verifier_side.get(r["id"]))
     checks.append(Check("exercised:somewhere", PASS if not nothing else FAIL,
-                        "" if not nothing else "no corpus case and no oracle case: %s" % (", ".join(nothing),)))
+                        "" if not nothing else "no corpus case, no oracle case and no "
+                        "verifier-side suite case: %s" % (", ".join(nothing),)))
     quiet = sorted(r["id"] for r in rows if r.get("cases") and not r.get("oracle_cases"))
     checks.append(Check("oracle:covers-all", PASS if not quiet else FAIL,
                         "" if not quiet else "corpus case but no oracle case: %s" % (", ".join(quiet),)))

@@ -1,4 +1,9 @@
-"""16 of 19 must be re-derived from a run, not copied from the table."""
+"""16 of 20 must be re-derived from a run, not copied from the table.
+
+The four unexercised by the 58-case corpus are S9, S16, S19 and S20 -- S20
+needs verifier-side chain input, so a corpus run cannot exercise it and
+this audit must keep saying so (its vectors are conformance/key-lifecycle/).
+"""
 
 from __future__ import annotations
 
@@ -32,11 +37,12 @@ def test_the_published_coverage_number_is_re_derived_from_a_run():
         "control:undeclared-code-seen", "control:lost-code-seen"]
     named = next(c for c in checks if c.name == "unexercised:named")
     assert "S9" in named.reason and "S16" in named.reason and "S19" in named.reason
+    assert "S20" in named.reason
 
 
-def test_summary_states_the_sixteen_of_nineteen():
-    assert summary(ROOT) == ('{"cases": 58, "checks": 19, "exercised": 16, '
-                             '"unexercised": ["S16", "S19", "S9"]}')
+def test_summary_states_the_sixteen_of_twenty():
+    assert summary(ROOT) == ('{"cases": 58, "checks": 20, "exercised": 16, '
+                             '"unexercised": ["S16", "S19", "S20", "S9"]}')
 
 
 def test_a_consistent_synthetic_table_passes():

@@ -130,17 +130,18 @@ while the independent one returns **`PASS`**. It is not lying. It does not imple
 identifier rule, so on a package that breaks only that rule it has nothing to object to.
 
 Restating a qualitative note in `INDEPENDENCE.md` as a number: agreement covers
-**13 of 19 checks**; 6 checks have one implementation only. (Six when this section was
-written; S11/S12/S13/S14/S15/S17/S18/S10 joined later — rounds 75-78 — see the note under
-the block below.)
+**13 of 20 checks**; the rest have one implementation only. (Six when this section was
+written; S11/S12/S13/S14/S15/S17/S18/S10 joined later — rounds 75-78 — and S20 then
+joined the one-implementation side, because the second implementation has no key-chain
+rule yet. See the note under the block below.)
 
 **These numbers are printed by the tool, not written in this document.** Each run ends
 with four lines:
 
 ```
-checks evaluated by the reference across these cases: 19 (S1, ..., S19)
-rules the independent implementation emits: 12 (V1, ..., V12)
-exact id-mapped pairs (CHECK_MAP): 13 of 19 (S1->V1, ..., S6->V6, S10->V17,
+checks evaluated by the reference across these cases: 20 (S1, ..., S20)
+rules the independent implementation emits: 17 (V1, ..., V17)
+exact id-mapped pairs (CHECK_MAP): 13 of 20 (S1->V1, ..., S6->V6, S10->V17,
 S11+S14->V13, S12->V10+V11, S13->V12, S15->V15, S17->V14, S18->V16)
 unmapped independent rules: V7, V8, V9
 ```
@@ -155,9 +156,15 @@ got rules to pair with, not because anything was implemented twice.
 
 Two corrections are baked into that shape, both against earlier text here:
 
-1. **`19` is not the number declared in the source.** It is the number that produced output
-   on at least one of the thirty packages. A declared check that no package ever reaches
+1. **`20` is not the number declared in the source.** It is the number that produced output
+   on at least one of these cases. A declared check that no package ever reaches
    looks exactly like a check that does not exist; this count is what tells them apart.
+   S20 proved the point when it landed: opt-in like S9 and S19, it was declared and
+   reached by nothing here, so the count stayed 19 until `oracle-s20-revoked-seal` —
+   a valid seal judged against a verifier-side chain that already revoked its key —
+   joined the S9/S19 blocks. That row is in the tool and the differential report, not
+   in the emitted oracle corpus: the chain cases a second implementer takes away are
+   `conformance/key-lifecycle/`, and one row here does not make this corpus that suite.
 2. **The second implementation is not "V1–V6".** It emits seventeen rules: V7 (undeclared root
    files), V8 (index metadata digest) and V9 (checkpoint head) were added for parity
    against S1, S7 and S8 after the benchmark corpus showed them missing; V10/V11 judge the

@@ -35,10 +35,16 @@ class TestReproduceSheet(unittest.TestCase):
 
     def test_one_claim_really_executes(self):
         """Not the whole sheet -- one command, and it must produce its figure."""
-        table, what, cmd, argv = next(c for c in br.CLAIMS if c[1] == "19 checks")
+        # The figure is read off the registry, not typed here: this assertion
+        # said "19" until S20 landed, and then it was the test that was stale,
+        # not the sheet. What must hold is that the command prints the count
+        # the code declares.
+        from uibc_core import basis
+        table, what, cmd, argv = next(
+            c for c in br.CLAIMS if c[1].startswith("checks a package can drive"))
         out, code = br.run(argv)
         self.assertEqual(code, 0)
-        self.assertIn("19", out)
+        self.assertEqual(out.strip(), str(len([k for k in basis.BASIS if k != "S0"])))
 
     def test_pickers_read_the_figure_not_the_preamble(self):
         fixture = ('log line\n'

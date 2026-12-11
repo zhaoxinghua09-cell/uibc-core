@@ -64,6 +64,12 @@ BASIS = {
                     "拒绝重放；draft-maintainer-1f916-agent-record 用 checkpoint 加"
                     "见证方；RFC 9162 的 STH 管的是日志侧。本项目做的是把这条"
                     "放进离线验包器，作为可选的验证器侧状态，并给出三值裁决口径"},
+    "S20": {"class": "related", "citation": "RFC 5280 §6.1 / RFC 3161",
+            "note": ("撤销后签名不再可信、撤销前签名须由独立时间戳证明，是证书"
+                     "验证的既有口径；链格式复用本包已读的 delta 撤销列表"
+                     "（同行 predicate/v2/revocation-list），不另造第三种。"
+                     "本项目自定的是三值落点：撤销时已封为 FAIL，无独立证据"
+                     "证明封在撤销前为 INCONCLUSIVE（NOT EVALUABLE），永不 PASS")},
 }
 
 CLASSES = ("direct", "related", "none")

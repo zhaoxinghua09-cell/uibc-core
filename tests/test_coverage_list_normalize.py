@@ -89,7 +89,7 @@ def test_empty_also_oracle_token_is_named():
 
 def test_summary_reports_real_counts():
     parsed = json.loads(cln.summary(ROOT))
-    assert parsed["checks"] == 19
+    assert parsed["checks"] == 20
     assert parsed["cases"] == 57
     assert parsed["oracle_cases"] == 20
     assert parsed["verdict"] == "ready"

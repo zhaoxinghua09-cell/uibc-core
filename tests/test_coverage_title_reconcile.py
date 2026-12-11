@@ -80,4 +80,4 @@ def test_stray_excluded_id_is_named():
 
 def test_summary_reports_real_counts():
     parsed = json.loads(ctr.summary(ROOT))
-    assert parsed == {"checks": 19, "index_rows": 20, "excluded": 1, "verdict": "ready"}
+    assert parsed == {"checks": 20, "index_rows": 21, "excluded": 1, "verdict": "ready"}

@@ -1,0 +1,25 @@
+{
+  "roots": [
+    "17aa71217d5c5f405227f60ec0141ac312886a34cf8150df28673e6fe69c38b1"
+  ],
+  "lists": [
+    {
+      "body": {
+        "entries": [
+          {
+            "id": "eea694d5754fdccec14140256b5fb938191ef82f1a03551ec461a67de276e659",
+            "kind": "key",
+            "revokedAt": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "issuedAt": "2026-11-20T00:00:00Z",
+        "issuerKey": "n7VeL9q0V97A2Wmg8T9+aeqa7uwh6U3Hq+5nEraesw4=",
+        "listId": "uibc-key-lifecycle-test-revocations",
+        "previous": null,
+        "seq": 1,
+        "type": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/revocation-list"
+      },
+      "sig": "v1UEHKWGlDQAN3czDN6u5S+LVwnrfjP6hTgx36p0ujUgfs8RC3IoAMvCXPdJICR5gs+hvw+BzrBKw4tvORScBA=="
+    }
+  ]
+}

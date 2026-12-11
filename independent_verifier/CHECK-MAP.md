@@ -1,4 +1,4 @@
-# Independent verifier ↔ reference check mapping (V1–V17 ↔ S0–S19)
+# Independent verifier ↔ reference check mapping (V1–V17 ↔ S0–S20)
 
 Purpose: make the second implementation's coverage auditable check by check,
 instead of only comparing the top-level verdict. Agreement on a mapped check
@@ -40,14 +40,15 @@ independent** — same maintainer, same trust root. See `iverify.py` header.
 | S17 | linear receipt chain | V14 | partial | V14 re-hashes each envelope with JCS and compares it to the next entry's `previous_receipt_hash`, requires the first entry to point at the zero hash, requires timestamps not to run backwards, and rejects duplicate receipt ids. A chain that is internally consistent but anchored nowhere is not evidence of anything beyond itself; that anchoring is not checked here. |
 | S18 | policy artefact resolution | V16 | partial | V16 requires every cited policy path to exist and hash to its `sha256:` digest. Whether the policy content is one the run was entitled to operate under is a semantic question this rule does not answer. |
 | S19 | freshness state (opt-in, first observation INCONCLUSIVE) | — | missing | freshness/head-observation state not implemented. |
+| S20 | sealing-key revocation and rotation (verifier-side delta revocation chain; revoked-at-sealing FAIL, no independent pre-revocation timestamp INCONCLUSIVE) | — | missing | no key-lifecycle chain is read at all: a package sealed by a revoked key passes here exactly like a valid one. Reference-only (`docs/KEY-LIFECYCLE-S20.md`, vectors in `conformance/key-lifecycle/`); the JavaScript verifier does not implement it either. |
 
 ## Coverage summary
 
 - full: S5, S7
 - partial: S1, S2, S3, S4, S6, S8, S10, S11, S12, S13, S14, S15, S17, S18
-- missing: S0, S9, S16, S19
+- missing: S0, S9, S16, S19, S20
 
 The independent verifier currently exercises the core structure/identity/
 lifecycle/integrity/root/seal/checkpoint path. The v1.1 semantic, proof,
-encoding, anchor, timestamp, receipt, policy, and freshness layers are
-reference-only and must not be reported as independently verified.
+encoding, anchor, timestamp, receipt, policy, freshness, and sealing-key
+revocation/rotation layers are reference-only and must not be reported as independently verified.

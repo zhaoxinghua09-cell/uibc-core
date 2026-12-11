@@ -1,0 +1,9 @@
+{
+  "schema": "uibc-core/0.3.3-proposal",
+  "algorithm": "Ed25519",
+  "key_id": "4806a97bf35b01cbdb5e89b81d798a4765c66eaeb9530c3ebe521abf40c05e87",
+  "public_key": "rxVMQMD0HUbZqVohaRylP+1ISZjYq1Z6y5PyBVE1XVA=",
+  "signed": "identity+manifest+lifecycle",
+  "signature": "ncEpdyOhSJwW2yr1Wzl2lmG9wrzBLzoTswMWwFTKApcK63rq2aSw1Zv/IdJkxXVSkKLEpghP8y4s7/0lELjLAw==",
+  "created_at": "2026-11-25T00:00:00Z"
+}

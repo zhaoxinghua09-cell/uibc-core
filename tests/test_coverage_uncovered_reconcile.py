@@ -107,6 +107,6 @@ def test_uncovered_total_drift_is_named():
 
 def test_summary_reports_real_counts():
     parsed = json.loads(cur.summary(ROOT))
-    assert parsed["checks"] == 19
-    assert parsed["uncovered"] == 3
+    assert parsed["checks"] == 20
+    assert parsed["uncovered"] == 4
     assert parsed["verdict"] == "ready"

@@ -1,9 +1,9 @@
 {
   "about": "Answers produced by this repository's own runner over the committed corpus. A parity target, not a truth claim: if our runner is wrong, this table is wrong the same way. Divergence is reported per case with both reason sets.",
-  "produced_by": "tools/run_conformance.py --json (python 3.12.11)",
+  "produced_by": "tools/run_conformance.py --json (python 3.12.3)",
   "corpus": {
     "manifest": "conformance/MANIFEST.sha256",
-    "manifest_sha256": "634975969f9fa77422a398bd07d4e5d48460909476ca35d633ac700374ebd8d9"
+    "manifest_sha256": "a69ae45dcc7d6afe78d821af3b14b3827c6384fc4a7754bdc95722d222eda3ca"
   },
   "totals": {
     "cases": 58,

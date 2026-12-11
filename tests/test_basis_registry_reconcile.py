@@ -56,4 +56,4 @@ def test_missing_basis_entry_is_named():
 
 def test_summary_reports_real_counts():
     parsed = json.loads(br.summary(ROOT))
-    assert parsed == {"basis_entries": 20, "declared_checks": 20, "verdict": "ready"}
+    assert parsed == {"basis_entries": 21, "declared_checks": 21, "verdict": "ready"}

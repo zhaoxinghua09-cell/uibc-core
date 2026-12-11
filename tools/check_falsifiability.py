@@ -2,16 +2,20 @@
 """Ask, for every check, whether a published package can make it fail.
 
 A check nobody can make fail is decoration. This collects evidence of the
-opposite kind: for each of the nineteen checks, at least one artefact that a
-reader can run, which drives that check to FAIL.
+opposite kind: for each package check in the verifier's own list (S1-S20
+today; the denominator is read, not typed -- see below), at least one
+artefact that a reader can run, which drives that check to FAIL.
 
-Two sources, because two checks cannot be reached from inside a package:
+Two sources, because some checks cannot be reached from inside a package:
 
-  * the exported conformance suite (conformance/cases) - thirty-six packages,
-    each broken in one declared way. Covers seventeen of the nineteen.
+  * the exported conformance suite (conformance/cases), each package broken
+    in one declared way. It cannot reach the checks whose input the verifier
+    holds (coverage.json names those empty cells).
   * tools/outsider_audit.py for S16 (a real RFC 3161 token, then four
-    mutations of it) and S9 (a head observed outside the package, then a
-    rollback that only that observation can see).
+    mutations of it) and the pinned stage: S9 (a head observed outside the
+    package, then a rollback that only that observation can see), S19 (an
+    older package against a remembered head) and S20 (a seal key revoked in
+    a chain the verifier holds -- the package itself is perfectly signed).
 
 Run order: export the suite first, then this.
 
@@ -97,7 +101,8 @@ def pinned_reachable():
     """Run the pinned stage and file each attack under the check it actually fails.
 
     This used to return one flat list of the stage's FAIL-expected rows, and the
-    caller filed all of them under S9. The stage runs two attacks: a rollback
+    caller filed all of them under S9. The stage then ran two attacks (three
+    since S20's revoked-sealing-key attack joined it): a rollback
     against an outside pin (S9) and an older package against a head the verifier
     remembered (S19). The second one was therefore credited to S9 while S19 was
     reported as having no artefact at all -- the entry that proves S19 is

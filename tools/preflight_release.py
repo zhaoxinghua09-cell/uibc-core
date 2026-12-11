@@ -30,7 +30,10 @@ import json, os, sys
 from uibc_core.verify import verify
 pin = os.environ.get("UBC_PIN") or None
 state = os.environ.get("UBC_STATE") or None
-r = verify(sys.argv[1], expect_head=pin, state_file=state)
+chain = os.environ.get("UBC_KEY_CHAIN") or None
+now = os.environ.get("UBC_NOW") or None
+r = verify(sys.argv[1], expect_head=pin, state_file=state,
+           key_chain=chain, now=now)
 print(json.dumps({"result": r["result"],
                   "checks": sorted([c["id"] for c in r["checks"]],
                                    key=lambda x: int(x[1:]))}))
@@ -47,7 +50,7 @@ def full_feature_package():
     return pkg, tmp
 
 
-def run_isolated(package, import_dir, pin=None, state=None):
+def run_isolated(package, import_dir, pin=None, state=None, key_chain=None, now=None):
     """Run the verifier with only the package directory importable."""
     env = dict(os.environ)
     env["PYTHONPATH"] = import_dir
@@ -60,6 +63,11 @@ def run_isolated(package, import_dir, pin=None, state=None):
         env["UBC_STATE"] = state
     else:
         env.pop("UBC_STATE", None)
+    for name, value in (("UBC_KEY_CHAIN", key_chain), ("UBC_NOW", now)):
+        if value:
+            env[name] = value
+        else:
+            env.pop(name, None)
     argv = [sys.executable, "-c", RUNNER, package]
     out = subprocess.run(argv,
                          capture_output=True, text=True, env=env, timeout=120)
@@ -94,6 +102,20 @@ def build():
         # it reports the check (first observation is INCONCLUSIVE by design).
         state_path = os.path.join(stage, "freshness-state.json")
         stateful = run_isolated(pkg, stage, state=state_path)
+        # S20 is verifier-side for the same reason again, one step further: a
+        # package cannot be asked to carry the list that revokes its own seal
+        # key, so without a chain the artifact never reports it. The chain
+        # here is the published clean-current-chain vector's (test keys, an
+        # unrelated key revoked, this package's seal key not in it), run at
+        # that vector's own `now` so the result does not depend on the day
+        # the preflight happens. It proves the shipped directory can read a
+        # chain and report S20; whether S20 judges correctly is the vectors'
+        # job, not this gate's.
+        chain_path = os.path.join(_REPO, "conformance", "key-lifecycle", "cases",
+                                  "11-clean-current-chain", "chain.json")
+        chained = (run_isolated(pkg, stage, key_chain=chain_path,
+                                now="2026-11-26T00:00:00Z")
+                   if os.path.isfile(chain_path) else None)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.rmtree(stage, ignore_errors=True)
@@ -102,6 +124,8 @@ def build():
         seen |= set(pinned["checks"])
     seen |= set(remembered["checks"])
     seen |= set(stateful["checks"])
+    if chained:
+        seen |= set(chained["checks"])
     missing = [c for c in declared if c not in seen and c != "S0"]
     return {
         "declared": declared,
@@ -110,6 +134,7 @@ def build():
         "pinned_run_checks": (pinned or {}).get("checks"),
         "remembered_run_checks": remembered["checks"],
         "stateful_run_checks": stateful.get("checks"),
+        "key_chain_run_checks": (chained or {}).get("checks"),
         "missing_from_the_artifact": missing,
         "note": "the artifact is the package directory alone, which is what a "
                 "wheel installs; S0 is the crash fallback and is not expected "
@@ -133,6 +158,12 @@ def render(r):
         if r["pinned_run_checks"]:
             extra -= set(r["pinned_run_checks"])
         lines.append("给外部新鲜度状态后再报：%s"
+                     % ", ".join(sorted(extra) or ["（无新增）"]))
+    if r.get("key_chain_run_checks"):
+        extra = set(r["key_chain_run_checks"]) - set(r["shipped_reports"])
+        for key in ("pinned_run_checks", "stateful_run_checks"):
+            extra -= set(r.get(key) or [])
+        lines.append("给验证器侧撤销/轮换链后再报：%s"
                      % ", ".join(sorted(extra) or ["（无新增）"]))
     if r["missing_from_the_artifact"]:
         lines.append("")

@@ -84,7 +84,7 @@ CLAIMS = [
     ("5-6", "hot-path latency",
      "python3 tools/latency_per_call.py --json",
      [PY, "tools/latency_per_call.py", "--json"]),
-    ("summary", "19 checks",
+    ("summary", "checks a package can drive (S0 excluded)",
      "python3 -c \"from uibc_core import basis; print(len([k for k in basis.BASIS if k != 'S0']))\"",
      [PY, "-c", "from uibc_core import basis; print(len([k for k in basis.BASIS if k != 'S0']))"]),
     ("summary", "conformance vectors",

@@ -45,6 +45,7 @@ DECLARED_ARTEFACTS = {
     "S17": ["evidence/index.json"],
     "S18": ["evidence/policies.json"],
     "S19": ["manifest.json"],
+    "S20": ["signatures/seal.json", "manifest.json"],
 }
 
 REMEDIATION = {
@@ -68,6 +69,9 @@ REMEDIATION = {
     "S17": "Keep the receipt chain linear: no forks, no fabricated genesis predecessor.",
     "S18": "Make policies.json digests resolvable and consistent with the shipped artefacts.",
     "S19": "First observation returning INCONCLUSIVE is expected; compare with --state-file afterwards.",
+    "S20": ("Re-seal with a key the chain does not revoke, or supply a verified RFC 3161 "
+            "token over signatures/seal.json from before the revocation. A newer manifest "
+            "date proves nothing: it is signed by the revoked key."),
 }
 
 LIMITATIONS = {
@@ -78,6 +82,9 @@ LIMITATIONS = {
     "S9": "Out-of-band pinning is the only way to see a rollback; unpinned, that risk is invisible.",
     "S16": "Needs asn1crypto; without it the check is INCONCLUSIVE and never downgrades to PASS.",
     "S19": "PASS here means 'not observed to be stale', not 'authentic'.",
+    "S20": ("Not revoked in the lists supplied, and nothing about whether the key was "
+            "authorised for this agent - that is the S6 pin. A truncated chain is only "
+            "visible against --expect-key-chain-head, a stale one only against an age limit."),
 }
 
 DEFAULT_REMEDIATION = "Fix the location named in `detail`, then regenerate the package."

@@ -39,7 +39,7 @@ def test_this_repository_has_one_owner_per_id_today():
 def test_the_four_spaces_are_read_from_the_tree():
     assert len(case_ids(ROOT)) == 58
     assert len(oracle_names(ROOT)) == 30
-    assert len(check_ids(ROOT)) == 19
+    assert len(check_ids(ROOT)) == 20
     assert len(reason_codes(ROOT)) == 4
     assert case_twins(ROOT) == []
 
@@ -118,4 +118,4 @@ def test_the_two_controls_fire():
 
 
 def test_summary_counts_each_space():
-    assert summary(ROOT) == '{"cases": 58, "checks": 19, "oracle": 30, "reasons": 4, "twins": 0}'
+    assert summary(ROOT) == '{"cases": 58, "checks": 20, "oracle": 30, "reasons": 4, "twins": 0}'

@@ -101,20 +101,29 @@ def measure():
 def _own_checks():
     """The verifier's own check list, counted rather than typed.
 
-    This line used to read `out["ours"]["checks"] = 19`, which was one short:
-    BASIS holds S0..S19, twenty checks. The 19 in circulation is a different
-    denominator -- the checks a conformance case can drive, S0 excluded because
-    robustness asks whether the *program* survives garbage and no package can
-    violate it. Two numbers, both true, neither named -- so a reader comparing
-    "19 checks" here with "20 checks" in the README had no way to tell which was
-    which. Both are now measured and both are named.
+    This line used to read `out["ours"]["checks"] = 19`, which was one short
+    even then: BASIS held S0..S19, twenty checks (S0..S20, twenty-one, since
+    S20 sealing-key revocation landed). The smaller number in circulation is
+    a different denominator -- the package checks in the conformance coverage
+    artefact, S0 excluded because robustness asks whether the *program*
+    survives garbage and no package can violate it. That denominator includes
+    checks the 58-case corpus does NOT cover (S9, S16, S19, and now S20, which
+    needs verifier-side chain input; its vectors are
+    conformance/key-lifecycle/) -- coverage.json names the empty cells, and
+    this count must not be read as "covered". Two numbers, both true, neither
+    named -- so a reader comparing them had no way to tell which was which.
+    Both are now measured and both are named.
     """
     from uibc_core.basis import BASIS  # same repo, one list of checks
     return len(BASIS)
 
 
 def _own_conformance_checks():
-    """Checks a conformance case can drive, as the coverage artefact counts them."""
+    """Package checks in the coverage artefact (S1..S20), covered or not.
+
+    Not a coverage claim: conformance/coverage.json lists which of these the
+    58-case corpus leaves empty, with a reason each.
+    """
     cov = json.load(open(os.path.join(HERE, "conformance", "coverage.json"), encoding="utf-8"))
     return len(cov["checks"])
 

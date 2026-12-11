@@ -1,14 +1,14 @@
-"""Sixteen of nineteen is a checked claim, not a sentence repeated in three documents.
+"""Sixteen of twenty is a checked claim, not a sentence repeated in three documents.
 
-`conformance/coverage.json` says this corpus exercises 16 of 19 checks and names 3 as
+`conformance/coverage.json` says this corpus exercises 16 of 20 checks and names 4 as
 uncovered, with a reason each. That number is quoted in the paper, the status receipts
 and the family reports. Nothing re-derived it from a run: the table was written once by
 `tools/conformance_coverage.py`, and every later document copied it.
 
 So a check could stop being exercised - a case edited, a verdict path changed - and the
-documents would keep saying 16/19 while the corpus said 15. This module closes that:
+documents would keep saying 16/20 while the corpus said 15. This module closes that:
 
-- `emitted:within-declared` - every reason code a case emits is one of the 19 declared
+- `emitted:within-declared` - every reason code a case emits is one of the 20 declared
   checks. A code emitted but never declared is a reason nobody named (and `S0`, the
   validator-crashed fallback, appearing here would mean the corpus contains a crash);
 - `table:cases-emit-their-check` - for each declared check, the cases the coverage table
@@ -27,8 +27,9 @@ Controls, so the naming cannot be vacuous:
 ## What this does not claim
 
 It counts **emissions**, not correctness: a check that fires for the wrong reason is
-counted as exercised. It also says nothing about whether the three uncovered checks work
-- their oracle cases exist (`oracle-s09-…` etc.), and whether those pass is a different
+counted as exercised. It also says nothing about whether the four uncovered checks work
+- three have oracle cases (`oracle-s09-…` etc.) and S20 has verifier-side vectors
+(`conformance/key-lifecycle/`), and whether those pass is a different
 file's business (`coverage_audit`, `parity_table`).
 """
 

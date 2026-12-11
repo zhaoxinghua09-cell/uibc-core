@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T05:20:32Z",
- "tree_sha256": "56adb8e591ccbed53b29eebb516eb76ab1ef9c333c6731aa095b9cb59d4b5944",
+ "generated_at": "2026-12-11T05:21:07Z",
+ "tree_sha256": "7f192c33e98ce3e7a3a586dcb81048761a2601a57d8e971577be453da3abeeb4",
  "files_hashed": 3184,
- "content_sha256": "3837c1adfddbfa969c424980762254b99f9f00e891c432e54f6da3c9bb30aa8d",
+ "content_sha256": "cd5f5e3efd616c34f81a714a3efaae097f30f1e1084a93acf7145e05fc3498eb",
  "content_files": 3184,
- "content_lf_sha256": "656db48e762c3d469048fb0a916e908afc465cbb14462318545705c30e436e54",
+ "content_lf_sha256": "f4d3c1ff6f5c35409c58fd5178bd07b4c94d48f8c5dd9530cdcb5273dd2a5393",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "644a6efb39cb591b31f8a25fc38e73640c7a9dee9028a3050e03efd058a622e9",
+  "sha256": "933c980a79728c4163e98fe091fc55654a4360c565a8a71cce34f0ec6eb0f7e4",
   "entries": 3184
  },
  "files_manifest_lf": {
@@ -1395,7 +1395,7 @@
   "docs/THRESHOLDS.md": "7c7f04e797d556aefbb392829535e366a23154d822efd7183dfb62eebcffbf29",
   "docs/TIMESTAMP-IN-ANCHOR.md": "a601289da84c943e5b8fdd75f6af8a71418aec51022f1111a5c0d8dceb1e029c",
   "docs/TLOG-INCLUSION.md": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e",
-  "docs/TRACKED-FILES.txt": "d3e65e9c574b278f325202cd4f82df85518c8985d4c999f543906f3f4384314a",
+  "docs/TRACKED-FILES.txt": "dec727b6c981c32f1c9cd393c41f2cbf00afb90b4b374a6d42a8ed2094e333d0",
   "docs/TRANSPARENCY-LOG.md": "fb9a21d57e4f13472c397a1acb223f0aef574e70dab1302cffc4de4e0696925b",
   "docs/TRANSPARENCY-LOG.zh-CN.md": "9460fa00b19f9114eb2a3c2b3aaed597d5e1c66809ad1a8d4dab3c1c7a4169a0",
   "docs/TRANSPARENCY_LOG.md": "fe69f4e8379cb48eb98ebd887486c564da4f251725b9b69e56de6e5dd9ec3a67",
@@ -3341,7 +3341,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.8,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3356,7 +3356,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 1.0,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3384,9 +3384,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 7.3,
+   "seconds": 7.2,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.38s"
+   "tail": "45 passed in 6.41s"
   }
  ],
  "ok": true

@@ -42,11 +42,12 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (order 25: the verifier image drops root (uid 10001) and CI asserts id -u inside the built image); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (portability and parity evidence re-rendered after the verifier image dropped root; leaves re-hashed from this tree); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-11 (the verifier image names HOME; leaves re-hashed from this tree); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-11 (/repo owned by the run user; leaves re-hashed from this tree); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 40,
-  "root": "89531fada06fc35d8e4dfcf629db6f16fd672bcc7f3d3d3d130d2ffe6f32e80f",
-  "sth": "05e970f78a4a8a01681ec7ef9c278257f188297e96493c96bece127d1aeb1c04",
+  "resets": 41,
+  "root": "ce6a0214af561132243a9d699fb3edb19dd396cfd59882c05cfea4c50b266f5e",
+  "sth": "8b61e813e6354df8d84a5b1ec29d01640fb4ddcb49bb6a1906354fd37884e07b",
   "witness_established": false,
   "witnesses": 0
 }

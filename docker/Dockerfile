@@ -74,6 +74,10 @@ RUN groupadd --gid 10001 uibc \
 # 10001 and the writability check failed silently until it was given a message. HOME
 # is named here rather than inherited from whatever docker decides.
 ENV HOME=/home/uibc
+# WORKDIR created /repo as root, and `COPY --chown` only chowns what it copies, not
+# the directory it copies into - so the run could read the tree and still fail to
+# write a receipt into it. The second CI run said exactly that: "not writable: /repo".
+RUN chown uibc:uibc /repo
 COPY --chown=uibc:uibc . /repo
 USER uibc
 

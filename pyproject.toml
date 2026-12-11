@@ -54,7 +54,7 @@ interop = [
   "agent-action-capsule==0.19.0",
   "langchain-core>=0.3",
   "opentimestamps-client>=0.7",
-  "pynostr>=0.6",
+  "pynostr>=0.7.0",
   "coincurve>=18",
 ]
 

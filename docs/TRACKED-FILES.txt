@@ -2812,6 +2812,7 @@ tests/fixtures/anchor/ots_head.ots
 tests/fixtures/anchor/rekor_entry.json
 tests/fixtures/anchor/rekor_head.json
 tests/fixtures/anchor/rekor_log_pub.pem
+tests/fixtures/jobs/UNOBSERVED.json
 tests/fixtures/jobs/ci-workflow-digests.json
 tests/fixtures/jobs/jobs-48198944036.json.gz
 tests/fixtures/jobs/jobs-48198944036.provenance.json

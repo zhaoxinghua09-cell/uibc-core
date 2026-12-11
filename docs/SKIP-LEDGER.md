@@ -131,9 +131,9 @@
 | `tests/test_job_verdicts_fixtures.py` | 483 | test | this archive is an sdist and carries no .github/, so there is no copy to mutate - the comment check runs in a git clone |
 | `tests/test_job_verdicts_fixtures.py` | 522 | test | this archive is an sdist and carries no .github/, so the workflow cannot be read here - the asymmetry check runs in a git clone |
 | `tests/test_job_verdicts_fixtures.py` | 562 | test | this archive is an sdist and carries no .github/, so the step list cannot be read here - the comparison runs in a git clone |
-| `tests/test_job_verdicts_fixtures.py` | 641 | test | not a git checkout, so the attributes cannot be asked |
-| `tests/test_job_verdicts_fixtures.py` | 649 | test | the index is not readable here |
-| `tests/test_job_verdicts_fixtures.py` | 696 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
+| `tests/test_job_verdicts_fixtures.py` | 690 | test | not a git checkout, so the attributes cannot be asked |
+| `tests/test_job_verdicts_fixtures.py` | 698 | test | the index is not readable here |
+| `tests/test_job_verdicts_fixtures.py` | 745 | test | this archive is an sdist and carries no docs/, so the declaration table cannot be read here - it is checked in a git clone |
 | `tests/test_key_revocation_list_corpus.py` | 19 | module | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_key_revocation_list_corpus.py` | 19 | marker | set UIBC_KEY_REVOCATION_CORPUS to the corpus directory to read it |
 | `tests/test_lab_bundle.py` | 147 | marker | set UIBC_SLOW=1 to run the full release script |

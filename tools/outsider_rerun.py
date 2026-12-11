@@ -474,6 +474,13 @@ def run(steps_only=None):
     name, (digest, cdigest, lfdigest, count) = all_digests(HERE)[0]
     blobs = commit_blobs(HERE) if name == "commit" else None
     files_manifest = manifest_from_blobs(blobs) if blobs is not None else file_manifest(HERE)
+    # The same file set with CRLF folded, so the checker can name a line-ending
+    # difference per file instead of inferring it from a tree-level digest. Without
+    # it, one folded file makes the strict list say "edited" and the tree list say
+    # "the other channel", and neither answers the question a reader asks.
+    files_manifest_lf = folded_manifest(
+        set(files_manifest),
+        blob_reader(blobs) if blobs is not None else disk_reader(HERE))
     delivery = name if name == "commit" else ("worktree" if os.path.isdir(os.path.join(HERE, ".git")) else "archive")
     ccount = count
     tmp = tempfile.mkdtemp(prefix="uibc-outsider-")
@@ -508,6 +515,7 @@ def run(steps_only=None):
             "content_files": ccount, "content_lf_digest": lfdigest,
             "delivery": delivery, "distributions": installed_distributions(env),
             "files_manifest": files_manifest,
+            "files_manifest_lf": files_manifest_lf,
             "results": results}
 
 
@@ -630,7 +638,8 @@ def anchor_scope_note():
 
 
 def write_receipt(digest, files, results, content=None, content_files=None,
-                  content_lf=None, delivery=None, files_manifest=None, distributions=None):
+                  content_lf=None, delivery=None, files_manifest=None, distributions=None,
+                  files_manifest_lf=None):
     receipt = {
         # in-toto Statement v1 framing. The predicate URI lives under this repository
         # on purpose: a stranger can resolve it to the tool that produced the body
@@ -649,6 +658,7 @@ def write_receipt(digest, files, results, content=None, content_files=None,
             "sha256": write_manifest(files_manifest) if files_manifest else None,
             "entries": len(files_manifest or {}),
         },
+        "files_manifest_lf": files_manifest_lf or {},
         "digest_excludes": sorted(GENERATED),
         "runner": {"python": platform.python_version(), "machine": platform.machine(),
                    "system": platform.system()},
@@ -863,21 +873,19 @@ def check(verify_timestamp=True):
         # delivered through the other channel reports one "edited" file per CRLF
         # blob - a true list answering the wrong question, and on 2026-12-11 it
         # turned a Windows-green test red on Linux for the same commit.
-        other = None
-        if view_name == "commit":
-            other = disk_reader(HERE)
-            src = blob_reader(commit_blobs(HERE) or {})
-        else:
-            blobs = commit_blobs(HERE)
-            other = blob_reader(blobs or {})
-            src = disk_reader(HERE)
-        mine_lf = folded_manifest(set(manifest) | set(now), src)
-        other_lf = folded_manifest(set(manifest) | set(now), other)
+        #
+        # Two sources for the other channel, in order: the folded manifest the
+        # receipt now carries (works with no git and on either platform), then the
+        # other digest view when one exists. The first is what makes the answer the
+        # same on Windows and Linux.
+        receipt_lf_map = receipt.get("files_manifest_lf") or {}
+        mine_lf = folded_manifest(set(manifest) | set(now), disk_reader(HERE))
         lf_only = []
         for rel in sorted(set(manifest) | set(now)):
             if manifest.get(rel) == now.get(rel):
                 continue
-            if mine_lf.get(rel) == other_lf.get(rel) and mine_lf.get(rel) != "unreadable":
+            folded_now = mine_lf.get(rel)
+            if folded_now and folded_now == receipt_lf_map.get(rel):
                 lf_only.append(rel)
             else:
                 drift.append(rel)
@@ -1215,7 +1223,8 @@ def main():
                            content=out["content_digest"], content_files=out["content_files"],
                            content_lf=out["content_lf_digest"], delivery=out["delivery"],
                            distributions=out.get("distributions"),
-                           files_manifest=out.get("files_manifest") or file_manifest(HERE))
+                           files_manifest=out.get("files_manifest") or file_manifest(HERE),
+                           files_manifest_lf=out.get("files_manifest_lf") or {})
     else:
         rc = check()
     if args.json:

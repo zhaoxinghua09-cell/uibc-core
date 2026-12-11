@@ -65,15 +65,8 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-11T02:41:38+00:00",
+      "created": "2026-12-11T02:49:24+00:00",
       "prev": "",
-      "root": "19c4f915150964750eb296762294aae88f9a5ce6e394429e1e48f69f8e341228",
-      "size": 10
-    },
-    {
-      "algorithm": "rfc6962-sha256",
-      "created": "2026-12-11T02:41:39+00:00",
-      "prev": "43957ae57fbcaab247abd17a56030dd9d757708936508cef9d9eb1843d5573c3",
       "root": "19c4f915150964750eb296762294aae88f9a5ce6e394429e1e48f69f8e341228",
       "size": 10
     }
@@ -371,8 +364,8 @@
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-11T02:41:39+00:00",
-    "prev": "43957ae57fbcaab247abd17a56030dd9d757708936508cef9d9eb1843d5573c3",
+    "created": "2026-12-11T02:49:24+00:00",
+    "prev": "",
     "root": "19c4f915150964750eb296762294aae88f9a5ce6e394429e1e48f69f8e341228",
     "size": 10
   }

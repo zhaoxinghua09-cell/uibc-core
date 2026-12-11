@@ -1,0 +1,44 @@
+{
+  "schema": "uibc-autonomy-approvals/1",
+  "as_of": "2026-12-11",
+  "note": "Section 4 of order 23: eight operations need explicit authorisation by default. An entry here says who authorised it, when, and over what. Only one of the eight has ever been authorised, and it is authorised by a standing instruction rather than a per-instance approval -- the page must say that, because 'the owner said keep shipping' is weaker than 'the owner read this diff'.",
+  "gates": {
+    "MERGE_CODE": {
+      "state": "APPROVED",
+      "grantor": "owner (project founder)",
+      "granted_on": "2026-12-11",
+      "basis": "standing instruction in chat: '全部按照你的建议，全面调研竞品及最好的，全面超越 做到最好 收尾推送' -- authorises building, pushing and merging when the gates are green",
+      "scope": "UIBC/uibc-core only; one branch per round; merge only after CI is green",
+      "per_instance": false,
+      "weaker_than": "a per-instance approval after reading the diff"
+    },
+    "RELEASE": {
+      "state": "NOT_APPROVED",
+      "basis": "no release has been published this session; a PyPI upload needs its own authorisation"
+    },
+    "LICENSE_CHANGE": {
+      "state": "NOT_APPROVED",
+      "basis": "never requested"
+    },
+    "DELETE_ASSET": {
+      "state": "NOT_APPROVED",
+      "basis": "never requested; the working rule is that nothing the user wrote is deleted"
+    },
+    "EXTERNAL_SUBMISSION": {
+      "state": "NOT_APPROVED",
+      "basis": "the S0-S8 gates and the standing check must both allow it first, and neither does today"
+    },
+    "ORG_COMMITMENT": {
+      "state": "NOT_APPROVED",
+      "basis": "no authority to bind the organisation; refused in previous rounds for the same reason"
+    },
+    "GOVERNANCE_CHANGE": {
+      "state": "NOT_APPROVED",
+      "basis": "core governance rules are the founder's to change"
+    },
+    "PROD_HIGH_RISK": {
+      "state": "NOT_APPROVED",
+      "basis": "there is no production deployment to operate"
+    }
+  }
+}

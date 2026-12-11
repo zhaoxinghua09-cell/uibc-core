@@ -1,0 +1,32 @@
+{
+  "schema": "uibc-autonomy-grants/1",
+  "as_of": "2026-12-11",
+  "note": "Section 8: no component grants itself a higher level, and no two components certify each other. These are the grants that actually exist in this session. The check refuses a self-grant (G2) and refuses a cycle (G5); the graph below is a tree so that it can be read without a tool as well as checked with one.",
+  "grants": [
+    {
+      "issuer": "owner (project founder)",
+      "beneficiary": "audit-20261208 (this agent)",
+      "level": "L3",
+      "basis": "standing instruction to build, verify and ship inside this repository",
+      "scope": ["read", "write", "push branch", "merge after green CI"],
+      "expires": "end of the session, or at the next stop file"
+    },
+    {
+      "issuer": "audit-20261208 (this agent)",
+      "beneficiary": "tools/autonomy_gate.py",
+      "level": "L2",
+      "basis": "the gate may regenerate its own report and page from the tree, and nothing else",
+      "scope": ["read", "write governance/autonomy/* and docs/AUTONOMY.md"]
+    },
+    {
+      "issuer": "audit-20261208 (this agent)",
+      "beneficiary": "tools/check_prepush_obligations.py",
+      "level": "L0",
+      "basis": "the prepush check reports and refuses; it never writes",
+      "scope": ["read"]
+    }
+  ],
+  "absent": {
+    "ORB": "named in section 8 as the component that executes constrained automation; it does not exist in this repository (0 files match *orb*), so it holds no grant. Writing one would be the self-grant this section forbids."
+  }
+}

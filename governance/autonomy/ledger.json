@@ -1,0 +1,63 @@
+{
+  "schema": "uibc-autonomy-ledger/1",
+  "as_of": "2026-12-11",
+  "fields": ["initiator", "authorizer", "executor_agent", "tools", "input", "output",
+             "at", "evidence", "exceptions", "human_intervention"],
+  "note": "Section 6: nine fields per automated task. These are real rounds from this session, recorded after the fact from commits and CI results -- not a template. Where a field is empty it says why rather than being filled with something plausible.",
+  "entries": [
+    {
+      "task": "v31 / order 22: exit, portability, substitutability",
+      "initiator": "owner (uploaded order 22)",
+      "authorizer": "owner standing instruction ('收尾推送')",
+      "executor_agent": "audit-20261208",
+      "tools": ["pytest", "tools/portability_gate.py", "tools/transparency_gate.py",
+                "tools/outsider_rerun.py", "git", "gh api"],
+      "input": "order 22 text, repository at 6cfa12f",
+      "output": "PR #874 merged as 341d20b; 8 export kinds, 25 tests, 4 documents",
+      "at": "2026-12-11",
+      "evidence": ["341d20b", "CI 29/29 then main 32/32"],
+      "exceptions": ["lint red on unused imports and a dead variable; parity counts stale after new tests"],
+      "human_intervention": "owner re-issued the standing instruction; no per-round review of the diff"
+    },
+    {
+      "task": "v32 / exit landscape and standalone readers",
+      "initiator": "owner (general instruction, no document)",
+      "authorizer": "owner standing instruction",
+      "executor_agent": "audit-20261208",
+      "tools": ["tools/read_bundle.py", "tools/verify_bundle.mjs",
+                "tools/portability_gate.py", "git"],
+      "input": "EUDI / CIR 2024/2979 / IT-Wallet / DIF / BRC-39 sources",
+      "output": "PR #876 merged as bceb7c19; two stdlib readers agree; import rehearsal 80/80",
+      "at": "2026-12-11",
+      "evidence": ["bceb7c19", "CI 29/29 then main 32/32", "docs/EXIT-LANDSCAPE.md"],
+      "exceptions": ["parity code_files stale because --render ran before the new files were staged; HTTP 405 on merge because the PR was still a draft"],
+      "human_intervention": "none during the round"
+    },
+    {
+      "task": "v33 / node importer and tamper corpus",
+      "initiator": "owner (general instruction, no document)",
+      "authorizer": "owner standing instruction",
+      "executor_agent": "audit-20261208",
+      "tools": ["tools/import_bundle.mjs", "tools/bundle_tamper_check.py", "node", "git"],
+      "input": "the export bundle at bceb7c19",
+      "output": "PR #878 merged as 1f118860; 14 tamper cases, 11/11 rejected, 3/3 accepted; P8 added to the format",
+      "at": "2026-12-11",
+      "evidence": ["1f118860", "CI 29/29 then main 32/32", "docs/BUNDLE-TAMPER.md"],
+      "exceptions": ["parity stale again, this time because the snapshot counts tracked files and the render ran before git add"],
+      "human_intervention": "none during the round"
+    },
+    {
+      "task": "v34 / order 23: human oversight and autonomy boundaries",
+      "initiator": "owner (uploaded order 23)",
+      "authorizer": "owner standing instruction; MERGE_CODE approval applies",
+      "executor_agent": "audit-20261208",
+      "tools": ["uibc_core/autonomy.py", "tools/autonomy_gate.py", "pytest", "git"],
+      "input": "order 23 text (10 sections)",
+      "output": "this round: five levels, seven marks, eight gates, stop file, nine-field ledger, eight behaviour probes",
+      "at": "2026-12-11",
+      "evidence": ["governance/autonomy-report.json", "docs/AUTONOMY.md"],
+      "exceptions": [],
+      "human_intervention": "none during the round"
+    }
+  ]
+}

@@ -14,6 +14,7 @@
 .github/actions/manifest-verify/action.yml
 .github/actions/manifest-verify/entry.py
 .github/dependabot.yml
+.github/push-readiness.json
 .github/workflows/actions.lock
 .github/workflows/build-provenance.yml
 .github/workflows/case-record-schema.yml
@@ -2958,6 +2959,7 @@ tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ci_repro_workflow.py
+tests/test_ci_step_body.py
 tests/test_ci_verdict_job.py
 tests/test_citation_files_agree.py
 tests/test_citation_years.py
@@ -3556,6 +3558,7 @@ tools/ci_fetch_repro.ps1
 tools/ci_fetch_repro.py
 tools/ci_observed.py
 tools/ci_repro_workflow_check.py
+tools/ci_step_body.py
 tools/compare_corpus_snapshots.py
 tools/compare_diagnostics.py
 tools/compare_readings.py

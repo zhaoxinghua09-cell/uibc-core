@@ -25,6 +25,13 @@ import sys
 
 SEAL_FIELDS = ("path", "first_verified", "verifier_version", "rule_version")
 
+# The eight kinds the format defines. Hard-coded on purpose: a reader that asks the
+# writer which kinds exist cannot notice a ninth one appearing. The tamper corpus
+# found this missing in v33 -- a bundle with an invented kind verified cleanly in
+# both standalone readers and only the package's own verifier rejected it.
+EXPORT_KINDS = ("IDENTITY", "AUTHORIZATION", "TEST_VECTOR", "VERIFICATION_REPORT",
+                "EVIDENCE", "VERSION_RULE", "INTEROP", "AUDIT_EVENT")
+
 
 def _jcs(obj):
     if isinstance(obj, dict):
@@ -68,7 +75,11 @@ def check(bundle):
         problems.append("bundle_digest does not match the body")
 
     readable = unreadable = 0
+    seen = {}
     for kind, section in (bundle.get("kinds") or {}).items():
+        if kind not in EXPORT_KINDS:
+            problems.append(f"{kind}: not one of the eight kinds the format defines")
+            continue
         for i, ent in enumerate(section.get("entries") or []):
             where = f"{kind}[{i}] {ent.get('path', '?')}"
             if any(f not in ent for f in SEAL_FIELDS):
@@ -76,6 +87,12 @@ def check(bundle):
                 continue
             if sha(canon({k: ent[k] for k in SEAL_FIELDS})) != ent.get("seal_sha"):
                 problems.append(f"{where}: first-verified stamp was rewritten")
+            # Two entries on one path: a restore writes one and loses the other, and
+            # which one survives depends on iteration order.
+            if ent.get("path") in seen:
+                problems.append(f"{where}: path also claimed by {seen[ent['path']]}")
+            else:
+                seen[ent.get("path")] = where
             if ent.get("embedded"):
                 text = ent.get("content")
                 if not isinstance(text, str):
@@ -85,6 +102,10 @@ def check(bundle):
                 else:
                     readable += 1
             else:
+                # "Not embedded" and "has content" cannot both be true; one of the two
+                # is a lie and a restore would act on the wrong one.
+                if ent.get("content") is not None:
+                    problems.append(f"{where}: marked not embedded but carries content")
                 unreadable += 1
             for j, rev in enumerate(ent.get("revalidations") or []):
                 if not rev.get("revalidated_at") or not rev.get("verifier_version"):

@@ -213,7 +213,12 @@ def verify_bundle(bundle):
     P1 unknown kind, P2 entry missing a field, P3 content disagrees with its
     sha256, P4 the bundle digest disagrees with its body, P5 a first-verified stamp
     was rewritten (the seal moved), P6 a revalidation is dated before the run it
-    claims to confirm, P7 an entry is not embedded and does not say it is absent.
+    claims to confirm, P7 an entry is not embedded and does not say it is absent,
+    P8 two entries claim the same path.
+
+    P8 was added in v33 after the tamper corpus showed a bundle could list the same
+    path twice with different content and still verify: a restore would then write
+    one and lose the other, and which one survived would depend on iteration order.
     """
     errors = []
     if not isinstance(bundle, dict) or "kinds" not in bundle:
@@ -223,6 +228,7 @@ def verify_bundle(bundle):
         errors.append("P4 bundle has no digest")
     elif hash_obj(body) != bundle["bundle_digest"]:
         errors.append("P4 bundle digest does not match its body")
+    seen_paths = {}
     for kind, section in (bundle.get("kinds") or {}).items():
         if kind not in EXPORT_KINDS:
             errors.append(f"P1 unknown export kind {kind!r}")
@@ -232,6 +238,12 @@ def verify_bundle(bundle):
             if missing:
                 errors.append(f"P2 {kind}[{i}] missing {','.join(missing)}")
                 continue
+            first = seen_paths.get(ent["path"])
+            if first:
+                errors.append(f"P8 {kind}[{i}] {ent['path']}: path also claimed by "
+                              f"{first}; a restore would lose one of them")
+            else:
+                seen_paths[ent["path"]] = f"{kind}[{i}]"
             if hash_obj({k: ent[k] for k in SEAL_FIELDS}) != ent.get("seal_sha"):
                 errors.append(f"P5 {kind}[{i}] {ent['path']}: first-verified stamp "
                               f"was rewritten after sealing")

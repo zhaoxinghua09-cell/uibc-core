@@ -1,0 +1,219 @@
+{
+  "schema": "uibc-bundle-tamper/1",
+  "as_of": "2026-12-09",
+  "bundle_digest": "3269a88f9595d7ae2df2f937fc87009187f76df76ff51eca0ba519ed5c9206b2",
+  "readers": [
+    "verify_bundle (python package)",
+    "read_bundle.py (python stdlib)",
+    "verify_bundle.mjs (node stdlib)",
+    "import_bundle.mjs (node stdlib)"
+  ],
+  "cases": [
+    {
+      "id": "digest-flipped",
+      "mutation": "bundle_digest replaced with zeros",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "digest-removed",
+      "mutation": "bundle_digest deleted",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "seal-field-dropped",
+      "mutation": "verifier_version removed from one entry, digest re-signed so only the seal can catch it",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "stamp-rewritten",
+      "mutation": "first_verified moved to 2099, digest re-signed",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "content-edited",
+      "mutation": "one trailing space in an embedded file, digest re-signed",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "seal-sha-flipped",
+      "mutation": "seal_sha replaced, digest re-signed",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "content-null",
+      "mutation": "embedded entry's content set to null",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "duplicate-path",
+      "mutation": "same path listed twice with different content",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "revalidation-undated",
+      "mutation": "a revalidation with no date",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "unknown-kind",
+      "mutation": "a ninth kind that the format does not define",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "reference-with-content",
+      "mutation": "marked not embedded but still carrying content",
+      "expect": "reject",
+      "verdicts": {
+        "verify_bundle (python package)": "rejected",
+        "read_bundle.py (python stdlib)": "rejected",
+        "verify_bundle.mjs (node stdlib)": "rejected",
+        "import_bundle.mjs (node stdlib)": "rejected"
+      },
+      "caught_by": 4,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "reserialised",
+      "mutation": "same document, keys in a different order and digest recomputed",
+      "expect": "accept",
+      "verdicts": {
+        "verify_bundle (python package)": "accepted",
+        "read_bundle.py (python stdlib)": "accepted",
+        "verify_bundle.mjs (node stdlib)": "accepted",
+        "import_bundle.mjs (node stdlib)": "accepted"
+      },
+      "caught_by": null,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "non-ascii-content",
+      "mutation": "a non-ASCII edit to one embedded file, digest and content hash recomputed",
+      "expect": "accept",
+      "verdicts": {
+        "verify_bundle (python package)": "accepted",
+        "read_bundle.py (python stdlib)": "accepted",
+        "verify_bundle.mjs (node stdlib)": "accepted",
+        "import_bundle.mjs (node stdlib)": "accepted"
+      },
+      "caught_by": null,
+      "readers": 4,
+      "ok": true
+    },
+    {
+      "id": "revalidation-appended",
+      "mutation": "a dated revalidation appended to one entry",
+      "expect": "accept",
+      "verdicts": {
+        "verify_bundle (python package)": "accepted",
+        "read_bundle.py (python stdlib)": "accepted",
+        "verify_bundle.mjs (node stdlib)": "accepted",
+        "import_bundle.mjs (node stdlib)": "accepted"
+      },
+      "caught_by": null,
+      "readers": 4,
+      "ok": true
+    }
+  ],
+  "summary": {
+    "cases": 14,
+    "reject_expected": 11,
+    "accept_expected": 3,
+    "detected_by_every_reader": 11,
+    "accepted_by_every_reader": 3,
+    "problems": [],
+    "state": "OK"
+  },
+  "note": "Every case is derived from this tree's bundle at run time and every reader runs as a separate process. Same operator throughout: this shows the format is tamper-evident to four programs, not that an outsider has tried to break it."
+}

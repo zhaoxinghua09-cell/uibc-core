@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-10T23:43:47Z",
- "tree_sha256": "8c44d8a179d280ffdbf77e6a033bf1c71f30fa65f0ac1ad8cd3588d5e092980b",
+ "generated_at": "2026-12-11T00:00:53Z",
+ "tree_sha256": "f699196ae70b1f62e61d26983ee15aa858c4861fa0fb3ee9269d22d7f52e9735",
  "files_hashed": 3164,
- "content_sha256": "c8a2d283d1c80a95e050f0f8813dc93a8022774a4903d6b2454c42f81d55de20",
+ "content_sha256": "55331f98dd003866e64de96a09982980fd54fd5d11533ed20e40f47a1d88f092",
  "content_files": 3164,
- "content_lf_sha256": "2466b64fdfc31b9e5cffa97198ff253a45742c7dbdecbffcc1c697ce45fe13a3",
+ "content_lf_sha256": "34b36415a53ec01bb8ff0dcb577c4d90d3c8354944d93f575549d58557314c1b",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "d0411787e635627ec6d6378cf10cc8144899b94d8b1427ba6e0b2803c0d6133e",
+  "sha256": "e814b3762a7150d7f99e964960966d92a648ae5394fba5ddd4f588bf9667e36e",
   "entries": 3164
  },
  "digest_excludes": [
@@ -91,7 +91,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.8,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -106,7 +106,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.2,
+   "seconds": 1.0,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -120,24 +120,24 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
   {
    "step": "tests",
    "cmd": "-m pytest tests/test_mutation_gate.py tests/test_competitor_parity.py tests/test_parity_board.py tests/test_refs_check.py tests/test_parity_sensitivity.py tests/test_parity_audit.py tests/test_parity_realrun.py -q",
-   "rc": 1,
+   "rc": 0,
    "expect": "passed",
    "asserts": [
     "passed"
    ],
    "missing": [],
-   "ok": false,
-   "seconds": 9.4,
-   "stdout_sha256": "82ced80b43457ee94977805b3e7e5d1827d4213381665d973789aabf7d36f703",
-   "tail": "1 failed, 44 passed in 8.28s"
+   "ok": true,
+   "seconds": 7.0,
+   "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
+   "tail": "45 passed in 6.21s"
   }
  ],
- "ok": false
+ "ok": true
 }

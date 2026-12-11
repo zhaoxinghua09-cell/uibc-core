@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T01:57:14Z",
- "tree_sha256": "88c436843868a7a1832118eab863d54745b74a8c15785614cf7138398230b937",
+ "generated_at": "2026-12-11T01:57:37Z",
+ "tree_sha256": "7ce78494bf5fb54f79d6d45c81804678de3f55e4f1a0402631e84d0abb7ced55",
  "files_hashed": 3164,
- "content_sha256": "e9b030193a214215dff0b0b0d2c9529f22bd49763ef09cd0e5075efe3094b53b",
+ "content_sha256": "76c9072b107d88bc550c2c859737f7d5aec9c775137613285345bbcce0091e30",
  "content_files": 3164,
- "content_lf_sha256": "915ab27f1765cb57f73e3fae78a67072f5abc17f1727cd77c0470860867401fb",
+ "content_lf_sha256": "b9fe85a397ce3908397b0982acd0044cd32b7522817b3f6c74e88edb7fc45c89",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "c252791737df71560b996fd07b69da64d1207fe2efac5f55afdd5af93130e02c",
+  "sha256": "e638a89859bbd1d9b26f34fe0e525ac7773d7a5dadabd7c74e8dd815185e78d6",
   "entries": 3164
  },
  "files_manifest_lf": {
@@ -2073,8 +2073,8 @@
   "governance/supply-report.json": "49f751a633e0b6ff7750875eb00f60f1be51c36e773b19ee820161f7fc8771d9",
   "governance/tasks.json": "1b2e94f569abffa7da3da716532c9f44f07f18064102f5e944a4e7d2a9ac6644",
   "governance/test-assets.json": "38a3e5d7ca3683f9552e14befb277cd67ce3ad78f0f2dbc866c81fdf4bb04350",
-  "governance/transparency-log.json": "b132e16bb6faaa8958fcc86f096fa059491cdcadd35ae2f04540e4f93e526041",
-  "governance/transparency-report.json": "58aa8e813c67b83f14ee65a1947d99fd53d22f1ece043a377840bb22bc73a612",
+  "governance/transparency-log.json": "527608f607a1d72c6f937eb11a819fcf4ab2392d8285d11ad8aa5cc1b18baa47",
+  "governance/transparency-report.json": "44274182297b8bbcb8c98038fd1b53370477910083329072b6cb3953bbf6e88a",
   "governance/trials.json": "d0ba4fec487d845a78cf011c50d81a5c08b0e7d5cc2178ed47785e9313cf41ca",
   "governance/verifier-network-report.json": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8",
   "governance/verifier-network.json": "fb48ec63d464ea320b57d5c4f702fbfaec322421eec916d37c0d26749fac585d",
@@ -3272,7 +3272,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3302,7 +3302,7 @@
    "ok": true,
    "seconds": 6.8,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.10s"
+   "tail": "45 passed in 6.07s"
   }
  ],
  "ok": true

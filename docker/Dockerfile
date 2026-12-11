@@ -59,7 +59,18 @@ RUN NODE_TARBALL="${NODE_TARBALL}" NODE_SHA256="${NODE_SHA256}" \
 # The published membership, not a subset: --check compares the tree it finds here
 # against docs/TRACKED-FILES.txt, so a .dockerignore that dropped a tracked file
 # would fail the run rather than quietly shrink it.
-COPY . /repo
+#
+# Order 24 recorded a defect here and left it visible rather than papered over: the
+# image ran as root, and the outsider re-run writes receipts into the tree it copies,
+# so the process that produced the evidence held more authority than the task needed.
+# The fix is the ordinary one - a named user, files owned by it, and USER before the
+# final CMD - and it is only believed because the built image is inspected, not
+# because this comment says so. `python tools/access_gate.py` re-reads this file for
+# a non-root USER on every run; if the line disappears the page reports D2 again.
+RUN groupadd --gid 10001 uibc \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin uibc
+COPY --chown=uibc:uibc . /repo
+USER uibc
 
 # Default entry: re-run the four steps here rather than only verify a receipt that
 # was sealed elsewhere. `--check` is the other half, and the workflow runs both:

@@ -58,6 +58,28 @@ jobs:
       - name: Build the verifier image from the pinned base
         run: docker build -f docker/Dockerfile -t uibc-verify:${{ github.sha }} .
 
+      - name: The container does not run as root
+        # Order 24 shipped this image as root and listed D2 as a defect; order 25 moved
+        # the fix into docker/Dockerfile (uid 10001, COPY --chown, USER). A USER line is
+        # a claim about a file. `id -u` inside the built image is the claim about the
+        # image, and it is the only one this workflow is entitled to make.
+        run: |
+          uid=$(docker run --rm uibc-verify:${{ github.sha }} id -u)
+          echo "container uid: $uid"
+          if [ "$uid" = "0" ]; then
+            echo "the image still runs as root: D2 came back"
+            exit 1
+          fi
+          test "$uid" = "10001" || { echo "unexpected uid: $uid"; exit 1; }
+
+      - name: The unprivileged user can still write the receipts it produces
+        # Dropping privileges is only a fix if the task still works. The outsider re-run
+        # writes into the tree it copies; if USER broke that, the next step would fail
+        # for the wrong reason and the log would read as a protocol failure.
+        run: |
+          docker run --rm --entrypoint sh uibc-verify:${{ github.sha }} \
+            -c 'test -w /repo && test -w "$HOME" && echo "writable: /repo and HOME"'
+
       - name: State what was built (image id, base, interpreter, pytest, node)
         run: |
           docker image inspect --format 'image id {{.Id}}' uibc-verify:${{ github.sha }}

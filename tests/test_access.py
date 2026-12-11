@@ -165,3 +165,45 @@ def test_the_page_says_what_it_cannot_claim():
     text = open(os.path.join(ROOT, "docs", "ACCESSIBILITY.md"), encoding="utf-8").read()
     assert "What this page cannot claim" in text
     assert "never built here" in text
+
+def test_a_dockerfile_without_a_user_line_is_reported_as_running_as_root():
+    """D2 has to fail on the file, not only on a memory of the file.
+
+    Order 24 shipped this image as root and said so on the page; order 25 moved the
+    fix into docker/Dockerfile. A comment there cannot hold the fix - someone editing
+    the file back would leave the page green. So the probe is fed a Dockerfile with
+    the line removed, and has to name the defect.
+    """
+    import tempfile
+    from uibc_core import access
+
+    body = open(os.path.join(ROOT, "docker", "Dockerfile"), encoding="utf-8").read()
+    stripped = "\n".join(ln for ln in body.splitlines()
+                         if not ln.strip().upper().startswith("USER"))
+    assert stripped != body, "the Dockerfile no longer has a USER line to remove"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "docker"))
+        with open(os.path.join(tmp, "docker", "Dockerfile"), "w", encoding="utf-8") as fh:
+            fh.write(stripped)
+        probe = access.probe_docker(tmp)
+    assert probe["non_root"] is False
+    assert any(p.startswith("D2 ") for p in probe["problems"])
+
+
+def test_root_is_not_accepted_as_a_non_root_user():
+    """`USER root` is the old behaviour written out; it must not read as a fix."""
+    import tempfile
+    from uibc_core import access
+
+    text = (
+        "FROM python:3.13-slim-bookworm@sha256:" + "0" * 64 + "\n"
+        "WORKDIR /repo\n"
+        "USER root\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, "docker"))
+        with open(os.path.join(tmp, "docker", "Dockerfile"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+        probe = access.probe_docker(tmp)
+    assert probe["non_root"] is False

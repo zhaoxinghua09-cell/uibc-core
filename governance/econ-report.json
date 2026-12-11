@@ -1,0 +1,337 @@
+{
+ "assets": [
+  {
+   "kind": "protocol",
+   "maintenance": "named owner reviews changes to this path",
+   "owners": [
+    "@zhaoxinghua09-cell"
+   ],
+   "path": "docs/SPEC-PROPOSAL-v0.1.md",
+   "present": true
+  },
+  {
+   "kind": "test-data",
+   "maintenance": "named owner reviews changes to this path",
+   "owners": [
+    "@zhaoxinghua09-cell"
+   ],
+   "path": "vectors",
+   "present": true
+  },
+  {
+   "kind": "documentation",
+   "maintenance": "named owner reviews changes to this path",
+   "owners": [
+    "@zhaoxinghua09-cell"
+   ],
+   "path": "docs",
+   "present": true
+  },
+  {
+   "kind": "tools",
+   "maintenance": "named owner reviews changes to this path",
+   "owners": [
+    "@zhaoxinghua09-cell"
+   ],
+   "path": "tools",
+   "present": true
+  },
+  {
+   "kind": "research",
+   "maintenance": "named owner reviews changes to this path",
+   "owners": [
+    "@zhaoxinghua09-cell"
+   ],
+   "path": "paper",
+   "present": true
+  }
+ ],
+ "channels": [
+  {
+   "entry": "CONTRIBUTING.md",
+   "id": "documentation",
+   "present": true
+  },
+  {
+   "entry": "vectors",
+   "id": "test-vectors",
+   "present": true
+  },
+  {
+   "entry": "docs/SECOND-IMPLEMENTATION.md",
+   "id": "independent-implementation",
+   "present": true
+  },
+  {
+   "entry": "SECURITY.md",
+   "id": "security-research",
+   "present": true
+  },
+  {
+   "entry": "INTEROP-REGISTRY.md",
+   "id": "interoperability",
+   "present": true
+  },
+  {
+   "entry": "ROLES.md",
+   "id": "community-maintenance",
+   "present": true
+  },
+  {
+   "entry": "paper/paper.md",
+   "id": "research",
+   "present": true
+  },
+  {
+   "entry": "governance/pilots.json",
+   "id": "enterprise-pilot",
+   "present": true
+  }
+ ],
+ "commercial_tier": [
+  "enterprise deployment services",
+  "advanced risk analysis",
+  "private test environments",
+  "enterprise audit and reporting",
+  "custom adaptation and long-term support"
+ ],
+ "core_problems": [],
+ "counts": {
+  "criteria": 11,
+  "met": 6,
+  "not_met": 2,
+  "partial": 3
+ },
+ "criteria": [
+  {
+   "detail": "6 of 6 public-core items present, code Apache-2.0, text CC BY 4.0",
+   "gap": null,
+   "id": "PUBLIC_CORE_OPEN",
+   "state": "MET"
+  },
+  {
+   "detail": "verdict modules scanned for payment vocabulary and network imports; runtime dependencies declared empty",
+   "gap": null,
+   "id": "NO_PAYWALL_VERIFICATION",
+   "state": "MET"
+  },
+  {
+   "detail": "8 of 8 channels name an entry point that exists",
+   "gap": null,
+   "id": "CONTRIBUTION_CHANNELS",
+   "state": "MET"
+  },
+  {
+   "detail": "4 of 6 rules answered by a machine check, 2 only by a document",
+   "gap": "the remaining rules rest on prose about ourselves",
+   "id": "FAIR_COMPETITION",
+   "state": "PARTIAL"
+  },
+  {
+   "detail": "both license files hashed and compared against governance/econ/license-lock.json",
+   "gap": null,
+   "id": "LICENSE_LOCKED",
+   "state": "MET"
+  },
+  {
+   "detail": "5 of 5 asset classes have an owner in CODEOWNERS",
+   "gap": null,
+   "id": "ASSET_OWNERSHIP",
+   "state": "MET"
+  },
+  {
+   "detail": "TRADEMARK.md states nominative use, withholds the marks from the license, and admits no registration exists",
+   "gap": null,
+   "id": "TRADEMARK_BOUNDARY",
+   "state": "MET"
+  },
+  {
+   "detail": "SUCCESSION.md exists and states bus factor 1",
+   "gap": "no successor is named; the file says so itself",
+   "id": "EXIT_AND_SUCCESSION",
+   "state": "PARTIAL"
+  },
+  {
+   "detail": "5 of 8 metrics carry a number from a committed source, 2 UNKNOWN, 1 NONE",
+   "gap": "issue latency, funding totals and commercial revenue have no source at all",
+   "id": "ECOSYSTEM_METRICS",
+   "state": "PARTIAL"
+  },
+  {
+   "detail": "one organisation, one funder, bus factor 1",
+   "gap": "the code would still verify if this entity stopped; nothing else would continue, and no second party has agreed to take over",
+   "id": "SINGLE_ENTITY_CONTINUITY",
+   "state": "NOT_MET"
+  },
+  {
+   "detail": "0 external participant(s) on record",
+   "gap": "no outside person has contributed a patch, a vector or a review; the channels are open and unused",
+   "id": "INDEPENDENT_PARTICIPATION",
+   "state": "NOT_MET"
+  }
+ ],
+ "dependencies": {
+  "present": true,
+  "runtime_deps": []
+ },
+ "fair": [
+  {
+   "anchor": "no verdict module reads an author, affiliation or sponsor field",
+   "id": "same-standard-regardless-of-relationship",
+   "note": "the verdict path reads the artifact, not the sender",
+   "state": "MET"
+  },
+  {
+   "anchor": "static scan of the verdict modules for payment vocabulary",
+   "id": "no-purchase-of-a-pass",
+   "note": "4 module(s) scanned, 0 hit(s)",
+   "state": "MET"
+  },
+  {
+   "anchor": "no certificate is issued by a code path reachable from payment terms",
+   "id": "certification-not-for-sale",
+   "note": "certificates are records of a run, not of a payment; that is a property of the code, and the code was scanned rather than read",
+   "state": "PARTIAL"
+  },
+  {
+   "anchor": "failures are recorded in the tree, not only in release notes",
+   "id": "unfavourable-results-not-hidden",
+   "note": "failures ship inside the tree (docs/*REPORT*, governance/*.json); no machine check forces a failing run to be published",
+   "state": "PARTIAL"
+  },
+  {
+   "anchor": "the parity board scores this repository and 41 others by the same rule set",
+   "id": "ranking-is-not-verification",
+   "note": "the parity board is public and scores us by the same rules",
+   "state": "MET"
+  },
+  {
+   "anchor": "governance/conflicts.json names who grades what",
+   "id": "conflicts-declared",
+   "note": "governance/conflicts.json names 1 maintainer(s)",
+   "state": "MET"
+  }
+ ],
+ "license_problems": [],
+ "licenses": {
+  "code": {
+   "file": "LICENSE",
+   "sha256": "31d805cc507abd0f22819fc7ba1b941d8b44f2980e4a98878daa527722bedd9d",
+   "spdx": "Apache-2.0"
+  },
+  "text": {
+   "file": "LICENSE-TEXT",
+   "sha256": "b0f3215b895be8c16bd73f67cedb908ebec386bfc98b22814aa72631fab9dcb1",
+   "spdx": "CC BY 4.0"
+  }
+ },
+ "metrics": [
+  {
+   "id": "unofficial-contributor-share",
+   "source": "governance/econ/contributors.json (0 of 4 people)",
+   "state": "MEASURED",
+   "value": 0
+  },
+  {
+   "id": "independent-maintainers",
+   "source": "CODEOWNERS + ledger; a maintainer outside this project is recorded as zero because there is none",
+   "state": "MEASURED",
+   "value": 1
+  },
+  {
+   "id": "third-party-implementations",
+   "source": "INTEROP-REGISTRY.md rows marked third-party, plus registry/ entries",
+   "state": "MEASURED",
+   "value": 1
+  },
+  {
+   "id": "public-test-asset-growth",
+   "source": "vectors/*.json case files, counted from the tree; growth is this count against the value recorded when the page was built",
+   "state": "MEASURED",
+   "value": 5
+  },
+  {
+   "id": "issue-handling-efficiency",
+   "source": "no API call is made from this gate; latency is not measured here",
+   "state": "UNKNOWN",
+   "value": null
+  },
+  {
+   "id": "funding-transparency",
+   "source": "no funding record exists; an empty ledger is reported as NONE, not as 100% transparent",
+   "state": "NONE",
+   "value": 0
+  },
+  {
+   "id": "maintenance-concentration",
+   "source": "share of commits by the busiest ledger author; 99% means one person does that much of the work",
+   "state": "MEASURED",
+   "value": 99
+  },
+  {
+   "id": "commercial-support-of-core",
+   "source": "no commercial revenue is recorded anywhere; 0 would be a number we do not have",
+   "state": "UNKNOWN",
+   "value": null
+  }
+ ],
+ "paywall_scan": {
+  "hits": [],
+  "modules_scanned": 4
+ },
+ "public_core": [
+  {
+   "id": "core-protocol-spec",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "docs/SPEC-PROPOSAL-v0.1.md",
+   "present": true
+  },
+  {
+   "id": "base-test-vectors",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "vectors",
+   "present": true
+  },
+  {
+   "id": "reference-verifier",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "uibc_core/verify.py",
+   "present": true
+  },
+  {
+   "id": "basic-conformance-tests",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "tests",
+   "present": true
+  },
+  {
+   "id": "public-issues-and-advisories",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "SECURITY.md",
+   "present": true
+  },
+  {
+   "id": "basic-interoperability",
+   "kind": "code",
+   "license": "Apache-2.0",
+   "path": "INTEROP-REGISTRY.md",
+   "present": true
+  }
+ ],
+ "succession": {
+  "bus_factor": 1,
+  "names_successor": false,
+  "present": true
+ },
+ "trademark": {
+  "no_grant": true,
+  "nominative_use": true,
+  "present": true
+ },
+ "version": 1
+}

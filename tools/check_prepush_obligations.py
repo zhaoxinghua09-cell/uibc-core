@@ -156,6 +156,16 @@ def main(argv=None) -> int:
     elif args.verbose:
         print("OK   accessibility report: current")
 
+    rc, tail = delegate([sys.executable, "tools/econ_gate.py", "--check"])
+    if rc != 0:
+        problems.append(("economics report",
+                         f"the ecosystem report no longer matches the tree ({tail})",
+                         ["python tools/econ_gate.py",
+                          "git add governance/econ-report.json docs/ECOSYSTEM.md",
+                          "git commit -m 'docs: rebuild ecosystem report'"]))
+    elif args.verbose:
+        print("OK   economics report: current")
+
     rc, tail = delegate([sys.executable, "tools/autonomy_gate.py", "--check"])
     if rc != 0:
         problems.append(("autonomy report",

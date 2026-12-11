@@ -1,0 +1,331 @@
+"""Order 25's gate, tested the way the order asks to be judged: by what refuses.
+
+The interesting tests here are not the ones that read the tree. They are the
+ones that take a passing tree, change one thing that a policy document would
+have promised, and require the gate to notice.
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from uibc_core import econ  # noqa: E402
+
+GATE = os.path.join(ROOT, "tools", "econ_gate.py")
+
+
+def run(*args, cwd=ROOT):
+    return subprocess.run([sys.executable, GATE, *args], cwd=cwd,
+                          capture_output=True, text=True)
+
+
+def minimal_tree(tmp_path):
+    """A tree that satisfies every criterion the gate can reach, to be broken."""
+    root = tmp_path
+    (root / "uibc_core").mkdir()
+    (root / "docs").mkdir()
+    (root / "governance" / "econ").mkdir(parents=True)
+    (root / ".github").mkdir()
+
+    (root / "LICENSE").write_text("Apache License\nVersion 2.0\n", encoding="utf-8")
+    (root / "LICENSE-TEXT").write_text("Creative Commons Attribution 4.0\n",
+                                       encoding="utf-8")
+    for name in ("verify.py", "chain.py", "canonical.py", "cli.py"):
+        (root / "uibc_core" / name).write_text("# no network, no money\n",
+                                               encoding="utf-8")
+    for path in ("docs/SPEC-PROPOSAL-v0.1.md", "vectors/a.json", "tests/t.txt",
+                 "SECURITY.md", "INTEROP-REGISTRY.md", "CONTRIBUTING.md",
+                 "docs/SECOND-IMPLEMENTATION.md", "ROLES.md", "paper/paper.md",
+                 "governance/pilots.json", "docs/COMPETITOR-GATE-PARITY.md",
+                 "governance/conflicts.json", "TRADEMARK.md", "SUCCESSION.md",
+                 "docs/ECOSYSTEM.md"):
+        p = root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if path.endswith(".json"):
+            p.write_text('{"maintainers": [{"name": "x"}]}', encoding="utf-8")
+        else:
+            p.write_text("# x\n", encoding="utf-8")
+    (root / "TRADEMARK.md").write_text(
+        "Nominative use is allowed; this licence does not grant the marks.\n",
+        encoding="utf-8")
+    (root / "SUCCESSION.md").write_text(
+        "| Successor | Yes — named |\n\nBus factor: 2.\n", encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "x"\ndependencies = []\n', encoding="utf-8")
+    (root / ".github" / "CODEOWNERS").write_text("* @someone\n", encoding="utf-8")
+    (root / "governance" / "econ" / "contributors.json").write_text(json.dumps({
+        "as_of": "2026-12-11",
+        "people": [{"name": "a", "affiliation": "official", "role": "maintainer",
+                    "commits": 9},
+                   {"name": "b", "affiliation": "external", "role": "contributor",
+                    "commits": 1}]}), encoding="utf-8")
+    (root / "governance" / "econ" / "funding.json").write_text(
+        '{"records": []}', encoding="utf-8")
+    econ.dump_json(str(root / "governance" / "econ" / "license-lock.json"), {
+        "locks": [
+            {"file": "LICENSE", "spdx": "Apache-2.0",
+             "sha256": econ.sha256_file(str(root / "LICENSE"))},
+            {"file": "LICENSE-TEXT", "spdx": "CC BY 4.0",
+             "sha256": econ.sha256_file(str(root / "LICENSE-TEXT"))},
+        ],
+        "history": [],
+    })
+    return str(root)
+
+
+def states(report):
+    return {c["id"]: c["state"] for c in report["criteria"]}
+
+
+# --- the public core --------------------------------------------------------
+
+
+def test_the_six_public_core_items_are_where_the_order_puts_them():
+    rows = econ.public_core_report(ROOT)
+    assert len(rows) == 6
+    assert all(r["present"] for r in rows), [r["path"] for r in rows if not r["present"]]
+
+
+def test_the_licenses_are_read_from_the_files_not_asserted():
+    lic = econ.license_facts(ROOT)
+    assert lic["code"]["spdx"] == "Apache-2.0"
+    assert lic["text"]["spdx"] == "CC BY 4.0"
+    assert len(lic["code"]["sha256"]) == 64
+
+
+def test_a_missing_core_item_is_a_problem_named_by_path(tmp_path):
+    root = minimal_tree(tmp_path)
+    os.remove(os.path.join(root, "SECURITY.md"))
+    bad = econ.core_problems(econ.public_core_report(root), econ.license_facts(root))
+    assert any("SECURITY.md" in b for b in bad)
+
+
+def test_a_relabelled_license_is_caught_not_trusted(tmp_path):
+    root = minimal_tree(tmp_path)
+    with open(os.path.join(root, "LICENSE"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("Business Source License\n")
+    bad = econ.core_problems(econ.public_core_report(root), econ.license_facts(root))
+    assert any("Apache-2.0" in b for b in bad)
+
+
+# --- verification cannot be bought -----------------------------------------
+
+
+def test_the_verdict_path_carries_no_payment_vocabulary_and_no_network_import():
+    scan = econ.paywall_scan(ROOT)
+    assert scan["modules_scanned"] >= 3
+    assert scan["hits"] == []
+
+
+def test_a_planted_payment_hook_is_found(tmp_path):
+    root = minimal_tree(tmp_path)
+    p = os.path.join(root, "uibc_core", "verify.py")
+    with open(p, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("def _gate(account):\n    return account.subscription_active\n")
+    assert "verify.py: subscription" in econ.paywall_scan(root)["hits"]
+
+
+def test_a_planted_network_import_in_a_verdict_module_is_found(tmp_path):
+    root = minimal_tree(tmp_path)
+    p = os.path.join(root, "uibc_core", "chain.py")
+    with open(p, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("import urllib.request\n")
+    assert "chain.py: import urllib" in econ.paywall_scan(root)["hits"]
+
+
+def test_the_word_entitlement_is_not_mistaken_for_a_price():
+    # A delegation chain's entitlement is authority, not money. If the scan ever
+    # grows this token back, this test is the reason it should not.
+    assert "entitlement" not in econ.PAYWALL_TOKENS
+
+
+def test_the_package_declares_no_runtime_dependency():
+    deps = econ.dependency_declaration(ROOT)
+    assert deps["present"] is True
+    assert deps["runtime_deps"] == []
+
+
+# --- channels, rules, assets ------------------------------------------------
+
+
+def test_all_eight_channels_name_a_file_that_exists():
+    rows = econ.channel_report(ROOT)
+    assert len(rows) == 8
+    assert all(r["present"] for r in rows), [r["entry"] for r in rows if not r["present"]]
+
+
+def test_a_channel_with_no_entry_point_is_reported_missing(tmp_path):
+    root = minimal_tree(tmp_path)
+    os.remove(os.path.join(root, "ROLES.md"))
+    rows = econ.channel_report(root)
+    assert [r["id"] for r in rows if not r["present"]] == ["community-maintenance"]
+
+
+def test_six_fair_rules_and_only_the_scan_backed_ones_are_met():
+    report = econ.acceptance(ROOT)
+    assert len(report["fair"]) == 6
+    met = [r["id"] for r in report["fair"] if r["state"] == "MET"]
+    assert "no-purchase-of-a-pass" in met
+    assert "certification-not-for-sale" not in met, (
+        "a rule whose only evidence is our own prose may not be called met")
+
+
+def test_the_deeper_codeowners_pattern_wins():
+    rules = [("*", ["@root"]), ("docs", ["@docs"]), ("docs/spec", ["@spec"])]
+    assert econ.owner_for("docs/spec/x.md", rules) == ["@spec"]
+    assert econ.owner_for("docs/other.md", rules) == ["@docs"]
+    assert econ.owner_for("tools/x.py", rules) == ["@root"]
+
+
+def test_every_asset_class_has_an_owner_here():
+    report = econ.acceptance(ROOT)
+    assert [a["kind"] for a in report["assets"]]
+    if not os.path.exists(os.path.join(ROOT, ".github", "CODEOWNERS")):
+        pytest.skip("CODEOWNERS is a property of the repository, not of the archive")
+    assert all(a["owners"] for a in report["assets"] if a["present"])
+
+
+# --- the license lock -------------------------------------------------------
+
+
+def test_the_published_licenses_match_their_locks():
+    report = econ.acceptance(ROOT)
+    assert report["license_problems"] == []
+
+
+def test_an_edited_license_without_a_recorded_relock_fails_the_gate(tmp_path):
+    root = minimal_tree(tmp_path)
+    assert run("--root", root).returncode == 0
+    with open(os.path.join(root, "LICENSE"), "a", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write("\nAdditional restriction: none.\n")
+    out = run("--root", root, "--check")
+    assert out.returncode == 2
+    assert "ECON STALE" in out.stdout
+
+
+def test_relock_refuses_an_empty_reason(tmp_path):
+    root = minimal_tree(tmp_path)
+    out = run("--root", root, "--relock")
+    assert out.returncode == 2
+    assert "why" in out.stdout
+
+
+def test_relock_records_why_and_clears_the_finding(tmp_path):
+    root = minimal_tree(tmp_path)
+    with open(os.path.join(root, "LICENSE"), "a", encoding="utf-8",
+              newline="\n") as fh:
+        fh.write("\nAdditional restriction: none.\n")
+    assert econ.license_check(root, econ.license_facts(root),
+                              econ.license_lock(root))
+    out = run("--root", root, "--relock", "--why",
+              "the project moved to a stricter license on purpose")
+    assert out.returncode == 0
+    assert "changed: LICENSE" in out.stdout
+    assert econ.license_check(root, econ.license_facts(root),
+                              econ.license_lock(root)) == []
+
+
+# --- metrics that must not be rounded up -----------------------------------
+
+
+def test_eight_metrics_and_none_of_them_silently_zero_for_missing_data():
+    report = econ.acceptance(ROOT)
+    assert len(report["metrics"]) == 8
+    by_id = {m["id"]: m for m in report["metrics"]}
+    for mid in ("issue-handling-efficiency", "commercial-support-of-core"):
+        assert by_id[mid]["state"] == "UNKNOWN"
+        assert by_id[mid]["value"] is None
+    assert by_id["funding-transparency"]["state"] == "NONE"
+
+
+def test_the_contributor_ledger_says_one_person_and_no_outsider():
+    report = econ.acceptance(ROOT)
+    by_id = {m["id"]: m for m in report["metrics"]}
+    assert by_id["unofficial-contributor-share"]["value"] == 0
+    assert by_id["independent-maintainers"]["value"] == 1
+    assert by_id["maintenance-concentration"]["value"] >= 90
+
+
+def test_an_external_contributor_in_the_ledger_changes_the_share(tmp_path):
+    root = minimal_tree(tmp_path)
+    report = econ.acceptance(root)
+    by_id = {m["id"]: m for m in report["metrics"]}
+    # one official and one external person in that ledger: half the people are
+    # outside, which is the number the order asks for, not a count of commits.
+    assert by_id["unofficial-contributor-share"]["value"] == 50
+
+
+# --- the two that cannot be argued upward ----------------------------------
+
+
+def test_one_entity_and_no_outside_participation_are_not_met():
+    st = states(econ.acceptance(ROOT))
+    assert st["SINGLE_ENTITY_CONTINUITY"] == "NOT_MET"
+    assert st["INDEPENDENT_PARTICIPATION"] == "NOT_MET"
+
+
+def test_the_report_carries_all_eleven_criteria():
+    report = econ.acceptance(ROOT)
+    assert len(report["criteria"]) == 11
+    ids = {c["id"] for c in report["criteria"]}
+    assert {"NO_PAYWALL_VERIFICATION", "LICENSE_LOCKED",
+            "EXIT_AND_SUCCESSION"} <= ids
+
+
+# --- the gate itself --------------------------------------------------------
+
+
+def test_the_gate_builds_and_then_checks_clean(tmp_path):
+    root = minimal_tree(tmp_path)
+    assert run("--root", root).returncode == 0
+    out = run("--root", root, "--check")
+    assert out.returncode == 0, out.stdout
+    assert "ECON" in out.stdout
+
+
+def test_a_changed_criterion_makes_the_tree_stale(tmp_path):
+    root = minimal_tree(tmp_path)
+    assert run("--root", root).returncode == 0
+    os.remove(os.path.join(root, "TRADEMARK.md"))
+    out = run("--root", root, "--check")
+    assert out.returncode == 2
+    assert "STALE" in out.stdout
+
+
+def test_require_ok_refuses_while_a_criterion_is_open(tmp_path):
+    root = minimal_tree(tmp_path)
+    out = run("--root", root, "--require-ok")
+    assert out.returncode == 2
+    assert "ECON OPEN" in out.stdout
+
+
+def test_the_shipped_page_says_what_it_cannot_claim():
+    text = open(os.path.join(ROOT, "docs", "ECOSYSTEM.md"), encoding="utf-8").read()
+    assert "What this page cannot claim" in text
+    assert "0 external" in text or "0 patches" in text
+    assert "UNKNOWN" in text
+
+
+def test_the_module_reads_no_git_and_no_network():
+    src = open(os.path.join(ROOT, "uibc_core", "econ.py"), encoding="utf-8").read()
+    imports = [ln.strip() for ln in src.splitlines()
+               if ln.strip().startswith(("import ", "from "))]
+    for line in imports:
+        for bad in ("subprocess", "urllib", "socket", "requests", "http", "ssl"):
+            assert bad not in line, line
+
+
+@pytest.mark.parametrize("key", ["met", "partial", "not_met", "criteria"])
+def test_the_counts_add_up(key):
+    report = econ.acceptance(ROOT)
+    c = report["counts"]
+    assert c["met"] + c["partial"] + c["not_met"] == c["criteria"]
+    assert key in c
+    assert econ.summary(report).startswith("ECON ")

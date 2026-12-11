@@ -123,6 +123,17 @@ include SECURITY.md VERSIONING.md AGENTS.md
 # passes above, this time a bilingual page given as a declared language pair.
 include ARCHITECTURE.md CONTRIBUTING.md
 
+# Sixteenth pass, 2026-12-11. The economics gate reads LICENSE-TEXT to learn what
+# the normative text is licensed under, and names INTEROP-REGISTRY.md as one of the
+# six public-core items. Neither was in the archive, so the shipped tests asked
+# "is the public core open" and got "no" -- the gate was right and the archive was
+# wrong. Same failure class as every pass above: the test travels, the file it opens
+# does not.
+include LICENSE-TEXT INTEROP-REGISTRY.md
+# The ownership line of the economics gate reads .github/CODEOWNERS. Shipping the
+# gate without it made the archive's own assets look ownerless.
+include .github/CODEOWNERS
+
 # Built output and byte-code never belong in a source distribution.
 prune tools/out
 prune build

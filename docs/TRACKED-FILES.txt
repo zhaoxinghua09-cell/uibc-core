@@ -1114,6 +1114,8 @@ docs/ARCHIVE-GAP.md
 docs/AUDIT-ASSURANCE-LADDER.md
 docs/AUDIT-KIT.md
 docs/AUTHORITY-QUORUM.md
+docs/AUTONOMY.md
+docs/AUTONOMY.zh-CN.md
 docs/AXIS-BOARD.md
 docs/BACKUP-RESTORE.md
 docs/BASIS-REGISTRY-RECONCILE.md
@@ -2034,6 +2036,10 @@ governance/adapters.json
 governance/adoption.json
 governance/attack-sim.json
 governance/authors.json
+governance/autonomy-report.json
+governance/autonomy/approvals.json
+governance/autonomy/grants.json
+governance/autonomy/ledger.json
 governance/board-manifest.json
 governance/build-evidence.json
 governance/claims-report.json
@@ -2205,6 +2211,7 @@ tests/test_authority_age_boundary.py
 tests/test_authority_at_dispatch.py
 tests/test_authority_at_dispatch_corpus.py
 tests/test_authority_quorum.py
+tests/test_autonomy.py
 tests/test_axis_provenance.py
 tests/test_axis_registry.py
 tests/test_axis_rule.py
@@ -2688,6 +2695,7 @@ tools/audit_single_case_repeat.py
 tools/audit_skipped_list_reconcile.py
 tools/audit_source_check_title_reconcile.py
 tools/audit_verdict_reconcile.py
+tools/autonomy_gate.py
 tools/axis_registry.py
 tools/axis_rule.py
 tools/axis_thin_audit.py
@@ -3061,6 +3069,7 @@ uibc_core/answer_schema.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
 uibc_core/authority_quorum.py
+uibc_core/autonomy.py
 uibc_core/basis.py
 uibc_core/basis_registry_reconcile.py
 uibc_core/bid_address.py

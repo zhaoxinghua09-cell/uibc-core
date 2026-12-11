@@ -146,6 +146,16 @@ def main(argv=None) -> int:
     elif args.verbose:
         print("OK   tamper corpus: current")
 
+    rc, tail = delegate([sys.executable, "tools/autonomy_gate.py", "--check"])
+    if rc != 0:
+        problems.append(("autonomy report",
+                         f"the autonomy report no longer matches the tree ({tail})",
+                         ["python tools/autonomy_gate.py",
+                          "git add governance/autonomy-report.json docs/AUTONOMY.md",
+                          "git commit -m 'docs: rebuild autonomy report'"]))
+    elif args.verbose:
+        print("OK   autonomy report: current")
+
     if not args.skip_slow:
         rc, tail = delegate([sys.executable, "tools/outsider_rerun.py", "--check"])
         if rc != 0:

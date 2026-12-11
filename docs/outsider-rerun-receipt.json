@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T11:50:14Z",
- "tree_sha256": "6a33cb5dcb037f619cd98b67660dec1e538d786b31e22857717fd542c589aac7",
+ "generated_at": "2026-12-11T12:08:22Z",
+ "tree_sha256": "23e5900e03a57112fcfc6d2a7a794a57b90db118152ccf99891601f7889824f7",
  "files_hashed": 3227,
- "content_sha256": "cdd4308f416a7fd247450407f04b8dde72b4082eb6ca38aa2a9fe50042272e3e",
+ "content_sha256": "5862a9774678d20a21a57b2838ef549d1d97faea9eadfc890e60c1a59a2d2cf2",
  "content_files": 3227,
- "content_lf_sha256": "f9c6d4436d440aeffe87a3a72d6883130f6b5de011646ce4e5f5965e221d565d",
+ "content_lf_sha256": "2f1cc9f42f028e7de8282029d84e94cf49c09fd0abcccc5371b0d1022c1b293e",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "4af32fa055afc0f73dbbd2b640afdcf45c4ca69d7c28a7b9ebee3b2d8b7df060",
+  "sha256": "31e551585e115a5c1561a67dd0507cea7a94ac3d967dbec024ab373a1ee0c606",
   "entries": 3227
  },
  "files_manifest_lf": {
@@ -77,7 +77,7 @@
   "INTEROP-REGISTRY.md": "2507614087b9200a8886ca414bdc32089e66ac0a9958a113cf66d43bc6bc0073",
   "LICENSE": "31d805cc507abd0f22819fc7ba1b941d8b44f2980e4a98878daa527722bedd9d",
   "LICENSE-TEXT": "b0f3215b895be8c16bd73f67cedb908ebec386bfc98b22814aa72631fab9dcb1",
-  "MANIFEST.in": "1b3677298d1106cebf834d11e0e268dcb3701aa8344580f5f7d4d21f53d736ca",
+  "MANIFEST.in": "53292c8509783caea96600b49a61d4b02371704dd1806d3a78cff6c9a3e923eb",
   "NOTICE": "6a4de671186e6c844ec30c3070b8152f1a37d19eff84a17b8166c1c83e952fbd",
   "NOTICE.md": "cecd414e9bad0237fd6d7acfc2b374b7da2d9615f06ba1aa030b43337091ee59",
   "PULL_REQUEST_TEMPLATE.md": "2afbb4c9e12ad965918f76c666ee97c3658d658898cef7bfc4ef5efe8437d257",
@@ -2377,7 +2377,7 @@
   "tests/test_doc_facts_cite.py": "b1c393e2efc52375a0b8d297e5dc7f60655d29030234b277afb06bb9ee378c19",
   "tests/test_doc_version_gate.py": "2148eb51ea933ac58bfc7c788ff40b958b08283f7b05fe6abb1a115807c97b71",
   "tests/test_drill_runner.py": "30223f41241a34a7d7bb6a360cc6b1a774932261c21cceba3817142afb884ee8",
-  "tests/test_econ.py": "f32c47be17f023c6ae4925f377c6caa614ff3e7028b528d338f007b357f98f5b",
+  "tests/test_econ.py": "610be32f63acc00493d6f0a6d5fad4a6659caccfb4a1cf146b976027eebeb5aa",
   "tests/test_ecosystem_selfcheck.py": "13fea4c6857fca61ea82cf6308e5240cfe3ef6867154128c271baa2c5398883c",
   "tests/test_ed25519_strict_verify.py": "3bea1ed516e7b0d2f05c910099e4409af6f4f79a9a16b4dfb2041f4ca2f16014",
   "tests/test_embedded_verifier.py": "a50e7659e40021caf1aafe376ff0f25e11bb51ed3b5d5821389cef52b551e874",
@@ -3384,7 +3384,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3399,7 +3399,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3427,9 +3427,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 7.1,
+   "seconds": 6.7,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.26s"
+   "tail": "45 passed in 5.96s"
   }
  ],
  "ok": true

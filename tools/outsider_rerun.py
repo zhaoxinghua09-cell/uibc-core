@@ -544,6 +544,46 @@ def manifest_from_blobs(blobs):
     return {p: hashlib.sha256(b).hexdigest() for p, b in blobs.items() if p not in GENERATED}
 
 
+def folded_manifest(manifest_like, source):
+    """Per-file sha256 with CRLF folded to LF, over exactly the same file set.
+
+    Why this exists next to the strict manifest: on 2026-12-11 the delivery test
+    failed on Linux and passed on Windows for the same commit, because the strict
+    per-file list can only say "these bytes differ" and the *tree-level* folded
+    digest can only say "the whole tree is the other channel's bytes". When one
+    file is folded, neither number can name it as a line-ending difference: the
+    strict hash disagrees by construction and the tree hash is over a different
+    input. Comparing the two channels file by file, both folded, answers the only
+    question that matters here -- did a human edit this file, or did the delivery
+    change its line endings.
+    """
+    out = {}
+    for rel in sorted(manifest_like):
+        if rel in GENERATED:
+            continue
+        raw = source(rel)
+        if raw is None:
+            out[rel] = "unreadable"
+        else:
+            out[rel] = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+    return out
+
+
+def disk_reader(root):
+    def read(rel):
+        p = os.path.join(root, rel.replace("/", os.sep))
+        try:
+            with open(p, "rb") as f:
+                return f.read()
+        except OSError:
+            return None
+    return read
+
+
+def blob_reader(blobs):
+    return lambda rel: blobs.get(rel)
+
+
 def serialise_manifest(manifest):
     """One line per file, `sha256  path`, sorted. A moved file is one changed line."""
     return "".join(f"{manifest[k]}  {k}\n" for k in sorted(manifest))
@@ -818,14 +858,39 @@ def check(verify_timestamp=True):
             if blobs is not None:
                 now = manifest_from_blobs(blobs)
         now = now or file_manifest(HERE)
+        # Name the files whose bytes moved, and separate the ones that moved only
+        # in their line endings. Without this split, a tree that is the same commit
+        # delivered through the other channel reports one "edited" file per CRLF
+        # blob - a true list answering the wrong question, and on 2026-12-11 it
+        # turned a Windows-green test red on Linux for the same commit.
+        other = None
+        if view_name == "commit":
+            other = disk_reader(HERE)
+            src = blob_reader(commit_blobs(HERE) or {})
+        else:
+            blobs = commit_blobs(HERE)
+            other = blob_reader(blobs or {})
+            src = disk_reader(HERE)
+        mine_lf = folded_manifest(set(manifest) | set(now), src)
+        other_lf = folded_manifest(set(manifest) | set(now), other)
+        lf_only = []
         for rel in sorted(set(manifest) | set(now)):
-            if manifest.get(rel) != now.get(rel):
+            if manifest.get(rel) == now.get(rel):
+                continue
+            if mine_lf.get(rel) == other_lf.get(rel) and mine_lf.get(rel) != "unreadable":
+                lf_only.append(rel)
+            else:
                 drift.append(rel)
-        for rel in drift[:8]:
-            print(f"DRIFT {rel}: receipt {str(manifest.get(rel))[:12]} now "
-                  f"{str(now.get(rel))[:12]}")
-        if len(drift) > 8:
-            print(f"DRIFT ... and {len(drift) - 8} more")
+        if drift:
+            for rel in drift[:8]:
+                print(f"DRIFT {rel}: receipt {str(manifest.get(rel))[:12]} now "
+                      f"{str(now.get(rel))[:12]}")
+            if len(drift) > 8:
+                print(f"DRIFT ... and {len(drift) - 8} more")
+        elif lf_only:
+            delivery_only = True
+            print(f"DELIVERY: {len(lf_only)} file(s) differ only in line endings "
+                  f"({', '.join(lf_only[:3])}{'...' if len(lf_only) > 3 else ''})")
     for f in fails:
         print("FAIL", f)
     if names_only:

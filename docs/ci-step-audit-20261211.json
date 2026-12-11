@@ -1,0 +1,842 @@
+{
+  "budget_seconds": 40,
+  "counts": {
+    "green": 65,
+    "not_attempted": 15,
+    "red_local": 3,
+    "red_real": 2,
+    "timeout": 3
+  },
+  "env": {
+    "GITHUB_STEP_SUMMARY": "a file this tool owns",
+    "GITHUB_TOKEN": "removed from the copy",
+    "PATH_head": [
+      "/tmp/venv64/bin",
+      "/runtime/official-cli/bin"
+    ],
+    "cwd": "a --shared clone of the repository"
+  },
+  "rows": [
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "chase-nightly",
+      "runner": "ubuntu-latest",
+      "step": "Install what the generators import",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "red_real",
+      "exit": 2,
+      "first_line": "python3 tools/chase_report.py",
+      "job": "chase-nightly",
+      "runner": "ubuntu-latest",
+      "step": "The whole pipeline again, and name what moved",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "crosswalk-gate",
+      "runner": "ubuntu-latest",
+      "step": "Install test deps",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "crosswalk-gate",
+      "runner": "ubuntu-latest",
+      "step": "Install the package",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/recheck.py",
+      "job": "crosswalk-gate",
+      "runner": "ubuntu-latest",
+      "step": "Every crosswalk reproduces its committed result",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/build_evidence_index.py --check",
+      "job": "crosswalk-gate",
+      "runner": "ubuntu-latest",
+      "step": "The evidence index matches its sources",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Requirement already satisfied: pip in /tmp/venv64/lib/python3.12/site-packages (26.3.1)",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Install",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "timeout",
+      "exit": null,
+      "first_line": "python3 tools/reseal_plan_gate.py",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Documentation claims",
+      "why": "did not finish in 40s",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "3:version = \"0.0.0\"",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Negative control (a wrong version must fail)",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "bumped 119 modules to 120 modules",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Negative control (a wrong published number must fail)",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "broke one citation year to 2019",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Negative control (a wrong citation year must fail)",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "row 8 now names a string that is not in rebuild.py",
+      "job": "docs-claims",
+      "runner": "ubuntu-latest",
+      "step": "Negative control (a control page that lies must fail)",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "fuzz-smoke",
+      "runner": "ubuntu-latest",
+      "step": "Install the package and the fuzzer",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "INFO: Instrumenting uibc_core",
+      "job": "fuzz-smoke",
+      "runner": "ubuntu-latest",
+      "step": "Fuzz the canonicaliser for 30 seconds",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "RESEAL PLAN: 0 changed path(s), 0 not generated",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "The reseal loop would commit nothing here",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "RESEAL PLAN: 1 changed path(s), 1 not generated",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "And that check can fail",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "Install what the generators import",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/rebuild.py --check",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "No generated document is stale",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "index      STALE      fresh:   # \u8bc1\u636e\u7d22\u5f15\uff08\u7531 `tools/build_evidence_index.py` \u751f\u6210\uff09",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "And that check can fail #2",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/outsider_rerun.py --seal-check",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "The receipt is sealed at the commit that carries it",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "FAIL the receipt names 6816a4681f09; HEAD is 3db23caf217c (a merge of 0b6ee77ee16f); the tips here are 3db23caf217c and ",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "And that check can fail #3",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/chase_report.py --fast",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "Nine writers converge in one pass",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/chase_report.py --fast",
+      "job": "generated-in-sync",
+      "runner": "ubuntu-latest",
+      "step": "And that check can fail #4",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Collecting ruff==0.17.6",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Install ruff",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "All checks passed!",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Lint",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "gate: 18 rows, 0 violations -> PASS",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Score gate",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "registry: 29 on record, 11 unresolved, 18 measured in the snapshot -> PASS",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Registry coverage",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "provenance: 18 rows -> PASS",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Provenance",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "rule: v1 frozen 2026-12-02 -> SAME",
+      "job": "lint",
+      "runner": "ubuntu-latest",
+      "step": "Rule freeze",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "red_real",
+      "exit": 2,
+      "first_line": "python3 tools/pin_recompute.py --all",
+      "job": "pin-recompute",
+      "runner": "ubuntu-latest",
+      "step": "Does every pin rebuild from the commit that publishes it?",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Collecting pytest",
+      "job": "register-self-check",
+      "runner": "ubuntu-latest",
+      "step": "The checker's own tests",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/check_register_row.py --register REPRODUCTION-REGISTER.md",
+      "job": "register-self-check",
+      "runner": "ubuntu-latest",
+      "step": "Every row in the shipped register is well formed",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/assert_reseal.py",
+      "job": "reseal-gate",
+      "runner": "ubuntu-latest",
+      "step": "A tree change must arrive with a re-sealed receipt",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Collecting build",
+      "job": "sdist-self-check",
+      "runner": "ubuntu-latest",
+      "step": "Build an sdist",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "red_local",
+      "exit": 2,
+      "first_line": "tar (child): dist/uibc_core-*.tar.gz: Cannot open: No such file or directory",
+      "job": "sdist-self-check",
+      "runner": "ubuntu-latest",
+      "step": "Run the suite from the unpacked archive",
+      "why": "a file only CI lays out",
+      "wrote": 0
+    },
+    {
+      "bucket": "red_local",
+      "exit": 1,
+      "first_line": "bash: line 1: cd: /tmp/sd/uibc_core-*: No such file or directory",
+      "job": "sdist-self-check",
+      "runner": "ubuntu-latest",
+      "step": "Assert the archive carried the whole suite",
+      "why": "a file only CI lays out",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Install test deps",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "v22.23.4",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Node the runner already ships is enough",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python tools/outsider_rerun.py --check",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Read the receipt this pull request ships, instead of writing one",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "exported 58 cases, skipped 6",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Export the conformance suite",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "not-json           JS=FAIL S11                 PY=FAIL S11                 ok",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Hostile input is a verdict, not a traceback",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "agree 58 of 58",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Two implementations, one set of failing checks",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "OK   files: python 3986 / node 3986",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The tree digest has a second implementation too",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "self-test: 4/4",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "A competitor's \"reject\" must come from the numbers",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "collecting from conformance/cases ...",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Every check has an artefact that makes it fail",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "single mutations: 14, each caught alone: 14",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "Two defects at once must not explain each other away",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "#   attack                                                   verdict       trust        FAIL / INCONCLUSIVE",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "A forgery that agrees with itself",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "bundle   /tmp/anchor-demo/package",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "An anchor must arrive from outside the bundle",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "built /tmp/uibc.pyz (405712 bytes)",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "One file, no install",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": ".....                                                                    [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The anchor in the tree still verifies",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "..                                                                       [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The dashboard and the runner agree on seven checks",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "...                                                                      [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The 0.4.0 pin is still plain sha256sum",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "...                                                                      [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The anchor channel is named in exactly one place",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "....                                                                     [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The witness constants still match what we cite",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "......                                                                   [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The line of anchors, judged by both implementations",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "........                                                                 [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "A stale anchor has to be distinguishable from a current one",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "....                                                                     [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The publisher check, done twice",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "..........                                                               [100%]",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "An anchor can carry a moment, and must not lie about it",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "second implementation agrees on 58/58 packages: every accepted package is accepted, every refused package names an expec",
+      "job": "second-implementation",
+      "runner": "ubuntu-latest",
+      "step": "The second implementation must not drift",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "test",
+      "runner": "ubuntu-latest",
+      "step": "Install test deps",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "test",
+      "runner": "ubuntu-latest",
+      "step": "Install the package (exercises the build backend + console entry point)",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python tools/outsider_rerun.py --check",
+      "job": "test",
+      "runner": "ubuntu-latest",
+      "step": "Read the receipt this pull request ships, instead of writing one",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "timeout",
+      "exit": null,
+      "first_line": "python tools/rebuild.py --stable",
+      "job": "test",
+      "runner": "ubuntu-latest",
+      "step": "The CI test leg, as the Makefile defines it",
+      "why": "did not finish in 40s",
+      "wrote": 0
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "Install test deps",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "Install Go, because one test really runs it",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "The platform-dependent branches, named",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "Read the receipt this pull request ships, instead of writing one",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "Run the suite",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "test-macos",
+      "step": "The lock, on this platform",
+      "why": "this machine is linux; the job is pinned to macos-latest"
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "test-with-extras",
+      "runner": "ubuntu-latest",
+      "step": "Install the suite with every optional dependency present",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python tools/outsider_rerun.py --check",
+      "job": "test-with-extras",
+      "runner": "ubuntu-latest",
+      "step": "Read the receipt this pull request ships, instead of writing one",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "timeout",
+      "exit": null,
+      "first_line": "..........................................",
+      "job": "test-with-extras",
+      "runner": "ubuntu-latest",
+      "step": "Run the whole suite and refuse a dependency-shaped skip",
+      "why": "did not finish in 40s",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "trust-chain",
+      "runner": "ubuntu-latest",
+      "step": "Install test deps",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Processing ./.",
+      "job": "trust-chain",
+      "runner": "ubuntu-latest",
+      "step": "Install the package",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "python3 tools/trust_check.py --all",
+      "job": "trust-chain",
+      "runner": "ubuntu-latest",
+      "step": "The whole chain, in order",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "",
+      "job": "verdict",
+      "runner": "ubuntu-latest",
+      "step": "Record this run's needs",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "Traceback (most recent call last):",
+      "job": "verdict",
+      "runner": "ubuntu-latest",
+      "step": "Sort this run's jobs",
+      "why": "",
+      "wrote": 0
+    },
+    {
+      "bucket": "red_local",
+      "exit": 1,
+      "first_line": "cat: verdicts.txt: No such file or directory",
+      "job": "verdict",
+      "runner": "ubuntu-latest",
+      "step": "Say what the verdict means",
+      "why": "a file only CI lays out",
+      "wrote": 0
+    },
+    {
+      "bucket": "green",
+      "exit": 0,
+      "first_line": "push_readiness: blocked no_credential",
+      "job": "verdict",
+      "runner": "ubuntu-latest",
+      "step": "Ask whether this machine could push",
+      "why": "",
+      "wrote": 1
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-clone-bytes",
+      "step": "Install test deps",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-clone-bytes",
+      "step": "Re-checkout the tree the way Git-for-Windows does by default",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-clone-bytes",
+      "step": "Measure where this checkout differs from the stored blobs",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-clone-bytes",
+      "step": "No file may disagree with the blob its hash was recorded over",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-probes",
+      "step": "Install test deps",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-probes",
+      "step": "Install the package",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-probes",
+      "step": "Every crosswalk reproduces its committed result under cmd.exe",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-probes",
+      "step": "The probe command is wired to more than one family",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    },
+    {
+      "bucket": "not_attempted",
+      "job": "windows-probes",
+      "step": "Why the probes failed (diagnosis only)",
+      "why": "this machine is linux; the job is pinned to windows-latest"
+    }
+  ],
+  "schema": "uibc-ci-step-audit/1"
+}

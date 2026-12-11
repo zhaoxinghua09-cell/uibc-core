@@ -251,3 +251,31 @@ Three things it found the day it was written, none of which a YAML lint could ha
 
 What it still does not do: answer whether a runner will behave the same way. That needs a run,
 and this repository has not had one since round 78.
+
+## Trying every block, and the two buckets
+
+`tools/ci_step_audit.py` walks all 88 `run:` blocks, runs each in a `--shared` clone, and sorts
+the outcome into `green`, `red_local` (this machine lacks something: a command, a module, a
+route, a file only CI lays out), `red_real` (non-zero with no such excuse) and `timeout`
+(neither green nor red). Jobs pinned to `windows-latest` or `macos-latest` are recorded as
+`not_attempted`, with the reason, because this machine is linux.
+
+Reading on 2026-12-11 (`docs/ci-step-audit-20261211.json`): **65 green, 15 not attempted, 3
+red_local, 2 red_real, 3 timeout**. Two of the three timeouts are the suite and `rebuild
+--stable`, which are simply longer than the 40 s budget; the third is `docs-claims`.
+
+The two `red_real` rows are both real, and both are things this repository already knew:
+
+- `pin-recompute` prints `1 of 10 pinned archive(s) rebuild from the commit that publishes
+  them` - the open pin debt, now also a CI failure that a push would surface;
+- `chase-nightly` fails one step past that debt, because `pytest` is on PATH here and is not
+  in the interpreter the chase harness reaches for. Take the venv off PATH and it fails one
+  level earlier on `No module named pytest`. The audit records its own environment in the
+  JSON (`env.PATH_head`) precisely because the same block gives two different readings
+  depending on what is in the path - and a reading you cannot re-take is not a reading.
+
+**The self-catch matters more than the counts.** The first classifier treated `make: ***
+[target] Error 1` as an excuse, because GNU make prints it for every failing recipe. It read
+"1 of 10 pinned archives rebuild" - a real defect - as an environment gap. A pattern that
+fires on every failure is not a classifier, it is a rubber stamp, and it would have turned
+this audit into a machine for producing green. It is now gone, and a test pins the case.

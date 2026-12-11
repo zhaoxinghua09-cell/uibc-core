@@ -87,7 +87,9 @@ def blocks(path=CI):
             else:
                 out[job][label] = body
             continue
-    return out
+    # `on:` triggers are two-space keys as well, and a trigger has no steps: a name in this
+    # map with nothing under it would be a job the audit tries to run and cannot.
+    return {job: steps for job, steps in out.items() if steps}
 
 
 DECLARED = ("push-readiness.json",)   # the only files a step body in this workflow writes

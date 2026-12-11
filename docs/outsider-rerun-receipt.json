@@ -1,21 +1,21 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T00:04:38Z",
+ "generated_at": "2026-12-11T00:05:01Z",
  "generated_at_source": "last-commit-touching-hashed-paths",
- "tree_sha256": "ffa7a4405f5ebac9652d294eec098ace64be69ae5acaa717a209d5f7cd8ea34e",
+ "tree_sha256": "7554dfe2010af55fb773a45167f54eff2c8a3f9f7dc98ac0611e3d149c3e0246",
  "files_hashed": 3982,
- "content_sha256": "26a4cc82a5763e50f752ead4af65647756d0d0024f24ddb396201fa7c551b926",
+ "content_sha256": "cbaa688531645c68edc3d2fbb6fc62c4288b1da9445192e5e3449652e6b411fb",
  "content_files": 3982,
- "content_lf_sha256": "864dca068f262f564ab719e4017badc1e369629a0a177b1c3d61c5fc2dbc8416",
+ "content_lf_sha256": "9c460774afd3f0d37c294dae8ecd8c550c8ec91394b229130e9d8d4354fbea7f",
  "delivery": "commit",
  "commit": {
-  "sha": "ea84e1005c3a5edf0d74c167ac64d7269823ed9e",
-  "tree": "9654386dded0481b1745d0f070862a15acd4b746"
+  "sha": "8a13bd96df9dea66bcd02b2544ebcead5721fa17",
+  "tree": "5756acf0c4a7da3224c3c2b68cb372a7aec5eb06"
  },
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "168eca066656d21cc80ffa8b00bde771707a3549f3209d731c5e9e6167872c03",
+  "sha256": "b2e8c9f60c0f58d6ae4fe5651d3c3ebd464c3888a3dafbf3c89c4d9a9ff01b69",
   "entries": 3982
  },
  "digest_excludes": [

@@ -1,0 +1,722 @@
+{
+  "schema": "uibc-portability-report/1",
+  "as_of": "2026-12-09",
+  "bundle_digest": "291ae9c1eb2bc4c3dcce41ffd5dd386ade124bd7c6723a8b9dfe7e178821bb1c",
+  "kinds": {
+    "IDENTITY": {
+      "label": "identities and identifier records",
+      "count": 1,
+      "absent": [],
+      "format": "json"
+    },
+    "AUTHORIZATION": {
+      "label": "authorizations and revocations",
+      "count": 67,
+      "absent": [],
+      "format": "json+markdown"
+    },
+    "TEST_VECTOR": {
+      "label": "test vectors",
+      "count": 5,
+      "absent": [],
+      "format": "json"
+    },
+    "VERIFICATION_REPORT": {
+      "label": "verification reports",
+      "count": 1,
+      "absent": [],
+      "format": "json"
+    },
+    "EVIDENCE": {
+      "label": "evidence references and integrity information",
+      "count": 2,
+      "absent": [],
+      "format": "json+markdown"
+    },
+    "VERSION_RULE": {
+      "label": "versions and rule records",
+      "count": 2,
+      "absent": [],
+      "format": "json"
+    },
+    "INTEROP": {
+      "label": "interoperability test results",
+      "count": 1,
+      "absent": [],
+      "format": "json"
+    },
+    "AUDIT_EVENT": {
+      "label": "audit events",
+      "count": 1,
+      "absent": [],
+      "format": "json"
+    }
+  },
+  "rehearsal": {
+    "bundle": "<temp>/bundle.json",
+    "bytes": 303243,
+    "files": 80,
+    "embedded": 80,
+    "not_embedded": 0,
+    "errors": [],
+    "reparsed_without_the_repository": true,
+    "operator": "same operator (UIBC); this is a dry run, not an outside read"
+  },
+  "verify_problems": [],
+  "substitution": {
+    "UIBC-Core": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "MET",
+          "evidence": [
+            "docs/API-SCOPE.md"
+          ],
+          "reason": ""
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "schemas"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "MET",
+          "evidence": [
+            "docs/api-scope.md"
+          ],
+          "reason": ""
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "conformance"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "alternative_implementation"
+      ]
+    },
+    "AITB": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "MET",
+          "evidence": [
+            "docs/AITB-OPEN.md"
+          ],
+          "reason": ""
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "benchmark"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "MET",
+          "evidence": [
+            "docs/AITB-OPEN.md"
+          ],
+          "reason": ""
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "benchmark"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "alternative_implementation"
+      ]
+    },
+    "Evidence-Engine": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "MET",
+          "evidence": [
+            "docs/EVIDENCE-INDEX.md"
+          ],
+          "reason": ""
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "governance/transparency-log.json"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "MET",
+          "evidence": [
+            "docs/TRANSPARENCY-LOG.md"
+          ],
+          "reason": ""
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "tests"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "alternative_implementation"
+      ]
+    },
+    "ORB": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "ABSENT",
+          "evidence": [],
+          "reason": "no implementation of this component exists in the repository, so it has nothing to specify"
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "io_spec",
+        "data_format",
+        "api",
+        "compatibility",
+        "alternative_implementation",
+        "conformance_tests",
+        "migration_method"
+      ]
+    },
+    "Verifier-Network": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "MET",
+          "evidence": [
+            "docs/VERIFIER-NETWORK.md"
+          ],
+          "reason": ""
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "governance/verifier-network.json"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "MET",
+          "evidence": [
+            "docs/VERIFIER-NETWORK.md"
+          ],
+          "reason": ""
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "tests"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "alternative_implementation"
+      ]
+    },
+    "Registry-Server": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "PARTIAL",
+          "evidence": [
+            "registry_server/server.py"
+          ],
+          "reason": "source only: the interface would have to be read out of the code"
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "registry"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "PARTIAL",
+          "evidence": [
+            "registry_server/server.py"
+          ],
+          "reason": "source only: the interface would have to be read out of the code"
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "conformance"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "io_spec",
+        "api",
+        "alternative_implementation"
+      ]
+    },
+    "LGD-Eval": {
+      "requirements": {
+        "io_spec": {
+          "requirement": "input and output specification",
+          "state": "MET",
+          "evidence": [
+            "lgd-core"
+          ],
+          "reason": ""
+        },
+        "data_format": {
+          "requirement": "data format",
+          "state": "MET",
+          "evidence": [
+            "lgd-core"
+          ],
+          "reason": ""
+        },
+        "api": {
+          "requirement": "API surface",
+          "state": "MET",
+          "evidence": [
+            "lgd-core"
+          ],
+          "reason": ""
+        },
+        "compatibility": {
+          "requirement": "compatibility requirements",
+          "state": "MET",
+          "evidence": [
+            "docs/COMPATIBILITY.md"
+          ],
+          "reason": ""
+        },
+        "alternative_implementation": {
+          "requirement": "a second implementation by someone else",
+          "state": "NOT_MET",
+          "evidence": [],
+          "reason": "every recorded reproduction is ours; a second machine of ours is not a second implementation"
+        },
+        "conformance_tests": {
+          "requirement": "conformance tests a stranger can run",
+          "state": "MET",
+          "evidence": [
+            "conformance"
+          ],
+          "reason": ""
+        },
+        "migration_method": {
+          "requirement": "how to move data in and out",
+          "state": "MET",
+          "evidence": [
+            "docs/MIGRATION-RESULTS.md"
+          ],
+          "reason": ""
+        }
+      },
+      "state": "NOT_MET",
+      "blocked_by": [
+        "alternative_implementation"
+      ]
+    }
+  },
+  "independent_implementations": {
+    "count": 0,
+    "organisations": [],
+    "source": "governance/reproductions.json"
+  },
+  "exit_scenarios": {
+    "PROVIDER_CHANGE": {
+      "label": "an enterprise changes UIBC service provider",
+      "steps": [
+        "export the bundle from the outgoing provider",
+        "verify_bundle on the receiving side",
+        "re-sign new receipts; keep old ones"
+      ],
+      "artifacts": {
+        "present": [
+          "governance/export-bundle.json",
+          "docs/COMPATIBILITY.md"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    },
+    "SELF_HOST": {
+      "label": "a user moves to their own deployment",
+      "steps": [
+        "export",
+        "restore into a local instance",
+        "run the conformance suite locally"
+      ],
+      "artifacts": {
+        "present": [
+          "docs/DEPLOY.md",
+          "conformance"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    },
+    "OFFICIAL_VERIFIER_EOL": {
+      "label": "the official verifier stops being maintained",
+      "steps": [
+        "point at a second verifier",
+        "re-run the vectors and compare"
+      ],
+      "artifacts": {
+        "present": [
+          "vectors",
+          "independent_verifier"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    },
+    "THIRD_PARTY_TAKEOVER": {
+      "label": "a third party takes over maintenance",
+      "steps": [
+        "fork",
+        "run the suite",
+        "publish the same vectors"
+      ],
+      "artifacts": {
+        "present": [
+          "conformance",
+          "docs/CONTRIBUTING.md"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    },
+    "REPORT_MIGRATION": {
+      "label": "historical reports move to a new system",
+      "steps": [
+        "carry first_verified with every entry",
+        "record the new run under revalidations"
+      ],
+      "artifacts": {
+        "present": [
+          "governance/export-bundle.json"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    },
+    "COMPONENT_RETIRED": {
+      "label": "a component is permanently retired",
+      "steps": [
+        "publish a tombstone with the last bundle",
+        "name the replacement and its migration test"
+      ],
+      "artifacts": {
+        "present": [
+          "docs/DEPRECATION.md",
+          "governance/components.json"
+        ],
+        "absent": []
+      },
+      "state": "DOCUMENTED",
+      "rehearsed": false,
+      "rehearsal": "not run yet"
+    }
+  },
+  "exit_security": {
+    "FULL_EXPORT": {
+      "state": "MET",
+      "evidence": [
+        "governance/export-bundle.json"
+      ],
+      "note": "generated by tools/portability_gate.py from the tree itself"
+    },
+    "PERMISSION_REVOCATION": {
+      "state": "UNKNOWN",
+      "evidence": [],
+      "note": "no live tenants, so there is no permission to revoke here. The revocation record format exists (conformance/decisions/cases) but nothing has been revoked in production because nothing is in production"
+    },
+    "KEY_HANDLING": {
+      "state": "PARTIAL",
+      "evidence": [
+        "docs/assurance/REVOCATION-DEMO.md"
+      ],
+      "note": "keys are generated and revoked in a demonstration; no customer key has ever been held by us"
+    },
+    "CREDENTIAL_INVALIDATION": {
+      "state": "UNKNOWN",
+      "evidence": [],
+      "note": "no issued credential outside the demonstration corpus"
+    },
+    "SENSITIVE_DATA_CLEANUP": {
+      "state": "PARTIAL",
+      "evidence": [
+        "governance/privacy-probes.json"
+      ],
+      "note": "probes cover what leaves an artifact, not what a host keeps"
+    },
+    "BACKUP_RETENTION": {
+      "state": "PARTIAL",
+      "evidence": [
+        "docs/BACKUP-RESTORE.md"
+      ],
+      "note": "restore is rehearsed; a retention schedule is written, not enforced"
+    },
+    "MIGRATION_INTEGRITY": {
+      "state": "MET",
+      "evidence": [
+        "governance/export-bundle.json"
+      ],
+      "note": "verify_bundle recomputes every embedded digest after the move"
+    }
+  },
+  "acceptance": {
+    "FULL_EXPORT": {
+      "question": "the user can export their data in full",
+      "state": "MET",
+      "evidence": [
+        "8 kinds, 80 files"
+      ],
+      "gap": "export endpoint is a CLI and a JSON file, not a hosted service"
+    },
+    "THIRD_PARTY_PARSE": {
+      "question": "a third party can parse the export",
+      "state": "PARTIAL",
+      "evidence": [
+        "no bundle"
+      ],
+      "gap": "the only parser that has read the bundle is ours, in the same session that wrote it; section 7 wants someone unrelated, and that has not happened"
+    },
+    "TAKEOVER": {
+      "question": "an alternative implementation can take over the core",
+      "state": "NOT_MET",
+      "evidence": [
+        "0 independent organisations"
+      ],
+      "gap": "no second implementation by a second organisation has run the conformance suite"
+    },
+    "HISTORY_VERIFIABLE": {
+      "question": "historical evidence still verifies, or is marked unverifiable",
+      "state": "MET",
+      "evidence": [
+        "80 entries carried in full, 0 by reference"
+      ],
+      "gap": "every entry keeps first_verified apart from revalidations, so a re-check cannot be relabelled as the original run; entries carried by reference cannot be re-verified offline"
+    },
+    "NO_LOCK_IN": {
+      "question": "leaving does not require anyone's permission",
+      "state": "PARTIAL",
+      "evidence": [
+        "formats are JSON and RFC 8785 canonical",
+        "no DRM, no licence key"
+      ],
+      "gap": "the data lives in a public git repository: that is portable, but the exit path assumes the customer can read git"
+    },
+    "DEPRECATION_PATH": {
+      "question": "a retired component has a replacement and a migration route",
+      "state": "PARTIAL",
+      "evidence": [
+        "6/6 scenarios documented"
+      ],
+      "gap": "no component has actually been retired, so no retirement has been rehearsed"
+    }
+  },
+  "verdict": {
+    "state": "NOT_MET",
+    "criteria": {
+      "FULL_EXPORT": "MET",
+      "THIRD_PARTY_PARSE": "PARTIAL",
+      "TAKEOVER": "NOT_MET",
+      "HISTORY_VERIFIABLE": "MET",
+      "NO_LOCK_IN": "PARTIAL",
+      "DEPRECATION_PATH": "PARTIAL"
+    },
+    "components_not_substitutable": 7,
+    "note": "No aggregate score. Section 7 lists six proofs and this reports six answers; a percentage would let the two NOT_MET ones disappear.",
+    "absent_sources": {}
+  },
+  "note": "Order 22 section 8: infrastructure that only lets people in is not open. A criterion is MET only when the thing it names has happened; two of the six depend on people outside this repository and say so."
+}

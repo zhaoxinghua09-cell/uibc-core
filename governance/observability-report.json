@@ -50,7 +50,7 @@
       "sha256": "4e36245dec88832a7d9084397ab16297389bdde30f9a09084af254e893807bf6"
     }
   ],
-  "events": 10,
+  "events": 9,
   "alerts": [
     {
       "rule": "A1_RESULT_SHIFT",
@@ -110,35 +110,35 @@
   "trends": {
     "test_pass_rate": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "interop_failure_rate": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "dead 0 -> 0"
     },
     "verification_latency": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "evidence_integrity": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "security_events": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "version_regressions": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "external_impl_divergence": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     },
     "fix_cycle": {
       "state": "MEASURED",
-      "detail": "3 points"
+      "detail": "4 points"
     }
   },
   "selftests": [

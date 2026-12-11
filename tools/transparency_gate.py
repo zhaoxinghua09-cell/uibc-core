@@ -50,6 +50,10 @@ EVIDENCE = (
     # event log and the report it produced.
     ("event-log", "governance/event-log.json"),
     ("observability-report", "governance/observability-report.json"),
+    # The exit pack, for the same reason: the page that says "you can leave" is
+    # worth exactly as much as the evidence that the data actually left intact.
+    ("export-bundle", "governance/export-bundle.json"),
+    ("portability-report", "governance/portability-report.json"),
 )
 
 

@@ -1,7 +1,7 @@
 {
   "schema": "uibc-event-log/1",
   "note": "An index over artifacts that already exist. Each event names the file and sha256 it was read from; no event exists without one.",
-  "count": 10,
+  "count": 9,
   "events": [
     {
       "event_id": "88967979cf03ca20c16dbc4765a4111c",
@@ -68,25 +68,6 @@
       "digest": "d2d6d9f718664afcb253b739fe910a7e213f92d947c5c661961132a4ad3e122c"
     },
     {
-      "event_id": "da6965439bcd319b6fb28f043d75cc2a",
-      "kind": "EVIDENCE",
-      "at": null,
-      "at_source": "absent",
-      "source": {
-        "path": "governance/transparency-report.json",
-        "sha256": "fc488b7bec5fb8e1f7c4349146088c8e2fef1639f58fe5f8cddf34434570d03c"
-      },
-      "subject": "transparency-log",
-      "payload": {
-        "entries": 8,
-        "root": "1a7033e2f05bd2851a96b9818ac3231a73a5ec821739542071acfddf8b7c2d77",
-        "append_only": false,
-        "witnesses": 0
-      },
-      "previous_event": "963b5c42ab2bcf6fa983d91e8ce38de6",
-      "digest": "e425006ee9787dc1818b54cffb6cbbdf9dca863ff03a28cd872f8c13354ef73e"
-    },
-    {
       "event_id": "dc7f7afe2fd2d490a8fc5d2fcc34fc97",
       "kind": "TEST_RESULT",
       "at": null,
@@ -100,8 +81,8 @@
         "measured_at": "2026-12-09",
         "not_measured": 4
       },
-      "previous_event": "da6965439bcd319b6fb28f043d75cc2a",
-      "digest": "6cb46875eef8f20b244a1781b91cd52ee95753a66921705632b647e09161b4ca"
+      "previous_event": "963b5c42ab2bcf6fa983d91e8ce38de6",
+      "digest": "17d4cec1204eb1e64425b15413d961d47b6abd81cc0f76020578c97b98f3ab09"
     },
     {
       "event_id": "debf44ac43464340e6bb371960476044",

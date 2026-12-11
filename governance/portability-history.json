@@ -1,0 +1,13 @@
+{
+  "schema": "uibc-portability-history/1",
+  "points": [
+    {
+      "as_of": "2026-12-09",
+      "files": 80,
+      "absent_kinds": 0,
+      "not_substitutable": 7,
+      "independent": 0,
+      "state": "NOT_MET"
+    }
+  ]
+}

@@ -203,11 +203,14 @@ def ingest(root):
 
     data, sha, rel = _load(root, "governance/transparency-report.json")
     if data:
-        events.append(make_event(
-            "EVIDENCE", "transparency-log", rel, sha,
-            {"entries": data.get("entries"), "root": data.get("root"),
-             "append_only": data.get("append_only"),
-             "witnesses": data.get("witnesses")}))
+        # The transparency log seals this event log as one of its leaves. Any event
+        # that fingerprints the log -- its head, its report's sha256, its size in
+        # bytes -- closes a loop: log digest <- event <- log file. Two artifacts then
+        # rewrite each other on every build and no order converges. So evidence
+        # health is monitored **by** `transparency_gate.py --check`, which recomputes
+        # the tree from the artifacts themselves; this index stays out of it and says
+        # so rather than emitting an event whose provenance would be a moving target.
+        pass
 
     data, sha, rel = _load(root, "governance/evolution-report.json")
     if data:

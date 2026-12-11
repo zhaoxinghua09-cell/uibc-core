@@ -24,7 +24,7 @@ class OutsideKitTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp()
         cls.out = os.path.join(cls.tmp, "dist")
         proc = subprocess.run([sys.executable, BUILD, "--out", cls.out],
-                              cwd=REPO, capture_output=True, text=True,
+                              cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=120)
         assert proc.returncode == 0, proc.stderr
         cls.info = json.loads(json.dumps(dict(
@@ -56,7 +56,7 @@ class OutsideKitTests(unittest.TestCase):
         root = os.path.join(work, "uibc-audit-kit")
         proc = subprocess.run([sys.executable, "tools/outsider_audit.py",
                                "--json"],
-                              cwd=root, capture_output=True, text=True,
+                              cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=180)
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         out = json.loads(proc.stdout)
@@ -77,7 +77,7 @@ class OutsideKitTests(unittest.TestCase):
                     data = data.replace(b"def verify(", b"def verify2(", 1)
                 dst.writestr(item, data)
         proc = subprocess.run([sys.executable, BUILD, "--verify", tampered],
-                              cwd=REPO, capture_output=True, text=True,
+                              cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=120)
         self.assertEqual(proc.returncode, 1, proc.stdout)
         self.assertIn("digest differs", proc.stdout)
@@ -100,7 +100,7 @@ class OutsideKitTests(unittest.TestCase):
     def test_the_declaration_works_from_inside_the_kit(self):
         root = self._extracted_root()
         proc = subprocess.run([sys.executable, "tools/capabilities_check.py", "emit"],
-                              cwd=root, capture_output=True, text=True, timeout=120)
+                              cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
         decl = json.loads(proc.stdout)
         self.assertEqual(len(decl["checks"]), 20)
@@ -111,15 +111,15 @@ class OutsideKitTests(unittest.TestCase):
         """One kit, one report: a second run may not say something different."""
         root = self._extracted_root()
         first = subprocess.run([sys.executable, "tools/outsider_audit.py"],
-                               cwd=root, capture_output=True, text=True, timeout=180)
+                               cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         second = subprocess.run([sys.executable, "tools/outsider_audit.py"],
-                                cwd=root, capture_output=True, text=True, timeout=180)
+                                cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         self.assertEqual(first.stdout, second.stdout)
 
     def test_the_report_names_no_path_on_this_machine(self):
         root = self._extracted_root()
         proc = subprocess.run([sys.executable, "tools/outsider_audit.py"],
-                              cwd=root, capture_output=True, text=True, timeout=180)
+                              cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         self.assertNotIn(":\\", proc.stdout)
         self.assertNotIn(REPO, proc.stdout)
         self.assertNotIn(self.tmp, proc.stdout)

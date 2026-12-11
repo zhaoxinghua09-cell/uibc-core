@@ -66,10 +66,10 @@ class TestEvidenceIndex(unittest.TestCase):
         import subprocess
         tool = os.path.join(_REPO, "tools", "build_evidence_index.py")
         ok = subprocess.run([sys.executable, tool, "--check"], capture_output=True,
-                            text=True)
+                            text=True, encoding="utf-8", errors="replace")
         self.assertEqual(ok.returncode, 0, ok.stderr)
         bad = subprocess.run([sys.executable, tool, "--no-such-flag"],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
         self.assertIn("unknown argument", bad.stderr)
 

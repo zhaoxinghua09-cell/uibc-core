@@ -141,7 +141,7 @@ class McpServerTests(unittest.TestCase):
         payload = "\n".join(json.dumps(m) for m in (init, call)) + "\n"
         proc = subprocess.run(
             [sys.executable, "-m", "mcp_server.server"],
-            input=payload, capture_output=True, text=True, cwd=REPO, env=env,
+            input=payload, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, env=env,
             timeout=60)
         lines = [json.loads(l) for l in proc.stdout.strip().splitlines() if l.strip()]
         self.assertEqual(len(lines), 2)

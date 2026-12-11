@@ -33,21 +33,21 @@ NODE = _node()
 def _bundle(dst):
     r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "make_release_bundle.py"),
                         "--out", dst, "--seed-hex", SEED],
-                       capture_output=True, text=True, cwd=REPO)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     if r.returncode != 0:
         raise AssertionError("build failed: " + r.stderr[-400:])
 
 
 def _py(d):
     r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "anchor_check.py"), d],
-                       capture_output=True, text=True, cwd=REPO)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":")[1].strip() if lines else None), r.returncode
 
 
 def _js(d):
     r = subprocess.run([NODE, os.path.join(REPO, "tools", "verify-js", "anchor.mjs"), d],
-                       capture_output=True, text=True, cwd=REPO)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":")[1].strip() if lines else None), r.returncode
 

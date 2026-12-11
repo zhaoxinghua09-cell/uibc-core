@@ -50,7 +50,7 @@ def _lint(lines):
         for line in lines:
             fh.write(json.dumps(line) + "\n")
     return subprocess.run([sys.executable, LINT, path], capture_output=True,
-                          text=True, timeout=120)
+                          text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def _ours():

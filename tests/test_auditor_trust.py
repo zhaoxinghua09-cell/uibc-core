@@ -44,7 +44,7 @@ class AuditorTrustTests(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=evil)
             proc = subprocess.run([sys.executable, TOOL, "--json"],
                                   cwd=REPO, env=env, capture_output=True,
-                                  text=True, timeout=180)
+                                  text=True, encoding="utf-8", errors="replace", timeout=180)
             self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
             out = json.loads(proc.stdout)
             self.assertTrue(out["trust"]["in_repo"],
@@ -65,7 +65,7 @@ class AuditorTrustTests(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=evil)
             proc = subprocess.run(
                 [sys.executable, os.path.join(tools, "outsider_audit.py")],
-                cwd=tmp, env=env, capture_output=True, text=True, timeout=180)
+                cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
             self.assertEqual(proc.returncode, 2, proc.stdout[-2000:])
             self.assertIn("refusing to run", proc.stderr)
             self.assertIn("self-test", proc.stderr)

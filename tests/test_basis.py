@@ -58,7 +58,7 @@ class TestExplainOutput(unittest.TestCase):
         out = subprocess.run(
             [sys.executable, "-m", "uibc_core.cli", "explain",
              os.path.join(_REPO, "fixtures", "clean.uibc")],
-            capture_output=True, text=True, cwd=_REPO, timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=120)
         text = out.stdout
         self.assertIn("draft-noa-scitt-ai-agent-receipt-00", text)
         self.assertIn("本项目自定", text)
@@ -69,7 +69,7 @@ class TestExplainOutput(unittest.TestCase):
         out = subprocess.run(
             [sys.executable, "-m", "uibc_core.cli", "verify",
              os.path.join(_REPO, "fixtures", "clean.uibc")],
-            capture_output=True, text=True, cwd=_REPO, timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=120)
         import json as _json
         report = _json.loads(out.stdout)
         for c in report["checks"]:

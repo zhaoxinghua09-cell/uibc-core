@@ -43,7 +43,7 @@ class TestCorpusReproducible(unittest.TestCase):
             env["SOURCE_DATE_EPOCH"] = _EPOCH
             r = subprocess.run([sys.executable, os.path.join("tools", "oracle_check.py"),
                                 "--emit", dest],
-                               cwd=_REPO, env=env, capture_output=True, text=True)
+                               cwd=_REPO, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             rebuilt = _tree(dest)
             committed = _tree(_CORPUS)
@@ -64,7 +64,7 @@ class TestCorpusReproducible(unittest.TestCase):
             env["SOURCE_DATE_EPOCH"] = "1"  # 1970-01-01T00:00:01Z
             r = subprocess.run([sys.executable, os.path.join("tools", "oracle_check.py"),
                                 "--emit", dest],
-                               cwd=_REPO, env=env, capture_output=True, text=True)
+                               cwd=_REPO, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             rebuilt = _tree(dest)
             committed = _tree(_CORPUS)

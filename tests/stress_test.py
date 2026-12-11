@@ -160,7 +160,7 @@ class StressTest(unittest.TestCase):
 
             def run(*a):
                 return subprocess.run([py, "-m", "uibc_core.cli", *a],
-                                      capture_output=True, text=True, env=env)
+                                      capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
 
             pkg = os.path.join(tmp, "cli.uibc")
             files = []

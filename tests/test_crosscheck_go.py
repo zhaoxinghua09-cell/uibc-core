@@ -30,14 +30,14 @@ class GoCrossCheck(unittest.TestCase):
         env = dict(os.environ, GOFLAGS="-mod=readonly", GOTOOLCHAIN="local")
         # -mod=readonly: a go.sum mismatch must fail, not be silently rewritten.
         build = subprocess.run([GO, "build", "-o", cls.bin, "."], cwd=PROG_DIR,
-                               capture_output=True, text=True, env=env, timeout=600)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=600)
         if build.returncode != 0:
             raise unittest.SkipTest("go build failed here: %s" % build.stderr.strip()[:400])
 
     def _run(self, *args):
         env = dict(os.environ, GOTOOLCHAIN="local")
         return subprocess.run([self.bin, *args], cwd=ROOT, capture_output=True,
-                              text=True, env=env, timeout=600)
+                              text=True, encoding="utf-8", errors="replace", env=env, timeout=600)
 
     def test_every_case_verdict_agrees(self):
         out = os.path.join(self.tmp, "go.json")

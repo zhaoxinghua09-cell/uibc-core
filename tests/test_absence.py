@@ -68,7 +68,7 @@ def test_the_schema_is_declared():
 
 def test_the_runner_reports_the_gap():
     out = subprocess.run([sys.executable, "tools/run_absence.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "present leaves named: 27/27" in out
     assert "naive says ABSENT 9/9, this module says INCONCLUSIVE 9/9" in out
     assert "claims absence in 3/3 truncated copies, 4/4 grown logs" in out

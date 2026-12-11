@@ -40,7 +40,7 @@ def test_the_picture_rebuilds_from_the_two_receipts():
     _read(OURS)
     _read(SVG)
     out = subprocess.run([sys.executable, TOOL, "--check"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
 
 

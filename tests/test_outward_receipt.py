@@ -58,7 +58,7 @@ class TestAnHonestReceiptIsAccepted(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(_receipt(), f)
         proc = subprocess.run([sys.executable, os.path.join(_REPO, "tools", "check_outward_receipt.py"), path],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("ACCEPTABLE", proc.stdout)
 

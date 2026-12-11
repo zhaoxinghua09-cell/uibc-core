@@ -38,7 +38,7 @@ def _run(args, env_extra=None):
     if env_extra:
         env.update(env_extra)
     return subprocess.run([sys.executable, "-m", "uibc_core.cli"] + args,
-                          capture_output=True, text=True, timeout=600, env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, env=env,
                           cwd=ROOT)
 
 

@@ -50,7 +50,7 @@ def _fresh():
 
 def test_the_tool_passes_its_own_selftest():
     out = subprocess.run([sys.executable, TOOL, "--selftest"],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     assert "a faithful receipt verifies" in out.stdout
 
 
@@ -125,7 +125,7 @@ def test_a_receipt_that_skipped_a_step_cannot_still_say_reproduced():
 
 def test_the_limitation_is_stated_in_the_output():
     subprocess.run([sys.executable, TOOL, "--help"],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     with open(TOOL, encoding="utf-8") as f:
         src = f.read()
     assert "VERIFIED (arithmetic only)" in src
@@ -134,5 +134,5 @@ def test_the_limitation_is_stated_in_the_output():
 def test_the_stranger_tool_offers_the_receipt_flag():
     out = subprocess.run([sys.executable, os.path.join(
         ROOT, "tools", "stranger_competitor_check.py"), "--help"],
-        capture_output=True, text=True, check=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     assert "--receipt" in out.stdout

@@ -76,7 +76,7 @@ def test_the_cli_gate_catches_the_2026_12_01_receipt(tmp_path):
         {"name": "ccs-vectors", "url": None, "status": "OK", "score": 4},
     ]}), encoding="utf-8")
     r = subprocess.run([sys.executable, str(TOOL), "--gate", str(receipt)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
     assert "ccs-vectors" in r.stdout and "FAIL" in r.stdout
 
@@ -85,6 +85,6 @@ def test_the_cli_gate_exits_zero_on_a_clean_receipt(tmp_path):
     receipt = tmp_path / "ok.json"
     receipt.write_text(json.dumps({"rows": [_row()]}), encoding="utf-8")
     r = subprocess.run([sys.executable, str(TOOL), "--gate", str(receipt)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
     assert "PASS" in r.stdout

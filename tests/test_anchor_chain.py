@@ -22,7 +22,7 @@ def _build(out, seed, prev=None):
            "--out", out, "--seed-hex", seed]
     if prev:
         cmd += ["--prev-anchor", prev]
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     if r.returncode != 0:
         raise AssertionError("build failed: " + r.stderr[-400:])
     return os.path.join(out, "anchor.json")
@@ -30,7 +30,7 @@ def _build(out, seed, prev=None):
 
 def _chain(dirpath, *extra):
     r = subprocess.run([sys.executable, os.path.join(TOOLS, "anchor_chain.py"),
-                        dirpath, *extra], capture_output=True, text=True, cwd=REPO)
+                        dirpath, *extra], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":", 1)[1].strip() if lines else None), r.returncode
 
@@ -39,7 +39,7 @@ def _check(bundle, prev=None):
     cmd = [sys.executable, os.path.join(TOOLS, "anchor_check.py"), bundle]
     if prev:
         cmd += ["--prev", prev]
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":", 1)[1].strip() if lines else None), r.returncode
 
@@ -80,7 +80,7 @@ class TestAnchorChain(unittest.TestCase):
         self.assertEqual(v, "CHAIN BROKEN")
         # the reason is named: the same position claimed twice
         out = subprocess.run([sys.executable, os.path.join(TOOLS, "anchor_chain.py"),
-                              self.dir], capture_output=True, text=True, cwd=REPO).stdout
+                              self.dir], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO).stdout
         self.assertIn("seq 2 appears twice", out)
 
     def test_a_rewritten_predecessor_is_refused(self):

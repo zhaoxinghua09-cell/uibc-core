@@ -325,7 +325,7 @@ class TestTheCliSpeaksTheHarnessContract(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as handle:
             json.dump(observation(), handle)
         proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-mcp-authz",
-                               "--file", path], cwd=REPO, capture_output=True, text=True)
+                               "--file", path], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
         last = [line for line in proc.stdout.splitlines() if line.strip()][-1]
         payload = json.loads(last)
@@ -337,7 +337,7 @@ class TestTheCliSpeaksTheHarnessContract(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as handle:
             json.dump(observation(prm={"status": 404}), handle)
         proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-mcp-authz",
-                               "--file", path], cwd=REPO, capture_output=True, text=True)
+                               "--file", path], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 1, proc.stderr[-400:])
         payload = json.loads([line for line in proc.stdout.splitlines() if line.strip()][-1])
         self.assertEqual(payload["verdict"], "invalid")
@@ -362,7 +362,7 @@ class TestTheCliSpeaksTheHarnessContract(unittest.TestCase):
         argv = [sys.executable, "-m", "uibc_core.cli", "verify-mcp-authz", "--dir", work]
         if report:
             argv += ["--report", report]
-        return subprocess.run(argv, cwd=REPO, capture_output=True, text=True)
+        return subprocess.run(argv, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
     def test_a_member_that_could_not_be_read_is_not_a_member_that_conformed(self):
         # The bug this pins: an unreadable member was dropped from the count, so

@@ -26,12 +26,12 @@ def _run_cli(args):
     env = dict(os.environ)
     env["PYTHONPATH"] = ROOT + os.pathsep + env.get("PYTHONPATH", "")
     return subprocess.run([sys.executable, "-m", "uibc_core.cli"] + args,
-                          capture_output=True, text=True, timeout=600, env=env, cwd=ROOT)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, env=env, cwd=ROOT)
 
 
 def _lint(path):
     return subprocess.run([sys.executable, LINT, path], capture_output=True,
-                          text=True, timeout=120)
+                          text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def _lines(tmp):

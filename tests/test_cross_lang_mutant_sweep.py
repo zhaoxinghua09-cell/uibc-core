@@ -25,7 +25,7 @@ CASE01 = REPO / "conformance" / "cases" / "01-the-shipped-package-untouched"
 
 def test_sweep_agrees_on_a_slice():
     out = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py", "--json", "--limit", "6"],
-                         cwd=REPO, capture_output=True, text=True, timeout=600)
+                         cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     assert out.stdout, out.stderr
     summary = json.loads(out.stdout)
     assert summary["mutants_run"] >= 40, summary
@@ -71,12 +71,12 @@ def test_the_frozen_corpus_rebuilds_byte_for_byte():
         frozen = Path(tmp) / "corpus.json"
         first = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
                                 "--limit", "3", "--freeze", str(frozen)],
-                               cwd=REPO, capture_output=True, text=True, timeout=600)
+                               cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         assert first.returncode == 0, (first.stdout[-400:], first.stderr[-400:])
         assert frozen.exists()
         again = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
                                 "--limit", "3", "--verify-freeze", str(frozen)],
-                               cwd=REPO, capture_output=True, text=True, timeout=600)
+                               cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         assert again.returncode == 0, (again.stdout[-400:], again.stderr[-400:])
         assert "0 failure(s)" in again.stdout, again.stdout[-400:]
 
@@ -88,7 +88,7 @@ def test_the_frozen_corpus_rebuilds_byte_for_byte():
         frozen.write_text(json.dumps(data), encoding="utf-8")
         tampered = subprocess.run([sys.executable, "tools/cross_lang_mutant_sweep.py",
                                    "--limit", "3", "--verify-freeze", str(frozen)],
-                                  cwd=REPO, capture_output=True, text=True, timeout=600)
+                                  cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         assert tampered.returncode == 1, (tampered.stdout[-400:], tampered.stderr[-400:])
         assert "digest differs" in tampered.stdout
     finally:

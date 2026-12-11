@@ -77,7 +77,7 @@ def test_the_probe_ignores_arrows_and_byte_unpacking():
 
 def test_the_runner_reports_the_same_readings():
     out = subprocess.run([sys.executable, "tools/probe_cal_dates.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "string-order accepts 4/5" in out
     assert "cal-date accepts 1" in out
     assert "probe scanned" in out and "string-ordered date sites" in out

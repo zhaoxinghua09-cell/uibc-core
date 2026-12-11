@@ -55,7 +55,7 @@ def test_verify_speaks_json_so_another_check_can_read_it():
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "tools",
                                                        "anchor_release_digests.py"),
                            "verify", "--sig", SIG, "--file", DIGESTS, "--json"],
-                          capture_output=True, text=True, timeout=90)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     blob = json.loads(proc.stdout)
     assert blob["verified"] is True

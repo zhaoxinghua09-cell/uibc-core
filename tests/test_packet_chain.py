@@ -110,7 +110,7 @@ def test_binding_only_accepts_what_the_pair_refuses():
 
 def test_the_runner_reports_the_same_readings():
     out = subprocess.run([sys.executable, "tools/run_packet_chain.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "packets in head: 37/37" in out
     assert "forgeries refused: 4/4" in out
     assert "binding-only accepts 3/4" in out

@@ -23,7 +23,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not i
 
 
 def run(path):
-    proc = subprocess.run(["node", CHECK, path], capture_output=True, text=True, timeout=60)
+    proc = subprocess.run(["node", CHECK, path], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     return proc.returncode, proc.stdout + proc.stderr
 
 

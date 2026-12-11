@@ -39,7 +39,7 @@ def _read(path):
 
 def _run(*args):
     return subprocess.run([sys.executable, TOOL] + list(args), cwd=ROOT,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def test_the_tool_passes_its_own_selftest():

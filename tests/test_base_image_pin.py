@@ -78,7 +78,7 @@ def test_drift_between_the_two_files_is_red(tmp_path):
     other = "python:3.13-slim-bookworm@sha256:" + "1" * 64
     root = _tree(tmp_path, REF + "\n", f"ARG PYTHON_IMAGE={other}\nFROM ${{PYTHON_IMAGE}}\n")
     proc = subprocess.run([sys.executable, MODULE, "--root", root],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "disagrees with the pin" in proc.stdout
 
@@ -86,7 +86,7 @@ def test_drift_between_the_two_files_is_red(tmp_path):
 def test_the_local_half_of_the_check_passes_on_a_consistent_tree(tmp_path):
     root = _tree(tmp_path, REF + "\n", DOCKERFILE_OK)
     proc = subprocess.run([sys.executable, MODULE, "--root", root],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "VERDICT: PIN CONSISTENT" in proc.stdout
     assert "registry not checked" in proc.stdout
@@ -151,7 +151,7 @@ def test_the_dockerfile_must_quote_the_node_pin(tmp_path):
                   DOCKERFILE_OK + f"ARG NODE_TARBALL={other}\nARG NODE_SHA256={NODE_SHA}\n",
                   NODE_OK)
     proc = subprocess.run([sys.executable, MODULE, "--root", root],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "disagrees with docker/node.pin" in proc.stdout
 
@@ -159,7 +159,7 @@ def test_the_dockerfile_must_quote_the_node_pin(tmp_path):
 def test_a_tree_without_the_node_pin_is_merely_a_note(tmp_path):
     root = _tree2(tmp_path, REF + "\n", DOCKERFILE_OK, None)
     proc = subprocess.run([sys.executable, MODULE, "--root", root],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "does not claim a second interpreter" in proc.stdout
 
@@ -201,7 +201,7 @@ def test_a_library_url_without_a_digest_is_refused(tmp_path):
 def test_a_support_pin_the_dockerfile_never_installs_is_red(tmp_path):
     root = _tree3(tmp_path, DF_WITH_NODE, DEB_OK)      # Dockerfile has no COPY/RUN
     proc = subprocess.run([sys.executable, MODULE, "--root", root],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "never installs it" in proc.stdout
 

@@ -60,7 +60,7 @@ class TestCrosscheck(unittest.TestCase):
         out = subprocess.run(
             [sys.executable, os.path.join(REPO, "tools", "crosscheck_scitt_cose_vectors.py"),
              "--dir", self.tmp],
-            capture_output=True, text=True, cwd=REPO, timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=120)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("mismatches: 0", out.stdout)
 

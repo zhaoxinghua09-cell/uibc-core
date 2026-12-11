@@ -67,7 +67,7 @@ class TestCrosscheckTool(unittest.TestCase):
     def test_cli_exit_code(self):
         out = subprocess.run(
             [sys.executable, os.path.join(REPO, "tools", "crosscheck_aac_json_nesting.py"),
-             "--dir", self.tmp], capture_output=True, text=True, cwd=REPO, timeout=60)
+             "--dir", self.tmp], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=60)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
 

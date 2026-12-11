@@ -33,7 +33,7 @@ def run(*args):
     return subprocess.run(
         [sys.executable, TOOL, *args],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         cwd=REPO,
     )
 

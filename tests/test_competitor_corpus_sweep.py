@@ -28,7 +28,7 @@ def _receipt():
 
 def test_the_tool_still_passes_its_own_selftest():
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sweep_competitor_corpus.py"),
-                          "--selftest"], capture_output=True, text=True, check=True)
+                          "--selftest"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     assert "selftest: 15/15" in out.stdout
 
 
@@ -122,7 +122,7 @@ def test_the_picture_is_drawn_from_the_receipt():
     """The SVG carries numbers, so it can rot. --check rebuilds it and compares."""
     out = subprocess.run([sys.executable,
                           os.path.join(ROOT, "tools", "build_corpus_sweep_svg.py"),
-                          "--check"], capture_output=True, text=True)
+                          "--check"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
     with open(SVG, encoding="utf-8") as f:
         svg = f.read()

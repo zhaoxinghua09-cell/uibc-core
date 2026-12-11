@@ -140,7 +140,7 @@ def test_schema_is_declared_in_the_receipt():
 
 def test_runner_reports_every_edit_refused_and_every_wrong_verifier_caught():
     out = subprocess.run([sys.executable, "tools/run_bound_packet.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "packets=4/4" in out
     assert "edits_refused=8/8" in out
     assert "wrong_verifiers_caught=3/3" in out

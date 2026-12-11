@@ -117,7 +117,7 @@ class TestStrictMode(unittest.TestCase):
     def test_cli_exposes_the_flag(self):
         pkg = self._extra()
         out = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify", pkg,
-                              "--strict"], capture_output=True, text=True, cwd=_REPO)
+                              "--strict"], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO)
         self.assertIn('"strict": true', out.stdout)
         self.assertEqual(out.returncode, 1)
 

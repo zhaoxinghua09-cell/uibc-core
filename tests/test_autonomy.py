@@ -16,7 +16,7 @@ LOW = {"writes_data": True, "reversible": True, "affects_third_party": False,
 
 def _gate(*args, cwd=ROOT):
     return subprocess.run([sys.executable, os.path.join("tools", "autonomy_gate.py"),
-                           *args], cwd=cwd, capture_output=True, text=True)
+                           *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 # -- levels ---------------------------------------------------------------

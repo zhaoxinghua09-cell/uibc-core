@@ -21,7 +21,7 @@ PIN = os.path.join(ROOT, "anchors", "pins", "uibc-conformance-0.5.5.sha256")
 
 def run(tool, args):
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", tool)] + args,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return p.returncode, p.stdout + p.stderr
 
 

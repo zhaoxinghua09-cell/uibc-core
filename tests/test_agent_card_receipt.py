@@ -384,14 +384,14 @@ def test_the_cli_exits_by_the_decision(tmp_path):
     case = base_case()
     good = write_case(str(tmp_path), "good", case["card"], case["statement"], case["list"])
     proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-agent-card-receipt",
-                           "--case", good], capture_output=True, text=True, timeout=120)
+                           "--case", good], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert json.loads(proc.stdout.strip().splitlines()[-1])["decision"] == "accept"
 
     revoked = write_case(str(tmp_path), "revoked", case["card"], case["statement"],
                          make_list(revoked=[hashlib.sha256(case["statement"]).hexdigest()]))
     proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-agent-card-receipt",
-                           "--case", revoked], capture_output=True, text=True, timeout=120)
+                           "--case", revoked], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert json.loads(proc.stdout.strip().splitlines()[-1])["reason"] == "receipt_revoked"
 

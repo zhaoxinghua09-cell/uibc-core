@@ -66,6 +66,6 @@ def test_the_cli_accepts_the_path_the_way_ci_spells_it():
     """
     import subprocess
     out = subprocess.run([sys.executable, str(ROOT / "tools" / "axis_rule.py"),
-                          "--check", str(FROZEN)], capture_output=True, text=True)
+                          "--check", str(FROZEN)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stderr + out.stdout
     assert "SAME" in out.stdout

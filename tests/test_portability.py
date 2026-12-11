@@ -224,11 +224,11 @@ def test_the_rehearsal_reads_the_bundle_back_without_the_repository(tmp_path):
 def test_the_gate_writes_and_then_checks_clean(tmp_path):
     root = _fixture(tmp_path)
     subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
-                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert (root / "governance" / "export-bundle.json").exists()
     chk = subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
                           "--root", str(root), "--check"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert chk.returncode == 0, chk.stdout + chk.stderr
     assert "STALE" not in chk.stdout
 
@@ -237,7 +237,7 @@ def test_the_gate_refuses_ok_while_a_criterion_is_open(tmp_path):
     root = _fixture(tmp_path)
     out = subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
                           "--root", str(root), "--require-ok"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 2
     assert "NOT OK" in out.stdout
 
@@ -256,7 +256,7 @@ def test_the_standalone_python_reader_accepts_the_real_bundle(tmp_path):
     path = tmp_path / "bundle.json"
     path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
     out = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"),
-                          str(path), "--json"], cwd=ROOT, capture_output=True, text=True)
+                          str(path), "--json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
     verdict = json.loads(out.stdout[out.stdout.index("{"):])
     assert verdict["ok"] is True and verdict["problems"] == []
@@ -276,7 +276,7 @@ def test_the_standalone_python_reader_catches_a_rewritten_stamp(tmp_path):
     path = tmp_path / "tampered.json"
     path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
     out = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"),
-                          str(path)], cwd=ROOT, capture_output=True, text=True)
+                          str(path)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 1
     assert "stamp was rewritten" in out.stdout
 
@@ -364,7 +364,7 @@ def test_the_gate_cli_imports_and_reports():
                           "--import", os.path.join("governance", "export-bundle.json"),
                           "--into", os.path.join(os.environ.get("TEMP", "/tmp"),
                                                  "uibc-import-cli-test")],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
     assert "IMPORT OK" in out.stdout and "dry run" in out.stdout
 
@@ -372,7 +372,7 @@ def test_the_gate_cli_imports_and_reports():
 def test_the_report_names_what_the_receiving_side_did(tmp_path):
     root = _fixture(tmp_path)
     subprocess.run([sys.executable, os.path.join("tools", "portability_gate.py"),
-                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     report = json.loads((root / "governance" / "portability-report.json")
                         .read_text(encoding="utf-8"))
     assert report["import_rehearsal"]["files_restored"] > 0
@@ -396,7 +396,7 @@ def test_the_node_importer_restores_every_file(tmp_path):
     out = subprocess.run(["node", os.path.join("tools", "import_bundle.mjs"),
                           os.path.join("governance", "export-bundle.json"),
                           "--into", str(tmp_path), "--apply", "--json"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
     payload = json.loads(out.stdout[out.stdout.index("{"):])
     assert payload["counts"]["create"] > 0
@@ -411,8 +411,8 @@ def test_the_node_importer_is_idempotent(tmp_path):
     _node()
     args = ["node", os.path.join("tools", "import_bundle.mjs"),
             os.path.join("governance", "export-bundle.json"), "--into", str(tmp_path)]
-    subprocess.run(args + ["--apply"], cwd=ROOT, capture_output=True, text=True)
-    again = subprocess.run(args + ["--json"], cwd=ROOT, capture_output=True, text=True)
+    subprocess.run(args + ["--apply"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    again = subprocess.run(args + ["--json"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     payload = json.loads(again.stdout[again.stdout.index("{"):])
     assert payload["counts"]["create"] == 0
     assert payload["counts"]["identical"] > 0
@@ -430,7 +430,7 @@ def test_the_node_importer_refuses_a_conflict(tmp_path):
     path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
     out = subprocess.run(["node", os.path.join("tools", "import_bundle.mjs"), str(path),
                           "--into", str(tmp_path), "--apply", "--json"],
-                         cwd=ROOT, capture_output=True, text=True)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 1
     payload = json.loads(out.stdout[out.stdout.index("{"):])
     assert payload["counts"]["conflict"] == 1
@@ -459,15 +459,15 @@ def test_both_standalone_readers_reject_an_unknown_kind():
         path = os.path.join(tmp, "b.json")
         open(path, "w", encoding="utf-8").write(json.dumps(bundle))
         py = subprocess.run([sys.executable, os.path.join("tools", "read_bundle.py"), path],
-                            cwd=ROOT, capture_output=True, text=True)
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         js = subprocess.run(["node", os.path.join("tools", "verify_bundle.mjs"), path],
-                            cwd=ROOT, capture_output=True, text=True)
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert py.returncode == 1 and js.returncode == 1
     assert "eight kinds" in py.stdout and "eight kinds" in js.stdout
 
 
 def test_the_tamper_corpus_passes():
     out = subprocess.run([sys.executable, os.path.join("tools", "bundle_tamper_check.py"),
-                          "--check"], cwd=ROOT, capture_output=True, text=True)
+                          "--check"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stdout + out.stderr
     assert "BUNDLE TAMPER OK" in out.stdout

@@ -188,7 +188,7 @@ class TestCliBinding(unittest.TestCase):
 
     def _cli(self, *args):
         return subprocess.run([sys.executable, "-m", "uibc_core.cli"] + list(args),
-                              cwd=_REPO, capture_output=True, text=True)
+                              cwd=_REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
     def test_register_records_supported_did(self):
         value = did.did_key_from_ed25519(signing.ed_public_key(bytes.fromhex("55" * 32)))

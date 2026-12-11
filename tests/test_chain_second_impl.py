@@ -34,14 +34,14 @@ def _build(out, seed, prev=None):
            "--out", out, "--seed-hex", seed]
     if prev:
         cmd += ["--prev-anchor", prev]
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     if r.returncode != 0:
         raise AssertionError("build failed: " + r.stderr[-300:])
     return os.path.join(out, "anchor.json")
 
 
 def _run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
     lines = [l for l in r.stdout.splitlines() if l.startswith("VERDICT")]
     return (lines[0].split(":", 1)[1].strip() if lines else None), r.returncode
 
@@ -107,7 +107,7 @@ class TestChainSecondImplementation(unittest.TestCase):
         # the end-to-end rehearsal: build, link, judge with both implementations
         # in a stripped environment. One command, under a second.
         r = subprocess.run([sys.executable, os.path.join(TOOLS, "outsider_chain_audit.py")],
-                           capture_output=True, text=True, cwd=REPO)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("VERDICT: OK", r.stdout)
         for row in ("the line is sound", "newest bundle matches its anchor",

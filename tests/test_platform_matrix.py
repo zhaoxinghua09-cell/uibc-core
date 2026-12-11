@@ -19,7 +19,7 @@ def run(workflow=None):
     args = [sys.executable, str(SCRIPT)]
     if workflow is not None:
         args += ["--workflow", str(workflow)]
-    return subprocess.run(args, capture_output=True, text=True)
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def write(tmp_path, name, body):

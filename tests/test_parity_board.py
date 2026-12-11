@@ -56,7 +56,7 @@ def test_board_says_it_recomputes(html):
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_board_passes_its_own_self_check_in_a_runtime():
-    rc = subprocess.run(["node", CHECK_JS, BOARD], capture_output=True, text=True, timeout=60)
+    rc = subprocess.run(["node", CHECK_JS, BOARD], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     out = rc.stdout + rc.stderr
     assert rc.returncode == 0, out
     assert "SELF-CHECK PASS" in out

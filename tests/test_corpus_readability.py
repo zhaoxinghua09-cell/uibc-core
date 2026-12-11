@@ -35,7 +35,7 @@ if REPO not in sys.path:
 
 def _run(*argv):
     return subprocess.run([sys.executable, "-m", "uibc_core.cli", *argv],
-                          cwd=REPO, capture_output=True, text=True)
+                          cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _delegation_corpus(members):

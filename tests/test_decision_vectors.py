@@ -26,7 +26,7 @@ def _run(tmp, stub_body):
         f.write(stub_body)
     return subprocess.run([sys.executable, os.path.join(TOOLS, "run_decision_vectors.py"),
                            "--gate", "%s %s {pkg}" % (sys.executable, stub), "--json"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 class DecisionVectorTest(unittest.TestCase):
@@ -49,7 +49,7 @@ class DecisionVectorTest(unittest.TestCase):
     def test_our_gate_matches_every_case(self):
         proc = subprocess.run([sys.executable,
                                os.path.join(TOOLS, "run_decision_vectors.py"), "--json"],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         out = json.loads(proc.stdout)
         self.assertEqual(out["passed"], out["total"])
@@ -84,7 +84,7 @@ class DecisionVectorTest(unittest.TestCase):
         proc = subprocess.run([sys.executable,
                                os.path.join(TOOLS, "run_decision_vectors.py"),
                                "--gate", tmpl % sys.executable, "--json"],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         out = json.loads(proc.stdout)
         self.assertEqual(out["passed"], out["total"])
@@ -102,7 +102,7 @@ class SutResultTest(unittest.TestCase):
         proc = subprocess.run([sys.executable,
                                os.path.join(TOOLS, "run_decision_vectors.py"),
                                "--sut-result", cls.out, "--sut-label", "ours", "--json"],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         cls.proc = proc
         cls.doc = json.loads(open(cls.out, encoding="utf-8").read())
 
@@ -131,7 +131,7 @@ class SutResultTest(unittest.TestCase):
                                "import sys;sys.path.insert(0,'tools');"
                                "import run_decision_vectors as rv;"
                                "print(rv.corpus_digest(rv.SUITE))"],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.stdout.strip(), self.doc["corpus"]["digest"])
 
     def test_one_byte_of_a_case_moves_the_digest(self):
@@ -164,7 +164,7 @@ class SutResultTest(unittest.TestCase):
                                os.path.join(TOOLS, "run_decision_vectors.py"),
                                "--gate", "%s %s {pkg}" % (sys.executable, stub),
                                "--sut-result", out, "--sut-label", "deny-all stub",
-                               "--json"], capture_output=True, text=True)
+                               "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 1)
         doc = json.loads(open(out, encoding="utf-8").read())
         red = [c["id"] for c in doc["cases"] if c["verdict"] == "MISMATCH"]

@@ -60,7 +60,7 @@ class TestPackageShape(unittest.TestCase):
         out = subprocess.run(
             [sys.executable, os.path.join(REPO, "tools", "build_scitt_vector_package.py"),
              "--check-drift"],
-            capture_output=True, text=True, cwd=REPO, timeout=180)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=180)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("CONSISTENT", out.stdout)
 
@@ -82,7 +82,7 @@ class TestPackageSelfChecks(unittest.TestCase):
     def test_the_checker_returns_consistent(self):
         out = subprocess.run(
             [sys.executable, os.path.join(REPO, "tools", "build_scitt_vector_package.py"), "--check"],
-            capture_output=True, text=True, cwd=REPO, timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=120)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("CONSISTENT", out.stdout)
 
@@ -143,7 +143,7 @@ class TestPackageSelfChecks(unittest.TestCase):
             [sys.executable, os.path.join(REPO, "tools",
                                           "verify_tree_algebra_exhaustive.py"),
              "--max-size", "16", "--self-test"],
-            capture_output=True, text=True, cwd=REPO, timeout=120)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=120)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("SWEEP-AGREES", out.stdout)
         self.assertIn("self-test caught", out.stdout)

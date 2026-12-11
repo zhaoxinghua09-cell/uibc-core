@@ -23,7 +23,7 @@ def _sut(tmp, name, label, gate=None):
     cmd = [sys.executable, RUNNER, "--sut-result", out, "--sut-label", label]
     if gate:
         cmd += ["--gate", gate]
-    subprocess.run(cmd, capture_output=True, text=True)
+    subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     with open(out, encoding="utf-8") as f:
         return out, json.load(f)
 
@@ -37,7 +37,7 @@ def _write(tmp, name, doc):
 
 def _run(*paths):
     return subprocess.run([sys.executable, COMPARE] + list(paths) + ["--json"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 class CompareTest(unittest.TestCase):

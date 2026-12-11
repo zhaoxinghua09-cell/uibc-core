@@ -65,7 +65,7 @@ def _receipt(tmp_path, size=5, index=2):
 @pytest.mark.skipif(NODE is None, reason="node is not installed on this machine")
 def test_node_verifies_a_receipt_without_our_code(tmp_path):
     path = _receipt(tmp_path)
-    run = subprocess.run([NODE, SCRIPT, str(path)], capture_output=True, text=True, timeout=120)
+    run = subprocess.run([NODE, SCRIPT, str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert run.returncode == 0, run.stderr[-400:]
     report = json.loads(run.stdout)
     assert report["format"] == "uibc-receipt-v1"

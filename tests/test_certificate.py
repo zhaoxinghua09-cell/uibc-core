@@ -108,12 +108,12 @@ class CertificateTests(unittest.TestCase):
         r1 = subprocess.run(
             [py, "-m", "uibc_core.cli", "cert-issue", self.pkg,
              "--key", kf, "--out", certf, "--expires-days", "365"],
-            capture_output=True, text=True, env=env)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         self.assertEqual(r1.returncode, 0)
         r2 = subprocess.run(
             [py, "-m", "uibc_core.cli", "cert-verify", certf,
              "--key", kf, "--package", self.pkg],
-            capture_output=True, text=True, env=env)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         self.assertEqual(r2.returncode, 0)
         # tamper then expect failure
         with open(certf, encoding="utf-8") as f:
@@ -123,7 +123,7 @@ class CertificateTests(unittest.TestCase):
             json.dump(cert, f)
         r3 = subprocess.run(
             [py, "-m", "uibc_core.cli", "cert-verify", certf, "--key", kf],
-            capture_output=True, text=True, env=env)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         self.assertEqual(r3.returncode, 1)
 
     # 9. cert is NOT trust: report scope must state limits (report discipline)

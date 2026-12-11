@@ -40,7 +40,7 @@ def _read(path):
 
 def test_the_tool_passes_its_own_selftest():
     out = subprocess.run([sys.executable, TOOL, "--selftest"],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     assert "selftest: identical, changed, removed and added all behave" in out.stdout
 
 

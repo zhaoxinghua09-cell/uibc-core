@@ -65,7 +65,7 @@ def _run(work, expect, out=None, pyz=None, run_by=None):
         cmd += ["--out", out]
     if run_by:
         cmd += ["--run-by", run_by]
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
 
 
 def test_two_accept_and_one_refuse_pass(kit):

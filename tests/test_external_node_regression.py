@@ -32,7 +32,7 @@ class TestTheCheckCanFail(unittest.TestCase):
 class TestItHoldsToday(unittest.TestCase):
     def test_the_found_defect_has_not_returned(self):
         r = subprocess.run([sys.executable, os.path.join("tools", "external_node_regression.py")],
-                           cwd=REPO, capture_output=True, text=True, timeout=600)
+                           cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("VERDICT: STILL FIXED", r.stdout)
         # The limit must travel with the claim, not sit in a separate document.

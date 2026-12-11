@@ -22,7 +22,7 @@ CHECKER = os.path.join(_REPO, "tools", "check_sweep_receipt.py")
 class SweepReceiptTest(unittest.TestCase):
     def test_the_receipt_checker_catches_its_own_mutations(self):
         r = subprocess.run([sys.executable, CHECKER, "--self-test"],
-                           capture_output=True, text=True, cwd=_REPO)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO)
         self.assertEqual(r.returncode, 0, r.stdout[-600:] + r.stderr[-400:])
 
     def test_the_committed_512_receipt_is_arithmetically_possible(self):
@@ -38,7 +38,7 @@ class SweepReceiptTest(unittest.TestCase):
 
     def test_the_receipt_is_checked_through_the_same_code_the_cli_runs(self):
         r = subprocess.run([sys.executable, CHECKER, RECEIPT],
-                           capture_output=True, text=True, cwd=_REPO)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO)
         self.assertEqual(r.returncode, 0, r.stdout[-400:])
         self.assertIn("SWEEP-RECEIPT-CONSISTENT", r.stdout)
 

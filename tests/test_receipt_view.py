@@ -52,7 +52,7 @@ def test_a_real_clone_on_this_machine_is_a_clone():
 
 def test_require_clone_refuses_an_archive(tmp_path):
     rc = subprocess.run([sys.executable, TOOL, "--root", str(tmp_path), "--require-clone"],
-                        capture_output=True, text=True)
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert rc.returncode == 3, (rc.returncode, rc.stdout, rc.stderr)
     assert "NOT-A-CLONE" in rc.stdout
     assert "REFUSE" in rc.stdout
@@ -60,6 +60,6 @@ def test_require_clone_refuses_an_archive(tmp_path):
 
 def test_check_reports_the_view_without_a_verdict(tmp_path):
     rc = subprocess.run([sys.executable, TOOL, "--root", str(tmp_path), "--check"],
-                        capture_output=True, text=True)
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert rc.returncode == 3, rc.stdout
     assert "VIEW: archive" in rc.stdout

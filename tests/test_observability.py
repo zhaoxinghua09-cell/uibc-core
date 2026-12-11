@@ -190,13 +190,13 @@ def _fixture(tmp_path):
 def test_the_gate_writes_and_then_checks_clean(tmp_path):
     root = _fixture(tmp_path)
     subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
-                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     # The fixture is thinner than the real repository, so the verdict may be
     # ATTENTION; what must hold is that a second pass sees the tree it just wrote.
     assert (root / "governance" / "observability-report.json").exists()
     chk = subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
                           "--root", str(root), "--check"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert chk.returncode == 0, chk.stdout + chk.stderr
     assert "STALE" not in chk.stdout
 
@@ -205,7 +205,7 @@ def test_a_missing_artifact_degrades_instead_of_passing(tmp_path):
     root = tmp_path / "empty"
     (root / "governance").mkdir(parents=True)
     subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
-                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     rep = json.load(open(root / "governance" / "observability-report.json",
                          encoding="utf-8"))
     # Nothing to observe is not health. With every source absent the verdict may fall
@@ -221,7 +221,7 @@ def test_the_gate_refuses_to_call_a_degraded_monitor_ok(tmp_path):
     root = _fixture(tmp_path)
     out = subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
                           "--root", str(root), "--require-ok"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     # A published release with ABSENT provenance is a standing alert, so "OK" is not
     # available. The gate must say so rather than print it.
     assert out.returncode == 2, out.stdout + out.stderr

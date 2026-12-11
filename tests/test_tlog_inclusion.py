@@ -98,7 +98,7 @@ def test_every_committed_case_agrees():
 
 def test_runner_reports_full_agreement_and_caught_mutants():
     out = subprocess.run([sys.executable, "tools/run_tlog_inclusion.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "agree=248" in out
     assert "mutants_caught=2/2" in out
     assert "forgeries_accepted=none" in out

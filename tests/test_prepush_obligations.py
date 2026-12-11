@@ -97,7 +97,7 @@ def test_the_real_repository_passes_or_names_its_obligation():
     and naming that honestly is the point.
     """
     rc = subprocess.run([sys.executable, TOOL, "--skip-slow"],
-                        cwd=ROOT, capture_output=True, text=True)
+                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert rc.returncode in (0, 1), (rc.returncode, rc.stdout[-400:], rc.stderr[-400:])
     if rc.returncode == 0:
         assert "PREPUSH OK" in rc.stdout

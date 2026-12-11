@@ -35,7 +35,7 @@ def _standalone():
     sub = subprocess.run(
         [sys.executable, os.path.join(_REPO, "tools", "build_standalone_verifier.py"),
          "--out", out],
-        capture_output=True, text=True, timeout=120)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert sub.returncode == 0, sub.stderr[-400:]
     _BUILT.append(out)
     return out
@@ -107,7 +107,7 @@ class TestEmbeddedVerifier(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         dst = _embed(pkg, _standalone())
         proc = subprocess.run([sys.executable, dst, pkg],
-                              capture_output=True, text=True, timeout=120)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertNotIn("No module named", proc.stderr)
         out = json.loads(proc.stdout)
         self.assertEqual(out["result"], "INCONCLUSIVE", proc.stdout[-500:])

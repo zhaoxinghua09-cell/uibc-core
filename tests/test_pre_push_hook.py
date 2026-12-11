@@ -80,7 +80,7 @@ def test_the_self_test_still_blocks():
     if not shutil.which("sh"):
         return
     env = dict(os.environ, UIBC_HOOK_SELFTEST="1")
-    rc = subprocess.run(["sh", HOOK], cwd=ROOT, env=env, capture_output=True, text=True)
+    rc = subprocess.run(["sh", HOOK], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert rc.returncode == 1, rc.stdout + rc.stderr
 
 
@@ -89,7 +89,7 @@ def test_the_resolver_prefers_the_environment(tmp_path):
         return
     env = dict(os.environ, UIBC_PYTHON="/usr/bin/env-selected-python")
     out = subprocess.run(["sh", "-c", "%s\nresolve_python" % _resolver_source()],
-                         env=env, capture_output=True, text=True)
+                         env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "/usr/bin/env-selected-python", out.stdout
 
@@ -108,7 +108,7 @@ def test_the_resolver_falls_back_to_path(tmp_path):
     # it: Python resolves the executable through the child's PATH.
     env = {"PATH": os.pathsep.join([str(bindir), os.path.dirname(shutil.which("sh"))])}
     out = subprocess.run(["sh", "-c", "%s\nresolve_python" % _resolver_source()],
-                         env=env, capture_output=True, text=True)
+                         env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stderr
     assert str(fake) in out.stdout, out.stdout
 
@@ -123,5 +123,5 @@ def test_the_resolver_fails_closed_without_anything(tmp_path):
     bindir.mkdir()
     (bindir / "sh").symlink_to(shutil.which("sh"))
     out = subprocess.run(["sh", "-c", "%s\nresolve_python" % _resolver_source()],
-                         env={"PATH": str(bindir)}, capture_output=True, text=True)
+                         env={"PATH": str(bindir)}, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 1, out.stdout + out.stderr

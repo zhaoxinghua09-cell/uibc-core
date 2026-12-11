@@ -62,7 +62,7 @@ def _run(args, env_extra):
         cwd=str(ROOT),
         env=env,
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         timeout=180,
     )
 

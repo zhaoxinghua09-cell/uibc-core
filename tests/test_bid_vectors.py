@@ -20,7 +20,7 @@ def test_all_vectors_pass_against_this_tree():
 
     env = dict(os.environ, PYTHONUTF8="1")
     proc = subprocess.run([sys.executable, str(REPO / "tools" / "check_bid_vectors.py"), "--subject", str(REPO)],
-                          capture_output=True, text=True, timeout=180, env=env)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180, env=env)
     assert proc.returncode == 0, (proc.stdout or "")[-800:] + (proc.stderr or "")[-400:]
     tail = (proc.stdout or "").strip().splitlines()[-1]
     assert "%d/%d passed" % (len(PACK["cases"]), len(PACK["cases"])) in tail

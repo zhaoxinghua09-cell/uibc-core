@@ -44,7 +44,7 @@ def _tree(tmp_path, files, keep=None):
 
 def _run(root):
     proc = subprocess.run([sys.executable, TOOL, "--root", str(root), "--json"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     return proc.returncode, json.loads(proc.stdout) if proc.stdout.strip() else {}
 
 
@@ -162,7 +162,7 @@ def test_the_repository_itself_passes_and_counts_its_own_workflows():
                     "assertions below are about the live tree, not about "
                     "an empty corpus")
     proc = subprocess.run([sys.executable, TOOL, "--root", ROOT, "--json"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     report = json.loads(proc.stdout)
     assert proc.returncode == 0, report
     assert report["workflows"] >= 20, report

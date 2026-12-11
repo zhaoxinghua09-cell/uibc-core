@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def _gate(*args):
     return subprocess.run([sys.executable, os.path.join("tools", "access_gate.py"),
-                           *args], cwd=ROOT, capture_output=True, text=True)
+                           *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 # -- pages and languages ----------------------------------------------------
@@ -107,7 +107,7 @@ def test_a_tampered_case_cannot_come_back_pass(tmp_path):
 
 def test_the_wheel_is_installable_with_no_index(tmp_path):
     wheel = subprocess.run([sys.executable, "tools/make_wheel.py", "--out",
-                            str(tmp_path)], cwd=ROOT, capture_output=True, text=True)
+                            str(tmp_path)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert wheel.returncode == 0, wheel.stderr
     names = [n for n in os.listdir(tmp_path) if n.endswith(".whl")]
     assert names and names[0].startswith("uibc_core-")

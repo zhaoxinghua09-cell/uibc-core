@@ -102,13 +102,13 @@ def test_the_cli_exits_two_on_a_dropped_row(tmp_path):
     rows = [r for r in _snap() if r["name"] != "aikr(我方)"]
     (tmp_path / "s.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
     r = subprocess.run([sys.executable, str(TOOL), "--check", str(tmp_path / "s.json"), str(REGISTRY)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode == 2, (r.returncode, r.stdout, r.stderr)
     assert "MISSING" in r.stdout and "FAIL" in r.stdout
 
 
 def test_the_cli_exits_zero_on_the_committed_pair():
     r = subprocess.run([sys.executable, str(TOOL), "--check", str(SNAPSHOT), str(REGISTRY)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
     assert "PASS" in r.stdout

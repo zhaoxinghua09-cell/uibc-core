@@ -52,7 +52,7 @@ class TestArchiveCarriesItsVerifier(unittest.TestCase):
                 f.write(z.read("uibc_core.pyz"))
         case = os.path.join(_REPO, "fixtures", "clean.uibc")
         proc = subprocess.run([sys.executable, pyz, "verify", case],
-                              capture_output=True, text=True, timeout=120)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         out = json.loads(proc.stdout)
         # Exactly INCONCLUSIVE, not "PASS or INCONCLUSIVE". The old assertion
         # accepted either, which is the shape of a test that cannot fail: it
@@ -62,7 +62,7 @@ class TestArchiveCarriesItsVerifier(unittest.TestCase):
         # seal against, and reading it as PASS would be the wrong answer.
         self.assertEqual(out["result"], "INCONCLUSIVE", proc.stderr[-300:])
         ver = subprocess.run([sys.executable, pyz, "--version"],
-                             capture_output=True, text=True, timeout=60)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         self.assertEqual(ver.returncode, 0)
         self.assertTrue(ver.stdout.strip(), "--version printed nothing")
 

@@ -21,7 +21,7 @@ def test_every_wrong_rule_is_caught(tmp_path):
     out = subprocess.run(
         [sys.executable, "tools/prove_kernel_mutants.py",
          "--receipt", str(tmp_path / "m.json")],
-        cwd=REPO, capture_output=True, text=True, timeout=900)
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     assert out.returncode == 0, out.stdout[-500:] + out.stderr[-500:]
     r = json.loads((tmp_path / "m.json").read_text(encoding="utf-8"))
     assert r["baseline_ok"] is True, r

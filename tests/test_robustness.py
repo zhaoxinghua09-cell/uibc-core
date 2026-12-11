@@ -33,7 +33,7 @@ _SCRIPT = os.path.join(_REPO, "tools", "redteam_robustness.py")
 class TestHostileInput(unittest.TestCase):
     def test_every_hostile_input_is_answered_and_refused(self):
         out = subprocess.run([sys.executable, _SCRIPT, "--json"],
-                             capture_output=True, text=True, cwd=_REPO, timeout=300)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=300)
         self.assertEqual(out.returncode, 0,
                          "redteam_robustness reported problems: %s" % out.stdout[-2000:])
         report = json.loads(out.stdout)
@@ -62,7 +62,7 @@ class TestHostileInput(unittest.TestCase):
         to a NaN literal has to be the same, and it has to be FAIL.
         """
         out = subprocess.run([sys.executable, _SCRIPT, "--json"],
-                             capture_output=True, text=True, cwd=_REPO, timeout=300)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO, timeout=300)
         rows = {r["case"]: r for r in json.loads(out.stdout)["cases"]}
         nan = rows["nan-literal"]
         self.assertNotIn("INCONCLUSIVE", nan["py"])

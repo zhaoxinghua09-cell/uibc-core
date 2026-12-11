@@ -49,7 +49,7 @@ def ci_gate_commands():
 
 def _tracked_changes(tree):
     """Tracked-file changes only: untracked files (-uno excluded) are not a tool's doing."""
-    out = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=tree, capture_output=True, text=True)
+    out = subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=tree, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return {line[3:].strip() for line in out.stdout.splitlines() if line.strip()}
 
 
@@ -91,7 +91,7 @@ def test_the_ci_form_of_the_command_passes_and_only_the_generator_writes(cmd, co
     """The exact string runs, exits 0, and leaves behind what this file expects."""
     before = _tracked_changes(copy_tree)
     argv = [sys.executable if w == "python" else w for w in cmd.split()]
-    out = subprocess.run(argv, cwd=copy_tree, capture_output=True, text=True)
+    out = subprocess.run(argv, cwd=copy_tree, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, f"{cmd}\n--- stdout ---\n{out.stdout}\n--- stderr ---\n{out.stderr}"
 
     touched = _tracked_changes(copy_tree) - before

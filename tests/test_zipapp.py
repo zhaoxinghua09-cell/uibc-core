@@ -40,7 +40,7 @@ class TestZipapp(unittest.TestCase):
     def _run(self, *args):
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         return subprocess.run([sys.executable, self.pyz] + list(args),
-                              cwd=self.isolated, capture_output=True, text=True,
+                              cwd=self.isolated, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=120, env=env)
 
     def test_verify_runs_without_the_checkout(self):

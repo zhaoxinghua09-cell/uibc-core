@@ -51,7 +51,7 @@ def test_the_runner_refuses_to_substitute_an_installed_package():
         env["PYTHONPATH"] = shim
         env.pop("SOURCE_DATE_EPOCH", None)
         proc = subprocess.run([sys.executable, "run.py"], cwd=tmp, env=env,
-                              capture_output=True, text=True, timeout=300)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         assert proc.returncode == 3, (
             "with no bundled verifier and an importable stand-in, the runner exited %d; "
             "borrowing it would make 'the archive carries its verifier' unfalsifiable"
@@ -77,7 +77,7 @@ def test_the_escape_hatch_says_which_verifier_answered():
         env.pop("SOURCE_DATE_EPOCH", None)
         proc = subprocess.run([sys.executable, "run.py", "--allow-installed",
                                "--verify", '"%s" "%s" verify {pkg}' % (sys.executable, stub)],
-                              cwd=tmp, env=env, capture_output=True, text=True, timeout=300)
+                              cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         # an accept-all verifier fails some cases, so the exit code is 1 -- the point
         # here is only that the receipt exists and says where the verifier came from
         assert proc.returncode == 1, proc.stderr[-500:]

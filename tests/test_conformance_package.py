@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 class TestConformancePackage(unittest.TestCase):
     def test_manifest_matches_tree(self):
         out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_conformance_manifest.py"),
-                              "--check"], capture_output=True, text=True)
+                              "--check"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_coverage_is_consistent(self):

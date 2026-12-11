@@ -66,7 +66,7 @@ COVERED = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "
 
 
 def js(pkg):
-    out = subprocess.run(["node", _JS, pkg], capture_output=True, text=True)
+    out = subprocess.run(["node", _JS, pkg], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return json.loads(out.stdout)
 
 
@@ -184,7 +184,7 @@ class TestJavaScriptVerifier(unittest.TestCase):
         def js_token(token_path, expected, ca_path):
             out = subprocess.run(["node", os.path.join(_REPO, "tools", "verify-js", "rfc3161.mjs"),
                                   token_path, expected, ca_path],
-                                 capture_output=True, text=True)
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
             return json.loads(out.stdout)
 
         good = js_token(tsr, digest, ca)
@@ -234,7 +234,7 @@ class TestJavaScriptVerifier(unittest.TestCase):
 
         def pinned(expect):
             out = subprocess.run(["node", _JS, pkg, "--expect-head", expect],
-                                 capture_output=True, text=True)
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace")
             report = json.loads(out.stdout)
             return {c["id"]: c["result"] for c in report["checks"]}["S9"]
 
@@ -318,7 +318,7 @@ if __name__ == "__main__":
         cic.ensure_cases()
         report = json.loads(subprocess.run(
             ["python3", os.path.join(_REPO, "tools", "cross_impl_check.py"), "--json"],
-            capture_output=True, text=True, cwd=_REPO).stdout)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=_REPO).stdout)
         self.assertEqual(report["agree_with_python"], report["cases"],
                          "disagreements: " + str([(r["id"], r["js_failed"], r["py_failed"])
                                                   for r in report["rows"] if not r["agree"]]))

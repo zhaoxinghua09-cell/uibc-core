@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(
 
 def _run(*args):
     return subprocess.run([sys.executable, TOOL, *args], cwd=ROOT,
-                          capture_output=True, text=True, timeout=120)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def test_the_self_test_covers_the_five_ways_a_map_breaks():

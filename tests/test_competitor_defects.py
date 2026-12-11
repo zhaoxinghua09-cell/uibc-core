@@ -115,7 +115,7 @@ def test_json_mode_prints_json_and_nothing_else():
     import subprocess
 
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_competitor_vectors.py"),
-                          "--dir", UPSTREAM, "--json"], capture_output=True, text=True, check=True)
+                          "--dir", UPSTREAM, "--json"], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     data = json.loads(out.stdout)
     assert len(data["dirs"][0]["vectors"]) == 3
 
@@ -134,7 +134,7 @@ def test_the_two_dirs_are_told_apart_the_way_ci_tells_them_apart():
     assert not is_upstream("v0.38.0-counter")
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_competitor_vectors.py"),
                           "--dir", UPSTREAM, "--dir", COUNTER, "--json"],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     data = json.loads(out.stdout)
     up = [v for dd in data["dirs"] for v in dd["vectors"] if is_upstream(dd["dir"])]
     ct = [v for dd in data["dirs"] for v in dd["vectors"] if "counter" in dd["dir"]]

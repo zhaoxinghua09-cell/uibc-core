@@ -9,7 +9,7 @@ TOOL = os.path.join(REPO, "tools", "reproduce_gate.py")
 
 
 def test_self_test_passes():
-    r = subprocess.run([sys.executable, TOOL, "--self-test"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, TOOL, "--self-test"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode == 0, r.stdout + r.stderr
     assert "SELF-TEST PASS" in r.stdout
 

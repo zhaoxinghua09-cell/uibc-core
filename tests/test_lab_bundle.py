@@ -59,7 +59,7 @@ class TestABuiltBundleIsAcceptable(unittest.TestCase):
 
     def test_the_checker_accepts_a_bundle_it_can_recompute(self):
         proc = subprocess.run([sys.executable, CHK, self.bundle, "--dir", self.root,
-                               "--archive", self.archive], capture_output=True, text=True)
+                               "--archive", self.archive], capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout)
         self.assertIn("ACCEPTABLE", proc.stdout)
 
@@ -67,7 +67,7 @@ class TestABuiltBundleIsAcceptable(unittest.TestCase):
         with open(os.path.join(self.root, "run.log"), "ab") as f:
             f.write(b"and one more line\n")
         proc = subprocess.run([sys.executable, CHK, self.bundle, "--dir", self.root],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 1)
         self.assertIn("does not hash to its recorded digest", proc.stdout)
 
@@ -150,7 +150,7 @@ class TestTheReleaseScriptMeasuresInsteadOfAsserting(unittest.TestCase):
             self.skipTest("no archive in this tree (sdist build)")
         out = _tmpdir()
         proc = subprocess.run([sys.executable, self.SCRIPT, "--version", "0.4.1", "--out", out],
-                              capture_output=True, text=True, timeout=600)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         with open(os.path.join(out, "uibc-lab-bundle-0.4.1.json"), encoding="utf-8") as f:
             bundle = json.load(f)

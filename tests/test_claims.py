@@ -255,7 +255,7 @@ def test_the_gate_passes_and_matches_the_page():
     proc = subprocess.run(
         [PY, os.path.join(ROOT, "tools", "claims_gate.py"), "--check"],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         cwd=ROOT,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

@@ -123,7 +123,7 @@ class TestAeeRailCorpus(unittest.TestCase):
         proc = subprocess.run(
             [sys.executable, "-m", "uibc_core.aee", _path(entry)],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)

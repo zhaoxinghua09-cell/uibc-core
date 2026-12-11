@@ -415,7 +415,7 @@ class TestCLIChain(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=root, PYTHONIOENCODING="utf-8")
             def run(*a):
                 return subprocess.run([py, "-m", "uibc_core.cli", *a],
-                                      capture_output=True, text=True, env=env)
+                                      capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
             ef = os.path.join(tmp, "log.txt")
             with open(ef, "w", encoding="utf-8") as f:
                 f.write("data\n")
@@ -463,7 +463,7 @@ class TestCLISigning(unittest.TestCase):
 
             def run(*a):
                 return subprocess.run([py, "-m", "uibc_core.cli", *a],
-                                      capture_output=True, text=True, env=env)
+                                      capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
 
             ef = os.path.join(tmp, "log.txt")
             with open(ef, "w", encoding="utf-8") as f:

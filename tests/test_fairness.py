@@ -218,7 +218,7 @@ def test_the_gate_passes_and_the_snapshot_matches():
     proc = subprocess.run(
         [PY, os.path.join(ROOT, "tools", "fairness_gate.py"), "--check"],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         cwd=ROOT,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

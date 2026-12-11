@@ -271,7 +271,7 @@ def test_gate_refuses_a_dangling_code_pointer(tmp_path):
     proc = subprocess.run(
         [PY, os.path.join(ROOT, "tools", "data_policy_gate.py"), "--table", str(table_path), "--page", str(page), "--root", ROOT],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
     )
     assert proc.returncode == 1
     assert "classify_everything" in proc.stdout
@@ -281,7 +281,7 @@ def test_gate_passes_on_the_real_tree():
     proc = subprocess.run(
         [PY, os.path.join(ROOT, "tools", "data_policy_gate.py")],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         cwd=ROOT,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -294,7 +294,7 @@ def test_snapshot_matches_a_fresh_probe_run():
     proc = subprocess.run(
         [PY, os.path.join(ROOT, "tools", "privacy_probe.py"), "--check"],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         cwd=ROOT,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

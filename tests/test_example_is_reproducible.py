@@ -35,7 +35,7 @@ def build_into(parent):
     env.pop("SOURCE_DATE_EPOCH", None)
     env.pop("UIBC_REPRO_SEED", None)
     out = subprocess.run([sys.executable, str(BUILDER), "--out", str(parent)],
-                         cwd=str(ROOT), env=env, capture_output=True, text=True)
+                         cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         raise AssertionError("the builder failed:\n" + out.stdout + out.stderr)
     return out.stdout

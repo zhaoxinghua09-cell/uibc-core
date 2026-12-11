@@ -23,7 +23,7 @@ NODE = shutil.which("node")
 
 def run(args, cwd=REPO):
     return subprocess.run([sys.executable] + args, cwd=cwd, capture_output=True,
-                          text=True, timeout=180)
+                          text=True, encoding="utf-8", errors="replace", timeout=180)
 
 
 @unittest.skipUnless(os.path.isdir(ANCHOR_DIR), "no published anchor in this tree")
@@ -54,7 +54,7 @@ class TestPublishedAnchor(unittest.TestCase):
     def test_the_second_implementation_agrees(self):
         r = subprocess.run([NODE, "tools/verify-js/chain.mjs", ANCHOR_DIR,
                             "--expect-latest", "1"], cwd=REPO, capture_output=True,
-                           text=True, timeout=180)
+                           text=True, encoding="utf-8", errors="replace", timeout=180)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("CHAIN OK", r.stdout)
 

@@ -44,7 +44,7 @@ class TestBindingVerdicts(unittest.TestCase):
     def test_cli(self):
         out = subprocess.run(
             [sys.executable, os.path.join(REPO, "tools", "crosscheck_aac_history_frame.py"),
-             "--file", self.path], capture_output=True, text=True, cwd=REPO, timeout=60)
+             "--file", self.path], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=60)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("disagreements: 0", out.stdout)
 

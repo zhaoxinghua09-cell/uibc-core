@@ -65,7 +65,7 @@ def _has_ref(ref):
     if _GIT is None:
         return None
     r = subprocess.run(_GIT + ["cat-file", "-e", ref + "^{commit}"], cwd=REPO,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode == 0
 
 
@@ -82,7 +82,7 @@ class TestItRecomputes(unittest.TestCase):
             self.skipTest("shallow clone: %s not present; ci.yml uses fetch-depth: 0"
                           % v.RECEIPT_REF)
         r = subprocess.run([sys.executable, os.path.join("tools", "verify_external_node_report.py"),
-                            "--quick"], cwd=REPO, capture_output=True, text=True, timeout=900)
+                            "--quick"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("VERDICT: MATCHES THE RECEIPT", r.stdout)
         # The scope sentence must travel with the verdict, not sit in a document.

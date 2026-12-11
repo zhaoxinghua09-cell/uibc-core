@@ -135,7 +135,7 @@ def test_every_vector_agrees():
 
 def test_runner_reports_agreement_and_coverage():
     out = subprocess.run([sys.executable, "tools/run_authority_quorum.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "agreed=24" in out
     assert "rejected=5/5" in out
     assert "FAIL=" in out and "INCONCLUSIVE=" in out and "PASS=" in out
@@ -144,7 +144,7 @@ def test_runner_reports_agreement_and_coverage():
 
 def test_wrong_quorum_rules_are_caught_by_these_vectors():
     out = subprocess.run([sys.executable, "tools/prove_quorum_mutants.py"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     assert "caught=5" in out
     assert "baseline_ok=True" in out
     assert "count-documents" in out

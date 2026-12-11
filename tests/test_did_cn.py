@@ -227,7 +227,7 @@ def _cli(tmp_path, *args):
     return subprocess.run(
         [sys.executable, "-m", "uibc_core.cli"] + list(args),
         cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        capture_output=True, text=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def test_register_refuses_identifier_only_binding(tmp_path):

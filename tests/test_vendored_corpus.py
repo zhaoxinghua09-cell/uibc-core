@@ -77,7 +77,7 @@ def test_an_extra_vector_is_not_silently_adopted(tmp_path):
 def test_the_competitor_check_runs_offline_on_the_vendored_copy():
     """No --dir, no network: the default must be the shipped bytes."""
     proc = subprocess.run([sys.executable, os.path.join(HERE, "tools", "stranger_competitor_check.py")],
-                          cwd=HERE, capture_output=True, text=True, timeout=300)
+                          cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     assert proc.returncode == 0, proc.stdout[-800:] + proc.stderr[-800:]
     assert "VERDICT: REPRODUCED" in proc.stdout
     assert "the vendored copy" in proc.stdout

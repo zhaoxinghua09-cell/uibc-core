@@ -22,13 +22,13 @@ REGISTER = os.path.join(ROOT, "docs", "claims-register.md")
 
 def test_the_tool_passes_its_own_selftest():
     out = subprocess.run([sys.executable, TOOL, "--selftest"],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     assert "selftest: bytes, counts and corpus discovery all behave" in out.stdout
 
 
 def test_it_offers_the_three_ways_in_and_json_output():
     out = subprocess.run([sys.executable, TOOL, "--help"],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     for flag in ("--dir", "--json", "--selftest"):
         assert flag in out.stdout, flag
 
@@ -65,7 +65,7 @@ def test_a_missing_signature_library_is_not_called_a_mismatch():
     assert 'out["code"] = 3' in src
     # The other four steps must still run without that library.
     out = subprocess.run([sys.executable, "-S", TOOL, "--selftest"],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert out.returncode == 0, out.stderr
 
 

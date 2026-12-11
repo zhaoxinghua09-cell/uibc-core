@@ -23,12 +23,12 @@ RECEIPT_CHECKER = os.path.join(REPO, "tools", "check_conformance_receipt.py")
 
 def _run_receipt(args, timeout=240):
     return subprocess.run([sys.executable, RECEIPT_CHECKER] + args,
-                          capture_output=True, text=True, cwd=REPO, timeout=timeout)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=timeout)
 
 
 def _run(args, timeout=240):
     return subprocess.run([sys.executable, HARNESS] + args,
-                          capture_output=True, text=True, cwd=REPO, timeout=timeout)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO, timeout=timeout)
 
 
 class TestPositiveControl(unittest.TestCase):

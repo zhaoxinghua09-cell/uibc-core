@@ -29,7 +29,7 @@ class RevocationOverlay(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="revdemo_")
         proc = subprocess.run([sys.executable, DEMO, "--work", cls.tmp,
                                "--python", sys.executable, "--json"],
-                              capture_output=True, text=True, timeout=300)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
         cls.proc = proc
         try:
             cls.result = json.loads(proc.stdout)
@@ -104,17 +104,17 @@ class Ed25519Revocation(unittest.TestCase):
         rev = os.path.join(tmp, "rev.json")
         proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "revoke", pkg,
                                "--key", seed, "--out", rev],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
         # verify still PASSes: the bytes are untouched, only the decision moves.
         v = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify", pkg,
-                            "--pubkey", pub], capture_output=True, text=True)
+                            "--pubkey", pub], capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(json.loads(v.stdout)["result"], "PASS")
 
         g = subprocess.run([sys.executable, "-m", "uibc_core.cli", "gate", pkg,
                             "--pubkey", pub, "--revocation", rev],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         rep = json.loads(g.stdout)
         self.assertEqual(rep["decision"], "DENY")
         self.assertEqual(rep["revocation"]["status"], "REVOKED")
@@ -139,7 +139,7 @@ class Ed25519Revocation(unittest.TestCase):
         subprocess.run([sys.executable, "-m", "uibc_core.cli", "revoke", pkg,
                         "--key", seed, "--out", rev], check=True, capture_output=True)
         g = subprocess.run([sys.executable, "-m", "uibc_core.cli", "gate", pkg,
-                            "--revocation", rev], capture_output=True, text=True)
+                            "--revocation", rev], capture_output=True, text=True, encoding="utf-8", errors="replace")
         rep = json.loads(g.stdout)
         self.assertEqual(rep["decision"], "HOLD")
         self.assertIn("no --pubkey", rep["reason"])
@@ -185,7 +185,7 @@ class Ed25519Limitation(unittest.TestCase):
 
         proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "gate", pkg,
                                "--pubkey", pub, "--revocation", rev],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         rep = json.loads(proc.stdout)
         self.assertEqual(rep["decision"], "HOLD", rep)
         self.assertEqual(rep["revocation"]["status"], "UNVERIFIABLE")

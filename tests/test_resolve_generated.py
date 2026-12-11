@@ -51,7 +51,7 @@ class TestItRefusesOutsideARebase(unittest.TestCase):
             full = os.path.join(REPO, p)
             before[p] = os.path.getmtime(full) if os.path.exists(full) else None
         r = subprocess.run([sys.executable, os.path.join("tools", "resolve_generated.py")],
-                           cwd=REPO, capture_output=True, text=True, timeout=120)
+                           cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("NOT IN A REBASE", r.stdout)
         for p, mtime in before.items():

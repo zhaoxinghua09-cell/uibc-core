@@ -60,7 +60,7 @@ def test_the_blocked_process_really_cannot_import_the_package():
     )
     tmp = tempfile.mkdtemp(prefix="blocktest-")
     r = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp,
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode != 0, r.stdout
     # Either the finder's ImportError or CPython's "None in sys.modules" halt counts; both
     # mean the import did not happen, which is the whole point.

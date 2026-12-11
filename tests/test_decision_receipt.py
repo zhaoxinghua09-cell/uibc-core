@@ -189,7 +189,7 @@ class ReceiptTest(unittest.TestCase):
                                os.path.join(HERE, "tools", "verify_decision.py"),
                                "--artifact", self.art, "--receipt", self.receipt_path,
                                "--python", sys.executable],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("MATCH on every checkable field", proc.stdout)
         self.assertIn("could not be checked", proc.stdout)
@@ -204,7 +204,7 @@ class ReceiptTest(unittest.TestCase):
                                os.path.join(HERE, "tools", "verify_decision.py"),
                                "--package", pkg2, "--receipt", self.receipt_path,
                                "--pubkey", self.pub, "--python", sys.executable],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         # Same artifact, different package directory: the package roots differ,
         # and the message has to say which field, not just "failed".
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)

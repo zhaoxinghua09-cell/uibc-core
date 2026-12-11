@@ -599,12 +599,12 @@ def test_the_command_line_exits_by_the_decision():
     deny = os.path.join(directory, "cases", "deny-tools", "record.json")
     for path, code in ((allow, 0), (deny, 1), (os.path.join(directory, "nope.json"), 3)):
         proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-delegation-chain",
-                               "--case", path], capture_output=True, text=True, timeout=120)
+                               "--case", path], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         assert proc.returncode == code, proc.stdout + proc.stderr
     report = os.path.join(directory, "report.jsonl")
     proc = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify-delegation-chain",
                            "--dir", directory, "--report", report],
-                          capture_output=True, text=True, timeout=120)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "2/2 members conform" in proc.stdout
     with open(report, encoding="utf-8") as handle:

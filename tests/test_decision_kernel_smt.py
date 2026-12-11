@@ -21,7 +21,7 @@ RECEIPT = REPO / "docs" / "decision-kernel-smt-receipt.json"
 def test_the_kernel_proofs_reproduce(tmp_path):
     out = subprocess.run(
         [sys.executable, "tools/decision_kernel_smt.py", "--receipt", str(tmp_path / "r.json")],
-        cwd=REPO, capture_output=True, text=True, timeout=900)
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     assert out.returncode == 0, out.stdout[-500:] + out.stderr[-500:]
     r = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     assert r["properties_proved"] >= 17, r["properties_proved"]
@@ -35,6 +35,6 @@ def test_the_committed_receipt_still_reproduces():
     assert RECEIPT.is_file()
     out = subprocess.run(
         [sys.executable, "tools/decision_kernel_smt.py", "--verify", str(RECEIPT)],
-        cwd=REPO, capture_output=True, text=True, timeout=900)
+        cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     assert out.returncode == 0, out.stdout[-500:] + out.stderr[-500:]
     assert "reproduces" in out.stdout

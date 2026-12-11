@@ -23,7 +23,7 @@ TOOL = ROOT / "tools" / "check_dco.py"
 
 
 def git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True)
+    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 class TestDcoChecker(unittest.TestCase):
@@ -43,7 +43,7 @@ class TestDcoChecker(unittest.TestCase):
     def run_tool(self, *flags: str):
         return subprocess.run(
             [sys.executable, str(TOOL), *(flags or ("--all",))],
-            cwd=str(self.tmp), capture_output=True, text=True,
+            cwd=str(self.tmp), capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
 
     def head(self) -> str:
@@ -67,7 +67,7 @@ class TestDcoChecker(unittest.TestCase):
         body = "Signed-off-by: Somebody Else <else@example.org>\n"
         amend = subprocess.run(
             ["git", "commit", "--amend", "--allow-empty", "-q", "-m", "signed by the wrong person", "-m", body],
-            cwd=str(self.tmp), capture_output=True, text=True,
+            cwd=str(self.tmp), capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         self.assertEqual(amend.returncode, 0, amend.stderr)
         proc = self.run_tool()
@@ -109,7 +109,7 @@ class TestCommitFlag(unittest.TestCase):
     def run_tool(self, *flags: str):
         return subprocess.run(
             [sys.executable, str(TOOL), *flags],
-            cwd=str(self.tmp), capture_output=True, text=True,
+            cwd=str(self.tmp), capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
 
     def test_an_unsigned_commit_on_top_of_unsigned_history_still_passes(self):
@@ -223,14 +223,14 @@ class TestPlatformCommits(unittest.TestCase):
         import os
         full = dict(os.environ, **env)
         out = subprocess.run(["git", *args], cwd=str(self.tmp), capture_output=True,
-                             text=True, env=full)
+                             text=True, encoding="utf-8", errors="replace", env=full)
         self.assertEqual(out.returncode, 0, out.stderr)
         return git(self.tmp, "rev-parse", "HEAD").stdout.strip()
 
     def run_tool(self, *flags: str):
         return subprocess.run(
             [sys.executable, str(TOOL), *flags],
-            cwd=str(self.tmp), capture_output=True, text=True,
+            cwd=str(self.tmp), capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
 
     def test_the_commit_github_wrote_passes_when_the_caller_says_so(self):

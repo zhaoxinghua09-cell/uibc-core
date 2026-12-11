@@ -28,7 +28,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _run_js(path):
-    proc = subprocess.run(["node", str(JS), str(path)], capture_output=True, text=True, timeout=60)
+    proc = subprocess.run(["node", str(JS), str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     return proc.returncode, proc.stdout + proc.stderr
 
 

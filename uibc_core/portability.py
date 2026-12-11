@@ -29,7 +29,6 @@ Three choices shape it.
   not be a gate.
 """
 
-import glob
 import hashlib
 import io
 import json
@@ -545,7 +544,6 @@ def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal
     full = all(v["count"] > 0 for v in bundle["kinds"].values())
     absent = {k: v["absent"] for k, v in bundle["kinds"].items() if v["absent"]}
     verified = not verify_bundle(bundle)
-    takeover = {c: v["state"] for c, v in subs.items()}
 
     return {
         "FULL_EXPORT": {

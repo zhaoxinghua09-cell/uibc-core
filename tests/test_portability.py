@@ -1,12 +1,10 @@
 """Order 22: leaving cleanly, and the honest count of who else could run this."""
 
-import io
 import json
 import os
 import subprocess
 import sys
 
-import pytest
 
 from uibc_core import portability as port
 

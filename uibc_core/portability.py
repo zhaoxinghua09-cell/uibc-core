@@ -1,0 +1,633 @@
+"""Leaving: what the data looks like on the way out, and who else could run this.
+
+Execution order 22 sets one bar above everything else in this repository: an
+outsider must be able to take their data and go, and a third party must be able to
+take over. That inverts the usual priority. Until now every module here answered
+"does this hold up?"; this one has to answer "does this let go?".
+
+Three choices shape it.
+
+* The export is **one JSON document, embedded, not referenced**. A bundle that
+  says "see governance/releases.json in the repository" is not portable: the day
+  the repository is gone, so is the data. Files small enough to carry are carried
+  verbatim; anything larger is named with its sha256 and explicitly marked
+  `embedded: false`, so a reader can tell "not here" from "lost".
+
+* History keeps its **first** verification and every later one separately. Section
+  5 forbids presenting a re-check as though it were the original run. Each entry
+  seals `{path, first_verified, verifier_version, rule_version}` under
+  `seal_sha`; re-running a verifier appends to `revalidations` and never touches
+  the seal. Editing the first-verified stamp breaks the seal, and `verify_bundle`
+  reports P5 rather than accepting the newer, friendlier date.
+
+* Substitutability is counted, not asserted. The claim "the official
+  implementation is not the only viable one" needs a second implementation by a
+  second organisation actually running the conformance suite. `independent_implementations`
+  reads `governance/reproductions.json` and counts organisations other than ours.
+  Today that count is zero, so the module says zero, and the component matrix
+  reports NOT_MET with the reason attached. A gate that could only ever pass would
+  not be a gate.
+"""
+
+import hashlib
+import io
+import json
+import os
+import re
+
+from .canonical import hash_obj
+
+# ---------------------------------------------------------------------------
+# Section 2: eight things a customer must be able to take with them.
+
+EXPORT_KINDS = {
+    "IDENTITY": ("identities and identifier records",
+                 ("governance/published-identities.json",)),
+    "AUTHORIZATION": ("authorizations and revocations",
+                      ("conformance/decisions/cases", "docs/assurance/REVOCATION-DEMO.md")),
+    "TEST_VECTOR": ("test vectors", ("vectors",)),
+    "VERIFICATION_REPORT": ("verification reports",
+                            ("governance/verifier-network-report.json",)),
+    # The transparency log is deliberately **not** an export source, although it is the
+    # most evidence-like file here. It holds a leaf whose digest is this bundle's, and
+    # a bundle that carried the log would carry the digest of the document containing
+    # it -- two files that rewrite each other forever. Evidence is exported as its
+    # index plus the incidents that shaped it; the completeness check for the log is
+    # `transparency_gate.py --check`, which does not depend on this module.
+    "EVIDENCE": ("evidence references and integrity information",
+                 ("docs/EVIDENCE-INDEX.md", "governance/incidents.json")),
+    "VERSION_RULE": ("versions and rule records",
+                     ("governance/releases.json", "governance/protocol-versions.json")),
+    "INTEROP": ("interoperability test results", ("governance/crossgen.json",)),
+    "AUDIT_EVENT": ("audit events", ("governance/event-log.json",)),
+}
+
+# Files above this size travel by reference. 256 KiB keeps a bundle readable in a
+# text editor while still carrying every governance record in full.
+EMBED_LIMIT = 256 * 1024
+
+SEAL_FIELDS = ("path", "first_verified", "verifier_version", "rule_version")
+
+
+def _now():
+    import datetime as dt
+    return dt.datetime.now().replace(microsecond=0).isoformat()
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _expand(root, entry):
+    """Turn one declared path into files. A directory is walked, sorted, and every
+    file under it is returned; a missing path returns nothing at all, so the caller
+    can report ABSENT instead of an empty list that looks like a clean zero."""
+    full = os.path.join(root, entry)
+    if os.path.isfile(full):
+        return [entry]
+    if os.path.isdir(full):
+        out = []
+        for dirpath, dirnames, names in os.walk(full):
+            dirnames[:] = sorted(d for d in dirnames
+                                 if d not in ("__pycache__", ".pytest_cache"))
+            for name in sorted(names):
+                rel = os.path.relpath(os.path.join(dirpath, name), root)
+                out.append(rel.replace(os.sep, "/"))
+        return sorted(out)
+    return []
+
+
+def _entry(root, rel, verifier_version, rule_version, at):
+    with open(os.path.join(root, rel), "rb") as fh:
+        data = fh.read()
+    embedded = len(data) <= EMBED_LIMIT
+    ent = {
+        "path": rel,
+        "sha256": _sha(data),
+        "bytes": len(data),
+        "embedded": embedded,
+        "first_verified": at,
+        "verifier_version": verifier_version,
+        "rule_version": rule_version,
+        "revalidations": [],
+    }
+    ent["seal_sha"] = hash_obj({k: ent[k] for k in SEAL_FIELDS})
+    if embedded:
+        # Verbatim text, not a re-serialised object. `json.dumps(json.load(f))` can
+        # reorder or re-space a file, and the sha256 is over bytes; a bundle whose
+        # own content fails its own digest is the smallest possible version of the
+        # problem this order is about. Consumers read `content` as text and parse it
+        # when `content_type` says json.
+        text = data.decode("utf-8", errors="replace")
+        ent["content_type"] = "json" if rel.endswith(".json") else "text"
+        ent["content"] = text
+    return ent
+
+
+def _as_of(root="."):
+    """The date the bundle describes, read from the sources rather than the clock.
+
+    A wall-clock stamp would make `--check` disagree with itself on every run and
+    make the bundle differ between two people who exported the same commit. What a
+    reader needs is "which tree is this", and the tree already dates itself."""
+    cands = []
+    for rel, keys in (("governance/releases.json", ("date", "published_at")),
+                      ("governance/protocol-versions.json", ("date",)),
+                      ("governance/crossgen.json", ("ran_at",))):
+        try:
+            with io.open(os.path.join(root, rel), encoding="utf-8") as fh:
+                doc = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        rows = doc.get("releases") if isinstance(doc, dict) else None
+        if isinstance(rows, list):
+            for r in rows:
+                for k in keys:
+                    if isinstance(r, dict) and isinstance(r.get(k), str):
+                        cands.append(r[k][:10])
+        for k in keys:
+            if isinstance(doc.get(k), str):
+                cands.append(doc[k][:10])
+    cands = [c for c in cands if re.match(r"^\d{4}-\d{2}-\d{2}$", c)]
+    return max(cands) if cands else "UNKNOWN"
+
+
+def export_bundle(root=".", verifier_version="uibc_core.verify", rule_version=None,
+                  at=None):
+    """Build the export document. `rule_version` defaults to the newest tag in
+    `governance/releases.json`, read rather than declared: a rule version typed by
+    hand is a rule version that goes stale silently."""
+    at = at or _as_of(root)
+    if rule_version is None:
+        rule_version = _newest_tag(root) or "UNKNOWN"
+    kinds = {}
+    for kind, (label, paths) in EXPORT_KINDS.items():
+        files = []
+        missing = []
+        for p in paths:
+            got = _expand(root, p)
+            if not got:
+                missing.append(p)
+            files.extend(got)
+        files = sorted(set(files))
+        kinds[kind] = {
+            "label": label,
+            "format": "json" if all(f.endswith(".json") for f in files) else "json+markdown",
+            "declared": list(paths),
+            "absent": missing,
+            "count": len(files),
+            "entries": [_entry(root, f, verifier_version, rule_version, at) for f in files],
+        }
+    core = {
+        "schema": "uibc-export-bundle/1",
+        "note": ("One self-contained document. Every entry carries its sha256, its "
+                 "first verification, and any later re-verifications kept apart "
+                 "from it. Entries too large to embed say so; none of them say so "
+                 "silently."),
+        "generated_at": at,
+        "note_at": ("the bundle is dated by its sources, not by the clock: two people "
+                    "exporting the same commit get the same bytes"),
+        "verifier_version": verifier_version,
+        "rule_version": rule_version,
+        "kinds": kinds,
+    }
+    core["bundle_digest"] = hash_obj(core)
+    return core
+
+
+def _newest_tag(root):
+    path = os.path.join(root, "governance", "releases.json")
+    try:
+        with io.open(path, encoding="utf-8") as fh:
+            rel = json.load(fh).get("releases") or []
+    except (OSError, ValueError):
+        return None
+    tags = [r.get("tag") or r.get("version") for r in rel if isinstance(r, dict)]
+    tags = [t for t in tags if t]
+    return sorted(tags)[-1] if tags else None
+
+
+def verify_bundle(bundle):
+    """Return a list of violations. Empty means the document verifies.
+
+    P1 unknown kind, P2 entry missing a field, P3 content disagrees with its
+    sha256, P4 the bundle digest disagrees with its body, P5 a first-verified stamp
+    was rewritten (the seal moved), P6 a revalidation is dated before the run it
+    claims to confirm, P7 an entry is not embedded and does not say it is absent.
+    """
+    errors = []
+    if not isinstance(bundle, dict) or "kinds" not in bundle:
+        return ["P0 not an export bundle"]
+    body = {k: v for k, v in bundle.items() if k != "bundle_digest"}
+    if "bundle_digest" not in bundle:
+        errors.append("P4 bundle has no digest")
+    elif hash_obj(body) != bundle["bundle_digest"]:
+        errors.append("P4 bundle digest does not match its body")
+    for kind, section in (bundle.get("kinds") or {}).items():
+        if kind not in EXPORT_KINDS:
+            errors.append(f"P1 unknown export kind {kind!r}")
+            continue
+        for i, ent in enumerate(section.get("entries") or []):
+            missing = [f for f in SEAL_FIELDS if f not in ent]
+            if missing:
+                errors.append(f"P2 {kind}[{i}] missing {','.join(missing)}")
+                continue
+            if hash_obj({k: ent[k] for k in SEAL_FIELDS}) != ent.get("seal_sha"):
+                errors.append(f"P5 {kind}[{i}] {ent['path']}: first-verified stamp "
+                              f"was rewritten after sealing")
+            if not ent.get("embedded") and ent.get("content") is not None:
+                errors.append(f"P7 {kind}[{i}] {ent['path']}: marked not embedded "
+                              f"but carries content")
+            if ent.get("embedded"):
+                data = _content_bytes(ent["content"])
+                if _sha(data) != ent.get("sha256"):
+                    errors.append(f"P3 {kind}[{i}] {ent['path']}: content does not "
+                                  f"match its sha256")
+            for j, rev in enumerate(ent.get("revalidations") or []):
+                if not rev.get("revalidated_at") or not rev.get("verifier_version") \
+                        or not rev.get("rule_version"):
+                    errors.append(f"P6 {kind}[{i}] revalidation {j} lacks a date or a "
+                                  f"verifier/rule version")
+                    continue
+                if rev["revalidated_at"] < ent["first_verified"]:
+                    errors.append(f"P6 {kind}[{i}] revalidation {j} is dated before "
+                                  f"the original run it claims to confirm")
+    return errors
+
+
+def _content_bytes(content):
+    if isinstance(content, str):
+        return content.encode("utf-8")
+    return json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def revalidate(entry, at, verifier_version, rule_version, result="agrees"):
+    """Append a re-verification. The original stamp and its seal are untouched:
+    this is the only function that may add to `revalidations`, and it cannot
+    rewrite history because it does not receive the sealed fields."""
+    entry = dict(entry)
+    entry["revalidations"] = list(entry.get("revalidations") or []) + [{
+        "revalidated_at": at,
+        "verifier_version": verifier_version,
+        "rule_version": rule_version,
+        "result": result,
+    }]
+    return entry
+
+
+# ---------------------------------------------------------------------------
+# Section 3: what a component must publish before anyone can replace it.
+
+SUBSTITUTION_REQUIREMENTS = {
+    "io_spec": "input and output specification",
+    "data_format": "data format",
+    "api": "API surface",
+    "compatibility": "compatibility requirements",
+    "alternative_implementation": "a second implementation by someone else",
+    "conformance_tests": "conformance tests a stranger can run",
+    "migration_method": "how to move data in and out",
+}
+
+COMPONENT_EVIDENCE = {
+    "UIBC-Core": {
+        "present": True,
+        "io_spec": "docs/API-SCOPE.md", "data_format": "schemas",
+        "api": "docs/api-scope.md", "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "conformance", "migration_method": "docs/MIGRATION-RESULTS.md"},
+    "AITB": {
+        "present": True,
+        "io_spec": "docs/AITB-OPEN.md", "data_format": "benchmark",
+        "api": "docs/AITB-OPEN.md", "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "benchmark", "migration_method": "docs/MIGRATION-RESULTS.md"},
+    "Evidence-Engine": {
+        "present": True,
+        "io_spec": "docs/EVIDENCE-INDEX.md",
+        "data_format": "governance/transparency-log.json",
+        "api": "docs/TRANSPARENCY-LOG.md",
+        "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "tests",
+        "migration_method": "docs/MIGRATION-RESULTS.md"},
+    "ORB": {
+        # There is no ORB implementation in this repository. Its name appears in the
+        # order and in prose; `Get-ChildItem -Recurse -Filter '*orb*'` returns
+        # nothing. A component cannot be substitutable before it exists, and this
+        # matrix says so rather than pointing at a document that describes a wish.
+        "present": False,
+        "io_spec": None, "data_format": None, "api": None,
+        "compatibility": None, "conformance_tests": None, "migration_method": None},
+    "Verifier-Network": {
+        "present": True,
+        "io_spec": "docs/VERIFIER-NETWORK.md",
+        "data_format": "governance/verifier-network.json",
+        "api": "docs/VERIFIER-NETWORK.md",
+        "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "tests",
+        "migration_method": "docs/MIGRATION-RESULTS.md"},
+    "Registry-Server": {
+        # The only artifact is source. A second party cannot reimplement a service
+        # from a Python file, so these two requirements are reported as source-only.
+        "present": True,
+        "io_spec": "registry_server/server.py", "data_format": "registry",
+        "api": "registry_server/server.py", "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "conformance",
+        "migration_method": "docs/MIGRATION-RESULTS.md"},
+    "LGD-Eval": {
+        "present": True,
+        "io_spec": "lgd-core", "data_format": "lgd-core",
+        "api": "lgd-core", "compatibility": "docs/COMPATIBILITY.md",
+        "conformance_tests": "conformance",
+        "migration_method": "docs/MIGRATION-RESULTS.md"},
+}
+
+# Requirements whose only evidence is source code. Reported PARTIAL, not MET: a
+# spec that must be reverse-engineered from a file is not an interface.
+SOURCE_ONLY = {("Registry-Server", "io_spec"), ("Registry-Server", "api")}
+
+
+def independent_implementations(root="."):
+    """Second implementations, by organisation, that ran the conformance suite.
+
+    Read from `governance/reproductions.json`. Ours counts zero: a reproduction we
+    ran on a second machine is still us. This is the number section 3 lives or
+    dies on, so it is computed rather than written into a page."""
+    path = os.path.join(root, "governance", "reproductions.json")
+    try:
+        with io.open(path, encoding="utf-8") as fh:
+            rows = json.load(fh).get("reproductions") or []
+    except (OSError, ValueError):
+        return {"count": 0, "organisations": [], "source": None}
+    ours = {"uibc", "uibc project", "uibc-core", "ui bc"}
+    orgs = sorted({(r.get("organisation") or "").strip() for r in rows
+                   if (r.get("result") or "").lower() in ("success", "pass", "passed")})
+    orgs = [o for o in orgs if o and o.lower() not in ours]
+    return {"count": len(orgs), "organisations": orgs,
+            "source": "governance/reproductions.json" if os.path.exists(path) else None}
+
+
+def substitution_matrix(root="."):
+    indep = independent_implementations(root)
+    out = {}
+    for comp, decl in COMPONENT_EVIDENCE.items():
+        items = {}
+        for req, label in SUBSTITUTION_REQUIREMENTS.items():
+            if req == "alternative_implementation":
+                items[req] = {
+                    "requirement": label,
+                    "state": "MET" if indep["count"] else "NOT_MET",
+                    "evidence": indep["organisations"] or [],
+                    "reason": (f"{indep['count']} independent organisation(s) ran the "
+                               f"conformance suite") if indep["count"] else
+                              "every recorded reproduction is ours; a second machine "
+                              "of ours is not a second implementation",
+                }
+                continue
+            path = decl.get(req)
+            if not decl.get("present"):
+                items[req] = {"requirement": label, "state": "ABSENT", "evidence": [],
+                              "reason": "no implementation of this component exists in "
+                                        "the repository, so it has nothing to specify"}
+                continue
+            present = bool(path) and os.path.exists(os.path.join(root, path))
+            if (comp, req) in SOURCE_ONLY and present:
+                items[req] = {"requirement": label, "state": "PARTIAL",
+                              "evidence": [path],
+                              "reason": "source only: the interface would have to be "
+                                        "read out of the code"}
+                continue
+            items[req] = {"requirement": label,
+                          "state": "MET" if present else "MISSING",
+                          "evidence": [path] if present else [],
+                          "reason": "" if present else f"{path} is not in the tree"}
+        blocked = [k for k, v in items.items() if v["state"] != "MET"]
+        out[comp] = {"requirements": items,
+                     "state": "MET" if not blocked else "NOT_MET",
+                     "blocked_by": blocked}
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Section 4: six ways to leave.
+
+EXIT_SCENARIOS = {
+    "PROVIDER_CHANGE": ("an enterprise changes UIBC service provider",
+                        ["export the bundle from the outgoing provider",
+                         "verify_bundle on the receiving side",
+                         "re-sign new receipts; keep old ones"],
+                        ["governance/export-bundle.json", "docs/COMPATIBILITY.md"]),
+    "SELF_HOST": ("a user moves to their own deployment",
+                  ["export", "restore into a local instance",
+                   "run the conformance suite locally"],
+                  ["docs/DEPLOY.md", "conformance"]),
+    "OFFICIAL_VERIFIER_EOL": ("the official verifier stops being maintained",
+                              ["point at a second verifier",
+                               "re-run the vectors and compare"],
+                              ["vectors", "independent_verifier"]),
+    "THIRD_PARTY_TAKEOVER": ("a third party takes over maintenance",
+                             ["fork", "run the suite", "publish the same vectors"],
+                             ["conformance", "docs/CONTRIBUTING.md"]),
+    "REPORT_MIGRATION": ("historical reports move to a new system",
+                        ["carry first_verified with every entry",
+                         "record the new run under revalidations"],
+                        ["governance/export-bundle.json"]),
+    "COMPONENT_RETIRED": ("a component is permanently retired",
+                          ["publish a tombstone with the last bundle",
+                           "name the replacement and its migration test"],
+                          ["docs/DEPRECATION.md", "governance/components.json"]),
+}
+
+
+def exit_scenarios(root="."):
+    out = {}
+    for key, (label, steps, artifacts) in EXIT_SCENARIOS.items():
+        present = [a for a in artifacts if os.path.exists(os.path.join(root, a))]
+        absent = [a for a in artifacts if a not in present]
+        out[key] = {
+            "label": label,
+            "steps": steps,
+            "artifacts": {"present": present, "absent": absent},
+            "state": "DOCUMENTED" if not absent else "INCOMPLETE",
+            "rehearsed": False,
+            "rehearsal": "not run yet",
+        }
+    return out
+
+
+def rehearse_export(root=".", tmpdir=None):
+    """Actually do it: export, write the bundle, read it back from a directory that
+    holds nothing else, verify, and re-derive one entry's digest from the bundle
+    alone. Returns a record of what happened.
+
+    This is a dry run **by the same operator**. Section 7 asks for a third party to
+    parse the export; this function cannot stand in for that, and the report must
+    not let it."""
+    import tempfile
+    tmp = tmpdir or tempfile.mkdtemp(prefix="uibc-export-")
+    bundle = export_bundle(root)
+    path = os.path.join(tmp, "bundle.json")
+    with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n")
+    with io.open(path, encoding="utf-8") as fh:
+        back = json.load(fh)
+    errors = verify_bundle(back)
+    carried = {k: v["count"] for k, v in back["kinds"].items()}
+    embedded = sum(1 for k in back["kinds"].values()
+                   for e in k["entries"] if e.get("embedded"))
+    total = sum(carried.values())
+    return {
+        # The path is a temp directory and differs on every run; a report that holds
+        # it can never pass its own --check. What a reader needs is that the bundle
+        # was re-read somewhere else, and how much of it travelled in full.
+        "bundle": "<temp>/bundle.json",
+        "bytes": os.path.getsize(path),
+        "files": total,
+        "embedded": embedded,
+        "not_embedded": total - embedded,
+        "errors": errors,
+        "reparsed_without_the_repository": not errors,
+        "operator": "same operator (UIBC); this is a dry run, not an outside read",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Section 6: seven things to settle before the door closes.
+
+def exit_security(root="."):
+    def have(path):
+        return os.path.exists(os.path.join(root, path))
+
+    return {
+        "FULL_EXPORT": {
+            "state": "MET" if have("governance/export-bundle.json") else "PENDING",
+            "evidence": ["governance/export-bundle.json"],
+            "note": "generated by tools/portability_gate.py from the tree itself"},
+        "PERMISSION_REVOCATION": {
+            "state": "UNKNOWN",
+            "evidence": [],
+            "note": ("no live tenants, so there is no permission to revoke here. The "
+                     "revocation record format exists (conformance/decisions/cases) "
+                     "but nothing has been revoked in production because nothing is "
+                     "in production")},
+        "KEY_HANDLING": {
+            "state": "PARTIAL" if have("docs/assurance/REVOCATION-DEMO.md") else "UNKNOWN",
+            "evidence": ["docs/assurance/REVOCATION-DEMO.md"],
+            "note": ("keys are generated and revoked in a demonstration; no customer "
+                     "key has ever been held by us")},
+        "CREDENTIAL_INVALIDATION": {
+            "state": "UNKNOWN", "evidence": [],
+            "note": "no issued credential outside the demonstration corpus"},
+        "SENSITIVE_DATA_CLEANUP": {
+            "state": "PARTIAL" if have("governance/privacy-probes.json") else "UNKNOWN",
+            "evidence": ["governance/privacy-probes.json"],
+            "note": "probes cover what leaves an artifact, not what a host keeps"},
+        "BACKUP_RETENTION": {
+            "state": "PARTIAL" if have("docs/BACKUP-RESTORE.md") else "UNKNOWN",
+            "evidence": ["docs/BACKUP-RESTORE.md"],
+            "note": "restore is rehearsed; a retention schedule is written, not enforced"},
+        "MIGRATION_INTEGRITY": {
+            "state": "MET" if have("governance/export-bundle.json") else "PENDING",
+            "evidence": ["governance/export-bundle.json"],
+            "note": "verify_bundle recomputes every embedded digest after the move"},
+    }
+
+
+# ---------------------------------------------------------------------------
+# Section 7: the six things that must be proved.
+
+def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal=None):
+    bundle = bundle or export_bundle(root)
+    subs = subs if subs is not None else substitution_matrix(root)
+    exits = exits if exits is not None else exit_scenarios(root)
+    sec = sec if sec is not None else exit_security(root)
+    rehearsal = rehearsal or {}
+    indep = independent_implementations(root)
+
+    full = all(v["count"] > 0 for v in bundle["kinds"].values())
+    absent = {k: v["absent"] for k, v in bundle["kinds"].items() if v["absent"]}
+    verified = not verify_bundle(bundle)
+
+    return {
+        "FULL_EXPORT": {
+            "question": "the user can export their data in full",
+            "state": "MET" if full and verified and not absent else
+                     ("PARTIAL" if full else "NOT_MET"),
+            "evidence": [f"{bundle['kinds'].__len__()} kinds, "
+                         f"{sum(v['count'] for v in bundle['kinds'].values())} files"],
+            "gap": (f"declared source missing: {absent}" if absent else
+                    "export endpoint is a CLI and a JSON file, not a hosted service"),
+        },
+        "THIRD_PARTY_PARSE": {
+            "question": "a third party can parse the export",
+            "state": "PARTIAL" if rehearsal.get("reparsed_without_the_repository") else "NOT_MET",
+            "evidence": [rehearsal.get("bundle_path") or "no bundle"],
+            "gap": ("the only parser that has read the bundle is ours, in the same "
+                    "session that wrote it; section 7 wants someone unrelated, and "
+                    "that has not happened"),
+        },
+        "TAKEOVER": {
+            "question": "an alternative implementation can take over the core",
+            "state": "MET" if indep["count"] else "NOT_MET",
+            "evidence": indep["organisations"] or ["0 independent organisations"],
+            "gap": ("" if indep["count"] else
+                    "no second implementation by a second organisation has run the "
+                    "conformance suite"),
+        },
+        "HISTORY_VERIFIABLE": {
+            "question": "historical evidence still verifies, or is marked unverifiable",
+            "state": "MET" if verified else "NOT_MET",
+            "evidence": [f"{rehearsal.get('embedded', 0)} entries carried in full, "
+                         f"{rehearsal.get('not_embedded', 0)} by reference"],
+            "gap": ("every entry keeps first_verified apart from revalidations, so a "
+                    "re-check cannot be relabelled as the original run; entries carried "
+                    "by reference cannot be re-verified offline"),
+        },
+        "NO_LOCK_IN": {
+            "question": "leaving does not require anyone's permission",
+            "state": "PARTIAL",
+            "evidence": ["formats are JSON and RFC 8785 canonical", "no DRM, no licence key"],
+            "gap": ("the data lives in a public git repository: that is portable, but "
+                    "the exit path assumes the customer can read git"),
+        },
+        "DEPRECATION_PATH": {
+            "question": "a retired component has a replacement and a migration route",
+            "state": "PARTIAL" if all(v["state"] == "DOCUMENTED" for v in exits.values())
+                     else "NOT_MET",
+            "evidence": [f"{sum(1 for v in exits.values() if v['state'] == 'DOCUMENTED')}"
+                         f"/{len(exits)} scenarios documented"],
+            "gap": "no component has actually been retired, so no retirement has been rehearsed",
+        },
+    }
+
+
+def verdict(acc, bundle, subs):
+    """Four states and a list. No score: section 8 of order 21 and section 7 here
+    both ask for problems to stay visible, and one number is how they stop being."""
+    states = {k: v["state"] for k, v in acc.items()}
+    blocked = sum(1 for c in subs.values() if c["state"] != "MET")
+    if any(s == "NOT_MET" for s in states.values()):
+        state = "NOT_MET"
+    elif any(s == "PARTIAL" for s in states.values()):
+        state = "PARTIAL"
+    else:
+        state = "MET"
+    return {
+        "state": state,
+        "criteria": states,
+        "components_not_substitutable": blocked,
+        "note": ("No aggregate score. Section 7 lists six proofs and this reports six "
+                 "answers; a percentage would let the two NOT_MET ones disappear."),
+        "absent_sources": {k: v["absent"] for k, v in bundle["kinds"].items() if v["absent"]},
+    }
+
+
+def verify_seal_only(bundle):
+    """Cheap path used by tests: only the history seals, no digest recomputation."""
+    out = []
+    for kind, section in (bundle.get("kinds") or {}).items():
+        for i, ent in enumerate(section.get("entries") or []):
+            if hash_obj({k: ent[k] for k in SEAL_FIELDS}) != ent.get("seal_sha"):
+                out.append(f"{kind}[{i}] {ent.get('path')}")
+    return out
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")

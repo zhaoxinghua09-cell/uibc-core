@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T08:19:23Z",
- "tree_sha256": "067037e920f2c43e31db498789fd85d83288b4d6256a62eb0064f6b2d2344e98",
+ "generated_at": "2026-12-11T08:40:00Z",
+ "tree_sha256": "80c7ed590c8eab94a59fb480ba0ab914ed10c7141c207fd786ab35c5dfa23eac",
  "files_hashed": 3218,
- "content_sha256": "093368e97cd23690eda96788812d86fd9b68a06cda187fc2ae8114d6a5230f4c",
+ "content_sha256": "2c881fa4f490951ee36fa6d87c8a9ea3a900edea37f727325545eab71bed2f03",
  "content_files": 3218,
- "content_lf_sha256": "acc1c053e54450e252328eefd2966ea0d952c68b61a0d9f1276f712ea441199b",
+ "content_lf_sha256": "70cef876b221611a106b5db993fdd7128a3defc62beeec042da0313a131e7aa6",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "033ee1d12798fde45816ec41bad82078ba48e46e1eef27c516327b08ba177a90",
+  "sha256": "ccd8f71419fc80e74975d9777cbf632b366a596405f9284993816604e6073b0c",
   "entries": 3218
  },
  "files_manifest_lf": {
@@ -1103,7 +1103,7 @@
   "docker/verify-env.pins": "9a189a164c74cac52ee4b6775a824212e02f501a4b737a5a094df43b19640125",
   "docs/ABSENCE.md": "7139ecd70a83e8f1dc3c59c347e5c4d4a215b43476b3f34ede1edce6048ca77a",
   "docs/ACCEPT-REFUSE-BOUNDARY.md": "228f1f381c00b21d5cbb3f4123656e019e432a082a78c467f84d8309f6392340",
-  "docs/ACCESSIBILITY.md": "564b90f6734c54e43fcc2d3f346a276bacbe93f4c49110850de0bb547f55891b",
+  "docs/ACCESSIBILITY.md": "94f3ba685bf94cc3c8ce08c847d5354f6f2d2e0cc3063a097794dddb144214d9",
   "docs/ACCESSIBILITY.zh-CN.md": "5d46df9257e47c5986856f08d3fb50f342ce9cab0b1dd001464c10a2f2963a5e",
   "docs/ACCOUNT-GATE.md": "b2620d53eff206abc79a52b6acf9c6d16f9dc7bb2e4c54bc658d554e77ee8d76",
   "docs/ACPS-SPEC-IN-HAND.md": "df18882776b72e40e4f0261f7f2509eaadee3e2690f747ab44b0d814748b16c8",
@@ -2060,7 +2060,7 @@
   "fuzz/README.md": "1392f53ca3e873e726a00e483a746003cc2f4ab9e6c2ea79b69261255155fe8b",
   "fuzz/fuzz_jcs.py": "7513933abfb0445d4dd7214b72fcdff6962eca85c36c6b29107916f41bfbe7ec",
   "governance/acceptance.json": "01634a6d7eff7cf16766880b3275c9a78d2abac1d75ecdea39afdb42380a29bd",
-  "governance/access-report.json": "e40c864e31805e7d10bff5030cc6044325fc06530995ad2b9b26b0718cc1d07b",
+  "governance/access-report.json": "6b99d12e705ba5a7e1b279a6b88ab0a4de7135474a3fbd329bb9cb9b9ed6148d",
   "governance/adapters.json": "688490118d06931f64d259218ef65799062d840c718a1ee55917a46669d5930e",
   "governance/adoption.json": "e0cc199a9773bbe00fab47fab44e718a56923ba73611eff50e39d6ae34741035",
   "governance/attack-sim.json": "a9e424c849a3e6d04d2daf06cf9cc0bac22023bb9adf154c7805e152927b4e99",
@@ -2199,7 +2199,7 @@
   "tests/test_a2a_adapter.py": "4fb2865e13f7284c8c835eadbdebe05d2a02a57fa0e1cc791785fff55f6edcd0",
   "tests/test_aac_emit.py": "80969c3fde8fb4bb9cec9774a0cd32f0d3e33d58a6e7c858630e364da1607954",
   "tests/test_absence.py": "03025e3ffba90362f5a679f61c0998fbc5a3f3d94bb83c239b1a872b82ae049d",
-  "tests/test_access.py": "75a7cba3beb7a3a957ca5f0e00e0753c29041a7e7955f532425da5dfb32674d0",
+  "tests/test_access.py": "4fc42725deb60dba43291361fe0726705c0015a99068b9e791a4a10fe5056ee7",
   "tests/test_account_gate.py": "1e86b44390268bf919a071475ba4a6f81c27b2cde41ae7bcfafc587ad8aaef93",
   "tests/test_acps_cross_implementation.py": "a5bcbb6328cd8b8bebd2dcf52d71d06937611feec65fecc7d8bda19df0dec369",
   "tests/test_acps_identity_code.py": "0da01fc0c76e83d2922d4944717182a1a3d8167032b79634d550a80393030145",
@@ -2646,7 +2646,7 @@
   "timestamps/uibc-core-0.2.1.zip.sha256": "d4b1b847791505e3f8a67a6495b66c5a618ddcfc1374baf43b61f5ea3a3e60a9",
   "tools/_mini_cose.py": "858a68d8e1119f9a65edf1ceb4cff66343ad544ef244ab5f23dbf12e93041039",
   "tools/accel_benchmark.py": "530e92df14179e9a4a8d59a125e649a3f973eafeb4187ca67b61b3cee7f96e84",
-  "tools/access_gate.py": "c67a3d7e2369dbe3e94273572aa215a382fbee1b3e054e97b8222527838424b4",
+  "tools/access_gate.py": "c6e8c3acca96c0973145d8fe9a20ff506aeeef86f44540caa7837f589e745957",
   "tools/admit_package.py": "46fbddd238f2e5176fcaa4ce39a2e017c68dadcd560b853bf3b5f2ef863eab72",
   "tools/adoption_report.py": "95165116beaa017481a9bc6c50a6c57de9573abcb4e6daea902db2e04b6db0bb",
   "tools/aep_to_uibc.py": "b0c751b377de94f1feb56e0639d55d277ce8894716b9567dab631c81a7ce3151",
@@ -3093,7 +3093,7 @@
   "uibc-bench-run-20261124/summary.json": "5558d176c3ba33d83b90f26fbddf3559d25eceafeacabef97cdce37ed0e2c93c",
   "uibc_core/__init__.py": "3da5800a48435ddf881c4e0104a79742e44e8836afd9d9a99f3847a1d68ef16b",
   "uibc_core/absence.py": "d1c50bc02f7f8b1fb660864072a2f7f87e8b154a1b07cc36b3dcac9c0ab4135a",
-  "uibc_core/access.py": "956d80d29b0220edb8b20e2fb45a0ca346d3b46a7d279741c87268e241c713ec",
+  "uibc_core/access.py": "e8f052224be694dad08b1ba2827eeb4c03da00c5290af9b4150eeaca6afcab15",
   "uibc_core/acps_identity_code.py": "a5259d2597a5200442a07bbe69b891044aba7feb25216c2c8ce235e0d576c596",
   "uibc_core/adoption.py": "d4d5d1603dd7a3f4579c03f7ee7d5e8e2bd50229a9525b3b5a35182058aa3a88",
   "uibc_core/aee.py": "b908e43dabb29f6ba48c0eb55d0ab74f1942a57e393525ae8a6505d3c9c99328",
@@ -3420,7 +3420,7 @@
    "ok": true,
    "seconds": 7.2,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.47s"
+   "tail": "45 passed in 6.39s"
   }
  ],
  "ok": true

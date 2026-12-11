@@ -1,0 +1,240 @@
+{
+  "ambiguities": [
+    {
+      "id": "A1",
+      "kind": "language-of-record",
+      "opened": "2026-12-11",
+      "page": "docs/SPEC-PROPOSAL-v0.1.md",
+      "readings": [
+        "English is authoritative everywhere: the draft is not yet a spec, so nothing is missing (weak reading, chosen for now).",
+        "The draft is the spec: then the authoritative text is Chinese and the policy is wrong for it."
+      ],
+      "resolution_needed": "Either an English SPEC-PROPOSAL at the same revision, or an explicit carve-out in the policy naming the draft as authoritative-in-Chinese until v0.2.",
+      "status": "open",
+      "summary": "The policy declares English authoritative, but the normative draft (SPEC-PROPOSAL v0.1) exists only in Chinese. A reader who implements from the policy's promise cannot implement from the draft."
+    }
+  ],
+  "criteria": [
+    {
+      "detail": "8 roles, English present=True, zh present for 8/8",
+      "gap": "",
+      "id": "MULTILINGUAL_SPEC",
+      "state": "MET"
+    },
+    {
+      "detail": "28 terms in two languages, 20 of 20 critical terms",
+      "gap": "",
+      "id": "GLOSSARY_UNIFIED",
+      "state": "MET"
+    },
+    {
+      "detail": "every page declares language and nature; 1 ambiguity report(s) on file",
+      "gap": "no page is a full translation, so drift is declared rather than measured",
+      "id": "TRANSLATION_DRIFT_VISIBLE",
+      "state": "PARTIAL"
+    },
+    {
+      "detail": "8/8 English pages, 8/8 zh-CN pages",
+      "gap": "",
+      "id": "DOCS_EIGHT_ROLES",
+      "state": "MET"
+    },
+    {
+      "detail": "`python -S -m uibc_core.cli demo` with sockets refused",
+      "gap": "",
+      "id": "ZERO_INSTALL_OFFLINE",
+      "state": "MET"
+    },
+    {
+      "detail": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend",
+      "gap": "",
+      "id": "PACKAGE_INSTALL_OFFLINE",
+      "state": "MET"
+    },
+    {
+      "detail": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
+      "gap": "the image was never built on a machine with a docker daemon",
+      "id": "DOCKER_TESTED",
+      "state": "NOT_MET"
+    },
+    {
+      "detail": "3 case(s), 3 as expected",
+      "gap": "",
+      "id": "EXAMPLE_DATASET",
+      "state": "MET"
+    },
+    {
+      "detail": "tools/quick_report.py produced 5 step(s)",
+      "gap": "",
+      "id": "ONE_CLICK_REPORT",
+      "state": "MET"
+    },
+    {
+      "detail": "peak under 64 MB of Python allocations for the demo (measured=True)",
+      "gap": "no low-resource *mode* exists \u2014 only a small footprint, which is not the same thing",
+      "id": "RESOURCE_FLOOR",
+      "state": "PARTIAL"
+    },
+    {
+      "detail": "eight rungs documented; 0 recorded outside contribution(s)",
+      "gap": "no outside contributor has climbed any rung",
+      "id": "CONTRIBUTOR_LADDER",
+      "state": "PARTIAL"
+    },
+    {
+      "detail": "0 participant(s) completed deployment, test and report with no maintainer operating the keyboard",
+      "gap": "this is the order's own acceptance test and it has not been run",
+      "id": "EXTERNAL_PARTICIPANTS",
+      "state": "NOT_MET"
+    }
+  ],
+  "dataset": [
+    {
+      "actual": "PASS",
+      "case": "case-1-sealed",
+      "expected": "PASS",
+      "ok": true
+    },
+    {
+      "actual": "FAIL",
+      "case": "case-2-tampered",
+      "expected": "FAIL",
+      "ok": true
+    },
+    {
+      "actual": "FAIL",
+      "case": "case-3-missing",
+      "expected": "not PASS",
+      "ok": true
+    }
+  ],
+  "deployment": {
+    "install": {
+      "console_script": true,
+      "method": "wheel",
+      "ok": true,
+      "reason": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend"
+    },
+    "local_test_mode": {
+      "printed_expected": true,
+      "ran": true
+    },
+    "resources": {
+      "ran": true,
+      "under_64_mb": true
+    },
+    "verify_offline": {
+      "ran": true
+    },
+    "zero_install": {
+      "ran": true,
+      "saw_pass": true
+    }
+  },
+  "docker": {
+    "digest_pinned": true,
+    "executed": false,
+    "non_root": false,
+    "ok": true,
+    "present": true,
+    "problems": [
+      "D2 no non-root USER: the image runs as root, and the outsider re-run writes into the tree it copies"
+    ],
+    "reason": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
+    "remote_add": false
+  },
+  "docs": [
+    {
+      "en": "QUICKSTART.md",
+      "en_present": true,
+      "role": "getting-started",
+      "zh_path": "docs/zh-guide.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "docs/SPEC-PROPOSAL-v0.1.md",
+      "en_present": true,
+      "role": "protocol",
+      "zh_path": "docs/ARCHITECTURE.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "docs/api-scope.md",
+      "en_present": true,
+      "role": "api",
+      "zh_path": "docs/api-scope.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "docs/MIGRATION-VECTORS.md",
+      "en_present": true,
+      "role": "vectors",
+      "zh_path": "docs/MIGRATION-VECTORS.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "docs/SECOND-IMPLEMENTATION.md",
+      "en_present": true,
+      "role": "independent-implementation",
+      "zh_path": "docs/SECOND-IMPLEMENTATION.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "SECURITY.md",
+      "en_present": true,
+      "role": "security",
+      "zh_path": "docs/SECURITY.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "CONTRIBUTING.md",
+      "en_present": true,
+      "role": "contributing",
+      "zh_path": "docs/CONTRIBUTING.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    },
+    {
+      "en": "docs/FAQ.md",
+      "en_present": true,
+      "role": "faq",
+      "zh_path": "docs/FAQ.zh-CN.md",
+      "zh_present": true,
+      "zh_required": true
+    }
+  ],
+  "gaps": {
+    "docker": [
+      "D2 no non-root USER: the image runs as root, and the outsider re-run writes into the tree it copies"
+    ],
+    "glossary": [],
+    "pages": []
+  },
+  "glossary": {
+    "critical_covered": 20,
+    "languages": [
+      "en",
+      "zh-CN"
+    ],
+    "terms": 28
+  },
+  "order": 24,
+  "quick_report": {
+    "ok": true,
+    "ran": true,
+    "steps": 5
+  },
+  "verdict": {
+    "criteria": 12,
+    "met": 7,
+    "not_met": 2,
+    "partial": 3,
+    "state": "PARTIAL"
+  }
+}

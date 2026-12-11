@@ -1,0 +1,18 @@
+{
+  "note": "One entry per reported ambiguity. An entry is closed only when the English text was changed or the translation was corrected; it is never closed by deleting the entry.",
+  "items": [
+    {
+      "id": "A1",
+      "opened": "2026-12-11",
+      "page": "docs/SPEC-PROPOSAL-v0.1.md",
+      "kind": "language-of-record",
+      "status": "open",
+      "summary": "The policy declares English authoritative, but the normative draft (SPEC-PROPOSAL v0.1) exists only in Chinese. A reader who implements from the policy's promise cannot implement from the draft.",
+      "readings": [
+        "English is authoritative everywhere: the draft is not yet a spec, so nothing is missing (weak reading, chosen for now).",
+        "The draft is the spec: then the authoritative text is Chinese and the policy is wrong for it."
+      ],
+      "resolution_needed": "Either an English SPEC-PROPOSAL at the same revision, or an explicit carve-out in the policy naming the draft as authoritative-in-Chinese until v0.2."
+    }
+  ]
+}

@@ -575,6 +575,49 @@ def _workflow_steps():
     return out
 
 
+def _unobserved():
+    """{job: [step names no payload has ever seen]}, from UNOBSERVED.json.
+
+    Round 87 added two steps to the `verdict` job. The pin walks ci.yml against what a real
+    run returned, so a new step makes it red - correctly, because nothing has executed it.
+    The answer is not to invent a payload row: it is to name the step as unobserved, allow it
+    only at the end of its job, and require the entry to disappear the moment a payload does
+    contain it.
+    """
+    path = os.path.join(FIXTURES, "UNOBSERVED.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    assert d["schema"] == "uibc-ci-steps-unobserved/1", "this registry predates its schema"
+    return {job: list(v["steps"]) for job, v in d["jobs"].items()}
+
+
+def test_a_step_no_payload_has_seen_is_named_as_such():
+    """The registry is a debt, not a hiding place: every entry has a reason and a date, and
+    every entry has to be a step ci.yml still names - a stale entry is a lie about what is
+    unchecked."""
+    unobs = _unobserved()
+    named_now = _workflow_steps()
+    for job, steps in sorted(unobs.items()):
+        assert job in named_now, "UNOBSERVED.json names job %r, which ci.yml no longer has" % job
+        names = named_now[job][0]
+        for step in steps:
+            assert step in names, ("UNOBSERVED.json holds %r for job %r, but ci.yml does not "
+                                   "name it any more - the entry outlived the step" % (step, job))
+        assert names[-len(steps):] == steps, (
+            "job %r lists %d unobserved step(s), and they must be the last %d steps - a gap in "
+            "the middle is a step that went missing, not a step that was added\n  tail: %s"
+            % (job, len(steps), len(steps), names[-len(steps):]))
+        for step in steps:
+            for run in runs():
+                prov = _provenance(run)
+                if job in prov["steps"]:
+                    assert step not in prov["steps"][job], (
+                        "payload %s already ran %r, so UNOBSERVED.json is stale: the step has "
+                        "been seen" % (run, step))
+
+
 @pytest.mark.parametrize("run", runs())
 def test_the_steps_the_workflow_names_ran_in_that_order(run):
     """Round 65 checked that the job *names* still match. A step can be renamed or dropped
@@ -585,6 +628,10 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
       every step ci.yml names must appear, in order, in what ran;
       the payload may hold only as many extra steps as the job has `uses:` actions, because
       a `uses:` step is named by its action, not by `ci.yml`.
+
+    Round 87 adds one allowance, and only one: steps listed in UNOBSERVED.json (added, never
+    seen by any payload) are cut from the end of the comparison, and a stale entry there is
+    itself a failure. Everything else is still walked in order.
 
     A skipped job has no steps at all (its array is empty in the API answer), so it cannot
     be checked this way; the sidecar lists it under `steps_unsampled` instead of pretending.
@@ -599,6 +646,8 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
             continue
         assert job in prov["steps"], "the payload has steps for %s but the sidecar drops them" % job
         ran = prov["steps"][job]
+        unobs = _unobserved().get(job, [])
+        named = named[:len(named) - len(unobs)] if unobs else named
         i = 0
         for step in named:
             assert step in ran[i:], ("step %r is gone from what ran, or moved: the fixture "

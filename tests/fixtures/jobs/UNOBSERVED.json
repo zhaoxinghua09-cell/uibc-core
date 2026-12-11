@@ -1,0 +1,13 @@
+{
+  "jobs": {
+    "verdict": {
+      "added": "2026-12-11",
+      "steps": [
+        "Ask whether this machine could push"
+      ],
+      "why": "added in round 87 so that the preflight runs on a runner as well as on a build host; no push has happened since round 78, so no run exists that could have executed them (the artifact step is a `uses:` step, which this walk does not cover; it is pinned by its sha and with_digest in ci-workflow-digests.json)"
+    }
+  },
+  "note": "Steps ci.yml names that no payload in this repository has ever seen run. The pin in tests/test_job_verdicts_fixtures.py walks ci.yml against what a real run returned; when a step is added there is nothing to walk it against, and the honest answer is to say so rather than to invent a payload row. A step listed here may only sit at the END of its job (anything else would mean a step went missing in the middle), and it must be removed the next time a payload contains it - the test fails on a stale entry, so this list cannot quietly become a place where checks go to die.",
+  "schema": "uibc-ci-steps-unobserved/1"
+}

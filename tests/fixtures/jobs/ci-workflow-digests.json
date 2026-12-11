@@ -800,6 +800,20 @@
         "uses": null,
         "uses_sha": null,
         "with_digest": null
+      },
+      {
+        "digest": "a5a1043a",
+        "step": "Ask whether this machine could push",
+        "uses": null,
+        "uses_sha": null,
+        "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Keep this run's push-readiness reading",
+        "uses": "actions/upload-artifact",
+        "uses_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "with_digest": "dc731163"
       }
     ],
     "windows-clone-bytes": [

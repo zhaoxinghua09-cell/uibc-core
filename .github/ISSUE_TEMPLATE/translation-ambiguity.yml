@@ -1,0 +1,53 @@
+name: Translation ambiguity
+description: Report a translation that could be read two ways, or that changes protocol semantics
+title: "[i18n] "
+labels: ["i18n", "translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when a translation could mean two different things — not when it is
+        merely clumsy. A clumsy sentence is a style issue; an ambiguous one is a
+        protocol issue, because two readers will implement two protocols.
+
+        English is authoritative. If the two readings differ, the English text decides
+        and this report is how we find out that the wording needs fixing.
+  - type: input
+    id: page
+    attributes:
+      label: Page and section
+      description: The translated page, and the heading closest to the sentence.
+      placeholder: "docs/GLOSSARY.zh-CN.md — 判定"
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: The sentence, verbatim
+      description: Copy it exactly, including punctuation.
+    validations:
+      required: true
+  - type: textarea
+    id: readings
+    attributes:
+      label: The two readings
+      description: Reading A, then Reading B. Say what each would make an implementation do differently.
+    validations:
+      required: true
+  - type: textarea
+    id: english
+    attributes:
+      label: What the English page says
+      description: Quote the English sentence. If the English sentence is itself ambiguous, say so — that is a different defect and worth knowing.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Would this change behaviour?
+      options:
+        - "No — wording only"
+        - "Maybe — a reader could implement it differently"
+        - "Yes — the two readings produce different verdicts"
+    validations:
+      required: true

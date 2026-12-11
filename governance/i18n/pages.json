@@ -1,0 +1,179 @@
+{
+ "authoritative_language": "en",
+ "languages": [
+  "en",
+  "zh-CN"
+ ],
+ "ambiguity_channel": "https://github.com/UIBC/uibc-core/issues/new?template=translation-ambiguity.yml",
+ "policies": {
+  "rule": "English is the authoritative version. A translation cannot change protocol semantics; where it could, the English text wins and the difference is filed as an ambiguity.",
+  "translations_are_derived": true,
+  "summary_pages_allowed": true,
+  "glossary_is_normative_for_terms": true
+ },
+ "pages": [
+  {
+   "path": "QUICKSTART.md",
+   "role": "getting-started",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/zh-guide.md",
+   "role": "getting-started",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "QUICKSTART.md"
+  },
+  {
+   "path": "ARCHITECTURE.md",
+   "role": "protocol",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/ARCHITECTURE.zh-CN.md",
+   "role": "protocol",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "ARCHITECTURE.md"
+  },
+  {
+   "path": "docs/api-scope.md",
+   "role": "api",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/api-scope.zh-CN.md",
+   "role": "api",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "docs/api-scope.md"
+  },
+  {
+   "path": "docs/MIGRATION-VECTORS.md",
+   "role": "vectors",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/MIGRATION-VECTORS.zh-CN.md",
+   "role": "vectors",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "docs/MIGRATION-VECTORS.md"
+  },
+  {
+   "path": "docs/SECOND-IMPLEMENTATION.md",
+   "role": "independent-implementation",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/SECOND-IMPLEMENTATION.zh-CN.md",
+   "role": "independent-implementation",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "docs/SECOND-IMPLEMENTATION.md"
+  },
+  {
+   "path": "SECURITY.md",
+   "role": "security",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/SECURITY.zh-CN.md",
+   "role": "security",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "SECURITY.md"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "role": "contributing",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/CONTRIBUTING.zh-CN.md",
+   "role": "contributing",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "CONTRIBUTING.md"
+  },
+  {
+   "path": "docs/FAQ.md",
+   "role": "faq",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/FAQ.zh-CN.md",
+   "role": "faq",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "docs/FAQ.md"
+  },
+  {
+   "path": "docs/GLOSSARY.md",
+   "role": "glossary",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/GLOSSARY.zh-CN.md",
+   "role": "glossary",
+   "lang": "zh-CN",
+   "nature": "translation",
+   "source": "docs/GLOSSARY.md"
+  },
+  {
+   "path": "docs/TRANSLATION-POLICY.md",
+   "role": "translation-policy",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/TRANSLATION-POLICY.zh-CN.md",
+   "role": "translation-policy",
+   "lang": "zh-CN",
+   "nature": "translation",
+   "source": "docs/TRANSLATION-POLICY.md"
+  },
+  {
+   "path": "docs/CONTRIBUTOR-LADDER.md",
+   "role": "contributor-ladder",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/CONTRIBUTOR-LADDER.zh-CN.md",
+   "role": "contributor-ladder",
+   "lang": "zh-CN",
+   "nature": "translation",
+   "source": "docs/CONTRIBUTOR-LADDER.md"
+  },
+  {
+   "path": "docs/SPEC-PROPOSAL-v0.1.md",
+   "role": "protocol-draft",
+   "lang": "zh-CN",
+   "nature": "authoritative",
+   "note": "the normative draft currently exists only in Chinese; see ambiguities.json item 1"
+  },
+  {
+   "path": "docs/ACCESSIBILITY.md",
+   "role": "accessibility",
+   "lang": "en",
+   "nature": "authoritative"
+  },
+  {
+   "path": "docs/ACCESSIBILITY.zh-CN.md",
+   "role": "accessibility",
+   "lang": "zh-CN",
+   "nature": "summary",
+   "source": "docs/ACCESSIBILITY.md"
+  }
+ ]
+}

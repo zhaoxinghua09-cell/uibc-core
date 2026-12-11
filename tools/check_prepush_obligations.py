@@ -146,6 +146,16 @@ def main(argv=None) -> int:
     elif args.verbose:
         print("OK   tamper corpus: current")
 
+    rc, tail = delegate([sys.executable, "tools/access_gate.py", "--check"])
+    if rc != 0:
+        problems.append(("accessibility report",
+                         f"the access report no longer matches the tree ({tail})",
+                         ["python tools/access_gate.py",
+                          "git add governance/access-report.json docs/ACCESSIBILITY.md",
+                          "git commit -m 'docs: rebuild access report'"]))
+    elif args.verbose:
+        print("OK   accessibility report: current")
+
     rc, tail = delegate([sys.executable, "tools/autonomy_gate.py", "--check"])
     if rc != 0:
         problems.append(("autonomy report",

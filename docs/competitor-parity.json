@@ -38,7 +38,7 @@
  "ours": {
   "repo": "UIBC/uibc-core",
   "commit": "bceb7c194e66a51e0a8a18c0f25015c4a2c62277",
-  "code_files": 2694,
+  "code_files": 2698,
   "test_files": 462,
   "test_text_kb": 1975,
   "test_hits": {
@@ -58,7 +58,7 @@
    "bit_level": 11,
    "address_derive": 213,
    "exit_code_gate": 90,
-   "reject_assertion": 3502,
+   "reject_assertion": 3638,
    "falsification": 211
   },
   "dims": {

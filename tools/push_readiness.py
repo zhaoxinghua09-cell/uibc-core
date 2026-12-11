@@ -32,6 +32,10 @@ read), and what has moved since. Each field that moved is put in one of two boxe
 itself) and `liable_to_change` (verdict, credential, gates: facts that are allowed to
 differ tomorrow). Exit codes: 0 holds, 3 refused.
 
+Every reason in `blocked_by` now has a field beside it to check against: schema `/2`
+records `remote_url` for exactly that purpose, and a `/1` file that names
+`remote_url_unreadable` without one is refused rather than passed.
+
 Exit codes: 0 = ready, 3 = blocked (with reasons), 2 = usage.
 """
 import json
@@ -39,7 +43,12 @@ import os
 import subprocess
 import sys
 
-SCHEMA = "uibc-push-readiness/1"
+SCHEMA = "uibc-push-readiness/2"
+# /1 recorded the remote's head but not the remote's url, so `remote_url_unreadable` had no
+# field to be tested against. /2 adds that field. Files written before it are still read -
+# refusing history is not the same as refusing a lie - but a field they could not have is
+# treated as absent by schema, not missing.
+LEGACY_SCHEMAS = ("uibc-push-readiness/1",)
 USAGE = "usage: push_readiness.py [--branch NAME] [--json] [--check FILE]"
 TOKEN_ENV = ("GITHUB_TOKEN", "GH_TOKEN")
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
@@ -179,6 +188,7 @@ def assess(cwd=None, branch=None, env=None, run=None, home=None):
         "branch": branch,
         "verdict": verdict,
         "blocked_by": blocked_by,
+        "remote_url": url,
         "local_head": lhead,
         "remote_head": rhead,
         "ahead": ahead,
@@ -188,8 +198,9 @@ def assess(cwd=None, branch=None, env=None, run=None, home=None):
     }
 
 
-KEYS = ("schema", "branch", "verdict", "blocked_by", "local_head", "remote_head",
-        "ahead", "credential", "account", "gates")
+KEYS = ("schema", "branch", "verdict", "blocked_by", "remote_url", "local_head",
+        "remote_head", "ahead", "credential", "account", "gates")
+LEGACY_MISSING = {"uibc-push-readiness/1": ("remote_url",)}
 REASONS = ("remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch")
 # What a reading cannot say about itself: the two counters move with every commit after it
 # is written. Everything else is either fixed by the moment (verdict, credential, gates) or
@@ -207,14 +218,16 @@ def problems(reading):
     out = []
     if not isinstance(reading, dict):
         return ["not an object"]
-    missing = [k for k in KEYS if k not in reading]
+    schema = reading.get("schema")
+    if schema != SCHEMA and schema not in LEGACY_SCHEMAS:
+        out.append("schema is %r, not %r" % (schema, SCHEMA))
+    allowed_missing = LEGACY_MISSING.get(schema, ())
+    missing = [k for k in KEYS if k not in reading and k not in allowed_missing]
     if missing:
         out.append("missing key(s): %s" % ", ".join(missing))
     extra = [k for k in reading if k not in KEYS]
     if extra:
         out.append("unknown key(s): %s" % ", ".join(extra))
-    if reading.get("schema") != SCHEMA:
-        out.append("schema is %r, not %r" % (reading.get("schema"), SCHEMA))
 
     verdict = reading.get("verdict")
     reasons = reading.get("blocked_by")
@@ -234,8 +247,7 @@ def problems(reading):
     cred = reading.get("credential") or {}
     acct = reading.get("account") or {}
     rhead = reading.get("remote_head") or {}
-    # `remote_url_unreadable` has no field to check itself against: the report records the
-    # remote's *head*, not its url. Said here rather than silently passing.
+    url = reading.get("remote_url")
     if "no_credential" in reasons and cred.get("state") != ABSENT:
         out.append("blocked_by says no_credential, but credential.state is %r"
                    % (cred.get("state"),))
@@ -245,6 +257,12 @@ def problems(reading):
     if "remote_unreachable" in reasons and rhead.get("state") != UNKNOWN:
         out.append("blocked_by says remote_unreachable, but remote_head.state is %r"
                    % (rhead.get("state"),))
+    if "remote_url_unreadable" in reasons:
+        if not isinstance(url, dict):
+            out.append("blocked_by says remote_url_unreadable, but the file records no url "
+                       "to test that against (schema %r cannot)" % (schema,))
+        elif url.get("state") == PRESENT:
+            out.append("blocked_by says remote_url_unreadable, but remote_url.state is present")
     return out
 
 
@@ -288,15 +306,20 @@ def check(path, current=None, run=None):
         return {"path": path, "problems": bad, "rows": [], "result": "REFUSED"}
     current = assess(run=run) if current is None else current
     rows = compare(reading, current)
+    legacy = reading.get("schema") in LEGACY_SCHEMAS
     if reading.get("branch") != current.get("branch"):
         bad.append("the reading was taken on branch %r, this tree is %r"
                    % (reading.get("branch"), current.get("branch")))
         return {"path": path, "problems": bad, "rows": rows, "result": "REFUSED"}
-    return {"path": path, "problems": [], "rows": rows, "result": "HOLDS"}
+    return {"path": path, "problems": [], "rows": rows, "result": "HOLDS",
+            "legacy": legacy}
 
 
 def render_check(result):
     lines = ["CHECKING %s" % result["path"]]
+    if result.get("legacy"):
+        lines.append("note: this file predates schema %s - a field it could not have is "
+                     "shown as None, not as missing" % SCHEMA)
     for row in result["rows"]:
         lines.append("%-12s %s -> %s   [%s]" % (row["field"], row["was"], row["now"],
                                                row["class"]))

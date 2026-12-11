@@ -140,9 +140,10 @@ def test_the_report_carries_exactly_the_keys_this_note_promised():
     rec = Recorder(dict(HAPPY, **{"pre_push_gate": (0, "-> OK", "")}))
     report = pr.assess(cwd="/repo", branch="b", env={"GITHUB_TOKEN": "tok"},
                        run=rec, home="/nonexistent")
-    assert set(report) == {"schema", "branch", "verdict", "blocked_by", "local_head",
-                           "remote_head", "ahead", "credential", "account", "gates"}
-    assert report["schema"] == "uibc-push-readiness/1"
+    assert set(report) == {"schema", "branch", "verdict", "blocked_by", "remote_url",
+                           "local_head", "remote_head", "ahead", "credential", "account",
+                           "gates"}
+    assert report["schema"] == "uibc-push-readiness/2"
     assert json.dumps(report), "the report has to survive being written out"
 
 
@@ -187,7 +188,7 @@ def test_the_dated_reading_on_disk_is_still_machine_readable():
     path = os.path.join(ROOT, "docs", "push-readiness-20261211.json")
     assert os.path.exists(path), "the reading this round quotes is not on disk"
     doc = json.load(open(path, encoding="utf-8"))
-    assert doc["schema"] == "uibc-push-readiness/1"
+    assert doc["schema"] == "uibc-push-readiness/2"
     assert doc["verdict"] in ("ready", "blocked")
     assert isinstance(doc["blocked_by"], list)
     known = {"remote_url_unreadable", "remote_unreachable", "no_credential", "account_mismatch"}
@@ -343,3 +344,77 @@ def test_check_exits_zero_when_it_holds_three_when_it_refuses(tmp_path):
         assert pr.main(["--check"]) == 2
     finally:
         pr._run = saved
+
+
+# --------------------------------------------------------------------------------------
+# Round 86: the one reason that had no field beside it gets one. Schema /2 records the
+# remote's url; /1 files are still read, and a /1 file that names `remote_url_unreadable`
+# is refused, because it cannot be tested against anything.
+# --------------------------------------------------------------------------------------
+
+def test_the_report_records_the_url_it_read_not_only_the_head():
+    rec = Recorder(dict(HAPPY, **{"credential fill": (0, "", ""), "pre_push_gate": (0, "-> OK", "")}))
+    doc = pr.assess(cwd="/repo", branch="b", env={}, run=rec, home="/nonexistent")
+    assert doc["remote_url"]["state"] == "present"
+    assert doc["remote_url"]["url"] == "git@github.com:UIBC/uibc-core.git"
+
+
+def test_a_two_file_without_the_url_field_is_refused(tmp_path):
+    doc, path = _reading(tmp_path)
+    del doc["remote_url"]
+    p = tmp_path / "missing-url.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "REFUSED"
+    assert any("remote_url" in s for s in result["problems"]), result["problems"]
+
+
+def test_a_one_file_is_read_as_history_and_a_field_it_could_not_have_is_not_a_lie(tmp_path):
+    doc, path = _reading(tmp_path)
+    doc["schema"] = "uibc-push-readiness/1"
+    del doc["remote_url"]
+    p = tmp_path / "legacy.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "HOLDS", result["problems"]
+    assert result.get("legacy") is True
+    assert any(r["field"] == "remote_url" for r in result["rows"]), (
+        "the row still has to appear: a field that is absent by schema is not invisible")
+
+
+def test_a_one_file_that_names_url_unreadable_has_nothing_to_be_tested_against(tmp_path):
+    doc, path = _reading(tmp_path)
+    doc["schema"] = "uibc-push-readiness/1"
+    del doc["remote_url"]
+    doc["blocked_by"] = ["remote_url_unreadable"]
+    p = tmp_path / "legacy-unreadable.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "REFUSED"
+    assert any("test that against" in s for s in result["problems"]), result["problems"]
+
+
+def test_url_unreadable_is_now_checkable_and_a_present_url_refutes_it(tmp_path):
+    doc, path = _reading(tmp_path, blocked_by=["remote_url_unreadable"])
+    p = tmp_path / "contradiction.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "REFUSED"
+    assert any("remote_url_unreadable" in s and "present" in s
+               for s in result["problems"]), result["problems"]
+
+
+def test_url_unreadable_with_an_unknown_url_is_consistent(tmp_path):
+    doc, path = _reading(tmp_path, blocked_by=["remote_url_unreadable"])
+    doc["remote_url"] = {"state": "unknown", "url": None, "why": "fatal: no such remote"}
+    p = tmp_path / "unknown-url.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    result = pr.check(str(p), _current())
+    assert result["result"] == "HOLDS", result["problems"]
+
+
+def test_a_schema_this_tool_never_wrote_is_refused(tmp_path):
+    doc, path = _reading(tmp_path, schema="uibc-push-readiness/0")
+    result = pr.check(path, _current())
+    assert result["result"] == "REFUSED"
+    assert any("schema" in s for s in result["problems"]), result["problems"]

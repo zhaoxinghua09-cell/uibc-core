@@ -153,10 +153,10 @@ about itself), `liable_to_change` for verdict, credential, gates and the remote 
 facts that are allowed to differ tomorrow. Only a difference in the branch or an
 inconsistency is a refusal; a state that moved is not a lie.
 
-The run below is on this round's own file, from an earlier pass of the round. The two
-counters in it are what they were at that moment - `ahead` read 20 in the file and 24 in
-the tree, then 27 after the next reseal. Quoting them as "now" would repeat the mistake
-this file was written to end:
+The run below is from the `/1` era, on an earlier pass of the round. The two counters in
+it are what they were at that moment - `ahead` read 20 in the file and 24 in the tree, then
+27, then 29 after later reseals. Quoting them as "now" would repeat the mistake this file
+was written to end:
 
 ```
 schema       uibc-push-readiness/1 -> uibc-push-readiness/1   [same]
@@ -172,6 +172,26 @@ gates        gate_tool=present hook=absent -> same            [same]
 READING HOLDS: 8 field(s) agree, 2 moved (local_head, ahead), 2 drift by design
 ```
 
-One reason has no field to be checked against: `remote_url_unreadable`. The report records
-the remote's *head*, not its url, so that reason is carried through the vocabulary but
-cannot be tested against the document that names it. Said here instead of passed silently.
+## The one reason that had nothing beside it
+
+Round 85 ended with an admission: `remote_url_unreadable` was in the vocabulary, but the
+report recorded the remote's *head*, not its *url*, so that reason could never be tested
+against the document that named it - a rule that was true because nothing could make it
+false. Schema `/2` records `remote_url` for exactly that reason, and the rule is now one a
+file can fail:
+
+- a `/2` file whose `blocked_by` says `remote_url_unreadable` while `remote_url.state` is
+  `present` is **refused**;
+- a `/2` file with no `remote_url` key at all is refused as missing;
+- a `/1` file - written when the field did not exist - is still **read as history**, and the
+  missing field is shown as `None` with a note, not as a lie. But a `/1` file that *names*
+  `remote_url_unreadable` is refused, because it is asking to be believed about a field it
+  could not have recorded.
+
+That is the difference between forgiving an old file and accepting an unfalsifiable claim.
+
+The file in the tree was re-issued as `/2` on the same date, so a check of it now agrees
+field for field until the next commit moves the two counters again - which is the whole
+reason not to print that reading here as if it were a property of the page. The `/1` bytes
+remain in the history at `55c620fa` (added) and `e2c85642` (checked); a reader who wants the
+older shape and the note this page describes should look there, and gets the same verdict.

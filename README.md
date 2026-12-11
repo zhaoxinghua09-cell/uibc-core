@@ -1,5 +1,7 @@
 # uibc-core
 
+> **复跑入口 / Rerun entry**: [SynomosAI/open-review-bench · START.md](https://github.com/SynomosAI/open-review-bench/blob/main/START.md) — 十分钟检查环境、跑出回执、三个环境下的 acceptance 数字（65/61/60），以及台子**不主张什么**。
+
 **Canonical definitions, terminology and disambiguation: <https://uibc.github.io/>**
 
 <!-- mcp-name: io.github.zhaoxinghua09-cell/uibc-core -->

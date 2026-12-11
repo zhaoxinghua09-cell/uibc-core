@@ -112,10 +112,10 @@ def render(report):
     w(f"- install without an index: ok={inst['ok']} — {inst.get('reason', '')}\n")
     w(f"- local test mode: ran={dep['local_test_mode']['ran']}\n")
     r = dep["resources"]
-    w(f"- peak Python allocations for the demo: under "
-      f"{r['peak_bucket_mb'] + 16} MB (bucket {r['peak_bucket_mb']}–"
-      f"{r['peak_bucket_mb'] + 16} MB), "
-      f"dataset {r['dataset_bytes']} bytes, {r['impl']} {r['python']}\n")
+    w(f"- peak Python allocations for the demo: under 64 MB "
+      f"(measured={r['under_64_mb']}), dataset {r['dataset_bytes']} bytes. "
+      f"Deliberately not reported in MB: this page is compared across a Windows "
+      f"host and three Linux runners, and a peak in MB would differ on each.\n")
 
     w("\n## Example dataset\n\n| case | expected | actual | ok |\n|---|---|---|---|\n")
     for c in report["dataset"]:

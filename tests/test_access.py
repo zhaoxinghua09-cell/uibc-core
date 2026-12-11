@@ -121,11 +121,12 @@ def test_the_dockerfile_is_read_and_not_pretended_to_be_built():
     assert "not built" in probe["reason"]
 
 
-def test_peak_memory_is_bucketed_so_the_report_can_be_checked(tmp_path):
+def test_peak_memory_is_reported_as_a_bound_that_travels_between_machines(tmp_path):
     acc.build_dataset(str(tmp_path))
     probe = acc.probe_resources(ROOT, str(tmp_path))
     assert probe["ran"] and probe["under_64_mb"]
-    assert probe["peak_bucket_mb"] % 16 == 0
+    # A peak in MB would differ on every runner, so the report keeps the bound only.
+    assert "peak_mb" not in probe and "peak_bytes" not in probe
 
 
 # -- the report -------------------------------------------------------------

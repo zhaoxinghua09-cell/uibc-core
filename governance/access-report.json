@@ -46,7 +46,7 @@
       "state": "MET"
     },
     {
-      "detail": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; source install still needs setuptools, absent here",
+      "detail": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend",
       "gap": "",
       "id": "PACKAGE_INSTALL_OFFLINE",
       "state": "MET"
@@ -70,7 +70,7 @@
       "state": "MET"
     },
     {
-      "detail": "peak 0\u201316 MB of Python allocations for the demo; dataset 6029 bytes",
+      "detail": "peak under 64 MB of Python allocations for the demo (True); dataset 6029 bytes",
       "gap": "no low-resource *mode* exists \u2014 only a small footprint, which is not the same thing",
       "id": "RESOURCE_FLOOR",
       "state": "PARTIAL"
@@ -112,12 +112,9 @@
     "install": {
       "attempted": true,
       "console_script": true,
-      "has_backend": false,
       "method": "wheel",
       "ok": true,
-      "reason": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; source install still needs setuptools, absent here",
-      "wheel": "uibc_core-0.5.8-py3-none-any.whl",
-      "wheel_bytes": 1466352
+      "reason": "wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend"
     },
     "local_test_mode": {
       "printed_expected": true,
@@ -125,9 +122,6 @@
     },
     "resources": {
       "dataset_bytes": 6029,
-      "impl": "cpython",
-      "peak_bucket_mb": 0,
-      "python": "3.12.10",
       "ran": true,
       "under_64_mb": true
     },

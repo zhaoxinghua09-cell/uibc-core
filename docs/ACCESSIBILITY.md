@@ -17,11 +17,11 @@
 | `TRANSLATION_DRIFT_VISIBLE` | PARTIAL | every page declares language and nature; 1 ambiguity report(s) on file | no page is a full translation, so drift is declared rather than measured |
 | `DOCS_EIGHT_ROLES` | MET | 8/8 English pages, 8/8 zh-CN pages |  |
 | `ZERO_INSTALL_OFFLINE` | MET | `python -S -m uibc_core.cli demo` with sockets refused |  |
-| `PACKAGE_INSTALL_OFFLINE` | MET | wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; source install still needs setuptools, absent here |  |
+| `PACKAGE_INSTALL_OFFLINE` | MET | wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend |  |
 | `DOCKER_TESTED` | NOT_MET | the image was not built on this host (no docker CLI) | the image was never built on a machine with a docker daemon |
 | `EXAMPLE_DATASET` | MET | 3 case(s), 3 as expected |  |
 | `ONE_CLICK_REPORT` | MET | tools/quick_report.py produced 5 step(s) |  |
-| `RESOURCE_FLOOR` | PARTIAL | peak 0–16 MB of Python allocations for the demo; dataset 6029 bytes | no low-resource *mode* exists — only a small footprint, which is not the same thing |
+| `RESOURCE_FLOOR` | PARTIAL | peak under 64 MB of Python allocations for the demo (True); dataset 6029 bytes | no low-resource *mode* exists — only a small footprint, which is not the same thing |
 | `CONTRIBUTOR_LADDER` | PARTIAL | eight rungs documented; 0 recorded outside contribution(s) | no outside contributor has climbed any rung |
 | `EXTERNAL_PARTICIPANTS` | NOT_MET | 0 participant(s) completed deployment, test and report with no maintainer operating the keyboard | this is the order's own acceptance test and it has not been run |
 
@@ -29,9 +29,9 @@
 
 - zero-install demo: ran=True, exit=0, printed the expected verdict=True — `python -S -m uibc_core.cli demo` with `connect()` refusing
 - offline verify of the dataset's sealed case: ran=True, exit=0
-- install without an index: ok=True — wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; source install still needs setuptools, absent here
+- install without an index: ok=True — wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend
 - local test mode: ran=True
-- peak Python allocations for the demo: under 16 MB (bucket 0–16 MB), dataset 6029 bytes, cpython 3.12.10
+- peak Python allocations for the demo: under 64 MB (measured=True), dataset 6029 bytes. Deliberately not reported in MB: this page is compared across a Windows host and three Linux runners, and a peak in MB would differ on each.
 
 ## Example dataset
 

@@ -373,13 +373,10 @@ def probe_install(root):
             else os.path.join(venv, "bin", "uibc")
         cli_ok = os.path.exists(cli) and _run([cli, "--version"], cwd=tmp)[0] == 0
         return {"ok": ran and cli_ok, "method": "wheel", "attempted": True,
-                "has_backend": has_backend,
-                "wheel": names[0], "wheel_bytes": os.path.getsize(wheel),
                 "console_script": cli_ok,
                 "reason": "wheel built by the standard library, installed into a "
-                          "fresh venv with --no-index --no-deps"
-                          + ("" if has_backend else
-                             "; source install still needs setuptools, absent here")}
+                          "fresh venv with --no-index --no-deps; the source path "
+                          "still needs a build backend"}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -445,15 +442,13 @@ def probe_resources(root, dataset_dir):
     for dirpath, _, names in os.walk(dataset_dir):
         for n in names:
             size += os.path.getsize(os.path.join(dirpath, n))
-    mb = round(peak / 1e6, 1)
-    # The exact peak moves by a few hundred kB between runs, and a report that
-    # changes every run cannot be checked. Bucket it to 16 MB steps: coarse
-    # enough to be stable, fine enough to notice "it started loading a model".
+    # Everything below is environment-invariant on purpose: this report is compared
+    # across machines (a Windows host and three Linux runners), so a peak in MB, a
+    # Python version or a wheel size would make it "stale" on every other machine.
+    # What survives is the claim that matters: it stayed under 64 MB.
     return {"ran": rc == 0 and peak > 0,
-            "peak_bucket_mb": int(mb // 16) * 16,
             "under_64_mb": peak > 0 and peak < 64e6,
-            "dataset_bytes": size,
-            "python": sys.version.split()[0], "impl": sys.implementation.name}
+            "dataset_bytes": size}
 
 
 def probe_quick_report(root):
@@ -533,9 +528,9 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
         f"tools/quick_report.py produced {report_probe.get('steps', 0)} step(s)")
 
     add("RESOURCE_FLOOR", "PARTIAL",
-        f"peak {deployment['resources']['peak_bucket_mb']}–"
-        f"{deployment['resources']['peak_bucket_mb'] + 16} MB of Python allocations "
-        f"for the demo; dataset {deployment['resources']['dataset_bytes']} bytes",
+        f"peak under 64 MB of Python allocations for the demo "
+        f"({deployment['resources']['under_64_mb']}); dataset "
+        f"{deployment['resources']['dataset_bytes']} bytes",
         "no low-resource *mode* exists — only a small footprint, which is not "
         "the same thing")
 

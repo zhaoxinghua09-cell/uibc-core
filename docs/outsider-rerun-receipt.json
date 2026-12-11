@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-11T01:34:46Z",
- "tree_sha256": "c4209ab838e190d75517d11e6725c67f4571254d0d71fba36553092a5b61b093",
+ "generated_at": "2026-12-11T01:35:20Z",
+ "tree_sha256": "ec9d073629bac9a01e2f170f43a43f3d1b0306750c7085a910673348615e8ba0",
  "files_hashed": 3164,
- "content_sha256": "3013d4ae233ab65f82b53ed302366764f130e0fc0d62a9c342bc7a04941f9ca5",
+ "content_sha256": "9d736262d317c50d9816b15580fcae327b3703e7af1258765ebd58dd7ffa5088",
  "content_files": 3164,
- "content_lf_sha256": "d351b7afb09d0428b6dad2e0f255ecfff54d5f3588bb6ed07123acec2d24e870",
+ "content_lf_sha256": "12924be43984cccfc51993284be748eb456293d15ea4a0bf44a2f02259896f81",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "e920a4a54c63929bf2691ae453a8eef281930f4338a9a74923c8bf45b6bd3e09",
+  "sha256": "e98660305a8baa42815a5b93a108e3b8dd56c7beeeaa9a8822ecfd331f85ce78",
   "entries": 3164
  },
  "files_manifest_lf": {
@@ -2073,7 +2073,7 @@
   "governance/supply-report.json": "49f751a633e0b6ff7750875eb00f60f1be51c36e773b19ee820161f7fc8771d9",
   "governance/tasks.json": "1b2e94f569abffa7da3da716532c9f44f07f18064102f5e944a4e7d2a9ac6644",
   "governance/test-assets.json": "38a3e5d7ca3683f9552e14befb277cd67ce3ad78f0f2dbc866c81fdf4bb04350",
-  "governance/transparency-log.json": "57a7879053876514a7caa5aa935c0901bf16d69dbb07d800e748929a23a5e054",
+  "governance/transparency-log.json": "f90d683b53b3422ce83fbdfd72148bf8213fb06d4b0c86c3543242c796a29fff",
   "governance/transparency-report.json": "4db97ed39636e057c7beaf15766066edf54354ac796e7c97418281e50bbbaf3b",
   "governance/trials.json": "d0ba4fec487d845a78cf011c50d81a5c08b0e7d5cc2178ed47785e9313cf41ca",
   "governance/verifier-network-report.json": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8",
@@ -2415,7 +2415,7 @@
   "tests/test_newest_release_is_the_one_checked.py": "6fa935be4e69a8270f055873b06a8e24befe756cdfafe5e7a8af38d20905399c",
   "tests/test_nightly_covers_the_documents.py": "b0b61c46ddfb82d61ff29ca495d54e241edfd148b1c9f9d74dce28ab26431a2d",
   "tests/test_nostr_anchor.py": "1d64b98c66caac0445a187247584427ecfa9f3ff2b4c9645c172f90b9dec85bd",
-  "tests/test_observability.py": "bfbc35ee9ed7212ad29e1ebb6e3a821759c9666d36d79c1e06f24f4056fe023a",
+  "tests/test_observability.py": "b218102d8022e6bf3bbdc4027c9ade23069de54a43166b4acfb59926402a9d64",
   "tests/test_offline_verify.py": "777a14591a69a2efe66e16c2224c77f3c2f7dcb88290db140eae1a72e50f78ee",
   "tests/test_oracle.py": "f2fdbb73e8f0367ee6431d38627b4085aadcb4bb584c777bddf4ef076ef2a29a",
   "tests/test_oracle_case_directory_reconcile.py": "8261776ce66eceb866145b960667bc0ec856fcd20aa5a00b6522eaf720434f4d",
@@ -2854,7 +2854,7 @@
   "tools/mutation_gate.py": "654ca11f9a7a5c9fb390fb7cd2764037dd5ee88b896e8dcd3b0ddd4dfaa675a8",
   "tools/national_methods_snapshot.py": "e1ac77f7fde2ba1148d45c3fb1fb9fea55f9bcdd46f6539cf7bf0f784ad96b34",
   "tools/nostr_anchor.py": "41a2ff353b8341d87a17a5b837868bde9219b568bdd259c422c9bb44b2264cbc",
-  "tools/observability_gate.py": "eefddb22942dc4aef0873dd05cccc5653334751df015714f7ec5e3a95668e1e5",
+  "tools/observability_gate.py": "b8f89bfe3e5f85251b8ac5b8ea534da7c680704b9389be34e3eae7d138bdb752",
   "tools/open_pr.py": "edd79c8070432840afe3db5df6fbb04d574badd4f1e0174db1ec57637839ca76",
   "tools/oracle_check.py": "81451969dfe68009537d431779b4dc5904be08a75ec9853683813761d7894225",
   "tools/ots_container.py": "ac39d04c834930cc82991e86611f0d329f0d9e932b84990e4ca6b5a768e3260a",
@@ -3272,7 +3272,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3302,7 +3302,7 @@
    "ok": true,
    "seconds": 6.9,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.12s"
+   "tail": "45 passed in 6.11s"
   }
  ],
  "ok": true

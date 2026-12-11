@@ -169,14 +169,49 @@ def test_a_trend_needs_two_points():
     assert obs.trends(two)["test_pass_rate"]["state"] == "MEASURED"
 
 
-def test_the_gate_writes_and_then_checks_clean(tmp_path=None):
-    out = subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py")],
-                         cwd=ROOT, capture_output=True, text=True)
-    assert out.returncode == 0, out.stdout + out.stderr
+def _fixture(tmp_path):
+    """A small tree with the artifacts the gate reads, so a test run cannot rewrite
+    a tracked page. The gate writes relative to its root; pointing it at a copy is
+    the difference between testing it and changing the repository under test."""
+    root = tmp_path / "repo"
+    (root / "governance").mkdir(parents=True)
+    (root / "docs").mkdir()
+    (root / "governance" / "releases.json").write_text(json.dumps({"releases": [
+        {"tag": "v0.1", "version": "0.1", "commit": "abc",
+         "provenance": {"status": "SIGNED"}}]}), encoding="utf-8")
+    (root / "governance" / "transparency-report.json").write_text(
+        json.dumps({"entries": 1, "root": "00", "append_only": True, "witnesses": 0}),
+        encoding="utf-8")
+    (root / "governance" / "published-identities.json").write_text(
+        json.dumps({"declared": [{"value": "a@b"}]}), encoding="utf-8")
+    return root
+
+
+def test_the_gate_writes_and_then_checks_clean(tmp_path):
+    root = _fixture(tmp_path)
+    subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+    # The fixture is thinner than the real repository, so the verdict may be
+    # ATTENTION; what must hold is that a second pass sees the tree it just wrote.
+    assert (root / "governance" / "observability-report.json").exists()
     chk = subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
-                          "--check"], cwd=ROOT, capture_output=True, text=True)
+                          "--root", str(root), "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
     assert chk.returncode == 0, chk.stdout + chk.stderr
     assert "STALE" not in chk.stdout
+
+
+def test_a_missing_artifact_degrades_instead_of_passing(tmp_path):
+    root = tmp_path / "empty"
+    (root / "governance").mkdir(parents=True)
+    subprocess.run([sys.executable, os.path.join("tools", "observability_gate.py"),
+                    "--root", str(root)], cwd=ROOT, capture_output=True, text=True)
+    rep = json.load(open(root / "governance" / "observability-report.json",
+                         encoding="utf-8"))
+    # Nothing to observe is not health. With every source absent the verdict may fall
+    # to BROKEN as well as ATTENTION; what it may never be is OK.
+    assert rep["verdict"]["state"] in ("ATTENTION", "BROKEN")
+    assert len(rep["verdict"]["components_missing"]) == 6
 
 
 def test_the_gate_refuses_to_call_a_degraded_monitor_ok():

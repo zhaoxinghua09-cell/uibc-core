@@ -197,9 +197,15 @@ def main(argv=None):
     ap.add_argument("--require-ok", action="store_true",
                     help="exit 2 unless the chain verifies, no alert fires and every "
                          "self-test passes")
+    ap.add_argument("--root", default=None,
+                    help="read and write under this directory instead of the "
+                         "repository. The test suite uses it so that running the "
+                         "gate cannot rewrite a tracked page mid-suite - which is "
+                         "how docs/OBSERVABILITY.md once drifted under the outsider "
+                         "check's feet.")
     args = ap.parse_args(argv)
 
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = args.root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if args.check:
         rc = check(root)
     else:

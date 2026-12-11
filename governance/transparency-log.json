@@ -53,7 +53,7 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-11T00:12:29+00:00",
+      "created": "2026-12-11T01:34:15+00:00",
       "prev": "",
       "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
       "size": 8
@@ -272,11 +272,23 @@
       },
       "dropped_heads": 1,
       "why": "references re-checked against the merged snapshot"
+    },
+    {
+      "at": "2026-12-11",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-11T00:12:29+00:00",
+        "prev": "",
+        "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
+        "size": 8
+      },
+      "dropped_heads": 1,
+      "why": "observability gate can read a copy so the suite stops rewriting a tracked page"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-11T00:12:29+00:00",
+    "created": "2026-12-11T01:34:15+00:00",
     "prev": "",
     "root": "1a9145956e7baaa8286130760cdc1bba095e0e5eb55cc16ab9df1466408d541f",
     "size": 8

@@ -1270,6 +1270,7 @@ docs/INTEROP-ZAMBO.md
 docs/INTEROP.md
 docs/INVARIANTS.md
 docs/INVITE-ONE-PAGE.md
+docs/KEY-IDENTITY.md
 docs/KNOWN-LIMITS.md
 docs/LAB-PROTOCOL.md
 docs/LANDSCAPE-2026-11.md
@@ -2462,6 +2463,7 @@ tests/test_jcs_number_form.py
 tests/test_jwk_curves.py
 tests/test_jwk_rsa.py
 tests/test_keccak.py
+tests/test_key_identity.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py
 tests/test_lab_bundle.py
@@ -3220,6 +3222,7 @@ uibc_core/identity_adapter.py
 uibc_core/interop_result.py
 uibc_core/jwk_curves.py
 uibc_core/keccak.py
+uibc_core/key_identity.py
 uibc_core/key_revocation_list.py
 uibc_core/lei.py
 uibc_core/lifecycle.py

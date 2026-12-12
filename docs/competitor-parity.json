@@ -40,7 +40,7 @@
   "commit": "ef8db584da3e04d6ccd97acf327c297c91ef1766",
   "code_files": 2794,
   "test_files": 488,
-  "test_text_kb": 2170,
+  "test_text_kb": 2175,
   "test_hits": {
    "fuzz": 2,
    "mutation_testing": 12,
@@ -49,7 +49,7 @@
    "address_derive": 49,
    "exit_code_gate": 2,
    "reject_assertion": 342,
-   "falsification": 62
+   "falsification": 61
   },
   "nontest_hits": {
    "fuzz": 31,

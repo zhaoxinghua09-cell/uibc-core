@@ -2081,6 +2081,7 @@ governance/dependencies.json
 governance/disputes.json
 governance/drills.json
 governance/econ-report.json
+governance/econ/commercial.json
 governance/econ/contributors.json
 governance/econ/funding.json
 governance/econ/issues.json
@@ -2102,6 +2103,7 @@ governance/moats.json
 governance/observability-history.json
 governance/observability-report.json
 governance/operations.json
+governance/participation/ledger.json
 governance/perf-baseline.json
 governance/pilot-report.json
 governance/pilots.json
@@ -2516,6 +2518,7 @@ tests/test_parity_realrun.py
 tests/test_parity_recompute.py
 tests/test_parity_sensitivity.py
 tests/test_parity_table.py
+tests/test_participation.py
 tests/test_perf_bench.py
 tests/test_pilot.py
 tests/test_pin_resolvability.py
@@ -3228,6 +3231,7 @@ uibc_core/oracle_vocab_reconcile.py
 uibc_core/packet_chain.py
 uibc_core/parity_recompute.py
 uibc_core/parity_table.py
+uibc_core/participation.py
 uibc_core/phantom.py
 uibc_core/pilot.py
 uibc_core/policy.py

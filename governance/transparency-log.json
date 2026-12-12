@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "bd09ffbc54615439d687b84193551692094baaf2a663d3c8124073b40641c515"
+      "sha256": "a77dd6a73ed7812dcd1756ce5fed196f52f1bcfbb265a05c6135c28205a0c330"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "cb45fa5393ae19f972c9d4269201853e53de454b1b044fbd50dab5f9a8135963"
+      "sha256": "7cf7f2125553cd319d62d21f4092bee1729635cdba664c372a1d4481de530e1c"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "cd8e617d22f54b6e1630ed81bc929e5e2df5ac9994cf6a0a9ca9d8f39d12605e"
+      "sha256": "9690b0209cf90033d5102a9e2c584097b32ce26e60848aca258b5495a2211439"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "cdb7c4450c5ff4d3fae843b3188d1ba4f78549941d25be440f98c509468aa64c"
+      "sha256": "5144f3b0bea46aa88dbfadb0ba487a27765bc2022899492a484275e8645bbac6"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "0bfe4a22d031a1325266b587035bfe4984a19873d6a1d5938e38b539c23a1b33"
+      "sha256": "d349c6586f3dc2dc2aefc2d7cc487221e7d052b495a65dacd46763654274ecb7"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "d57c7c5b447a3d78d401e9a074bfaf9126e9b5b64c5ccfc1aeb76875724bb728"
+      "sha256": "1ef73b4173f64e54dd55b521abb8a20e2b3f2341cf4937745a265bedd43bb850"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T08:26:25+00:00",
+      "created": "2026-12-12T08:53:28+00:00",
       "prev": "",
-      "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
+      "root": "b9c460c214de492ea4d62cae15fefdcdeca2176f12701cabf780bad261fa6aaf",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "a239e1bd1b69b28d06b9a939ac2ef70b3c0a2bba9e8deeef91dfa333c7b597ae",
+      "4c0cd08857ed3526ea65046614e6682f2ae5d39bcd83ffb0b1d5cfcd62802c70",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "39cc479cd703a03974615f653d945958618b8cc8c0b248b868cdb2d12f85e426",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "event-log": [
-      "c418fbbff3a87e49c0c3d4b4a69f45c6594ceb8d87caae94a3f51f728010700c",
+      "2b60285ddcc55de76efc4e6b7082d446be637ae108529273e84208d8336c1bb1",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "edcfc9858cd4db4e8adae21f13a7a4c6e9fc47ff24eb34f7a303ccc56d8bc2fc",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "export-bundle": [
-      "beafde894f18fe975df7a31fcbce5be79de47bf0c68e56d32995e1038983e02f",
-      "1c770214df9300e9ee5ef0849fb2946c5f404e88f84682d325d3ff68bb4051b7"
+      "e40094c03f3a7ee69be82288993ed850c8d279de19511b98e63a847f1b5df9e3",
+      "eba39501fde1cf98d11887a70025553455a76be70cbf8cb4e17580da54defa50"
     ],
     "observability-report": [
-      "5dad2b0f4a799d40aac551e92a82b5a2a6842ae8b8117009f0e5f1d1f8dd319f",
+      "86dcbb98ce2091e4c57400a2e707e2a734ba75b03b21f70e4a1c286cd1376dbb",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "edcfc9858cd4db4e8adae21f13a7a4c6e9fc47ff24eb34f7a303ccc56d8bc2fc",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "f3c9b1a8886a56e30ed8013db57d318820186eb594ae6f5be5c9a5a13b99bb55",
-      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "4d1c5ce069a556aec685f9987ec830489f1b5d6e6b1f902cb25d9006666b71e0",
+      "edcfc9858cd4db4e8adae21f13a7a4c6e9fc47ff24eb34f7a303ccc56d8bc2fc",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "portability-report": [
-      "7fbfd7c9b443ffb221eee07dd5e1bc51ced89022a55a2cc765eb9fe3e19dc280",
-      "1c770214df9300e9ee5ef0849fb2946c5f404e88f84682d325d3ff68bb4051b7"
+      "b896755a01ec0c4b6cf029d0553e2cc245d3bb2eb911d9290dd59ef294b77673",
+      "eba39501fde1cf98d11887a70025553455a76be70cbf8cb4e17580da54defa50"
     ],
     "refs-report": [
-      "36c078339927ce884172af5a4f98afeb75bbc6d2d3be63a264ef6e324c8598e4",
+      "ee1c70224695b00035e307068a4fb8d2693532a94d7000d8553c63b457b28b4d",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "39cc479cd703a03974615f653d945958618b8cc8c0b248b868cdb2d12f85e426",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "f3c9b1a8886a56e30ed8013db57d318820186eb594ae6f5be5c9a5a13b99bb55",
-      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "4d1c5ce069a556aec685f9987ec830489f1b5d6e6b1f902cb25d9006666b71e0",
+      "edcfc9858cd4db4e8adae21f13a7a4c6e9fc47ff24eb34f7a303ccc56d8bc2fc",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "1498314c177ff4acf5bf6e3aa74d79e9352b80a0056e296e92ef7b13b0b5eb43",
-      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "faf1b3d4e63768d7accb5f9863122e1fa47edfb597df229ff40307a29d060aa4",
+      "39cc479cd703a03974615f653d945958618b8cc8c0b248b868cdb2d12f85e426",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "1498314c177ff4acf5bf6e3aa74d79e9352b80a0056e296e92ef7b13b0b5eb43",
-      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
-      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
+      "faf1b3d4e63768d7accb5f9863122e1fa47edfb597df229ff40307a29d060aa4",
+      "39cc479cd703a03974615f653d945958618b8cc8c0b248b868cdb2d12f85e426",
+      "dd99221a5d151b0cac4ed3245b5c62cb8153c2a422350e0d11f12c21c1f97eb4"
     ]
   },
   "rewrites": [
@@ -840,13 +840,37 @@
       },
       "dropped_heads": 1,
       "why": "exit: an archive a customer can keep, check and verify without git"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T08:26:25+00:00",
+        "prev": "",
+        "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "archive: the zip lands beside the package; --check reads the zip it is handed"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T08:52:47+00:00",
+        "prev": "",
+        "root": "b829d433183d2ba4251df638120ce94144c0dcdff3b27809f5a42f211ded039a",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "archive: the zip lands beside the package; --check reads the zip it is handed"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T08:26:25+00:00",
+    "created": "2026-12-12T08:53:28+00:00",
     "prev": "",
-    "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
+    "root": "b9c460c214de492ea4d62cae15fefdcdeca2176f12701cabf780bad261fa6aaf",
     "size": 10
   }
 }

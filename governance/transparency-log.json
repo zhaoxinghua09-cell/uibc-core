@@ -65,7 +65,7 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T19:05:53+00:00",
+      "created": "2026-12-12T19:23:50+00:00",
       "prev": "",
       "root": "da2d6e22b7c0da77e03b241042740e80970d3c76b8ddaa9e3172fac98e49be1a",
       "size": 10
@@ -1212,11 +1212,23 @@
       },
       "dropped_heads": 1,
       "why": "round 63: the container claim gets a receipt; funding says who says so"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T19:05:53+00:00",
+        "prev": "",
+        "root": "da2d6e22b7c0da77e03b241042740e80970d3c76b8ddaa9e3172fac98e49be1a",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 63: the container claim gets a receipt; funding says who says so"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T19:05:53+00:00",
+    "created": "2026-12-12T19:23:50+00:00",
     "prev": "",
     "root": "da2d6e22b7c0da77e03b241042740e80970d3c76b8ddaa9e3172fac98e49be1a",
     "size": 10

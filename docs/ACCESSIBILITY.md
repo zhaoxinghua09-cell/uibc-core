@@ -6,7 +6,7 @@
 > was executed on one machine, and it names the criteria that no amount of
 > reading can settle: whether a stranger can do this alone.
 
-**PARTIAL**: 8 MET / 2 PARTIAL / 2 NOT_MET, 12 criteria
+**PARTIAL**: 9 MET / 1 PARTIAL / 2 NOT_MET, 12 criteria
 
 ## Criteria
 
@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `MULTILINGUAL_SPEC` | MET | 8 roles, English present=True, zh present for 8/8 |  |
 | `GLOSSARY_UNIFIED` | MET | 28 terms in two languages, 20 of 20 critical terms |  |
-| `TRANSLATION_DRIFT_VISIBLE` | PARTIAL | every page declares language and nature; 1 ambiguity report(s) on file | no page is a full translation, so drift is declared rather than measured |
+| `TRANSLATION_DRIFT_VISIBLE` | MET | 13 non-authoritative page(s) state a structural coverage number and the gate recomputes it (13 match); 1 ambiguity report(s) on file; the table names the source sections each page does not reach |  |
 | `DOCS_EIGHT_ROLES` | MET | 8/8 English pages, 8/8 zh-CN pages |  |
 | `ZERO_INSTALL_OFFLINE` | MET | `python -S -m uibc_core.cli demo` with sockets refused |  |
 | `PACKAGE_INSTALL_OFFLINE` | MET | wheel built by the standard library, installed into a fresh venv with --no-index --no-deps; the source path still needs a build backend |  |

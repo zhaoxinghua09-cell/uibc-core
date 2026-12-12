@@ -21,9 +21,11 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from uibc_core import access                                        # noqa: E402
+from uibc_core import i18n_drift                                    # noqa: E402
 
 REPORT = os.path.join("governance", "access-report.json")
 PAGE = os.path.join("docs", "ACCESSIBILITY.md")
+DRIFT = os.path.join("docs", "I18N-DRIFT.md")
 
 
 def build(root):
@@ -174,16 +176,22 @@ def main(argv=None):
     text = render(report)
     json_path = os.path.join(root, REPORT)
     page_path = os.path.join(root, PAGE)
+    drift_path = os.path.join(root, DRIFT)
+    drift_text = i18n_drift.render(i18n_drift.rows(root))
 
     if args.check:
         old = access.load_json(json_path, None)
         with open(page_path, encoding="utf-8") as fh:
             old_text = fh.read()
+        with open(drift_path, encoding="utf-8") as fh:
+            old_drift = fh.read()
         problems = []
         if old != report:
             problems.append(f"{REPORT} does not match the tree")
         if old_text != text:
             problems.append(f"{PAGE} does not match the tree")
+        if old_drift != drift_text:
+            problems.append(f"{DRIFT} does not match the tree")
         if problems:
             print("ACCESS STALE: " + "; ".join(problems))
             return 1
@@ -192,6 +200,8 @@ def main(argv=None):
         access.dump_json(json_path, report)
         with open(page_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+        with open(drift_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(drift_text)
         print("written: " + summary(report))
 
     if args.require_ok:

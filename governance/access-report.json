@@ -28,10 +28,10 @@
       "state": "MET"
     },
     {
-      "detail": "every page declares language and nature; 1 ambiguity report(s) on file",
-      "gap": "no page is a full translation, so drift is declared rather than measured",
+      "detail": "13 non-authoritative page(s) state a structural coverage number and the gate recomputes it (13 match); 1 ambiguity report(s) on file; the table names the source sections each page does not reach",
+      "gap": "",
       "id": "TRANSLATION_DRIFT_VISIBLE",
-      "state": "PARTIAL"
+      "state": "MET"
     },
     {
       "detail": "8/8 English pages, 8/8 zh-CN pages",
@@ -235,9 +235,9 @@
   },
   "verdict": {
     "criteria": 12,
-    "met": 8,
+    "met": 9,
     "not_met": 2,
-    "partial": 2,
+    "partial": 1,
     "state": "PARTIAL"
   }
 }

@@ -26,7 +26,9 @@ def _tree(tmp_path):
     (tmp_path / "uibc_core").mkdir()
     (tmp_path / "governance" / "docker").mkdir(parents=True)
     (tmp_path / "docker" / "Dockerfile").write_text(
-        "FROM debian@sha256:" + "a" * 64 + "\nUSER 10001\n", encoding="utf-8")
+        "FROM debian@sha256:" + "a" * 64 +
+        "\nRUN useradd --uid 10001 --gid 10001 uibc\nUSER uibc\n",
+        encoding="utf-8")
     for name in ("base-image.pin", "node.pin", "verify-env.pins"):
         (tmp_path / "docker" / name).write_text(name + "\n", encoding="utf-8")
     (tmp_path / "uibc_core" / "core.py").write_text("x = 1\n", encoding="utf-8")
@@ -45,7 +47,7 @@ def _record(root):
                   "base_pin_sha256": ce._sha256_file(str(root / "docker" / "base-image.pin")),
                   "node_pin_sha256": ce._sha256_file(str(root / "docker" / "node.pin")),
                   "env_pins_sha256": ce._sha256_file(str(root / "docker" / "verify-env.pins"))},
-        "container": {"uid": "10001"},
+        "container": {"uid": "10001", "user": "uibc"},
         "steps": {k: "PASS" for k in ce.STEPS},
         "second_impl": "VERDICT: TREE OK",
         "log_sha256": "c" * 64,
@@ -82,7 +84,23 @@ def test_a_record_that_disagrees_with_the_dockerfile_user_is_refused(tmp_path):
     rec = _record(root)
     rec["container"]["uid"] = "0"
     problems = ce.record_problems(str(root), rec)
-    assert any("uid" in p for p in problems), problems
+    assert any("uid 0" in p for p in problems), problems
+
+
+def test_a_record_that_invents_a_user_name_is_refused(tmp_path):
+    root = _tree(tmp_path)
+    rec = _record(root)
+    rec["container"]["user"] = "root"
+    problems = ce.record_problems(str(root), rec)
+    assert any("says user" in p for p in problems), problems
+
+
+def test_the_uid_in_useradd_is_checked_not_just_the_name(tmp_path):
+    root = _tree(tmp_path)
+    rec = _record(root)
+    rec["container"]["uid"] = "10002"
+    problems = ce.record_problems(str(root), rec)
+    assert any("creates" in p for p in problems), problems
 
 
 def test_a_failed_step_cannot_be_recorded_as_a_pass(tmp_path):

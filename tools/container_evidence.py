@@ -46,12 +46,13 @@ def build_record(args):
     for key, rel in pins.items():
         full = os.path.join(_ROOT, rel)
         image[key] = _sha256(full) if os.path.exists(full) else None
+    user, want_uid = ce.dockerfile_user(_ROOT)
     record = {
         "schema": "uibc-container-run/v1",
         "commit": args.commit,
         "run": {"id": args.run_id, "job": args.job, "url": args.run_url},
         "image": image,
-        "container": {"uid": args.uid,
+        "container": {"uid": args.uid, "user": user,
                       "writable": ["/repo", "$HOME"]},
         "steps": steps,
         "second_impl": args.second_impl,

@@ -65,9 +65,13 @@ def dockerfile_user(root):
     try:
         text = open(path, encoding="utf-8").read()
     except OSError:
-        return None
+        return None, None
     found = re.findall(r"(?im)^\s*USER\s+(\S+)\s*$", text)
-    return found[-1] if found else None
+    name = found[-1] if found else None
+    # A USER line may carry a name; the number then lives in the useradd that
+    # created it. Both are claims about the image and both are checked.
+    nums = re.findall(r"(?im)^\s*RUN\b.*?(?:--uid|-u)\s+(\d+)", text)
+    return name, (nums[0] if nums else None)
 
 
 def record_problems(root, record):
@@ -93,7 +97,7 @@ def record_problems(root, record):
                             "an assertion" % key)
 
     image = record.get("image") or {}
-    if not str(image.get("id", "")).startswith("sha256:"):
+    if not re.match(r"^sha256:[0-9a-f]{64}$", str(image.get("id", ""))):
         problems.append("image.id is not a sha256 digest: %r" % (image.get("id"),))
     for key in ("base_pin_sha256", "node_pin_sha256", "env_pins_sha256"):
         value = image.get(key)
@@ -109,13 +113,22 @@ def record_problems(root, record):
         elif _sha256_file(full) != value:
             problems.append("%s changed since the image was built" % rel)
 
-    want_uid = dockerfile_user(root)
-    got_uid = str((record.get("container") or {}).get("uid", ""))
-    if want_uid is None:
+    want_user, want_uid = dockerfile_user(root)
+    got = record.get("container") or {}
+    got_uid = str(got.get("uid", ""))
+    if want_user is None:
         problems.append("the Dockerfile names no USER line")
-    elif got_uid != str(want_uid):
-        problems.append("the record says uid %r, the Dockerfile says %r"
-                        % (got_uid, want_uid))
+    else:
+        if str(got.get("user", "")) != str(want_user):
+            problems.append("the record says user %r, the Dockerfile says %r"
+                            % (got.get("user"), want_user))
+        if not got_uid.isdigit():
+            problems.append("the record carries no numeric uid: %r" % (got_uid,))
+        elif got_uid == "0":
+            problems.append("the record says uid 0: the image runs as root")
+        elif want_uid is not None and got_uid != str(want_uid):
+            problems.append("the record says uid %r, the Dockerfile creates %r"
+                            % (got_uid, want_uid))
 
     steps = record.get("steps") or {}
     for name in STEPS:

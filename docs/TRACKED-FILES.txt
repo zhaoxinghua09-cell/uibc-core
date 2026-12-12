@@ -2915,6 +2915,7 @@ tests/test_anchor_history.py
 tests/test_anchor_release.py
 tests/test_anchor_replan.py
 tests/test_anchor_second_impl.py
+tests/test_anchor_signal_name.py
 tests/test_anchor_token_names_its_subject.py
 tests/test_anchors_json_paths.py
 tests/test_answer_schema.py

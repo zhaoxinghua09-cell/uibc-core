@@ -118,3 +118,49 @@ def test_report_only_does_not_throw_the_reading_away(tmp_path):
     before = out.read_text(encoding="utf-8")
     sms.main(["--tests", str(tests), "--out", str(out), "--report-only"])
     assert out.read_text(encoding="utf-8") == before, "the rows are still there, unchanged"
+
+
+def test_limit_counts_the_modules_it_starts_not_the_head_of_the_list(tmp_path):
+    """Round 96, caught by trying to resume exactly the way round 95 recommended.
+
+    A 509-module sweep is run in segments: `--limit 80 --resume`, again, again. The old
+    code truncated the list to the first 80 *and then* skipped all 80 as already read, so
+    the second segment ran nothing, printed nothing, and exited 0 - a finished run and an
+    empty run were the same command. `--limit` now bounds the modules this run starts.
+    """
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--limit", "2"])
+    assert len(json.loads(out.read_text(encoding="utf-8"))["rows"]) == 2
+    sms.main(["--tests", str(tests), "--out", str(out), "--resume", "--limit", "2"])
+    assert len(json.loads(out.read_text(encoding="utf-8"))["rows"]) == 4, (
+        "the second segment must advance, not re-skip the first segment")
+    sms.main(["--tests", str(tests), "--out", str(out), "--resume", "--limit", "2"])
+    rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    assert len(rows) == 5, "and the third segment finishes the suite instead of stalling"
+    assert len({r["module"] for r in rows}) == 5
+
+
+def test_a_bucket_can_be_retried_without_rerunning_the_rest(tmp_path):
+    """A timed out module is not a verdict, it is a module that did not finish in budget.
+
+    Round 95 left one of those in an 80-module reading and the only way to retry it was
+    `--force`, which re-runs every module in the file. `--retry-bucket timed_out` re-runs
+    exactly the rows in that bucket and leaves the rest of the reading as it was.
+    """
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--timeout", "2"])
+    before = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    slow = [r for r in before if r["module"] == "test_d_slow.py"][0]
+    assert slow["timed_out"] is True
+    sms.main(["--tests", str(tests), "--out", str(out), "--resume",
+              "--retry-bucket", "timed_out", "--timeout", "30"])
+    after = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    assert len(after) == len(before), "a retry replaces a row, it does not add one"
+    retried = [r for r in after if r["module"] == "test_d_slow.py"][0]
+    assert retried["timed_out"] is False and retried["passed"] == 1, (
+        "with a budget it fits in, the same module finishes and says so")
+    greens = [r for r in after if r["module"] == "test_a_passes.py"][0]
+    assert greens["seconds"] == [r for r in before if r["module"] == "test_a_passes.py"][0]["seconds"], (
+        "the modules outside the bucket were not re-run")

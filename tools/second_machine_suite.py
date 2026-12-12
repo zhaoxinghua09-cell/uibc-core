@@ -29,7 +29,8 @@ full, on this machine, on this commit, and that every module produced a row.
 
 Usage:
   python tools/second_machine_suite.py --out /tmp/second-machine.json \\
-      [--tests tests] [--timeout 600] [--limit N] [--resume] [--markdown PATH]
+      [--tests tests] [--timeout 600] [--limit N] [--resume] [--retry-bucket timed_out]
+      [--markdown PATH]
 """
 import argparse
 import json
@@ -245,6 +246,9 @@ def main(argv=None):
     ap.add_argument("--report-only", action="store_true",
                     help="write the reading and the markdown from what is already there")
     ap.add_argument("--only", default="", help="substring filter on module names")
+    ap.add_argument("--retry-bucket", default="",
+                    help="re-run modules whose last reading landed in this bucket "
+                         "(comma separated, e.g. timed_out,env_gap)")
     ap.add_argument("--force", action="store_true", help="re-run modules already in the file")
     ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--where", default="")
@@ -253,24 +257,39 @@ def main(argv=None):
     paths = collect(args.tests)
     if args.only:
         paths = [p for p in paths if args.only in p]
-    if args.limit:
-        paths = paths[:args.limit]
+    suite_size = len(paths)
     rows = []
     if (args.resume or args.report_only) and os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as fh:
             rows = json.load(fh).get("rows", [])
-    done = {r["module"] for r in rows}
 
-    for index, path in enumerate([] if args.report_only else paths, 1):
+    # Round 96: `--limit` has to count the modules this run actually starts, not the head of
+    # the list it was handed. `--resume --limit 80` used to truncate to the first 80 and then
+    # skip all 80 as already read - so the second segment of a 509-module sweep ran nothing
+    # and printed nothing, which looks exactly like a finished run.
+    retry = {b.strip() for b in args.retry_bucket.split(",") if b.strip()}
+    todo = []
+    for path in paths:
         name = os.path.basename(path)
-        if name in done and not args.force:
-            continue
-        if name in done and args.force:
+        last = [r for r in rows if r["module"] == name]
+        if last and last[0].get("bucket") in retry:
             rows = [r for r in rows if r["module"] != name]
+            todo.append(path)
+            continue
+        if last and not args.force:
+            continue
+        if last and args.force:
+            rows = [r for r in rows if r["module"] != name]
+        todo.append(path)
+    if args.limit:
+        todo = todo[:args.limit]
+
+    for index, path in enumerate([] if args.report_only else todo, 1):
+        name = os.path.basename(path)
         row = one_module(args.python, path, args.timeout)
         rows.append(row)
         print("%3d/%d %-52s %5.1fs p%d f%d s%d%s"
-              % (index, len(paths), name[:52], row["seconds"], row["passed"], row["failed"],
+              % (index, len(todo), name[:52], row["seconds"], row["passed"], row["failed"],
                  row["skipped"], " TIMEOUT" if row["timed_out"] else ""), flush=True)
         write_json(args.out, {"schema": SCHEMA, "where": args.where, "rows": rows,
                               "reading": summarise(rows)})
@@ -280,7 +299,7 @@ def main(argv=None):
         write_json(args.out, {"schema": SCHEMA, "where": args.where, "rows": rows,
                               "reading": reading})
     if args.markdown:
-        write_markdown(args.markdown, reading, args.where or "unstated", total=len(paths))
+        write_markdown(args.markdown, reading, args.where or "unstated", total=suite_size)
     print("---")
     print("modules=%d passed=%d failed=%d skipped=%d errors=%d timed_out=%d in %.1fs"
           % (reading["modules"], reading["passed"], reading["failed"], reading["skipped"],

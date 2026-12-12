@@ -141,12 +141,10 @@ class TestTheRefusalsByName:
             jwk_curves.validate({"kty": "OKP", "crv": "Ed12345", "x": _b64(1)})
         assert "Ed12345" in str(caught.value)
 
-    def test_rsa_is_refused_rather_than_passed_through(self):
-        # Passing an unchecked kty through would make the resolver the component
-        # that decides, which is the position this project keeps refusing.
+    def test_an_unknown_kty_is_still_refused_by_name(self):
         with pytest.raises(did.DIDError) as caught:
-            jwk_curves.validate({"kty": "RSA", "n": _b64(1, 256), "e": "AQAB"})
-        assert "RSA" in str(caught.value)
+            jwk_curves.validate({"kty": "DH", "p": _b64(1, 256)})
+        assert "DH" in str(caught.value)
 
     def test_a_missing_crv_is_refused(self):
         with pytest.raises(did.DIDError):
@@ -159,10 +157,10 @@ class TestTheRefusalsByName:
             jwk_curves.validate({"kty": "EC", "crv": "P-256", "x": _b64(P256_G[0])})
         assert "'y'" in str(caught.value)
 
-    def test_the_spec_lists_both_kinds_and_says_what_is_not_checked(self):
-        assert jwk_curves.SPEC["kty_supported"] == ["EC", "OKP"]
+    def test_the_spec_lists_the_kinds_and_says_what_is_not_checked(self):
+        assert jwk_curves.SPEC["kty_supported"] == ["EC", "OKP", "RSA"]
         assert "P-256" in jwk_curves.SPEC["ec_curves"]
-        assert any("RSA" in item for item in jwk_curves.SPEC["not_checked"])
+        assert any("modulus size" in item for item in jwk_curves.SPEC["not_checked"])
 
 
 class TestThroughDidJwk:

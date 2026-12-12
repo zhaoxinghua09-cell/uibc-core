@@ -97,8 +97,11 @@ their published ABNF since 2026-11-24: the six China-registry methods
 (`did:cn`, `did:ioa`, `did:cndid`, `did:ctid`, `did:oan`, `did:cndomain`), of
 which four resolve only when the caller names the registry endpoint and two
 (`did:ctid`, `did:oan`) publish no read channel at all - see
-`docs/spec-sources/did-cn-specs.md`. Still refused: `did:wba` (public spec,
-resolver branch not written yet) and any method with no published rule. Binding
+`docs/spec-sources/did-cn-specs.md`. `did:wba` resolves over HTTPS since
+2026-12-12 (its `e1_` path profile stops at INCONCLUSIVE: this build has no JCS
+canonicalisation, so the required `eddsa-jcs-2022` proof is not verified). Still
+refused: any method with no published rule, and `did:webvh` (published rule,
+version chain not written). Binding
 an identity to a DID nobody else can resolve proves nothing about who controls
 it, so `register --did`
 refuses those methods at write time rather than failing mysteriously later.

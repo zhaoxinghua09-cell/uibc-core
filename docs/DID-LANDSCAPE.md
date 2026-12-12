@@ -1,6 +1,6 @@
 # DID 对接全景（2026-11）
 
-这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 11 种，剩下的是分层排期而不是"接不上"。**
+这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 12 种（`did:wba` 于 2026-12-12 接入读取侧），剩下的是分层排期而不是"接不上"。**
 
 本页只写能核对的东西：每一条"已接"对应代码与测试；每一条"未接"写清理由与补法。数字与外部事实均标注出处，不靠记忆。
 
@@ -12,6 +12,7 @@
 |---|---|---|---|
 | `did:key` | 离线，标识即公钥（仅 ed25519-pub） | `VERIFIED`（公钥字节可复算，文档摘要钉入 evidence） | `uibc_core/did.py::did_key_document`；`tests/test_did.py` |
 | `did:jwk` | 离线，`base64url(JWK)` 解码即文档 | `VERIFIED`（JWK `OKP/Ed25519`）；其它键型 `INCONCLUSIVE`（文档解得开、键取不出） | `did.py::did_jwk_document`；`tests/test_did_jwk.py`（15 条） |
+| `did:wba` | HTTPS，ANP 规范 2.5.2：`:`→`/`、无路径补 `/.well-known`、末段 `did.json`，端口 `%3A` 解码 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级、限体积）；`e1_` 路径型**必须**有顶层 `proof`，缺则拒；有 `proof` 也只到 `INCONCLUSIVE`（本构建无 JCS 规范化，`DataIntegrityProof`/`eddsa-jcs-2022` 未实现） | `did.py::resolve`（`did_wba_url`）；`tests/test_did_wba.py`（10 条） |
 | `did:web` | HTTPS，域名绑定 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级 302、限体积） | `did.py::resolve`；`tests/test_did.py` |
 | `did:cn` | 注册中心，**端点必须调用方给** | `UNRESOLVED`（无端点）/ `VERIFIED`（给了端点且文档 id 对上） | `did_cn.py`；`tests/test_did_cn.py`（41 条） |
 | `did:ioa` | 注册中心（`operation:"read"` 信封） | 同上；另可离线推导文档（`derivable_document`） | 同上 |
@@ -30,8 +31,10 @@ did:web:example.com        UNRESOLVED    （推出了 URL，404）
 did:cn:11.318.12345        UNRESOLVED    （合法，缺端点）
 did:jwk:eyJrdHkiOiJFQyJ9   INCONCLUSIVE  （EC 键：文档解得开，ed25519 提取器读不出）
 did:peer:0z6MkpTHR8…      VERIFIED      （离线，文档由标识推导）
-did:webvh:… / did:pkh:… /  UNSUPPORTED   （有公开发布规则但我们未写分支）
-did:ethr:… / did:wba:…
+did:wba:example.com:user:alice  VERIFIED      （HTTPS，文档 id 对上；2026-12-12 接入）
+did:wba:…:e1_abc               INCONCLUSIVE  （文档与 id 都对，proof 未验：无 JCS）
+did:webvh:… / did:pkh:… /     UNSUPPORTED   （有公开发布规则但我们未写分支）
+did:ethr:…
 ```
 
 **顺带修掉一个真缺陷（本次调研最有价值的产出）**：信通院线上平台发的是
@@ -68,7 +71,7 @@ did:ethr:… / did:wba:…
 | `did:jwk` | **已接（本次）** | 离线、无网络、私钥成员拒绝、4096 字节上限 | 已完成 | — |
 | `did:pkh` | 未接 | 可接：CAIP-10 账户 → 多链地址；纯离线可推导文档形状，链上归属需外部查询 | 低（离线形状 0.5 天；链上成员性另算） | P1 |
 | `did:peer` | **已接（本次）** | 离线推导文档：numalgo 0（与 `did:key` 同键）与 numalgo 2（按 A/E/V/I/D 建关系）；numalgo 1/3/4 为 `UNRESOLVED`（文档不在标识里，需对方给长形态）。"不可解析"是设计而非缺陷，已写明 | 已完成（1 天） | — |
-| `did:wba` | 未接 | 可接：有公开规范（HTTPS 域名 + 路径结构），条法与 `did:web` 同族 | 低（0.5–1 天） | P1（国内智能体互联、ANP 侧） |
+| `did:wba` | **已接（2026-12-12）** | 读取侧与 `did:web` 同族（`:`→`/`、`/.well-known`、`did.json`、端口 `%3A` 解码），复用 https 强制/禁降级/2 MiB 上限/私有地址拒绝；`e1_` 路径型要求顶层 `proof`，本构建无 JCS 规范化，故只到 `INCONCLUSIVE` 并写明理由 | 已落地 | P1 → 已清（写入侧仍为 0，与全仓口径一致） |
 | `did:ion` | 未接 | 可接：Sidetree，需 IPFS + Bitcoin 锚定；只读解析可以走公开节点，但"跑得起来"依赖外部服务 | 中–高 | P2（北美企业侧） |
 | `did:ethr` | 未接 | 可接：ERC-1056 注册表读调用；需 RPC | 中 | P2 |
 | `did:indy` / `did:cheqd` | 未接 | 可接：账本读 + 各自 ledger 依赖 | 中 | P2 |
@@ -85,7 +88,8 @@ did:ethr:… / did:wba:…
    并通过 DID SDK 接受企业自有/行业既有 DID 接入。
    <http://m.toutiao.com/group/7698229243691532809/>
    → 这对我们是**结构性利好**：我们已覆盖 `did:cn`（含线上 `agent:` 形态）、`did:ioa`、`did:cndid`、
-   `did:cndomain` 与 `did:bid`，A2A 适配器与 MCP server 也在仓内；缺口只剩 `did:wba`（有公开规范、分支未写）。
+   `did:cndomain` 与 `did:bid`，`did:wba` 于 2026-12-12 接入读取侧（`e1_` 型止步 `INCONCLUSIVE`），
+   A2A 适配器与 MCP server 也在仓内；国内 P1 缺口已清，剩下的 P0 是 `did:webvh`（版本历史链）。
 2. **星火·链网 BID**（`did:bid`）：信通院体系里另一条独立主线，许可公有链 + BID 标识解析
    <https://bif-doc.readthedocs.io/zh_CN/1.0.0/business/digital_id.html>
    → 与 `did:cn` 不是同一个东西，不要混为一谈。**已接**（`did:bid` 主链/子链两形状 + `byol` 例外，`read` 走 GET，端点由调用方给）。
@@ -124,6 +128,7 @@ did:ethr:… / did:wba:…
 
 ## 7. 下一步（按此顺序，每一步都有验收口径）
 
+0. `did:wba` —— 已于 2026-12-12 落地读取侧（见 §3 与 `tests/test_did_wba.py`）。
 1. `did:webvh`（P0，2–3 天）：日志链校验 + 预轮换 + 见证人阈值 + `did:web` 退化 → 验收：官方 v1.0 的 3 个实现给出的样例日志能判对（含被篡改一条的负例）。
 3. `did:wba`（P1，1 天）：HTTPS 域名 + 路径结构 → 验收：与 `did:web` 共用取文档通道，超限/降级负例复用。
 4. `did:pkh`（P1，1 天）：只做形状与"链上成员性另算"的诚实表态（`did:peer` 已完成，见 §1）。

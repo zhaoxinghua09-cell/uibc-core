@@ -18,9 +18,12 @@ def test_did_key_resolves_and_pins_a_digest():
 
 
 def test_an_unimplemented_method_is_unsupported_not_unresolved():
-    rec = ia.check("did:wba:example.com:user:alice")
+    # did:wba moved from this side of the line to the supported side on
+    # 2026-12-12 (uibc_core.did resolves it over HTTPS); the unsupported
+    # example now has to be a method that is genuinely still unwired.
+    rec = ia.check("did:webvh:QmR1x2:example.com")
     assert rec.state == "UNSUPPORTED"
-    assert "did:wba" in rec.notes or "not" in rec.notes.lower()
+    assert "did:webvh" in rec.notes
 
 
 def test_a_malformed_did_is_invalid_not_unsupported():

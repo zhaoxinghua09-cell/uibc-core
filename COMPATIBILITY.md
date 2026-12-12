@@ -36,6 +36,14 @@ a test that is timing-sensitive on one platform is a fact about the test, not ab
    date, machine). Otherwise write `maintainer` or `affiliated:<org>`.
 4. Never edit another party's row. Add yours.
 
+## Addendum (2026-12-12)
+
+Row 1's caveat "`did:wba` not wired" was true on 2026-12-08 and is no longer true:
+`uibc_core.did` resolves `did:wba` over HTTPS as of 2026-12-12, and its `e1_` path
+profile stops at `INCONCLUSIVE` because this build has no JCS canonicalisation for
+the required `eddsa-jcs-2022` proof. The row is left as it was written — a dated
+record is not improved by editing it — and this note carries the correction.
+
 ## What this table deliberately does not claim
 
 - It does not claim any of these implementations are *good* — only that they

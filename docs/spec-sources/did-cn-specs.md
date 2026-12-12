@@ -86,8 +86,9 @@ whose published text fixes no resolution channel. Adding a method means adding i
 ABNF to `did_cn.py` and its line to this file — not loosening a regex that
 "kind of works". `did:wba` (AgentNetworkProtocol) also has a public specification
 whose resolution rule is HTTPS `did.json`, i.e. structurally the same as `did:web`;
-it is deliberately left out of this change and continues to raise
-`UnsupportedMethod` until a resolver branch and its tests are added.
+as of 2026-12-12 that branch exists (`did.py::did_wba_url` + `tests/test_did_wba.py`),
+with the `e1_` path profile stopping at `INCONCLUSIVE` because the build has no JCS
+canonicalisation for its `eddsa-jcs-2022` proof.
 
 ## Defect this replaced
 

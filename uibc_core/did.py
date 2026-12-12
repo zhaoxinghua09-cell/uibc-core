@@ -1,5 +1,6 @@
-"""DID support for uibc-core: `did:key` (offline) and `did:web` (HTTPS), plus
-the six China-registry methods handled in `uibc_core.did_cn`.
+"""DID support for uibc-core: `did:key` (offline) and the two HTTPS methods
+`did:web` and `did:wba`, plus the seven China-registry methods in
+`uibc_core.did_cn`.
 
 Two groups, two rules
 ---------------------
@@ -14,8 +15,20 @@ The China-registry methods (`did:cn`, `did:ioa`, `did:cndid`, `did:ctid`,
 module is gone rather than softened -- a stale negative is still a false claim.
 Each of them is supported at the level its own text allows: identifier ABNF
 always, registry resolution only when the caller names the endpoint, and no
-guessed default URL anywhere. `did:wba` also has a public specification but is
-not wired here yet, so it still raises UnsupportedMethod.
+guessed default URL anywhere.
+
+`did:wba` (ANP, `agentnetworkprotocol.com/zh/specs/did-method.html`) shares
+`did:web`'s transport because its published read rule is the same shape:
+replace `:` with `/` in the method-specific id, prepend `https://`, add
+`/.well-known` when there is no path, append `/did.json`. Two differences are
+refused rather than smoothed over:
+
+  * the `e1_` path profile requires the DID document's top-level `proof` to
+    verify as `DataIntegrityProof` + `eddsa-jcs-2022`. This build has no JCS
+    canonicalisation, so it cannot verify that proof; a document without one
+    is a DIDError, and a document with one is returned but the adapter stops
+    at INCONCLUSIVE instead of claiming VERIFIED.
+  * nothing here re-signs or writes; did:wba is read-only, like did:web.
 
 Scope of this module
 --------------------
@@ -40,6 +53,7 @@ __all__ = [
     "UnsupportedMethod",
     "parse",
     "did_web_url",
+    "did_wba_url",
     "resolve",
     "did_key_document",
     "did_key_from_ed25519",
@@ -49,7 +63,7 @@ __all__ = [
     "SUPPORTED_METHODS",
 ]
 
-SUPPORTED_METHODS = ("key", "web", "jwk", "peer")
+SUPPORTED_METHODS = ("key", "web", "jwk", "peer", "wba")
 
 # did:method:specific-id  (specific-id is intentionally loose: each method has
 # its own grammar and we validate per method below)
@@ -153,6 +167,20 @@ def did_jwk_document(did):
     }
 
 
+def _https_did_url(did, expected):
+    method, ident = parse(did)
+    if method != expected:
+        raise UnsupportedMethod("this URL builder only accepts did:%s, got did:%s"
+                                % (expected, method))
+    segments = ident.split(":")
+    host = segments[0].replace("%3A", ":").replace("%3a", ":")
+    if not host:
+        raise DIDError("did:%s has an empty host" % method)
+    if len(segments) == 1:
+        return "https://%s/.well-known/did.json" % host
+    return "https://%s/%s/did.json" % (host, "/".join(segments[1:]))
+
+
 def did_web_url(did):
     """Return the HTTPS URL where a `did:web` document must be published.
 
@@ -160,16 +188,18 @@ def did_web_url(did):
     did:web:example.com:user:al  -> https://example.com/user/al/did.json
     did:web:example.com%3A8443   -> https://example.com:8443/.well-known/did.json
     """
-    method, ident = parse(did)
-    if method != "web":
-        raise UnsupportedMethod("did_web_url() only accepts did:web, got did:%s" % method)
-    segments = ident.split(":")
-    host = segments[0].replace("%3A", ":").replace("%3a", ":")
-    if not host:
-        raise DIDError("did:web has an empty host")
-    if len(segments) == 1:
-        return "https://%s/.well-known/did.json" % host
-    return "https://%s/%s/did.json" % (host, "/".join(segments[1:]))
+    return _https_did_url(did, "web")
+
+
+def did_wba_url(did):
+    """Return the HTTPS URL where a `did:wba` document must be published.
+
+    Same rule as did:web, quoted from the ANP specification section 2.5.2:
+    `did:wba:example.com` -> https://example.com/.well-known/did.json,
+    `did:wba:example.com:user:alice` -> https://example.com/user/alice/did.json,
+    and a percent-encoded port is decoded before the URL is built.
+    """
+    return _https_did_url(did, "wba")
 
 
 # --------------------------------------------------------------------------- #
@@ -393,6 +423,16 @@ def _fetch_json(url, timeout):
         raise DIDError("document at %s is not JSON: %s" % (url, exc)) from None
 
 
+def _wba_e1_profile(did):
+    """True when a did:wba identifier uses the `e1_` path profile.
+
+    The profile is a path segment that begins with `e1_`; the ANP text ties extra
+    proof requirements to that shape and to nothing else.
+    """
+    _, ident = parse(did)
+    return any(segment.startswith("e1_") for segment in ident.split(":")[1:])
+
+
 def resolve(did, timeout=10, fetcher=None, endpoint=None):
     """Resolve a DID to a document.
 
@@ -413,10 +453,10 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None):
     if method == "peer":
         from . import did_peer  # local import: did_peer imports this module's helpers
         return did_peer.resolve(did)
-    if method == "web":
-        url = did_web_url(did)
+    if method in ("web", "wba"):
+        url = _https_did_url(did, method)
         if not url.startswith("https://"):
-            raise DIDError("did:web must resolve over https")
+            raise DIDError("did:%s must resolve over https" % method)
         # The host policy belongs to the resolution contract, not to the transport.
         # It used to live only inside _fetch_json, so any caller that injected its
         # own fetcher (tests, the bench's local-server cases, adapters) resolved
@@ -425,13 +465,22 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None):
         assert_public_host(url)
         document = (fetcher or _fetch_json)(url, timeout)
         if not isinstance(document, dict):
-            raise DIDError("did:web document must be a JSON object")
+            raise DIDError("did:%s document must be a JSON object" % method)
         if len(json.dumps(document).encode("utf-8")) > MAX_DOCUMENT_BYTES:
-            raise DIDError("did:web document exceeds the %d-byte cap (measured after transport)"
-                           % MAX_DOCUMENT_BYTES)
+            raise DIDError("did:%s document exceeds the %d-byte cap (measured after transport)"
+                           % (method, MAX_DOCUMENT_BYTES))
         if document.get("id") != did:
             raise DIDError("document id %r does not match %r"
                            % (document.get("id"), did))
+        if method == "wba" and _wba_e1_profile(did):
+            # ANP 2.5.2 requires a DataIntegrityProof/eddsa-jcs-2022 over the
+            # e1_ path profile. Absence is a defect; presence is not evidence
+            # here, because this build cannot canonicalise JCS. The adapter
+            # therefore stops at INCONCLUSIVE for this shape.
+            if not document.get("proof"):
+                raise DIDError("did:wba e1_ document carries no proof; the "
+                               "specification requires DataIntegrityProof/"
+                               "eddsa-jcs-2022")
         return document
     from . import did_cn  # local import: did_cn imports this module's helpers
     if method in did_cn.METHODS:

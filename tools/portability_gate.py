@@ -56,7 +56,9 @@ def build(root="."):
     subs = port.substitution_matrix(root)
     exits = port.exit_scenarios(root)
     sec = port.exit_security(root)
-    acc = port.acceptance(root, bundle, subs, exits, sec, rehearsal, readers)
+    exit_archive = port.archive_probe(root)
+    acc = port.acceptance(root, bundle, subs, exits, sec, rehearsal, readers,
+                          exit_archive=exit_archive)
     v = port.verdict(acc, bundle, subs)
 
     indep = port.independent_implementations(root)
@@ -70,6 +72,7 @@ def build(root="."):
         "rehearsal": rehearsal,
         "independent_readers": readers,
         "import_rehearsal": restore,
+        "exit_archive": exit_archive,
         "hygiene": port.hygiene(bundle),
         "verify_problems": problems,
         "substitution": subs,

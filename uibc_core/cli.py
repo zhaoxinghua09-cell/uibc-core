@@ -2172,6 +2172,30 @@ def cmd_inspect(args):
     print(f"root:       {manifest.get('evidence_root')}")
 
 
+def cmd_archive(args):
+    """One zip a customer can keep without git.
+
+    `--check` reads an archive back and exits 1 if a listed file is missing, a
+    digest disagrees, or a file is present that SHA256SUMS does not name.
+    """
+    from . import archive
+    out = os.path.abspath(args.out or (os.path.basename(
+        os.path.abspath(args.path)) + ".zip"))
+    if args.check:
+        problems = archive.verify(out)
+        for problem in problems:
+            print("PROBLEM: " + problem)
+        if problems:
+            print("ARCHIVE BAD: %d problem(s)" % len(problems))
+            sys.exit(1)
+        print("ARCHIVE OK: %s" % out)
+        return 0
+    info = archive.build(args.path, out, root_name=args.root_name)
+    print("written: %s (%d files, %d bytes, sha256=%s)"
+          % (out, info["files"], info["bytes"], info["digest"]))
+    return 0
+
+
 def _utf8_stdout():
     """Every command's output is UTF-8 JSON or UTF-8 text.
 
@@ -2528,6 +2552,16 @@ def main():
 
     p = sub.add_parser("inspect", help="human-readable package summary")
     p.add_argument("path"); p.set_defaults(func=cmd_inspect)
+
+    p = sub.add_parser("archive", help="write one zip a customer can keep "
+                                       "without git (deterministic, self-describing)")
+    p.add_argument("path", help="package directory to archive")
+    p.add_argument("-o", "--out", default=None, help="archive path (default: <dir>.zip)")
+    p.add_argument("--root-name", default=None,
+                   help="top-level directory inside the archive")
+    p.add_argument("--check", action="store_true",
+                   help="read an existing -o archive back instead of writing one")
+    p.set_defaults(func=cmd_archive)
 
     args = ap.parse_args()
     args.func(args)

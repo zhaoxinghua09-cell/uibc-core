@@ -2226,7 +2226,7 @@ docs/repro-build.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/seal-own-artifact.json
-docs/second-machine-read160.json
+docs/second-machine-read220.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt

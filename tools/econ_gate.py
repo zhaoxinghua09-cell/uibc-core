@@ -126,8 +126,11 @@ def render(report):
       "no money to disclose; an empty file is not a published account.\n")
     w("- **It cannot claim the conflict-of-interest register is independent.** The "
       "person declaring the conflicts is the person the conflicts concern.\n")
-    w("- **It cannot claim fairness is verified.** Four of six rules rest on "
-      "documents this project writes about itself; two are backed by a scan.\n")
+    w("- **It cannot claim fairness is independently verified.** All six rules are "
+      "answered by a check that runs here - a scan of the verdict modules, of the "
+      "documents, and of the workflows - and the person who wrote the checks is the "
+      "person the rules constrain. A scan proves no offer exists in this tree; it "
+      "cannot see a price agreed by email.\n")
     w("- **It cannot claim the metrics are live.** They are a ledger, refreshed by "
       "hand, and a shallow CI clone cannot recompute them from history.\n")
     return "".join(out)

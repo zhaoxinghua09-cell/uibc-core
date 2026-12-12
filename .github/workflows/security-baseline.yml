@@ -23,6 +23,22 @@ jobs:
           python -m pip wheel --wheel-dir .ci-wheels zizmor
           python -m pip install --no-deps .ci-wheels/*.whl
       - name: Run zizmor (GitHub Actions static analysis)
-        run: zizmor --min-severity medium --no-progress .
         # ⚠️ advisory 期：首次接入，允许存量告警不阻断；清理后移除 continue-on-error 收紧
+        #
+        # Advisory is not the same as silent. Until this step is tightened, the log
+        # is written to a file and the next step publishes it in the job summary -
+        # a scanner whose findings never leave the runner is a scanner nobody reads.
+        # The economics gate reads this pair: a `continue-on-error` must name the
+        # step that observes it in governance/econ/swallow-allowlist.json.
+        run: |
+          zizmor --min-severity medium --no-progress . > zizmor.log 2>&1 \
+            || echo "zizmor exited non-zero; the findings are published next"
         continue-on-error: true
+
+      - name: Publish the zizmor findings, whatever the exit code
+        if: always()
+        run: |
+          test -s zizmor.log || { echo "zizmor produced no log at all"; exit 1; }
+          echo "## zizmor (advisory)" >> "$GITHUB_STEP_SUMMARY"
+          { echo '```'; cat zizmor.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "findings lines: $(wc -l < zizmor.log)"

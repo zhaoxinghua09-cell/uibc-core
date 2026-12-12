@@ -168,13 +168,22 @@ def test_a_channel_with_no_entry_point_is_reported_missing(tmp_path):
     assert [r["id"] for r in rows if not r["present"]] == ["community-maintenance"]
 
 
-def test_six_fair_rules_and_only_the_scan_backed_ones_are_met():
+def test_six_fair_rules_and_every_met_one_names_its_evidence():
+    """A rule may be MET only when a check backs it, and the note has to say which.
+
+    Until this round four rules were answered by prose. The paid-certificate rule
+    and the hidden-failure rule now have scans; the test therefore stops asking
+    "which rules are allowed to be MET" and asks the durable question instead:
+    if it is MET, point at the evidence in one line.
+    """
     report = econ.acceptance(ROOT)
     assert len(report["fair"]) == 6
-    met = [r["id"] for r in report["fair"] if r["state"] == "MET"]
-    assert "no-purchase-of-a-pass" in met
-    assert "certification-not-for-sale" not in met, (
-        "a rule whose only evidence is our own prose may not be called met")
+    for row in report["fair"]:
+        if row["state"] == "MET":
+            assert row["note"], row
+            assert any(key in row["note"] for key in
+                       ("scanned", "workflow", "parity", "conflicts", "sender",
+                        "hit(s)")), row
 
 
 def test_the_deeper_codeowners_pattern_wins():
@@ -377,3 +386,83 @@ def test_an_old_snapshot_stops_being_a_measurement(tmp_path):
     m = econ.issue_metric(str(tmp_path))
     assert m["state"] == "UNKNOWN", m
     assert "200 days" in m["source"] or "180" in m["source"], m
+
+
+# --- fair competition: the checks that were prose until this round ---------
+
+
+def _wf(tmp, name, body):
+    d = os.path.join(tmp, ".github", "workflows")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+        fh.write(body)
+
+
+def test_a_swallow_nobody_watches_fails_the_gate(tmp_path):
+    """`continue-on-error` is allowed only when a named step observes the outcome."""
+    _wf(str(tmp_path), "ci.yml",
+        "jobs:\n  a:\n    steps:\n"
+        "      - name: Do the thing\n"
+        "        continue-on-error: true\n"
+        "        run: false\n")
+    out = econ.hidden_failure_scan(str(tmp_path))
+    assert any(p.startswith("H1 ") for p in out["problems"]), out
+
+
+def test_a_swallow_whose_observer_was_deleted_fails_the_gate(tmp_path):
+    """An allowlist entry is a promise that someone is watching. Break it and fail."""
+    _wf(str(tmp_path), "ci.yml",
+        "jobs:\n  a:\n    steps:\n"
+        "      - name: Do the thing\n"
+        "        continue-on-error: true\n"
+        "        run: false\n")
+    d = os.path.join(str(tmp_path), "governance", "econ")
+    os.makedirs(d)
+    with open(os.path.join(d, "swallow-allowlist.json"), "w", encoding="utf-8") as fh:
+        json.dump({"entries": [{"file": "ci.yml", "step": "Do the thing",
+                                "compensated_by": "A step that no longer exists"}]}, fh)
+    out = econ.hidden_failure_scan(str(tmp_path))
+    assert any(p.startswith("H5 ") for p in out["problems"]), out
+
+
+def test_an_allowlist_entry_that_no_longer_swallows_fails_the_gate(tmp_path):
+    """The other direction: an allowlist that only grows is a place to hide."""
+    _wf(str(tmp_path), "ci.yml",
+        "jobs:\n  a:\n    steps:\n      - name: Do the thing\n        run: true\n")
+    d = os.path.join(str(tmp_path), "governance", "econ")
+    os.makedirs(d)
+    with open(os.path.join(d, "swallow-allowlist.json"), "w", encoding="utf-8") as fh:
+        json.dump({"entries": [{"file": "ci.yml", "step": "Do the thing",
+                                "compensated_by": "Do the thing"}]}, fh)
+    out = econ.hidden_failure_scan(str(tmp_path))
+    assert any(p.startswith("H6 ") for p in out["problems"]), out
+
+
+def test_or_true_outside_a_comment_is_flagged(tmp_path):
+    _wf(str(tmp_path), "ci.yml",
+        "jobs:\n  a:\n    steps:\n      - name: Do the thing\n"
+        "        run: |\n          pytest || true\n")
+    out = econ.hidden_failure_scan(str(tmp_path))
+    assert any(p.startswith("H2 ") for p in out["problems"]), out
+
+
+def test_a_priced_certificate_in_a_document_is_flagged(tmp_path):
+    """The point of the scan: an offer would have to appear as one."""
+    with open(os.path.join(str(tmp_path), "PRICING.md"), "w", encoding="utf-8") as fh:
+        fh.write("A conformance certificate fee is 500 USD per year.\n")
+    out = econ.paid_certificate_scan(str(tmp_path))
+    assert out["hits"], out
+    assert out["hits"][0]["file"] == "PRICING.md"
+
+
+def test_saying_we_do_not_gate_on_payment_is_not_an_offer(tmp_path):
+    """The first version of this scan flagged our own policy sentence.
+
+    A scanner that reports the sentence "we do not gate on payment" as a payment
+    gate teaches the next person to delete the sentence, not the gate.
+    """
+    with open(os.path.join(str(tmp_path), "POLICY.md"), "w", encoding="utf-8") as fh:
+        fh.write("We do not gate verification on payment, and the ISO text is "
+                 "paywalled, so we cite the public summary.\n")
+    out = econ.paid_certificate_scan(str(tmp_path))
+    assert out["hits"] == [], out

@@ -208,7 +208,11 @@ jobs:
           git config --local core.autocrlf true
           git rm --cached -r -q .
           git reset --hard -q
-          git config --show-origin core.autocrlf || true
+          # No `|| true` here. It was there so a missing config line would not fail
+          # the step, but a check that cannot fail is not a check - and the economics
+          # gate reads these files for exactly that pattern. If this command fails,
+          # the step should fail.
+          git config --show-origin core.autocrlf
 
       # The measurement and the verdict are split on purpose. Job logs are not
       # readable through the API for this repository (401/404), so the numbers
@@ -364,10 +368,15 @@ jobs:
 
       - name: Assert the archive carried the whole suite
         # A suite that silently collected fewer tests would still be green.
+        # Neither line hides an exit code. The first was `|| true`, which meant a
+        # collection error printed a stack trace and then the step measured zero
+        # lines and passed `test "$n" -ge 500`... except it would not have: n
+        # would be "0" or empty. It is removed because a check that cannot fail on
+        # its own input is the thing this step exists to prevent.
         run: |
           cd /tmp/sd/uibc_core-*
-          python -m pytest tests --collect-only -q > /tmp/collected.txt 2>&1 || true
-          n=$(grep -c "::" /tmp/collected.txt || true)
+          python -m pytest tests --collect-only -q > /tmp/collected.txt 2>&1
+          n=$(grep -c "::" /tmp/collected.txt || echo 0)
           echo "collected: $n"
           test "$n" -ge 500
 

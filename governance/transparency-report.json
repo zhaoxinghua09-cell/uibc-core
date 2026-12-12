@@ -45,11 +45,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-11 (/repo owned by the run user; leaves re-hashed from this tree); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (rebased onto the #888 reseal; issue snapshot leaves re-hashed); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (portability bundle re-rendered; leaves re-hashed); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (ECON 7/2/2: paid-certificate and hidden-failure scans replace prose for two fair-competition rules); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal after observability/portability/tamper rebuild triggered by the workflow edits); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 43,
-  "root": "3e6250ed3f2373cacb7722103c17a34913c4deef244fecf42dd4ba411115bb5d",
-  "sth": "58681de30ebdeb500c44e73bb2eda34cfc328d47b16eca70cabf862517aaef25",
+  "resets": 45,
+  "root": "1cc34f87da60cb7d86ec1dc691ebc85300d1579817e9358a7cb1ff405d9314ce",
+  "sth": "46a52c36037c51558a9bfbd7a0e140c2b60674c231851528372aab752549ca84",
   "witness_established": false,
   "witnesses": 0
 }

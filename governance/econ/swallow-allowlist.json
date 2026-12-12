@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "note": "Every `continue-on-error: true` in .github/workflows must appear here with the step that observes the outcome. A swallow that nothing watches is how a red run becomes a green badge. If the compensating step is deleted, the gate fails (H5); if an entry here no longer matches a real swallow, the gate fails too (H6) - an allowlist that quietly grows stale is the same defect one level up.",
+  "entries": [
+    {
+      "file": "publish-pypi.yml",
+      "step": "Publish (Trusted Publishing)",
+      "compensated_by": "Verify the version is actually on PyPI",
+      "why": "OIDC publishing can fail while the token fallback below still succeeds. Neither publish attempt is allowed to fail the job by itself; the step named in compensated_by asks the index afterwards whether the version is there, and that step is what fails when nothing was published."
+    },
+    {
+      "file": "publish-pypi.yml",
+      "step": "Publish (API token fallback)",
+      "compensated_by": "Verify the version is actually on PyPI",
+      "why": "Same compensation as above. This path is also why 0.5.0 carries no provenance: a long-lived token upload has no attestation. It exists until OIDC is confirmed stable, and the file says so."
+    },
+    {
+      "file": "security-baseline.yml",
+      "step": "Run zizmor (GitHub Actions static analysis)",
+      "compensated_by": "Publish the zizmor findings, whatever the exit code",
+      "why": "Advisory period: existing alerts do not block a merge yet. The step named in compensated_by runs with if: always() and puts the whole log in the job summary, so a finding is visible even when this step is allowed to fail."
+    },
+    {
+      "file": "release-lab-bundle.yml",
+      "step": "Install what the anchors need",
+      "compensated_by": "Show the anchor states",
+      "why": "Anchor dependencies may be unavailable offline. The run records that in ANCHORS.json rather than retrying into a false success; ANCHORS.json says `unavailable` per output and the release notes that follow read it."
+    },
+    {
+      "file": "release-lab-bundle.yml",
+      "step": "Try the two external anchors",
+      "compensated_by": "Show the anchor states",
+      "why": "Both anchors are attempted and each state is recorded, so a failed anchor appears as a state rather than as a missing section."
+    }
+  ]
+}

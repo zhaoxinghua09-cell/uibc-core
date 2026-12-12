@@ -12,7 +12,7 @@
 |---|---|---|---|
 | `did:key` | 离线，标识即公钥（仅 ed25519-pub） | `VERIFIED`（公钥字节可复算，文档摘要钉入 evidence） | `uibc_core/did.py::did_key_document`；`tests/test_did.py` |
 | `did:jwk` | 离线，`base64url(JWK)` 解码即文档 | `VERIFIED`（JWK `OKP/Ed25519`）；其它键型 `INCONCLUSIVE`（文档解得开、键取不出） | `did.py::did_jwk_document`；`tests/test_did_jwk.py`（15 条） |
-| `did:webvh` | HTTPS + `did.jsonl` 微账本（DIF v1.0）：每版一条、`versionId=N-<multihash>` 链式、`versionTime` 严格递增、SCID 由首版重算、预轮换承诺不可继承绕过 | 结构层 `VERIFIED`：entryHash/编号/时间/SCID/预轮换逐条校验；**签名层未验**（`eddsa-jcs-2022` 未实现），故整体 `INCONCLUSIVE`，并列出未验项 | `did_webvh.py`（JCS + multihash + base58btc）；`tests/test_did_webvh.py`（15 条，含规范原文 entryHash 向量 `QmQ6FJ4f…`） |
+| `did:webvh` | HTTPS + `did.jsonl` 微账本（DIF v1.0）：每版一条、`versionId=N-<multihash>` 链式、`versionTime` 严格递增、SCID 由首版重算、预轮换承诺不可继承绕过 | `VERIFIED`：entryHash/编号/时间/SCID/预轮换逐条校验，且每条的 `DataIntegrityProof` 用当时被授权的 updateKey 真验签；声明了见证人阈值的日志，另按 `did-witness.json` 逐版数权重（2026-12-13 起） | `did_webvh.py`（JCS + multihash + base58btc）；`tests/test_did_webvh.py`（15 条，含规范原文 entryHash 向量 `QmQ6FJ4f…`） |
 | `did:wba` | HTTPS，ANP 规范 2.5.2：`:`→`/`、无路径补 `/.well-known`、末段 `did.json`，端口 `%3A` 解码 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级、限体积）；`e1_` 路径型**必须**有顶层 `proof`，缺则拒；有 `proof` 也只到 `INCONCLUSIVE`（本构建无 JCS 规范化，`DataIntegrityProof`/`eddsa-jcs-2022` 未实现） | `did.py::resolve`（`did_wba_url`）；`tests/test_did_wba.py`（10 条） |
 | `did:web` | HTTPS，域名绑定 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级 302、限体积） | `did.py::resolve`；`tests/test_did.py` |
 | `did:cn` | 注册中心，**端点必须调用方给** | `UNRESOLVED`（无端点）/ `VERIFIED`（给了端点且文档 id 对上） | `did_cn.py`；`tests/test_did_cn.py`（41 条） |
@@ -34,7 +34,8 @@ did:jwk:eyJrdHkiOiJFQyJ9   INCONCLUSIVE  （EC 键：文档解得开，ed25519 �
 did:peer:0z6MkpTHR8…      VERIFIED      （离线，文档由标识推导）
 did:wba:example.com:user:alice  VERIFIED      （HTTPS，文档 id 对上；2026-12-12 接入）
 did:wba:…:e1_abc               INCONCLUSIVE  （文档与 id 都对，proof 未验：无 JCS）
-did:webvh:Qm…:example.com      INCONCLUSIVE  （链与参数全过，签名未验）
+did:webvh:Qm…:example.com      VERIFIED      （链、参数、逐条签名、见证人阈值全过）
+  （同一条日志若声明了阈值却拿不到 `did-witness.json`，是 UNRESOLVED，不是 VALID）
 did:pkh:…                     UNSUPPORTED   （有公开发布规则但我们未写分支）
 did:ethr:…
 ```
@@ -68,7 +69,7 @@ did:ethr:…
 
 | 方法 | 我们现状 | 技术可接性 | 成本 | 优先级 |
 |---|---|---|---|---|
-| `did:webvh` | **已接（2026-12-13）** | 已落地：`did.jsonl` 逐条校验（entryHash 链、`N-` 编号无缺口、`versionTime` UTC 严格递增且不超未来 5 分钟、SCID 由首版重算、预轮换 keys 必须哈希进上一版承诺）；RFC 8785 规范化用规范原文向量钉住 | 已落地；**签名与见证人阈值未验**（`eddsa-jcs-2022` 签名路径未实现，故止步 `INCONCLUSIVE` 并列出未验项） | P0 → 已清结构层，签名层列为下一步 |
+| `did:webvh` | **已接（2026-12-13）** | 已落地：`did.jsonl` 逐条校验（entryHash 链、`N-` 编号无缺口、`versionTime` UTC 严格递增且不超未来 5 分钟、SCID 由首版重算、预轮换 keys 必须哈希进上一版承诺）；RFC 8785 规范化用规范原文向量钉住 | 已落地（2026-12-13 补上签名层）：条目签名按 active `updateKeys` 逐条验，见证人按 `did-witness.json` 计权重、一人只计一次；**测试里的见证人是我们自己造的键**，无第三方真见证 | P0 → 已清结构层，签名层列为下一步 |
 | `did:bid` | **已接（本次）** | 星火·链网 BIF；ABNF 两形状（主链 `ef…` / 子链 `AC01:…`）+ `byol` 例外；`read` 走 GET，端点由调用方给 | 已完成（1 天） | — |
 | `did:jwk` | **已接（本次）** | 离线、无网络、私钥成员拒绝、4096 字节上限 | 已完成 | — |
 | `did:pkh` | 未接 | 可接：CAIP-10 账户 → 多链地址；纯离线可推导文档形状，链上归属需外部查询 | 低（离线形状 0.5 天；链上成员性另算） | P1 |
@@ -132,7 +133,7 @@ did:ethr:…
 ## 7. 下一步（按此顺序，每一步都有验收口径）
 
 0. `did:wba` —— 已于 2026-12-12 落地读取侧（见 §3 与 `tests/test_did_wba.py`）。
-1. `did:webvh` 签名层（P0 剩余）：`eddsa-jcs-2022` 验签 + 见证人阈值 → 验收：官方 v1.0 三个实现给出的样例日志能判对（含被篡改一条的负例）；链层已于 2026-12-13 落地。
+1. `did:webvh` 的第三方见证人：验签与阈值已在 2026-12-13 落地，但 `did-witness.json` 的样本全部由本仓自造，缺一条「与本事无关的见证人用他自己的键签的日志」——这条只能等真见证发生，不能自造。
 3. `did:wba`（P1，1 天）：HTTPS 域名 + 路径结构 → 验收：与 `did:web` 共用取文档通道，超限/降级负例复用。
 4. `did:pkh`（P1，1 天）：只做形状与"链上成员性另算"的诚实表态（`did:peer` 已完成，见 §1）。
 5. 写 `docs/DRIVER-CONTRACT.md`：外部 driver 注册契约 + 负例清单（把"广度"变成接口，而不是承诺）。

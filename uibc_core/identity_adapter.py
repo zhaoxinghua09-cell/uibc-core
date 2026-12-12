@@ -26,6 +26,7 @@ import json
 
 from . import did
 from . import did_cn
+from . import did_webvh
 from . import interop_result as ir
 
 try:  # read-only X.509 parsing; no chain building either way
@@ -109,6 +110,11 @@ class DIDAdapter(IdentityAdapter):
                 identifier, self.name, "UNRESOLVED",
                 notes=("live did:cn agent form (not in the published ABNF); "
                        "resolution needs the registry endpoint; %s" % exc))
+        except did_webvh.WitnessRequired as exc:
+            # We cannot tell "the controller did not witness" from "we could not
+            # fetch the witness file", so this is UNRESOLVED, not INVALID: the
+            # signature chain itself has not been contradicted.
+            return IdentityRecord(identifier, self.name, "UNRESOLVED", notes=str(exc))
         except did.NotSelfResolving as exc:
             # Third instance of the same collapse (after RegistryEndpointRequired and
             # the live did:cn form): well-formed but not derivable from the identifier
@@ -134,28 +140,42 @@ class DIDAdapter(IdentityAdapter):
         if method in did_cn.METHODS:
             note = "resolved through the registry endpoint the caller supplied"
         if method == "wba" and did._wba_e1_profile(identifier):
-            # The document exists and its id matches, but ANP's e1_ profile
-            # requires a DataIntegrityProof/eddsa-jcs-2022 this build cannot
-            # verify. Fetching is not verifying; say which one happened.
-            return IdentityRecord(
-                identifier, self.name, "INCONCLUSIVE",
-                key_material=key, document_sha256=digest,
-                notes=("did:wba e1_ profile: document resolved and id matched, but the "
-                       "required DataIntegrityProof/eddsa-jcs-2022 was not verified "
-                       "(no JCS canonicalisation in this build)"))
+            # ANP's e1_ profile requires a DataIntegrityProof over
+            # eddsa-jcs-2022, and this build can now actually verify it — the
+            # suite landed with did:webvh. What it will not do is dereference a
+            # key the document does not carry, so a proof naming an external
+            # key stays INCONCLUSIVE and says so.
+            from . import di_eddsa
+            try:
+                state, note = di_eddsa.verify_document(document)
+            except di_eddsa.DIError as exc:
+                return IdentityRecord(identifier, self.name, "INVALID",
+                                      key_material=key, document_sha256=digest,
+                                      notes="did:wba e1_ proof does not hold: %s" % exc)
+            return IdentityRecord(identifier, self.name, state,
+                                  key_material=key, document_sha256=digest,
+                                  notes="did:wba e1_ profile: %s" % note)
         if method == "webvh":
-            # resolve() verified the hash chain, the numbering, the timestamps,
-            # the SCID and the pre-rotation commitments. It did not verify the
-            # DataIntegrityProof on any entry, nor any witness proof: this build
-            # has no eddsa-jcs-2022 signing path. A log whose chain holds is
-            # still possibly unsigned, so this is INCONCLUSIVE, not VERIFIED.
-            return IdentityRecord(
-                identifier, self.name, "INCONCLUSIVE",
-                key_material=key, document_sha256=digest,
-                notes=("did:webvh: log chain, version numbering, versionTime, SCID "
-                       "and pre-rotation commitments verified; log-entry and witness "
-                       "DataIntegrityProof (eddsa-jcs-2022) signatures NOT verified "
-                       "in this build"))
+            # The signatures are now measured, not assumed: resolve() verified
+            # every entry's DataIntegrityProof against the authorized update key
+            # and, when the log declares witnesses, the threshold from
+            # did-witness.json. VERIFIED means that whole chain held; anything
+            # weaker raises and lands in the exception branches above.
+            result = did.resolve(identifier, timeout=timeout, fetcher=fetcher,
+                                 endpoint=endpoint, with_result=True)
+            witness = result.get("witness") or {}
+            note = ("did:webvh: %d log entr%s, entry proofs verified against the "
+                    "authorized update key" % (result["versions"],
+                    "y" if result["versions"] == 1 else "ies"))
+            if witness.get("active"):
+                note += ("; witness threshold %d met on %d entr%s"
+                         % (witness["threshold"], witness["checked_entries"],
+                            "y" if witness["checked_entries"] == 1 else "ies"))
+            else:
+                note += "; no witness threshold declared in this log"
+            return IdentityRecord(identifier, self.name, "VERIFIED",
+                                  key_material=key, document_sha256=digest,
+                                  notes=note)
         return IdentityRecord(identifier, self.name, "VERIFIED",
                               key_material=key, document_sha256=digest, notes=note)
 

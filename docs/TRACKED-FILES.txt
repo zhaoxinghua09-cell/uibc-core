@@ -2628,6 +2628,7 @@ tests/test_verify_js.py
 tests/test_verify_page_browser.py
 tests/test_verify_rekor_inclusion.py
 tests/test_verify_report.py
+tests/test_verify_schema_name.py
 tests/test_version_floor.py
 tests/test_vocabulary.py
 tests/test_weekly_report.py
@@ -3150,6 +3151,7 @@ uibc_core/decision_pkg_prefix_reconcile.py
 uibc_core/decision_sidecar_prefix_reconcile.py
 uibc_core/delegation_chain.py
 uibc_core/delegator_right.py
+uibc_core/di_eddsa.py
 uibc_core/did.py
 uibc_core/did_cn.py
 uibc_core/did_peer.py

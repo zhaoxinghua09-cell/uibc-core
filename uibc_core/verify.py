@@ -467,6 +467,27 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     # ships verify.py inside the bundle and needs no repository at all. The path
     # is declared here and the hash is bound, so an embedded verifier can never
     # be swapped for one that always answers PASS.
+    # The manifest names the schema it was written under. This verifier never
+    # read that field, so a package whose schema was blanked, renamed or
+    # replaced passed S1 while the JavaScript verifier failed it on the same
+    # bytes - the cross-language sweep found it on all three sampled cases
+    # (blank-string mutant, S1 FAIL vs PASS). A field a checker ignores is a
+    # field a package can lie in, so the name is read here, and an unknown one
+    # is a structural problem: it says the layout was produced under rules this
+    # verifier does not implement.
+    KNOWN_SCHEMA_PREFIXES = ("uibc-core/", "uibc.attestation/")
+    schema_problems = []
+    if not missing and isinstance(manifest, dict):
+        schema = manifest.get("schema")
+        if not isinstance(schema, str) or not schema.strip():
+            schema_problems.append(
+                "manifest.schema is missing or not a non-empty string "
+                f"({schema!r}) - the package does not say which schema its "
+                f"layout follows")
+        elif not schema.strip().startswith(KNOWN_SCHEMA_PREFIXES):
+            schema_problems.append(
+                f"manifest.schema={schema.strip()!r} is not a schema this "
+                f"verifier implements (known: uibc-core/*, uibc.attestation/*)")
     embedded = manifest.get("embedded_verifier") if isinstance(manifest, dict) else None
     embedded_problems = []
     if isinstance(embedded, dict) and embedded.get("path"):
@@ -556,6 +577,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         uncommitted = list(_uncommitted_all)
     aux_extras = [u for u in nested_extras if not u.startswith("evidence/")]
     s1_detail = []
+    s1_detail.extend(schema_problems)
     s1_detail.extend(_fmt_problems)
     if embedded_problems:
         s1_detail.extend(embedded_problems)
@@ -594,7 +616,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
     if _floor_ok and _fmt_known:
         record("S1", "package structure",
                not missing and not root_extras and not uncommitted
-               and not embedded_problems,
+               and not embedded_problems and not schema_problems,
                "; ".join(s1_detail) if s1_detail
                else f"all required files present, no undeclared files "
                     f"({len(declared)} declared)")

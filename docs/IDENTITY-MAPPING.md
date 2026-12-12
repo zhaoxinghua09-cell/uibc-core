@@ -13,7 +13,7 @@
 | 字段 | 现状 |
 |---|---|
 | 标识格式 | 13 种已接受：`did:key`、`did:jwk`、`did:peer`、`did:web`、`did:wba`、`did:webvh`、`did:cn`、`did:ioa`、`did:cndid`、`did:bid`、`did:ctid`、`did:oan`、`did:cndomain`。七种中国注册体系（含 `did:bid`）的 ABNF 强制校验（`uibc_core/did_cn.py`） |
-| 解析机制 | `did:key` / `did:jwk` / `did:peer` 离线（文档就是标识，`did:jwk` 那段 base64url 解码即得，上限 4096 字节、私钥成员一律拒绝）；`did:web` 与 `did:wba` 都走 HTTPS 文档（`did:webvh` 取其 `did.jsonl` 微账本并逐版校验链与参数，签名层未验故止步 `INCONCLUSIVE`）（`did:wba` 的 `e1_` 路径型另需顶层 `proof`，本构建无 JCS 规范化故止步 `INCONCLUSIVE`）；`did:cn` 走 `GET {base}/did/resolve/<did>`；`ioa`/`cndid` 走 `operation:"read"` 信封；`cndomain` 走 HTTPS 发布；`bid` 走 BIF `read`（HTTP GET，`errorCode` 非 0 直接抛出）。**端点必须调用方给，无默认 URL** |
+| 解析机制 | `did:key` / `did:jwk` / `did:peer` 离线（文档就是标识，`did:jwk` 那段 base64url 解码即得，上限 4096 字节、私钥成员一律拒绝）；`did:web` 与 `did:wba` 都走 HTTPS 文档（`did:webvh` 取其 `did.jsonl` 微账本，逐版校验链与参数并逐条验 `eddsa-jcs-2022` 签名，声明阈值的另取 `did-witness.json` 数权重）（`did:wba` 的 `e1_` 路径型另需顶层 `proof`：文档自带公钥则真验签，只给外部键引用则止步 `INCONCLUSIVE` 并写明键没在文档里）；`did:cn` 走 `GET {base}/did/resolve/<did>`；`ioa`/`cndid` 走 `operation:"read"` 信封；`cndomain` 走 HTTPS 发布；`bid` 走 BIF `read`（HTTP GET，`errorCode` 非 0 直接抛出）。**端点必须调用方给，无默认 URL** |
 | 验证要求 | Ed25519 公钥提取（`document_ed25519_key`，同时读 `publicKeyMultibase` 与 JWK `OKP/Ed25519`）；`did:ctid`（SM2/SDK）与 `did:oan`（无 read API）**只校验不解析**，理由写入 `SPECS` |
 | 信任依赖 | `did:web` 依赖域名 + TLS；六法依赖各自注册中心；`did:key` 无外部依赖 |
 | 密钥轮换 | 不支持——文档只取当前状态，无历史。属"不做"而非遗漏（见 `PARITY-MATRIX`） |

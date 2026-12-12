@@ -458,11 +458,15 @@ def _fetch_text(url, timeout):
         raise DIDError("the log at %s is not UTF-8 text: %s" % (url, exc)) from None
 
 
-def resolve(did, timeout=10, fetcher=None, endpoint=None):
+def resolve(did, timeout=10, fetcher=None, endpoint=None, with_result=False):
     """Resolve a DID to a document.
 
     `fetcher(url, timeout)` is injectable for tests. `endpoint` is used only by
     the registry-resolved China methods, and is never defaulted.
+
+    `with_result=True` returns the method's full verification result instead of
+    the bare document, for callers that must report *what was verified*
+    (`did:webvh` returns the signature/witness evidence it actually checked).
     """
     method, ident = parse(did)
     if method == "key":
@@ -513,11 +517,8 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None):
         if not url.startswith("https://"):
             raise DIDError("did:webvh must resolve over https")
         assert_public_host(url)
-        text = (fetcher or _fetch_text)(url, timeout)
-        if isinstance(text, dict):
-            raise DIDError("did:webvh needs the did.jsonl text, not a parsed object")
-        result = did_webvh.verify_log(text, did)
-        return result["document"]
+        result = did_webvh.resolve(did, timeout=timeout, fetcher=fetcher)
+        return result if with_result else result["document"]
     from . import did_cn  # local import: did_cn imports this module's helpers
     if method in did_cn.METHODS:
         return did_cn.resolve(did, endpoint=endpoint, timeout=timeout, fetcher=fetcher)

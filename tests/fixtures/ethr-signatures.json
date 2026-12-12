@@ -1,0 +1,35 @@
+[
+ {
+  "message": "uibc-core round 66: recover me",
+  "kind": "raw",
+  "hash": "5875547c506986be4ce9cdd2c8f6e75e51f29fb7706d13c5fc393a0c2b84321c",
+  "r": "e5a9238508c40ef58c6400cc7c65bf75ecc1bd3e2cc32103d4e535a5cd6da235",
+  "s": "2dec4d0deae41c556f95d6f375092f829669818485d7659c084b866dffe96b02",
+  "recovery_id": 0,
+  "address": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+  "private_key": "0000000000000000000000000000000000000000000000000000000000000001",
+  "note": "pyca/cryptography sign over the stated digest; recovery id = the one returning the signer"
+ },
+ {
+  "message": "second case",
+  "kind": "raw",
+  "hash": "b44ab2a13b9edcba32fe5e2587b430aed542330223d1eb0632df3e72e18cf044",
+  "r": "da56f3f0379e01dbd2f1a7147d7163b7db76978899602bb0d26717f2738b494a",
+  "s": "7dc4915ef4529edc65b0df3dce58ab06a0a1698731a74b567ba3cd0ef1d08a8d",
+  "recovery_id": 0,
+  "address": "0x7d3fF2AE427647D93738b10693704DAE44E82984",
+  "private_key": "000000000000000000000000000000000000000000000000000000001234abcd",
+  "note": "pyca/cryptography sign over the stated digest; recovery id = the one returning the signer"
+ },
+ {
+  "message": "personal sign this",
+  "kind": "personal",
+  "hash": "1f16043e6749818b026c00e033bad687b172c922a3f55bace0291401dbbbc11f",
+  "r": "a90e11b3263f652d1b0d33c14edcebe12251c48066a745f0c9fd934c6ee4de0c",
+  "s": "38929f1b65d3646e40564c1094116c7b3ecaa1ddc062280bec1041c26885065d",
+  "recovery_id": 1,
+  "address": "0x47C043311DB033833aCbE820187743432CfFDB71",
+  "private_key": "0000000000000000000000000000000000000000000000000000000000abcdef",
+  "note": "pyca/cryptography sign over the stated digest; recovery id = the one returning the signer"
+ }
+]

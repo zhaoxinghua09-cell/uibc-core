@@ -70,7 +70,7 @@ SPEC = {
     "not_checked": [
         "ERC-1056 registry state: owner, delegate keys, attributes, services",
         "whether the network named by the identifier is reachable or live",
-        "recovery-id signature verification (needs ecrecover, not present here)",
+        "transaction payload decoding (a signature's v is read, not derived)",
     ],
 }
 
@@ -287,6 +287,18 @@ def verdict(did):
             "identifier shape verified offline; ERC-1056 registry state "
             "(owner, delegates, attributes, services) needs an RPC call and "
             "none was made")
+
+
+def verify_signature(did, message, signature, personal=True):
+    """Check an EcdsaSecp256k1RecoveryMethod2020 signature against this controller.
+
+    Round 65 could only compare the identifier with itself; the verification
+    type this method uses is a *recovery* method, so checking a signature
+    requires turning it back into a key. That lives in `uibc_core.eth_sig`, and
+    this function is the door to it from the DID side.
+    """
+    from . import eth_sig  # local import: eth_sig imports this module's curve constants
+    return eth_sig.verify(did, message, signature, personal=personal)
 
 
 def _b64url(raw):

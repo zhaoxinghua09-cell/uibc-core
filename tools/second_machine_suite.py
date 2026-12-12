@@ -276,6 +276,12 @@ def main(argv=None):
             rows = [r for r in rows if r["module"] != name]
             todo.append(path)
             continue
+        if not last and retry and not args.force:
+            # Round 96, second shape of the same misreading: a retry run is a retry, not a
+            # sweep. Asking to re-run `timed_out` in a 160-module file with 353 unread
+            # modules queued all 353 of them behind the three, and the first one alone
+            # took four minutes. `--retry-bucket` therefore does not start unread modules.
+            continue
         if last and not args.force:
             continue
         if last and args.force:

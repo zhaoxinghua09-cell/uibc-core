@@ -164,3 +164,20 @@ def test_a_bucket_can_be_retried_without_rerunning_the_rest(tmp_path):
     greens = [r for r in after if r["module"] == "test_a_passes.py"][0]
     assert greens["seconds"] == [r for r in before if r["module"] == "test_a_passes.py"][0]["seconds"], (
         "the modules outside the bucket were not re-run")
+
+
+def test_a_retry_does_not_queue_the_unread_modules_behind_it(tmp_path):
+    """Round 96: same misreading as `--limit`, one layer down.
+
+    `--retry-bucket timed_out` over a 160-module file that still had 353 unread modules
+    queued all 353 behind the three it was asked for; the retry became a fourth sweep,
+    and the first module alone took four minutes. A retry run re-runs what it names.
+    """
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--timeout", "2", "--limit", "2"])
+    sms.main(["--tests", str(tests), "--out", str(out), "--resume",
+              "--retry-bucket", "timed_out", "--timeout", "30"])
+    rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    assert {r["module"] for r in rows} == {"test_a_passes.py", "test_b_fails.py"}, (
+        "the three unread modules were not started; only the named bucket was touched")

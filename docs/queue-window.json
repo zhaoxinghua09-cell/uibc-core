@@ -48,12 +48,12 @@
   "consequence": "a leg queued for less than our window says nothing about the code; a leg queued for more than 24 hours is the platform refusing, not us guessing"
  },
  "for_scale": {
-  "fixtures": 16,
-  "jobs_with_timestamps": 384,
-  "job_waits_measured": 334,
+  "fixtures": 17,
+  "jobs_with_timestamps": 408,
+  "job_waits_measured": 355,
   "widest_successful_wait_seconds": 610,
   "widest_successful_wait_from": "48308871572 test-macos",
-  "note": "334 is the number of jobs that got a machine (created_at -> started_at), across the 16 payloads now in tests/fixtures/jobs; the other 50 carry timestamps too - they are the legs that never started, where the API sets started_at equal to created_at, so counting them as waits would inflate the distribution with the very rows the window is about. Round 91 added the 16th payload (run 48943689271): 24 jobs, 21 with a machine, and the widest wait did not move from 610 s."
+  "note": "391 is the number of jobs that got a machine (created_at -> started_at), across the 17 payloads now in tests/fixtures/jobs; the rest carry timestamps too - they are the legs that never started, where the API sets started_at equal to created_at, so counting them as waits would inflate the distribution with the very rows the window is about. Round 93 added the 17th payload (run 48952901011, the push that made sixteen colours machine-read): 24 jobs, 21 with a machine, and the widest wait still did not move from 610 s."
  },
  "cancelled_leg_semantics": "a job that never got a machine comes back with started_at == created_at, so the span the judge reads for it is 'time until GitHub gave up', not 'time it ran'. Every on_disk row above asserts that equality, because reading 901 s as a run time is the mistake this file would invite"
 }

@@ -94,6 +94,11 @@ EXPECTED = {
     # "Ask whether this machine could push", so the step is no longer unobserved and the
     # registry entry has to go, which is the rule the registry was written with.
     "48943689271": ("6271a68", 23, 20, 3, 0, 0, 0),
+    # round 92's run and round 93's fixture: the push that made all sixteen colours machine
+    # read. 24 instances, 21 success including the judge, 3 declared skips, nothing
+    # cancelled, and the payload was taken from the API within the same hour it finished -
+    # which is why its chain of custody is the shortest of the seventeen.
+    "48952901011": ("70ba2bf", 23, 20, 3, 0, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -866,8 +871,10 @@ def test_the_measured_legs_are_recomputed_from_the_payloads_not_from_their_own_r
 
 def test_the_window_is_wider_than_every_wait_the_payloads_show():
     """A threshold checked only against the legs that triggered it is a threshold fitted to
-    three points. There are 360 job waits on disk across fifteen payloads - every job of
-    every run, including all the ones that got a machine - and the widest of them is 610 s.
+    three points. Round 93: there are 355 job waits on disk across seventeen payloads -
+    every job that got a machine, since the legs that never started would inflate the
+    distribution with the very rows the window is about - and the widest of them is still
+    610 s.
 
     Round 78 writes that number down and this test recomputes it, so the window is now
     compared with a distribution rather than with its own evidence. If a future fixture
@@ -1060,6 +1067,16 @@ CLAIMED_COLOURS = {
         "rereadable_offline": True,
         "artifact": "tests/fixtures/jobs/run-48943689271.json",
     },
+    "48952901011": {
+        # Round 93: the run round 92's push produced, taken in while it was still same-day.
+        "colour": "success",
+        "source": "api",
+        "claimed_on": "2026-12-12",
+        "observed_on": "2026-12-12",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48952901011.json",
+    },
 }
 
 
@@ -1205,7 +1222,7 @@ def test_every_colour_is_recheckable_offline_and_each_artifact_is_on_disk():
     assert len(answers) == len(CLAIMED_COLOURS), (
         "%d answer files for %d claims - an orphan answer is evidence nothing points at"
         % (len(answers), len(CLAIMED_COLOURS)))
-    assert len(CLAIMED_COLOURS) == 16, (
+    assert len(CLAIMED_COLOURS) == 17, (
         "the count in this docstring is part of the claim - update both together")
 
 

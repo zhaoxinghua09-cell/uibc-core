@@ -98,9 +98,9 @@
  "core_problems": [],
  "counts": {
   "criteria": 11,
-  "met": 7,
+  "met": 8,
   "not_met": 2,
-  "partial": 2
+  "partial": 1
  },
  "criteria": [
   {
@@ -152,10 +152,10 @@
    "state": "PARTIAL"
   },
   {
-   "detail": "7 of 9 metrics carry a number from a committed source, 0 UNKNOWN, 1 NONE, 1 DECLARED",
-   "gap": "funding totals have no source at all; issue handling is coverage from a dated snapshot, not a live latency; revenue is a declaration, not an audit",
+   "detail": "7 of 9 metrics carry a number from a committed source, 2 DECLARED, 0 NONE, 0 UNKNOWN",
+   "gap": "every metric either carries a number from a committed source or says it is a declaration; nothing is left at UNKNOWN",
    "id": "ECOSYSTEM_METRICS",
-   "state": "PARTIAL"
+   "state": "MET"
   },
   {
    "detail": "one organisation, one funder, bus factor 1",
@@ -190,7 +190,7 @@
   {
    "anchor": "no certificate is issued by a code path reachable from payment terms",
    "id": "certification-not-for-sale",
-   "note": "742 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path",
+   "note": "743 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path",
    "state": "MET"
   },
   {
@@ -258,8 +258,8 @@
   },
   {
    "id": "funding-transparency",
-   "source": "no funding record exists; an empty ledger is reported as NONE, not as 100% transparent",
-   "state": "NONE",
+   "source": "governance/econ/funding.json: total 0, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit",
+   "state": "DECLARED",
    "value": 0
   },
   {

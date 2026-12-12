@@ -152,6 +152,29 @@ jobs:
         with:
           subject-path: "dist-image/uibc-verify-image.tar"
 
+      - name: Record what this machine built (the gate reads this file)
+        # The accessibility gate used to print "never built on a machine with a
+        # docker daemon" while this job built and ran the image on every pull
+        # request. A gate that cannot see evidence is not conservative, it is
+        # blind. So the job writes down what it built, and the gate checks that
+        # record against the tree: the fingerprint of docker/ + uibc_core/ +
+        # tools/outsider_rerun.py has to still match, or the record is stale and
+        # is treated as absent.
+        #
+        # On a pull request this writes the record as an artifact, so a
+        # maintainer can commit the one from the merge commit. It is never
+        # committed by CI: a receipt written by the thing being tested, into its
+        # own tree, would be a claim signing itself.
+        run: |
+          image_id=$(docker image inspect --format '{{.Id}}' uibc-verify:${{ github.sha }})
+          uid=$(docker run --rm uibc-verify:${{ github.sha }} id -u)
+          python tools/container_evidence.py --record \
+            --out container-run.json \
+            --image-id "$image_id" --uid "$uid" \
+            --commit "${{ github.sha }}" \
+            --second-impl "VERDICT: TREE OK"
+          cat container-run.json
+
       - name: Upload the container run log (always, it is the evidence)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -161,4 +184,5 @@ jobs:
             container-run.log
             container-check.log
             container-tree.log
+            container-run.json
           if-no-files-found: warn

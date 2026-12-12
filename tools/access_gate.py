@@ -58,6 +58,11 @@ def build(root):
         shutil.rmtree(keep, ignore_errors=True)
 
     docker = access.probe_docker(root)
+    # The Dockerfile is a claim about a file. A record written by a machine that
+    # actually built the image is a stronger claim, and it is checked against this
+    # tree before it is believed.
+    from uibc_core import container_evidence as _ce                 # noqa: E402
+    docker["record"] = _ce.probe(root, access.load_json)
     report_probe = access.probe_quick_report(root)
     crit, verdict = access.acceptance(
         root, deployment, docs, gstats, cases, docker, report_probe,
@@ -130,6 +135,17 @@ def render(report):
     w(f"present={d.get('present')}, digest pinned={d.get('digest_pinned')}, "
       f"non-root user={d.get('non_root')}, executed={d.get('executed')} — "
       f"{d.get('reason')}\n")
+    rec = d.get("record") or {}
+    if rec.get("recorded") and rec.get("valid"):
+        w(f"\nA machine with a daemon built this image and ran the four steps inside "
+          f"it: run `{rec.get('run_url')}`, image "
+          f"`{str(rec.get('image'))[:19]}`, commit `{str(rec.get('commit'))[:12]}`. "
+          f"The record is believed only while the fingerprint of `docker/`, "
+          f"`uibc_core/` and `tools/outsider_rerun.py` still matches this tree — "
+          f"change a byte of any of them and this paragraph turns into a gap.\n")
+    elif rec.get("recorded"):
+        w(f"\nA record exists at `governance/docker/container-run.json` and is **not** "
+          f"believed: {rec.get('reason')}\n")
     if d.get("problems"):
         w("\n" + "\n".join(f"- {p}" for p in d["problems"]) + "\n")
 
@@ -155,7 +171,13 @@ def render(report):
 
     w("\n## What this page cannot claim\n\n")
     w("- that anyone outside this repository has followed the guide;\n")
-    w("- that the Docker path works — it was never built here;\n")
+    rec = (report["docker"].get("record") or {})
+    if rec.get("recorded") and rec.get("valid"):
+        w("- that the container receipt was produced rather than pasted: the run id, "
+          "the image id and the log hash come from a machine this gate is not on, "
+          "and no offline reader can tell the difference;\n")
+    else:
+        w("- that the Docker path works — it was never built here;\n")
     w("- that `pip install` works offline from source on a host without a build "
       "backend;\n")
     w("- that a translation is correct. One page is declared a translation; the rest "

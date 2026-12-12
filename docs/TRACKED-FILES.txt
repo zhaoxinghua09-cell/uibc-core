@@ -2333,6 +2333,7 @@ tests/test_conformance_harness.py
 tests/test_conformance_package.py
 tests/test_conformance_regen.py
 tests/test_conformance_runner_preflight.py
+tests/test_container_evidence.py
 tests/test_contribution.py
 tests/test_corpus_case_directory_reconcile.py
 tests/test_corpus_denominators.py
@@ -2873,6 +2874,7 @@ tools/conformance_coverage.py
 tools/conformance_harness.py
 tools/conformance_regen_report.py
 tools/conformance_vectors.py
+tools/container_evidence.py
 tools/convention_crosswalk.py
 tools/corpus_erm.py
 tools/corpus_selfcheck.py
@@ -3174,6 +3176,7 @@ uibc_core/cli_exit.py
 uibc_core/code_list_normalize.py
 uibc_core/compliance.py
 uibc_core/composition.py
+uibc_core/container_evidence.py
 uibc_core/corpus_case_directory_reconcile.py
 uibc_core/corpus_metamorphic.py
 uibc_core/cose_min.py

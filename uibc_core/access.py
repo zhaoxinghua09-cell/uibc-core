@@ -585,6 +585,45 @@ def probe_low_resource(root):
 
 # -- acceptance -------------------------------------------------------------
 
+def _docker_state(docker):
+    """Three states, because there are three situations.
+
+    `executed` is a build on this machine. A valid record is a build on another
+    machine that left a receipt this tree can check. Neither is "the Dockerfile
+    looks fine".
+    """
+    if docker.get("executed") and docker.get("ok"):
+        return "MET"
+    record = docker.get("record") or {}
+    if record.get("recorded") and record.get("valid"):
+        return "PARTIAL"
+    return "NOT_MET"
+
+
+def _docker_detail(docker):
+    if docker.get("executed") and docker.get("ok"):
+        return "built and run on this machine"
+    record = docker.get("record") or {}
+    if record.get("recorded") and record.get("valid"):
+        return ("a machine with a daemon built the image and ran the four steps "
+                "inside it; the receipt survives its own checks against this tree")
+    if record.get("recorded"):
+        return "a record exists but is not believed: " + (record.get("reason") or "")
+    return docker.get("reason", "")
+
+
+def _docker_gap(docker):
+    state = _docker_state(docker)
+    if state == "PARTIAL":
+        return ("built elsewhere, not here: the run id, the image id and the log "
+                "hash are quoted from another machine and no offline reader can "
+                "tell a produced receipt from a pasted one")
+    record = docker.get("record") or {}
+    if record.get("recorded"):
+        return record.get("reason", "")
+    return "the image was never built on a machine with a docker daemon"
+
+
 def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
                external=0, contributions=0):
     zh_missing = [r for r in docs if r["zh_required"] and not r["zh_present"]]
@@ -652,9 +691,9 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
     add("PACKAGE_INSTALL_OFFLINE", "MET" if inst["ok"] else "NOT_MET",
         inst.get("reason", ""), None if inst["ok"] else inst.get("reason", ""))
 
-    add("DOCKER_TESTED", "MET" if docker.get("executed") and docker.get("ok") else "NOT_MET",
-        docker.get("reason", ""),
-        "the image was never built on a machine with a docker daemon")
+    add("DOCKER_TESTED", _docker_state(docker),
+        _docker_detail(docker),
+        None if _docker_state(docker) == "MET" else _docker_gap(docker))
 
     bad = [c for c in dataset if not c["ok"]]
     add("EXAMPLE_DATASET", "MET" if dataset and not bad else "NOT_MET",

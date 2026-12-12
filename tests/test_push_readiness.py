@@ -348,6 +348,29 @@ def test_a_file_that_is_not_json_is_refused_with_the_reason(tmp_path):
     assert any("not json" in s for s in result["problems"]), result["problems"]
 
 
+# Which fields a different machine may answer differently and still be telling the truth.
+# The recorded reading was taken on a workstation with no credential store; a CI runner may
+# carry a token in its env, or a helper, or neither, so `credential`, `account` and `gates`
+# answer for that runner rather than for this repository. Measured on run 48937859705
+# (test-macos): the same file, byte for byte, moved `credential` on macOS and did not on
+# Linux -- which is the machine difference being reported as a lie about the repository.
+RUNNER_LOCAL = ("credential", "account", "gates")
+RUNNER_LOCAL_STATES = ("present", "absent", "unknown")
+
+
+def _live_reading_is_self_consistent():
+    """The three runner-local fields may differ from the file, but not arbitrarily: what this
+    machine says about its own credential has to agree with the verdict it draws from it."""
+    doc = pr.assess(cwd=ROOT)
+    assert doc["credential"]["state"] in RUNNER_LOCAL_STATES, doc["credential"]
+    assert doc["account"]["state"] in RUNNER_LOCAL_STATES, doc["account"]
+    if doc["credential"]["state"] == "present":
+        assert "no_credential" not in doc["blocked_by"], (
+            "a machine holding a credential that still calls itself blocked for no credential "
+            "is the sentence this tool exists to stop")
+    return doc
+
+
 def _ancestor(sha, head="HEAD"):
     """Is `sha` behind or equal to `head` in this repo? Used to decide whether a moved remote
     head was produced by our own pushes or by somebody else."""
@@ -370,8 +393,11 @@ def test_the_reading_this_repository_carries_still_holds_against_this_tree():
     result = pr.check(path)
     assert result["result"] == "HOLDS", result["problems"]
     moved = {r["field"]: r for r in result["rows"] if r["class"] != "same"}
-    assert set(moved) <= {"local_head", "remote_head", "ahead"}, (
-        "only the three counters may move, and these moved: %r" % sorted(moved))
+    allowed = {"local_head", "remote_head", "ahead"} | set(RUNNER_LOCAL)
+    assert set(moved) <= allowed, (
+        "only the three counters and the three runner-local fields may move, and these moved: "
+        "%r" % sorted(moved))
+    _live_reading_is_self_consistent()
     if "remote_head" in moved:
         now = moved["remote_head"]["now"].split("sha=")[-1].strip()
         assert _ancestor(now), (
@@ -388,7 +414,11 @@ def test_a_reading_taken_before_a_push_does_not_pretend_it_was_the_last_word():
     happened - and refused otherwise."""
     old = pr.check(os.path.join(ROOT, "docs", "push-readiness-20261211.json"))
     moved = {r["field"]: r for r in old["rows"] if r["class"] != "same"}
-    assert set(moved) == {"local_head", "remote_head", "ahead"}, moved.keys()
+    assert set(moved) == {"local_head", "remote_head", "ahead"} or (
+        set(moved) - set(RUNNER_LOCAL) == {"local_head", "remote_head", "ahead"}
+        and set(moved) <= {"local_head", "remote_head", "ahead"} | set(RUNNER_LOCAL)
+    ), moved.keys()
+    _live_reading_is_self_consistent()
     assert moved["remote_head"]["class"] == "liable_to_change"
     now = moved["remote_head"]["now"].split("sha=")[-1].strip()
     assert _ancestor(now), (

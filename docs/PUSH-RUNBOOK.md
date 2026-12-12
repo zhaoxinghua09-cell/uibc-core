@@ -327,3 +327,23 @@ evidence rather than against memory.
 Nothing here adds a job timeout, and nothing here fixes the two hard-coded `continue-on-error`
 in `security-baseline.yml` and `trusted-verify.yml`: those are decisions, not measurements,
 and tightening them turns CI red on the next push.
+
+## What three real runs taught the reading tests
+
+The first three runs this branch ever had (`127433cf`, `5713dda5`, `0dde7a6a`) turned the
+tests that compare a dated reading against the tree from prose into evidence, because each
+run disagreed with them for a different reason:
+
+| run | job | what the test said, and why it was wrong |
+|---|---|---|
+| 48926117303 | `test (3.10..3.13)` | `ModuleNotFoundError: yaml` - the test imported PyYAML, the runner did not install it, a laptop had it. The test was measuring the laptop. |
+| 48929054464 | `test (3.13)` | `the post-push reading must not move at all` - every commit moves the heads, so this could never pass. It now allows the three counters and asks `git merge-base --is-ancestor` whether the moved head is ours. |
+| 48937859705 | `sdist-self-check` | 14 failed in an unpacked archive: every one opened `.github/workflows/ci.yml`, which `MANIFEST.in` deliberately does not ship, or asked a tree with no `.git` what branch it is on. Both answers described the archive correctly and were reported as failures of the repository. |
+| 48937859705 | `test-macos` | `these moved: ['credential', 'local_head', 'remote_head']` - the runner's own credential state is not the repository's. `credential`, `account` and `gates` are now declared runner-local: they may differ, and the live reading must still be self-consistent (a machine holding a credential may not call itself blocked for no credential). |
+
+The pattern is the same in all four: an assertion was written against the machine the test
+was first run on, and the machine was assumed to be the repository. Each one is now either
+scoped to a checkout, skipped with a named reason in an archive, or allowed the fields that
+belong to the runner. None of them was weakened into "green": the three counters and the
+ancestry check remain assertions, and the archive run now reports 16 skips that say what
+they cannot answer for.

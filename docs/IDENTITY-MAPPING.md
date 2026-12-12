@@ -22,7 +22,7 @@
 | 不支持的操作 | `did:wba`（有公开规范、resolver 分支未写）；其余注册表方法（截至 2026-11 约 270 种；不追全部，见 `docs/DID-LANDSCAPE.md`） |
 | 失败条件 | 语法不符 → `IdentifierError`；无端点 → `RegistryEndpointRequired`；文档 id 不符 → `DIDCNError`；网络失败 → 原样抛出 |
 
-**测试**：`tests/test_did_cn.py` 41 条、`tests/test_did.py` 15 条、`tests/test_did_jwk.py` 15 条（含 7 种私钥成员的拒绝参数化）、`tests/test_did_bid.py` 14 条（含 ABNF 与 DID Core 的冲突用例）。
+**测试**：`tests/test_did_cn.py` 41 条、`tests/test_did.py` 15 条、`tests/test_did_jwk.py` 14 条（含 7 种私钥成员的拒绝参数化）、`tests/test_did_bid.py` 14 条（含 ABNF 与 DID Core 的冲突用例）。
 
 ---
 
@@ -30,14 +30,16 @@
 
 | 字段 | 现状 |
 |---|---|
-| 标识格式 | 未接。计划形态：Subject DN / SAN / SPKI 指纹 |
-| 解析机制 | 未接。计划：链构建 + 信任锚 |
-| 验证要求 | 未接 |
-| 信任依赖 | 未接 |
+| 标识格式 | **只读已接**：PEM 证书 → SPKI sha256（`identity_adapter.PKIXAdapter`），补丁前此格写"未接"，已改 |
+| 解析机制 | **只解析，不建链**（`cryptography` 读证书；无路径构建、无 AIA 追取） |
+| 验证要求 | 无：最高判定 `INCONCLUSIVE`，`notes` 明写 "no chain built, no trust anchor evaluated, no revocation fetched" |
+| 信任依赖 | 未评估（证书里自带的 issuer DN 只作为字段读出，不作为信任来源） |
 | 密钥轮换 / 撤销 / 过期 | 未接（这三项恰是 X.509 最成熟的部分，也是我们最缺的证据面） |
-| 不支持的操作 | 全部 |
-| 失败条件 | 无 |
-| 补法 | 支柱 1 / P1「定义 adapter 接口」：`IdentityAdapter.resolve()` → 统一 `evidence` 列表；先用 `cryptography` 的 X.509 解析做只读 adapter（不建链） |
+| 不支持的操作 | 链构建、撤销查询（OCSP/CRL）、过期判定、SAN/DN 策略匹配 |
+| 失败条件 | 非证书字节 → `INVALID`；缺 `cryptography` → `UNSUPPORTED`（依赖缺失是支持态，不是崩溃） |
+| 补法 | 建链 + 锚 + 撤销三件分开做；任一件没有可信锚前，`INCONCLUSIVE` 不许升 `VERIFIED` |
+
+**测试**：`tests/test_identity_adapter.py` 11 条（含真证书解析、非证书拒绝、依赖缺失三条）。
 
 ---
 
@@ -112,10 +114,10 @@
 
 | 维度 | 有实现 | 未实现 |
 |---|---|---|
-| 身份体系 | 1（DID，8 方法） | 5（PKI、VC、DNS、agent 框架、信任框架 crosswalk） |
-| adapter 接口 | 0 | 1（待定义） |
+| 身份体系 | 2（DID 11 方法、X.509 只读） | 4（VC、DNS、agent 框架、信任框架 crosswalk） |
+| adapter 接口 | 1（`IdentityAdapter`，2 实现 + 七态） | 0 |
 | 密码学校验路径 | 2（Ed25519、SHA-256/RFC 6962） | 3（SM2、X.509 链、SD-JWT） |
 | 撤销处理 | 1（屏障 + 自证覆盖层） | 3（分发、StatusList、第三方确认） |
 
-**这张表的用途不是好看，是给 P1 排序**：五个未实现里，X.509 只读 adapter 与 VC 只读映射的代价最低、对"异质身份"的说服力最高，应当先做。
+**这张表的用途不是好看，是给 P1 排序**：四个未实现里，VC 只读映射的代价最低、对"异质身份"的说服力最高，应当先做；X.509 已做完只读那一半，剩的是建链与撤销。
 

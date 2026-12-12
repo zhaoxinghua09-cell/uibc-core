@@ -234,6 +234,21 @@ def uniqueness(rec, sample=3, timeout=30):
             "holds": not dupes and all(t["same"] for t in twice) and bool(picks)}
 
 
+def _record_line(verdict, rec):
+    """An offline verdict must name the record it read.
+
+    Both offline checks answer "is this stored observation internally consistent",
+    not "is the platform like this now". Printing a bare `OK` invites the second
+    reading: on 2026-12-12 the live endpoint answered 503 to every call while
+    `--check-uniqueness` still said OK, because the stored record of 2026-11-26
+    was indeed self-consistent. The date in the verdict is the difference between
+    a check and a claim about today.
+    """
+    when = rec.get("probed_at") or "unknown time (the record names no probe date)"
+    return "%s: record of %s is internally consistent; this is not a live check (--run / --uniqueness are)" % (
+        verdict, when)
+
+
 def check_uniqueness(rec):
     u = rec.get("uniqueness") or rec
     problems = []
@@ -290,7 +305,7 @@ def main(argv=None):
             print("PROBLEM:", p)
         print("list=%s duplicates=%d repeat=%d" % (u.get("checked_list"), len(u.get("duplicates") or []),
                                                    len(u.get("repeat") or [])))
-        print("UNIQUENESS CHECK OK" if not problems else "UNIQUENESS CHECK FAILED")
+        print(_record_line("UNIQUENESS CHECK OK" if not problems else "UNIQUENESS CHECK FAILED", u))
         return 0 if not problems else 1
     if args.run:
         rec = collect()
@@ -327,7 +342,7 @@ def main(argv=None):
         print("PROBLEM:", p)
     print("cases=%d accepted=%d vc=%d agents=%s" % (len(rec["rows"]), v["accepted_as_success"],
                                                    v["vc_skipped"], v["agents_items"]))
-    print("PROBE CHECK OK" if not problems else "PROBE CHECK FAILED")
+    print(_record_line("PROBE CHECK OK" if not problems else "PROBE CHECK FAILED", rec))
     return 0 if not problems else 1
 
 

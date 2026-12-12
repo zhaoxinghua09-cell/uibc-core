@@ -34,6 +34,9 @@ import io
 import json
 import os
 import re
+import subprocess
+import sys
+import tempfile
 
 from .canonical import hash_obj
 
@@ -545,8 +548,79 @@ def exit_security(root="."):
 # ---------------------------------------------------------------------------
 # Section 7: the six things that must be proved.
 
+def archive_probe(root="."):
+    """Can a customer leave without git, and without asking us?
+
+    The old answer was "the files are JSON in a public repository", which is true
+    and assumes the reader can run git. This builds the exit artefact - one zip,
+    deterministic, carrying a plain-text README and a SHA256SUMS - opens it
+    outside the repository, verifies the package from there, and checks that a
+    single flipped byte is caught. Nothing here touches git.
+    """
+    from . import access, archive
+
+    tmp = tempfile.mkdtemp(prefix="uibc-exit-")
+    result = {
+        "deterministic": False,
+        "self_describing": False,
+        "verifies_outside_the_repository": False,
+        "tamper_detected": False,
+        "files": 0,
+        "problems": [],
+    }
+    try:
+        access.build_dataset(tmp)
+        pkg = os.path.join(tmp, "case-1-sealed")
+        one = os.path.join(tmp, "one.zip")
+        two = os.path.join(tmp, "two.zip")
+        first = archive.build(pkg, one)
+        second = archive.build(pkg, two)
+        result["files"] = first["files"]
+        result["deterministic"] = first["digest"] == second["digest"]
+        result["problems"] = archive.verify(one)
+        result["self_describing"] = not result["problems"]
+
+        outside = os.path.join(tmp, "outside")
+        os.makedirs(outside)
+        archive.extract(one, outside)
+        env = dict(os.environ, PYTHONPATH=os.path.abspath(root))
+        cmd = [sys.executable, "-m", "uibc_core.cli", "verify",
+               os.path.join(outside, first["root"])]
+        run = subprocess.run(cmd, cwd=outside, env=env, capture_output=True,
+                             text=True)
+        result["verifies_outside_the_repository"] = run.returncode == 0
+        if run.returncode != 0:
+            result["problems"].append(
+                "verify outside the repository exited %d" % run.returncode)
+
+        # One byte in one evidence file, in the extracted copy only.
+        for name in sorted(os.listdir(os.path.join(outside, first["root"],
+                                                   "evidence", "files"))):
+            path = os.path.join(outside, first["root"], "evidence", "files", name)
+            with open(path, "rb") as fh:
+                data = bytearray(fh.read())
+            if not data:
+                continue
+            data[0] = data[0] ^ 0x01
+            with open(path, "wb") as fh:
+                fh.write(bytes(data))
+            break
+        after = subprocess.run(cmd, cwd=outside, env=env, capture_output=True,
+                               text=True)
+        result["tamper_detected"] = after.returncode != 0
+        if after.returncode == 0:
+            result["problems"].append(
+                "a flipped byte still verified PASS after extraction")
+    except (OSError, ValueError) as exc:
+        result["problems"].append("could not complete the rehearsal: %s" % exc)
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+    return result
+
+
 def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal=None,
-               readers=None):
+               readers=None, exit_archive=None):
     bundle = bundle or export_bundle(root)
     subs = subs if subs is not None else substitution_matrix(root)
     exits = exits if exits is not None else exit_scenarios(root)
@@ -554,6 +628,11 @@ def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal
     rehearsal = rehearsal or {}
     readers = readers or {}
     indep = independent_implementations(root)
+    exit_archive = exit_archive if exit_archive is not None else archive_probe(root)
+    leaving_clean = bool(exit_archive.get("deterministic")
+                         and exit_archive.get("self_describing")
+                         and exit_archive.get("verifies_outside_the_repository")
+                         and exit_archive.get("tamper_detected"))
 
     full = all(v["count"] > 0 for v in bundle["kinds"].values())
     absent = {k: v["absent"] for k, v in bundle["kinds"].items() if v["absent"]}
@@ -605,10 +684,24 @@ def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal
         },
         "NO_LOCK_IN": {
             "question": "leaving does not require anyone's permission",
-            "state": "PARTIAL",
-            "evidence": ["formats are JSON and RFC 8785 canonical", "no DRM, no licence key"],
-            "gap": ("the data lives in a public git repository: that is portable, but "
-                    "the exit path assumes the customer can read git"),
+            "state": "MET" if leaving_clean else "PARTIAL",
+            "evidence": [
+                "formats are JSON and RFC 8785 canonical",
+                "no DRM, no licence key",
+                f"`uibc archive` writes one zip ({exit_archive.get('files', 0)} "
+                f"file(s)) carrying a plain-text README and SHA256SUMS; "
+                f"deterministic={exit_archive.get('deterministic')}, "
+                f"verifies after extraction from outside the repository="
+                f"{exit_archive.get('verifies_outside_the_repository')}, "
+                f"one flipped byte caught={exit_archive.get('tamper_detected')}",
+            ],
+            "gap": ("" if leaving_clean else
+                    "the exit archive did not complete: "
+                    + "; ".join(exit_archive.get("problems") or ["unknown"]))
+                   + ("the archive is a file, not a hosted export, and running the "
+                      "verifier still wants Python 3.9+; the numbers inside can be "
+                      "checked with sha256sum and nothing else"
+                      if leaving_clean else ""),
         },
         "DEPRECATION_PATH": {
             "question": "a retired component has a replacement and a migration route",

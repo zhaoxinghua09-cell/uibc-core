@@ -1,6 +1,6 @@
 {
  "audited_at": "2026-12-12",
- "checked_at": "2026-12-12T22:22:02",
+ "checked_at": "2026-12-12T23:02:11",
  "entries": [
   {
    "repo": "WeBankBlockchain/WeIdentity",
@@ -8,8 +8,17 @@
    "url": "https://github.com/WeBankBlockchain/WeIdentity/tree/2f8e4b5a7e208790af7e2697b061550c91560e98",
    "status": 200,
    "final_url": "https://github.com/WeBankBlockchain/WeIdentity/tree/2f8e4b5a7e208790af7e2697b061550c91560e98",
-   "elapsed_ms": 1190,
-   "error": ""
+   "elapsed_ms": 19496,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "2f8e4b5a7e208790af7e2697b061550c91560e98",
+    "committed": "2024-03-13T08:26:35Z",
+    "elapsed_ms": 4220
+   },
+   "html_status": 0,
+   "html_error": "RemoteDisconnected",
+   "via": "api-commit"
   },
   {
    "repo": "caict-4iot-dev/uni-registrar-driver-did-bid",
@@ -17,8 +26,17 @@
    "url": "https://github.com/caict-4iot-dev/uni-registrar-driver-did-bid/tree/68f69ec419c0f23c1a7faf95dd8d73aeb5ff30a4",
    "status": 200,
    "final_url": "https://github.com/caict-4iot-dev/uni-registrar-driver-did-bid/tree/68f69ec419c0f23c1a7faf95dd8d73aeb5ff30a4",
-   "elapsed_ms": 1063,
-   "error": ""
+   "elapsed_ms": 20013,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "68f69ec419c0f23c1a7faf95dd8d73aeb5ff30a4",
+    "committed": "2023-11-23T08:04:29Z",
+    "elapsed_ms": 966
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "caict-4iot-dev/uni-resolver-driver-did-bid",
@@ -26,8 +44,17 @@
    "url": "https://github.com/caict-4iot-dev/uni-resolver-driver-did-bid/tree/5a933656eb9631bc65ba535f4bb69aa893d79a79",
    "status": 200,
    "final_url": "https://github.com/caict-4iot-dev/uni-resolver-driver-did-bid/tree/5a933656eb9631bc65ba535f4bb69aa893d79a79",
-   "elapsed_ms": 1726,
-   "error": ""
+   "elapsed_ms": 20011,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "5a933656eb9631bc65ba535f4bb69aa893d79a79",
+    "committed": "2022-11-09T06:40:34Z",
+    "elapsed_ms": 2264
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "ceramicnetwork/js-did",
@@ -35,8 +62,17 @@
    "url": "https://github.com/ceramicnetwork/js-did/tree/def0a5fed152a42ffeef87bafb4619816f9954f6",
    "status": 200,
    "final_url": "https://github.com/ceramicnetwork/js-did/tree/def0a5fed152a42ffeef87bafb4619816f9954f6",
-   "elapsed_ms": 974,
-   "error": ""
+   "elapsed_ms": 20017,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "def0a5fed152a42ffeef87bafb4619816f9954f6",
+    "committed": "2024-10-03T16:05:05Z",
+    "elapsed_ms": 1287
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "decentralized-identity/did-jwt",
@@ -44,8 +80,17 @@
    "url": "https://github.com/decentralized-identity/did-jwt/tree/63663c1f40b4d6dd0d510847acfe5ae5ad230fd2",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/did-jwt/tree/63663c1f40b4d6dd0d510847acfe5ae5ad230fd2",
-   "elapsed_ms": 968,
-   "error": ""
+   "elapsed_ms": 20022,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "63663c1f40b4d6dd0d510847acfe5ae5ad230fd2",
+    "committed": "2026-11-25T04:10:53Z",
+    "elapsed_ms": 1449
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "decentralized-identity/did-resolver",
@@ -53,8 +98,17 @@
    "url": "https://github.com/decentralized-identity/did-resolver/tree/005411b26ac3002aa4f501673ee4e2ecc96b2a71",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/did-resolver/tree/005411b26ac3002aa4f501673ee4e2ecc96b2a71",
-   "elapsed_ms": 1563,
-   "error": ""
+   "elapsed_ms": 20292,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "005411b26ac3002aa4f501673ee4e2ecc96b2a71",
+    "committed": "2026-11-25T04:11:00Z",
+    "elapsed_ms": 1462
+   },
+   "html_status": 0,
+   "html_error": "TimeoutError",
+   "via": "api-commit"
   },
   {
    "repo": "decentralized-identity/ethr-did-resolver",
@@ -62,7 +116,7 @@
    "url": "https://github.com/decentralized-identity/ethr-did-resolver/tree/6e0bd47702495d259674c6a53e8be3037069dcc1",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/ethr-did-resolver/tree/6e0bd47702495d259674c6a53e8be3037069dcc1",
-   "elapsed_ms": 2516,
+   "elapsed_ms": 1784,
    "error": ""
   },
   {
@@ -71,25 +125,26 @@
    "url": "https://github.com/decentralized-identity/ion/tree/424ec87dda60c89c0b3c4e46c274eff3124fe484",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/ion/tree/424ec87dda60c89c0b3c4e46c274eff3124fe484",
-   "elapsed_ms": 1077,
+   "elapsed_ms": 1252,
    "error": ""
   },
   {
    "repo": "decentralized-identity/sidetree-core",
    "sha": "bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
    "url": "https://github.com/decentralized-identity/sidetree-core/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
-   "status": 301,
-   "final_url": "https://github.com/decentralized-identity/sidetree/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
-   "elapsed_ms": 1039,
+   "status": 200,
+   "final_url": "https://github.com/decentralized-identity/sidetree-core/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
+   "elapsed_ms": 20019,
    "error": "",
-   "followed": {
-    "repo_now": "decentralized-identity/sidetree",
-    "url": "https://github.com/decentralized-identity/sidetree/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
+   "api": {
     "status": 200,
-    "final_url": "https://github.com/decentralized-identity/sidetree/tree/bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
-    "elapsed_ms": 1282,
-    "error": ""
-   }
+    "sha": "bb4bb16d23838cc02bbde0b4ac634e0491ae85fd",
+    "committed": "2023-04-04T19:14:54Z",
+    "elapsed_ms": 45836
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "decentralized-identity/universal-resolver",
@@ -97,7 +152,7 @@
    "url": "https://github.com/decentralized-identity/universal-resolver/tree/99838d52a7a6c7424bf8c895d03d317dcd8cdb3a",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/universal-resolver/tree/99838d52a7a6c7424bf8c895d03d317dcd8cdb3a",
-   "elapsed_ms": 1123,
+   "elapsed_ms": 1814,
    "error": ""
   },
   {
@@ -106,7 +161,7 @@
    "url": "https://github.com/decentralized-identity/veramo/tree/ac953d9a28db1faa57266636de7c4ed891bf1b0b",
    "status": 200,
    "final_url": "https://github.com/decentralized-identity/veramo/tree/ac953d9a28db1faa57266636de7c4ed891bf1b0b",
-   "elapsed_ms": 3299,
+   "elapsed_ms": 16947,
    "error": ""
   },
   {
@@ -115,8 +170,17 @@
    "url": "https://github.com/digitalbazaar/did-io/tree/940555f002fbf69e081e4db5b44b3cd9e0234404",
    "status": 200,
    "final_url": "https://github.com/digitalbazaar/did-io/tree/940555f002fbf69e081e4db5b44b3cd9e0234404",
-   "elapsed_ms": 1799,
-   "error": ""
+   "elapsed_ms": 20022,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "940555f002fbf69e081e4db5b44b3cd9e0234404",
+    "committed": "2026-05-29T21:55:10Z",
+    "elapsed_ms": 2441
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "docknetwork/sdk",
@@ -124,8 +188,17 @@
    "url": "https://github.com/docknetwork/sdk/tree/1eadcdc7a9c1dd7a28a2df5ff2b3b969a51427a6",
    "status": 200,
    "final_url": "https://github.com/docknetwork/sdk/tree/1eadcdc7a9c1dd7a28a2df5ff2b3b969a51427a6",
-   "elapsed_ms": 1573,
-   "error": ""
+   "elapsed_ms": 20043,
+   "error": "",
+   "api": {
+    "status": 200,
+    "sha": "1eadcdc7a9c1dd7a28a2df5ff2b3b969a51427a6",
+    "committed": "2026-09-25T19:56:24Z",
+    "elapsed_ms": 2384
+   },
+   "html_status": 0,
+   "html_error": "URLError",
+   "via": "api-commit"
   },
   {
    "repo": "hyperledger/aries-cloudagent-python",
@@ -133,14 +206,14 @@
    "url": "https://github.com/hyperledger/aries-cloudagent-python/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77",
    "status": 301,
    "final_url": "https://github.com/openwallet-foundation/acapy/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77",
-   "elapsed_ms": 1125,
+   "elapsed_ms": 2654,
    "error": "",
    "followed": {
     "repo_now": "openwallet-foundation/acapy",
     "url": "https://github.com/openwallet-foundation/acapy/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77",
     "status": 200,
     "final_url": "https://github.com/openwallet-foundation/acapy/tree/daf7ff8d208a56bbfe5f66d879c638b2d2fb4a77",
-    "elapsed_ms": 1306,
+    "elapsed_ms": 4351,
     "error": ""
    }
   },
@@ -150,14 +223,14 @@
    "url": "https://github.com/hyperledger/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac",
    "status": 301,
    "final_url": "https://github.com/hyperledger-aries/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac",
-   "elapsed_ms": 859,
+   "elapsed_ms": 1187,
    "error": "",
    "followed": {
     "repo_now": "hyperledger-aries/aries-framework-go",
     "url": "https://github.com/hyperledger-aries/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac",
     "status": 200,
     "final_url": "https://github.com/hyperledger-aries/aries-framework-go/tree/64dd8acc07506884f480719f7d9d960447d9a5ac",
-    "elapsed_ms": 2037,
+    "elapsed_ms": 1137,
     "error": ""
    }
   },
@@ -167,14 +240,14 @@
    "url": "https://github.com/hyperledger/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d",
    "status": 301,
    "final_url": "https://github.com/hyperledger-indy/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d",
-   "elapsed_ms": 1697,
+   "elapsed_ms": 1938,
    "error": "",
    "followed": {
     "repo_now": "hyperledger-indy/indy-sdk",
     "url": "https://github.com/hyperledger-indy/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d",
     "status": 200,
     "final_url": "https://github.com/hyperledger-indy/indy-sdk/tree/2d47f2ff1ca62563f0f85e52cc9378f133ad8a0d",
-    "elapsed_ms": 2927,
+    "elapsed_ms": 1126,
     "error": ""
    }
   },
@@ -184,14 +257,14 @@
    "url": "https://github.com/hyperledger/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3",
    "status": 301,
    "final_url": "https://github.com/hyperledger-indy/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3",
-   "elapsed_ms": 1976,
+   "elapsed_ms": 1870,
    "error": "",
    "followed": {
     "repo_now": "hyperledger-indy/indy-vdr",
     "url": "https://github.com/hyperledger-indy/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3",
     "status": 200,
     "final_url": "https://github.com/hyperledger-indy/indy-vdr/tree/e4902fcd5638efb0aaded3a854a56e077f8b32f3",
-    "elapsed_ms": 1171,
+    "elapsed_ms": 2115,
     "error": ""
    }
   },
@@ -201,7 +274,7 @@
    "url": "https://github.com/ontio/ontology-did/tree/9902c8f80f0610080008ddf0eb151dabb6340f2a",
    "status": 200,
    "final_url": "https://github.com/ontio/ontology-did/tree/9902c8f80f0610080008ddf0eb151dabb6340f2a",
-   "elapsed_ms": 880,
+   "elapsed_ms": 1085,
    "error": ""
   },
   {
@@ -210,7 +283,7 @@
    "url": "https://github.com/sphereon-opensource/ssi-sdk/tree/4f8b21c24659259843b4b802e4a68a635989a590",
    "status": 200,
    "final_url": "https://github.com/sphereon-opensource/ssi-sdk/tree/4f8b21c24659259843b4b802e4a68a635989a590",
-   "elapsed_ms": 4053,
+   "elapsed_ms": 2675,
    "error": ""
   },
   {
@@ -219,7 +292,7 @@
    "url": "https://github.com/spruceid/didkit/tree/57a3b45111f8b1003ef1a50cf7cf21c81cd59cb1",
    "status": 200,
    "final_url": "https://github.com/spruceid/didkit/tree/57a3b45111f8b1003ef1a50cf7cf21c81cd59cb1",
-   "elapsed_ms": 1306,
+   "elapsed_ms": 940,
    "error": ""
   },
   {
@@ -228,7 +301,7 @@
    "url": "https://github.com/spruceid/ssi/tree/726f49e7fefbb726ff41deba331428088bfa782d",
    "status": 200,
    "final_url": "https://github.com/spruceid/ssi/tree/726f49e7fefbb726ff41deba331428088bfa782d",
-   "elapsed_ms": 2741,
+   "elapsed_ms": 3323,
    "error": ""
   },
   {
@@ -237,7 +310,7 @@
    "url": "https://github.com/transmute-industries/sidetree.js/tree/0b17eb9ed7aa787230bfdeaff92cc7eca05d0e7e",
    "status": 200,
    "final_url": "https://github.com/transmute-industries/sidetree.js/tree/0b17eb9ed7aa787230bfdeaff92cc7eca05d0e7e",
-   "elapsed_ms": 1000,
+   "elapsed_ms": 2043,
    "error": ""
   },
   {
@@ -246,7 +319,7 @@
    "url": "https://github.com/uport-project/ethr-did/tree/4bbd2ef539ba532731508198e5828657c169ff66",
    "status": 200,
    "final_url": "https://github.com/uport-project/ethr-did/tree/4bbd2ef539ba532731508198e5828657c169ff66",
-   "elapsed_ms": 951,
+   "elapsed_ms": 4187,
    "error": ""
   },
   {
@@ -255,14 +328,14 @@
    "url": "https://github.com/w3c-ccg/did-method-key/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716",
    "status": 301,
    "final_url": "https://github.com/w3c-ccg/did-key-spec/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716",
-   "elapsed_ms": 1795,
+   "elapsed_ms": 2321,
    "error": "",
    "followed": {
     "repo_now": "w3c-ccg/did-key-spec",
     "url": "https://github.com/w3c-ccg/did-key-spec/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716",
     "status": 200,
     "final_url": "https://github.com/w3c-ccg/did-key-spec/tree/2cc490c38c5aacf58497a87fc0cf8794668bf716",
-    "elapsed_ms": 2520,
+    "elapsed_ms": 2492,
     "error": ""
    }
   },
@@ -272,7 +345,7 @@
    "url": "https://github.com/w3c-ccg/did-test-suite/tree/addafb08c84ef3c4dd4a596ebe71f164daa4ceab",
    "status": 200,
    "final_url": "https://github.com/w3c-ccg/did-test-suite/tree/addafb08c84ef3c4dd4a596ebe71f164daa4ceab",
-   "elapsed_ms": 1129,
+   "elapsed_ms": 991,
    "error": ""
   },
   {
@@ -281,7 +354,7 @@
    "url": "https://github.com/TBD54566975/ssi-sdk/tree/5ff932dc6d35564a2be8d05d23657895c6c0c5f4",
    "status": 200,
    "final_url": "https://github.com/TBD54566975/ssi-sdk/tree/5ff932dc6d35564a2be8d05d23657895c6c0c5f4",
-   "elapsed_ms": 1309,
+   "elapsed_ms": 1415,
    "error": ""
   },
   {
@@ -290,14 +363,14 @@
    "url": "https://github.com/TBD54566975/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23",
    "status": 301,
    "final_url": "https://github.com/decentralized-identity/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23",
-   "elapsed_ms": 1852,
+   "elapsed_ms": 1366,
    "error": "",
    "followed": {
     "repo_now": "decentralized-identity/dwn-sdk-js",
     "url": "https://github.com/decentralized-identity/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23",
     "status": 200,
     "final_url": "https://github.com/decentralized-identity/dwn-sdk-js/tree/0e903014464388bcfcdcd42da74c40fdd902fd23",
-    "elapsed_ms": 1774,
+    "elapsed_ms": 1197,
     "error": ""
    }
   },
@@ -307,7 +380,7 @@
    "url": "https://github.com/cheqd/cheqd-node/tree/ae52af92966eed4082ccb3a0e26f18039c0419e3",
    "status": 200,
    "final_url": "https://github.com/cheqd/cheqd-node/tree/ae52af92966eed4082ccb3a0e26f18039c0419e3",
-   "elapsed_ms": 1787,
+   "elapsed_ms": 1047,
    "error": ""
   },
   {
@@ -316,7 +389,7 @@
    "url": "https://github.com/cheqd/sdk/tree/72e87f3918295b55e6eb1e7c36fbc20a1740d167",
    "status": 200,
    "final_url": "https://github.com/cheqd/sdk/tree/72e87f3918295b55e6eb1e7c36fbc20a1740d167",
-   "elapsed_ms": 1653,
+   "elapsed_ms": 1996,
    "error": ""
   },
   {
@@ -325,7 +398,7 @@
    "url": "https://github.com/kiltprotocol/kilt-node/tree/2a3bd554a54c62adc7ca8fc31521803aa4f46219",
    "status": 200,
    "final_url": "https://github.com/kiltprotocol/kilt-node/tree/2a3bd554a54c62adc7ca8fc31521803aa4f46219",
-   "elapsed_ms": 2180,
+   "elapsed_ms": 1157,
    "error": ""
   },
   {
@@ -334,14 +407,14 @@
    "url": "https://github.com/iotaledger/identity.rs/tree/7dd527087b96bf26ea97d486225eff8278c9a89c",
    "status": 301,
    "final_url": "https://github.com/iotaledger/identity/tree/7dd527087b96bf26ea97d486225eff8278c9a89c",
-   "elapsed_ms": 556,
+   "elapsed_ms": 1635,
    "error": "",
    "followed": {
     "repo_now": "iotaledger/identity",
     "url": "https://github.com/iotaledger/identity/tree/7dd527087b96bf26ea97d486225eff8278c9a89c",
     "status": 200,
     "final_url": "https://github.com/iotaledger/identity/tree/7dd527087b96bf26ea97d486225eff8278c9a89c",
-    "elapsed_ms": 751,
+    "elapsed_ms": 1305,
     "error": ""
    }
   },
@@ -351,7 +424,7 @@
    "url": "https://github.com/digitalbazaar/jsonld-signatures/tree/4bbef4646d91ab17773594021652d237b3ab4a23",
    "status": 200,
    "final_url": "https://github.com/digitalbazaar/jsonld-signatures/tree/4bbef4646d91ab17773594021652d237b3ab4a23",
-   "elapsed_ms": 1281,
+   "elapsed_ms": 1235,
    "error": ""
   },
   {
@@ -360,7 +433,7 @@
    "url": "https://github.com/digitalbazaar/vc/tree/7ddb985a67e42afeb24ef833a5b45ecb72d7771d",
    "status": 200,
    "final_url": "https://github.com/digitalbazaar/vc/tree/7ddb985a67e42afeb24ef833a5b45ecb72d7771d",
-   "elapsed_ms": 7873,
+   "elapsed_ms": 2840,
    "error": ""
   },
   {
@@ -369,7 +442,7 @@
    "url": "https://github.com/transmute-industries/verifiable-data/tree/6e77985eb585897d1b7abd352ee688e51fc66a06",
    "status": 200,
    "final_url": "https://github.com/transmute-industries/verifiable-data/tree/6e77985eb585897d1b7abd352ee688e51fc66a06",
-   "elapsed_ms": 1099,
+   "elapsed_ms": 2046,
    "error": ""
   },
   {
@@ -378,7 +451,7 @@
    "url": "https://github.com/alastria/alastria-identity/tree/edffdfaaa0fbd70a52e23715849fa96d4508ee32",
    "status": 200,
    "final_url": "https://github.com/alastria/alastria-identity/tree/edffdfaaa0fbd70a52e23715849fa96d4508ee32",
-   "elapsed_ms": 770,
+   "elapsed_ms": 1072,
    "error": ""
   },
   {
@@ -387,7 +460,7 @@
    "url": "https://github.com/energywebfoundation/iam-client-lib/tree/14156ae0b22f3216e2069d43bdbb662889a886ef",
    "status": 200,
    "final_url": "https://github.com/energywebfoundation/iam-client-lib/tree/14156ae0b22f3216e2069d43bdbb662889a886ef",
-   "elapsed_ms": 804,
+   "elapsed_ms": 2297,
    "error": ""
   },
   {
@@ -396,14 +469,14 @@
    "url": "https://github.com/hyperledger/aries-framework-javascript/tree/06930296a96c02519b8c01c0d1822f2a08bde646",
    "status": 301,
    "final_url": "https://github.com/digital-credential-frameworks/credo-ts/tree/06930296a96c02519b8c01c0d1822f2a08bde646",
-   "elapsed_ms": 544,
+   "elapsed_ms": 2301,
    "error": "",
    "followed": {
     "repo_now": "digital-credential-frameworks/credo-ts",
     "url": "https://github.com/digital-credential-frameworks/credo-ts/tree/06930296a96c02519b8c01c0d1822f2a08bde646",
     "status": 200,
     "final_url": "https://github.com/digital-credential-frameworks/credo-ts/tree/06930296a96c02519b8c01c0d1822f2a08bde646",
-    "elapsed_ms": 2387,
+    "elapsed_ms": 2557,
     "error": ""
    }
   },
@@ -413,7 +486,7 @@
    "url": "https://github.com/openwallet-foundation/acapy-plugins/tree/8acf77865188073c6dcca648913d37eff8666746",
    "status": 200,
    "final_url": "https://github.com/openwallet-foundation/acapy-plugins/tree/8acf77865188073c6dcca648913d37eff8666746",
-   "elapsed_ms": 875,
+   "elapsed_ms": 1429,
    "error": ""
   },
   {
@@ -422,7 +495,7 @@
    "url": "https://github.com/blockchain-lab-um/masca/tree/fcfb07c9dd0995d4da0148f42051869cdbb16748",
    "status": 200,
    "final_url": "https://github.com/blockchain-lab-um/masca/tree/fcfb07c9dd0995d4da0148f42051869cdbb16748",
-   "elapsed_ms": 1960,
+   "elapsed_ms": 1140,
    "error": ""
   },
   {
@@ -431,7 +504,7 @@
    "url": "https://github.com/web3id/web3id/tree/0f6f7bb0eb259bc2d64960a3e0a61ff1860bfac6",
    "status": 200,
    "final_url": "https://github.com/web3id/web3id/tree/0f6f7bb0eb259bc2d64960a3e0a61ff1860bfac6",
-   "elapsed_ms": 1356,
+   "elapsed_ms": 2247,
    "error": ""
   },
   {
@@ -440,30 +513,30 @@
    "url": "https://github.com/walt-id/waltid-identity/tree/5bf2ca51be1f2e899b9276cf83aec514fcf371fc",
    "status": 200,
    "final_url": "https://github.com/walt-id/waltid-identity/tree/5bf2ca51be1f2e899b9276cf83aec514fcf371fc",
-   "elapsed_ms": 1957,
+   "elapsed_ms": 1564,
    "error": ""
   },
   {
    "repo": "UIBC/uibc-core",
-   "sha": "54ef5e4b1ca8c8a1ecc217b09c83c55df9899f3a",
-   "url": "https://github.com/UIBC/uibc-core/tree/54ef5e4b1ca8c8a1ecc217b09c83c55df9899f3a",
+   "sha": "1a5362f062ac24eff64326bf41160bae6381ae03",
+   "url": "https://github.com/UIBC/uibc-core/tree/1a5362f062ac24eff64326bf41160bae6381ae03",
    "status": 200,
-   "final_url": "https://github.com/UIBC/uibc-core/tree/54ef5e4b1ca8c8a1ecc217b09c83c55df9899f3a",
-   "elapsed_ms": 1114,
+   "final_url": "https://github.com/UIBC/uibc-core/tree/1a5362f062ac24eff64326bf41160bae6381ae03",
+   "elapsed_ms": 2359,
    "error": ""
   }
  ],
  "summary": {
   "citations": 42,
-  "alive": 33,
-  "moved": 9,
-  "moved_verified": 9,
+  "alive": 34,
+  "moved": 8,
+  "moved_verified": 8,
   "moved_via_api": 0,
   "dead": 0,
   "dead_after_move": 0,
   "moved_unmeasured": 0,
   "unmeasured": 0,
   "unmeasured_repos": [],
-  "verified_via_api": 0
+  "verified_via_api": 9
  }
 }

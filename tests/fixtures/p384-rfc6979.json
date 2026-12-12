@@ -1,0 +1,6 @@
+{
+ "note": "ecdsa 0.19.2 sign_deterministic, hashfunc sha384, curve NIST384p",
+ "d": "0xc1d2e3f4a5b6c7d8e9f00112233445566778899aabbccddeeff10203040506",
+ "message": "a message",
+ "signature_hex": "6f5fe91d05cac29da50d3713dac74c7d632c2095174b711efb5e3aea80a03e190b9f62843681575e554ef49a27d564b71c239c70523a691b25efd4e1bae88e3978e731f8a148e98330eca5d0976ee99eb0ea4a747bec7530494a372dab6353e3"
+}

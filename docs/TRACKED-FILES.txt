@@ -1185,6 +1185,7 @@ docs/COVERAGE-SOURCES.md
 docs/COVERAGE-TITLE-RECONCILE.md
 docs/COVERAGE-TOTALS-RECONCILE.md
 docs/COVERAGE-UNCOVERED-RECONCILE.md
+docs/CREDIT-CODE.md
 docs/CROSS-BORDER-COMPLIANCE.md
 docs/CROSS-PLATFORM.md
 docs/CROSSWALK-21CFR-PART-11.md
@@ -2339,6 +2340,7 @@ tests/test_coverage_title_reconcile.py
 tests/test_coverage_totals_reconcile.py
 tests/test_coverage_uncovered_reconcile.py
 tests/test_created_at_required.py
+tests/test_credit_code_cn.py
 tests/test_cross_lang_mutant_sweep.py
 tests/test_cross_sink.py
 tests/test_crosscheck_aac_history_frame.py
@@ -3159,6 +3161,7 @@ uibc_core/coverage_manifest_reconcile.py
 uibc_core/coverage_title_reconcile.py
 uibc_core/coverage_totals_reconcile.py
 uibc_core/coverage_uncovered_reconcile.py
+uibc_core/credit_code_cn.py
 uibc_core/date_fields.py
 uibc_core/decision_description_reconcile.py
 uibc_core/decision_manifest_reconcile.py

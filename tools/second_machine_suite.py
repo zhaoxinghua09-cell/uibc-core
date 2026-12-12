@@ -43,6 +43,10 @@ SCHEMA = "uibc-second-machine-suite/1"
 
 _COUNT = re.compile(r"(\d+) (passed|failed|skipped|error|errors|xfailed|xpassed|deselected)")
 _MISSING = re.compile(r"No module named ['\"]([A-Za-z0-9_.]+)['\"]")
+# A missing *command* is the same kind of gap as a missing module: round 95 found four
+# `test_ci_step_body` failures on a Windows box whose only problem was that there is no
+# `bash` there. The two spellings below are how that surfaces.
+_NO_BINARY = re.compile(r"FileNotFoundError: \[WinError 2\]|No such file or directory")
 
 
 def counts_from_summary(text):
@@ -82,7 +86,12 @@ def missing_modules(text):
     return found
 
 
-def bucket_for(text, counts, timed_out, gaps):
+def missing_binaries(text):
+    """True when the output carries an operating system saying a command is absent."""
+    return bool(_NO_BINARY.search(text))
+
+
+def bucket_for(text, counts, timed_out, gaps, gap_binary=False):
     """One word per module, and the words are not interchangeable.
 
     green     nothing failed and nothing timed out
@@ -98,10 +107,12 @@ def bucket_for(text, counts, timed_out, gaps):
         return "timed_out"
     if not counts["failed"] and not counts["errors"]:
         return "green"
-    if not gaps:
+    if not gaps and not gap_binary:
         return "red"
-    imports = text.count("ModuleNotFoundError") + text.count("ImportError")
-    return "env_gap" if imports >= counts["failed"] + counts["errors"] else "red"
+    explained = text.count("ModuleNotFoundError") + text.count("ImportError")
+    if gap_binary:
+        explained += text.count("FileNotFoundError") + text.count("No such file or directory")
+    return "env_gap" if explained >= counts["failed"] + counts["errors"] else "red"
 
 
 def one_module(python, path, timeout):
@@ -127,7 +138,10 @@ def one_module(python, path, timeout):
     gaps = missing_modules(text)
     if gaps:
         row["missing_modules"] = gaps
-    row["bucket"] = bucket_for(text, row, timed_out, gaps)
+    gap_binary = missing_binaries(text)
+    if gap_binary:
+        row["missing_binary"] = True
+    row["bucket"] = bucket_for(text, row, timed_out, gaps, gap_binary)
     if row["bucket"] in ("red", "env_gap", "timed_out") or (rc not in (0, None) and
                                                             not (row["passed"] or row["skipped"])):
         row["names"] = failure_lines(text)
@@ -160,6 +174,7 @@ def summarise(rows):
         "failing_modules": failing,
         "env_gap_modules": gaps,
         "missing_modules": sorted({m for r in rows for m in r.get("missing_modules", [])}),
+        "missing_binary_modules": [r["module"] for r in rows if r.get("missing_binary")],
         "timed_out_modules": [r["module"] for r in timing],
         "seconds": round(sum(r.get("seconds", 0) for r in rows), 1),
         "slowest": [{"module": r["module"], "seconds": r["seconds"]}

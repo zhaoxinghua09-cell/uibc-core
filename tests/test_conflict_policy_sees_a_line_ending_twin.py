@@ -30,6 +30,12 @@ def _repo_conflicting(tmp_path, ours_bytes, theirs_bytes):
     subprocess.run(["git", "init", "-q", repo], check=True)
     _git(repo, "config", "user.email", "t@example.com")
     _git(repo, "config", "user.name", "t")
+    # Round 95, found on Windows: with `core.autocrlf=true` the CRLF side is normalised to
+    # LF on commit, the two sides then agree, the merge succeeds quietly, and there is no
+    # stage 2 or 3 to compare - the test failed while describing a merge that never
+    # conflicted. This test is about the reader of a conflict, so it pins the setting it
+    # depends on rather than inheriting the machine's.
+    _git(repo, "config", "core.autocrlf", "false")
     path = os.path.join(repo, "paper.md")
     with open(path, "wb") as fh:
         fh.write(b"base\n")

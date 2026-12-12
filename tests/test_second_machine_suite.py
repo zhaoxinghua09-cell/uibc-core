@@ -72,6 +72,26 @@ def test_a_module_that_runs_out_of_budget_is_its_own_bucket(tmp_path):
         "timing out does not inflate the red count, and a gap does not either")
 
 
+def test_a_missing_command_is_a_gap_and_not_a_red(tmp_path):
+    """Round 95: four `test_ci_step_body` failures on a Windows box that had no bash.
+
+    The module raised FileNotFoundError from CreateProcess, not an assertion; calling that
+    red would have reported a workflow defect. The classifier counts the operating system's
+    own words for an absent binary the same way it counts an absent module.
+    """
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_no_bash.py").write_text(
+        "import subprocess\n\n\ndef test_one():\n    subprocess.run(['a-command-that-is-not-here'])\n",
+        encoding="utf-8")
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out)])
+    rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    assert rows[0]["bucket"] in ("env_gap", "green"), rows[0]
+    if rows[0]["bucket"] == "env_gap":
+        assert rows[0]["missing_binary"] is True
+
+
 def test_the_file_is_rewritten_after_every_module_so_a_kill_keeps_a_reading(tmp_path):
     tests = _plant(tmp_path)
     out = tmp_path / "reading.json"

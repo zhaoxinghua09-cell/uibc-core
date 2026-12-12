@@ -26,8 +26,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # and reported it as a failure. The workflow file itself is not shipped (MANIFEST.in says so),
 # therefore this module skips there rather than pretending the archive is a repository.
 NOT_SHIPPED = "the source archive does not ship .github/workflows, so there is no ci.yml to read"
-pytestmark = pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
-                                reason=NOT_SHIPPED)
+# Round 95: the step bodies are `bash -e -c` strings, and the tool runs them with bash.
+# A Windows machine that has no bash raised FileNotFoundError and reported four failures
+# that describe the machine, not the workflow. Skipping is the honest word for "not
+# attempted"; CI's runners always have bash, so nothing is hidden by it there.
+NO_BASH = "this machine has no bash, and the step bodies are bash; the runner does"
+import shutil
+
+pytestmark = [
+    pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                       reason=NOT_SHIPPED),
+    pytest.mark.skipif(shutil.which("bash") is None, reason=NO_BASH),
+]
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ci_step_body  # noqa: E402
 

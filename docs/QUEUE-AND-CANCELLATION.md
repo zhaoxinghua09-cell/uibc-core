@@ -66,6 +66,10 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 **第 94 轮第一次在第二台机器上读这批夹具。** 在 `DESKTOP-IGJBTUB`（Windows，Python 3.12.10，全新 venv）用 `git worktree add` 取出 `cffe563c` 跑 `test_job_verdicts_fixtures.py`：**225 passed / 1 skipped**，而云主机上是 226 passed。那一跳的理由是「an sdist has the payloads but not the history」——可那棵树既有 `.git` 也有全部历史。原因是一行判定：`os.path.isdir(ROOT/".git")`。链接工作树里 `.git` 是**文件**（内容 `gitdir: ...`），于是它被读成了源码档。改成问 git 自己（`rev-parse --is-inside-work-tree`）之后，同一棵树 228 passed / 0 skipped。这个 bug 只在第二台机器上现形，云主机上永远是绿的——这就是「换一台机器读」买到的唯一东西。
 
+**第 95 轮把「整仓」这件事变成了一个能被打断的读数。** `pytest tests` 在这个仓里被试过四次，四次都在七成左右被杀，四次什么都没留下——一个进程死了就什么都不说。`tools/second_machine_suite.py` 改成每模块一个进程、每写完一行就重写 JSON：被杀掉的代价是最后一行，不是整次。它同时把每个模块分成四种颜色之一：`green`、`red`、`env_gap`、`timed_out`——同一台机器上缺一个库（`cryptography`）不是仓库失败，把两件事记成一个词就是 `RED_LOCAL` 那个老问题的新版本。
+
+第二台机器上第一遍读到的东西里，只有一条是仓库自己的错：五个工具用 `tar -x -C <dir>` 从 stdin 解包。GNU tar 没有 `-f` 就从 stdin 读，Windows 和 macOS 自带的 bsdtar 会去开默认磁带机，报 `Failed to open '\\.\tape0'`。`-f -` 补在五处，解出来的字节不变。
+
 同一个位置加了一条体积预算：`tests/fixtures/jobs` 的载荷加答案合计 **289,613 B**，上限 **320,000 B**（约再放一对），到线就该停手加夹具，而不是悄悄抬数字。
 
 补这一份时，上一轮那条「答案文件数必须等于声称数」的断言先红了——`17 answer files for 16 claims`。它抓到的是「先放证据、后填声称」这个顺序：孤儿答案不是错，但是必须立刻登记，否则证据就变成了没人指的东西。

@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "a3834359c14e8574353a6c4067cb353eddc599a1",
+      "commit": "d589d32652504f8a96b6511ea9ca359bd65c72f0",
       "doi": null
     },
     "internal": {
@@ -12,7 +12,7 @@
   },
   "author": "Steven Zhao (Xinghua Zhao)",
   "disclaimer": "This attestation records provenance only. It is not a certification, not a regulatory clearance, not an audit opinion, and not a claim that the software is fit for any particular use. A uibc PASS means: within the observed evidence boundary, no violation was detected. It does not claim the agent was correct, safe, or wise; that the recorded inputs were true or complete; or that any real-world outcome followed.",
-  "file_count": 4013,
+  "file_count": 4016,
   "files": [
     {
       "bytes": 440,
@@ -220,18 +220,13 @@
       "sha256": "4fea680c71154cd33a0fcfb224f69eb1821456e210d9eaf3cbd90d49b9e80126"
     },
     {
-      "bytes": 1016,
+      "bytes": 1368,
       "path": ".gitignore",
-      "sha256": "7a6807136847d6b198abf4d9c1f258726423fbbf20a3d5567cc3d906c7a743de"
+      "sha256": "98bf40f2ed2d3ef8df8161440b83d21608598b5df44ed2cfc6bc00a8a3791797"
     },
     {
       "bytes": 0,
       "path": ".nojekyll",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "bytes": 0,
-      "path": ".rebuild.lock",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -6107,7 +6102,7 @@
     {
       "bytes": 2507,
       "path": "docs/EVIDENCE-INDEX.md",
-      "sha256": "825a8371cf00855cec906259708ff2ce26d9744a154d887b0361a1030e9597ba"
+      "sha256": "ef700aab011987e3f2d1fa6d619900e7968d960901e0350083db2f4e48f80b36"
     },
     {
       "bytes": 2980,
@@ -6457,7 +6452,7 @@
     {
       "bytes": 6548,
       "path": "docs/OUR-STANDING.md",
-      "sha256": "c1c8d716d7e792ba8f58513280d34f43b72602325193aac09e9190da5c57ccd7"
+      "sha256": "fddec27799dca31c97b64c9886823f5dcfb95f46fa629c1d4ecdc292d8bfc93c"
     },
     {
       "bytes": 2169,
@@ -6472,7 +6467,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "04639f05aafad9b2493b6b849e0f5daadef5c7c94899c66f19fe2032d799af5e"
+      "sha256": "455f012913b42c034e7e6d4d7ef055797002d241c12c734c0bc122456af16627"
     },
     {
       "bytes": 1932,
@@ -6480,9 +6475,9 @@
       "sha256": "a64faa827ee8575c3519930f96301536b1fb5aa5acb15dcf117184296302891a"
     },
     {
-      "bytes": 475167,
+      "bytes": 475477,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "974ca95a7dcf28d8c763d8bb1e07abf4e043e50166e5d202edd2ffe0f866f62e"
+      "sha256": "00d7b7f8f30c7566964d6e4673da324ec6ee2b04664d2ebd870ca67cd6dd71a4"
     },
     {
       "bytes": 4063,
@@ -6492,7 +6487,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "cefcd8606a3bee18ecb61d676aee7c0d42fe8798a01ed60b9a7d92ac2c6b3c04"
+      "sha256": "9451fdcadd97e05018888b9a004c93b2111b38a75ea090499a8b060620284c3b"
     },
     {
       "bytes": 7006,
@@ -6645,9 +6640,9 @@
       "sha256": "47eee4e3b32f2a04dda00a8bdb6e93c1a6e3a35a18cff9264bceda7c1220b667"
     },
     {
-      "bytes": 16552,
+      "bytes": 18723,
       "path": "docs/QUEUE-AND-CANCELLATION.md",
-      "sha256": "0ac7b1404e8d7f2202304d022413b80eb40da02311934c2806ef14f4f247e0f0"
+      "sha256": "b10d13c3bffb0798a1bc95d9dbb5efe626e0b72ee23af5f8a42d06c1fe43ed6b"
     },
     {
       "bytes": 4633,
@@ -6870,6 +6865,11 @@
       "sha256": "e93303b999d3ea70d0897492ba8e0a7bca6de5c49e916b897a2789b7d480d967"
     },
     {
+      "bytes": 1223,
+      "path": "docs/SECOND-MACHINE-SUITE.md",
+      "sha256": "f7fea4da47f0306e691ef86a68f681946c4713939050f72d102c57e525f51831"
+    },
+    {
       "bytes": 3044,
       "path": "docs/SEMANTICS-FREEZE.md",
       "sha256": "17a78c8ada348d524fc944c61173ea4c6143a834485a179a6fd03ef24714cc63"
@@ -6895,9 +6895,9 @@
       "sha256": "46b32b7d43e6a6eda7b88609127b17cd6b71819df1e5e249b7a0aee5ada1a94a"
     },
     {
-      "bytes": 27484,
+      "bytes": 27261,
       "path": "docs/SKIP-LEDGER.md",
-      "sha256": "ff0a6d670a3efe1e69d690500ec78b6a74c2c4edede42164f152763887958631"
+      "sha256": "a540fdfe0acd7eb2a8dfdbca0e27718463cfe1c053ef53aeae92185554273488"
     },
     {
       "bytes": 1512,
@@ -7015,9 +7015,9 @@
       "sha256": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e"
     },
     {
-      "bytes": 210451,
+      "bytes": 210563,
       "path": "docs/TRACKED-FILES.txt",
-      "sha256": "7ec96ed49928151d399fdf1d1f73041d6989d5e3c7f1e7f865a0841908f85760"
+      "sha256": "e9c51ca4fb1b262a8af6769d9c3456d9704ea5e86e38e44a04c3111eae2a0e07"
     },
     {
       "bytes": 3914,
@@ -7697,7 +7697,7 @@
     {
       "bytes": 26842,
       "path": "docs/foreign-to-product.json",
-      "sha256": "246a0f8548c7d35e85bf5679dca87db5373ef3c5ddd28b6b40cbc6837b9ee706"
+      "sha256": "1ea489cbc5565abcf20be54ac1a1da3b95962c2d6d68902accc5659a9c3b4082"
     },
     {
       "bytes": 9853,
@@ -10847,7 +10847,7 @@
     {
       "bytes": 7311,
       "path": "docs/our-standing.json",
-      "sha256": "91bc75ce42b326ec28068d4de90063b052f04c1aade2afe26c1bd1d8fa92bd1a"
+      "sha256": "76f47c3347daf5c9fb829658c7fb79daf8e1fcf8b76848154b3aca8d7ae59fe6"
     },
     {
       "bytes": 2790,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "8e4da2942071c73894c93004af8b7186f974c5218fb18adb40a5e1868132bef4"
+      "sha256": "9cffba03bb39078015a2f66027d088177d20a54905bc6eb5000e6b3c0e994d4a"
     },
     {
       "bytes": 705,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "80728563be06a07eceae721a0a2ff94d762c6d79832c0db451426d874f6f9768"
+      "sha256": "18c8cdc53461c10b7445eec11ca59a397f71973c2998e7df1e30412fe2e785d3"
     },
     {
       "bytes": 15363,
@@ -11133,6 +11133,11 @@
       "bytes": 608,
       "path": "docs/seal-own-artifact.json",
       "sha256": "61a913a3b04f9a13f3e3b8112f4309a6367255fc6fb2bb0ba72bb2d27f767f8f"
+    },
+    {
+      "bytes": 20859,
+      "path": "docs/second-machine-read80.json",
+      "sha256": "240cd23f5665ffc7f148b414760933d246a2396f1b5f2176009c9c7b6a4e1ec8"
     },
     {
       "bytes": 2761,
@@ -14925,9 +14930,9 @@
       "sha256": "68b68259a9bd40a7e53ebdb44f8051b751b8ce1f648617c0ce2c6476c5b93a43"
     },
     {
-      "bytes": 6602,
+      "bytes": 7111,
       "path": "tests/test_ci_step_body.py",
-      "sha256": "0f6fc012ae555be07ac9f603473bcc20d9222dac0702fc2ac4faf785c1a12eb0"
+      "sha256": "54faa6e1d24cdef4ec648b246491f89f9592fcfd931fcb0835f26ec73b1c3a79"
     },
     {
       "bytes": 9591,
@@ -15035,9 +15040,9 @@
       "sha256": "feddd4ef3190ec5f50044f484b90730205975cd473895ff30fd686dc9c9158e1"
     },
     {
-      "bytes": 3039,
+      "bytes": 3499,
       "path": "tests/test_conflict_policy_sees_a_line_ending_twin.py",
-      "sha256": "6f91840a7a3ba4010a685e478fd758ff3d5cc5220c5ca2c025a6d5ca490e8429"
+      "sha256": "90aab89f74238b9b5703a560f149c1e87d23f4c260f900c59f2f1b3e92d074b5"
     },
     {
       "bytes": 5386,
@@ -16550,6 +16555,11 @@
       "sha256": "380d6580a98b55577231ac5d479cad2817b6869fcc58ca0cbd57d75b8051e650"
     },
     {
+      "bytes": 6274,
+      "path": "tests/test_second_machine_suite.py",
+      "sha256": "f6c72318098df2b117c93569f9c06afd17b1f598f12908cf35fecf5314a04f29"
+    },
+    {
       "bytes": 2713,
       "path": "tests/test_semantics_freeze.py",
       "sha256": "72f572094937593cff404ce9b7e251e496fb382adc00313bf15ebf1cc10b3048"
@@ -17470,9 +17480,9 @@
       "sha256": "2e96d92ba43138558b5b6a3dede6c15ea7aafa3bacbc09c6ef08a3b443953030"
     },
     {
-      "bytes": 5256,
+      "bytes": 5296,
       "path": "tools/build_candidate.py",
-      "sha256": "dfcb9f2bdb287b2f4ddef9e6778a0b2dc082b55b234c3ea6fe19627f1138b79f"
+      "sha256": "c74d930893f77a937a191463324d5d23cd3ba829da4741373cdbcd763bf2205d"
     },
     {
       "bytes": 7341,
@@ -17485,9 +17495,9 @@
       "sha256": "9ffe5bd95074b7907dad75b8fcd5daada08adda5eceb0b5fc976b967aa79ebb3"
     },
     {
-      "bytes": 14654,
+      "bytes": 15024,
       "path": "tools/build_conformance_bundle.py",
-      "sha256": "fe228ee9a9047d39d97652f0e8a4399c7c531c5ee0f03e058abd28a984fe117b"
+      "sha256": "9eec14af627c1f8d56d83d5fce55d89a505726866fe039c7d4bc826fd1ab3b8e"
     },
     {
       "bytes": 2516,
@@ -18745,9 +18755,9 @@
       "sha256": "42f3c621b3f0f04ad24ba2c6e06036522373f424e06059d50c7a0ef22cc3792c"
     },
     {
-      "bytes": 16088,
+      "bytes": 16099,
       "path": "tools/pin_recompute.py",
-      "sha256": "99d6669edba49a48a35271b39bb8b47e792949f2c2ca760c963a2904e20f230c"
+      "sha256": "b6353bbae94db0d166b911158822b86c73bfe48d7a530b6e8bdd79b7c034d04d"
     },
     {
       "bytes": 4673,
@@ -18995,9 +19005,9 @@
       "sha256": "e158fbd4c516d4c402dfb7f4c5ead08a8b41c65d03bce0bb454ddbd6fcb7420a"
     },
     {
-      "bytes": 7912,
+      "bytes": 7923,
       "path": "tools/repro_gate.py",
-      "sha256": "d13af6210e419f17e38e25dfaa729562b079450f26035cabd7fe2e2fd085dc99"
+      "sha256": "dfeb88c92d68fb5415b491b35a28f9a56bd24fd11f3b979ce5257aa4ee9308a0"
     },
     {
       "bytes": 23505,
@@ -19108,6 +19118,11 @@
       "bytes": 7139,
       "path": "tools/seal_own_artifact.py",
       "sha256": "7563b0edfca998e6fffdfa902c7004fff1d764498e75b2dc53782e55859c7d27"
+    },
+    {
+      "bytes": 13586,
+      "path": "tools/second_machine_suite.py",
+      "sha256": "069dbaef7f143bc2c31a9746d69e62c32a8eb501fc3844966e92094802d07fb2"
     },
     {
       "bytes": 37731,
@@ -19240,9 +19255,9 @@
       "sha256": "66f50f131ea20602d57b5c09e12edf31c2f60d8ed9ddb947465a755b9638a1c0"
     },
     {
-      "bytes": 13420,
+      "bytes": 13450,
       "path": "tools/trusted_verify.py",
-      "sha256": "95b0829f89d92a578ecd7e8ff9bb2d42af62fd8f2a5954f7ad8688e14dbaa499"
+      "sha256": "9aedba6518dfbf65e453ccbaa5e815ccf5c987e187e23c170253610e130a666d"
     },
     {
       "bytes": 15213,
@@ -20080,14 +20095,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T09:43:55Z",
+  "generated_at": "2026-12-12T13:16:05Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "a3834359c14e8574353a6c4067cb353eddc599a1",
+    "commit": "d589d32652504f8a96b6511ea9ca359bd65c72f0",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

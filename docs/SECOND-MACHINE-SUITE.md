@@ -5,33 +5,47 @@ come from pytest's summary line, not from the exit code.
 
 | | |
 |---|---|
-| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree of 05169889, verify extra installed |
-| modules | 80 |
-| modules not attempted | 0 |
-| passed / failed / skipped / errors | 852 / 1 / 22 / 0 |
-| green / red / env_gap / timed out | 78 / 1 / 0 / 1 |
-| wall clock | 927.7 s |
+| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree of ea7163af (segment 1 taken on 05169889), verify extra installed |
+| modules | 160 |
+| modules not attempted | 350 |
+| passed / failed / skipped / errors | 1476 / 3 / 33 / 0 |
+| green / red / env_gap / timed out | 159 / 1 / 0 / 0 |
+| wall clock | 2200.0 s |
 
 ## Modules with a failure
 
-- `test_build_from_commit.py`
-
-## Modules that did not finish
-
-- `test_absence_orphans_table_is_true.py`
+- `test_ci_gate_commands.py`
 
 ## Slowest modules
 
 | module | seconds |
 |---|---|
-| `test_absence_orphans_table_is_true.py` | 240.2 |
+| `test_ci_gate_commands.py` | 413.5 |
+| `test_absence_orphans_table_is_true.py` | 284.1 |
+| `test_corpus_metamorphic.py` | 190.1 |
 | `test_absence_report.py` | 162.8 |
 | `test_absence_content_orphans.py` | 99.3 |
-| `test_admit_package.py` | 59.9 |
-| `test_ambient.py` | 47.4 |
 
 A module marked timed out is neither green nor red: the budget ended before
 the tests did. A module missing from this table was never run, which is also
 neither.
 
-Reading taken on `05169889`, before the five `tar -f -` fixes in this branch. The single red above is that bug; after the fix the same module is 6 passed.
+## How this reading was taken, segment by segment
+
+| segment | modules | tip under test | wall clock |
+|---|---|---|---|
+| 1 | 1-80 | `05169889` (before the five `tar -f -` fixes) | 927.7 s |
+| 2 | 81-160 | `ea7163af` | 1032.7 s |
+| retry | `test_absence_orphans_table_is_true.py` | `ea7163af` | 284.1 s, 12 passed |
+| retry | `test_build_from_commit.py` | `ea7163af` | 25.0 s, 6 passed |
+| retry | `test_ci_gate_commands.py` | `ea7163af` | 413.5 s, 18 passed / 1 failed |
+
+The two reds in the table above are the same two things the retries changed: the `tar -f -`
+bug (red on the old tip, green after the fix) and `test_ci_gate_commands.py`, which asserts
+that two consecutive `rebuild.py --stable` runs are green *in a sealed checkout with a real
+`.git` directory*. It fails in a git worktree (`.git` is a file) and in a tree carrying
+uncommitted work, and passes in a fresh clone of the pushed commit - which is what CI does.
+It is filed red here rather than excused: on this machine, the tree under test was not the
+thing the test describes.
+
+Not attempted: 350 of the 510 modules in `tests/test_*.py` (the runner counts files, not cases).

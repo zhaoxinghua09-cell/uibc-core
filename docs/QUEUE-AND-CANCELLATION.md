@@ -101,6 +101,14 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 **那条超时的模块，定性了。** `test_absence_orphans_table_is_true.py` 在这台 VM 上单独跑：**12 passed / 62.4 秒**。同一条在 Windows 上跑满 240 秒不给结论。所以它不是「不收敛」，是**这台机器的文件系统比那台慢四倍以上**；把它记成红色就是把机器的速度算成仓库的缺陷。这条判据可以再用一次：任何 `timed_out` 先在大预算下单独跑一段，跑完就改判，跑不完才谈「不收敛」。
 
+**修正之后读到了第 160 个模块。** `docs/SECOND-MACHINE-SUITE.md` 现在是 160 个模块的读数：`1476 passed / 3 failed / 33 skipped / 0 errors`，分桶 `159 green / 1 red / 0 timed_out / 0 env_gap`，墙钟 2200 秒；没读的还有 350 个（`tests/test_*.py` 一共 510 个文件）。
+
+两枚红都靠按桶重跑定性，两次都改了结论：
+
+- `test_build_from_commit.py`：在旧 tip 上红、在新 tip 上 25 秒 6 passed——那是第 95 轮修的 `tar -f -`。
+- `test_absence_orphans_table_is_true.py`：240 秒超时，给足预算后 284 秒 12 passed；同一模块在 Linux 上是 62.4 秒。**这不是「不收敛」，是这台机器慢四倍。**
+- `test_ci_gate_commands.py`：240 秒超时，给到 900 秒跑完，18 passed / 1 failed。失败的那条是 `[python tools/rebuild.py --stable]`，它要求在被测的树里连跑两次 `rebuild.py --stable` 都是绿的——这只有在「干净签出、`.git` 是真目录」时才成立。在 git worktree（`.git` 是文件）里不行，在带未提交改动的树上也不行；推上去的 commit 在 CI 里是全新 clone，所以 CI 上它是绿的。**它被记成红，不是被开脱**：在这台机器上，被测的树不是这条测试描述的东西。
+
 **第 96 轮竞品轴问的是「谁把测试耗时写成一个陌生人能读的文件」。** 五仓（cosign、rekor、trivy、in-toto、slsa-verifier）的 workflows 里，`--durations`／`--timing`／`-jsonfile`／`gotestsum`／`junit`／`--profile`／`slowest` 全 0；Makefile 的 test 目标就是一句 `go test ./...`（cosign 加了一句 `grep -v third_party`）。所以 0/5 有落盘的按模块计时表。但这不等于他们的测试快：`go test -v` 会把每个用例的耗时打进 CI 日志（`--- PASS: TestX (0.05s)`），耗时存在，只是活在日志里、不在交付物里；而 `go test` 按包并行，一个包跑多久本来就不是他们的决策单位。**这一格比的是「陌生人离线能不能读到分布」，不是「谁跑得快」，而我们的样本只有 80 个模块——写进文档也不许说成整仓分布。**
 
 ## 取那份载荷现在是个命令

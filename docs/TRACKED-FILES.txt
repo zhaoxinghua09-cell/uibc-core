@@ -76,6 +76,7 @@ STRUCTURE.md
 SUCCESSION.md
 TRADEMARK.md
 VERSIONING.md
+_paperfix.py
 action.yml
 adapters/a2a/MAPPING.md
 adapters/a2a/README.md

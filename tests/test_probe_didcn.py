@@ -66,3 +66,40 @@ def test_one_code_one_agent_is_actually_pressed():
     rec["duplicates"] = ["did:cn:dupe:x"]
     problems, _ = probe.check_uniqueness(rec)
     assert any("appear twice" in p for p in problems), problems
+
+
+def test_an_offline_verdict_names_the_record_it_read(capsys):
+    """An `OK` from an offline check must carry the record's date.
+
+    On 2026-12-12 the live endpoint answered 503 to every call while this check
+    still printed a bare OK: the stored record was self-consistent, the platform
+    was not reachable. The date in the verdict is what stops the first reading
+    from being taken as the second.
+    """
+    code = probe.main(["--check-uniqueness", "--uniq-json",
+                       os.path.join(REPO, "docs", "didcn-uniqueness.json")])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "UNIQUENESS CHECK OK" in out
+    assert "2026-11-26T10:49:30Z" in out
+    assert "not a live check" in out
+
+
+def test_a_record_without_a_date_says_so_instead_of_dating_itself(tmp_path, capsys):
+    rec = json.load(open(os.path.join(REPO, "docs", "didcn-uniqueness.json"), encoding="utf-8"))
+    rec.pop("probed_at")
+    path = tmp_path / "u.json"
+    path.write_text(json.dumps(rec), encoding="utf-8")
+    code = probe.main(["--check-uniqueness", "--uniq-json", str(path)])
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "unknown time" in out, out
+
+
+def test_the_probe_verdict_also_names_its_record(capsys):
+    code = probe.main(["--check"])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "PROBE CHECK OK" in out
+    assert _rec()["probed_at"] in out
+    assert "not a live check" in out

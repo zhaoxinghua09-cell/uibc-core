@@ -1,6 +1,6 @@
 # 身份适配器：一个接口，两种诚实
 
-2026-11-24。对应战略 P1-1。代码：`uibc_core/identity_adapter.py`；测试：`tests/test_identity_adapter.py`（10 条）。
+2026-11-24。对应战略 P1-1。代码：`uibc_core/identity_adapter.py`；测试：`tests/test_identity_adapter.py`（11 条）。
 
 “身份无关”这句话，没有接口就只是一句口号。这一层给的是接口，以及两家实现——**每家只说自己有资格说的那句话**。
 
@@ -40,7 +40,7 @@ python -c "from uibc_core import identity_adapter as ia; print(ia.check('did:key
 
 ## 边界
 
-- 只做了两种：DID（11 方法，含离线自描述的 `did:jwk`、`did:peer` 与星火 `did:bid`）与 X.509 只读。VC、SD-JWT、DNS、企业目录仍是 0 个适配器（见 `docs/IDENTITY-MAPPING.md` 的六个数字）。
+- 只做了两种：DID（11 方法，含离线自描述的 `did:jwk`、`did:peer` 与星火 `did:bid`）与 X.509 只读。VC、SD-JWT、DNS、企业目录仍是 0 个适配器（见 `docs/IDENTITY-MAPPING.md` 的四个未实现）。
 - 没有建链、没有撤销获取、没有新鲜度——这三件在验证路径里，不在这一层。
 - 适配器的 `VERIFIED` 只是“身份绑定”层面的，不构成对该主体行为可信的判断。混用会被 `claims-register` 的规矩挡住。
 

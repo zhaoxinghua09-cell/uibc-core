@@ -1,7 +1,7 @@
 {
   "schema": "uibc-bundle-tamper/1",
   "as_of": "2026-12-09",
-  "bundle_digest": "5c23f9a7ae814892368b94a956177f5ac9cdd4e0408872b26808e1037f3c80e2",
+  "bundle_digest": "2f7e9f8191a284c23b1f8bffb948b5827606473c8f32f1e57715bce0f3ab2fda",
   "readers": [
     "verify_bundle (python package)",
     "read_bundle.py (python stdlib)",

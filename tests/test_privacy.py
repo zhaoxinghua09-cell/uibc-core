@@ -67,6 +67,22 @@ def test_identity_number_needs_a_valid_checksum():
     assert personal_data_hits("id " + ID_NUMBER)[0][2] == "unresolved"
 
 
+def test_the_scanner_and_the_reader_agree_about_checksums():
+    """The arithmetic has one home.
+
+    `privacy.py` used to carry its own copy of the MOD 11-2 table. Two copies
+    that agree today are two copies that can disagree after one edit, and the
+    disagreement would be silent: the scanner would call a number invalid while
+    the reader called it consistent.
+    """
+    from uibc_core.id_code_cn import check_char
+    from uibc_core.privacy import _id_checksum_ok
+    assert _id_checksum_ok(ID_NUMBER) is True
+    assert _id_checksum_ok("110105194912310021") is False
+    assert _id_checksum_ok("1101051949123100") is False
+    assert check_char("11010519491231002") == "X"
+
+
 def test_object_identifier_is_not_an_ipv4_finding():
     # 4.1.1.1 is a BID arc, and an IPv4 address is not personal data on its own
     assert personal_data_hits("arc 4.1.1.1") == []

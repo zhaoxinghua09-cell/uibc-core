@@ -1354,6 +1354,7 @@ docs/RELEASE-PINS.md
 docs/REPORTED-RECONCILE.md
 docs/REPRODUCE.md
 docs/REPRODUCTION.md
+docs/RESIDENT-ID-NUMBER.md
 docs/RESILIENCE-COMPARISON.md
 docs/RESILIENCE.md
 docs/REVERIFY.md
@@ -2429,6 +2430,7 @@ tests/test_grounds.py
 tests/test_grounds_page.py
 tests/test_group_semantics_reconcile.py
 tests/test_i18n_drift.py
+tests/test_id_code_cn.py
 tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
@@ -3184,6 +3186,7 @@ uibc_core/freshness.py
 uibc_core/gate.py
 uibc_core/group_semantics_reconcile.py
 uibc_core/i18n_drift.py
+uibc_core/id_code_cn.py
 uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py

@@ -57,7 +57,7 @@ Named here so that its absence is visible: none of these is sold by this project
 |---|---|---|
 | `same-standard-regardless-of-relationship` | MET | no verdict module reads an author, affiliation or sponsor field — the verdict path reads the artifact, not the sender |
 | `no-purchase-of-a-pass` | MET | static scan of the verdict modules for payment vocabulary — 4 module(s) scanned, 0 hit(s) |
-| `certification-not-for-sale` | MET | no certificate is issued by a code path reachable from payment terms — 734 document(s) scanned, 89 mention certificates, none prices one; verdict modules import no payment or network path |
+| `certification-not-for-sale` | MET | no certificate is issued by a code path reachable from payment terms — 735 document(s) scanned, 89 mention certificates, none prices one; verdict modules import no payment or network path |
 | `unfavourable-results-not-hidden` | MET | failures are recorded in the tree, not only in release notes — 21 workflow file(s) carry no continue-on-error; 5 committed row(s) record a shortfall |
 | `ranking-is-not-verification` | MET | the parity board scores this repository and 41 others by the same rule set — the parity board is public and scores us by the same rules |
 | `conflicts-declared` | MET | governance/conflicts.json names who grades what — governance/conflicts.json names 1 maintainer(s) |

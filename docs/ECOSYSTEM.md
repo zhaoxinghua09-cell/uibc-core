@@ -4,9 +4,9 @@
 
 The subject of this page is money, incentives and fairness, which is the least machine-checkable thing this project has attempted. So the page is built the only way that keeps it honest: every line below is anchored to a file that exists, a hash that matches, a count that can be recomputed, or a static scan of the code that decides verdicts. Where there is no data, the page says UNKNOWN or NONE instead of printing a zero that reads like good news.
 
-**Reading: ECON PARTIAL: 6 MET / 3 PARTIAL / 2 NOT_MET, 11 criteria, 8 metric(s)**
+**Reading: ECON PARTIAL: 7 MET / 2 PARTIAL / 2 NOT_MET, 11 criteria, 8 metric(s)**
 
-6 MET, 3 PARTIAL, 2 NOT_MET across 11 criteria. There is no composite score, and the two NOT_MET lines are the two that matter most.
+7 MET, 2 PARTIAL, 2 NOT_MET across 11 criteria. There is no composite score, and the two NOT_MET lines are the two that matter most.
 
 ## Criteria
 
@@ -15,7 +15,7 @@ The subject of this page is money, incentives and fairness, which is the least m
 | `PUBLIC_CORE_OPEN` | MET | 6 of 6 public-core items present, code Apache-2.0, text CC BY 4.0 | — |
 | `NO_PAYWALL_VERIFICATION` | MET | verdict modules scanned for payment vocabulary and network imports; runtime dependencies declared empty | — |
 | `CONTRIBUTION_CHANNELS` | MET | 8 of 8 channels name an entry point that exists | — |
-| `FAIR_COMPETITION` | PARTIAL | 4 of 6 rules answered by a machine check, 2 only by a document | the remaining rules rest on prose about ourselves |
+| `FAIR_COMPETITION` | MET | 6 of 6 rules answered by a machine check, 0 only by a document | — |
 | `LICENSE_LOCKED` | MET | both license files hashed and compared against governance/econ/license-lock.json | — |
 | `ASSET_OWNERSHIP` | MET | 5 of 5 asset classes have an owner in CODEOWNERS | — |
 | `TRADEMARK_BOUNDARY` | MET | TRADEMARK.md states nominative use, withholds the marks from the license, and admits no registration exists | — |
@@ -57,8 +57,8 @@ Named here so that its absence is visible: none of these is sold by this project
 |---|---|---|
 | `same-standard-regardless-of-relationship` | MET | no verdict module reads an author, affiliation or sponsor field — the verdict path reads the artifact, not the sender |
 | `no-purchase-of-a-pass` | MET | static scan of the verdict modules for payment vocabulary — 4 module(s) scanned, 0 hit(s) |
-| `certification-not-for-sale` | PARTIAL | no certificate is issued by a code path reachable from payment terms — certificates are records of a run, not of a payment; that is a property of the code, and the code was scanned rather than read |
-| `unfavourable-results-not-hidden` | PARTIAL | failures are recorded in the tree, not only in release notes — failures ship inside the tree (docs/*REPORT*, governance/*.json); no machine check forces a failing run to be published |
+| `certification-not-for-sale` | MET | no certificate is issued by a code path reachable from payment terms — 734 document(s) scanned, 89 mention certificates, none prices one; verdict modules import no payment or network path |
+| `unfavourable-results-not-hidden` | MET | failures are recorded in the tree, not only in release notes — 21 workflow file(s) carry no continue-on-error; 5 committed row(s) record a shortfall |
 | `ranking-is-not-verification` | MET | the parity board scores this repository and 41 others by the same rule set — the parity board is public and scores us by the same rules |
 | `conflicts-declared` | MET | governance/conflicts.json names who grades what — governance/conflicts.json names 1 maintainer(s) |
 
@@ -95,5 +95,5 @@ Trademark: nominate use stated=True, marks withheld from the license=True, regis
 - **It cannot claim outside participation.** The channels are open and no external person has used them: 0 patches, 0 vectors, 0 reviews.
 - **It cannot claim financial transparency beyond an empty ledger.** There is no money to disclose; an empty file is not a published account.
 - **It cannot claim the conflict-of-interest register is independent.** The person declaring the conflicts is the person the conflicts concern.
-- **It cannot claim fairness is verified.** Four of six rules rest on documents this project writes about itself; two are backed by a scan.
+- **It cannot claim fairness is independently verified.** All six rules are answered by a check that runs here - a scan of the verdict modules, of the documents, and of the workflows - and the person who wrote the checks is the person the rules constrain. A scan proves no offer exists in this tree; it cannot see a price agreed by email.
 - **It cannot claim the metrics are live.** They are a ledger, refreshed by hand, and a shallow CI clone cannot recompute them from history.

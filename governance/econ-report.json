@@ -98,9 +98,9 @@
  "core_problems": [],
  "counts": {
   "criteria": 11,
-  "met": 6,
+  "met": 7,
   "not_met": 2,
-  "partial": 3
+  "partial": 2
  },
  "criteria": [
   {
@@ -122,10 +122,10 @@
    "state": "MET"
   },
   {
-   "detail": "4 of 6 rules answered by a machine check, 2 only by a document",
-   "gap": "the remaining rules rest on prose about ourselves",
+   "detail": "6 of 6 rules answered by a machine check, 0 only by a document",
+   "gap": null,
    "id": "FAIR_COMPETITION",
-   "state": "PARTIAL"
+   "state": "MET"
   },
   {
    "detail": "both license files hashed and compared against governance/econ/license-lock.json",
@@ -190,14 +190,14 @@
   {
    "anchor": "no certificate is issued by a code path reachable from payment terms",
    "id": "certification-not-for-sale",
-   "note": "certificates are records of a run, not of a payment; that is a property of the code, and the code was scanned rather than read",
-   "state": "PARTIAL"
+   "note": "734 document(s) scanned, 89 mention certificates, none prices one; verdict modules import no payment or network path",
+   "state": "MET"
   },
   {
    "anchor": "failures are recorded in the tree, not only in release notes",
    "id": "unfavourable-results-not-hidden",
-   "note": "failures ship inside the tree (docs/*REPORT*, governance/*.json); no machine check forces a failing run to be published",
-   "state": "PARTIAL"
+   "note": "21 workflow file(s) carry no continue-on-error; 5 committed row(s) record a shortfall",
+   "state": "MET"
   },
   {
    "anchor": "the parity board scores this repository and 41 others by the same rule set",

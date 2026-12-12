@@ -40,7 +40,7 @@
   "commit": "668f5972378e66e8b8926640049976415d5dadc5",
   "code_files": 2743,
   "test_files": 465,
-  "test_text_kb": 2005,
+  "test_text_kb": 2008,
   "test_hits": {
    "fuzz": 2,
    "mutation_testing": 10,
@@ -56,10 +56,10 @@
    "mutation_testing": 78,
    "property_based": 7,
    "bit_level": 11,
-   "address_derive": 214,
+   "address_derive": 213,
    "exit_code_gate": 90,
-   "reject_assertion": 3646,
-   "falsification": 211
+   "reject_assertion": 3645,
+   "falsification": 212
   },
   "dims": {
    "D1": 2,

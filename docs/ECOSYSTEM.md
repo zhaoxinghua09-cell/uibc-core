@@ -71,7 +71,7 @@ Named here so that its absence is visible: none of these is sold by this project
 | `third-party-implementations` | 1 | MEASURED | INTEROP-REGISTRY.md rows marked third-party, plus registry/ entries |
 | `public-test-asset-growth` | 5 | MEASURED | vectors/*.json case files, counted from the tree; growth is this count against the value recorded when the page was built |
 | `issue-handling-efficiency` | 0 | MEASURED | 0% of 13 issue(s) ever got a comment from someone other than the author (snapshot as of 2026-12-12, 8 open, oldest 17.4 days); median latency is null because nothing was answered |
-| `funding-transparency` | 0 | DECLARED | governance/econ/funding.json: total 0, declared by maintainer (single, unpaid), audited=False -- a declaration a reader can contradict, not an audit |
+| `funding-transparency` | 0 | DECLARED | governance/econ/funding.json: total 0, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit |
 | `maintenance-concentration` | 99 | MEASURED | share of commits by the busiest ledger author; 99% means one person does that much of the work |
 | `external-participants` | 0 | MEASURED | governance/participation/ledger.json: 0 entr(ies) from 0 person(s), 0 of 8 rung(s) covered; each row's receipt is re-hashed here, so the number cannot be typed in |
 | `commercial-support-of-core` | 0 | DECLARED | governance/econ/commercial.json: no invoice, grant, sponsorship or support contract has been issued or received under this project name as of the date above, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit |

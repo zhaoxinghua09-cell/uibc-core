@@ -643,7 +643,7 @@ def funding_metric(root, funding):
                 "source": "governance/econ/funding.json: total %s, declared by %s, "
                           "audited=%s -- a declaration a reader can contradict, not "
                           "an audit" % (decl.get("total"), decl.get("declared_by"),
-                                         decl.get("audited"))}
+                                         str(bool(decl.get("audited"))).lower())}
     return {"value": 0, "state": "NONE",
             "source": "no funding record exists; an empty ledger is reported as "
                       "NONE, not as 100% transparent"}

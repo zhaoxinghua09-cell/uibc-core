@@ -258,7 +258,7 @@
   },
   {
    "id": "funding-transparency",
-   "source": "governance/econ/funding.json: total 0, declared by maintainer (single, unpaid), audited=False -- a declaration a reader can contradict, not an audit",
+   "source": "governance/econ/funding.json: total 0, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit",
    "state": "DECLARED",
    "value": 0
   },

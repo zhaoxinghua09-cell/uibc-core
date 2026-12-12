@@ -195,7 +195,11 @@ def test_too_many_colon_parts_are_refused():
 
 def test_spec_table_records_what_is_not_checked():
     assert "ERC-1056" in " ".join(ethr.SPEC["not_checked"])
-    assert any("ecrecover" in item for item in ethr.SPEC["not_checked"])
+    # The "no ecrecover" line was true in round 65 and is not any more: recovery
+    # is landed now, and a table that keeps listing it as missing is the same
+    # stale negative the rounds before this one kept finding.
+    assert not any("ecrecover" in item for item in ethr.SPEC["not_checked"])
+    assert any("transaction payload" in item for item in ethr.SPEC["not_checked"])
 
 
 def test_adapter_calls_a_bad_checksum_invalid_not_unsupported():

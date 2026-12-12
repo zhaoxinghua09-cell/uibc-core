@@ -1,0 +1,44 @@
+{
+ "schema": "uibc-push-readiness/2",
+ "branch": "feat/verifiable-by-a-stranger-r2",
+ "verdict": "blocked",
+ "blocked_by": [
+  "no_credential"
+ ],
+ "remote_url": {
+  "state": "present",
+  "url": "https://github.com/UIBC/uibc-core",
+  "why": null
+ },
+ "local_head": {
+  "state": "present",
+  "sha": "5713dda5c8de670f88ca27ff0c7e8a4027ee3979",
+  "why": null
+ },
+ "remote_head": {
+  "state": "present",
+  "sha": "5713dda5c8de670f88ca27ff0c7e8a4027ee3979",
+  "why": null
+ },
+ "ahead": {
+  "state": "present",
+  "commits": 0,
+  "why": null
+ },
+ "credential": {
+  "env_token": null,
+  "store_file": false,
+  "helper": null,
+  "git_credential_fill": false,
+  "state": "absent"
+ },
+ "account": {
+  "state": "absent",
+  "line": null,
+  "why": "no credential to identify"
+ },
+ "gates": {
+  "gate_tool": "present",
+  "hook": "absent"
+ }
+}

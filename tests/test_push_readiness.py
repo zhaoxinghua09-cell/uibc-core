@@ -325,12 +325,29 @@ def test_a_file_that_is_not_json_is_refused_with_the_reason(tmp_path):
 
 
 def test_the_reading_this_repository_carries_still_holds_against_this_tree():
-    path = os.path.join(ROOT, "docs", "push-readiness-20261211.json")
+    """The branch was pushed on 2026-12-12: `127433cf..5713dda5`, 52 commits. A reading taken
+    after that push has to agree with the tree in all eleven fields, or the file is a claim
+    nothing checks."""
+    path = os.path.join(ROOT, "docs", "push-readiness-20261212.json")
     result = pr.check(path)
     assert result["result"] == "HOLDS", result["problems"]
     moved = [r for r in result["rows"] if r["class"] != "same"]
-    assert all(r["class"] == "drift_by_design" for r in moved), (
-        "if anything other than the two counters moved, the round has to say why: %r" % moved)
+    assert moved == [], "the post-push reading must not move at all: %r" % moved
+
+
+def test_a_reading_taken_before_a_push_does_not_pretend_it_was_the_last_word():
+    """`push-readiness-20261211.json` says `remote_head=127433cf`, `ahead=32`, and was true when
+    it was written. After the push it is stale in exactly three fields, and one of them is not
+    drift-by-design: `remote_head` moved because the branch moved. The honest rule is that this
+    is allowed only when the remote head now equals the local head - i.e. when a push is what
+    happened - and refused otherwise."""
+    old = pr.check(os.path.join(ROOT, "docs", "push-readiness-20261211.json"))
+    moved = {r["field"]: r for r in old["rows"] if r["class"] != "same"}
+    assert set(moved) == {"local_head", "remote_head", "ahead"}, moved.keys()
+    assert moved["remote_head"]["class"] == "liable_to_change"
+    now = {r["field"]: r["now"] for r in old["rows"]}
+    assert now["remote_head"] == now["local_head"], (
+        "a moved remote head is only explained by a push that landed it on our own head")
 
 
 def test_check_exits_zero_when_it_holds_three_when_it_refuses(tmp_path):
@@ -499,13 +516,55 @@ def test_the_step_summary_says_that_blocked_is_not_a_failure():
     assert "does not push" in ready, "ready must not read as 'it pushed'"
 
 
+def _ci_steps():
+    """Every step in ci.yml as `{run, env, with}`, read without PyYAML.
+
+    Round 90, found only by the first real push in twelve rounds: two tests in this file
+    imported `yaml`, the runner does not install PyYAML, and the suite failed there with
+    `ModuleNotFoundError: No module named 'yaml'` while passing on a laptop that happened to
+    have it. A test that passes only where an undocumented library is installed is measuring
+    the laptop, not the workflow. The file is small and machine-written, so a line reader is
+    enough - and the test right below pins that it still finds the steps the workflow really
+    has, so this cannot silently read an empty list and call that agreement.
+    """
+    path = os.path.join(ROOT, ".github", "workflows", "ci.yml")
+    steps, cur, key_indent, block = [], None, None, None
+    for raw in open(path, encoding="utf-8").read().replace("\r\n", "\n").split("\n"):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        marker = raw.lstrip()
+        if marker.startswith("- ") and indent <= 8:
+            cur = {"run": "", "env": {}, "with": {}}
+            steps.append(cur)
+            key_indent, block = None, None
+            continue
+        if cur is None:
+            continue
+        if block == "run" and indent > key_indent:
+            cur["run"] += raw.strip() + "\n"
+            continue
+        if block in ("env", "with") and indent > key_indent:
+            name, _, value = marker.partition(":")
+            if not name.startswith("-"):
+                cur[block][name.strip()] = value.strip().strip('"')
+            continue
+        block, key_indent = None, None
+        head = marker.split(":")[0]
+        if head == "run":
+            rest = marker.partition(":")[2].strip()
+            if rest and rest not in ("|", ">", "|-", ">-"):
+                cur["run"] += rest + "\n"
+            block, key_indent = "run", indent
+        elif head in ("env", "with"):
+            block, key_indent = head, indent
+    return steps
+
+
 @pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
                     reason="sdist does not ship .github/workflows")
 def test_ci_runs_the_same_command_and_writes_the_reading_where_a_stranger_can_get_it():
-    import yaml
-    doc = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "ci.yml"),
-                              encoding="utf-8"))
-    steps = [s for job in doc["jobs"].values() for s in (job.get("steps") or [])]
+    steps = _ci_steps()
 
     ask = [s for s in steps if "push_readiness.py --step-summary" in (s.get("run") or "")]
     assert len(ask) == 1, "exactly one step asks the question"
@@ -527,17 +586,23 @@ def test_ci_runs_the_same_command_and_writes_the_reading_where_a_stranger_can_ge
                     reason="sdist does not ship .github/workflows")
 def test_every_flag_the_workflow_uses_is_a_flag_the_tool_accepts():
     """Round 63's defect was a command in CI that the tool did not accept."""
-    import yaml
-    doc = yaml.safe_load(open(os.path.join(ROOT, ".github", "workflows", "ci.yml"),
-                              encoding="utf-8"))
     flags = set()
-    for job in doc["jobs"].values():
-        for s in (job.get("steps") or []):
-            for line in (s.get("run") or "").splitlines():
-                if "tools/push_readiness.py" in line:
-                    for word in line.split():
-                        if word.startswith("--"):
-                            flags.add(word.split("=")[0])
+    for s in _ci_steps():
+        for line in (s.get("run") or "").splitlines():
+            if "tools/push_readiness.py" in line:
+                for word in line.split():
+                    if word.startswith("--"):
+                        flags.add(word.split("=")[0])
     assert flags, "the workflow no longer calls this tool"
     for flag in flags:
         assert flag in pr.USAGE, "%s is not in %r" % (flag, pr.USAGE)
+
+
+def test_the_reader_that_replaced_yaml_still_sees_the_workflow():
+    """The helper above is only worth having if it finds what is really there. A line reader
+    that quietly returns four steps would make the two tests it serves agree with almost
+    nothing."""
+    steps = _ci_steps()
+    assert len(steps) >= 60, len(steps)
+    assert any("push_readiness.py --step-summary" in s["run"] for s in steps)
+    assert any(s["with"].get("name") == "push-readiness" for s in steps)

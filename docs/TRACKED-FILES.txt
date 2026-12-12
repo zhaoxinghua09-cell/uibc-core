@@ -1271,6 +1271,7 @@ docs/INVITE-ONE-PAGE.md
 docs/KNOWN-LIMITS.md
 docs/LAB-PROTOCOL.md
 docs/LANDSCAPE-2026-11.md
+docs/LEI.md
 docs/LGD-MedAI_问题应对手册.md
 docs/LICENSE-DECISION.md
 docs/LIVE-INTEGRATION.md
@@ -2453,6 +2454,7 @@ tests/test_landscape_corrections.py
 tests/test_landscape_recheck.py
 tests/test_langchain_live.py
 tests/test_ledger_check.py
+tests/test_lei.py
 tests/test_lgd_eval_provenance.py
 tests/test_live_pointer_audit.py
 tests/test_live_repository_identity.py
@@ -3194,6 +3196,7 @@ uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py
 uibc_core/key_revocation_list.py
+uibc_core/lei.py
 uibc_core/lifecycle.py
 uibc_core/locking.py
 uibc_core/manifest_expect_reconcile.py

@@ -4,7 +4,8 @@ The README of this repository said "only ed25519-pub" for two rounds after
 did:plc rotation keys (secp256k1) and atproto signing keys made that sentence
 false in the wild. This module's table now carries the four prefixes the method
 specification lists, with the byte length each one fixes, and refuses p384-pub by
-name instead of by accident.
+name instead of by accident. Since round 67 p384 is handled too, and the refusal
+that remains is a different one: 49 bytes that are not a point on secp384r1.
 
 The strings used here as vectors are published ones: `zQ3shpKnbd…` is a rotation
 key of the public atproto log in `tests/fixtures/plc_log.json`, `zDnaej28…` is the
@@ -81,13 +82,13 @@ class TestTheDocuments(unittest.TestCase):
 
 
 class TestTheRefusals(unittest.TestCase):
-    def test_p384_is_refused_by_name(self):
-        raw = bytes(49)
-        string = "did:key:z" + did._b58encode(did._P384_MULTICODEC + raw)
+    def test_p384_bytes_that_are_not_a_point_are_refused(self):
+        # 49 raw zeros are the right length and carry the right multicodec prefix.
+        # The old refusal here was by name; the one that matters is this one.
+        string = "did:key:z" + did._b58encode(did._P384_MULTICODEC + bytes(49))
         with self.assertRaises(did.DIDError) as caught:
             did.resolve(string)
-        self.assertIn("p384", str(caught.exception))
-        self.assertIn("recognised", str(caught.exception))
+        self.assertIn("prefix", str(caught.exception))
 
     def test_an_unknown_prefix_is_refused_with_its_bytes(self):
         string = "did:key:z" + did._b58encode(b"\x99\x01" + bytes(32))

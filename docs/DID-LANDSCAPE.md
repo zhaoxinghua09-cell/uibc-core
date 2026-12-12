@@ -10,7 +10,7 @@
 
 | 方法 | 解析通道 | 现在能给出的最强判定 | 依据 |
 |---|---|---|---|
-| `did:key` | 离线，标识即公钥（`ed25519` / `secp256k1` / `P-256` / `x25519` 四类前缀；p384 点名拒） | `VERIFIED`（公钥字节可复算）；`secp256k1`/`P-256` 另可验 ECDSA；`x25519` 只给 `keyAgreement` | `did.py::did_key_document_for`、`ecdsa_public_key`；`tests/test_did_key_types.py`（15 条）；`docs/DID-KEY-TYPES.md` |
+| `did:key` | 离线，标识即公钥（`ed25519` / `secp256k1` / `P-256` / `p384` / `x25519` 五类前缀；p384 的点要落在曲线上才出文档） | `VERIFIED`（公钥字节可复算）；`secp256k1`/`P-256` 另可验 ECDSA；`x25519` 只给 `keyAgreement` | `did.py::did_key_document_for`、`ecdsa_public_key`；`tests/test_did_key_types.py`（15 条）、`tests/test_p384.py`（24 条）；`docs/DID-KEY-TYPES.md` |
 | `did:jwk` | 离线，`base64url(JWK)` 解码即文档 | `VERIFIED`（JWK `OKP/Ed25519`）；其它键型 `INCONCLUSIVE`（文档解得开、键取不出） | `did.py::did_jwk_document`；`tests/test_did_jwk.py`（15 条） |
 | `did:webvh` | HTTPS + `did.jsonl` 微账本（DIF v1.0）：每版一条、`versionId=N-<multihash>` 链式、`versionTime` 严格递增、SCID 由首版重算、预轮换承诺不可继承绕过 | `VERIFIED`：entryHash/编号/时间/SCID/预轮换逐条校验，且每条的 `DataIntegrityProof` 用当时被授权的 updateKey 真验签；声明了见证人阈值的日志，另按 `did-witness.json` 逐版数权重（2026-12-13 起） | `did_webvh.py`（JCS + multihash + base58btc）；`tests/test_did_webvh.py`（15 条，含规范原文 entryHash 向量 `QmQ6FJ4f…`） |
 | `did:wba` | HTTPS，ANP 规范 2.5.2：`:`→`/`、无路径补 `/.well-known`、末段 `did.json`，端口 `%3A` 解码 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级、限体积）；`e1_` 路径型**必须**有顶层 `proof`，缺则拒；有 `proof` 也只到 `INCONCLUSIVE`（本构建无 JCS 规范化，`DataIntegrityProof`/`eddsa-jcs-2022` 未实现） | `did.py::resolve`（`did_wba_url`）；`tests/test_did_wba.py`（10 条） |

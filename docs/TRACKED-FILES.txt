@@ -2515,6 +2515,7 @@ tests/test_outsider_seal_preflight.py
 tests/test_outsider_stamp_guard.py
 tests/test_outward_receipt.py
 tests/test_own_corpus_measure.py
+tests/test_p384.py
 tests/test_packet_chain.py
 tests/test_parity_audit.py
 tests/test_parity_board.py
@@ -3236,6 +3237,7 @@ uibc_core/oracle_input_reconcile.py
 uibc_core/oracle_key_derivation_reconcile.py
 uibc_core/oracle_keys_reconcile.py
 uibc_core/oracle_vocab_reconcile.py
+uibc_core/p384.py
 uibc_core/packet_chain.py
 uibc_core/parity_recompute.py
 uibc_core/parity_table.py

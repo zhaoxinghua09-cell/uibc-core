@@ -2208,6 +2208,7 @@ tests/fixtures/did-pkh/did_pkh_solana_4sGjMW1sUnHzSxGspuhpqLDx6wiyjNtZ_CKg5d12Jh
 tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz1TzrmTBSuiVHV2VfMnGRMYvTEPCP42oSM8.jsonld
 tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz2BFTyPeYRzxd5aiBchbXN3WCZhx7BqbMBq.jsonld
 tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz3agP9LGe2cXmKQyYn6T68BHKjjktDbbSWX.jsonld
+tests/fixtures/ethr-signatures.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
@@ -2404,6 +2405,7 @@ tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
 tests/test_endpoint_census.py
 tests/test_errata.py
+tests/test_eth_sig.py
 tests/test_evidence_index.py
 tests/test_evidence_type_vocabulary.py
 tests/test_evolution.py
@@ -3193,6 +3195,7 @@ uibc_core/did_webvh.py
 uibc_core/econ.py
 uibc_core/ed25519.py
 uibc_core/encoding.py
+uibc_core/eth_sig.py
 uibc_core/evolution.py
 uibc_core/expected_reconcile.py
 uibc_core/explain.py

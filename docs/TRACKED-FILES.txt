@@ -1255,6 +1255,7 @@ docs/GLOSSARY.md
 docs/GLOSSARY.zh-CN.md
 docs/GROUNDS.md
 docs/GROUP-SEMANTICS-RECONCILE.md
+docs/I18N-DRIFT.md
 docs/ID-SPACES.md
 docs/IDENTITY-ADAPTER.md
 docs/IDENTITY-MAPPING.md
@@ -2413,6 +2414,7 @@ tests/test_gh_api_redirect.py
 tests/test_grounds.py
 tests/test_grounds_page.py
 tests/test_group_semantics_reconcile.py
+tests/test_i18n_drift.py
 tests/test_id_space.py
 tests/test_identifier_whitespace.py
 tests/test_identity_adapter.py
@@ -3163,6 +3165,7 @@ uibc_core/foreign_runner.py
 uibc_core/freshness.py
 uibc_core/gate.py
 uibc_core/group_semantics_reconcile.py
+uibc_core/i18n_drift.py
 uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py

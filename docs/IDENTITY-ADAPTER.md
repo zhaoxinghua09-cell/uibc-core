@@ -11,7 +11,7 @@
 | `VERIFIED` | 这个标识控制这把钥匙，按这份文档；文档摘要已钉进 evidence | `did:key`（离线自描述） |
 | `INCONCLUSIVE` | 绑定的形状读得出来，但周边信任没评估（没建链、没验锚） | `pkix` 证书解析——**止步于此** |
 | `INVALID` | 标识不符合它自己那套语法的文法 | 两种都会 |
-| `UNSUPPORTED` | 这套方案我不做，或依赖不在 | `did:pkh` 等未接方法；缺 `cryptography` |
+| `UNSUPPORTED` | 这套方案我不做，或依赖不在 | `did:ion` 等未接方法；缺 `cryptography` |
 | `UNRESOLVED` | 方案支持、标识合法，但拿不到文档（无端点、网络断） | `did:cn` 没给端点 |
 
 **没有任何适配器可以返回 `REVOKED` 或 `EXPIRED`。** 解析一个标识不是对主体“随时间变化的处境”的陈述——那属于验证路径，不属于身份路径。这条由测试钉住（`test_no_adapter_may_speak_about_standing_over_time`）。
@@ -40,7 +40,7 @@ python -c "from uibc_core import identity_adapter as ia; print(ia.check('did:key
 
 ## 边界
 
-- 只做了两种：DID（13 方法，含离线自描述的 `did:jwk`、`did:peer`、星火 `did:bid`，以及 2026-12-12 接入的 `did:wba`、2026-12-13 接入的 `did:webvh`）与 X.509 只读。VC、SD-JWT、DNS、企业目录仍是 0 个适配器（见 `docs/IDENTITY-MAPPING.md` 的四个未实现）。
+- 只做了两种：DID（16 个方法分流：7 个解析（`did:key`/`web`/`jwk`/`peer`/`wba`/`webvh`/`pkh`）+ 7 个中国注册体系（含星火 `did:bid`）+ `did:plc` 与 `did:ethr` 只给标识层判定；此前 `did:pkh` 被写成"未接"、`did:plc` 在本文件里被答成 `UNSUPPORTED`，都是陈旧否定）与 X.509 只读。VC、SD-JWT、DNS、企业目录仍是 0 个适配器（见 `docs/IDENTITY-MAPPING.md` 的四个未实现）。
 - 没有建链、没有撤销获取、没有新鲜度——这三件在验证路径里，不在这一层。
 - 适配器的 `VERIFIED` 只是“身份绑定”层面的，不构成对该主体行为可信的判断。混用会被 `claims-register` 的规矩挡住。
 

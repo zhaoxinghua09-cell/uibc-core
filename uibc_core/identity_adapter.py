@@ -25,7 +25,7 @@ import hashlib
 import json
 
 from . import did
-from . import did_cn, did_pkh
+from . import did_cn, did_ethr, did_plc, did_pkh
 from . import did_webvh
 from . import interop_result as ir
 
@@ -85,6 +85,35 @@ class DIDAdapter(IdentityAdapter):
     schemes = ("did:",)
 
     def check(self, identifier, timeout=5, fetcher=None, endpoint=None, **kwargs):
+        if str(identifier).startswith(did_ethr.NAMESPACE):
+            # did:ethr is not resolvable here at all: its document comes from
+            # ERC-1056 events and this build makes no chain calls. Left to
+            # resolve() it would raise UnsupportedMethod and be reported
+            # UNSUPPORTED -- but the identifier *is* checkable offline, and
+            # UNSUPPORTED would hide that the checksum was refused or accepted.
+            try:
+                _, reason = did_ethr.verdict(identifier)
+            except did_ethr.EthrError as exc:
+                return IdentityRecord(identifier, self.name, "INVALID", notes=str(exc))
+            return IdentityRecord(identifier, self.name, "INCONCLUSIVE",
+                                  notes="did:ethr identifier: " + reason)
+        if str(identifier).startswith(did_plc.PREFIX):
+            # did:plc joined the repository in round 63 as an offline recompute,
+            # but the adapter never learned about it: resolve() has no branch, so
+            # it fell through to UnsupportedMethod and the adapter answered
+            # UNSUPPORTED -- "this build does not do did:plc" -- which stopped
+            # being true the moment the module landed. The identifier shape is
+            # checkable here; the digest is only recomputable from the log, and
+            # the log is not fetched, so the honest answer is INCONCLUSIVE.
+            try:
+                did_plc._split(str(identifier))
+            except did_plc.PlcError as exc:
+                return IdentityRecord(identifier, self.name, "INVALID", notes=str(exc))
+            return IdentityRecord(
+                identifier, self.name, "INCONCLUSIVE",
+                notes=("did:plc identifier: 24-character base32 segment verified; the "
+                       "operation log was not fetched, so the digest behind the "
+                       "identifier was not recomputed and no rotation key was read"))
         try:
             document = did.resolve(identifier, timeout=timeout, fetcher=fetcher,
                                    endpoint=endpoint)

@@ -1,6 +1,6 @@
 # DID 对接全景（2026-11）
 
-这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 13 种（`did:wba` 于 2026-12-12 接入读取侧；`did:plc` 于 2026-12-12 接入**离线复算**，不解析），剩下的是分层排期而不是"接不上"。**
+这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 15 种（`did:wba` 于 2026-12-12 接入读取侧；`did:plc` 于 2026-12-12 接入**离线复算**，不解析；`did:ethr` 于 2026-12-12 接入**标识侧**，注册表不读），剩下的是分层排期而不是"接不上"。**
 
 本页只写能核对的东西：每一条"已接"对应代码与测试；每一条"未接"写清理由与补法。数字与外部事实均标注出处，不靠记忆。
 
@@ -39,7 +39,8 @@ did:webvh:Qm…:example.com      VERIFIED      （链、参数、逐条签名、
   （同一条日志若声明了阈值却拿不到 `did-witness.json`，是 UNRESOLVED，不是 VALID）
 did:pkh:…                     VERIFIED      （文档由 CAIP-10 账户推导；链上归属未查）
   （Solana 的账户 id 就是 Ed25519 公钥，可验签；eip155/bip122/tezos/arweave 只公布键哈希，验签止步 INCONCLUSIVE）
-did:ethr:…
+did:ethr:0xb9c5714089478a327f09197987f16f9e5d936e8a   INCONCLUSIVE  （标识与校验和已过；ERC-1056 注册表未读）
+did:ethr:0x5Aeb6053f3e94c9b9a09f33669435e7ef1beaed     INVALID       （混合大小写但校验和不对，报出正确拼写）
 ```
 
 **顺带修掉一个真缺陷（本次调研最有价值的产出）**：信通院线上平台发的是
@@ -78,9 +79,9 @@ did:ethr:…
 | `did:peer` | **已接（本次）** | 离线推导文档：numalgo 0（与 `did:key` 同键）与 numalgo 2（按 A/E/V/I/D 建关系）；numalgo 1/3/4 为 `UNRESOLVED`（文档不在标识里，需对方给长形态）。"不可解析"是设计而非缺陷，已写明 | 已完成（1 天） | — |
 | `did:wba` | **已接（2026-12-12）** | 读取侧与 `did:web` 同族（`:`→`/`、`/.well-known`、`did.json`、端口 `%3A` 解码），复用 https 强制/禁降级/2 MiB 上限/私有地址拒绝；`e1_` 路径型要求顶层 `proof`，本构建无 JCS 规范化，故只到 `INCONCLUSIVE` 并写明理由 | 已落地 | P1 → 已清（写入侧仍为 0，与全仓口径一致） |
 | `did:ion` | 未接 | 可接：Sidetree，需 IPFS + Bitcoin 锚定；只读解析可以走公开节点，但"跑得起来"依赖外部服务 | 中–高 | P2（北美企业侧） |
-| `did:ethr` | 未接 | 可接：ERC-1056 注册表读调用；需 RPC | 中 | P2 |
+| `did:ethr` | **已接（2026-12-12，标识侧）** | 纯离线：地址/压缩公钥两形态、网络段（`mainnet`/`goerli`/`0x<chain-id>`、缺省 mainnet）、EIP-55 校验（混合大小写错则不接受并报正确拼写）、公钥→地址（`keccak256(x‖y)[-20:]`，Keccak-256 本仓自实现）、最小文档（`#controller`，公钥型加 `#controllerKey`）。**注册表（ERC-1056 owner/delegate/attribute/service）不读**，`verdict()` 返回 `INCONCLUSIVE` 并写理由；`ecrecover` 未实现，故验签仍止步 | 已落地（0.5 天）；解析需 RPC、另算 | P2 → 标识侧已清 |
 | `did:indy` / `did:cheqd` | 未接 | 可接：账本读 + 各自 ledger 依赖 | 中 | P2 |
-| `did:plc` | 未接 | 可接：`plc.directory` 纯 HTTP，代价极低 | 低（0.5 天） | P2（但生态与我们业务不重叠） |
+| `did:plc` | **已接（2026-12-12）** | 离线复算：标识符 = `base32(SHA-256(DAG-CBOR(创世操作)))[:24]`，操作日志逐条 CID/`prev`/签名可复算；不解析（目录服务器、授权历史、handle 绑定未查） | 已落地（见 `docs/PLC.md`） | — |
 | `did:ccp` / `did:tdid` / `did:ldid` / `did:kdid` / `did:iid` / `did:vtid` | 未接 | 部分是国内联盟链（Baidu Quorum / 腾讯 FISCO / 长安链 / 微众 FISCO / 浪潮 / 见康）；多数**无公开解析端点**，只可校验语法 | 低（每法 0.5 天，且大概率停在 identifier_only） | P3（按客户点名再接） |
 | 其余 ~250 种 | 不接 | 大量为单项目/单链，缺参考实现 | — | 不做，走 §5 的 driver 规范 |
 
@@ -138,6 +139,7 @@ did:ethr:…
 1. `did:webvh` 的第三方见证人：验签与阈值已在 2026-12-13 落地，但 `did-witness.json` 的样本全部由本仓自造，缺一条「与本事无关的见证人用他自己的键签的日志」——这条只能等真见证发生，不能自造。
 3. `did:wba`（P1，1 天）：HTTPS 域名 + 路径结构 → 验收：与 `did:web` 共用取文档通道，超限/降级负例复用。
 4. ~~`did:pkh`~~：已于 2026-12-13 落地离线形状（见 §3），链上成员性仍另算。
-5. 写 `docs/DRIVER-CONTRACT.md`：外部 driver 注册契约 + 负例清单（把"广度"变成接口，而不是承诺）。
+5. `did:ethr` 的注册表解析（P2）：ERC-1056 `changed`/三类事件的读调用，验收口径是给定端点后 owner/delegate/service 逐条对上；`ecrecover` 与 `EcdsaSecp256k1RecoveryMethod2020` 验签是它的前置。
+6. 写 `docs/DRIVER-CONTRACT.md`：外部 driver 注册契约 + 负例清单（把"广度"变成接口，而不是承诺）。
 
 > 本页任何一行都不主张"已兼容某家"。已接 = 有代码有测试；未接 = 写明补法。

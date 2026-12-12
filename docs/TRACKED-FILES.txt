@@ -1213,6 +1213,7 @@ docs/DELEGATION.md
 docs/DEPLOY.md
 docs/DEPRECATION.md
 docs/DIAGNOSTICS.md
+docs/DID-ETHR.md
 docs/DID-KEY-TYPES.md
 docs/DID-LANDSCAPE.md
 docs/DIDCN-PROBE.md
@@ -2378,6 +2379,7 @@ tests/test_did.py
 tests/test_did_bid.py
 tests/test_did_cn.py
 tests/test_did_cn_live_form.py
+tests/test_did_ethr.py
 tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_key_types.py
@@ -2452,6 +2454,7 @@ tests/test_interop_result.py
 tests/test_iverify_pubkey_pin.py
 tests/test_jcs.py
 tests/test_jcs_number_form.py
+tests/test_keccak.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py
 tests/test_lab_bundle.py
@@ -3182,6 +3185,7 @@ uibc_core/delegator_right.py
 uibc_core/di_eddsa.py
 uibc_core/did.py
 uibc_core/did_cn.py
+uibc_core/did_ethr.py
 uibc_core/did_peer.py
 uibc_core/did_pkh.py
 uibc_core/did_plc.py
@@ -3202,6 +3206,7 @@ uibc_core/id_code_cn.py
 uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py
+uibc_core/keccak.py
 uibc_core/key_revocation_list.py
 uibc_core/lei.py
 uibc_core/lifecycle.py

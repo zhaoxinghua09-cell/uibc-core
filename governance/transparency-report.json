@@ -76,11 +76,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 74,
-  "root": "f3a9baaad9264aa3be97367f43c072f762c5d6768124fb97a23e9e02f3907fd2",
-  "sth": "cbf1d83945046d26bfc76c7c24d8e22f701a44fa6bf73340c22092b00fdf2d55",
+  "resets": 76,
+  "root": "c81d3a4d0e250458cd9b5558161bd333e27490378636929bd31f0357797895c9",
+  "sth": "3fea85a00a9d130b424ceba641c59fd3d8e9708ea5e6a7cdfd5b38b46679095f",
   "witness_established": false,
   "witnesses": 0
 }

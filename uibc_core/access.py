@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 LANGS = ("en", "zh-CN")
 NATURES = ("authoritative", "translation", "summary", "index")
@@ -291,11 +292,27 @@ def _py():
 
 
 def _run(cmd, cwd, env=None, timeout=300):
+    """Run a command, tolerating Windows holding a file it just wrote.
+
+    A launcher written seconds ago is still being scanned by Defender when the
+    first CreateProcess happens, and the error is PermissionError(32): "another
+    program is using this file". It is not a verdict about the installer, so the
+    probe retries instead of reporting a failing install - but only for that one
+    error, three times, and never for a non-zero exit code.
+    """
     e = dict(os.environ)
     e.update(env or {})
-    p = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True,
-                       timeout=timeout)
-    return p.returncode, (p.stdout or "") + (p.stderr or "")
+    last = None
+    for attempt in range(3):
+        try:
+            p = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True,
+                               text=True, timeout=timeout)
+            return p.returncode, (p.stdout or "") + (p.stderr or "")
+        except PermissionError as exc:          # WinError 32 / 5 while scanning
+            last = exc
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    raise last
 
 
 def probe_offline_demo(root):

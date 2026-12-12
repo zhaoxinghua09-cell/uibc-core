@@ -2,6 +2,10 @@
   "append_only": false,
   "entries": 10,
   "gaps": [
+    "DRIFT_CONTENT: governance/event-log.json changed since it was logged",
+    "DRIFT_CONTENT: governance/observability-report.json changed since it was logged",
+    "DRIFT_CONTENT: governance/export-bundle.json changed since it was logged",
+    "DRIFT_CONTENT: governance/portability-report.json changed since it was logged",
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
@@ -51,11 +55,12 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after the observability/portability/tamper rebuild); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (ACCESS 8/2/2: low-resource mode with a streaming leaf hash replaces the prose admission); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after observability/portability/tamper rebuild); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal on main 3811d6e after #892/#893 moved the baseline); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 49,
-  "root": "9abf076886eb41fa43df2270763b8643863bd0d67f82ff4f01cb6c88468612bf",
-  "sth": "5050597018487ef688a97d6fdc56bc0099832a96cba76959b6e25fbecdcb54d8",
+  "resets": 50,
+  "root": "8df304532d7fdfaee8f32234064d79bd47fb421a7fd754ad1c74679193370f9c",
+  "sth": "1c0b6f6333cfd237338587ef460a0deb29f9e4f2ac827263ef355adcf88e7585",
   "witness_established": false,
   "witnesses": 0
 }

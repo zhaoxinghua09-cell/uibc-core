@@ -2079,6 +2079,7 @@ governance/econ/contributors.json
 governance/econ/funding.json
 governance/econ/issues.json
 governance/econ/license-lock.json
+governance/econ/swallow-allowlist.json
 governance/errata.json
 governance/event-log.json
 governance/evolution-declared.json

@@ -81,7 +81,9 @@ _X25519_MULTICODEC = b"\xec\x01"
 # match MUST be refused rather than guessed at.
 _SECP256K1_MULTICODEC = b"\xe7\x01"
 _P256_MULTICODEC = b"\x80\x24"
-# p384-pub (0x1201): recognised so the error can name it, not handled here
+# p384-pub (0x1201): 49 bytes, because a compressed P-384 point is a 1-byte prefix
+# plus 48 bytes of x. Accepted since round 67 -- but only after the point is put
+# back on the curve in uibc_core.p384, which is what a length check alone is not.
 _P384_MULTICODEC = b"\x81\x24"
 
 KEY_TYPES = {
@@ -90,6 +92,7 @@ KEY_TYPES = {
     _SECP256K1_MULTICODEC: ("secp256k1", 33, "Multikey",
                             ("authentication", "assertionMethod")),
     _P256_MULTICODEC: ("p256", 33, "Multikey", ("authentication", "assertionMethod")),
+    _P384_MULTICODEC: ("p384", 49, "Multikey", ("authentication", "assertionMethod")),
     _X25519_MULTICODEC: ("x25519", 32, "Multikey", ("keyAgreement",)),
 }
 """The did:key types this build derives documents for, by multicodec prefix.
@@ -97,7 +100,9 @@ KEY_TYPES = {
 The three with `authentication`/`assertionMethod` are the ones a signature can be
 checked against; `x25519` is a key-agreement key and is given `keyAgreement` only,
 because claiming authentication for a key no signature can be made under would be
-a relationship the document cannot back. p384 is refused by name."""
+a relationship the document cannot back. p384 is accepted, and its compressed
+point is decoded and re-placed on secp384r1 before any document is built: a
+49-byte blob is not a key just because it is 49 bytes long."""
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -283,8 +288,6 @@ def _multibase_decode(value):
 def did_key_from_raw(prefix, raw, did=None):
     """Return the `did:key` string for a multicodec prefix and its public-key bytes."""
     if prefix not in KEY_TYPES:
-        if prefix == _P384_MULTICODEC:
-            raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
         raise DIDError("unknown did:key multicodec prefix %s" % prefix.hex())
     expected = KEY_TYPES[prefix][1]
     if not isinstance(raw, (bytes, bytearray)) or len(raw) != expected:
@@ -320,6 +323,12 @@ def did_key_document_for(prefix, raw, did=None):
             raise DIDError("the bytes give %s, not the supplied %s" % (expected, did))
     did = did_key_from_raw(prefix, raw, did)
     name, _length, method_type, relationships = KEY_TYPES[prefix]
+    if prefix == _P384_MULTICODEC:
+        # Length was checked by did_key_from_raw; this is the part a length check
+        # cannot do. A refused point means no document, not a document with a key
+        # nobody can ever use.
+        from . import p384  # local import: p384 imports this module's DIDError
+        p384.decompress(bytes(raw))
     fingerprint = did.split(":")[-1]
     key_id = did + "#" + fingerprint
     if prefix == _ED25519_MULTICODEC:
@@ -349,8 +358,6 @@ def did_key_curve(did):
     if method != "key":
         raise DIDError("not a did:key: %r" % (did,))
     prefix, raw = _multibase_decode(ident)
-    if prefix == _P384_MULTICODEC:
-        raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
     if prefix not in KEY_TYPES:
         raise DIDError("unknown did:key multicodec prefix %s" % prefix.hex())
     name, expected, _type, _rel = KEY_TYPES[prefix]
@@ -377,6 +384,8 @@ def ecdsa_public_key(key):
         return "p256", ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)
     if prefix == _SECP256K1_MULTICODEC:
         return "secp256k1", ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256K1(), raw)
+    if prefix == _P384_MULTICODEC:
+        return "p384", ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP384R1(), raw)
     raise DIDError("no ECDSA curve for multicodec prefix %s" % prefix.hex())
 
 
@@ -568,8 +577,6 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None, with_result=False):
     method, ident = parse(did)
     if method == "key":
         prefix, raw = _multibase_decode(ident)
-        if prefix == _P384_MULTICODEC:
-            raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
         if prefix not in KEY_TYPES:
             raise DIDError("did:key multicodec prefix %s is not one of %s"
                            % (prefix.hex(), ", ".join(sorted(v[0] for v in KEY_TYPES.values()))))

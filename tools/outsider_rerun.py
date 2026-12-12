@@ -59,6 +59,7 @@ GENERATED = {"docs/outsider-rerun-receipt.json", "docs/OUTSIDER-RERUN.md",
              # The timestamp is taken *of* the receipt, so it cannot be part of it:
              # otherwise every new proof would invalidate the file it proves.
              "docs/outsider-rerun-receipt.json.ots"}
+BOARD_HTML = os.path.join(HERE, "docs", "OUTSIDER-BOARD.html")
 OTS = os.path.join(HERE, "docs", "outsider-rerun-receipt.json.ots")
 
 
@@ -1080,6 +1081,23 @@ def stamp_receipt(restamp=False):
         print("FAIL the proof on disk is not about this receipt; nothing was stamped")
         return 1
     print(f"stamped: {shown(OTS)} ({os.path.getsize(OTS)} bytes)")
+    # The board embeds a snapshot of the receipt, so a restamp that is not
+    # followed by a render leaves the page describing the previous seal - the
+    # page and the receipt then disagree, and the test that compares them fails
+    # on the tree that ships both. Doing it here removes the ordering step a
+    # human had to remember: measured 2026-12-13, two rounds shipped a stale
+    # board because the render ran before the last stamp.
+    if os.path.exists(BOARD_HTML):
+        proc = subprocess.run([sys.executable, os.path.join(HERE, "tools",
+                                                            "render_outsider_board.py"),
+                               "--write"], cwd=HERE, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+        lines = ((proc.stdout or "") + (proc.stderr or "")).strip().splitlines()
+        if lines:
+            print("board: " + lines[-1])
+        if proc.returncode != 0:
+            print("FAIL the board could not be re-rendered from the receipt just stamped")
+            return 1
     return 0
 
 

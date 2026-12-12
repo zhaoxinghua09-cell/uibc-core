@@ -167,15 +167,19 @@ PROMISED_CONTEXTS  四个（2026-12-08 的读数）
 
 落地的东西：ANP 2.5.2 的读法与 `did:web` 同一条规则（`:`→`/`、无路径补 `/.well-known`、末段 `did.json`、端口 `%3A` 解码），所以共用同一个 URL 构造器和同一套护栏：只走 https、禁降级跳转、2 MiB 上限按传输后实测、`document.id` 必须等于 DID、私有主机名即便调用方自带 fetcher 也拒（`tests/test_did_wba.py` 10 条，其中一条专门钉「注入 fetcher 也不能绕过主机策略」）。
 
-不同的一处是 `e1_` 路径型：规范要求顶层 `proof` 是 `DataIntegrityProof` + `eddsa-jcs-2022`。本构建没有 JCS 规范化，**验不了**，所以两条分开写：
+不同的一处是 `e1_` 路径型：规范要求顶层 `proof` 是 `DataIntegrityProof` + `eddsa-jcs-2022`。
+
+> **2026-12-13 更正**：下面这段原本写「本构建没有 JCS 规范化，验不了」。`uibc_core/di_eddsa.py` 落地后这句已经不成立，现按实测重写；原句留在此处以示当时的判据，不复用。
 
 ```
 did:wba:example.com:user:alice            VERIFIED        文档 id 对上
 did:wba:…:e1_abc（无 proof）              INVALID/DIDError 缺 proof 直接拒
-did:wba:…:e1_abc（有 proof）              INCONCLUSIVE    取了文档 ≠ 验了签名
+did:wba:…:e1_abc（文档自带公钥、签名对）    VERIFIED        eddsa-jcs-2022 真验过
+did:wba:…:e1_abc（签名对不上/套件不对）      INVALID         验失败不是「测不了」
+did:wba:…:e1_abc（键不在文档里、只给引用）   INCONCLUSIVE    解引用是另一步，不猜
 ```
 
-第三种状态是这一轮真正要守的线：把「抓到了」写成「验过了」，就是 `docs/IDENTITY-ADAPTER.md` 一直在防的那个塌缩。适配器在这一支上写明「document resolved and id matched, but the required DataIntegrityProof/eddsa-jcs-2022 was not verified」。
+后两种状态是这一节真正要守的线：把「抓到了」写成「验过了」是塌缩，把「验不过」写成「测不了」是另一种塌缩——两种都塌，方向相反。
 
 连带改掉的三处测试：`tests/test_did.py` 两处与 `tests/test_identity_adapter.py` 一处，原本拿 `did:wba` 当「不支持方法」的标准样例。它们现在换成 `did:webvh`——它仍然真的有规范、真的没写分支。**如果不换，这三条会因为解析器退步而继续通过**，那才是测试最坏的死法。
 
@@ -194,3 +198,45 @@ did:wba:…:e1_abc（有 proof）              INCONCLUSIVE    取了文档 ≠ 
 锚这一点的是规范原文里自己的向量：DIF v1.0 印了一条 preliminary entry 与它应得的 entryHash `QmQ6FJ4fk2xheSSQoEjVpTgx9AQPKhJgtR9hn1nr4EeCrZ`。本仓的 JCS、multihash 前缀、base58btc 三个零件只要有一个不对，这个向量就复现不出来——测试钉的就是它，而不是「我们实现了 JCS」这句自述。
 
 本轮还踩到一个真坑：占位符还原不能按「整串相等」判。首版里 `{SCID}` 是**嵌在**字符串里的（`did:webvh:{SCID}:example.com`），按相等判只会把 `parameters.scid` 换回去、`state.id` 换不回去，于是重算出的 SCID 与 DID 声称的差一位——一个只在自己生成的日志上才复现的错。改成子串替换后，规范向量与自洽测试同时过。
+
+### 签名层落地（2026-12-13）：`eddsa-jcs-2022` 与见证人阈值
+
+上一轮把 `did:webvh` 的链验完了，明写「签名没验、所以 `INCONCLUSIVE`」。这一轮把签名层补上，补的方式是**先让验签器自己挨打**：测试用真 Ed25519 键签真条目，然后要求它接受好的一份、并按名字拒掉坏的几份（签名错、签名人没被授权、套件写错、proof 缺失、签名是从别的文档搬来的）。只见过「有效」样例的验签器，等于没测过。
+
+判据三处，都取自规范原文而不是自述：
+
+1. **授权键是「当时的」，不是「最新的」**。预轮换激活时用本条自己的 `updateKeys`，否则用上一版的——所以一把密钥不能在它自己出现的那一版之前签发任何东西。
+2. **见证人 proof 签的是 `{"versionId": <它自己的 versionId>}`**（参考实现 `didwebvh-ts` 同此），不是整条记录、也不是日志条目。签错对象一律丢弃，不计数。
+3. **阈值按「每人一次」算权重**：一个人交三份 proof 是一票；某版本 N 的 proof 只覆盖 ≤N，反向不成立；`versionId` 不在日志里的 proof 直接忽略——规范写明未发布的条目不能给先前版本背书。
+
+三种状态，不许合并：
+
+```
+链+签名+阈值全过                       VERIFIED
+日志声明了阈值、但 did-witness.json 拿不到   UNRESOLVED（我们没测到，不是 DID 错）
+阈值不够 / 签名验不过                    INVALID（验过了，结论是无效）
+```
+
+补签名层时踩到一个只在真签下才露的坑：`proofValue` 是**裸 multibase**，而 `_multibase_decode` 会剥掉前两字节 multicodec——用它解码 64 字节的签名会得到 62 字节，报「got 62」。这个错在自己的验签器上只会表现为「一律不通过」，很容易被误读成「签名算法不对」。换成 `di_eddsa.decode_multibase` 后才对齐。
+
+还有一条边界必须留在报告里：**测试里的见证人是我们自己造的键**。验签与阈值是真的，见证是假的——所以本轮不宣称「有第三方见证过这条链」。
+
+### 一个不读的字段，就是一处可以撒谎的地方（2026-12-13）
+
+跨语言变异扫描（`tools/cross_lang_mutant_sweep.py`）只在有 Node 的机器上真跑。这台机器这一轮第一次把 Node 装上，它立刻交出一条读数：`blank-string` 这种变异在三个抽样用例上全部变成两边不一致——JavaScript 侧 S1 `FAIL`，Python 侧 S1 仍 `PASS`。
+
+原因不在变异，在我们自己。JS 停在 S1 上读 `manifest.schema`，名字不是 `uibc-core/` 就判结构不合；Python 的 S1 从来没读过这个字段，它评的是「声明的文件在不在、有没有多出文件」。所以把 `schema` 清空、改名或换掉之后，Python 仍打印「all required files present, no undeclared files」。这和 `min_verifier_version` 那条是同一类错：**对一个字段没意见，不等于这个字段是对的**——只是没人问过它。
+
+改法照旧是两边同时改，否则只是把一边的严格挪到另一边：
+
+* `uibc_core/verify.py` 的 S1 现在读 `manifest.schema`：缺失、为空、或不是本验签器实现的族（`uibc-core/*`、`uibc.attestation/*`）都进 S1 的问题清单，并把读到的原值写进 `detail`；`uibc.attestation/` 放进来是因为 `tools/attest.py` 自己就在写这一族，S1 判的是布局名字，不是载荷。
+* `tools/verify-js/verify.mjs` 从「只认 `uibc-core/`」改成同一条已知族清单，并把报错里带上原值——上一版只说「不是一个 uibc-core schema」，不说读到的是什么。
+* `tests/test_verify_schema_name.py` 把这条钉住：空串、缺失、外族名都 FAIL 且点名；已知族仍 PASS；有 Node 时以 JS 的 S1 结果做同样的断言。
+
+边界：这一条只判「包说没说它是哪一族」，它不证明载荷符合那族规范。
+
+### 顺序靠人记，迟早会错一次（2026-12-13，同轮）
+
+看板（`docs/OUTSIDER-BOARD.html`）里嵌的是收据的快照，所以「重封收据 → 再渲染看板」这个顺序是硬要求。它此前只写在文档里，靠操作的人记：这一轮两版都栽在同一处——最后一次 `--stamp` 改了收据的 `tree_sha256`／`content_sha256`，看板还是旧的，于是 `sdist-self-check` 里 `test_the_page_matches_the_receipt` 报 `page says d31f838a…, receipt says 70de5e33…`，而仓内同一棵树在别的机器上是绿的。
+
+改法不是再写一遍顺序，而是把顺序去掉：`outsider_rerun.py --stamp` 成功后，若看板存在就顺手按刚封的收据重渲染一次，重渲染失败则整条 stamp 返回 1。看板本身在收据摘要的排除名单里，所以「先渲染再提交」不会把收据再弄脏——这条闭环现在由工具保证，不由记忆保证。

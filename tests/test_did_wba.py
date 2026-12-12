@@ -9,15 +9,19 @@ These tests pin three directions that matter:
 
   1. the URL is built the way the specification says, including a
      percent-encoded port, and never over http;
-  2. fetching is not verifying: an `e1_` document without proof is refused, and
-     one with proof stops at INCONCLUSIVE because this build cannot canonicalise
-     JCS;
+  2. fetching is not verifying: an `e1_` document without proof is refused; a
+     document whose proof does verify under a key it carries is VERIFIED, one
+     that fails is INVALID, and one naming a key it does not carry stays
+     INCONCLUSIVE — three outcomes, each asserted separately;
   3. the host policy still applies to an injected fetcher, so a test cannot
      resolve a private address by handing the resolver its own transport.
 """
+import hashlib
+import json
+
 import pytest
 
-from uibc_core import did, identity_adapter as ia
+from uibc_core import did, did_webvh, ed25519, identity_adapter as ia
 
 DOC = {
     "id": "did:wba:example.com:user:alice",
@@ -72,15 +76,67 @@ def test_an_e1_document_without_proof_is_refused_and_names_the_suite():
     assert "eddsa-jcs-2022" in str(exc.value)
 
 
-def test_an_e1_document_with_proof_stops_at_inconclusive():
-    e1 = "did:wba:example.com:user:alice:e1_abc"
-    doc = dict(DOC, id=e1,
-               proof={"type": "DataIntegrityProof",
-                      "cryptosuite": "eddsa-jcs-2022",
-                      "proofValue": "zNotVerified"})
-    rec = ia.check(e1, fetcher=_fetcher(doc))
+SEED = bytes(range(32))
+KEY = "z" + did._b58encode(did._ED25519_MULTICODEC + ed25519.publickey(SEED))
+
+
+def _sign_document(document, seed=SEED, method_id=None, suite="eddsa-jcs-2022"):
+    method_id = method_id or document["verificationMethod"][0]["id"]
+    proof = {"type": "DataIntegrityProof", "cryptosuite": suite,
+             "created": "2026-01-01T00:00:00Z", "verificationMethod": method_id,
+             "proofPurpose": "assertionMethod"}
+    options = json.dumps(proof, sort_keys=True, separators=(",", ":")).encode()
+    body = did_webvh.jcs({k: v for k, v in document.items() if k != "proof"}).encode()
+    # The same construction the suite in di_eddsa implements, spelled out here so
+    # the test does not borrow the code it is testing.
+    digest = hashlib.sha256(options).digest() + hashlib.sha256(body).digest()
+    proof["proofValue"] = "z" + did._b58encode(ed25519.sign(seed, digest))
+    return dict(document, proof=proof)
+
+
+def _e1_document(*, method_id=None):
+    ident = "did:wba:example.com:user:alice:e1_abc"
+    doc = {"id": ident,
+           "verificationMethod": [{"id": ident + "#key-1", "type": "Multikey",
+                                   "controller": ident,
+                                   "publicKeyMultibase": KEY}]}
+    return ident, _sign_document(doc, method_id=method_id)
+
+
+def test_an_e1_document_whose_proof_verifies_is_verified():
+    ident, doc = _e1_document()
+    rec = ia.check(ident, fetcher=_fetcher(doc))
+    assert rec.state == "VERIFIED", rec.as_dict()
+    assert "eddsa-jcs-2022 verified" in rec.notes
+
+
+def test_an_e1_document_whose_proof_does_not_verify_is_invalid():
+    ident, doc = _e1_document()
+    doctored = json.loads(json.dumps(doc))
+    doctored["alsoKnownAs"] = ["did:wba:example.com:user:mallory"]
+    doctored["proof"] = doc["proof"]  # signature over the original body
+    rec = ia.check(ident, fetcher=_fetcher(doctored))
+    assert rec.state == "INVALID", rec.as_dict()
+    assert "does not verify" in rec.notes
+
+
+def test_an_e1_proof_under_the_wrong_suite_is_invalid():
+    ident, doc = _e1_document()
+    doctored = json.loads(json.dumps(doc))
+    doctored["proof"]["cryptosuite"] = "eddsa-rdfc-2022"
+    rec = ia.check(ident, fetcher=_fetcher(doctored))
+    assert rec.state == "INVALID", rec.as_dict()
+    assert "eddsa-jcs-2022" in rec.notes
+
+
+def test_an_e1_proof_naming_a_key_the_document_does_not_carry_is_inconclusive():
+    ident, doc = _e1_document()
+    doctored = json.loads(json.dumps(doc))
+    doctored["proof"]["verificationMethod"] = \
+        "did:key:z6Mkf5rGMoatrSj1f4CyvuHBeXJELe9RPdzo2PKGNCKVtZxP"
+    rec = ia.check(ident, fetcher=_fetcher(doctored))
     assert rec.state == "INCONCLUSIVE", rec.as_dict()
-    assert "not verified" in rec.notes
+    assert "not carried in this document" in rec.notes
     assert rec.document_sha256
 
 

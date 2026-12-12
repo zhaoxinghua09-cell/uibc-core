@@ -16,13 +16,19 @@ What this module verifies, and what it deliberately does not:
       `nextKeyHashes` is non-empty, every later entry must carry an explicit
       `updateKeys`, and every key in it must hash into the prior `nextKeyHashes`.
 
-  not verified here
-    * Data Integrity proofs on log entries, and witness proofs. Both are
-      `eddsa-jcs-2022`; the canonicalisation is here, but the signing and
-      verification path is not wired in this build. A log can therefore pass
-      every check above and still be unsigned. `verify_log()` returns
-      `signatures_verified=False` so no caller can read "chain OK" as
-      "authentic", and the identity adapter reports INCONCLUSIVE, not VERIFIED.
+  verified here (since the eddsa-jcs-2022 path landed)
+    * the Data Integrity proof on every entry, verified with the key that the
+      active `updateKeys` authorize -- current entry's keys while pre-rotation
+      is live, the previous entry's keys otherwise;
+    * witness proofs from `did-witness.json` against the active threshold, one
+      count per distinct witness, with a proof for version N covering all
+      earlier versions.
+
+  what remains outside
+    * nothing about the DID's *host*: HTTPS + the public-host rule only say the
+      bytes came from that domain through a certificate this machine trusts.
+      `did:webvh` inherits that trust from `did:web`, and this module does not
+      pretend to have more.
 
 The point of splitting the two lists is the same one that runs through this
 repository: "the hashes line up" and "the right key signed it" are different
@@ -35,6 +41,7 @@ from . import did
 
 __all__ = [
     "WebVHError",
+    "WitnessRequired",
     "JCSError",
     "jcs",
     "entry_hash",
@@ -56,6 +63,10 @@ _TIME_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$")
 
 class WebVHError(did.DIDError):
     """A did:webvh log that does not hold up. Never silently downgraded."""
+
+
+class WitnessRequired(WebVHError):
+    """The log declares a witness threshold and no `did-witness.json` was given."""
 
 
 class JCSError(WebVHError):
@@ -205,12 +216,17 @@ def _parse_time(text, label):
         raise WebVHError("%s %r is not a real date: %s" % (label, text, exc)) from None
 
 
-def verify_log(text, did_string):
+def verify_log(text, did_string, witness=None):
     """Verify a `did.jsonl` against the DID it is supposed to describe.
 
+    `witness` is the parsed `did-witness.json` (a list of
+    `{"versionId": ..., "proof": {...}}` objects) or None. A log whose active
+    parameters require witnessing and that arrives without it raises
+    WitnessRequired rather than resolving on the controller's word alone.
+
     Returns a dict: the latest DID document, its metadata, how many entries were
-    checked, and `signatures_verified` (always False in this build — see the
-    module docstring). Raises WebVHError on any structural failure.
+    checked, and `signatures_verified` — which is now the *measured* answer,
+    not a constant. Raises WebVHError on any structural or signature failure.
     """
     if not isinstance(text, str):
         raise WebVHError("the log must be text")
@@ -225,6 +241,7 @@ def verify_log(text, did_string):
         raise did.UnsupportedMethod("verify_log() only accepts did:webvh")
     did_scid = ident.split(":")[0]
 
+    witness_config = {}
     entries = []
     for index, line in enumerate(lines, start=1):
         try:
@@ -298,6 +315,25 @@ def verify_log(text, did_string):
 
         _check_pre_rotation(index, prior_parameters, incoming)
 
+        # Authorized keys: while pre-rotation is live the entry's own set is
+        # authoritative (its explicitness is already enforced above); otherwise
+        # the previous entry's set is, which is what makes an update key unable
+        # to authorize itself into existence.
+        if prior_parameters.get("nextKeyHashes"):
+            authorized = incoming.get("updateKeys", [])
+        elif index == 1:
+            authorized = incoming.get("updateKeys", [])
+        else:
+            authorized = prior_parameters.get("updateKeys", [])
+        if not authorized:
+            raise WebVHError("entry %d has no authorized update key; a log whose "
+                             "updateKeys are empty can be deactivated but not "
+                             "extended" % index)
+        _verify_entry_proof(index, entry, authorized)
+
+        if "witness" in incoming:
+            witness_config = incoming.get("witness") or {}
+
         versions.append({"versionId": version_id, "versionTime": entry.get("versionTime"),
                          "state": state})
         previous_version_id = version_id
@@ -318,15 +354,17 @@ def verify_log(text, did_string):
         raise WebVHError("method parameter %r is not a version this build knows "
                          "(%s)" % (method_parameter, "did:webvh:0.5, did:webvh:1.0"))
 
+    witness_report = _verify_witnesses(versions, entries, witness_config, witness)
+
     return {
         "document": versions[-1]["state"],
         "versions": len(versions),
         "latest": versions[-1],
         "scid": scid,
         "parameters": parameters,
-        "signatures_verified": False,
-        "unverified": ["log-entry DataIntegrityProof (eddsa-jcs-2022)",
-                       "witness proofs (did-witness.json)"],
+        "signatures_verified": True,
+        "unverified": [],
+        "witness": witness_report,
     }
 
 
@@ -360,6 +398,128 @@ def _check_pre_rotation(index, prior_parameters, incoming):
                              "previous entry's nextKeyHashes" % (index, key))
 
 
+def _verify_entry_proof(index, entry, authorized):
+    """Every listed proof must verify, under a key the active set authorizes."""
+    from . import di_eddsa
+
+    proofs = entry.get("proof")
+    if proofs is None:
+        raise WebVHError("entry %d carries no proof; a did:webvh log entry is "
+                         "signed by the key authorized to update it" % index)
+    if isinstance(proofs, dict):
+        proofs = [proofs]
+    if not isinstance(proofs, list) or not proofs:
+        raise WebVHError("entry %d proof must be an object or a non-empty array"
+                         % index)
+    for proof in proofs:
+        try:
+            di_eddsa.verify({k: v for k, v in entry.items() if k != "proof"}, proof)
+        except di_eddsa.DIError as exc:
+            raise WebVHError("entry %d proof does not hold: %s" % (index, exc)) from None
+        method = proof.get("verificationMethod")
+        # The log names an update key by its multikey; some writers spell it as
+        # a did:key URL. Both are compared as strings on purpose: the key that
+        # signs must be byte-identical to the one the parameters publish.
+        if method not in authorized and ("did:key:" + str(method)) not in authorized:
+            raise WebVHError("entry %d is signed by %r, which is not one of the "
+                             "active updateKeys %r" % (index, method, authorized))
+
+
+def _verify_witnesses(versions, entries, config, witness):
+    """Threshold check over `did-witness.json`, per published version."""
+    from . import di_eddsa
+
+    declared = (config or {}).get("witnesses") or []
+    if not declared and not (config or {}).get("threshold"):
+        return {"active": False, "threshold": None, "checked_entries": 0}
+    threshold = config.get("threshold")
+    if not isinstance(threshold, int) or threshold < 1:
+        raise WebVHError("witness.threshold %r is not a positive integer" % (threshold,))
+    if not isinstance(declared, list) or not declared:
+        raise WebVHError("the log declares a witness threshold but no witnesses")
+    if witness is None:
+        raise WitnessRequired("the log requires witnessing (threshold %d of %d), "
+                              "but no did-witness.json was supplied; resolving on "
+                              "the controller's word alone is exactly what witnesses "
+                              "exist to prevent" % (threshold, len(declared)))
+
+    records = witness.get("proofs") if isinstance(witness, dict) else witness
+    if not isinstance(records, list):
+        raise WebVHError("did-witness.json must be a list of versionId/proof entries")
+
+    order = {v["versionId"]: i for i, v in enumerate(versions, start=1)}
+    weights = {}
+    declared_keys = {}
+    for item in declared:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            raise WebVHError("a witness entry needs an id")
+        weights[item["id"]] = item.get("weight", 1)
+        try:
+            declared_keys[item["id"]] = di_eddsa.public_key_from_verification_method(
+                item["id"])
+        except di_eddsa.DIError as exc:
+            raise WebVHError("declared witness %r is not a usable did:key: %s"
+                             % (item["id"], exc)) from None
+
+    # A valid proof for version N approves every earlier published version, and
+    # the reference implementation signs {"versionId": <its own versionId>} —
+    # that object, not the whole record, is the signed document.
+    approved_through = {}
+    for record in records:
+        if not isinstance(record, dict):
+            raise WebVHError("did-witness.json holds a non-object entry")
+        version = record.get("versionId")
+        if version not in order:
+            # Proofs for unpublished entries are ignored, and by the
+            # specification they carry no implication for earlier versions.
+            continue
+        proofs = record.get("proof")
+        if isinstance(proofs, dict):
+            proofs = [proofs]
+        if not isinstance(proofs, list):
+            continue
+        for proof in proofs:
+            if not isinstance(proof, dict):
+                continue
+            try:
+                key = di_eddsa.public_key_from_verification_method(
+                    proof.get("verificationMethod"), require_self_contained=True)
+                di_eddsa.verify({"versionId": version}, proof, public_key=key)
+            except di_eddsa.DIError:
+                continue  # a discarded proof never counts toward a threshold
+            for witness_id, declared_key in declared_keys.items():
+                if declared_key == key:
+                    if order[version] > approved_through.get(witness_id, 0):
+                        approved_through[witness_id] = order[version]
+                    break
+
+    checked = 0
+    for index in range(1, len(versions) + 1):
+        active_here = _witness_active_at(entries, index)
+        if not active_here:
+            continue
+        checked += 1
+        counted = sum(weights[wid] for wid, through in approved_through.items()
+                      if through >= index)
+        if counted < threshold:
+            raise WebVHError("entry %d needs %d witness weight, %d verified: a "
+                             "threshold not met is not a weaker threshold"
+                             % (index, threshold, counted))
+    return {"active": True, "threshold": threshold, "checked_entries": checked}
+
+
+def _witness_active_at(entries, index):
+    """Witness configuration in force for entry `index` (1-based)."""
+    config = {}
+    for position, entry in enumerate(entries, start=1):
+        if position > index:
+            break
+        incoming = entry.get("parameters") or {}
+        if "witness" in incoming:
+            config = incoming.get("witness") or {}
+    return bool(config.get("threshold"))
+
+
 def _hash_multikey(multikey):
     return _b58encode(_multihash_sha256(multikey.encode("utf-8")))
 
@@ -367,3 +527,41 @@ def _hash_multikey(multikey):
 def _now_utc():
     import datetime
     return datetime.datetime.now(datetime.timezone.utc)
+
+
+def did_witness_url(did_string):
+    """`did:webvh:...` -> the `did-witness.json` location."""
+    return did_webvh_url(did_string)[:-len("did.jsonl")] + "did-witness.json"
+
+
+def resolve(did_string, timeout=10, fetcher=None):
+    """Resolve a `did:webvh` and return the full verification result.
+
+    The log is fetched first, then -- only if the log declares an active
+    witness threshold -- `did-witness.json` is fetched from the sibling
+    location and the witness check is run. Fetching the witness file
+    unconditionally would leak a request for a file the DID never claims to
+    have, so the second request is driven by what the log says.
+    """
+    fetch = fetcher or did._fetch_text
+    log_url = did_webvh_url(did_string)
+    if not log_url.startswith("https://"):
+        raise WebVHError("did:webvh must resolve over https")
+    did.assert_public_host(log_url)
+    text = fetch(log_url, timeout)
+    if isinstance(text, dict):
+        raise WebVHError("did:webvh needs the did.jsonl text, not a parsed object")
+    try:
+        return verify_log(text, did_string)
+    except WitnessRequired:
+        witness_url = did_witness_url(did_string)
+        did.assert_public_host(witness_url)
+        raw = fetch(witness_url, timeout)
+        if isinstance(raw, dict):
+            witness = raw
+        else:
+            try:
+                witness = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise WebVHError("did-witness.json is not JSON: %s" % exc) from None
+        return verify_log(text, did_string, witness=witness)

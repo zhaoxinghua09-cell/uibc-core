@@ -277,8 +277,15 @@ function verify(pkg, opts = {}) {
     }
     let manifest = null;
     try { manifest = readJson(join(pkg, "manifest.json")); } catch { problems.push("manifest is not JSON"); }
-    if (manifest && (typeof manifest.schema !== "string" || !manifest.schema.startsWith("uibc-core/"))) {
-      problems.push("manifest.schema is not a uibc-core schema");
+    // The schema name is read, not ignored: a package that blanks or renames it
+    // follows layout rules this verifier does not implement. The attestation
+    // family is a sibling schema written by tools/attest.py, so accepting it
+    // keeps this file in step with uibc_core/verify.py, which accepts both.
+    const KNOWN_SCHEMA_PREFIXES = ["uibc-core/", "uibc.attestation/"];
+    if (manifest && (typeof manifest.schema !== "string" ||
+        !KNOWN_SCHEMA_PREFIXES.some((p) => manifest.schema.trim().startsWith(p)))) {
+      problems.push("manifest.schema is not a schema this verifier implements: " +
+                    JSON.stringify(manifest.schema));
     }
     let declared = new Set();
     try {

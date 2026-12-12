@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "ba5b522f8fd3182c5e623d3f23ea9e9e03b5f239849335704a0cf6065296e10b"
+      "sha256": "bd09ffbc54615439d687b84193551692094baaf2a663d3c8124073b40641c515"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "1b7b2e8ac2fa96ac97d5ab42488e28c82527109728ec0d91c7bdca86232e85b8"
+      "sha256": "cb45fa5393ae19f972c9d4269201853e53de454b1b044fbd50dab5f9a8135963"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "0401d043a6e825ae3ddbeea426d46727af56a592cf7f43a9eec37a92a6bcbbb8"
+      "sha256": "cd8e617d22f54b6e1630ed81bc929e5e2df5ac9994cf6a0a9ca9d8f39d12605e"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "88360214a859607e62cea2495824e04de3cda4c13f92b6a8864699a6b90812e7"
+      "sha256": "cdb7c4450c5ff4d3fae843b3188d1ba4f78549941d25be440f98c509468aa64c"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "4d6bba181a4fdf25246af858f5681531cc508656c26c7fd0f35cc6be69c87f7d"
+      "sha256": "0bfe4a22d031a1325266b587035bfe4984a19873d6a1d5938e38b539c23a1b33"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "f447ffe9bdd33b2a233b3942c75318e8da218c9bed71d35bb031712d688674dd"
+      "sha256": "d57c7c5b447a3d78d401e9a074bfaf9126e9b5b64c5ccfc1aeb76875724bb728"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T07:23:59+00:00",
+      "created": "2026-12-12T08:26:25+00:00",
       "prev": "",
-      "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
+      "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "f7d55ce8c9d4280596c5fcf159a54718ca0b0bab07ddb2e64e1a61202f649597",
+      "a239e1bd1b69b28d06b9a939ac2ef70b3c0a2bba9e8deeef91dfa333c7b597ae",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "event-log": [
-      "2f87e41128896dce1c6ebe932cad25f5c670b6f56272b4be28f88b7bc5437af8",
+      "c418fbbff3a87e49c0c3d4b4a69f45c6594ceb8d87caae94a3f51f728010700c",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "export-bundle": [
-      "33b301533ffaa4d05eb1c0858fb975d9e2097d90952cf6b576db474544532675",
-      "2a4da670d0df540492973431cca92dbace98fbf9ea1280949985488f3300ad9d"
+      "beafde894f18fe975df7a31fcbce5be79de47bf0c68e56d32995e1038983e02f",
+      "1c770214df9300e9ee5ef0849fb2946c5f404e88f84682d325d3ff68bb4051b7"
     ],
     "observability-report": [
-      "fc8ea4483c7f47937d4298d458191c6e1ac07df6dc08284749d0f7d2ef289b3f",
+      "5dad2b0f4a799d40aac551e92a82b5a2a6842ae8b8117009f0e5f1d1f8dd319f",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "4572945a3001dbee23ee12c943df631222854c2a407294bea18257c8bdacc58e",
-      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "f3c9b1a8886a56e30ed8013db57d318820186eb594ae6f5be5c9a5a13b99bb55",
+      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "portability-report": [
-      "b4def99ebc54af4e18e575842b16610235886598a7ff15b2ac86d636df4513c7",
-      "2a4da670d0df540492973431cca92dbace98fbf9ea1280949985488f3300ad9d"
+      "7fbfd7c9b443ffb221eee07dd5e1bc51ced89022a55a2cc765eb9fe3e19dc280",
+      "1c770214df9300e9ee5ef0849fb2946c5f404e88f84682d325d3ff68bb4051b7"
     ],
     "refs-report": [
-      "b2247c8b24680c462675f939abbae6bf3cc4a77bb2f7ce0a3e7a3db8c782484d",
+      "36c078339927ce884172af5a4f98afeb75bbc6d2d3be63a264ef6e324c8598e4",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "4572945a3001dbee23ee12c943df631222854c2a407294bea18257c8bdacc58e",
-      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "f3c9b1a8886a56e30ed8013db57d318820186eb594ae6f5be5c9a5a13b99bb55",
+      "650dafcdd05f228e1f4d11d86b9672ca96c806c766972081d03a0837ae005a5a",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "58804088ebd2e9557410b96e652be7eb7ca921d28da58712959886813458cb86",
-      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "1498314c177ff4acf5bf6e3aa74d79e9352b80a0056e296e92ef7b13b0b5eb43",
+      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "58804088ebd2e9557410b96e652be7eb7ca921d28da58712959886813458cb86",
-      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
-      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
+      "1498314c177ff4acf5bf6e3aa74d79e9352b80a0056e296e92ef7b13b0b5eb43",
+      "d12b93594d7676fd3e4c8287166db3b6cf6d1539a3e42e4cde50439c263b3ee5",
+      "89f00ba168ad263436ef8a73041b0222cac6657f8a8ebf2e9d510f82454a05b9"
     ]
   },
   "rewrites": [
@@ -816,13 +816,37 @@
       },
       "dropped_heads": 1,
       "why": "docs/I18N-DRIFT.md now also looks up every code-marked name in the Chinese page; the four pages labelled translation lose none, and summaries publish theirs"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T07:23:59+00:00",
+        "prev": "",
+        "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "exit: an archive a customer can keep, check and verify without git"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T08:25:38+00:00",
+        "prev": "",
+        "root": "46afdb9145899ea04628a55b31a23835f8c44e36aafe1278fc798a60dec84eb2",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "exit: an archive a customer can keep, check and verify without git"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T07:23:59+00:00",
+    "created": "2026-12-12T08:26:25+00:00",
     "prev": "",
-    "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
+    "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
     "size": 10
   }
 }

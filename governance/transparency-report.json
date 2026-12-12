@@ -59,11 +59,13 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (the drift table now looks up every code-marked name in the Chinese page; translations lose none); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (regen index after the name check); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (docs/I18N-DRIFT.md now also looks up every code-marked name in the Chinese page; the four pages labelled translation lose none, and summaries publish theirs); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (exit: an archive a customer can keep, check and verify without git); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (exit: an archive a customer can keep, check and verify without git); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 57,
-  "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
-  "sth": "c73e8d1b2e5f69901fd5bee6f712e6f2bef989007972e4351ab7dda522cd20d4",
+  "resets": 59,
+  "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
+  "sth": "e864918462bc8dccda130746ad2b4bdba4dcaf11752eaa60e6986a11f763e7e3",
   "witness_established": false,
   "witnesses": 0
 }

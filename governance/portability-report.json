@@ -1,7 +1,7 @@
 {
   "schema": "uibc-portability-report/1",
   "as_of": "2026-12-09",
-  "bundle_digest": "3f1b9d290eb5cc7a3d9135042a8ba1bdd3db28365bb4092919be7be5c62fe2f2",
+  "bundle_digest": "6a0e41a101349ba258bc167bdcb532facc2d62399ed9d4d397416ad1a088624c",
   "kinds": {
     "IDENTITY": {
       "label": "identities and identifier records",
@@ -95,6 +95,14 @@
     "ok": true,
     "into_empty_directory": true,
     "operator": "same operator (UIBC); a restore we performed, not a takeover"
+  },
+  "exit_archive": {
+    "deterministic": true,
+    "self_describing": true,
+    "verifies_outside_the_repository": true,
+    "tamper_detected": true,
+    "files": 7,
+    "problems": []
   },
   "hygiene": {
     "entries_scanned": 80,
@@ -729,12 +737,13 @@
     },
     "NO_LOCK_IN": {
       "question": "leaving does not require anyone's permission",
-      "state": "PARTIAL",
+      "state": "MET",
       "evidence": [
         "formats are JSON and RFC 8785 canonical",
-        "no DRM, no licence key"
+        "no DRM, no licence key",
+        "`uibc archive` writes one zip (7 file(s)) carrying a plain-text README and SHA256SUMS; deterministic=True, verifies after extraction from outside the repository=True, one flipped byte caught=True"
       ],
-      "gap": "the data lives in a public git repository: that is portable, but the exit path assumes the customer can read git"
+      "gap": "the archive is a file, not a hosted export, and running the verifier still wants Python 3.9+; the numbers inside can be checked with sha256sum and nothing else"
     },
     "DEPRECATION_PATH": {
       "question": "a retired component has a replacement and a migration route",
@@ -752,7 +761,7 @@
       "THIRD_PARTY_PARSE": "PARTIAL",
       "TAKEOVER": "NOT_MET",
       "HISTORY_VERIFIABLE": "MET",
-      "NO_LOCK_IN": "PARTIAL",
+      "NO_LOCK_IN": "MET",
       "DEPRECATION_PATH": "PARTIAL"
     },
     "components_not_substitutable": 7,

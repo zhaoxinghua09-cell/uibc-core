@@ -18,11 +18,12 @@ def test_did_key_resolves_and_pins_a_digest():
 
 
 def test_an_unimplemented_method_is_unsupported_not_unresolved():
-    # did:wba moved to the supported side on 2026-12-12 and did:webvh on
-    # 2026-12-13; the example has to be a method that is genuinely still unwired.
-    rec = ia.check("did:pkh:eip155:1:0xabc")
+    # did:wba moved to the supported side on 2026-12-12, did:webvh on
+    # 2026-12-13 and did:pkh on 2026-12-13; the example has to be a method that
+    # is genuinely still unwired.
+    rec = ia.check("did:ion:test:EiCLaLsjbcpBpAZAKHzLcg0FpJMRZxAcBXdMOfBhBbTJCw")
     assert rec.state == "UNSUPPORTED"
-    assert "did:pkh" in rec.notes
+    assert "did:ion" in rec.notes
 
 
 def test_a_malformed_did_is_invalid_not_unsupported():

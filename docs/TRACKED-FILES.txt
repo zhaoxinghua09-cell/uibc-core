@@ -2191,6 +2191,17 @@ tests/fixtures/anchor/ots_head.ots
 tests/fixtures/anchor/rekor_entry.json
 tests/fixtures/anchor/rekor_head.json
 tests/fixtures/anchor/rekor_log_pub.pem
+tests/fixtures/did-pkh/SHA256SUMS
+tests/fixtures/did-pkh/did_pkh_arweave_7wIU_kY9RAgTJEImkBpiKgVeXrsGV02T-D4dI3ZvSpnn7HSk.jsonld
+tests/fixtures/did-pkh/did_pkh_bip122_000000000019d6689c085ae165831e93_128Lkh3S7CkDTBZ8W7BbpsN3YYizJMp8p6.jsonld
+tests/fixtures/did-pkh/did_pkh_bip122_1a91e3dace36e2be3bf030a65679fe82_DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L.jsonld
+tests/fixtures/did-pkh/did_pkh_eip155_137_0x4e90e8a8191c1c23a24a598c3ab4fb47ce926ff5.jsonld
+tests/fixtures/did-pkh/did_pkh_eip155_1_0xb9c5714089478a327f09197987f16f9e5d936e8a.jsonld
+tests/fixtures/did-pkh/did_pkh_eip155_42220_0xa0ae58da58dfa46fa55c3b86545e7065f90ff011.jsonld
+tests/fixtures/did-pkh/did_pkh_solana_4sGjMW1sUnHzSxGspuhpqLDx6wiyjNtZ_CKg5d12Jhpej1JqtmxLJgaFqqeYjxgPqToJ4LBdvG9Ev.jsonld
+tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz1TzrmTBSuiVHV2VfMnGRMYvTEPCP42oSM8.jsonld
+tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz2BFTyPeYRzxd5aiBchbXN3WCZhx7BqbMBq.jsonld
+tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz3agP9LGe2cXmKQyYn6T68BHKjjktDbbSWX.jsonld
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
@@ -2363,6 +2374,7 @@ tests/test_did_cn_live_form.py
 tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_peer.py
+tests/test_did_pkh.py
 tests/test_did_wba.py
 tests/test_did_web_hardening.py
 tests/test_did_web_policy.py
@@ -3158,6 +3170,7 @@ uibc_core/di_eddsa.py
 uibc_core/did.py
 uibc_core/did_cn.py
 uibc_core/did_peer.py
+uibc_core/did_pkh.py
 uibc_core/did_webvh.py
 uibc_core/econ.py
 uibc_core/ed25519.py

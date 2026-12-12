@@ -25,7 +25,7 @@ import hashlib
 import json
 
 from . import did
-from . import did_cn
+from . import did_cn, did_pkh
 from . import did_webvh
 from . import interop_result as ir
 
@@ -120,6 +120,12 @@ class DIDAdapter(IdentityAdapter):
             # the live did:cn form): well-formed but not derivable from the identifier
             # alone is not "the identifier is wrong".
             return IdentityRecord(identifier, self.name, "UNRESOLVED", notes=str(exc))
+        except did_pkh.UnsupportedNamespace as exc:
+            # The identifier is not malformed and it is derivable in principle;
+            # this build has no row for that CAIP-10 namespace. That is what
+            # UNSUPPORTED means, and reporting INVALID would be the fourth
+            # instance of the collapse this file keeps catching.
+            return IdentityRecord(identifier, self.name, "UNSUPPORTED", notes=str(exc))
         except did.DIDError as exc:
             return IdentityRecord(identifier, self.name, "INVALID", notes=str(exc))
         except Exception as exc:  # noqa: BLE001 - network and endpoint problems
@@ -128,6 +134,35 @@ class DIDAdapter(IdentityAdapter):
         digest = hashlib.sha256(
             json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
+        if identifier.split(":", 2)[1] == "pkh":
+            # did:pkh is derived from the identifier, like did:key and did:peer,
+            # so the document is reproduced offline. What the method does not
+            # carry is any statement about the chain: possession, balance and
+            # key control are chain queries, and none is made here. For Solana
+            # the identifier *is* an Ed25519 key, so key material survives; for
+            # the rest only a hash of the key does, and a signature there needs
+            # secp256k1 recovery this build does not have.
+            namespace = identifier.split(":")[2]
+            key = {}
+            try:
+                raw = did_pkh.signature_key(identifier)
+            except did.DIDError:
+                raw = None
+            if raw:
+                key = {"type": "Ed25519", "public_key_hex": raw.hex()}
+            note = ("did:pkh: document derived from the CAIP-10 account id (%s); "
+                    "account membership, balance and key control were not queried "
+                    "on chain" % namespace)
+            if raw:
+                note += ("; the account id is an Ed25519 key, so a signature can be "
+                         "checked with verify_signature()")
+            else:
+                note += ("; the document publishes a key hash, so a signature would "
+                         "need secp256k1 recovery or BLAKE2b address derivation, "
+                         "neither of which this build has")
+            return IdentityRecord(identifier, self.name, "VERIFIED",
+                                  key_material=key, document_sha256=digest,
+                                  notes=note)
         key = {}
         try:
             key = did.document_ed25519_key(document) or {}

@@ -121,6 +121,13 @@ def _payload(run):
         return fh.read()
 
 
+def _answer_files():
+    """The /actions/runs answers stored beside the payloads, one per run."""
+    return [os.path.join(ROOT, "tests/fixtures/jobs", n)
+            for n in sorted(os.listdir(os.path.join(ROOT, "tests/fixtures/jobs")))
+            if n.startswith("run-") and n.endswith(".json")]
+
+
 def _provenance(run):
     with open(os.path.join(FIXTURES, "jobs-%s.provenance.json" % run), encoding="utf-8") as fh:
         return json.load(fh)
@@ -901,130 +908,149 @@ CLAIM_OBSERVED_WHY = (
 
 CLAIMED_COLOURS = {
 
+    # Round 92: every row is `api`. Sixteen answers were fetched from
+    # /actions/runs/<id>, stored beside their payloads, and applied in one pass through
+    # `jobs_fixture_sidecar.py --write --run-answers`. The human-read claims turned out
+    # right in all sixteen cases - 13 success, 3 failure - which is now a fact a stranger
+    # can re-derive instead of a sentence they have to trust. `claimed_on` still records
+    # the day the claim first entered this repository; `observed_on` is the day the answer
+    # was read, taken from the answer's own `updated_at`.
+
     "48198944036": {
         "colour": "failure",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48198944036.json",
     },
     "48209932105": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48209932105.json",
     },
     "48214753000": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48214753000.json",
     },
     "48257346067": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48257346067.json",
     },
     "48287317427": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48287317427.json",
     },
     "48308871572": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48308871572.json",
     },
     "48315608145": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48315608145.json",
     },
     "48323664941": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48323664941.json",
     },
     "48333622025": {
         "colour": "failure",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48333622025.json",
     },
     "48380013324": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48380013324.json",
     },
     "48410666734": {
         "colour": "failure",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48410666734.json",
     },
     "48428415614": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48428415614.json",
     },
     "48433390460": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-09",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48433390460.json",
     },
     "48435412528": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-10",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48435412528.json",
     },
     "48442137080": {
         "colour": "success",
-        "source": "readout",
+        "source": "api",
         "claimed_on": "2026-12-10",
-        "observed_on": None,
-        "observed_on_why": CLAIM_OBSERVED_WHY,
-        "rereadable_offline": False,
+        "observed_on": "2026-12-10",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48442137080.json",
     },
-    # The first claim in this table that a machine wrote. `source: api` because the run's own
-    # answer is in the repository beside the payload (`artifact`), `observed_on` is the day it
-    # was fetched, and it is the only row whose colour can be re-read offline. The other
-    # fifteen stay as they were: readout rows a person copied off a page, with their reason.
     "48943689271": {
         "colour": "success",
         "source": "api",
@@ -1141,30 +1167,44 @@ def test_every_claim_names_its_source_and_which_date_is_which():
             assert not claim["observed_on_why"], run
 
 
-def test_exactly_one_colour_is_recheckable_offline_and_its_artifact_is_on_disk():
-    """Round 91 closed the gap this test used to hold open, and closed it the way it asked:
-    a machine answer stored beside the payload, not a flipped boolean.
+def test_every_colour_is_recheckable_offline_and_each_artifact_is_on_disk():
+    """Round 91 opened this door for one run; round 92 walked all sixteen through it.
 
-    Fifteen claims are still readout rows - a person copied a colour off a page - and their
-    `rereadable_offline` stays False. Exactly one row (`48943689271`) names an `artifact`,
-    that artifact is in the tree, and the colour and moment inside it are the ones the row
-    shows. Written as a count of 1 of 16 so the next machine-read colour is another code
-    change with another file behind it.
+    This test used to be written as a count of 1 of 16, with a docstring saying the next
+    machine-read colour would be "another code change with another file behind it". That is
+    exactly what happened sixteen times: the count is now 16, and for each row the artifact
+    the claim names is in the tree, its `id` is the run it claims to be about, its
+    `conclusion` is the colour the row shows, and its `updated_at` starts with the day the
+    row dates the observation.
+
+    The old count was a ratchet and it still is: a row cannot become re-readable without a
+    file behind it, and the sixteen numbers are here so that quietly dropping one is a
+    failure rather than a smaller loop.
     """
-    offline = [r for r, c in CLAIMED_COLOURS.items() if c["rereadable_offline"]]
-    assert offline == ["48943689271"], (
-        "%d claim(s) are re-readable now (%s): each needs its machine answer stored beside "
-        "the payload and an `artifact` path that exists" % (len(offline), ", ".join(offline)))
-    claim = CLAIMED_COLOURS["48943689271"]
-    path = os.path.join(ROOT, claim["artifact"])
-    assert os.path.exists(path), "the artifact a claim names is not in the tree: %s" % path
-    with open(path, encoding="utf-8") as fh:
-        answer = json.load(fh)
-    assert answer["id"] == 48943689271 == int(claim["observed_on_why"] or 48943689271)
-    assert answer["conclusion"] == claim["colour"], (answer["conclusion"], claim["colour"])
-    assert answer["updated_at"].startswith(claim["observed_on"]), (
-        "the moment the answer was read is %s, the claim dates it %s"
-        % (answer["updated_at"], claim["observed_on"]))
+    offline = sorted((r for r, c in CLAIMED_COLOURS.items() if c["rereadable_offline"]),
+                     key=int)
+    assert offline == sorted(CLAIMED_COLOURS, key=int), (
+        "%d of %d claims are re-readable (%s): a row needs its /runs answer stored beside "
+        "the payload before it may say `rereadable_offline: True`"
+        % (len(offline), len(CLAIMED_COLOURS), ", ".join(offline)))
+    for run in offline:
+        claim = CLAIMED_COLOURS[run]
+        assert claim["source"] == "api", (run, claim["source"])
+        path = os.path.join(ROOT, claim["artifact"])
+        assert os.path.exists(path), "the artifact a claim names is not in the tree: %s" % path
+        with open(path, encoding="utf-8") as fh:
+            answer = json.load(fh)
+        assert str(answer["id"]) == run, (
+            "run %s points at an answer for run %s" % (run, answer["id"]))
+        assert answer["conclusion"] == claim["colour"], (run, answer["conclusion"],
+                                                         claim["colour"])
+        assert answer["updated_at"].startswith(claim["observed_on"]), (
+            "run %s: the moment the answer was read is %s, the claim dates it %s"
+            % (run, answer["updated_at"], claim["observed_on"]))
+    answers = sorted(_answer_files())
+    assert len(answers) == len(CLAIMED_COLOURS), (
+        "%d answer files for %d claims - an orphan answer is evidence nothing points at"
+        % (len(answers), len(CLAIMED_COLOURS)))
     assert len(CLAIMED_COLOURS) == 16, (
         "the count in this docstring is part of the claim - update both together")
 
@@ -1195,26 +1235,28 @@ def test_a_run_answer_becomes_the_colour_and_the_moment_the_sidecar_lacks():
     assert "no conclusion yet" in str(exc.value)
 
 
-def test_exactly_one_sidecar_carries_a_machine_read_colour_and_the_rest_say_why_not():
-    """The first machine-read colour landed in round 91, and it is the file whose claim row
-    now says `source: api` - the two files agree, which is what the cross-file rule was waiting
-    for. The other fifteen sidecars still carry `null` *and a reason*, so "we did not read it"
-    stays a statement rather than an absence.
+def test_every_sidecar_carries_a_machine_read_colour_and_none_says_why_not():
+    """Round 91 landed the first machine-read colour; round 92 landed the other fifteen.
+
+    The cross-file rule was written in round 91 as "exactly one sidecar holds the colour and
+    the rest say why they do not". Sixteen fetched answers later the first half is empty: no
+    sidecar carries `run_conclusion_why` any more, because none of them is guessing. The
+    second half is the point - a sidecar that holds the colour must still not carry a reason
+    for not holding it, and the sidecar must agree with the claim row about both the colour
+    and the day.
     """
-    filled = [r for r in runs() if _provenance(r)["run_conclusion"] is not None]
-    assert filled == ["48943689271"], (
-        "%d fixture(s) carry a machine-read colour (%s) - each needs a claim row naming `api`"
-        % (len(filled), ", ".join(filled)))
-    prov = _provenance("48943689271")
-    assert prov["run_conclusion"] == "success", prov["run_conclusion"]
-    assert prov["run_conclusion_at"] == "2026-12-12T06:59:23Z", prov["run_conclusion_at"]
-    assert not prov["run_conclusion_why"], (
-        "a sidecar that holds the colour still explains why it does not")
-    assert CLAIMED_COLOURS["48943689271"]["colour"] == prov["run_conclusion"]
-    assert CLAIMED_COLOURS["48943689271"]["observed_on"] == prov["run_conclusion_at"][:10]
-    for run in runs():
-        if run == "48943689271":
-            continue
-        other = _provenance(run)
-        assert other["run_conclusion_at"] is None, run
-        assert other["run_conclusion_why"], run
+    filled = sorted(runs(), key=int)
+    for run in filled:
+        prov = _provenance(run)
+        assert prov["run_conclusion"] is not None, (
+            "fixture %s has an answer beside it and a null colour - --write --run-answers "
+            "was not run" % run)
+        assert not prov["run_conclusion_why"], (
+            "%s holds the colour and still explains why it does not" % run)
+        assert prov["run_conclusion_at"], run
+        claim = CLAIMED_COLOURS[run]
+        assert claim["colour"] == prov["run_conclusion"], (run, claim["colour"],
+                                                          prov["run_conclusion"])
+        assert claim["observed_on"] == prov["run_conclusion_at"][:10], (
+            run, claim["observed_on"], prov["run_conclusion_at"])
+

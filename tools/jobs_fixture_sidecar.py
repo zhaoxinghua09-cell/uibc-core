@@ -439,6 +439,11 @@ def main():
     ap.add_argument("--write", action="store_true", help="rewrite the sidecars")
     ap.add_argument("--run-answer", metavar="FILE",
                     help="a /actions/runs/<id> answer; --write records its colour")
+    ap.add_argument("--run-answers", metavar="DIR",
+                    help="a directory of /actions/runs/<id> answers, one per payload; --write "
+                         "records every colour. A single answer and a directory are both "
+                         "allowed; with a directory an answer whose run has no fixture here is "
+                         "refused, and a fixture without an answer keeps its null and its why")
     ap.add_argument("--digests", action="store_true",
                     help="rewrite ci-workflow-digests.json from the workflow as it is now")
     args = ap.parse_args()
@@ -454,21 +459,35 @@ def main():
         return 2
     runs = sorted({re.match(r"jobs-(\d+)\.json\.gz$", n).group(1)
                    for n in os.listdir(FIXTURES) if re.match(r"jobs-(\d+)\.json\.gz$", n)})
-    answer = None
+    if (args.run_answer or args.run_answers) and not args.write:
+        print("--run-answer/--run-answers only mean something with --write", file=sys.stderr)
+        return 2
+    answers = {}
     if args.run_answer:
-        if not args.write:
-            print("--run-answer only means something with --write", file=sys.stderr)
-            return 2
         with open(args.run_answer, encoding="utf-8") as fh:
             answer = json.load(fh)
         if str(answer.get("id", "")) not in runs:
             print("this answer is run %r, which has no fixture here" % answer.get("id"),
                   file=sys.stderr)
             return 2
+        answers[str(answer["id"])] = answer
+    if args.run_answers:
+        # Round 92: sixteen answers, sixteen payloads. Applying them one at a time through
+        # --run-answer rewrote every sidecar on every call and erased the colours written by
+        # the previous call, because each call derived from scratch. A directory is the shape
+        # that makes "all of them" one operation instead of sixteen that fight each other.
+        import glob
+        for path in sorted(glob.glob(os.path.join(args.run_answers, "run-*.json"))):
+            with open(path, encoding="utf-8") as fh:
+                answer = json.load(fh)
+            key = str(answer.get("id", ""))
+            if key not in runs:
+                print("this answer is run %r, which has no fixture here" % key, file=sys.stderr)
+                return 2
+            answers[key] = answer
     bad = 0
     for run in runs:
-        fresh = derive(FIXTURES, run,
-                       answer if answer is not None and str(answer.get("id")) == run else None)
+        fresh = derive(FIXTURES, run, answers.get(run))
         old = _existing(FIXTURES, run)
         # `fetched` is the one field that cannot be derived from the bytes; keep what is on
         # disk rather than inventing a date the payload does not carry.

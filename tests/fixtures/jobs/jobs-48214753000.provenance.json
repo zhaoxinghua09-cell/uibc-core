@@ -25,9 +25,9 @@
     "windows-probes"
   ],
   "run": "48214753000",
-  "run_conclusion": null,
-  "run_conclusion_at": null,
-  "run_conclusion_why": "the /runs/<id>/jobs answer carries jobs, not the run's conclusion; the colour is recorded in readouts, not here",
+  "run_conclusion": "success",
+  "run_conclusion_at": "2026-12-09T02:49:19Z",
+  "run_conclusion_why": null,
   "sha256": "4c92ce9cec6f2d12f5db1f115ff310d26fc2d47d9a2b97a5cc273c81350ef8c1",
   "sidecar": 6,
   "steps": {

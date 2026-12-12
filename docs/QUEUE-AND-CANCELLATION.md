@@ -58,7 +58,11 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 上一节承认了「颜色不在载荷里」。这一节再问一层：**那个颜色是从哪来的，别人能不能复核。**
 
-十六份夹具的声称颜色是一张表，每行有 `colour`、`source`、`claimed_on`、`observed_on`、`observed_on_why`、`rereadable_offline`，机器读的那行另加 `artifact`。`source` 只允许 `run_page` / `readout` / `api` 三种；只有 `api` 才可能是机器读的。**当下十六行里十五行是 `readout`**——某一轮有人看了网页上的绿/红，写进那轮简报，测试照着简报抄下来，不是机器读的。**第 16 行是 `api`**：`48943689271` 的颜色来自仓库里那份 `/runs/<id>` 答案，`observed_on: 2026-12-12`，`rereadable_offline: true`，`artifact` 指向 `tests/fixtures/jobs/run-48943689271.json`。
+十六份夹具的声称颜色是一张表，每行有 `colour`、`source`、`claimed_on`、`observed_on`、`observed_on_why`、`rereadable_offline`，机器读的那行另加 `artifact`。`source` 只允许 `run_page` / `readout` / `api` 三种；只有 `api` 才可能是机器读的。
+
+**第 92 轮把整张表都换成了机器读的。** 十六份 `/actions/runs/<id>` 答案逐份取回，各存成 `tests/fixtures/jobs/run-<id>.json`，再用一次 `python tools/jobs_fixture_sidecar.py --write --run-answers tests/fixtures/jobs` 把十六个 sidecar 的 `run_conclusion` 一起写上——十六行全变 `api`，`observed_on` 取答案自己的 `updated_at`，`rereadable_offline` 全 `true`，`artifact` 各指自己的文件。原先靠人眼抄的十五个颜色，机器读回来是 **13 `success` / 3 `failure`**（`48198944036`、`48333622025`、`48410666734`），与当年的抄写一字不差；现在这句「一字不差」是别人能重算的事实，不是要信的说法。
+
+一次写入而不是十六次写入，是这一轮最该记住的教训：`--run-answer` 每次调用都从载荷重新推导全部 sidecar，所以十六次调用互相擦掉对方写下的颜色——第一次循环跑完，十六个文件里只有一个有颜色。工具因此加了 `--run-answers <dir>`：一个答案目录、一次推导、十六行同时落地；目录里出现不属于任何载荷的答案会被拒绝，没有答案的载荷仍留 `null` 并写明理由。
 
 `rereadable_offline` 那一栏是这十五行为什么不能回答"复核"的原因：颜色在网页上，盘上的字节到作业表为止。**十六行，一个可在盘上复核**——这句是数出来的，不是感觉，而且测试现在要求「恰好一行」：再有一行变成 `api`，就得再多一份答案文件，改一个布尔值过不了。
 
@@ -69,7 +73,7 @@ GitHub 给 run 的 `conclusion` 只取它最弱的一环：一个作业被取消
 
 **日期也错过一次。** 第 80 轮给每行加的那把日期叫 `read_on`，十五行一律写 `2026-12-10`——那是**我写这张表的那天**，不是谁看过网页的那天。一个字段回答没人问的问题，而真正的问题（什么时候看见的）留空。第 81 轮拆成两个键：`claimed_on` 是这条声称进入仓库日，`observed_on` 是有人看见网页日。后者十五行全是 `null`，理由随行携带（`observed_on_why`），因为当年只留下了那句话，没留下那个时刻。测试里写死：`observed_on` 为空就必须有理由，非空则必须 `source: api` 且不许再带理由。
 
-所以这一栏的现状要这样读：十五行颜色是有人在网页上看过、要信人的眼睛；作业表能约束它（`possible_run_colours`），约束不等于确认。第 16 行是确认——答案在仓库里，谁都能离线重读同一份字节。
+所以这一栏的现状要这样读：十六行颜色全是机器读的，`possible_run_colours` 从「约束」变成「同意」——两份独立的证据（作业表能允许什么、GitHub 自己说是什么）指同一个方向。**但这不等于颜色被第三方验证过**：取答案的是我，存进仓库的是我，能离线重读的也只是同一份字节；一个陌生机器可以复现「仓里这份答案说的是 failure」，不能复现「GitHub 当时真的这么说」——后者要么靠签名，要么靠第二个人的取数。
 
 ## 取那份载荷现在是个命令
 

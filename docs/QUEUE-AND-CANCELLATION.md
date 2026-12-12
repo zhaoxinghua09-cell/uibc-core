@@ -261,3 +261,33 @@ Python 的 skip 也不是同一种东西。
 上传步骤却报 `No files were found with the provided path`——`upload-artifact` 的
 `include-hidden-files` 默认 false，点开头的目录整份被当成隐藏文件。改成 `ci-junit`，
 并加了一条测试钉住「不许用点开头的目录名」。
+
+## 第 100 轮：那个 90 KB 的文件自己会说话，以及两份卡不再靠手比
+
+**上轮的缺口是「产物躺在那里」。** 第 99 轮让测试腿写出 `ci-junit/junit.xml` 并上传，
+USER 打开能看，但程序不能。`tools/ci_case_file.py` 把这份文件读成三句话：
+一共多少条、红的是哪几条（带各自的耗时）、最慢的十条；`--check` 只判它「是不是一个文件」——
+不是 XML、一条用例都没有、或者一条真跑过的用例没有 `classname`，就红。
+它不判套件好坏，只判这份文件能不能被点名。
+
+**真产物教了两件事，两件都写进工具的判词里。** ① 在收集阶段整模块跳过的，pytest 写出的
+`<testcase>` 是**空 `classname`** + `<skipped message="collection skipped">`——它不能被名字点名，
+也不需要，因为什么都没跑；判它红会惩罚一个正确的跳过。② `<testsuite tests="N">` 的 N **含 subtest**，
+而文档里一个用例只落一行：CI 那份 `tests=5067`、实际 4786 行，差 281 就是 subtest。
+差不是缺陷，**沉默的差**才是，所以它照样打印出来。这两条不是我读文档读出来的，是拿第 99 轮
+真实上传的那份 XML 跑出来的——第一次跑 `--check` 直接红了 5 条，五条里没有一条是工具的错，
+全是工具不该管的东西。
+
+**第 100 条轴：谁把「每个用例的结果」做成一个陌生人能下载的文件。** 五仓 `.github/workflows`
+里所有 `upload-artifact` 逐条看：cosign 只有 scorecard 的 `results.sarif`；rekor 六处全是
+E2E 的 Docker Compose 日志；trivy 是发布产物 `trivy_*_Linux-64bit.tar.gz`；in-toto 工作流里
+没有 upload-artifact；slsa-verifier 是 `dist`、`event_name.txt`、`changes.patch`、SARIF。
+**逐用例结果文件 0/5，我们是 1/5。** 三句必备的话：领先的是「有或没有」不是「做得好不好」
+（junit 是五十年的宽格式，谁都做得出来）；日志与逐用例结果是两件事，rekor 在「失败留现场」
+上仍比我们强（第 98 条轴）；GitHub 自己显示作业时长，所以「有耗时」不算独有，
+独有的是「按用例落进文件、失败也上传」。
+
+**两份状态卡不再靠手比。** 第 99 轮收尾时我自己读了两个 sha256 用眼睛比。`tools/status_card_append.py`
+把这件事变成机器判：先确认两份**在追加之前就相同**（不同的两份不许被一次追加「抹平」，
+那会把漂移变成看不见），再把**同一串字节**一次写两份，最后打印共享 sha256；
+`--check` 只比不写；空白条目不写——一张长了一行的空卡看起来像写过了。

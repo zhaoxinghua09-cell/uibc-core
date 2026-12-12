@@ -1054,7 +1054,6 @@ jobs:
   chase-nightly:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1088,7 +1087,6 @@ jobs:
     if: always()
     needs: [generated-in-sync, lint, docs-claims, test, test-macos, windows-clone-bytes, test-with-extras, sdist-self-check, register-self-check, second-implementation, crosswalk-gate, trust-chain, windows-probes, fuzz-smoke, reseal-gate, pin-recompute, chase-nightly]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

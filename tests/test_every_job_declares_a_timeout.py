@@ -41,6 +41,31 @@ def test_the_ceilings_are_a_bound_and_not_a_target():
         assert 5 <= v <= 120, (f, j, v)
 
 
+def test_no_workflow_lists_the_same_key_twice():
+    """GitHub refuses a workflow with a duplicate key; PyYAML silently keeps the last.
+
+    Round 98 found this the hard way: the insert put `timeout-minutes: 60` above a
+    job that already had `timeout-minutes: 10`. `yaml.safe_load` read the file
+    happily (keeping 10), the three tests above passed, and four workflows -
+    ci.yml, one-click.yml, publish-mcp.yml, repro-build.yml - came back as runs
+    with zero jobs, i.e. rejected before anything ran. `yaml.compose` sees the
+    duplicate, so the check is structural rather than a regex.
+    """
+    def walk(node, where):
+        if isinstance(node, yaml.MappingNode):
+            keys = [k.value for k, _ in node.value]
+            dup = sorted({k for k in keys if keys.count(k) > 1})
+            assert not dup, "%s: duplicate key(s) %s" % (where, dup)
+            for k, v in node.value:
+                walk(v, "%s.%s" % (where, k.value))
+        elif isinstance(node, yaml.SequenceNode):
+            for n in node.value:
+                walk(n, where)
+
+    for path in WORKFLOWS:
+        walk(yaml.compose(open(path, encoding="utf-8")), os.path.basename(path))
+
+
 def test_the_reusable_call_is_exempt_and_named():
     """`lgd-ci.yml` calls a workflow; its budget is the callee's, so it is exempt on purpose."""
     exempt = [(f, j) for f, j, b in jobs() if "uses" in b]

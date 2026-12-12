@@ -16,7 +16,6 @@ jobs:
   run:
     name: external node check
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     timeout-minutes: 10
     steps:
       - name: Check out the repository

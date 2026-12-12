@@ -209,8 +209,18 @@ spawn 长命子进程并写下 pid 的模块，超时后断言那个子进程已
 没有上限的作业可以一直占着 runner 到平台六小时的天花板；跑不完就没有读数——第 97 轮修的是
 「进程组」，这一条修的是「作业本身」。现在 44 个作业各有一条上限，值取 60（测试与构建类；
 原有 5/10/15/20/45 的五处保留），另有一个 `uses:` 复用调用 `lgd-ci.yml` 按规则豁免。
-`tests/test_every_job_declares_a_timeout.py` 三问：有没有缺的、值是否在 5..120、豁免名单是否
-仍只有那一个。
+`tests/test_every_job_declares_a_timeout.py` 四问：有没有缺的、值是否在 5..120、豁免名单是否
+仍只有那一个、**同一个作业里有没有两行同名键**。
+
+第四条是补上来的，因为前三问漏过一次真的。插入时把 `timeout-minutes: 60` 写在了
+本来就带 `timeout-minutes: 10` 的作业上方（`one-click` 的 `run`、`publish-mcp` 的 `publish`、
+`repro-build` 的 `two-builds`、`ci.yml` 的 `chase-nightly` 与 `verdict`，共五处）——
+**PyYAML 读重复键不报错，只留后一个**，所以三条测试全绿、本地 `make test` 全绿，
+而 GitHub 直接拒收这四份 workflow：CI 那次运行 0 个作业，`ci.yml`、`one-click.yml`、
+`publish-mcp.yml`、`repro-build.yml` 全部报红。这是第 98 轮自己制造的假绿：
+工具说「45 个作业全部有声明的时长」，而其中五份文件在平台上根本跑不起来。
+用 `yaml.compose` 走节点树查同名键（结构化，不是正则），五处重复已删、原有取值保留
+（10/15/20/45/5），四条测试现在 4 passed。
 
 ## 第 98 条轴：失败之后机器上还剩下什么
 

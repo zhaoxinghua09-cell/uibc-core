@@ -1,7 +1,7 @@
 {
   "schema": "uibc-portability-report/1",
   "as_of": "2026-12-09",
-  "bundle_digest": "17643a22f474a62738cc8e3a8886c0d4335762bef5fb44c0a20a86d799659efd",
+  "bundle_digest": "8713c689612d64056047cc590163cb88d089c23815c0a0ebb218cfdf08b0427d",
   "kinds": {
     "IDENTITY": {
       "label": "identities and identifier records",
@@ -103,6 +103,55 @@
     "tamper_detected": true,
     "through_the_cli": true,
     "files": 7,
+    "problems": []
+  },
+  "own_lifecycle": {
+    "no_account": true,
+    "sealed_and_verified": true,
+    "revocation_honoured": true,
+    "package_untouched_by_revocation": true,
+    "steps": [
+      {
+        "cmd": "init",
+        "rc": 0
+      },
+      {
+        "cmd": "keygen",
+        "rc": 0
+      },
+      {
+        "cmd": "register",
+        "rc": 0
+      },
+      {
+        "cmd": "event",
+        "rc": 0
+      },
+      {
+        "cmd": "evidence",
+        "rc": 0
+      },
+      {
+        "cmd": "submit",
+        "rc": 0
+      },
+      {
+        "cmd": "verify",
+        "rc": 0
+      },
+      {
+        "cmd": "revoke",
+        "rc": 0
+      },
+      {
+        "cmd": "gate",
+        "rc": 3
+      },
+      {
+        "cmd": "verify",
+        "rc": 0
+      }
+    ],
     "problems": []
   },
   "hygiene": {
@@ -753,6 +802,16 @@
         "6/6 scenarios documented"
       ],
       "gap": "no component has actually been retired, so no retirement has been rehearsed"
+    },
+    "OWN_LIFECYCLE": {
+      "question": "an operator with no account from us can run a whole agent lifecycle from the command line",
+      "state": "MET",
+      "evidence": [
+        "9/10 commands exited 0",
+        "init, keygen (ed25519), register, event, evidence, submit, verify, revoke, gate --revocation - all as `python -m uibc_core.cli` from an empty directory",
+        "sealed package verifies=True, gate refuses the revocation it was handed=True, revoking left the package's own verification intact=True"
+      ],
+      "gap": "the run is ours: same operator, same machine, one session. Section 7 asks whether a stranger could stay without asking us, and only a stranger can answer it; what is proved here is that no account, ticket or hosted service stands between the commands"
     }
   },
   "verdict": {
@@ -763,10 +822,11 @@
       "TAKEOVER": "NOT_MET",
       "HISTORY_VERIFIABLE": "MET",
       "NO_LOCK_IN": "MET",
-      "DEPRECATION_PATH": "PARTIAL"
+      "DEPRECATION_PATH": "PARTIAL",
+      "OWN_LIFECYCLE": "MET"
     },
     "components_not_substitutable": 7,
-    "note": "No aggregate score. Section 7 lists six proofs and this reports six answers; a percentage would let the two NOT_MET ones disappear.",
+    "note": "No aggregate score. Section 7 lists six proofs and this reports six answers plus one the section implies (OWN_LIFECYCLE: staying needs no permission either); a percentage would let the NOT_MET ones disappear.",
     "absent_sources": {}
   },
   "note": "Order 22 section 8: infrastructure that only lets people in is not open. A criterion is MET only when the thing it names has happened; two of the six depend on people outside this repository and say so."

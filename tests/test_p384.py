@@ -220,14 +220,16 @@ class TestTheDidKeySurface(unittest.TestCase):
         self.assertTrue(token["x"] and token["y"])
 
 
-class TestWhatThisDoesNotDo(unittest.TestCase):
-    def test_nothing_here_signs(self):
-        # P-384 signing would need a digest and an encoding decision (DER vs
-        # r||s); neither is in this module, and SPEC says so rather than leaving
-        # a reader to infer capability from the curve's presence.
+class TestWhatThisStillDoesNotDo(unittest.TestCase):
+    def test_the_module_signs_but_says_what_it_does_not_check(self):
+        # Round 71 gave this module sign/verify, so the old assertion "nothing
+        # here signs" is now false -- flipped rather than deleted, because a
+        # capability that appears without the module saying what it still does
+        # not check is the same overclaim in the other direction.
         self.assertEqual(p384.SPEC["curve"], "secp384r1")
-        self.assertFalse(hasattr(p384, "sign"))
-        self.assertFalse(hasattr(p384, "verify"))
+        self.assertTrue(hasattr(p384, "sign"))
+        self.assertTrue(hasattr(p384, "verify"))
+        self.assertTrue(any("low-S" in line for line in p384.SPEC["not_checked"]))
 
 
 if __name__ == "__main__":  # pragma: no cover

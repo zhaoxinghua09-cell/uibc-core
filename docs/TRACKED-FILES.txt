@@ -2215,6 +2215,7 @@ tests/fixtures/ethr-signatures.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
+tests/fixtures/p384-rfc6979.json
 tests/fixtures/plc_log.json
 tests/stress_test.py
 tests/test_a2a_adapter.py
@@ -2520,6 +2521,7 @@ tests/test_outsider_stamp_guard.py
 tests/test_outward_receipt.py
 tests/test_own_corpus_measure.py
 tests/test_p384.py
+tests/test_p384_sign.py
 tests/test_packet_chain.py
 tests/test_parity_audit.py
 tests/test_parity_board.py

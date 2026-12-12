@@ -285,7 +285,19 @@ def _plan():
 
 
 def signal_name(path):
-    return os.path.relpath(path, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    """The short name of a path, relative to the repository when that is possible.
+
+    2026-12-13 (round 99): on Windows, `relpath` raises ValueError when the two
+    paths sit on different drives - and a caller reading a proof out of a temporary
+    directory on C: while the checkout lives on D: is a real case, not a contrived
+    one. The name is for a human to read; a drive mismatch is no reason to fail a
+    verification, so the absolute path is used instead.
+    """
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        return os.path.relpath(path, root)
+    except ValueError:
+        return os.path.abspath(path)
 
 
 def _python():

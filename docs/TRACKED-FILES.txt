@@ -2456,6 +2456,7 @@ tests/test_langchain_live.py
 tests/test_ledger_check.py
 tests/test_lei.py
 tests/test_lgd_eval_provenance.py
+tests/test_lifecycle_probe.py
 tests/test_live_pointer_audit.py
 tests/test_live_repository_identity.py
 tests/test_manifest_expect_reconcile.py

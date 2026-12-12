@@ -61,11 +61,19 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (docs/I18N-DRIFT.md now also looks up every code-marked name in the Chinese page; the four pages labelled translation lose none, and summaries publish theirs); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (exit: an archive a customer can keep, check and verify without git); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (exit: an archive a customer can keep, check and verify without git); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (archive: the zip lands beside the package; --check reads the zip it is handed); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (archive: the zip lands beside the package; --check reads the zip it is handed); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (portability: the exit rehearsal runs through the command a customer would type); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (portability: the exit rehearsal runs through the command a customer would type); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (portability: the exit rehearsal runs through the command a customer would type); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (portability: the exit rehearsal runs through the command a customer would type); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 59,
-  "root": "b020b3545dfe8163bf36909b11db0fcde44f33832b865b0252f139c31d5a0c2a",
-  "sth": "e864918462bc8dccda130746ad2b4bdba4dcaf11752eaa60e6986a11f763e7e3",
+  "resets": 67,
+  "root": "0d8afc7e23e2d7d73de1298dcd983e4df246aff212f4fa72bec6b04ba4688d91",
+  "sth": "7557a8e7ac4d443bdc5f6f06fc9ca9ac6fda6f4320eb65f071daba8b217f5214",
   "witness_established": false,
   "witnesses": 0
 }

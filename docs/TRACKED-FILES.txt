@@ -2982,6 +2982,7 @@ tests/test_check_dco.py
 tests/test_check_matrix.py
 tests/test_check_pypi_provenance.py
 tests/test_checks_reference.py
+tests/test_ci_case_file.py
 tests/test_ci_entry_parity.py
 tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
@@ -3329,6 +3330,7 @@ tests/test_sources.py
 tests/test_stability_is_not_a_verdict.py
 tests/test_standing_formula.py
 tests/test_state_collapse.py
+tests/test_status_card_append.py
 tests/test_status_page.py
 tests/test_stranger_competitor_check.py
 tests/test_stranger_own_check.py
@@ -3584,6 +3586,7 @@ tools/check_sources.py
 tools/check_sweep_receipt.py
 tools/check_vector_package.py
 tools/check_witnesses.py
+tools/ci_case_file.py
 tools/ci_entry_parity.py
 tools/ci_fetch.ps1
 tools/ci_fetch_repro.ps1
@@ -3835,6 +3838,7 @@ tools/settlement_boundary.py
 tools/skip_ledger.py
 tools/standing_formula.py
 tools/state_collapse.py
+tools/status_card_append.py
 tools/status_page.py
 tools/stranger_competitor_check.py
 tools/stranger_own_check.py

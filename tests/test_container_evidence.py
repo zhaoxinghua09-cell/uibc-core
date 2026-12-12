@@ -134,3 +134,15 @@ def test_probe_accepts_the_shipped_record_shape(tmp_path):
     probe = ce.probe(str(root), lambda p, d=None: json.load(open(p, encoding="utf-8")))
     assert probe["recorded"] and probe["valid"], probe
     assert "quoted, not verified" in probe["reason"]
+
+
+def test_bytecode_written_by_a_test_run_does_not_move_the_fingerprint(tmp_path):
+    # The first record matched 160 files on the runner and 158 in a clean
+    # checkout, because uibc_core/__pycache__ had been written in between.
+    root = _tree(tmp_path)
+    before = ce.fingerprint(str(root))
+    cache = root / "uibc_core" / "__pycache__"
+    cache.mkdir()
+    (cache / "engine.cpython-313.pyc").write_bytes(b"not a real module")
+    after = ce.fingerprint(str(root))
+    assert after == before, (before, after)

@@ -40,7 +40,14 @@ def _sha256_file(path):
 
 
 def fingerprint(root):
-    """One hash over every file the record is about, path-sorted."""
+    """One hash over every file the record is about, path-sorted.
+
+    Bytecode is skipped. A ``.pyc`` is written by whichever interpreter last
+    imported the module, so counting it made the fingerprint a property of the
+    machine that ran the tests rather than of the tree: the first record ever
+    produced matched 160 files on the runner and 158 in a clean checkout, and
+    no clean checkout could ever reproduce it.
+    """
     rows = []
     for entry in COVERED:
         full = os.path.join(root, entry)
@@ -48,8 +55,10 @@ def fingerprint(root):
             rows.append((entry.replace(os.sep, "/"), _sha256_file(full)))
             continue
         for dirpath, dirnames, names in os.walk(full):
-            dirnames.sort()
+            dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
             for name in sorted(names):
+                if name.endswith((".pyc", ".pyo")):
+                    continue
                 p = os.path.join(dirpath, name)
                 rel = os.path.relpath(p, root).replace(os.sep, "/")
                 rows.append((rel, _sha256_file(p)))

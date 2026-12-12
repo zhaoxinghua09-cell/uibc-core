@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **160** 个，分布在 **91** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **74** 个，用例级 **68** 个。
+- 跳过点 **162** 个，分布在 **92** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **76** 个，用例级 **68** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -89,9 +89,10 @@
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 34 | test | this file runs a checkout's commands; an sdist has no HEAD |
-| `tests/test_ci_gate_commands.py` | 113 | marker | sdist does not ship .github/workflows; repo-only guard |
-| `tests/test_ci_gate_commands.py` | 129 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 121 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 145 | marker | sdist does not ship .github/workflows; repo-only guard |
+| `tests/test_ci_gate_commands.py` | 153 | marker | a worktree's .git is a pointer; --stable would compare this copy against the other clone's HEAD |
 | `tests/test_ci_step_audit.py` | 51 | marker | the source archive does not ship .github/workflows |
 | `tests/test_ci_step_audit.py` | 72 | marker | the source archive does not ship .github/workflows |
 | `tests/test_ci_step_body.py` | 37 | marker | the source archive does not ship .github/workflows, so there is no ci.yml to read |
@@ -210,6 +211,7 @@
 | `tests/test_robustness.py` | 31 | marker | the clean fixture is required |
 | `tests/test_same_ruler_svg.py` | 33 | test | '%s is not in this distribution' % os.path.relpath(path, ROOT) |
 | `tests/test_sdist_commands_agree.py` | 35 | test | this comparison needs the repository, not the archive |
+| `tests/test_second_machine_suite.py` | 189 | marker | process-group kill is the POSIX path |
 | `tests/test_stranger_own_check.py` | 87 | test | an sdist carries no docs/ receipts |
 | `tests/test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py` | 22 | module | .github/workflows is not shipped in the sdist; this guard runs in a checkout |
 | `tests/test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py` | 22 | marker | .github/workflows is not shipped in the sdist; this guard runs in a checkout |

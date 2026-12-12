@@ -1,7 +1,7 @@
 {
   "schema": "uibc-portability-report/1",
   "as_of": "2026-12-09",
-  "bundle_digest": "deb5e6b6d3345205a1e7cc5cc5c1b69d30d7abb06893648c567621371595ae5b",
+  "bundle_digest": "d4eaccbbce3ca25d955f5eb018c0ec5381e4c7be8808118d3fe03abb5f798c8d",
   "kinds": {
     "IDENTITY": {
       "label": "identities and identifier records",
@@ -101,6 +101,7 @@
     "self_describing": true,
     "verifies_outside_the_repository": true,
     "tamper_detected": true,
+    "through_the_cli": true,
     "files": 7,
     "problems": []
   },

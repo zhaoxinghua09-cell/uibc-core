@@ -116,18 +116,47 @@ def bucket_for(text, counts, timed_out, gaps, gap_binary=False):
     return "env_gap" if explained >= counts["failed"] + counts["errors"] else "red"
 
 
+def _kill_tree(pid, whole_group=True):
+    """Kill the module's process AND whatever it started.
+
+    Round 96 lost two rows to this: a `--only` run was killed by a shell timeout, the
+    pytest parent died, and four grandchildren it had spawned kept running - later runs
+    then contended with them. A reading you cannot trust the machine to finish is not a
+    reading, so a timed-out module now takes its whole process group with it.
+    """
+    try:
+        if os.name == "posix":
+            import signal
+            if whole_group:
+                os.killpg(os.getpgid(pid), signal.SIGKILL)
+            else:
+                os.kill(pid, signal.SIGKILL)
+        else:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                           capture_output=True)
+    except (OSError, ProcessLookupError):
+        pass
+
+
 def one_module(python, path, timeout):
     started = time.time()
+    kwargs = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True}
+    if os.name == "posix":
+        kwargs["start_new_session"] = True
+    proc = subprocess.Popen([python, "-m", "pytest", path, "-q", "--tb=line",
+                             "-p", "no:cacheprovider"], **kwargs)
     try:
-        proc = subprocess.run([python, "-m", "pytest", path, "-q", "--tb=line",
-                               "-p", "no:cacheprovider"],
-                              capture_output=True, text=True, timeout=timeout)
-        text = (proc.stdout or "") + (proc.stderr or "")
+        text, _err = proc.communicate(timeout=timeout)
+        text = text or ""
         timed_out = False
         rc = proc.returncode
-    except subprocess.TimeoutExpired as exc:
-        text = ((exc.stdout or b"").decode("utf-8", "replace") if isinstance(exc.stdout, bytes)
-                else (exc.stdout or ""))
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc.pid)
+        try:
+            text, _err = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            text = ""
+        text = text or ""
         timed_out, rc = True, None
     row = {
         "module": os.path.basename(path),

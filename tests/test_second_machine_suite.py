@@ -9,6 +9,9 @@ is still a run because the file is rewritten after every module).
 import json
 import os
 import sys
+import time
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import second_machine_suite as sms  # noqa: E402
@@ -181,3 +184,36 @@ def test_a_retry_does_not_queue_the_unread_modules_behind_it(tmp_path):
     rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
     assert {r["module"] for r in rows} == {"test_a_passes.py", "test_b_fails.py"}, (
         "the three unread modules were not started; only the named bucket was touched")
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process-group kill is the POSIX path")
+def test_a_timed_out_module_takes_its_children_with_it(tmp_path):
+    """Round 96: a shell timeout killed the pytest parent and left four grandchildren.
+
+    The module below spawns a long child (same session, as pytest-spawned helpers are),
+    writes its pid down, then sleeps. With the group kill the child is gone after the
+    timeout; with a plain `subprocess.run(timeout=...)` only the parent dies and the
+    child - the thing that actually cost round 96 two rows - outlives the reading.
+    """
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_spawns_a_child.py").write_text(
+        "import os, subprocess, sys, time\n\n\n"
+        "def test_one():\n"
+        "    child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'],\n"
+        "                             )\n"
+        f"    open({str(tmp_path / 'child.pid')!r}, 'w').write(str(child.pid))\n"
+        "    time.sleep(120)\n",
+        encoding="utf-8")
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--timeout", "3"])
+    child = int((tmp_path / "child.pid").read_text())
+    alive = True
+    for _ in range(20):
+        try:
+            os.kill(child, 0)
+        except OSError:
+            alive = False
+            break
+        time.sleep(0.2)
+    assert alive is False, "the child outlived the module that spawned it"

@@ -2,7 +2,6 @@
 does not support must come out as a mismatch, not as a rounded-off 100%."""
 
 import json
-import os
 
 from uibc_core import i18n_drift
 

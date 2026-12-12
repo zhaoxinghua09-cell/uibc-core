@@ -23,14 +23,14 @@ TOOL = os.path.join(ROOT, "tools", "canonicalize_threeway.py")
 DOC = os.path.join(ROOT, "docs", "canonicalize-threeway.json")
 
 
-@pytest.mark.skipif(not os.path.exists(DOC), reason="sdist without the table")
+@pytest.mark.skipif(not os.path.exists(DOC), reason="the sdist ships no docs table, so the gate has nothing to compare")
 def test_the_gate_passes_on_this_tree():
     r = subprocess.run([sys.executable, TOOL, "--check"], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "table agrees with the three legs" in r.stdout
 
 
-@pytest.mark.skipif(not os.path.exists(DOC), reason="sdist without the table")
+@pytest.mark.skipif(not os.path.exists(DOC), reason="the sdist ships no docs table, so the gate has nothing to compare")
 def test_a_moved_leg_is_named_not_counted(tmp_path):
     """Perturb one recorded digest; the gate must exit 3 and say which field moved."""
     doc = json.loads(open(DOC, encoding="utf-8").read())

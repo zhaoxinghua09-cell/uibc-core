@@ -86,8 +86,8 @@
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
 | `tests/test_build_from_commit.py` | 24 | test | no git here: --from-commit is a question about a commit |
 | `tests/test_candidates.py` | 20 | test | sdist has no .git; the candidate claims need a checkout to rebuild |
-| `tests/test_canonicalize_threeway_gate.py` | 26 | marker | sdist without the table |
-| `tests/test_canonicalize_threeway_gate.py` | 33 | marker | sdist without the table |
+| `tests/test_canonicalize_threeway_gate.py` | 26 | marker | the sdist ships no docs table, so the gate has nothing to compare |
+| `tests/test_canonicalize_threeway_gate.py` | 33 | marker | the sdist ships no docs table, so the gate has nothing to compare |
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 34 | test | this file runs a checkout's commands; an sdist has no HEAD |

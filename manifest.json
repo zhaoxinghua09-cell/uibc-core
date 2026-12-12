@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "704a2b9a505e8014a07d6eaa88c53f82c0893ef0",
+      "commit": "e991699faa1cd1499ba93da83375bbe0d67011af",
       "doi": null
     },
     "internal": {
@@ -6472,7 +6472,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "18fb10a16d8fa8915f48322fbe1ad781590e7fe0a520bc2f358c7f52d828e37c"
+      "sha256": "c7bb7831be5c4a3add28c097ab1728565466f49931e87f6b2e0d0a880456ad4e"
     },
     {
       "bytes": 1932,
@@ -6482,7 +6482,7 @@
     {
       "bytes": 472888,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "6038b7853b72b1f24c0da690b4211bbe5df88848690c98d3573ebd753d1e755b"
+      "sha256": "f0ac24a1e49c55c4939d9dee9fc2e8c72bfe4e5f513eb6298b6282c0567e4604"
     },
     {
       "bytes": 4063,
@@ -6492,7 +6492,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "7dd694779797d889d24a8a7696d75d7e2fa44f74a28a9d1977ca022355f9f62a"
+      "sha256": "299a8050960d79b0ce2b2b1960d901fe5b8364aca0392bab24a373b32c2dd54c"
     },
     {
       "bytes": 7006,
@@ -6635,9 +6635,9 @@
       "sha256": "51d8c2ceaa0714393209ef9405d669d99be1f9d6d9e49aec4aaed84ff34d538b"
     },
     {
-      "bytes": 19638,
+      "bytes": 21569,
       "path": "docs/PUSH-RUNBOOK.md",
-      "sha256": "dab50c5021fc615991fb30710aaa9cacc91ee2ee462c4f1ae2913976f7e20126"
+      "sha256": "ca0627d23dbe3795d7e2a4ce057255af0eebe6f2ef9126a8e59ec02fabe1d6ac"
     },
     {
       "bytes": 1118,
@@ -6897,7 +6897,7 @@
     {
       "bytes": 27484,
       "path": "docs/SKIP-LEDGER.md",
-      "sha256": "eca7dd1bfd3c9b82bb06ae107649d189651fde6a5068d99daf44db44847fa858"
+      "sha256": "27c0c69f912d372c327f80dbbf400218c44130a606a9fb821f806dabf8c2d6dd"
     },
     {
       "bytes": 1512,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "e08b390255bd75535c38846c9b8c9dec2b190cc92b796658a7ee1482ce63a0bc"
+      "sha256": "2d3aa71f8772630231cb41451fbb21e59953db9283bf9df590df9c3f02b52353"
     },
     {
-      "bytes": 478,
+      "bytes": 670,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "66fc22e3b7a5c345610361b7912908b685420e12e947c3c6bc359324342a3e7f"
+      "sha256": "7579390bf3c0969a3a7ea573ab0ea76f58fd64ea2e4a0c9c98340f1d248ef9da"
     },
     {
       "bytes": 15363,
@@ -16065,9 +16065,9 @@
       "sha256": "3baf7d17af01c6a1f17811e7a1ca369ce719527987acdbcc4e9c894ebb805925"
     },
     {
-      "bytes": 31633,
+      "bytes": 33307,
       "path": "tests/test_push_readiness.py",
-      "sha256": "f28e479e9d91fd660a3735deaf7df35d8948dcb230f43252f9bf21a5c233865b"
+      "sha256": "d84abf630b6e751fd29eedcac9c9dd2d363b01e9f563c5897c6c70b6fd44da3a"
     },
     {
       "bytes": 2472,
@@ -19975,14 +19975,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T06:14:42Z",
+  "generated_at": "2026-12-12T06:39:38Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "704a2b9a505e8014a07d6eaa88c53f82c0893ef0",
+    "commit": "e991699faa1cd1499ba93da83375bbe0d67011af",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

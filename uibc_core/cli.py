@@ -2179,17 +2179,21 @@ def cmd_archive(args):
     digest disagrees, or a file is present that SHA256SUMS does not name.
     """
     from . import archive
-    out = os.path.abspath(args.out or (os.path.basename(
-        os.path.abspath(args.path)) + ".zip"))
+    given = os.path.abspath(args.path.rstrip("\\/") or args.path)
     if args.check:
-        problems = archive.verify(out)
+        # The archive itself, not its parent directory: a customer who was handed
+        # one file types that file's name, and `<dir>.zip.zip` is not it.
+        target = os.path.abspath(args.out) if args.out else (
+            given + ".zip" if os.path.isdir(given) else given)
+        problems = archive.verify(target)
         for problem in problems:
             print("PROBLEM: " + problem)
         if problems:
             print("ARCHIVE BAD: %d problem(s)" % len(problems))
             sys.exit(1)
-        print("ARCHIVE OK: %s" % out)
+        print("ARCHIVE OK: %s" % target)
         return 0
+    out = os.path.abspath(args.out) if args.out else given + ".zip"
     info = archive.build(args.path, out, root_name=args.root_name)
     print("written: %s (%d files, %d bytes, sha256=%s)"
           % (out, info["files"], info["bytes"], info["digest"]))
@@ -2555,12 +2559,17 @@ def main():
 
     p = sub.add_parser("archive", help="write one zip a customer can keep "
                                        "without git (deterministic, self-describing)")
-    p.add_argument("path", help="package directory to archive")
-    p.add_argument("-o", "--out", default=None, help="archive path (default: <dir>.zip)")
+    p.add_argument("path", help="package directory to archive, or the .zip to "
+                                "check with --check")
+    p.add_argument("-o", "--out", default=None,
+                   help="archive path (default: the package directory beside "
+                        "the data, as <dir>.zip)")
     p.add_argument("--root-name", default=None,
                    help="top-level directory inside the archive")
     p.add_argument("--check", action="store_true",
-                   help="read an existing -o archive back instead of writing one")
+                   help="read an existing archive back instead of writing one "
+                        "(path is the .zip, or a directory whose <dir>.zip is "
+                        "checked)")
     p.set_defaults(func=cmd_archive)
 
     args = ap.parse_args()

@@ -546,7 +546,7 @@ def exit_security(root="."):
 
 
 # ---------------------------------------------------------------------------
-# Section 7: the six things that must be proved.
+# Section 7: the six things that must be proved, plus the one they imply.
 
 def archive_probe(root="."):
     """Can a customer leave without git, and without asking us?
@@ -692,8 +692,104 @@ def archive_probe(root="."):
     return result
 
 
+def lifecycle_probe(root="."):
+    """Run the whole lifecycle from the command line, as a stranger would.
+
+    The archive answers "can they leave". This answers "could they have stayed
+    without us": create a package, name an owner, record an event, attach
+    evidence, seal it with their own key, verify it, revoke it, and have the gate
+    refuse it afterwards. No account, no ticket, no server of ours, and nothing
+    that reads git.
+
+    It is still our hands on the keyboard. That is written into the criterion's
+    gap rather than papered over: what this proves is that the commands exist and
+    work in sequence from an empty directory, not that an outsider chose to run
+    them.
+    """
+    import shutil
+    import zipfile  # noqa: F401  (kept parallel with archive_probe's imports)
+
+    tmp = tempfile.mkdtemp(prefix="uibc-own-")
+    env = dict(os.environ,
+               PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    pkg = os.path.join(tmp, "agent")
+    key = os.path.join(tmp, "seal.key")
+    rev = os.path.join(tmp, "revocation.json")
+    note = os.path.join(tmp, "note.txt")
+    with open(note, "w", encoding="utf-8") as fh:
+        fh.write("first note\n")
+
+    result = {
+        "no_account": False,
+        "sealed_and_verified": False,
+        "revocation_honoured": False,
+        "package_untouched_by_revocation": False,
+        "steps": [],
+        "problems": [],
+    }
+
+    def cli(*args):
+        run = subprocess.run([sys.executable, "-m", "uibc_core.cli"] + list(args),
+                             cwd=tmp, env=env, capture_output=True, text=True)
+        # Only the verb is recorded. Paths differ between runs (the temporary
+        # directory is new each time), and a report that carries them is a report
+        # whose own --check says STALE - which is how this was found.
+        result["steps"].append({"cmd": args[0], "rc": run.returncode})
+        return run
+
+    try:
+        setup = [
+            ("init", pkg),
+            ("keygen", "--out", key, "--ed25519"),
+            ("register", "--agent-id", "own-lifecycle", "--owner",
+             "ops@example.org", pkg),
+            ("event", "--type", "ACTIVATE", pkg),
+            ("evidence", "--file", note, "--type", "ACTION", pkg),
+            ("submit", pkg, "--key", key),
+        ]
+        bad = []
+        for step in setup:
+            run = cli(*step)
+            if run.returncode != 0:
+                bad.append("%s exited %d: %s"
+                           % (step[0], run.returncode,
+                              (run.stdout or run.stderr).strip()[:160]))
+        result["no_account"] = not bad
+        result["problems"].extend(bad)
+
+        verified = cli("verify", pkg)
+        result["sealed_and_verified"] = verified.returncode == 0
+        if verified.returncode != 0:
+            result["problems"].append(
+                "the package this operator sealed does not verify (%d)"
+                % verified.returncode)
+
+        revoked = cli("revoke", pkg, "--key", key, "--out", rev)
+        if revoked.returncode != 0:
+            result["problems"].append(
+                "revoke exited %d: %s" % (revoked.returncode,
+                                          (revoked.stdout or revoked.stderr).strip()[:160]))
+        gated = cli("gate", pkg, "--revocation", rev)
+        result["revocation_honoured"] = gated.returncode != 0
+        if gated.returncode == 0:
+            result["problems"].append(
+                "the gate still allowed a package whose revocation is right there")
+        # The revocation is a separate document: it must not have rewritten the
+        # package it describes.
+        after = cli("verify", pkg)
+        result["package_untouched_by_revocation"] = after.returncode == 0
+        if after.returncode != 0:
+            result["problems"].append(
+                "revoking changed the package's own verification")
+    except (OSError, ValueError) as exc:
+        result["problems"].append("could not complete the walk: %s" % exc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return result
+
+
 def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal=None,
-               readers=None, exit_archive=None):
+               readers=None, exit_archive=None, own_lifecycle=None):
     bundle = bundle or export_bundle(root)
     subs = subs if subs is not None else substitution_matrix(root)
     exits = exits if exits is not None else exit_scenarios(root)
@@ -702,6 +798,8 @@ def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal
     readers = readers or {}
     indep = independent_implementations(root)
     exit_archive = exit_archive if exit_archive is not None else archive_probe(root)
+    own_lifecycle = (own_lifecycle if own_lifecycle is not None
+                     else lifecycle_probe(root))
     leaving_clean = bool(exit_archive.get("deterministic")
                          and exit_archive.get("self_describing")
                          and exit_archive.get("verifies_outside_the_repository")
@@ -784,6 +882,33 @@ def acceptance(root=".", bundle=None, subs=None, exits=None, sec=None, rehearsal
                          f"/{len(exits)} scenarios documented"],
             "gap": "no component has actually been retired, so no retirement has been rehearsed",
         },
+        "OWN_LIFECYCLE": {
+            "question": ("an operator with no account from us can run a whole agent "
+                         "lifecycle from the command line"),
+            "state": ("MET" if all(own_lifecycle.get(k) for k in
+                                   ("no_account", "sealed_and_verified",
+                                    "revocation_honoured",
+                                    "package_untouched_by_revocation"))
+                      else "NOT_MET"),
+            "evidence": [
+                f"{sum(1 for s in own_lifecycle.get('steps') or [] if s.get('rc') == 0)}"
+                f"/{len(own_lifecycle.get('steps') or [])} commands exited 0",
+                "init, keygen (ed25519), register, event, evidence, submit, verify, "
+                "revoke, gate --revocation - all as `python -m uibc_core.cli` from an "
+                "empty directory",
+                f"sealed package verifies={own_lifecycle.get('sealed_and_verified')}, "
+                f"gate refuses the revocation it was handed="
+                f"{own_lifecycle.get('revocation_honoured')}, "
+                f"revoking left the package's own verification intact="
+                f"{own_lifecycle.get('package_untouched_by_revocation')}",
+            ],
+            "gap": ("the run is ours: same operator, same machine, one session. Section "
+                    "7 asks whether a stranger could stay without asking us, and only a "
+                    "stranger can answer it; what is proved here is that no account, "
+                    "ticket or hosted service stands between the commands"
+                    + ("" if not own_lifecycle.get("problems") else
+                       "; failures: " + "; ".join(own_lifecycle["problems"]))),
+        },
     }
 
 
@@ -803,7 +928,9 @@ def verdict(acc, bundle, subs):
         "criteria": states,
         "components_not_substitutable": blocked,
         "note": ("No aggregate score. Section 7 lists six proofs and this reports six "
-                 "answers; a percentage would let the two NOT_MET ones disappear."),
+                 "answers plus one the section implies (OWN_LIFECYCLE: staying needs "
+                 "no permission either); a percentage would let the NOT_MET ones "
+                 "disappear."),
         "absent_sources": {k: v["absent"] for k, v in bundle["kinds"].items() if v["absent"]},
     }
 

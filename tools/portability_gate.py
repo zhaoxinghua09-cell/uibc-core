@@ -57,8 +57,9 @@ def build(root="."):
     exits = port.exit_scenarios(root)
     sec = port.exit_security(root)
     exit_archive = port.archive_probe(root)
+    own_lifecycle = port.lifecycle_probe(root)
     acc = port.acceptance(root, bundle, subs, exits, sec, rehearsal, readers,
-                          exit_archive=exit_archive)
+                          exit_archive=exit_archive, own_lifecycle=own_lifecycle)
     v = port.verdict(acc, bundle, subs)
 
     indep = port.independent_implementations(root)
@@ -73,6 +74,7 @@ def build(root="."):
         "independent_readers": readers,
         "import_rehearsal": restore,
         "exit_archive": exit_archive,
+        "own_lifecycle": own_lifecycle,
         "hygiene": port.hygiene(bundle),
         "verify_problems": problems,
         "substitution": subs,
@@ -148,14 +150,17 @@ def _page(path, r):
     L.append("## Verdict")
     L.append("")
     L.append(f"**{v['state']}** — "
-             f"{sum(1 for s in v['criteria'].values() if s == 'MET')} of 6 acceptance "
-             f"criteria MET, {sum(1 for s in v['criteria'].values() if s == 'PARTIAL')} "
+             f"{sum(1 for s in v['criteria'].values() if s == 'MET')} "
+             f"of {len(v['criteria'])} acceptance criteria MET, "
+             f"{sum(1 for s in v['criteria'].values() if s == 'PARTIAL')} "
              f"PARTIAL, {sum(1 for s in v['criteria'].values() if s == 'NOT_MET')} "
              f"NOT_MET; {v['components_not_substitutable']} of {len(r['substitution'])} "
              f"components cannot yet be replaced.")
     L.append("")
-    L.append("There is no composite score. Six questions, six answers; a percentage "
-             "would let the two NOT_MET ones disappear into an 83%.")
+    L.append(f"There is no composite score. {len(v['criteria'])} questions, "
+             f"{len(v['criteria'])} answers; a percentage would let the "
+             f"{sum(1 for s in v['criteria'].values() if s == 'NOT_MET')} NOT_MET "
+             f"one(s) disappear.")
     L.append("")
     L.append("## What leaves with the data")
     L.append("")

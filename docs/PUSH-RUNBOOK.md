@@ -281,3 +281,49 @@ The two `red_real` rows are both real, and both are things this repository alrea
 "1 of 10 pinned archives rebuild" - a real defect - as an environment gap. A pattern that
 fires on every failure is not a classifier, it is a rubber stamp, and it would have turned
 this audit into a machine for producing green. It is now gone, and a test pins the case.
+
+## Slow is not the same as stuck, and a flip is a finding
+
+Round 89 counted three `timeout` rows and could not say what they were. A block that needs
+fifty seconds and a block that would need an hour landed in the same bucket, and the bucket
+said only "did not finish". Round 90 gives every block a clock and gives the overruns one
+more try:
+
+- every row that ran carries `seconds` and the `budget_s` it was actually given;
+- a block that overran is retried **once**, on a **fresh copy**, at four times the room
+  (`--retry-timeouts`, `RETRY_FACTOR = 4`), because the first attempt may have been cut
+  mid-write and re-running in its leftovers would measure a state no runner ever had;
+- if the retry finishes, the row keeps the colour its exit code earned and sets
+  `over_budget: true` plus a `why` that says which budget it needed. A retried green is not
+  a plain green: dropping the note would turn "too slow for the budget" into a pass;
+- if the retry also overruns, the row is still `timeout`, now with a number attached and the
+  budget named. That is not red and not green; it is "this block needs more than 180s".
+
+The reading (`docs/ci-step-audit-20261212.json`, schema `/2`, 88 rows, 45s budget, retry at
+180s): green 66, not_attempted 15, red_local 4, red_real 1, **timeout 2**. Round 89 was green
+65 / 15 / 3 / 2 / 3. So one of the three timeouts was never a timeout: `docs-claims` /
+`Documentation claims` finishes in **72.9s**, and `test-with-extras` / `Install the suite`
+finishes in **68.8s**. Both were "too slow for a 45s budget", which is a fact about the
+budget, not about the block. The two that remain (`test` / "The CI test leg, as the Makefile
+defines it" and `test-with-extras` / "Run the whole suite") are still running at 180s: they
+are the full suite, and on this machine the full suite takes about ten minutes by design.
+
+**The flip is reported, not overwritten.** `--compare EARLIER` names every row whose bucket
+changed between two readings and says whether a wider budget accounts for it. Between the two
+saved readings there are exactly two:
+
+| job | step | was | now | explained by the budget? |
+|---|---|---|---|---|
+| `docs-claims` | Documentation claims | `timeout` | `green` | yes: needed 72.9s of 180s |
+| `chase-nightly` | The whole pipeline again, and name what moved | `red_real` | `red_local` | **no** |
+
+The second one is the honest one. Same command, same `--shared` clone, no budget change, a
+different colour. Round 89 already saw this row give `red_real` and then `green`. Three
+readings, three answers: that row is not measuring the block, it is measuring something
+unstable in the environment, and taking "the latest" would launder three answers into one.
+A test reads the two saved files and pins both flips, so this claim is checkable against the
+evidence rather than against memory.
+
+Nothing here adds a job timeout, and nothing here fixes the two hard-coded `continue-on-error`
+in `security-baseline.yml` and `trusted-verify.yml`: those are decisions, not measurements,
+and tightening them turns CI red on the next push.

@@ -92,5 +92,131 @@ def test_rendering_a_table_does_not_measure_again():
     which run it came from - so `--from` reads a saved audit and never re-runs one."""
     src = open(os.path.join(ROOT, "tools", "ci_step_audit.py"), encoding="utf-8").read()
     assert 'ap.add_argument("--from"' in src
-    assert "rows = audit(a.only, a.timeout)" in src, (
+    assert "rows = audit(a.only, a.timeout, retry_timeouts=a.retry_timeouts)" in src, (
         "the live path must still exist - --from is for rendering, not for avoiding measurement")
+
+
+# --- Round 90: "slow" and "never finishes" are two facts, and they were sharing one bucket ---
+
+def _wire(monkeypatch, attempts):
+    """Point the audit at a two-line fake: one job, one block, and a scripted list of
+    (exit, out, seconds, hit_budget) answers for each attempt."""
+    state = {"calls": [], "copies": 0}
+
+    def fake_one(repo, body, budget, env):
+        answer = attempts[len(state["calls"])]
+        state["calls"].append(budget)
+        return answer[0], answer[1], answer[2], answer[3]
+
+    def fake_copy(dest):
+        state["copies"] += 1
+        os.makedirs(dest, exist_ok=True)
+
+    monkeypatch.setattr(ci_step_audit, "_one", fake_one)
+    monkeypatch.setattr(ci_step_audit, "_copy_repo", fake_copy)
+    monkeypatch.setattr(ci_step_audit, "job_os", lambda *a, **k: {"j": "ubuntu-latest"})
+    monkeypatch.setattr(ci_step_body, "blocks", lambda *a, **k: {"j": {"b": "true"}})
+    return state
+
+
+def test_a_block_that_overran_keeps_its_own_colour_and_says_it_needed_more_room(monkeypatch):
+    """Round 89 put a block that needs 50 seconds in the same bucket as one that would need an
+    hour. The retry separates them - but the retried row must not become a plain green either:
+    the note is the whole point, and `over_budget` is the machine-readable form of it."""
+    attempts = [(None, "partial\n", 45.0, True), (0, "ok\n", 61.5, False)]
+    state = _wire(monkeypatch, attempts)
+    rows = ci_step_audit.audit(retry_timeouts=True, log=lambda *a: None)
+    assert state["calls"] == [45, 45 * ci_step_audit.RETRY_FACTOR]
+    assert state["copies"] == 2, "a retry runs on a fresh copy: the first attempt may have been cut mid-write"
+    row = rows[0]
+    assert row["bucket"] == "green" and row["over_budget"] is True
+    assert row["attempts"] == 2 and row["budget_s"] == 180 and row["seconds"] == 61.5
+    assert row["first_attempt_s"] == 45.0
+    assert "over the 45s budget" in row["why"]
+
+
+def test_a_retry_that_also_overruns_stays_a_timeout_and_names_the_budget(monkeypatch):
+    """The bucket has to survive its own retry. If a second attempt at 4x still does not finish,
+    the row is still `timeout` - now with a number attached - and it is not red, not green."""
+    attempts = [(None, "", 45.0, True), (None, "still going\n", 180.0, True)]
+    _wire(monkeypatch, attempts)
+    rows = ci_step_audit.audit(retry_timeouts=True, log=lambda *a: None)
+    row = rows[0]
+    assert row["bucket"] == "timeout" and row["attempts"] == 2
+    assert row["budget_s"] == 180 and row["seconds"] == 180.0
+    assert "180s" in row["why"] and "attempt 2" in row["why"]
+
+
+def test_nothing_is_retried_unless_it_is_asked_for(monkeypatch):
+    """A retry is a second measurement and it costs four times the wall clock. Defaulting it on
+    would make the ordinary sweep silently 4x longer, so it is opt-in and the row still carries
+    the budget it was given."""
+    attempts = [(None, "", 45.0, True)]
+    state = _wire(monkeypatch, attempts)
+    rows = ci_step_audit.audit(log=lambda *a: None)
+    assert len(state["calls"]) == 1 and state["copies"] == 1
+    assert rows[0]["bucket"] == "timeout" and rows[0]["attempts"] == 1
+    assert rows[0]["budget_s"] == 45 and rows[0]["seconds"] == 45.0
+
+
+def test_every_block_that_ran_carries_its_own_seconds(monkeypatch):
+    """A reading that says "65 green" without saying how long each one took cannot be turned
+    into a budget: the number would be a guess wearing a measurement's clothes."""
+    attempts = [(0, "", 1.25, False)]
+    _wire(monkeypatch, attempts)
+    rows = ci_step_audit.audit(log=lambda *a: None)
+    for r in rows:
+        if r["bucket"] == "not_attempted":
+            continue
+        assert isinstance(r["seconds"], float) and r["seconds"] > 0
+        assert r["budget_s"] == 45 and r["attempts"] == 1
+
+
+def test_the_round_89_reading_still_renders_even_though_it_has_no_seconds():
+    """Round 89's saved json has no `seconds` key. Old measurements must stay readable - a
+    renderer that crashes on the previous round's evidence trains people to re-measure instead
+    of reading, which is exactly how a table becomes a coincidence."""
+    import json
+    path = os.path.join(ROOT, "docs", "ci-step-audit-20261211.json")
+    doc = json.load(open(path, encoding="utf-8"))
+    md = ci_step_audit.as_markdown(doc["rows"])
+    assert "| job | step | bucket | why | exit | seconds |" in md
+    assert "Slowest block" not in md, "no seconds in that file, so no slowest-block claim either"
+    assert "None" not in md
+
+
+def test_a_flip_between_two_readings_is_named_not_overwritten():
+    """Three readings of `chase-nightly` gave `red_real`, `green`, `red_local` - same command,
+    same clone. A row that answers differently each run is not measuring the block; the honest
+    record is the flip itself, not whichever answer came last."""
+    old = [{"job": "j", "step": "s1", "bucket": "timeout"},
+           {"job": "j", "step": "s2", "bucket": "green"},
+           {"job": "j", "step": "s3", "bucket": "red_real"}]
+    new = [{"job": "j", "step": "s1", "bucket": "green", "over_budget": True, "seconds": 68.8},
+           {"job": "j", "step": "s2", "bucket": "green"},
+           {"job": "j", "step": "s3", "bucket": "red_local"}]
+    flips = ci_step_audit.compare(old, new)
+    assert [(f["step"], f["was"], f["now"]) for f in flips] == [
+        ("s1", "timeout", "green"), ("s3", "red_real", "red_local")]
+    assert flips[0]["explained_by_budget"] is True, (
+        "a timeout that turned green only after four times the room is explained by the budget")
+    assert flips[1]["explained_by_budget"] is False, (
+        "same budget, different colour: that flip is instability, and nothing explains it")
+
+
+def test_the_last_two_readings_really_do_contain_the_flips_we_claim():
+    """The synthetic case above is a fixture. This one reads the two saved files, so the claim
+    "round 90 changed two rows" is checkable against the evidence and not against my memory."""
+    import json
+    old = json.load(open(os.path.join(ROOT, "docs", "ci-step-audit-20261211.json"),
+                         encoding="utf-8"))["rows"]
+    new = json.load(open(os.path.join(ROOT, "docs", "ci-step-audit-20261212.json"),
+                         encoding="utf-8"))["rows"]
+    flips = ci_step_audit.compare(old, new)
+    names = sorted((f["job"], f["step"]) for f in flips)
+    assert names == [("chase-nightly", "The whole pipeline again, and name what moved"),
+                     ("docs-claims", "Documentation claims")], names
+    by_step = {f["step"]: f for f in flips}
+    assert by_step["Documentation claims"]["explained_by_budget"] is True
+    assert by_step["The whole pipeline again, and name what moved"]["explained_by_budget"] is False, (
+        "chase-nightly flipped with no budget change: that is the unstable row, not a finding")

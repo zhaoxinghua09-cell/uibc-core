@@ -167,6 +167,30 @@ def test_exit_codes_are_zero_three_and_two():
         pr._run = saved
 
 
+def _this_tree_is_a_checkout():
+    """Whether the tree under test is a git work tree at all.
+
+    The `sdist-self-check` job unpacks the source archive and runs the whole suite from it.
+    An archive has no `.git`, so it has no branch and no heads: asking it whether "the reading
+    this repository carries still holds" cannot be answered there, and answering "no" would
+    describe the archive, not the repository. The measured consequence (run 48937859705): the
+    three tests below reported `this tree is 'HEAD'` and `local_head=unknown`, which reads like
+    a broken repository and was in fact a correctly detected non-repository.
+    """
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-inside-work-tree"],
+                             capture_output=True, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return out.returncode == 0 and out.stdout.strip() == "true"
+
+
+NOT_A_CHECKOUT = ("this tree is a source archive with no .git, so there is no branch and no "
+                  "heads to hold a reading about; the repository is checked in a clone")
+
+
+@pytest.mark.skipif(not _this_tree_is_a_checkout(), reason=NOT_A_CHECKOUT)
 def test_the_real_repository_answers_with_a_named_reason_or_ready():
     """No assertion about *which* - the credential may come back tomorrow.
 
@@ -333,6 +357,7 @@ def _ancestor(sha, head="HEAD"):
     return rc == 0
 
 
+@pytest.mark.skipif(not _this_tree_is_a_checkout(), reason=NOT_A_CHECKOUT)
 def test_the_reading_this_repository_carries_still_holds_against_this_tree():
     """The branch was pushed on 2026-12-12: `127433cf..5713dda5` (52 commits), then
     `5713dda5..99597bec` (the two fixes that push exposed). Every round that commits moves the
@@ -354,6 +379,7 @@ def test_the_reading_this_repository_carries_still_holds_against_this_tree():
             "someone else: %s" % now)
 
 
+@pytest.mark.skipif(not _this_tree_is_a_checkout(), reason=NOT_A_CHECKOUT)
 def test_a_reading_taken_before_a_push_does_not_pretend_it_was_the_last_word():
     """`push-readiness-20261211.json` says `remote_head=127433cf`, `ahead=32`, and was true when
     it was written. After the push it is stale in exactly three fields, and one of them is not
@@ -617,6 +643,8 @@ def test_every_flag_the_workflow_uses_is_a_flag_the_tool_accepts():
         assert flag in pr.USAGE, "%s is not in %r" % (flag, pr.USAGE)
 
 
+@pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                    reason="sdist does not ship .github/workflows")
 def test_the_reader_that_replaced_yaml_still_sees_the_workflow():
     """The helper above is only worth having if it finds what is really there. A line reader
     that quietly returns four steps would make the two tests it serves agree with almost

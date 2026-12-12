@@ -20,6 +20,14 @@ import sys
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Measured on run 48937859705: an unpacked source archive carries tests/ and not
+# .github/workflows/, so every test here opened a path that cannot exist in the archive
+# and reported it as a failure. The workflow file itself is not shipped (MANIFEST.in says so),
+# therefore this module skips there rather than pretending the archive is a repository.
+NOT_SHIPPED = "the source archive does not ship .github/workflows, so there is no ci.yml to read"
+pytestmark = pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                                reason=NOT_SHIPPED)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ci_step_body  # noqa: E402
 

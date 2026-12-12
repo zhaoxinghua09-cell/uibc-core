@@ -48,6 +48,8 @@ def test_a_green_exit_is_green_whatever_the_output_says():
     assert ci_step_audit.classify(0, "bash: x: command not found")[0] == "green"
 
 
+@pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                    reason="the source archive does not ship .github/workflows")
 def test_every_block_lands_in_exactly_one_bucket():
     """The four buckets have to cover the file. A block that quietly gets no bucket is a block
     the report does not mention, which reads as a block that passed."""
@@ -67,6 +69,8 @@ def test_every_block_lands_in_exactly_one_bucket():
     assert "push" not in bodies, "an `on:` trigger is not a job, even though it is indented the same way"
 
 
+@pytest.mark.skipif(not os.path.isdir(os.path.join(ROOT, ".github", "workflows")),
+                    reason="the source archive does not ship .github/workflows")
 def test_the_foreign_runners_are_named_with_a_reason_not_a_result():
     """Two jobs here run on windows and one on macos. This machine is linux. The honest record
     is "not attempted, because", not a red cross that means nothing."""

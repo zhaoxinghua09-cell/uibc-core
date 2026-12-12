@@ -5,12 +5,23 @@ come from pytest's summary line, not from the exit code.
 
 | | |
 |---|---|
-| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segments 3-5 at `6984415e`), verify extra installed |
-| modules | 340 |
-| modules not attempted | 170 |
-| passed / failed / skipped / errors | 3310 / 9 / 72 / 0 |
-| green / red / env_gap / timed out | 336 / 3 / 1 / 0 |
-| wall clock | 5835.8 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6 + 392.2) |
+| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segments 3-6 at `6984415e`), verify extra installed |
+| modules | 400 |
+| modules not attempted | 110 |
+| passed / failed / skipped / errors | 3810 / 12 / 86 / 0 |
+| green / red / env_gap / timed out | 393 / 5 / 1 / 1 |
+| wall clock | 4180.1 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6 + 392.2 + 953.3) |
+
+Segment 6 added 60 modules and 500 passing cases in `953.3 s`, and it is the first
+segment to hit the per-module timeout: `test_proof_inventory_matches_the_tool.py`
+was stopped at the 300 s limit, so it carries no verdict - in CI the same module
+takes 12.18 s for its two cases, which means this box's reading of it is an
+environment fact, not a code fact. Two failures arrived for the first time as
+well, both previously unread: `test_push_readiness.py` (37 passed / 2 failed) and
+`test_receipt_view.py` (5 passed / 1 failed); their cause is not diagnosed here
+and is the first item of the next round. The two outsider reds are still the
+C:/D: name mismatch that round 99 fixed in the repository - the worktree on this
+box was not updated, so the reading keeps them red on purpose.
 
 Segment 5 added 60 modules and 469 passing cases in `392.2 s` - the mcp, manifest and
 outsider families, which are quick. It also produced two reds nowhere else in the
@@ -44,6 +55,8 @@ so this reading predates it and keeps the module red.
 - `test_outsider_stamp_guard.py`, `test_outsider_seal_preflight.py` - C:/D: drive
   mismatch in the line that prints a proof's name; fixed in round 99, red here
   because this reading predates the fix
+- `test_push_readiness.py`, `test_receipt_view.py` - first red in segment 6; cause not yet diagnosed
+- `test_proof_inventory_matches_the_tool.py` - **timed out at the 300 s limit**, no verdict; 12.18 s in CI
 - `test_makefile_parses.py` - 1 passed / 2 failed: **no `make` on this box**, not a reading
 
 ## Slowest modules
@@ -69,6 +82,7 @@ neither.
 | 3 | 161-220 | `6984415e` | 648.6 s |
 | 4 | 221-280 | `6984415e` | 2834.6 s |
 | 5 | 281-340 | `6984415e` | 392.2 s |
+| 6 | 341-400 | `6984415e` | 953.3 s |
 | retry | `test_absence_orphans_table_is_true.py` | `ea7163af` | 284.1 s, 12 passed |
 | retry | `test_build_from_commit.py` | `ea7163af` | 25.0 s, 6 passed |
 | retry | `test_ci_gate_commands.py` | `ea7163af` | 413.5 s, 18 passed / 1 failed |

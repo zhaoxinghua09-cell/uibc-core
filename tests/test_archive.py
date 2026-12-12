@@ -93,3 +93,47 @@ def test_cli_check_exits_by_the_archive(tmp_path):
                           "-o", out, "--check"], cwd=repo, capture_output=True,
                          text=True)
     assert bad.returncode != 0
+
+
+def test_the_default_archive_lands_beside_the_package(tmp_path):
+    """No -o: the zip appears next to the data, not in whatever cwd we ran in.
+
+    A customer who types `uibc archive evidence-package` from the folder above it
+    expects the file there, where the package is, not wherever the shell happens
+    to sit.
+    """
+    import subprocess
+    import sys
+
+    pkg = _pkg(tmp_path)
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    run = subprocess.run([sys.executable, "-m", "uibc_core.cli", "archive", pkg],
+                         cwd=repo, capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert os.path.isfile(pkg + ".zip")
+    assert not os.path.exists(os.path.join(repo, "pkg.zip"))
+
+
+def test_check_reads_the_zip_it_is_given(tmp_path):
+    """`--check x.zip` checks x.zip; it must not look for x.zip.zip.
+
+    This is the shape a hand-off actually has: one file, no directory around it.
+    """
+    import subprocess
+    import sys
+
+    pkg = _pkg(tmp_path)
+    out = str(tmp_path / "a.zip")
+    archive.build(pkg, out)
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ok = subprocess.run([sys.executable, "-m", "uibc_core.cli", "archive", out,
+                         "--check"], cwd=repo, capture_output=True, text=True)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    assert "ARCHIVE OK" in ok.stdout
+    # and from a copy that was moved somewhere else, with no package beside it
+    moved = str(tmp_path / "handoff.zip")
+    os.replace(out, moved)
+    again = subprocess.run([sys.executable, "-m", "uibc_core.cli", "archive",
+                            moved, "--check"], cwd=repo, capture_output=True,
+                           text=True)
+    assert again.returncode == 0, again.stdout + again.stderr

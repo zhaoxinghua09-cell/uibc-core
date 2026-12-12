@@ -2230,6 +2230,7 @@ tests/test_anchor_second_impl.py
 tests/test_anchor_token_names_its_subject.py
 tests/test_anchors_json_paths.py
 tests/test_answer_schema.py
+tests/test_archive.py
 tests/test_archive_carries_its_verifier.py
 tests/test_archive_carries_verifier.py
 tests/test_archive_scope.py
@@ -3109,6 +3110,7 @@ uibc_core/agent_identity_code.py
 uibc_core/ambient.py
 uibc_core/anchor.py
 uibc_core/answer_schema.py
+uibc_core/archive.py
 uibc_core/authority_age.py
 uibc_core/authority_at_dispatch.py
 uibc_core/authority_quorum.py

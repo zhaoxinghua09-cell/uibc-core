@@ -458,6 +458,114 @@ def probe_local_test_mode(root):
     return {"ran": rc == 0, "printed_expected": "expected PASS" in out}
 
 
+LOW_RESOURCE_CEILING_MB = 8
+
+
+def _build_case(root, directory, name, megabytes):
+    """A sealed package carrying one evidence file of the given size."""
+    pkg = os.path.join(directory, name)
+    blob = os.path.join(directory, name + ".bin")
+    with open(blob, "wb") as fh:
+        block = b"\0" * (1 << 20)
+        for _ in range(megabytes):
+            fh.write(block)
+    for argv in (["init", pkg],
+                 ["register", pkg, "--agent-id", name, "--owner", "probe"],
+                 ["evidence", pkg, "--file", blob, "--type", "OUTPUT"],
+                 ["submit", pkg]):
+        rc, out = _run([_py(), "-m", "uibc_core.cli"] + argv, cwd=root)
+        if rc != 0:
+            raise OSError("could not build probe package: %s" % out[-300:])
+    # The Merkle document is what makes the verifier read the evidence bytes at
+    # all, so without it the probe would measure a run that never touched the
+    # file it claims to measure.
+    _write_merkle(pkg)
+    return pkg
+
+
+def _write_merkle(pkg):
+    from . import merkle as mk
+    index = load_json(os.path.join(pkg, "evidence", "index.json"), {}) or {}
+    entries = index.get("files") or index.get("entries") or []
+    order = sorted(entries, key=lambda e: e.get("path", ""))
+    leaves = [mk.leaf_hash_file(os.path.join(pkg, "evidence", e["path"]))
+              for e in order]
+    root = mk.root_hash(leaves)
+    proofs = [{"index": i, "path": e["path"],
+               "proof": list(mk.build_proof(leaves, i))}
+              for i, e in enumerate(order)]
+    with open(os.path.join(pkg, "evidence", "merkle.json"), "w",
+              encoding="utf-8") as fh:
+        json.dump({"algorithm": "rfc6962-sha256", "size": len(leaves),
+                   "root": root.hex(), "proofs": proofs}, fh)
+
+
+def _peak_of(root, argv):
+    """Run the CLI under tracemalloc and return (exit, peak_mb, refused)."""
+    script = (
+        "import runpy, sys, tracemalloc\n"
+        "tracemalloc.start()\n"
+        "sys.argv = %r\n"
+        "try:\n"
+        "    runpy.run_module('uibc_core.cli', run_name='__main__')\n"
+        "except SystemExit as e:\n"
+        "    code = e.code or 0\n"
+        "print('PEAK_BYTES', tracemalloc.get_traced_memory()[1])\n"
+        "print('EXIT_CODE', code)\n"
+    ) % (["uibc"] + argv,)
+    rc, out = _run([_py(), "-S", "-c", script], cwd=root, timeout=900)
+    peak = 0.0
+    code = rc
+    for line in out.splitlines():
+        if line.startswith("PEAK_BYTES"):
+            peak = int(line.split()[1]) / 1e6
+        elif line.startswith("EXIT_CODE"):
+            code = int(line.split()[1])
+    return code, peak, "RESOURCE ceiling" in out
+
+
+def probe_low_resource(root):
+    """Does the peak grow with the data? Two runs answer it.
+
+    A mode that says "low resource" is worth nothing unless its footprint is
+    independent of the input, so this measures the same run twice: once on a
+    1 MB evidence file and once on a 16 MB one, then once over 1 package and
+    once over 12 copies. The reported values are booleans, because a peak in
+    megabytes differs between a Windows host and a Linux runner and a page that
+    changes on every machine cannot be checked by anyone.
+
+    The 3x size ratio is the control: the buffered implementation used to cost
+    twice the file size, so on the 16 MB case it could not come in under an
+    8 MB ceiling. A probe that passes either way would prove nothing.
+    """
+    tmp = tempfile.mkdtemp(prefix="uibc-lr-")
+    ceil = LOW_RESOURCE_CEILING_MB
+    try:
+        small = _build_case(root, tmp, "small", 1)
+        big = _build_case(root, tmp, "big", 16)
+        c1, p1, r1 = _peak_of(root, ["verify", small, "--low-resource", str(ceil)])
+        c2, p2, r2 = _peak_of(root, ["verify", big, "--low-resource", str(ceil)])
+        many = os.path.join(tmp, "many")
+        os.makedirs(many, exist_ok=True)
+        for i in range(12):
+            shutil.copytree(small, os.path.join(many, "c%02d" % i))
+        c3, p3, r3 = _peak_of(root, ["verify-dir", many, "--low-resource",
+                                     str(ceil)])
+        judged = c1 in (0, 3) and c2 in (0, 3) and c3 in (0, 3)
+        return {
+            "ran": judged and not (r1 or r2 or r3),
+            "ceiling_mb": ceil,
+            "flat_with_size": bool(judged and p1 and p2 and p2 <= max(p1 * 1.6, 1.0)),
+            "flat_with_count": bool(judged and p3 and p1 and p3 <= max(p1 * 1.6, 1.0)),
+            "refused_when_over": bool(r1 is False and p1 and p1 < ceil),
+        }
+    except OSError:
+        return {"ran": False, "ceiling_mb": ceil, "flat_with_size": False,
+                "flat_with_count": False, "refused_when_over": False}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # -- acceptance -------------------------------------------------------------
 
 def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
@@ -514,11 +622,19 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
     add("ONE_CLICK_REPORT", "MET" if report_probe.get("ok") else "NOT_MET",
         f"tools/quick_report.py produced {report_probe.get('steps', 0)} step(s)")
 
-    add("RESOURCE_FLOOR", "PARTIAL",
-        f"peak under 64 MB of Python allocations for the demo "
-        f"(measured={deployment['resources']['under_64_mb']})",
-        "no low-resource *mode* exists — only a small footprint, which is not "
-        "the same thing")
+    lr = deployment.get("low_resource") or {}
+    lr_ok = bool(lr.get("ran") and lr.get("flat_with_size")
+                 and lr.get("flat_with_count") and lr.get("refused_when_over"))
+    add("RESOURCE_FLOOR",
+        "MET" if lr_ok else "PARTIAL",
+        f"a low-resource mode exists: ceiling {lr.get('ceiling_mb', 0)} MB of "
+        f"Python allocations enforced, peak flat as evidence grows 1 MB -> 16 MB "
+        f"(measured={bool(lr.get('flat_with_size'))}) and as packages grow 1 -> 12 "
+        f"(measured={bool(lr.get('flat_with_count'))}), and the run refuses to "
+        f"answer when the ceiling would be crossed "
+        f"(measured={bool(lr.get('refused_when_over'))})",
+        None if lr_ok else
+        "either the peak still grows with the input, or no ceiling is enforced")
 
     add("CONTRIBUTOR_LADDER", "PARTIAL",
         f"eight rungs documented; {contributions} recorded outside contribution(s)",

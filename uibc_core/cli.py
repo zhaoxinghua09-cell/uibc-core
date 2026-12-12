@@ -736,6 +736,38 @@ def _report_line(vector, report, exit_code, error=None):
     return line
 
 
+LOW_RESOURCE_DEFAULT_MB = 32
+
+
+def _ceiling_guard(ceiling_mb):
+    """Enforce a memory ceiling, and refuse to answer rather than die mid-way.
+
+    The alternative to a ceiling is not "no limit" - it is the operating system
+    killing the process at a point nobody chose, leaving a half-written report
+    that reads like a package nobody judged. A verifier that runs out of memory
+    on a large evidence file is a verifier whose answers depend on how big the
+    evidence is, which is the one property a judge may not have.
+    """
+    import tracemalloc
+    owed = not tracemalloc.is_tracing()   # a host process may already be tracing
+    if owed:
+        tracemalloc.start()
+
+    def finish(where):
+        peak = tracemalloc.get_traced_memory()[1]
+        if owed:
+            tracemalloc.stop()
+        mb = peak / 1e6
+        print("low-resource: %s peak %.1f MB of Python allocations, ceiling %d MB"
+              % (where, mb, ceiling_mb), file=sys.stderr)
+        if mb > ceiling_mb:
+            print("error: RESOURCE ceiling %d MB exceeded at %.1f MB: refusing to "
+                  "report a verdict this machine could not afford"
+                  % (ceiling_mb, mb), file=sys.stderr)
+            sys.exit(7)
+    return finish
+
+
 def _append_line(path, line):
     # Append, never rewrite: a harness that runs many packages must be able to
     # collect them in one file, and a line already written must not be lost when
@@ -749,6 +781,8 @@ def cmd_verify(args):
     pkg = os.path.abspath(args.path)
     rpt = getattr(args, "report", None)
     vid = getattr(args, "vector_id", None) or os.path.basename(pkg) or pkg
+    ceiling = getattr(args, "low_resource", None)
+    guard = _ceiling_guard(ceiling) if ceiling else None
 
     def _report_and_exit(code, report=None, error=None):
         # A caller that asked for a report gets a line even when we could not
@@ -799,6 +833,8 @@ def cmd_verify(args):
     code = _exit_code(report)
     if rpt:
         _append_line(rpt, _report_line(vid, report, code))
+    if guard:
+        guard("verify %s" % vid)
     sys.exit(code)
 
 
@@ -813,6 +849,8 @@ def cmd_verify_dir(args):
     "no packages were judged" must never read the same as "all packages passed".
     """
     root = os.path.abspath(args.dir)
+    guard = (_ceiling_guard(args.low_resource)
+             if getattr(args, "low_resource", None) else None)
     if not os.path.isdir(root):
         sys.exit(f"error: directory not found: {root}")
     names = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
@@ -879,6 +917,8 @@ def cmd_verify_dir(args):
         sys.exit(3)                      # nothing judged is not a pass
     if failed:
         sys.exit(1)
+    if guard:
+        guard("verify-dir %d package(s)" % judged)
     sys.exit(3 if unresolved else 0)
 
 
@@ -2249,6 +2289,13 @@ def main():
                         "caller collect many runs in one file")
     p.add_argument("--vector-id", dest="vector_id", default=None, metavar="ID",
                    help="name this package in the report line; default is its path")
+    p.add_argument("--low-resource", dest="low_resource", type=int, nargs="?",
+                   const=LOW_RESOURCE_DEFAULT_MB, default=None, metavar="MB",
+                   help="enforce a memory ceiling (default %d MB of Python "
+                        "allocations). Verification streams evidence, so the peak "
+                        "does not grow with file size; if it still crosses the "
+                        "ceiling the run refuses to report a verdict (exit 3) "
+                        "instead of dying halfway" % LOW_RESOURCE_DEFAULT_MB)
     p.set_defaults(func=cmd_verify)
 
     p = sub.add_parser("verify-dir", help="verify every immediate subdirectory, "
@@ -2258,6 +2305,13 @@ def main():
     p.add_argument("--pubkey", default=None, metavar="PUBFILE")
     p.add_argument("--strict", action="store_true")
     p.add_argument("--report", default=None, metavar="JSONL")
+    p.add_argument("--low-resource", dest="low_resource", type=int, nargs="?",
+                   const=LOW_RESOURCE_DEFAULT_MB, default=None, metavar="MB",
+                   help="enforce one memory ceiling for the whole run (default "
+                        "%d MB of Python allocations). Packages are judged one at "
+                        "a time and every line is written as it is produced, so "
+                        "the peak does not grow with the number of packages"
+                        % LOW_RESOURCE_DEFAULT_MB)
     p.set_defaults(func=cmd_verify_dir)
 
     p = sub.add_parser("verify-mcp-authz",

@@ -821,8 +821,9 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         for e in order:
             p = os.path.join(package_dir, "evidence", e.get("path", ""))
             try:
-                with open(p, "rb") as fh:
-                    leaves.append(_mk.leaf_hash(fh.read()))
+                # Streamed: the leaf hash does not need the file in memory, and a
+                # 32 MB evidence file used to cost 68 MB of peak here.
+                leaves.append(_mk.leaf_hash_file(p))
             except OSError:
                 s13_problems.append("cannot read evidence file %r" % e.get("path"))
         root = _mk.root_hash(leaves)
@@ -927,8 +928,7 @@ def _verify_impl(package_dir: str, key: bytes = None, pubkey: bytes = None,
         for e in sorted(entries, key=lambda x: x.get("path", "")):
             p = os.path.join(package_dir, "evidence", e.get("path", ""))
             try:
-                with open(p, "rb") as fh:
-                    leaves.append(_mk2.leaf_hash(fh.read()))
+                leaves.append(_mk2.leaf_hash_file(p))
             except OSError:
                 leaves = None
                 break

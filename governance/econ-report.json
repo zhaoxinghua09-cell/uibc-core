@@ -196,7 +196,7 @@
   {
    "anchor": "failures are recorded in the tree, not only in release notes",
    "id": "unfavourable-results-not-hidden",
-   "note": "21 workflow file(s) carry no continue-on-error; 5 committed row(s) record a shortfall",
+   "note": "21 workflow file(s) carry no continue-on-error; 4 committed row(s) record a shortfall",
    "state": "MET"
   },
   {

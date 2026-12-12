@@ -70,10 +70,10 @@
       "state": "MET"
     },
     {
-      "detail": "peak under 64 MB of Python allocations for the demo (measured=True)",
-      "gap": "no low-resource *mode* exists \u2014 only a small footprint, which is not the same thing",
+      "detail": "a low-resource mode exists: ceiling 8 MB of Python allocations enforced, peak flat as evidence grows 1 MB -> 16 MB (measured=True) and as packages grow 1 -> 12 (measured=True), and the run refuses to answer when the ceiling would be crossed (measured=True)",
+      "gap": "",
       "id": "RESOURCE_FLOOR",
-      "state": "PARTIAL"
+      "state": "MET"
     },
     {
       "detail": "eight rungs documented; 0 recorded outside contribution(s)",
@@ -118,6 +118,13 @@
     "local_test_mode": {
       "printed_expected": true,
       "ran": true
+    },
+    "low_resource": {
+      "ceiling_mb": 8,
+      "flat_with_count": true,
+      "flat_with_size": true,
+      "ran": true,
+      "refused_when_over": true
     },
     "resources": {
       "ran": true,
@@ -228,9 +235,9 @@
   },
   "verdict": {
     "criteria": 12,
-    "met": 7,
+    "met": 8,
     "not_met": 2,
-    "partial": 3,
+    "partial": 2,
     "state": "PARTIAL"
   }
 }

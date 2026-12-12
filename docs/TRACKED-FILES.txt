@@ -41,7 +41,6 @@
 .github/workflows/version-gate.yml
 .gitignore
 .nojekyll
-.rebuild.lock
 .well-known/ai.json
 .well-known/uibc-ownership.json
 .zenodo.json
@@ -1373,6 +1372,7 @@ docs/SCITT-CROSSWALK.json
 docs/SCITT-CROSSWALK.md
 docs/SEAL-OWN-ARTIFACT.md
 docs/SECOND-IMPLEMENTATION.md
+docs/SECOND-MACHINE-SUITE.md
 docs/SEMANTICS-FREEZE.md
 docs/SEP2828-CARRIAGE.md
 docs/SETTLEMENT-BOUNDARY.json
@@ -2226,6 +2226,7 @@ docs/repro-build.json
 docs/samples/eqms-sample-1.json
 docs/samples/eqms-verdict-1.json
 docs/seal-own-artifact.json
+docs/second-machine-read80.json
 docs/spec-sources/MANIFEST.json
 docs/spec-sources/did-cn-specs.md
 docs/spec-sources/draft-maintainer-1f916-agent-record-01.txt
@@ -3310,6 +3311,7 @@ tests/test_sdist_blindspots.py
 tests/test_sdist_commands_agree.py
 tests/test_seal_own_artifact.py
 tests/test_seal_v03.py
+tests/test_second_machine_suite.py
 tests/test_semantics_freeze.py
 tests/test_sep2828_carriage.py
 tests/test_serve_verify.py
@@ -3822,6 +3824,7 @@ tools/run_tlog_inclusion.py
 tools/score_candidate.py
 tools/sdist_blindspot.py
 tools/seal_own_artifact.py
+tools/second_machine_suite.py
 tools/sep2828_carriage.py
 tools/serve_verify.py
 tools/settlement_boundary.py

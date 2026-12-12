@@ -9,7 +9,7 @@
 ## 总量
 
 - 跳过点 **160** 个，分布在 **91** 个文件里。
-- 其中整文件级 **19** 个（一个条件让整个模块不跑），装饰器级 **73** 个，用例级 **68** 个。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **74** 个，用例级 **68** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -20,7 +20,6 @@
 | `tests/test_agent_card_receipt_corpus.py` | `not CORPUS or not os.path.isfile(os.path.join(CORPUS or '', 'MANIFEST.json'))` | 4 | set UIBC_AGENT_CARD_RECEIPT_CORPUS to the corpus directory to read it |
 | `tests/test_authority_at_dispatch_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 8 | set UIBC_AUTHORITY_AT_DISPATCH_CORPUS to the corpus directory to read it |
 | `tests/test_bid_crossjs.py` | `shutil.which('node') is None` | 4 | node is not installed; the cross-check cannot run |
-| `tests/test_ci_step_body.py` | `not os.path.isdir(os.path.join(ROOT, '.github', 'workflows'))` | 6 | the source archive does not ship .github/workflows, so there is no ci.yml to read |
 | `tests/test_delegation_chain_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 5 | set UIBC_DELEGATION_CHAIN_CORPUS to the corpus directory to read it |
 | `tests/test_delegator_right_corpus.py` | `not CORPUS or not os.path.isdir(CORPUS or '')` | 5 | set UIBC_DELEGATOR_RIGHT_CORPUS to the corpus directory to read it |
 | `tests/test_family_coverage.py` | `not os.path.isfile(TOOL)` | 4 | tools/ is not shipped in every archive; this guard runs in a checkout |
@@ -43,7 +42,7 @@
 
 | 机制 | 文件 | 用例（静态数） | 意思 | 文件清单 |
 | --- | ---: | ---: | --- | --- |
-| `path` | 11 | 105 | material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/) | `test_ci_step_body.py`、`test_family_coverage.py`、`test_nightly_covers_the_documents.py`、`test_pre_push_hook.py`、`test_release_bytes_are_per_tag.py`、`test_release_chain_is_wired.py`、`test_report_schema.py`、`test_report_schema_families.py`、`test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py`、`test_vendored_corpus.py`、`test_verify_report.py` |
+| `path` | 10 | 99 | material that a checkout has and an archive does not (.github/, tools/, interop/, fixtures/) | `test_family_coverage.py`、`test_nightly_covers_the_documents.py`、`test_pre_push_hook.py`、`test_release_bytes_are_per_tag.py`、`test_release_chain_is_wired.py`、`test_report_schema.py`、`test_report_schema_families.py`、`test_the_gate_runs_on_the_branch_not_only_on_the_pull_request.py`、`test_vendored_corpus.py`、`test_verify_report.py` |
 | `environment` | 7 | 34 | a directory or file named by an environment variable, unset on this machine | `test_agent_card_receipt_corpus.py`、`test_authority_at_dispatch_corpus.py`、`test_delegation_chain_corpus.py`、`test_delegator_right_corpus.py`、`test_key_revocation_list_corpus.py`、`test_refusal_reason_corpus.py`、`test_revocation_delta_corpus.py` |
 | `interpreter` | 1 | 4 | a program that has to be on PATH (node) | `test_bid_crossjs.py` |
 
@@ -95,8 +94,8 @@
 | `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_step_audit.py` | 51 | marker | the source archive does not ship .github/workflows |
 | `tests/test_ci_step_audit.py` | 72 | marker | the source archive does not ship .github/workflows |
-| `tests/test_ci_step_body.py` | 29 | module | the source archive does not ship .github/workflows, so there is no ci.yml to read |
-| `tests/test_ci_step_body.py` | 29 | marker | the source archive does not ship .github/workflows, so there is no ci.yml to read |
+| `tests/test_ci_step_body.py` | 37 | marker | the source archive does not ship .github/workflows, so there is no ci.yml to read |
+| `tests/test_ci_step_body.py` | 39 | marker | this machine has no bash, and the step bodies are bash; the runner does |
 | `tests/test_ci_verdict_job.py` | 38 | test | this archive is an sdist and does not carry .github/, so the workflow cannot be read here - the check runs in a git clone |
 | `tests/test_ci_verdict_job.py` | 137 | test | this archive carries no docs/, so the declaration table is not here - the check runs in a git clone, not in an sdist |
 | `tests/test_ci_verdict_job.py` | 168 | test | no make binary on this machine, so GNU make's flattening cannot be measured here |

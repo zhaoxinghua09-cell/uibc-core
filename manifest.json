@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "fe00141ea0db2d2da16d6853600b95243b5ed4b1",
+      "commit": "991bcd8f5a660fb2f445680c3da94eb3602cb13d",
       "doi": null
     },
     "internal": {
@@ -12,7 +12,7 @@
   },
   "author": "Steven Zhao (Xinghua Zhao)",
   "disclaimer": "This attestation records provenance only. It is not a certification, not a regulatory clearance, not an audit opinion, and not a claim that the software is fit for any particular use. A uibc PASS means: within the observed evidence boundary, no violation was detected. It does not claim the agent was correct, safe, or wise; that the recorded inputs were true or complete; or that any real-world outcome followed.",
-  "file_count": 4016,
+  "file_count": 4018,
   "files": [
     {
       "bytes": 440,
@@ -105,49 +105,49 @@
       "sha256": "7ae65867ab1f9f2c24c5dab814d12fce08e1b75c86b5b7e62f75aae7a1063b07"
     },
     {
-      "bytes": 6855,
+      "bytes": 6903,
       "path": ".github/workflows/build-provenance.yml",
-      "sha256": "9e86ec8b3db888513cb4020278487395c63735f61dd7156eb6cacf608d5410d2"
+      "sha256": "527ef09394394e12b2e7ae7ea74fe9937556b02a125632f4933fd924d5d02689"
     },
     {
-      "bytes": 1845,
+      "bytes": 1869,
       "path": ".github/workflows/case-record-schema.yml",
-      "sha256": "0fa787f3200e1761a2c7b554823e88a332be7a66ce7d18a37b65c6d34b75adc5"
+      "sha256": "878b29a0786d7a4bb0d4a5294ec3a0e444d749dec20e864b9a3500e2ea398386"
     },
     {
-      "bytes": 2802,
+      "bytes": 2826,
       "path": ".github/workflows/ci-fetch-repro.yml",
-      "sha256": "581e40ecd5af80a937320ba2256a37ed70afaa4cd30d14a7a9a0bdd6db797df4"
+      "sha256": "4ad579ee17b673d150c1777590587943bfd1b210cecf44ca089b500e79501089"
     },
     {
-      "bytes": 60681,
+      "bytes": 61113,
       "path": ".github/workflows/ci.yml",
-      "sha256": "4b6c9d7e1c21bdef256f44fb11e700fb3c0f9bcbf1a04576819559e5f75f8974"
+      "sha256": "7af93c25c944360526512ebd3cddc2cb404dbdad98669b36652407e3fa50429d"
     },
     {
-      "bytes": 752,
+      "bytes": 776,
       "path": ".github/workflows/codeql-sast.yml",
-      "sha256": "52a59c35747ac2553877c69be2235a7cea7f8057dcfc808c755794bea660c754"
+      "sha256": "5f0dd7234d41393d88cfa0f65e687029a05b945330b15b64cd9da5de24ea4b40"
     },
     {
-      "bytes": 1455,
+      "bytes": 1479,
       "path": ".github/workflows/dco.yml",
-      "sha256": "644674ee0f03d667f91ea04c35e7000c3e427c7d7479de91da81eebb625264ec"
+      "sha256": "f9940fa8a46a199474148f9311c61f586c11cb1d88a00ed217d9cbd895343a7b"
     },
     {
-      "bytes": 5046,
+      "bytes": 5094,
       "path": ".github/workflows/differential-nightly.yml",
-      "sha256": "8d1ee2a4f361a5b6f891da3eed610f911652341800768eeb60f620c60261bd56"
+      "sha256": "6b20be38c212e82d6f17489bb5ace0364acf791dbef8adffb031a37fe3c66d70"
     },
     {
-      "bytes": 6176,
+      "bytes": 6224,
       "path": ".github/workflows/docker-verify.yml",
-      "sha256": "76f1e6bdc05f695e478f45398799887b462d395caedc65064f1b0a8bae8ffc87"
+      "sha256": "0ae08573627d59adc99ddfd13c1653a786034a04a97322e1bc31367bb992cf5e"
     },
     {
-      "bytes": 1673,
+      "bytes": 1697,
       "path": ".github/workflows/draft-xml.yml",
-      "sha256": "d95fbbc5f635e19ba14cbde24a68f5e707c05d134e730ea5a663210db897220e"
+      "sha256": "29dae045bb97911152d8b4bb1ca678ac802a5328f8fe0ffb167d1ed5a5169891"
     },
     {
       "bytes": 695,
@@ -155,69 +155,69 @@
       "sha256": "4e2525a956cdc7960f11978e04cb541c0a74067a6f518d1fb463b75855581168"
     },
     {
-      "bytes": 1869,
+      "bytes": 1893,
       "path": ".github/workflows/manifest-verify-demo.yml",
-      "sha256": "645252774b5fec698440f9a04353e74109ec14e1702e6474465f5fc62dc074b8"
+      "sha256": "9510606e52e20bd390939553e644649d1d68ab3c1cf4b365bedb658e0fcfda7f"
     },
     {
-      "bytes": 2904,
+      "bytes": 2928,
       "path": ".github/workflows/one-click.yml",
-      "sha256": "d5a594ed750acf33ce0a6835e689ae608a7f11b4fa70b21f81696f21ae584b7d"
+      "sha256": "b36fbf9e62c621d001405e762bbac4cac62d89ed172109ae2f44a2ca0bcdfc1c"
     },
     {
-      "bytes": 4755,
+      "bytes": 4779,
       "path": ".github/workflows/publish-mcp.yml",
-      "sha256": "45c460ae3b063f79659f36b79dcadce4ef6beded131170b158cf07733f45a02a"
+      "sha256": "7e162995555b41a5b65cdb247c7b7fc6d2eec4b7c95f5fab8f1b5903b41dd18e"
     },
     {
-      "bytes": 5029,
+      "bytes": 5077,
       "path": ".github/workflows/publish-pypi.yml",
-      "sha256": "ae3757896bc463e6d3f6ee60b792713a3cbd7ed345ff3543bfa7c0f1a3544466"
+      "sha256": "00ff4b99f217d8eb4694f8b40b45748f1c807aac0ddea52a5a81fa0e6a631331"
     },
     {
-      "bytes": 4538,
+      "bytes": 4562,
       "path": ".github/workflows/release-integrity.yml",
-      "sha256": "377b53a27e655f362f8098364eb0a378e479bedb276607719fdc226d6487a2a1"
+      "sha256": "43d5d6e8aa843104d8c5a89ba7fc7a85a2afeead9d24cd17ba76bd5804b4043f"
     },
     {
-      "bytes": 13119,
+      "bytes": 13143,
       "path": ".github/workflows/release-lab-bundle.yml",
-      "sha256": "938e63926ebf7b8682d69a4669150048122317188250d4e2de4acd6cec7ba8e9"
+      "sha256": "649a1cdd1cb90c36be913e986f29883df6383e022735af062dcf027cc3c6e5ee"
     },
     {
-      "bytes": 2339,
+      "bytes": 2363,
       "path": ".github/workflows/repro-build.yml",
-      "sha256": "735426efbdd4c27a10e8e175d394244fb7e0d0223eb1f905592b24b377b314d6"
+      "sha256": "d751e0b4cb95fcc6dc91eaf0c064e6073020336118d5b3c0f5b47296ccc95d8a"
     },
     {
-      "bytes": 1241,
+      "bytes": 1265,
       "path": ".github/workflows/scorecard.yml",
-      "sha256": "76db52adf5b8bdd0692ade58ce277614d12ba2a842d27b1a27ab1e1bcf55a0b8"
+      "sha256": "e6b9932665098902349612d581f704bd50d559d15ddfa15f58efa5411f007871"
     },
     {
-      "bytes": 839,
+      "bytes": 863,
       "path": ".github/workflows/security-baseline.yml",
-      "sha256": "77fffd6c2f481d1c7e801dbc9d8793da25ec2fcfab604f06c965e15ee549328c"
+      "sha256": "570b1dbbcb95ac6d9d24732b57ba61cceb31ba9767beaac541abec200df887a1"
     },
     {
-      "bytes": 3184,
+      "bytes": 3208,
       "path": ".github/workflows/trusted-verify.yml",
-      "sha256": "07d371e835923084aafce93c7ce1c0c1d13b271ad824079f8618cdcdfa211f21"
+      "sha256": "39c704d5250d8d0f12085bdef32100db4003f6ef7b7c16e0326474dc3e8379da"
     },
     {
-      "bytes": 1363,
+      "bytes": 1387,
       "path": ".github/workflows/upstream-corpus-watch.yml",
-      "sha256": "164c77cdbf7e016a9780dc57dd89fdec84592b8cfc22c970bac80c03b43a09cc"
+      "sha256": "ca0fd67a8d4b0d19c1662de86e5b5cf7e19a57c87d3bdc16317cf70f3c1315bf"
     },
     {
-      "bytes": 8673,
+      "bytes": 8697,
       "path": ".github/workflows/vector-package.yml",
-      "sha256": "71d81579f91cc6ad34f4a9583d7b03dab75ae18f610891e2eefc11bd7e40ae51"
+      "sha256": "09b6693ab9f923cf04ec8f1534394166513a0add771b13e031e8e5510f0dfd78"
     },
     {
-      "bytes": 3476,
+      "bytes": 3524,
       "path": ".github/workflows/version-gate.yml",
-      "sha256": "4fea680c71154cd33a0fcfb224f69eb1821456e210d9eaf3cbd90d49b9e80126"
+      "sha256": "43a28873a47e1efae4a898ed0d5c9f59705b8acc2d6d81055b463dde5bff7e05"
     },
     {
       "bytes": 1368,
@@ -340,9 +340,9 @@
       "sha256": "d26f9de70638320cee8046696117d52010c06c4c25fa50a146d83141c69fbaf4"
     },
     {
-      "bytes": 14512,
+      "bytes": 14562,
       "path": "Makefile",
-      "sha256": "906c23f38e3622047451679ad896e31adcae0d72cd37d581218c73e96668e359"
+      "sha256": "faa62314cb7a850c5365d84df895e24982784e9a6b8ed464ea83e484253cd40d"
     },
     {
       "bytes": 1430,
@@ -6102,7 +6102,7 @@
     {
       "bytes": 2507,
       "path": "docs/EVIDENCE-INDEX.md",
-      "sha256": "7bcab715f80b81c8edef4b791e73f039ee5442f42397255ce5946bd1454a225b"
+      "sha256": "b99563c19c21702bd16d7a5058a27b063492d6ea3fc4751b3af905c4ba570721"
     },
     {
       "bytes": 2980,
@@ -6452,7 +6452,7 @@
     {
       "bytes": 6548,
       "path": "docs/OUR-STANDING.md",
-      "sha256": "c9939dce6cebd62f3e45c77e3ea02b443c9a596cd1fe6095033c06a2662cab9f"
+      "sha256": "d148261971d55add8f5b087a167461154709a1109afcbda4cc04d63d8a318102"
     },
     {
       "bytes": 2169,
@@ -6467,7 +6467,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "0b71223527682029708162f36ee1100bc40d051767134ec26f05c64bd9044cbc"
+      "sha256": "825852021cc727c87385b7fb9a94cfda925a85ccdcfd76032c88655dca42c05f"
     },
     {
       "bytes": 1932,
@@ -6475,9 +6475,9 @@
       "sha256": "a64faa827ee8575c3519930f96301536b1fb5aa5acb15dcf117184296302891a"
     },
     {
-      "bytes": 475478,
+      "bytes": 475694,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "831050a5d510e1131705f7a3892b50a5e792bcf9a908b20d934f64fa98765078"
+      "sha256": "e982bdf15fbc80ca7c08d8dd173837e03a570520ce3eb0af5e9439ff084821e9"
     },
     {
       "bytes": 4063,
@@ -6487,7 +6487,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "fc7473a5fe8e88c4c7f84f9a9d8a7716654bd40eea01f65d123606dff8be978f"
+      "sha256": "87ab68e437d982a21d9b0029c93e58c443cf6b68829e42d31881a5615e7c9ed9"
     },
     {
       "bytes": 7006,
@@ -6640,9 +6640,9 @@
       "sha256": "47eee4e3b32f2a04dda00a8bdb6e93c1a6e3a35a18cff9264bceda7c1220b667"
     },
     {
-      "bytes": 25571,
+      "bytes": 28016,
       "path": "docs/QUEUE-AND-CANCELLATION.md",
-      "sha256": "e16ebc9b0d53114cc795ddf6dee971b792c21fa5e675c56e201dfa5a8e79fadb"
+      "sha256": "8b1177bd0e808770da412968d1c6a8d67e42f3fa4ee4d8d56d32ec2116f0f052"
     },
     {
       "bytes": 4633,
@@ -6865,9 +6865,9 @@
       "sha256": "e93303b999d3ea70d0897492ba8e0a7bca6de5c49e916b897a2789b7d480d967"
     },
     {
-      "bytes": 3351,
+      "bytes": 4246,
       "path": "docs/SECOND-MACHINE-SUITE.md",
-      "sha256": "ab1ea3963563589e40ed4be38e88fc1417d738e815e257612ab94036a540d3e9"
+      "sha256": "7c8cd483744ca8fef8b19a26d910958cadc183fac16d9cbd88432c0d705c6d77"
     },
     {
       "bytes": 3044,
@@ -6895,9 +6895,9 @@
       "sha256": "46b32b7d43e6a6eda7b88609127b17cd6b71819df1e5e249b7a0aee5ada1a94a"
     },
     {
-      "bytes": 27506,
+      "bytes": 27781,
       "path": "docs/SKIP-LEDGER.md",
-      "sha256": "e9c39bffdf94713710cdad3c6ad2b31b01d069fff28df1f64fdfabb461d97264"
+      "sha256": "f234051e4343ac0f348d80c4359b4396ce5531d1e0d955c2615469b7beea38b4"
     },
     {
       "bytes": 1512,
@@ -7015,9 +7015,9 @@
       "sha256": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e"
     },
     {
-      "bytes": 210564,
+      "bytes": 210648,
       "path": "docs/TRACKED-FILES.txt",
-      "sha256": "e5f2dd6bdd49f478f4da069a601cc9f40966d18f710de7b0ff6aeb334dab053b"
+      "sha256": "5740c75bc3be90b329781213b92ffcf86ad9cf458cfd0a634cbb0111b44fa983"
     },
     {
       "bytes": 3914,
@@ -7292,7 +7292,7 @@
     {
       "bytes": 6180,
       "path": "docs/canonicalize-threeway.json",
-      "sha256": "444129e8a163d5516676c6ebe89b42ef4ee7f2013a4d1424205911e7cc252985"
+      "sha256": "a5caa057842ce4943008a433e5a5b9f63d467f1c6a156078e80dc5fc2e35d6ff"
     },
     {
       "bytes": 2347,
@@ -7697,7 +7697,7 @@
     {
       "bytes": 26842,
       "path": "docs/foreign-to-product.json",
-      "sha256": "44456b7494573dc2db0b582c9740e2aa28a85ddd42e89ca6d59a2d72198cfa36"
+      "sha256": "85583b95bb0aba11b533ed1d551d545bbb15d41fd7e2745e365352b7dc70ccc3"
     },
     {
       "bytes": 9853,
@@ -10847,7 +10847,7 @@
     {
       "bytes": 7311,
       "path": "docs/our-standing.json",
-      "sha256": "d2a5ca000efacbda51686d7a55d105086c52f2d6895b342fd599b66093764000"
+      "sha256": "129bfebce3fbede2ac16b13534fdca1c5f33a40f2272336a2db2e47d56478a23"
     },
     {
       "bytes": 2790,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "8bda5b5c65e55fed468a8961144b29519f000000d57c7ae0f5b386988ca98af5"
+      "sha256": "fe16bb303c50f3bd70443698970acc38f1092445a467528b0ddbbdad49b74852"
     },
     {
-      "bytes": 635,
+      "bytes": 705,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "74963b1e22be5f13292aecc28f919ad80b5aa0781f047ac397fb3cc58fdf9b33"
+      "sha256": "c4112293042079cd3a5e41572ce923eb7a38ea778bff76446b7c49eb9cdead9e"
     },
     {
       "bytes": 15363,
@@ -14805,6 +14805,11 @@
       "sha256": "e9c7d63a10f031a0a245d519f77b33d8398730e5e822665a1d02dcb15d52a036"
     },
     {
+      "bytes": 2007,
+      "path": "tests/test_canonicalize_threeway_gate.py",
+      "sha256": "5632bdeccd176d1e7d9f80f400f1b13aea6297c4394a4e16b496223b25a07ab1"
+    },
+    {
       "bytes": 2306,
       "path": "tests/test_case_description_reconcile.py",
       "sha256": "8469dea59728fde822c7060285fef6820dcbbb989916302c7aeb19675774f96c"
@@ -15413,6 +15418,11 @@
       "bytes": 2668,
       "path": "tests/test_endpoint_census.py",
       "sha256": "46587dbff9eeb8b6f091d2230e794f22cc02aa93377d62e1ab2007295e65408e"
+    },
+    {
+      "bytes": 1759,
+      "path": "tests/test_every_job_declares_a_timeout.py",
+      "sha256": "280ddfccf267297b7669f37eb566c58122675dd04fd59c51d2333fd2ea8cba3c"
     },
     {
       "bytes": 3285,
@@ -17610,9 +17620,9 @@
       "sha256": "4df6c4d79b8773158f244ab306cd74b8fd942c6beb30827fbff6892cfc9fde04"
     },
     {
-      "bytes": 9882,
+      "bytes": 11110,
       "path": "tools/canonicalize_threeway.py",
-      "sha256": "63c7282c7f8da90441bdc5fcf450c662070af21ed1e964028a47a8cccecf2581"
+      "sha256": "c546341ebca20e5b0245652e429991ae09d248271ef016cd4f6bf7ecfabae1f7"
     },
     {
       "bytes": 8620,
@@ -20095,14 +20105,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T16:03:37Z",
+  "generated_at": "2026-12-12T16:50:53Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "fe00141ea0db2d2da16d6853600b95243b5ed4b1",
+    "commit": "991bcd8f5a660fb2f445680c3da94eb3602cb13d",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

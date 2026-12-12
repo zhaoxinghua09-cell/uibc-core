@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-12T18:16:40Z",
- "tree_sha256": "f2aa5c87b87590e1cfd9ba86983662273b77b84d6a8366e67bddfad03be2d504",
+ "generated_at": "2026-12-12T18:17:23Z",
+ "tree_sha256": "d93b05332be8007a8a5fea7a53a92c5e4168db0b8d84966550686310c2eb151d",
  "files_hashed": 3289,
- "content_sha256": "866f5009436674c91e6a849dca01be238e3b7a5c7b008927bc6ebb4bf33b2331",
+ "content_sha256": "46e1f16cee808fd788acba6d82ce9bf0a49efa9924a5d14da616cb081f3ddec2",
  "content_files": 3289,
- "content_lf_sha256": "c1eea09ef47ecda893501f025927d36ec010b71346a7d9187508dbad7a3480da",
+ "content_lf_sha256": "d8a2e0165a3e7adb148c93f2a78d3c89eab24be797af4c1949b99afca52b6dad",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "9f0520f603edc2e901c7426b2877948f6c58e990e275f681789170e2091b0a6e",
+  "sha256": "c1c12afb22ca748e6a468d12269627c7faecd15df70b52711b8848543c7cf1fa",
   "entries": 3289
  },
  "files_manifest_lf": {
@@ -1422,7 +1422,7 @@
   "docs/THRESHOLDS.md": "7c7f04e797d556aefbb392829535e366a23154d822efd7183dfb62eebcffbf29",
   "docs/TIMESTAMP-IN-ANCHOR.md": "a601289da84c943e5b8fdd75f6af8a71418aec51022f1111a5c0d8dceb1e029c",
   "docs/TLOG-INCLUSION.md": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e",
-  "docs/TRACKED-FILES.txt": "e6c3a9248867111fc9e091c4682f7c5a758dca03addae3ebca8d8b5f9e4ba54f",
+  "docs/TRACKED-FILES.txt": "ef38698556fdfa5989f3ad709965591c0efe9ef24857cc9184fea170a42c2f8c",
   "docs/TRANSLATION-POLICY.md": "506acd34a46c4188046f54397ce36dddc36be9fd365033190951da2eca6a9584",
   "docs/TRANSLATION-POLICY.zh-CN.md": "b86c376a922070043c0bc985f58f711386f16c5e7d87fa38ba681fdaf92d6ba6",
   "docs/TRANSPARENCY-LOG.md": "fb9a21d57e4f13472c397a1acb223f0aef574e70dab1302cffc4de4e0696925b",
@@ -1471,7 +1471,7 @@
   "docs/axis-registry.json": "7a1b40d36c6052642f1efd996bedc3c6d64a98d2de0652e986fe8ea77c0afbc1",
   "docs/axis-rule-v1.json": "e270ae7d67269d79f16ca68feadcfd5208226ce9ac043c443a24e1e9963d8447",
   "docs/axis-thin-audit.json": "6620821e14a2bed78a6f8500324a7b9645f6910dd4661a55c628ad04b9b44c9c",
-  "docs/bundle-tamper.json": "7a6520eb8b9fefe4366762270ae8c5783ecca169bb6123849fa3c194d281fb92",
+  "docs/bundle-tamper.json": "dcbd0b578b7411fd83fafdecba8e591bdbf717cdcb0214b798599ca70b2d56eb",
   "docs/candidate-dispositions-20261202.json": "36fb886cb28bf89185dcea2b134216471e5bf919e27a094e527801090466e0ab",
   "docs/candidate-queue.json": "2ec1d5742ee619f9a9adef99e95e64f4af1e0d38862183648805e717fd399c41",
   "docs/candidate-scan-20261202.json": "ef2f1cb6955c9b793c8d5a54b9bc88f3b4cde1117f0fe1146b0fa5ae7f5374c8",
@@ -3446,7 +3446,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 1.0,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3461,7 +3461,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.2,
+   "seconds": 1.4,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3475,7 +3475,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.5,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -3489,9 +3489,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 10.4,
+   "seconds": 10.7,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 9.35s"
+   "tail": "45 passed in 9.55s"
   }
  ],
  "ok": true

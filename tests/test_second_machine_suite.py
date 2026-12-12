@@ -1,0 +1,84 @@
+"""The second-machine runner is only useful if its own reading is checkable.
+
+These three tests build a tiny suite in a temporary directory - one module that passes, one
+that fails, one that skips - and read the runner's output against what was planted. They are
+deliberately not a test of pytest: they are a test of the *parsing* and of the two claims
+the runner is allowed to make (a timed out module is its own bucket, and an interrupted run
+is still a run because the file is rewritten after every module).
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import second_machine_suite as sms  # noqa: E402
+
+PASSING = "def test_one():\n    assert 1 == 1\n\n\ndef test_two():\n    assert 2 == 2\n"
+FAILING = "def test_one():\n    assert 1 == 2\n\n\ndef test_two():\n    assert 2 == 2\n"
+SKIPPING = ("import pytest\n\n\n@pytest.mark.skip(reason='planted')\ndef test_one():\n"
+            "    assert True\n")
+SLOW = "import time\n\n\ndef test_slow():\n    time.sleep(5)\n"
+
+# The same shape as tests/test_audit_sealed_release.py on a machine without `cryptography`:
+# an import at module scope, so every test in the file dies with the same reason.
+NEEDS_A_DEPENDENCY = ("import a_dependency_that_is_not_installed_here\n\n\n"
+                      "def test_one():\n    assert True\n\n\ndef test_two():\n"
+                      "    assert True\n")
+
+
+def _plant(tmp_path):
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_a_passes.py").write_text(PASSING, encoding="utf-8")
+    (tests / "test_b_fails.py").write_text(FAILING, encoding="utf-8")
+    (tests / "test_c_skips.py").write_text(SKIPPING, encoding="utf-8")
+    (tests / "test_d_slow.py").write_text(SLOW, encoding="utf-8")
+    (tests / "test_e_needs_dependency.py").write_text(NEEDS_A_DEPENDENCY, encoding="utf-8")
+    return tests
+
+
+def test_counts_come_from_the_summary_line_not_the_exit_code(tmp_path):
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--where", "planted"])
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    rows = {r["module"]: r for r in payload["rows"]}
+    assert payload["schema"] == "uibc-second-machine-suite/1"
+    assert rows["test_a_passes.py"]["passed"] == 2 and rows["test_a_passes.py"]["failed"] == 0
+    assert rows["test_a_passes.py"]["returncode"] == 0
+    assert rows["test_b_fails.py"]["passed"] == 1 and rows["test_b_fails.py"]["failed"] == 1
+    assert rows["test_b_fails.py"]["returncode"] == 1, "genuinely red, and read as red"
+    assert rows["test_b_fails.py"]["names"], "a failing module carries the names that failed"
+    assert rows["test_c_skips.py"]["skipped"] == 1
+    assert payload["reading"]["failed"] == 1.0 or payload["reading"]["failed"] == 1
+    assert payload["reading"]["failing_modules"] == ["test_b_fails.py"], (
+        "a missing dependency must not be filed under the same word as a failing test")
+    assert payload["reading"]["env_gap_modules"] == ["test_e_needs_dependency.py"]
+    assert payload["reading"]["missing_modules"] == ["a_dependency_that_is_not_installed_here"]
+    assert payload["reading"]["buckets"]["green"] >= 1
+
+
+def test_a_module_that_runs_out_of_budget_is_its_own_bucket(tmp_path):
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--timeout", "2",
+              "--limit", "4"])
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    slow = [r for r in payload["rows"] if r["module"] == "test_d_slow.py"][0]
+    assert slow["timed_out"] is True
+    assert slow["returncode"] is None, "timing out is not an exit code"
+    assert payload["reading"]["timed_out"] == 1
+    assert payload["reading"]["buckets"]["red"] == 1, (
+        "timing out does not inflate the red count, and a gap does not either")
+
+
+def test_the_file_is_rewritten_after_every_module_so_a_kill_keeps_a_reading(tmp_path):
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--limit", "2"])
+    first = json.loads(out.read_text(encoding="utf-8"))
+    assert len(first["rows"]) == 2
+    sms.main(["--tests", str(tests), "--out", str(out), "--resume"])
+    second = json.loads(out.read_text(encoding="utf-8"))
+    assert len(second["rows"]) == 5, "resume adds the rest instead of starting over"
+    assert [r["module"] for r in second["rows"]] == sorted(r["module"] for r in second["rows"])

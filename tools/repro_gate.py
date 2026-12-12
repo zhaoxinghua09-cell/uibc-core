@@ -44,7 +44,7 @@ def pristine_tree(source: pathlib.Path, dest: pathlib.Path, rev: str = "HEAD") -
                                          capture_output=True, timeout=300)
                 if archive.returncode == 0:
                     dest.mkdir(parents=True, exist_ok=True)
-                    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive.stdout,
+                    subprocess.run(["tar", "-x", "-f", "-", "-C", str(dest)], input=archive.stdout,
                                    timeout=300, check=True)
                     return "git archive %s %s" % (rev, head.stdout.strip()[:8])
         except Exception as exc:  # noqa: BLE001 - fall through to the copy, and say so

@@ -78,7 +78,8 @@ def export_base(sha: str, dst: Path) -> None:
     proc = subprocess.run(["git", "archive", sha], cwd=ROOT, capture_output=True)
     if proc.returncode != 0:
         raise SystemExit("cannot export base %s: is it fetched?" % sha)
-    subprocess.run(["tar", "-x", "-C", str(dst)], input=proc.stdout, check=True)
+    subprocess.run(["tar", "-x", "-f", "-", "-C", str(dst)], input=proc.stdout,
+                   check=True)
 
 
 def run_cases(base_dir: Path) -> list[dict]:

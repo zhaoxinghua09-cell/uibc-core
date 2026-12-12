@@ -60,7 +60,8 @@ def build_at(commit, version):
         tar = subprocess.run(["git", "archive", "--format=tar", commit], cwd=REPO, capture_output=True)
         if tar.returncode != 0:
             raise SystemExit("git archive failed: %s" % tar.stderr.decode("utf-8", "replace"))
-        ex = subprocess.run(["tar", "-x", "-C", tmp], input=tar.stdout, capture_output=True)
+        ex = subprocess.run(["tar", "-x", "-f", "-", "-C", tmp], input=tar.stdout,
+                             capture_output=True)
         if ex.returncode != 0:
             raise SystemExit("tar failed: %s" % ex.stderr.decode("utf-8", "replace"))
         r = subprocess.run([sys.executable, "tools/build_conformance_bundle.py", version],

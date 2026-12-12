@@ -105,7 +105,7 @@ def materialise(commit, dest):
     if tar.returncode != 0:
         raise SystemExit("git archive failed for %s: %s"
                          % (commit, tar.stderr.decode("utf-8", "replace").strip()))
-    proc = subprocess.run(["tar", "-x", "-C", dest], input=tar.stdout,
+    proc = subprocess.run(["tar", "-x", "-f", "-", "-C", dest], input=tar.stdout,
                           capture_output=True)
     if proc.returncode != 0:
         raise SystemExit("tar failed: %s" % proc.stderr.decode("utf-8", "replace"))

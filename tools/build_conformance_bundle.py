@@ -204,7 +204,12 @@ def build_from_commit(version, commit):
         if tar.returncode != 0:
             raise SystemExit("git archive failed for %s: %s"
                              % (commit, tar.stderr.decode("utf-8", "replace").strip()))
-        extract = subprocess.run(["tar", "-x", "-C", tmp], input=tar.stdout, capture_output=True)
+        # `-f -` is not decoration: without a `-f`, GNU tar reads stdin while bsdtar - the
+        # tar that ships with Windows and macOS - opens the default tape device and fails
+        # with `Failed to open '\\.\\tape0'`. Round 95 found this on the second machine;
+        # on Linux the missing flag had never mattered.
+        extract = subprocess.run(["tar", "-x", "-f", "-", "-C", tmp], input=tar.stdout,
+                                 capture_output=True)
         if extract.returncode != 0:
             raise SystemExit("tar failed: %s" % extract.stderr.decode("utf-8", "replace"))
         REPO, CONF = tmp, os.path.join(tmp, "conformance")

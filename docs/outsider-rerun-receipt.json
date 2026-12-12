@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-12T19:06:49Z",
- "tree_sha256": "08f1dda6bda5dca9c4c13db40adf3a8afac73fc0954027943d1d8cf2690b0aa4",
+ "generated_at": "2026-12-12T19:07:32Z",
+ "tree_sha256": "bd2793598f1666fdaed93c963846679d3dbbe599f0377e943146e23465e70a4e",
  "files_hashed": 3292,
- "content_sha256": "94be96b76b66d7d3a2c4efca270992e788654b18cc936c2a1f2f44f2dc8cd3e9",
+ "content_sha256": "3a782669937fc93aaad0446fdd5fc2c26edae514d7abad9707412dac224e6d1c",
  "content_files": 3292,
- "content_lf_sha256": "57aa971eb5472f852bb97c30dbce877ea66b263abb454a4540ccf7c21c52cd85",
+ "content_lf_sha256": "87e0e67b196d00b45e48852f03a0f495d299b004b05c260d84822a27e79025b9",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "a79b363df6ae7f27944525f6eb915b659dca04fd8eff6ac8eba899c422b1c12f",
+  "sha256": "ce37b53fbd313eabcee007403641067775a91a793b54f140be6ba3c62cbd9d7c",
   "entries": 3292
  },
  "files_manifest_lf": {
@@ -1421,7 +1421,7 @@
   "docs/THRESHOLDS.md": "7c7f04e797d556aefbb392829535e366a23154d822efd7183dfb62eebcffbf29",
   "docs/TIMESTAMP-IN-ANCHOR.md": "a601289da84c943e5b8fdd75f6af8a71418aec51022f1111a5c0d8dceb1e029c",
   "docs/TLOG-INCLUSION.md": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e",
-  "docs/TRACKED-FILES.txt": "a552869eda7470d0b1532a2ee08933373d364b80411741e04755472ad6a6b1aa",
+  "docs/TRACKED-FILES.txt": "d85e3057757106dd8706e19ce4f8dc159ad795cda1f9abed1d1f4bdd69d00ddf",
   "docs/TRANSLATION-POLICY.md": "506acd34a46c4188046f54397ce36dddc36be9fd365033190951da2eca6a9584",
   "docs/TRANSLATION-POLICY.zh-CN.md": "b86c376a922070043c0bc985f58f711386f16c5e7d87fa38ba681fdaf92d6ba6",
   "docs/TRANSPARENCY-LOG.md": "fb9a21d57e4f13472c397a1acb223f0aef574e70dab1302cffc4de4e0696925b",
@@ -1470,7 +1470,7 @@
   "docs/axis-registry.json": "7a1b40d36c6052642f1efd996bedc3c6d64a98d2de0652e986fe8ea77c0afbc1",
   "docs/axis-rule-v1.json": "e270ae7d67269d79f16ca68feadcfd5208226ce9ac043c443a24e1e9963d8447",
   "docs/axis-thin-audit.json": "6620821e14a2bed78a6f8500324a7b9645f6910dd4661a55c628ad04b9b44c9c",
-  "docs/bundle-tamper.json": "31e4e6b4fdccd902361486ca6b5e493b03ee6140d6e1617436eae21559eff3fc",
+  "docs/bundle-tamper.json": "92953a7f76f32679a4ebff378a9d2275cf00eb7e7016198b6aa9aeca546dd899",
   "docs/candidate-dispositions-20261202.json": "36fb886cb28bf89185dcea2b134216471e5bf919e27a094e527801090466e0ab",
   "docs/candidate-queue.json": "2ec1d5742ee619f9a9adef99e95e64f4af1e0d38862183648805e717fd399c41",
   "docs/candidate-scan-20261202.json": "ef2f1cb6955c9b793c8d5a54b9bc88f3b4cde1117f0fe1146b0fa5ae7f5374c8",
@@ -3449,7 +3449,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 0.9,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3478,7 +3478,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.5,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -3492,9 +3492,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 10.5,
+   "seconds": 10.6,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 9.38s"
+   "tail": "45 passed in 9.48s"
   }
  ],
  "ok": true

@@ -176,11 +176,11 @@
 | `tests/test_published_anchor.py` | 29 | marker | no published anchor in this tree |
 | `tests/test_published_anchor.py` | 53 | marker | node is not installed here |
 | `tests/test_push_readiness.py` | 193 | marker | this tree is a source archive with no .git, so there is no branch and no heads to hold a reading about; the repository is checked in a clone |
-| `tests/test_push_readiness.py` | 360 | marker | this tree is a source archive with no .git, so there is no branch and no heads to hold a reading about; the repository is checked in a clone |
-| `tests/test_push_readiness.py` | 382 | marker | this tree is a source archive with no .git, so there is no branch and no heads to hold a reading about; the repository is checked in a clone |
-| `tests/test_push_readiness.py` | 609 | marker | sdist does not ship .github/workflows |
-| `tests/test_push_readiness.py` | 630 | marker | sdist does not ship .github/workflows |
-| `tests/test_push_readiness.py` | 646 | marker | sdist does not ship .github/workflows |
+| `tests/test_push_readiness.py` | 383 | marker | this tree is a source archive with no .git, so there is no branch and no heads to hold a reading about; the repository is checked in a clone |
+| `tests/test_push_readiness.py` | 408 | marker | this tree is a source archive with no .git, so there is no branch and no heads to hold a reading about; the repository is checked in a clone |
+| `tests/test_push_readiness.py` | 639 | marker | sdist does not ship .github/workflows |
+| `tests/test_push_readiness.py` | 660 | marker | sdist does not ship .github/workflows |
+| `tests/test_push_readiness.py` | 676 | marker | sdist does not ship .github/workflows |
 | `tests/test_push_workflows.py` | 26 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_reach_ladder_svg.py` | 18 | test | 'artefact not built in this checkout: %s' % os.path.basename(path) |
 | `tests/test_readme_crosswalk_counts.py` | 31 | test | committed crosswalk results are not shipped inside the sdist |

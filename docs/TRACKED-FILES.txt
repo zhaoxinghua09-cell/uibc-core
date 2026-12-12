@@ -2459,6 +2459,7 @@ tests/test_iverify_pubkey_pin.py
 tests/test_jcs.py
 tests/test_jcs_number_form.py
 tests/test_jwk_curves.py
+tests/test_jwk_rsa.py
 tests/test_keccak.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py

@@ -324,15 +324,34 @@ def test_a_file_that_is_not_json_is_refused_with_the_reason(tmp_path):
     assert any("not json" in s for s in result["problems"]), result["problems"]
 
 
+def _ancestor(sha, head="HEAD"):
+    """Is `sha` behind or equal to `head` in this repo? Used to decide whether a moved remote
+    head was produced by our own pushes or by somebody else."""
+    import subprocess
+    rc = subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", sha, head],
+                        capture_output=True, text=True).returncode
+    return rc == 0
+
+
 def test_the_reading_this_repository_carries_still_holds_against_this_tree():
-    """The branch was pushed on 2026-12-12: `127433cf..5713dda5`, 52 commits. A reading taken
-    after that push has to agree with the tree in all eleven fields, or the file is a claim
-    nothing checks."""
+    """The branch was pushed on 2026-12-12: `127433cf..5713dda5` (52 commits), then
+    `5713dda5..99597bec` (the two fixes that push exposed). Every round that commits moves the
+    two head counters, so a reading can never again "not move at all" - it would have to be
+    regenerated after its own commit, forever. What has to hold is the part a stranger relies
+    on: credential, account, gates, remote_url, verdict, blocked_by and branch. The counters
+    may move, and a moved `remote_head` is only acceptable when it is a head we produced -
+    behind or equal to this tree - rather than somebody else's commit arriving on our branch."""
     path = os.path.join(ROOT, "docs", "push-readiness-20261212.json")
     result = pr.check(path)
     assert result["result"] == "HOLDS", result["problems"]
-    moved = [r for r in result["rows"] if r["class"] != "same"]
-    assert moved == [], "the post-push reading must not move at all: %r" % moved
+    moved = {r["field"]: r for r in result["rows"] if r["class"] != "same"}
+    assert set(moved) <= {"local_head", "remote_head", "ahead"}, (
+        "only the three counters may move, and these moved: %r" % sorted(moved))
+    if "remote_head" in moved:
+        now = moved["remote_head"]["now"].split("sha=")[-1].strip()
+        assert _ancestor(now), (
+            "a remote head that is not one of our own commits means the branch was written by "
+            "someone else: %s" % now)
 
 
 def test_a_reading_taken_before_a_push_does_not_pretend_it_was_the_last_word():
@@ -345,9 +364,9 @@ def test_a_reading_taken_before_a_push_does_not_pretend_it_was_the_last_word():
     moved = {r["field"]: r for r in old["rows"] if r["class"] != "same"}
     assert set(moved) == {"local_head", "remote_head", "ahead"}, moved.keys()
     assert moved["remote_head"]["class"] == "liable_to_change"
-    now = {r["field"]: r["now"] for r in old["rows"]}
-    assert now["remote_head"] == now["local_head"], (
-        "a moved remote head is only explained by a push that landed it on our own head")
+    now = moved["remote_head"]["now"].split("sha=")[-1].strip()
+    assert _ancestor(now), (
+        "a moved remote head is only explained by one of our own commits: %s" % now)
 
 
 def test_check_exits_zero_when_it_holds_three_when_it_refuses(tmp_path):

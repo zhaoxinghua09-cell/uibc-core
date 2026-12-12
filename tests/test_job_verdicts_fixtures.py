@@ -126,6 +126,26 @@ def _payload(run):
         return fh.read()
 
 
+def _history_is_available(root=None):
+    """Whether this tree carries git history, asked of git instead of of a directory entry.
+
+    Round 94: this used to be `os.path.isdir(ROOT/.git)`. That is false in a linked worktree
+    - where `.git` is a *file* naming the real git dir - and false for a submodule checkout
+    as well. On the second machine (DESKTOP-IGJBTUB, a `git worktree add` of this commit) the
+    ancestry test below therefore skipped and printed "an sdist has the payloads but not the
+    history" about a tree that carried both. git is the only thing that knows the answer, so
+    git is asked.
+    """
+    import subprocess
+    root = str(root or ROOT)
+    try:
+        out = subprocess.run(["git", "-C", root, "rev-parse", "--is-inside-work-tree"],
+                             capture_output=True, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return out.returncode == 0 and out.stdout.strip() == "true"
+
+
 def _answer_files():
     """The /actions/runs answers stored beside the payloads, one per run."""
     return [os.path.join(ROOT, "tests/fixtures/jobs", n)
@@ -322,7 +342,7 @@ def test_four_greens_are_four_payloads_on_disk_over_four_pushes():
         heads.append(_provenance(run)["head"])
     assert heads == ["faab88c", "d3fbff6", "95222d6", "465deba"], heads
 
-    if not os.path.isdir(os.path.join(ROOT, ".git")):
+    if not _history_is_available():
         pytest.skip("an sdist has the payloads but not the history, so ancestry cannot be checked")
     for older, newer in zip(heads, heads[1:]):
         out = subprocess.run(["git", "merge-base", "--is-ancestor", older, newer], cwd=ROOT)
@@ -1277,3 +1297,60 @@ def test_every_sidecar_carries_a_machine_read_colour_and_none_says_why_not():
         assert claim["observed_on"] == prov["run_conclusion_at"][:10], (
             run, claim["observed_on"], prov["run_conclusion_at"])
 
+def test_a_linked_worktree_carries_history_even_though_dot_git_is_a_file(tmp_path):
+    """Round 94's own bug, pinned as a test.
+
+    Three trees, three answers: a plain clone has history, a linked worktree has history
+    (its `.git` is a file reading `gitdir: ...`), and an exported archive has none. Before
+    round 94 the middle case was read as the third, which is a false claim about the tree -
+    the worst kind, because it reads like a considered abstention.
+    """
+    import subprocess
+
+    def git(*args, cwd=None):
+        return subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True)
+
+    clone = tmp_path / "clone"
+    assert git("init", "-q", str(clone)).returncode == 0
+    assert git("-C", str(clone), "config", "user.email", "t@example.invalid").returncode == 0
+    assert git("-C", str(clone), "config", "user.name", "t").returncode == 0
+    (clone / "a.txt").write_text("a\n", encoding="utf-8")
+    assert git("-C", str(clone), "add", "a.txt").returncode == 0
+    assert git("-C", str(clone), "commit", "-q", "-m", "one").returncode == 0
+    assert _history_is_available(clone) is True
+
+    worktree = tmp_path / "linked"
+    assert git("-C", str(clone), "worktree", "add", "-q", str(worktree)).returncode == 0
+    assert (worktree / ".git").is_file(), "a linked worktree must carry a gitdir file"
+    assert (worktree / ".git").read_text(encoding="utf-8").startswith("gitdir:")
+    assert _history_is_available(worktree) is True
+
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    (archive / "a.txt").write_text("a\n", encoding="utf-8")
+    assert _history_is_available(archive) is False
+
+FIXTURE_BUDGET_BYTES = 320_000
+
+def test_the_fixture_directory_stays_inside_its_declared_size_budget():
+    """Round 94: the payloads are a growing pile, and a pile with no ceiling is a pile nobody
+    can hold in their head.
+
+    Seventeen payloads (81,488 B gzipped, 1,129,535 B unpacked) plus seventeen /runs answers
+    (208,125 B) come to 289,613 B on disk. The ceiling here is 320,000 B - room for roughly
+    one more payload-and-answer pair, and deliberately small enough that raising it is an
+    edit somebody has to write a reason into rather than a side effect of adding a fixture.
+
+    The cheap fix if this goes red is to stop adding fixtures, not to raise the number. If
+    the number has to rise, the reason goes here, next to it.
+    """
+    total = 0
+    for name in os.listdir(os.path.join(ROOT, "tests/fixtures/jobs")):
+        if name.startswith("jobs-") and name.endswith(".json.gz"):
+            total += os.path.getsize(os.path.join(ROOT, "tests/fixtures/jobs", name))
+        elif name.startswith("run-") and name.endswith(".json"):
+            total += os.path.getsize(os.path.join(ROOT, "tests/fixtures/jobs", name))
+    assert total <= FIXTURE_BUDGET_BYTES, (
+        "tests/fixtures/jobs now holds %d B against a declared budget of %d B - either stop "
+        "adding fixtures or raise the budget with a reason written beside it"
+        % (total, FIXTURE_BUDGET_BYTES))

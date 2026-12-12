@@ -2206,6 +2206,7 @@ docs/provenance-binding.json
 docs/push-guard-payload.json
 docs/push-guard.json
 docs/push-readiness-20261211.json
+docs/push-readiness-20261212.json
 docs/push-workflows.json
 docs/py-pin.json
 docs/pypi-0.3.0-release.md

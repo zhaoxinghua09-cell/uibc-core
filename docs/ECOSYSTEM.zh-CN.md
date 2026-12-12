@@ -14,16 +14,21 @@
 
 ## 公共核心与商业边界
 
-六项公共核心逐个对到仓库里的路径：规范草案、基础向量、参考验证器、基础一致性测试、公开问题与安全公告、
-基础互操作登记表。六项全在，代码 Apache-2.0、文本 CC BY 4.0——**许可不是写的，是从 `LICENSE` 与
-`LICENSE-TEXT` 里读出来的**，改一个字都会让判据翻转。
+六项公共核心逐个对到仓库里的路径（判据 `PUBLIC_CORE_OPEN`）：规范草案 `docs/SPEC-PROPOSAL-v0.1.md`、
+基础向量 `vectors`、参考验证器 `uibc_core/verify.py`、基础一致性测试 `tests`、公开问题与安全公告 `SECURITY.md`、
+基础互操作登记表 `INTEROP-REGISTRY.md`。六项全在，代码 Apache-2.0、文本 CC BY 4.0——**许可不是写的，是从 `LICENSE` 与
+`LICENSE-TEXT` 里读出来的**，改一个字都会让判据 `LICENSE_LOCKED` 翻转。
 
 商业侧只允许存在五类（企业部署、高级风险分析、私有测试环境、企业审计报告、定制适配与长期支持），
 但页面把它们列出来是为了让"没有卖"这件事可见：本项目一项都没卖，也不需要买任何一项才能验证。
 
+八条贡献入口（判据 `CONTRIBUTION_CHANNELS`）也逐条对到真实存在的入口：文档、向量、独立实现、安全研究、
+互操作适配、社区维护、研究成果、企业试点——八条全在，外部用了 0 次。
+
 ## "验证买不到"是怎么被检查的
 
-不是写"我们绝不收费"，而是扫**决定判决的那四个模块**（`verify.py`/`chain.py`/`canonical.py`/`cli.py`）：
+不是写"我们绝不收费"，而是扫**决定判决的那四个模块**（`uibc_core/verify.py`/`uibc_core/chain.py`/`uibc_core/canonical.py`/`uibc_core/cli.py`），
+这是判据 `NO_PAYWALL_VERIFICATION` 的全部内容：
 
 - 付款词汇（payment / purchase / subscription / paywall …）命中 0 次；
 - 网络导入（socket / urllib / http / ssl …）命中 0 次；
@@ -40,12 +45,15 @@
 
 | 规则 | 状态 | 靠什么 |
 |---|---|---|
-| 不因关系改变测试标准 | MET | 判决路径读的是产物，不是提交者 |
-| 不以购买换通过 | MET | 判决模块静态扫描 0 命中 |
-| 不出售认证结果 | MET | 扫 734 份文档：89 份提到证书，**没有一份给证书定价**；判决模块不 import 任何支付或网络路径 |
-| 不隐藏不利结果 | MET | 21 个 workflow 里没有未被登记为"有人看着"的 `continue-on-error`、没有 `\|\| true`、没有 `--exit-zero`；已提交的报告里有 10 行非 MET |
-| 不以排名代替独立验证 | MET | 对标板用同一套规则给我们和 41 个仓库打分 |
-| 公开利益冲突 | MET | `governance/conflicts.json` 点名谁给谁打分 |
+| `same-standard-regardless-of-relationship` 不因关系改变测试标准 | MET | 判决路径读的是产物，不是提交者 |
+| `no-purchase-of-a-pass` 不以购买换通过 | MET | 判决模块静态扫描 0 命中 |
+| `certification-not-for-sale` 不出售认证结果 | MET | 扫 734 份文档：89 份提到证书，**没有一份给证书定价**；判决模块不 import 任何支付或网络路径 |
+| `unfavourable-results-not-hidden` 不隐藏不利结果 | MET | 21 个 workflow 里没有未被登记为"有人看着"的 `continue-on-error`、没有 `\|\| true`、没有 `--exit-zero`；已提交的报告里有 10 行非 MET |
+| `ranking-is-not-verification` 不以排名代替独立验证 | MET | 对标板用同一套规则给我们和 41 个仓库打分 |
+| `conflicts-declared` 公开利益冲突 | MET | `governance/conflicts.json` 点名谁给谁打分 |
+
+表里第一列同时写规则 id 和中文说法：判据 `FAIR_COMPETITION` 认的是 id，读者认的是中文；只留中文，
+读这一页的人没法把一句话对回闸门里那一行。
 
 **这一条不是写出来的，是改出来的。** 加上"不隐藏不利结果"的机器检查后，第一次跑就抓到三处真的：
 
@@ -61,16 +69,17 @@
 
 | 指标 | 值 | 状态 |
 |---|---|---|
-| 非官方贡献者比例 | 0% | 实测（台账 1 人） |
-| 独立维护者数量 | 1 | 实测 |
-| 第三方实现数量 | 1 | 实测（互操作登记表） |
-| 公共测试资产 | 5 | 实测（`vectors/*.json`） |
-| 问题处理效率 | 0% | 实测（快照 `as_of=2026-12-12`：13 个 issue，**0 个曾有作者以外的人回复**） |
-| 资助透明度 | 0 | **NONE**（没有任何资助记录） |
-| 维护集中度 | 99% | 实测（台账最忙作者占比） |
-| 商业收入对核心的支持 | — | **UNKNOWN**（没有收入记录） |
+| `unofficial-contributor-share` 非官方贡献者比例 | 0% | 实测（台账 1 人） |
+| `independent-maintainers` 独立维护者数量 | 1 | 实测 |
+| `third-party-implementations` 第三方实现数量 | 1 | 实测（互操作登记表） |
+| `public-test-asset-growth` 公共测试资产 | 5 | 实测（`vectors/*.json`） |
+| `issue-handling-efficiency` 问题处理效率 | 0% | 实测（快照 `as_of=2026-12-12`：13 个 issue，**0 个曾有作者以外的人回复**） |
+| `funding-transparency` 资助透明度 | 0 | **NONE**（没有任何资助记录） |
+| `maintenance-concentration` 维护集中度 | 99% | 实测（台账最忙作者占比） |
+| `commercial-support-of-core` 商业收入对核心的支持 | — | **UNKNOWN**（没有收入记录） |
 
 "问题处理效率"这一格原来写 UNKNOWN，理由是闸门不做 API 调用。现在它仍然是**离线读数**，但不再是空格：
+判据 `ECOSYSTEM_METRICS` 现在数的是"8 项里有几项带着一个来自已提交文件的数"——今天 6 项，1 项 UNKNOWN，1 项 NONE。
 `tools/issue_stats.py --fetch --write` 抓一次快照存进 `governance/econ/issues.json`，闸门只读这份带日期的文件，
 **超过 180 天自动退回 UNKNOWN**——一个没人刷新的数字是历史，不是测量。
 
@@ -82,14 +91,15 @@
 
 ## 资产、许可与退出
 
-五类资产（协议、测试数据、文档、工具、研究）在 `CODEOWNERS` 里都有主人——主人是同一个人，
-这条判据只说"有人负责"，不说"责任分散"。
+五类资产（协议、测试数据、文档、工具、研究）在 `CODEOWNERS` 里都有主人（判据 `ASSET_OWNERSHIP`）——主人是同一个人，
+这条判据只说"有人负责"，不说"责任分散"。商标边界另有一条判据 `TRADEMARK_BOUNDARY`：`TRADEMARK.md` 写明名义使用、
+把标记排除在许可之外，并承认没有任何注册。
 
 许可锁：两个许可文件的 sha256 记在 `governance/econ/license-lock.json`。要改许可，必须
 `--relock --why "<理由>"`，理由进历史；不这么做，`--check` 直接红。这是"我们不会悄悄改许可"
 唯一能被机器执行的版本。
 
-退出与继任：`SUCCESSION.md` 在，bus factor 1，**没有指定继任者**——文件自己这么写的。所以判 PARTIAL。
+退出与继任：`SUCCESSION.md` 在，bus factor 1，**没有指定继任者**——文件自己这么写的。所以判据 `EXIT_AND_SUCCESSION` 判 PARTIAL。
 
 ## 两条不可能被说成 MET 的
 

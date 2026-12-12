@@ -6,15 +6,16 @@ import json
 from uibc_core import i18n_drift
 
 
-def _tree(tmp_path, en_headings, zh_headings, stated, nature="summary"):
+def _tree(tmp_path, en_headings, zh_headings, stated, nature="summary",
+          en_body="", zh_body=""):
     src = tmp_path / "SRC.md"
-    src.write_text("# t\n" + "".join("## %s\n" % h for h in en_headings),
-                   encoding="utf-8")
+    src.write_text("# t\n" + "".join("## %s\n" % h for h in en_headings)
+                   + en_body, encoding="utf-8")
     page = tmp_path / "P.zh-CN.md"
     body = "# p\n"
     if stated is not None:
         body += "> 结构覆盖：%d%%\n\n" % stated
-    body += "".join("## %s\n" % h for h in zh_headings)
+    body += "".join("## %s\n" % h for h in zh_headings) + zh_body
     page.write_text(body, encoding="utf-8")
     (tmp_path / "governance" / "i18n").mkdir(parents=True)
     (tmp_path / "governance" / "i18n" / "pages.json").write_text(json.dumps({
@@ -63,3 +64,42 @@ def test_render_counts_and_marks(tmp_path):
     assert "99% ✗" in text
     assert "Pages stating no number: 0." in text
     assert "does not match the recomputation: 1" in text
+
+
+def test_protected_tokens_keep_names_and_drop_prose(tmp_path):
+    toks = i18n_drift.protected_tokens(
+        "see `uibc_core/verify.py`, `evidence_root`, `PASS`, `--expect-head`,"
+        " `a sentence in backticks`, `pip install uibc`")
+    assert "uibc_core/verify.py" in toks
+    assert "evidence_root" in toks
+    assert "PASS" in toks
+    assert "--expect-head" in toks
+    # a backticked sentence and a backticked command-with-spaces are prose
+    assert "a sentence in backticks" not in toks
+    assert "pip install uibc" not in toks
+
+
+def test_a_renamed_name_is_reported(tmp_path):
+    root = _tree(tmp_path, ["a"], ["a"], 100, nature="translation",
+                 en_body="\nRun `verify-dir` and read `evidence_root`.\n",
+                 zh_body="\n跑 `verify-dir`，读“证据根”。\n")
+    row = i18n_drift.rows(root)[0]
+    assert row["names_en"] == 2
+    assert row["names_missing"] == ["evidence_root"]
+
+
+def test_a_chinese_companion_link_is_not_drift(tmp_path):
+    root = _tree(tmp_path, ["a"], ["a"], 100, nature="translation",
+                 en_body="\nSee `docs/FAQ.md`.\n",
+                 zh_body="\n见 `docs/FAQ.zh-CN.md`。\n")
+    row = i18n_drift.rows(root)[0]
+    assert row["names_missing"] == []
+
+
+def test_render_says_which_translation_lost_a_name(tmp_path):
+    root = _tree(tmp_path, ["a"], ["a"], 100, nature="translation",
+                 en_body="\nRead `evidence_root`.\n", zh_body="\n读“证据根”。\n")
+    text = i18n_drift.render(i18n_drift.rows(root))
+    assert "Names that did not survive" in text
+    assert "Translation pages losing at least one name: 1." in text
+    assert "`evidence_root`" in text

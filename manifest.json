@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "4ace6bf0d7b0b4067d436294532dbfc3180962ec",
+      "commit": "76b2c19ea570ad3ed49ee06e9d672b5eb71646a1",
       "doi": null
     },
     "internal": {
@@ -120,9 +120,9 @@
       "sha256": "4ad579ee17b673d150c1777590587943bfd1b210cecf44ca089b500e79501089"
     },
     {
-      "bytes": 61981,
+      "bytes": 62222,
       "path": ".github/workflows/ci.yml",
-      "sha256": "bf8be4bbe944b1286b60b893f21e0fa28fe718823b702f84fae76320f588ba71"
+      "sha256": "7640ae7f380359dfee3141ed06cf8517bd9f633120749ff2a00995b59890c1f8"
     },
     {
       "bytes": 776,
@@ -220,9 +220,9 @@
       "sha256": "43a28873a47e1efae4a898ed0d5c9f59705b8acc2d6d81055b463dde5bff7e05"
     },
     {
-      "bytes": 1454,
+      "bytes": 1453,
       "path": ".gitignore",
-      "sha256": "b3325719f8fd43b726770a2d8ed0d687e7f103750ce1e9e17250eae82ed70c3f"
+      "sha256": "257d83beebf5980e09d2eab2cf11ff3bc2c8e921fb97d93447c62b4c7908db30"
     },
     {
       "bytes": 0,
@@ -6102,7 +6102,7 @@
     {
       "bytes": 2507,
       "path": "docs/EVIDENCE-INDEX.md",
-      "sha256": "3040d283bde2e04900d21b677bccc2836125f28dc2da130cceb548c4ab6370b6"
+      "sha256": "603bb019c55d3a5ae93dee5fcd0ecfe60f3327bf8a03ad8b61d4efff032dccf1"
     },
     {
       "bytes": 2980,
@@ -6452,7 +6452,7 @@
     {
       "bytes": 6548,
       "path": "docs/OUR-STANDING.md",
-      "sha256": "b2c2ec4df17e5f3b216be1ca6e5ca091a3ba39884a725429519ef4db0945aee5"
+      "sha256": "99e8ab88c8dc2118e74816b40a1c6d9b7781892cd952a8398793651de0e215dc"
     },
     {
       "bytes": 2169,
@@ -6467,7 +6467,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "efdf5a4f474a9fc906a71d1f7b96f7eab2dca13a387431a3625d809b077d8454"
+      "sha256": "30e5c939f06ae329487edd90ef4424ec48397a659581efa19b2576522464ba5c"
     },
     {
       "bytes": 1932,
@@ -6477,7 +6477,7 @@
     {
       "bytes": 475898,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "6386c747d069b98a76848c0fdb2f60647d641550fe084d06b139436fe352bc48"
+      "sha256": "85ac680dafbe7fe9f8cdee4bc9d9801f4b12edf2bd88d1e0f7c37a80ce0f2f6e"
     },
     {
       "bytes": 4063,
@@ -6487,7 +6487,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "d1a1d83000b15fb25c6c9963e4580a458a31ea486f2c8dfebb2940c15619580b"
+      "sha256": "6371d0304f4afcd1f7ef5aa741d1393a04c9a5baccdaf58e90d3b5bd2dad2060"
     },
     {
       "bytes": 7006,
@@ -6640,9 +6640,9 @@
       "sha256": "47eee4e3b32f2a04dda00a8bdb6e93c1a6e3a35a18cff9264bceda7c1220b667"
     },
     {
-      "bytes": 31112,
+      "bytes": 31797,
       "path": "docs/QUEUE-AND-CANCELLATION.md",
-      "sha256": "3deebeb12d7cb8b57227923ab2d489db757af33122078430e12dcefaf36e9900"
+      "sha256": "f3860a15b920e326a2d492b8ada226dbda6020f746c56f439353c91dddeb0afd"
     },
     {
       "bytes": 4633,
@@ -7697,7 +7697,7 @@
     {
       "bytes": 26842,
       "path": "docs/foreign-to-product.json",
-      "sha256": "487d1d21f673ff0a1d602daed9382b0d474ac8d661d05af17045bf2787a6d8ac"
+      "sha256": "6df68c688a05d3f72cb061f73dd96aa9992be4583d8a5be003e3720e471f5b83"
     },
     {
       "bytes": 9853,
@@ -10847,7 +10847,7 @@
     {
       "bytes": 7311,
       "path": "docs/our-standing.json",
-      "sha256": "769385eefb7fe5e4919cf0f2c262243db2dc4749e948fd0a605c5d3141e1a67a"
+      "sha256": "2f337ae6196c1fcb7fda4f112ec96c9eddec360f6c561cfcf6ec1e23b0b643db"
     },
     {
       "bytes": 2790,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "f45ae385877aa23a89464daf1a7d8c23db58cb2f7054166e47a7ae597648de7e"
+      "sha256": "ad6020a561e2b9437fd30261574065acabc8e4c3827586208df09a67d6e3184b"
     },
     {
-      "bytes": 635,
+      "bytes": 565,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "a75739afa3122aca73eb80a6dd5681df0269bb3b8102fca6d7f4ed2353e7b456"
+      "sha256": "e417663278707960d647af971d2dc7f5f78f33da3e8b9f3f27591d8c10a42dce"
     },
     {
       "bytes": 15363,
@@ -14095,9 +14095,9 @@
       "sha256": "f2beb5f539b080bafe94db841020d6342d134d00ba362377fc908d94315dedb9"
     },
     {
-      "bytes": 25269,
+      "bytes": 25513,
       "path": "tests/fixtures/jobs/ci-workflow-digests.json",
-      "sha256": "3fff4849202993e1955414dc19ccdafc91380cb19d5425c9d8e46f7c801d75e1"
+      "sha256": "d2de609d2f1ce5fe6c7c304c7bab0e90355a342e066781a4e5a305a3399aa5c3"
     },
     {
       "bytes": 5046,
@@ -14935,9 +14935,9 @@
       "sha256": "f7c7d0d04f160997f4ee0e99bb4eabcce7672b648a45ac1dd0d5e9049a8e1923"
     },
     {
-      "bytes": 1819,
+      "bytes": 2432,
       "path": "tests/test_ci_ships_its_own_results.py",
-      "sha256": "9730119516efc2de26959f63905db4dcf9dbf62c202a91b39d5e69bb175d5cb0"
+      "sha256": "c3cfc30a25683e7527ca454a682c4c3ce3943478aadc8e93d30624fbdbd91036"
     },
     {
       "bytes": 12468,
@@ -20115,14 +20115,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T19:28:41Z",
+  "generated_at": "2026-12-12T19:59:07Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "4ace6bf0d7b0b4067d436294532dbfc3180962ec",
+    "commit": "76b2c19ea570ad3ed49ee06e9d672b5eb71646a1",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

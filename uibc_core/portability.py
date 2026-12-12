@@ -580,7 +580,11 @@ def archive_probe(root="."):
         "files": 0,
         "problems": [],
     }
-    env = dict(os.environ, PYTHONPATH=os.path.abspath(root))
+    # The command has to be importable from wherever the rehearsal stands, so the
+    # path points at the package's own directory - not at `root`, which is the
+    # data under test and may be a copy somewhere else entirely.
+    env = dict(os.environ,
+               PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
     def cli(*args, cwd=None):
         return subprocess.run([sys.executable, "-m", "uibc_core.cli"] + list(args),

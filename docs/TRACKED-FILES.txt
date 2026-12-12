@@ -1472,6 +1472,8 @@ docs/ci-check-runs.json
 docs/ci-fetch-repro.json
 docs/ci-observed.json
 docs/ci-step-audit-20261211.json
+docs/ci-step-audit-20261212.json
+docs/ci-step-audit-20261212.md
 docs/citation-kit.md
 docs/cites.json
 docs/claims-register.md

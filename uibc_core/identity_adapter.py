@@ -133,6 +133,16 @@ class DIDAdapter(IdentityAdapter):
         note = ""
         if method in did_cn.METHODS:
             note = "resolved through the registry endpoint the caller supplied"
+        if method == "wba" and did._wba_e1_profile(identifier):
+            # The document exists and its id matches, but ANP's e1_ profile
+            # requires a DataIntegrityProof/eddsa-jcs-2022 this build cannot
+            # verify. Fetching is not verifying; say which one happened.
+            return IdentityRecord(
+                identifier, self.name, "INCONCLUSIVE",
+                key_material=key, document_sha256=digest,
+                notes=("did:wba e1_ profile: document resolved and id matched, but the "
+                       "required DataIntegrityProof/eddsa-jcs-2022 was not verified "
+                       "(no JCS canonicalisation in this build)"))
         return IdentityRecord(identifier, self.name, "VERIFIED",
                               key_material=key, document_sha256=digest, notes=note)
 

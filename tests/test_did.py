@@ -52,7 +52,10 @@ class TestParse(unittest.TestCase):
         # and are handled in did_cn.py. What must still be refused is either a
         # method this build knows nothing about, or an identifier that breaks the
         # published ABNF. Neither may be answered with a guess.
-        for value in ("did:wba:example.com:agent:abc",   # spec exists, not wired here yet
+        # did:wba was the standing example here until 2026-12-12; it now resolves
+        # over HTTPS, so the example has to be a method that is still unwired --
+        # otherwise this test would pass only because the resolver regressed.
+        for value in ("did:webvh:QmR1x2:example.com",   # spec exists, not wired here yet
                       "did:lgd:abc"):                    # no such method at all
             with self.assertRaises(did.UnsupportedMethod):
                 did.resolve(value)
@@ -205,7 +208,7 @@ class TestCliBinding(unittest.TestCase):
         self._cli("init", self.pkg)
         result = self._cli("register", self.pkg, "--agent-id", "a1",
                            "--owner", "tester",
-                           "--did", "did:wba:example.com:agent:abc")
+                           "--did", "did:webvh:QmR1x2:example.com")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no public resolution rule", result.stderr)
 

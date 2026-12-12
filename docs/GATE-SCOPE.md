@@ -160,3 +160,21 @@ PROMISED_CONTEXTS  四个（2026-12-08 的读数）
 同一处还有第二个漏判：`enforce_admins` 它根本不看。`#861` 就是这么合的——`sign-off` 判红，合了，因为合并用的账号是管理员。**规则对唯一能按按钮的人无效时，它描述的是意图，不是行为。**
 
 改法两张单子一起补齐：contexts 六条（各自带上它守的那句话），`enforce_admins` 必须为 `enabled`。测试钉住两侧：老的「四个」读数必须被拒（正好两条，点名 `sign-off` 与 `lint`），管理员豁免必须被点名。
+
+### 「有规范、未接」这句，今天到期了
+
+`did:wba` 在这套文件里一直有两种写法，两种都对过：`docs/DID-LANDSCAPE.md` 把它排在 P1「有公开规范、分支未写」，`adapters/a2a/README.md` 把它列在「仍拒」里。2026-12-12 分支落地之后，这两句同时变成新的旧否定（stale negative）——不是因为它变好了，而是因为我们这边的「未接」不再成立。
+
+落地的东西：ANP 2.5.2 的读法与 `did:web` 同一条规则（`:`→`/`、无路径补 `/.well-known`、末段 `did.json`、端口 `%3A` 解码），所以共用同一个 URL 构造器和同一套护栏：只走 https、禁降级跳转、2 MiB 上限按传输后实测、`document.id` 必须等于 DID、私有主机名即便调用方自带 fetcher 也拒（`tests/test_did_wba.py` 10 条，其中一条专门钉「注入 fetcher 也不能绕过主机策略」）。
+
+不同的一处是 `e1_` 路径型：规范要求顶层 `proof` 是 `DataIntegrityProof` + `eddsa-jcs-2022`。本构建没有 JCS 规范化，**验不了**，所以两条分开写：
+
+```
+did:wba:example.com:user:alice            VERIFIED        文档 id 对上
+did:wba:…:e1_abc（无 proof）              INVALID/DIDError 缺 proof 直接拒
+did:wba:…:e1_abc（有 proof）              INCONCLUSIVE    取了文档 ≠ 验了签名
+```
+
+第三种状态是这一轮真正要守的线：把「抓到了」写成「验过了」，就是 `docs/IDENTITY-ADAPTER.md` 一直在防的那个塌缩。适配器在这一支上写明「document resolved and id matched, but the required DataIntegrityProof/eddsa-jcs-2022 was not verified」。
+
+连带改掉的三处测试：`tests/test_did.py` 两处与 `tests/test_identity_adapter.py` 一处，原本拿 `did:wba` 当「不支持方法」的标准样例。它们现在换成 `did:webvh`——它仍然真的有规范、真的没写分支。**如果不换，这三条会因为解析器退步而继续通过**，那才是测试最坏的死法。

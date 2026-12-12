@@ -22,9 +22,11 @@ Three design decisions, each with the failure it prevents:
     warning, and the conformance report prints PARTIAL rather than PASS.
     Upgrading "unknown" to "pass" is exactly how conformance claims rot.
 
-  * No fabricated resolution. did:cn:agent / did:ioa / did:wba have no published
+  * No fabricated resolution. did:cn:agent / did:ioa have no published
     resolution rule in this build, so they are accepted as identifiers only when
     allow_opaque_id is on, and every such record carries a W-code saying so.
+    (did:wba left this list on 2026-12-12: it resolves over HTTPS now, so calling
+    it unresolvable would be the same stale negative in the other direction.)
 """
 
 import json

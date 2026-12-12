@@ -2360,6 +2360,7 @@ tests/test_did_cn_live_form.py
 tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_peer.py
+tests/test_did_wba.py
 tests/test_did_web_hardening.py
 tests/test_did_web_policy.py
 tests/test_differential_report.py

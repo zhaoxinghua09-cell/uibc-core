@@ -20,7 +20,7 @@ The subject of this page is money, incentives and fairness, which is the least m
 | `ASSET_OWNERSHIP` | MET | 5 of 5 asset classes have an owner in CODEOWNERS | — |
 | `TRADEMARK_BOUNDARY` | MET | TRADEMARK.md states nominative use, withholds the marks from the license, and admits no registration exists | — |
 | `EXIT_AND_SUCCESSION` | PARTIAL | SUCCESSION.md exists and states bus factor 1 | no successor is named; the file says so itself |
-| `ECOSYSTEM_METRICS` | PARTIAL | 5 of 8 metrics carry a number from a committed source, 2 UNKNOWN, 1 NONE | issue latency, funding totals and commercial revenue have no source at all |
+| `ECOSYSTEM_METRICS` | PARTIAL | 6 of 8 metrics carry a number from a committed source, 1 UNKNOWN, 1 NONE | funding totals and commercial revenue have no source at all; issue handling is coverage from a dated snapshot, not a live latency |
 | `SINGLE_ENTITY_CONTINUITY` | NOT_MET | one organisation, one funder, bus factor 1 | the code would still verify if this entity stopped; nothing else would continue, and no second party has agreed to take over |
 | `INDEPENDENT_PARTICIPATION` | NOT_MET | 0 external participant(s) on record | no outside person has contributed a patch, a vector or a review; the channels are open and unused |
 
@@ -70,7 +70,7 @@ Named here so that its absence is visible: none of these is sold by this project
 | `independent-maintainers` | 1 | MEASURED | CODEOWNERS + ledger; a maintainer outside this project is recorded as zero because there is none |
 | `third-party-implementations` | 1 | MEASURED | INTEROP-REGISTRY.md rows marked third-party, plus registry/ entries |
 | `public-test-asset-growth` | 5 | MEASURED | vectors/*.json case files, counted from the tree; growth is this count against the value recorded when the page was built |
-| `issue-handling-efficiency` | — | UNKNOWN | no API call is made from this gate; latency is not measured here |
+| `issue-handling-efficiency` | 0 | MEASURED | 0% of 13 issue(s) ever got a comment from someone other than the author (snapshot as of 2026-12-12, 8 open, oldest 17.4 days); median latency is null because nothing was answered |
 | `funding-transparency` | 0 | NONE | no funding record exists; an empty ledger is reported as NONE, not as 100% transparent |
 | `maintenance-concentration` | 99 | MEASURED | share of commits by the busiest ledger author; 99% means one person does that much of the work |
 | `commercial-support-of-core` | — | UNKNOWN | no commercial revenue is recorded anywhere; 0 would be a number we do not have |

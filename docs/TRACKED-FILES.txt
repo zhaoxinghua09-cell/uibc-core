@@ -2076,6 +2076,7 @@ governance/drills.json
 governance/econ-report.json
 governance/econ/contributors.json
 governance/econ/funding.json
+governance/econ/issues.json
 governance/econ/license-lock.json
 governance/errata.json
 governance/event-log.json
@@ -2873,6 +2874,7 @@ tools/independent_grading.py
 tools/interop/README.md
 tools/interop/dsse_external_check.py
 tools/interop/intoto_receipt.py
+tools/issue_stats.py
 tools/jcs.py
 tools/lab_manifest.py
 tools/latency_per_call.py

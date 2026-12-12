@@ -30,6 +30,7 @@ sizes of temporary files, no timestamps, no absolute paths, no version strings
 of the interpreter.
 """
 
+import datetime
 import hashlib
 import json
 import os
@@ -437,7 +438,7 @@ def metrics_rows(root, ledger, funding, succession):
                     "vectors/*.json case files, counted from the tree; growth is "
                     "this count against the value recorded when the page was built")},
         {"id": "issue-handling-efficiency",
-         **unknown("no API call is made from this gate; latency is not measured here")},
+         **issue_metric(root)},
         {"id": "funding-transparency",
          **(none("no funding record exists; an empty ledger is reported as NONE, "
                  "not as 100% transparent") if not funding.get("records")
@@ -450,6 +451,48 @@ def metrics_rows(root, ledger, funding, succession):
          **unknown("no commercial revenue is recorded anywhere; 0 would be a "
                    "number we do not have")},
     ]
+
+
+def issue_metric(root):
+    """Response coverage, read from a dated snapshot rather than called live.
+
+    The gate runs in CI on a shallow clone without a token, so an API call here
+    would be a number that changes without a commit. tools/issue_stats.py takes the
+    snapshot; this reads it and refuses it once it is old enough to be history.
+
+    Coverage is the number, not the median: on 2026-12-12 the snapshot found 13
+    issues and 0 of them had ever been answered by anyone but their author, so a
+    median latency would be a number computed from nothing.
+    """
+    path = os.path.join(root, "governance", "econ", "issues.json")
+    if not os.path.exists(path):
+        return {"value": None, "state": "UNKNOWN",
+                "source": "no snapshot: run tools/issue_stats.py --fetch --write"}
+    try:
+        snap = json.loads(_read(path))
+    except ValueError:
+        return {"value": None, "state": "UNKNOWN",
+                "source": "governance/econ/issues.json is not JSON"}
+    as_of = snap.get("as_of") or ""
+    try:
+        age = (datetime.date.today()
+               - datetime.date(*[int(x) for x in as_of.split("-")])).days
+    except (ValueError, TypeError):
+        return {"value": None, "state": "UNKNOWN",
+                "source": "governance/econ/issues.json has no usable as_of date"}
+    if age > 180:
+        return {"value": None, "state": "UNKNOWN",
+                "source": "the snapshot is %d days old (as of %s); past 180 days it "
+                          "is history, not a measurement" % (age, as_of)}
+    total = int(snap.get("issues_total", 0))
+    answered = int(snap.get("issues_with_a_response", 0))
+    pct = round(100.0 * answered / total) if total else 0
+    return {"value": pct, "state": "MEASURED",
+            "source": "%d%% of %d issue(s) ever got a comment from someone other "
+                      "than the author (snapshot as of %s, %d open, oldest %.1f "
+                      "days); median latency is null because nothing was answered"
+                      % (pct, total, as_of, int(snap.get("issues_open", 0)),
+                         float(snap.get("oldest_open_issue_days", 0)))}
 
 
 def count_third_party(root):
@@ -544,7 +587,8 @@ def acceptance(root):
         % (m_measured, len(metrics),
            sum(1 for m in metrics if m["state"] == "UNKNOWN"),
            sum(1 for m in metrics if m["state"] == "NONE")),
-        "issue latency, funding totals and commercial revenue have no source at all")
+        "funding totals and commercial revenue have no source at all; issue "
+        "handling is coverage from a dated snapshot, not a live latency")
 
     # These two are the point of the order and neither can be argued upward.
     add("SINGLE_ENTITY_CONTINUITY", "NOT_MET",

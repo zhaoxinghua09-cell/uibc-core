@@ -12,14 +12,14 @@
 
 | 字段 | 现状 |
 |---|---|
-| 标识格式 | 14 种已接受：`did:key`、`did:jwk`、`did:peer`、`did:web`、`did:wba`、`did:webvh`、`did:pkh`、`did:cn`、`did:ioa`、`did:cndid`、`did:bid`、`did:ctid`、`did:oan`、`did:cndomain`。七种中国注册体系（含 `did:bid`）的 ABNF 强制校验（`uibc_core/did_cn.py`） |
+| 标识格式 | 15 种已接受：`did:key`、`did:jwk`、`did:peer`、`did:web`、`did:wba`、`did:webvh`、`did:pkh`、`did:ethr`、`did:plc`、`did:cn`、`did:ioa`、`did:cndid`、`did:bid`、`did:ctid`、`did:oan`、`did:cndomain`。七种中国注册体系（含 `did:bid`）的 ABNF 强制校验（`uibc_core/did_cn.py`） |
 | 解析机制 | `did:key` / `did:jwk` / `did:peer` 离线（文档就是标识，`did:jwk` 那段 base64url 解码即得，上限 4096 字节、私钥成员一律拒绝）；`did:web` 与 `did:wba` 都走 HTTPS 文档（`did:webvh` 取其 `did.jsonl` 微账本，逐版校验链与参数并逐条验 `eddsa-jcs-2022` 签名，声明阈值的另取 `did-witness.json` 数权重）（`did:wba` 的 `e1_` 路径型另需顶层 `proof`：文档自带公钥则真验签，只给外部键引用则止步 `INCONCLUSIVE` 并写明键没在文档里）；`did:cn` 走 `GET {base}/did/resolve/<did>`；`ioa`/`cndid` 走 `operation:"read"` 信封；`cndomain` 走 HTTPS 发布；`bid` 走 BIF `read`（HTTP GET，`errorCode` 非 0 直接抛出）。**端点必须调用方给，无默认 URL** |
 | 验证要求 | Ed25519 公钥提取（`document_ed25519_key`，同时读 `publicKeyMultibase` 与 JWK `OKP/Ed25519`）；`did:ctid`（SM2/SDK）与 `did:oan`（无 read API）**只校验不解析**，理由写入 `SPECS` |
 | 信任依赖 | `did:web` 依赖域名 + TLS；六法依赖各自注册中心；`did:key` 无外部依赖 |
 | 密钥轮换 | 不支持——文档只取当前状态，无历史。属"不做"而非遗漏（见 `PARITY-MATRIX`） |
 | 撤销 | 不做分发；只能靠调用方重新解析后比对 |
 | 过期 | 不适用（DID 本身无有效期）；凭证级过期在 §3 |
-| 不支持的操作 | `did:pkh` 只做到离线形状：链上成员性/余额/键控制不查，eip155、bip122、tezos、arweave 的验签缺 secp256k1 recovery / BLAKE2b 派生而止步（Solana 可验签）；`did:ion`/`did:ethr`/`did:indy`/`did:cheqd`/`did:plc` 未接；其余注册表方法（截至 2026-11 约 270 种；不追全部，见 `docs/DID-LANDSCAPE.md`） |
+| 不支持的操作 | `did:pkh` 只做到离线形状：链上成员性/余额/键控制不查，eip155、bip122、tezos、arweave 的验签缺 secp256k1 recovery / BLAKE2b 派生而止步（Solana 可验签）；`did:ethr` 只到标识侧（注册表 ERC-1056 未读、`ecrecover` 未实现故验签止步）；`did:plc` 只做离线复算不解析；`did:ion`/`did:indy`/`did:cheqd` 未接；其余注册表方法（截至 2026-11 约 270 种；不追全部，见 `docs/DID-LANDSCAPE.md`） |
 | 失败条件 | 语法不符 → `IdentifierError`；无端点 → `RegistryEndpointRequired`；文档 id 不符 → `DIDCNError`；网络失败 → 原样抛出 |
 
 **测试**：`tests/test_did_cn.py` 41 条、`tests/test_did.py` 15 条、`tests/test_did_jwk.py` 14 条（含 7 种私钥成员的拒绝参数化）、`tests/test_did_bid.py` 14 条（含 ABNF 与 DID Core 的冲突用例）。

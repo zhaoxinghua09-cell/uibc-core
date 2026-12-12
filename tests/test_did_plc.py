@@ -204,3 +204,19 @@ class TestWhatIsNotClaimed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_adapter_no_longer_calls_a_valid_plc_unsupported():
+    # The module landed in round 63; the adapter kept answering UNSUPPORTED
+    # ("this build does not do did:plc") because resolve() has no branch for it.
+    # A stale negative inside the code path, not just in a document.
+    from uibc_core import identity_adapter as ia
+    record = ia.check("did:plc:ewvi7nxzyoun6zhxrhs64oiz")
+    assert record.state == "INCONCLUSIVE"
+    assert "operation log was not fetched" in record.notes
+
+
+def test_adapter_rejects_a_bad_plc_segment_as_invalid():
+    from uibc_core import identity_adapter as ia
+    for bad in ("did:plc:EWVI7NXZYOUN6ZHXRHS64OIZ", "did:plc:abc", "did:plc:"):
+        assert ia.check(bad).state == "INVALID"

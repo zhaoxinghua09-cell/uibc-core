@@ -12,6 +12,7 @@
 |---|---|---|---|
 | `did:key` | 离线，标识即公钥（仅 ed25519-pub） | `VERIFIED`（公钥字节可复算，文档摘要钉入 evidence） | `uibc_core/did.py::did_key_document`；`tests/test_did.py` |
 | `did:jwk` | 离线，`base64url(JWK)` 解码即文档 | `VERIFIED`（JWK `OKP/Ed25519`）；其它键型 `INCONCLUSIVE`（文档解得开、键取不出） | `did.py::did_jwk_document`；`tests/test_did_jwk.py`（15 条） |
+| `did:webvh` | HTTPS + `did.jsonl` 微账本（DIF v1.0）：每版一条、`versionId=N-<multihash>` 链式、`versionTime` 严格递增、SCID 由首版重算、预轮换承诺不可继承绕过 | 结构层 `VERIFIED`：entryHash/编号/时间/SCID/预轮换逐条校验；**签名层未验**（`eddsa-jcs-2022` 未实现），故整体 `INCONCLUSIVE`，并列出未验项 | `did_webvh.py`（JCS + multihash + base58btc）；`tests/test_did_webvh.py`（15 条，含规范原文 entryHash 向量 `QmQ6FJ4f…`） |
 | `did:wba` | HTTPS，ANP 规范 2.5.2：`:`→`/`、无路径补 `/.well-known`、末段 `did.json`，端口 `%3A` 解码 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级、限体积）；`e1_` 路径型**必须**有顶层 `proof`，缺则拒；有 `proof` 也只到 `INCONCLUSIVE`（本构建无 JCS 规范化，`DataIntegrityProof`/`eddsa-jcs-2022` 未实现） | `did.py::resolve`（`did_wba_url`）；`tests/test_did_wba.py`（10 条） |
 | `did:web` | HTTPS，域名绑定 | `VERIFIED`（强制 https、强制 `document.id == did`、禁降级 302、限体积） | `did.py::resolve`；`tests/test_did.py` |
 | `did:cn` | 注册中心，**端点必须调用方给** | `UNRESOLVED`（无端点）/ `VERIFIED`（给了端点且文档 id 对上） | `did_cn.py`；`tests/test_did_cn.py`（41 条） |
@@ -33,7 +34,8 @@ did:jwk:eyJrdHkiOiJFQyJ9   INCONCLUSIVE  （EC 键：文档解得开，ed25519 �
 did:peer:0z6MkpTHR8…      VERIFIED      （离线，文档由标识推导）
 did:wba:example.com:user:alice  VERIFIED      （HTTPS，文档 id 对上；2026-12-12 接入）
 did:wba:…:e1_abc               INCONCLUSIVE  （文档与 id 都对，proof 未验：无 JCS）
-did:webvh:… / did:pkh:… /     UNSUPPORTED   （有公开发布规则但我们未写分支）
+did:webvh:Qm…:example.com      INCONCLUSIVE  （链与参数全过，签名未验）
+did:pkh:…                     UNSUPPORTED   （有公开发布规则但我们未写分支）
 did:ethr:…
 ```
 
@@ -66,7 +68,7 @@ did:ethr:…
 
 | 方法 | 我们现状 | 技术可接性 | 成本 | 优先级 |
 |---|---|---|---|---|
-| `did:webvh` | 未接 | 可接：HTTPS + 逐条校验 JSONL 日志（entryHash 链、`versionId`、预轮换承诺、见证人阈值），且 `did:webvh:…` 可退化为 `did:web` | 中（~2–3 天，含全套负例） | **P0**（`did:web` 的生产升级版，DIF v1.0，可作为"可验证历史"卖点）<https://identity.foundation/didwebvh/v1.0/> |
+| `did:webvh` | **已接（2026-12-13）** | 已落地：`did.jsonl` 逐条校验（entryHash 链、`N-` 编号无缺口、`versionTime` UTC 严格递增且不超未来 5 分钟、SCID 由首版重算、预轮换 keys 必须哈希进上一版承诺）；RFC 8785 规范化用规范原文向量钉住 | 已落地；**签名与见证人阈值未验**（`eddsa-jcs-2022` 签名路径未实现，故止步 `INCONCLUSIVE` 并列出未验项） | P0 → 已清结构层，签名层列为下一步 |
 | `did:bid` | **已接（本次）** | 星火·链网 BIF；ABNF 两形状（主链 `ef…` / 子链 `AC01:…`）+ `byol` 例外；`read` 走 GET，端点由调用方给 | 已完成（1 天） | — |
 | `did:jwk` | **已接（本次）** | 离线、无网络、私钥成员拒绝、4096 字节上限 | 已完成 | — |
 | `did:pkh` | 未接 | 可接：CAIP-10 账户 → 多链地址；纯离线可推导文档形状，链上归属需外部查询 | 低（离线形状 0.5 天；链上成员性另算） | P1 |
@@ -89,7 +91,8 @@ did:ethr:…
    <http://m.toutiao.com/group/7698229243691532809/>
    → 这对我们是**结构性利好**：我们已覆盖 `did:cn`（含线上 `agent:` 形态）、`did:ioa`、`did:cndid`、
    `did:cndomain` 与 `did:bid`，`did:wba` 于 2026-12-12 接入读取侧（`e1_` 型止步 `INCONCLUSIVE`），
-   A2A 适配器与 MCP server 也在仓内；国内 P1 缺口已清，剩下的 P0 是 `did:webvh`（版本历史链）。
+   A2A 适配器与 MCP server 也在仓内；`did:wba`（2026-12-12）与 `did:webvh`（2026-12-13）都已接读取侧，
+   公开规范里"知道规则但没写分支"的国内/主流方法已清空，剩下的是签名层（`eddsa-jcs-2022`）与长尾方法。
 2. **星火·链网 BID**（`did:bid`）：信通院体系里另一条独立主线，许可公有链 + BID 标识解析
    <https://bif-doc.readthedocs.io/zh_CN/1.0.0/business/digital_id.html>
    → 与 `did:cn` 不是同一个东西，不要混为一谈。**已接**（`did:bid` 主链/子链两形状 + `byol` 例外，`read` 走 GET，端点由调用方给）。
@@ -129,7 +132,7 @@ did:ethr:…
 ## 7. 下一步（按此顺序，每一步都有验收口径）
 
 0. `did:wba` —— 已于 2026-12-12 落地读取侧（见 §3 与 `tests/test_did_wba.py`）。
-1. `did:webvh`（P0，2–3 天）：日志链校验 + 预轮换 + 见证人阈值 + `did:web` 退化 → 验收：官方 v1.0 的 3 个实现给出的样例日志能判对（含被篡改一条的负例）。
+1. `did:webvh` 签名层（P0 剩余）：`eddsa-jcs-2022` 验签 + 见证人阈值 → 验收：官方 v1.0 三个实现给出的样例日志能判对（含被篡改一条的负例）；链层已于 2026-12-13 落地。
 3. `did:wba`（P1，1 天）：HTTPS 域名 + 路径结构 → 验收：与 `did:web` 共用取文档通道，超限/降级负例复用。
 4. `did:pkh`（P1，1 天）：只做形状与"链上成员性另算"的诚实表态（`did:peer` 已完成，见 §1）。
 5. 写 `docs/DRIVER-CONTRACT.md`：外部 driver 注册契约 + 负例清单（把"广度"变成接口，而不是承诺）。

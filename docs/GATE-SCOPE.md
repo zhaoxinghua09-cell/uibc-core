@@ -178,3 +178,19 @@ did:wba:…:e1_abc（有 proof）              INCONCLUSIVE    取了文档 ≠ 
 第三种状态是这一轮真正要守的线：把「抓到了」写成「验过了」，就是 `docs/IDENTITY-ADAPTER.md` 一直在防的那个塌缩。适配器在这一支上写明「document resolved and id matched, but the required DataIntegrityProof/eddsa-jcs-2022 was not verified」。
 
 连带改掉的三处测试：`tests/test_did.py` 两处与 `tests/test_identity_adapter.py` 一处，原本拿 `did:wba` 当「不支持方法」的标准样例。它们现在换成 `did:webvh`——它仍然真的有规范、真的没写分支。**如果不换，这三条会因为解析器退步而继续通过**，那才是测试最坏的死法。
+
+### 「可验证历史」这四个字，拆成两层才敢写
+
+`did:webvh` 是 `did:web` 的升级版：日志 `did.jsonl` 一版一行，每行带 `versionId = N-<multihash>`，哈希的输入是「本条去掉 proof、`versionId` 换成上一版的 versionId（首版换成 SCID）」的 JCS 规范化；SCID 则是把首版里的占位符还原成 `{SCID}` 再哈希。2026-12-13 落地的是这一层的**逐条校验**：entryHash、编号无缺口、单横线、`versionTime` UTC 严格递增且不超未来 5 分钟、SCID 由首版重算、预轮换的 `updateKeys` 必须哈希进上一版 `nextKeyHashes`（且激活期间不许省略 `updateKeys`——省略就是绕过承诺）。
+
+**没落地的是签名层。** 条目与见证人的 proof 都是 `eddsa-jcs-2022`，本构建没有签名路径，所以：
+
+```
+链与参数全过、签名没验   INCONCLUSIVE   （不是 VERIFIED）
+```
+
+读法上最容易糊的一步是「哈希对上了」被当成「是本人写的」。`verify_log()` 返回 `signatures_verified=False` 并把两项未验写在 `unverified` 里，适配器再把状态压到 `INCONCLUSIVE`。**规则：任何一层没测，上层就不许报绿色。**
+
+锚这一点的是规范原文里自己的向量：DIF v1.0 印了一条 preliminary entry 与它应得的 entryHash `QmQ6FJ4fk2xheSSQoEjVpTgx9AQPKhJgtR9hn1nr4EeCrZ`。本仓的 JCS、multihash 前缀、base58btc 三个零件只要有一个不对，这个向量就复现不出来——测试钉的就是它，而不是「我们实现了 JCS」这句自述。
+
+本轮还踩到一个真坑：占位符还原不能按「整串相等」判。首版里 `{SCID}` 是**嵌在**字符串里的（`did:webvh:{SCID}:example.com`），按相等判只会把 `parameters.scid` 换回去、`state.id` 换不回去，于是重算出的 SCID 与 DID 声称的差一位——一个只在自己生成的日志上才复现的错。改成子串替换后，规范向量与自洽测试同时过。

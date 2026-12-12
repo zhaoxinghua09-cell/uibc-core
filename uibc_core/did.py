@@ -54,6 +54,7 @@ __all__ = [
     "parse",
     "did_web_url",
     "did_wba_url",
+    "did_webvh_url",
     "resolve",
     "did_key_document",
     "did_key_from_ed25519",
@@ -63,7 +64,7 @@ __all__ = [
     "SUPPORTED_METHODS",
 ]
 
-SUPPORTED_METHODS = ("key", "web", "jwk", "peer", "wba")
+SUPPORTED_METHODS = ("key", "web", "jwk", "peer", "wba", "webvh")
 
 # did:method:specific-id  (specific-id is intentionally loose: each method has
 # its own grammar and we validate per method below)
@@ -433,6 +434,30 @@ def _wba_e1_profile(did):
     return any(segment.startswith("e1_") for segment in ident.split(":")[1:])
 
 
+def did_webvh_url(did_string):
+    """`did:webvh:...` -> the `did.jsonl` location (implemented in did_webvh)."""
+    from . import did_webvh  # local import: did_webvh imports this module
+    return did_webvh.did_webvh_url(did_string)
+
+
+def _fetch_text(url, timeout):
+    """Fetch a `did.jsonl`, with the same host and size rules as the JSON path."""
+    assert_public_host(url)
+    _refuse_if_not_global(urllib.parse.urlsplit(url).hostname or "")
+    request = urllib.request.Request(url, headers={
+        "Accept": "text/plain, application/jsonl, application/octet-stream",
+        "User-Agent": "uibc-core-did/0.1",
+    })
+    opener = urllib.request.build_opener(_NoDowngradeRedirect())
+    with opener.open(request, timeout=timeout) as response:  # nosec B310 - https enforced above
+        body = response.read(MAX_DOCUMENT_BYTES + 1)
+        enforce_size(response.headers.get("Content-Length"), body)
+    try:
+        return body.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise DIDError("the log at %s is not UTF-8 text: %s" % (url, exc)) from None
+
+
 def resolve(did, timeout=10, fetcher=None, endpoint=None):
     """Resolve a DID to a document.
 
@@ -482,6 +507,17 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None):
                                "specification requires DataIntegrityProof/"
                                "eddsa-jcs-2022")
         return document
+    if method == "webvh":
+        from . import did_webvh  # local import: it imports this module's helpers
+        url = did_webvh.did_webvh_url(did)
+        if not url.startswith("https://"):
+            raise DIDError("did:webvh must resolve over https")
+        assert_public_host(url)
+        text = (fetcher or _fetch_text)(url, timeout)
+        if isinstance(text, dict):
+            raise DIDError("did:webvh needs the did.jsonl text, not a parsed object")
+        result = did_webvh.verify_log(text, did)
+        return result["document"]
     from . import did_cn  # local import: did_cn imports this module's helpers
     if method in did_cn.METHODS:
         return did_cn.resolve(did, endpoint=endpoint, timeout=timeout, fetcher=fetcher)

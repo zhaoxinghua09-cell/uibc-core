@@ -143,6 +143,19 @@ class DIDAdapter(IdentityAdapter):
                 notes=("did:wba e1_ profile: document resolved and id matched, but the "
                        "required DataIntegrityProof/eddsa-jcs-2022 was not verified "
                        "(no JCS canonicalisation in this build)"))
+        if method == "webvh":
+            # resolve() verified the hash chain, the numbering, the timestamps,
+            # the SCID and the pre-rotation commitments. It did not verify the
+            # DataIntegrityProof on any entry, nor any witness proof: this build
+            # has no eddsa-jcs-2022 signing path. A log whose chain holds is
+            # still possibly unsigned, so this is INCONCLUSIVE, not VERIFIED.
+            return IdentityRecord(
+                identifier, self.name, "INCONCLUSIVE",
+                key_material=key, document_sha256=digest,
+                notes=("did:webvh: log chain, version numbering, versionTime, SCID "
+                       "and pre-rotation commitments verified; log-entry and witness "
+                       "DataIntegrityProof (eddsa-jcs-2022) signatures NOT verified "
+                       "in this build"))
         return IdentityRecord(identifier, self.name, "VERIFIED",
                               key_material=key, document_sha256=digest, notes=note)
 

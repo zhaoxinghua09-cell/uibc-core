@@ -41,7 +41,10 @@ a test that is timing-sensitive on one platform is a fact about the test, not ab
 Row 1's caveat "`did:wba` not wired" was true on 2026-12-08 and is no longer true:
 `uibc_core.did` resolves `did:wba` over HTTPS as of 2026-12-12, and its `e1_` path
 profile stops at `INCONCLUSIVE` because this build has no JCS canonicalisation for
-the required `eddsa-jcs-2022` proof. The row is left as it was written — a dated
+the required `eddsa-jcs-2022` proof. `did:webvh` joined on 2026-12-13: its
+`did.jsonl` chain, numbering, timestamps, SCID and pre-rotation commitments are
+verified, while the log-entry and witness signatures are not, so it also reports
+`INCONCLUSIVE`. The row is left as it was written — a dated
 record is not improved by editing it — and this note carries the correction.
 
 ## What this table deliberately does not claim

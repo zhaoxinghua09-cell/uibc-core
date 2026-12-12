@@ -74,6 +74,30 @@ _DID_RE = re.compile(r"^did:([a-z0-9]+):([^:\s]+(?::[^:\s]+)*)$")
 _ED25519_MULTICODEC = b"\xed\x01"
 # multicodec prefix for an X25519 public key: 0xec 0x01 (did:peer E elements)
 _X25519_MULTICODEC = b"\xec\x01"
+# secp256k1-pub (0xe7) and p256-pub (0x1200, whose varint is 0x80 0x24): the two
+# curves did:plc rotation keys use, and the two a did:key string most often
+# carries outside the Ed25519 world. The method specification's table fixes the
+# byte lengths -- 33 compressed bytes for both -- and a length that does not
+# match MUST be refused rather than guessed at.
+_SECP256K1_MULTICODEC = b"\xe7\x01"
+_P256_MULTICODEC = b"\x80\x24"
+# p384-pub (0x1201): recognised so the error can name it, not handled here
+_P384_MULTICODEC = b"\x81\x24"
+
+KEY_TYPES = {
+    _ED25519_MULTICODEC: ("ed25519", 32, "Ed25519VerificationKey2020",
+                          ("authentication", "assertionMethod")),
+    _SECP256K1_MULTICODEC: ("secp256k1", 33, "Multikey",
+                            ("authentication", "assertionMethod")),
+    _P256_MULTICODEC: ("p256", 33, "Multikey", ("authentication", "assertionMethod")),
+    _X25519_MULTICODEC: ("x25519", 32, "Multikey", ("keyAgreement",)),
+}
+"""The did:key types this build derives documents for, by multicodec prefix.
+
+The three with `authentication`/`assertionMethod` are the ones a signature can be
+checked against; `x25519` is a key-agreement key and is given `keyAgreement` only,
+because claiming authentication for a key no signature can be made under would be
+a relationship the document cannot back. p384 is refused by name."""
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
@@ -256,31 +280,104 @@ def _multibase_decode(value):
 # --------------------------------------------------------------------------- #
 # Resolution
 # --------------------------------------------------------------------------- #
+def did_key_from_raw(prefix, raw, did=None):
+    """Return the `did:key` string for a multicodec prefix and its public-key bytes."""
+    if prefix not in KEY_TYPES:
+        if prefix == _P384_MULTICODEC:
+            raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
+        raise DIDError("unknown did:key multicodec prefix %s" % prefix.hex())
+    expected = KEY_TYPES[prefix][1]
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) != expected:
+        raise DIDError("did:key type %s carries %d bytes, got %r"
+                       % (KEY_TYPES[prefix][0], expected, len(raw) if raw is not None else None))
+    return did or ("did:key:z" + _b58encode(prefix + bytes(raw)))
+
+
 def did_key_from_ed25519(public_key):
     """Return the `did:key` DID for a 32-byte Ed25519 public key."""
-    if not isinstance(public_key, (bytes, bytearray)) or len(public_key) != 32:
-        raise DIDError("Ed25519 public key must be 32 bytes")
-    return "did:key:z" + _b58encode(_ED25519_MULTICODEC + bytes(public_key))
+    return did_key_from_raw(_ED25519_MULTICODEC, public_key)
 
 
 def did_key_document(public_key, did=None):
-    """Build the W3C DID document for a did:key (Ed25519). Fully offline."""
-    did = did or did_key_from_ed25519(public_key)
-    key_id = did + "#" + did.split(":")[-1]
-    return {
-        "@context": ["https://www.w3.org/ns/did/v1",
-                     "https://w3id.org/security/suites/ed25519-2020/v1"],
+    """Build the W3C DID document for a did:key (Ed25519). Kept for callers."""
+    return did_key_document_for(_ED25519_MULTICODEC, bytes(public_key), did)
+
+
+def did_key_document_for(prefix, raw, did=None):
+    """Derive the DID document for a did:key string, offline, from the bytes alone.
+
+    `Multikey` with `publicKeyMultibase` is the form the ecosystem publishes for
+    secp256k1 and P-256 -- a secp256k1 rotation key of the public atproto log used
+    as this round's fixture appears in the directory's document exactly that way
+    -- while Ed25519 keeps `Ed25519VerificationKey2020`, the form this build has
+    emitted since the first did:key test.
+    """
+    if did is not None:
+        # A caller may pass the DID it read from a document; if the bytes disagree
+        # with that string the document would name a key it does not carry.
+        expected = did_key_from_raw(prefix, raw)
+        if did != expected:
+            raise DIDError("the bytes give %s, not the supplied %s" % (expected, did))
+    did = did_key_from_raw(prefix, raw, did)
+    name, _length, method_type, relationships = KEY_TYPES[prefix]
+    fingerprint = did.split(":")[-1]
+    key_id = did + "#" + fingerprint
+    if prefix == _ED25519_MULTICODEC:
+        context = ["https://www.w3.org/ns/did/v1",
+                   "https://w3id.org/security/suites/ed25519-2020/v1"]
+    else:
+        context = ["https://www.w3.org/ns/did/v1",
+                   "https://w3id.org/security/multikey/v1"]
+    document = {
+        "@context": context,
         "id": did,
         "verificationMethod": [{
             "id": key_id,
-            "type": "Ed25519VerificationKey2020",
+            "type": method_type,
             "controller": did,
-            "publicKeyMultibase": "z" + _b58encode(_ED25519_MULTICODEC
-                                                  + bytes(public_key)),
+            "publicKeyMultibase": "z" + _b58encode(prefix + bytes(raw)),
         }],
-        "authentication": [key_id],
-        "assertionMethod": [key_id],
     }
+    for relationship in relationships:
+        document[relationship] = [key_id]
+    return document
+
+
+def did_key_curve(did):
+    """Return (curve name, raw public-key bytes) for a did:key this build handles."""
+    method, ident = parse(did)
+    if method != "key":
+        raise DIDError("not a did:key: %r" % (did,))
+    prefix, raw = _multibase_decode(ident)
+    if prefix == _P384_MULTICODEC:
+        raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
+    if prefix not in KEY_TYPES:
+        raise DIDError("unknown did:key multicodec prefix %s" % prefix.hex())
+    name, expected, _type, _rel = KEY_TYPES[prefix]
+    if len(raw) != expected:
+        raise DIDError("did:key type %s carries %d bytes, got %d"
+                       % (name, expected, len(raw)))
+    return name, raw
+
+
+def ecdsa_public_key(key):
+    """(curve name, cryptography public key) for a secp256k1 or P-256 did:key.
+
+    Accepts `did:key:z...` or the bare multibase `z...`. This is the one place the
+    multicodec table is decoded, so did:plc rotation keys and did:key documents
+    cannot drift apart.
+    """
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    text = key[len("did:key:"):] if isinstance(key, str) and key.startswith("did:key:") else key
+    if not isinstance(text, str) or not text.startswith("z"):
+        raise DIDError("expected a base58btc multibase key, got %r" % (key,))
+    prefix, raw = _multibase_decode(text)
+    if prefix == _P256_MULTICODEC:
+        return "p256", ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)
+    if prefix == _SECP256K1_MULTICODEC:
+        return "secp256k1", ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256K1(), raw)
+    raise DIDError("no ECDSA curve for multicodec prefix %s" % prefix.hex())
 
 
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
@@ -471,12 +568,16 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None, with_result=False):
     method, ident = parse(did)
     if method == "key":
         prefix, raw = _multibase_decode(ident)
-        if prefix != _ED25519_MULTICODEC:
-            raise DIDError("only ed25519-pub did:key is supported, got prefix %s"
-                           % prefix.hex())
-        if len(raw) != 32:
-            raise DIDError("ed25519 did:key must carry 32 bytes, got %d" % len(raw))
-        return did_key_document(raw, did)
+        if prefix == _P384_MULTICODEC:
+            raise DIDError("p384-pub (0x1201) is recognised but not handled in this build")
+        if prefix not in KEY_TYPES:
+            raise DIDError("did:key multicodec prefix %s is not one of %s"
+                           % (prefix.hex(), ", ".join(sorted(v[0] for v in KEY_TYPES.values()))))
+        expected = KEY_TYPES[prefix][1]
+        if len(raw) != expected:
+            raise DIDError("did:key type %s carries %d bytes, got %d"
+                           % (KEY_TYPES[prefix][0], expected, len(raw)))
+        return did_key_document_for(prefix, raw, did)
     if method == "jwk":
         return did_jwk_document(did)
     if method == "peer":

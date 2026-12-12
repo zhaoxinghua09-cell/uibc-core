@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **162** 个，分布在 **92** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **76** 个，用例级 **68** 个。
+- 跳过点 **165** 个，分布在 **94** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **78** 个，用例级 **69** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -86,6 +86,8 @@
 | `tests/test_bring_your_own.py` | 35 | test | published archive not in this tree |
 | `tests/test_build_from_commit.py` | 24 | test | no git here: --from-commit is a question about a commit |
 | `tests/test_candidates.py` | 20 | test | sdist has no .git; the candidate claims need a checkout to rebuild |
+| `tests/test_canonicalize_threeway_gate.py` | 26 | marker | sdist without the table |
+| `tests/test_canonicalize_threeway_gate.py` | 33 | marker | sdist without the table |
 | `tests/test_chain_second_impl.py` | 49 | marker | node is not installed here, so the chain second implementation cannot run |
 | `tests/test_ci_entry_parity.py` | 31 | test | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 34 | test | this file runs a checkout's commands; an sdist has no HEAD |
@@ -115,6 +117,7 @@
 | `tests/test_delegation_chain_corpus.py` | 33 | marker | set UIBC_DELEGATION_CHAIN_CORPUS to the corpus directory to read it |
 | `tests/test_delegator_right_corpus.py` | 31 | module | set UIBC_DELEGATOR_RIGHT_CORPUS to the corpus directory to read it |
 | `tests/test_delegator_right_corpus.py` | 31 | marker | set UIBC_DELEGATOR_RIGHT_CORPUS to the corpus directory to read it |
+| `tests/test_every_job_declares_a_timeout.py` | 20 | test | sdist does not ship .github/workflows |
 | `tests/test_every_shipped_anchor_version_is_checkable.py` | 71 | test | '%s ships no ATTESTATION.json; nothing to cross-check' % version.name |
 | `tests/test_every_shipped_anchor_version_is_checkable.py` | 82 | test | '%s records no sha256 at all; the shape of this file changed' % version.name |
 | `tests/test_external_crypto.py` | 30 | marker | cryptography is not installed; no third party to compare against |

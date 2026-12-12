@@ -2961,6 +2961,7 @@ tests/test_candidate_score.py
 tests/test_candidates.py
 tests/test_canonicalise.py
 tests/test_canonicalize_threeway.py
+tests/test_canonicalize_threeway_gate.py
 tests/test_case_description_reconcile.py
 tests/test_case_digest.py
 tests/test_ccs_canonicalization_crossrun.py
@@ -3083,6 +3084,7 @@ tests/test_ed25519_strict_verify.py
 tests/test_embedded_verifier.py
 tests/test_emit_aer1_receipts.py
 tests/test_endpoint_census.py
+tests/test_every_job_declares_a_timeout.py
 tests/test_every_receipt_field_has_a_promise.py
 tests/test_every_shipped_anchor_version_is_checkable.py
 tests/test_evidence_index.py

@@ -8,8 +8,8 @@
 
 ## 总量
 
-- 跳过点 **165** 个，分布在 **94** 个文件里。
-- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **78** 个，用例级 **69** 个。
+- 跳过点 **166** 个，分布在 **95** 个文件里。
+- 其中整文件级 **18** 个（一个条件让整个模块不跑），装饰器级 **78** 个，用例级 **70** 个。
 
 ## 整文件级：一个条件挡住了什么
 
@@ -95,6 +95,7 @@
 | `tests/test_ci_gate_commands.py` | 137 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 145 | marker | sdist does not ship .github/workflows; repo-only guard |
 | `tests/test_ci_gate_commands.py` | 153 | marker | a worktree's .git is a pointer; --stable would compare this copy against the other clone's HEAD |
+| `tests/test_ci_ships_its_own_results.py` | 22 | test | the sdist ships no workflows, so there is no CI leg to read here |
 | `tests/test_ci_step_audit.py` | 51 | marker | the source archive does not ship .github/workflows |
 | `tests/test_ci_step_audit.py` | 72 | marker | the source archive does not ship .github/workflows |
 | `tests/test_ci_step_body.py` | 37 | marker | the source archive does not ship .github/workflows, so there is no ci.yml to read |

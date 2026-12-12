@@ -9,18 +9,18 @@ come from pytest's summary line, not from the exit code.
 | modules | 280 |
 | modules not attempted | 230 |
 | passed / failed / skipped / errors | 2841 / 5 / 70 / 0 |
-| green / red / env_gap / timed out | 279 / 1 / 0 / 0 |
+| green / red / env_gap / timed out | 278 / 1 / 1 / 0 |
 | wall clock | 5443.6 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6) |
 
 Segment 4 added 60 modules and 783 passing cases, and finished in `2834.6 s` - four
 times segment 3's budget, because this slice ran the manifest, provenance and
 `trusted` families. The failing count moved from 3 to 5 for the same single module:
-`test_ci_gate_commands.py` keeps its three (the worktree pointer, unchanged) and
-`test_makefile_parses.py` contributes two that are **not** code failures: this Windows
-box has no GNU `make`, so both tests die in `subprocess.Popen` with
-`FileNotFoundError` before they can parse anything. The runner cannot tell an
-environment gap from a red, so it files them red - recorded as what they are,
-two cases that never got to make a judgement.
+`test_ci_gate_commands.py` keeps its three (the worktree pointer, unchanged).
+`test_makefile_parses.py` contributes two that the runner files as **`env_gap`, not red**:
+this Windows box has no GNU `make`, both tests die in `subprocess.Popen` with
+`FileNotFoundError` before they parse anything. The tool's own summary counts it
+`env_gap` and lists it under "modules that only needed a dependency this machine
+lacks"; the numbers in this file are copied from that summary, not typed.
 
 Segment 3 added 60 modules and 582 passing cases. It also confirmed the round-96 diagnosis
 from a second side: `test_ci_gate_commands.py` reports 18 passed / **3** failed in the worktree

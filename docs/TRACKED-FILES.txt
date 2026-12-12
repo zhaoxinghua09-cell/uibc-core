@@ -2986,6 +2986,7 @@ tests/test_ci_fetch_repro.py
 tests/test_ci_gate_commands.py
 tests/test_ci_observed.py
 tests/test_ci_repro_workflow.py
+tests/test_ci_ships_its_own_results.py
 tests/test_ci_step_audit.py
 tests/test_ci_step_body.py
 tests/test_ci_verdict_job.py

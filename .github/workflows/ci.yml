@@ -354,7 +354,25 @@ jobs:
         # and the runner were two descriptions of the same checks and could drift
         # apart without either one being wrong. `make test` is the definition now;
         # PYTHON=python pins the interpreter that installed the wheels above.
-        run: make test PYTHON=python
+        #
+        # 2026-12-13: the leg now also writes a per-case result file. Round 98 read
+        # five repos and found exactly one (rekor) that leaves a downloadable scene
+        # when its tests fail; ours left a red tally on a page that expires. The
+        # file below is that scene: one row per test with its own duration.
+        run: |
+          mkdir -p .ci-junit
+          make test PYTHON=python PYTEST="python -m pytest --junitxml=.ci-junit/junit.xml"
+
+      - name: Keep the scene this leg made, pass or fail
+        # `if: always()` is the point: a scene that only survives success is not a
+        # scene. Seven days, because this is for the person reading a red run now,
+        # not for an archive.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-${{ matrix.python-version }}
+          path: .ci-junit/
+          retention-days: 7
 
   # Measured 2026-11-19: 15 of the 16 skipped tests were skipping for one reason only -
   # `.[verify]` does not carry agent-action-capsule, langchain-core, opentimestamps-client,

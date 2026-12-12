@@ -556,8 +556,19 @@ def archive_probe(root="."):
     deterministic, carrying a plain-text README and a SHA256SUMS - opens it
     outside the repository, verifies the package from there, and checks that a
     single flipped byte is caught. Nothing here touches git.
+
+    Every step goes through `python -m uibc_core.cli`, not through the library,
+    because the criterion is about what a customer can do. The library being right
+    while the command is wrong is not a state this probe may report as MET - and
+    it did once: the zip landed in the caller's directory and `--check` looked for
+    `x.zip.zip`, while this function stayed green because it called `build()`
+    directly. The build runs from a directory that holds neither the package nor
+    the archive, so a default that escapes the package's own folder fails here.
     """
-    from . import access, archive
+    from . import access
+
+    import shutil
+    import zipfile
 
     tmp = tempfile.mkdtemp(prefix="uibc-exit-")
     result = {
@@ -565,27 +576,90 @@ def archive_probe(root="."):
         "self_describing": False,
         "verifies_outside_the_repository": False,
         "tamper_detected": False,
+        "through_the_cli": False,
         "files": 0,
         "problems": [],
     }
+    # The command has to be importable from wherever the rehearsal stands, so the
+    # path points at the package's own directory - not at `root`, which is the
+    # data under test and may be a copy somewhere else entirely.
+    env = dict(os.environ,
+               PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    def cli(*args, cwd=None):
+        return subprocess.run([sys.executable, "-m", "uibc_core.cli"] + list(args),
+                              cwd=cwd or tmp, env=env, capture_output=True,
+                              text=True)
+
     try:
         access.build_dataset(tmp)
         pkg = os.path.join(tmp, "case-1-sealed")
-        one = os.path.join(tmp, "one.zip")
-        two = os.path.join(tmp, "two.zip")
-        first = archive.build(pkg, one)
-        second = archive.build(pkg, two)
-        result["files"] = first["files"]
-        result["deterministic"] = first["digest"] == second["digest"]
-        result["problems"] = archive.verify(one)
-        result["self_describing"] = not result["problems"]
+        # A directory that holds neither the package nor the archive: whoever runs
+        # the command stands here, and the file must not land here.
+        elsewhere = os.path.join(tmp, "elsewhere")
+        os.makedirs(elsewhere)
+        one = pkg + ".zip"
+
+        first = cli("archive", pkg, cwd=elsewhere)
+        if first.returncode != 0:
+            result["problems"].append(
+                "archive exited %d: %s" % (first.returncode,
+                                           (first.stderr or first.stdout).strip()[:200]))
+        result["through_the_cli"] = first.returncode == 0 and os.path.isfile(one)
+        if first.returncode == 0 and not os.path.isfile(one):
+            stray = [n for n in os.listdir(elsewhere) if n.endswith(".zip")]
+            result["problems"].append(
+                "the default archive did not land beside the package"
+                + (" (found %s in the caller's directory)" % stray if stray else ""))
+
+        def digest(path):
+            h = hashlib.sha256()
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            return h.hexdigest()
+
+        if os.path.isfile(one):
+            first_digest = digest(one)
+            os.unlink(one)
+            second = cli("archive", pkg, cwd=elsewhere)
+            if second.returncode == 0 and os.path.isfile(one):
+                result["deterministic"] = digest(one) == first_digest
+            else:
+                result["problems"].append(
+                    "rebuilding the archive failed (%d)" % second.returncode)
+            with zipfile.ZipFile(one) as zf:
+                names = zf.namelist()
+            result["files"] = len([n for n in names
+                                   if n not in ("README.txt", "SHA256SUMS")])
+
+        if os.path.isfile(one):
+            checked = cli("archive", one, "--check", cwd=elsewhere)
+            result["self_describing"] = checked.returncode == 0
+            if checked.returncode != 0:
+                result["problems"].append(
+                    "archive --check on the file itself failed: %s"
+                    % (checked.stdout or checked.stderr).strip()[:200])
+            # A hand-off is one file with no package beside it: check it there too.
+            handed = os.path.join(elsewhere, "handoff.zip")
+            shutil.copyfile(one, handed)
+            rechecked = cli("archive", handed, "--check", cwd=elsewhere)
+            if rechecked.returncode != 0:
+                result["self_describing"] = False
+                result["problems"].append(
+                    "archive --check on a copied archive failed: %s"
+                    % (rechecked.stdout or rechecked.stderr).strip()[:200])
 
         outside = os.path.join(tmp, "outside")
         os.makedirs(outside)
-        archive.extract(one, outside)
-        env = dict(os.environ, PYTHONPATH=os.path.abspath(root))
+        root_name = os.path.basename(pkg)
+        with zipfile.ZipFile(one) as zf:
+            tops = {n.split("/")[0] for n in zf.namelist()
+                    if n not in ("README.txt", "SHA256SUMS")}
+            root_name = sorted(tops)[0] if len(tops) == 1 else root_name
+            zf.extractall(outside)
         cmd = [sys.executable, "-m", "uibc_core.cli", "verify",
-               os.path.join(outside, first["root"])]
+               os.path.join(outside, root_name)]
         run = subprocess.run(cmd, cwd=outside, env=env, capture_output=True,
                              text=True)
         result["verifies_outside_the_repository"] = run.returncode == 0
@@ -594,9 +668,9 @@ def archive_probe(root="."):
                 "verify outside the repository exited %d" % run.returncode)
 
         # One byte in one evidence file, in the extracted copy only.
-        for name in sorted(os.listdir(os.path.join(outside, first["root"],
+        for name in sorted(os.listdir(os.path.join(outside, root_name,
                                                    "evidence", "files"))):
-            path = os.path.join(outside, first["root"], "evidence", "files", name)
+            path = os.path.join(outside, root_name, "evidence", "files", name)
             with open(path, "rb") as fh:
                 data = bytearray(fh.read())
             if not data:
@@ -614,7 +688,6 @@ def archive_probe(root="."):
     except (OSError, ValueError) as exc:
         result["problems"].append("could not complete the rehearsal: %s" % exc)
     finally:
-        import shutil
         shutil.rmtree(tmp, ignore_errors=True)
     return result
 

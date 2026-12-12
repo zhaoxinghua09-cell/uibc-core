@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "5bc36fc278277e2fc0f09e85a5632bfd5e94a501dc99cc92d75a4bf0ddc03c92"
+      "sha256": "15f32be2f541cf7388f82d73fcab41467304b8323ef44844a12fa092781d8e11"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "14a1a38388daf25ec204145ab62576284df2ce821f105f2b8ea55c7af1301bc8"
+      "sha256": "f9eb18c247218b0f5b32b7e6bdfc048dc33b097f1af3356199eb4b6deae26832"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "a38be3f776d3dba5db8fc2f7a72d98c14b3456ecb89bc318b3b30351656e9854"
+      "sha256": "025c23dfdfffd58cf61fbfc0217f710af112bf1046cf5b0ca8915bb995e77bb7"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "89a2ad0f8ff3ecdb3d83f5a224885a08205da0d069ad1b232ff31a50d50a5c28"
+      "sha256": "cf8da7facbb567dce4948da83ae07a633b9000ec354b17ca366dc3b31a4861e2"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "1213baa9822a6ca2e979fc98f87b5da2fad9f4a50d65868f7f91b6e17aaa44e8"
+      "sha256": "fb72a513514de58399311bae3eebcc47282a88709164621fe82135cf72326915"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "e47f21bd45f9e0ffc0dadea8c45e98a9df3ccf56925b36316ca583281412a313"
+      "sha256": "a5d6c6c1d7dffd3663cf169c5f7a4c70f71218260d9e2b21c766889705e6411c"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T20:44:45+00:00",
+      "created": "2026-12-12T21:05:25+00:00",
       "prev": "",
-      "root": "096f02583126dbf62edcee1723838ebb4ae2b762453c4b55eb24cede5467afda",
+      "root": "9d37e2fa47550e1b4e5c6f8500a7454efd5b166ff2a11d4bc1b3ee4b42848d12",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "15af3502b482a7471bf7fbd334f2d8ad433a12660a4511ad80ff6a86ad5f8b93",
+      "1d9ed8a50c9870dfe1781283dee3719ef3514121eca3365c9cd6ea436f2e76b1",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "8aded19664877c3ac057167c7323f0a323d5cda080f6d78023ffd1b4d17421e4",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "fbe33292352893c0deccba14b5d7d203e785a654f5ba2f4027d6978dd0ce5545",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "event-log": [
-      "59cbe812ab88c3d9718661d247f2dc1ca0a58dbf0ac35a732ccc6bf92a6a471b",
+      "fd4ad8ed3729e1f8e64ed55b381d540427d4a182725c5785712e9d7cfbeab4f0",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "976443ec09ed20b4d24b451e25e27354e7ae9586c0c2f399342feba7d7875384",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "9e0d2a9929a06f386557fc71eb89c260e00208c5940e16e239c745857488f2f8",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "export-bundle": [
-      "f7840a8acb57b73c93542855361cf2bf7e93a1ac3216464d130d6dc525567138",
-      "0633d75b24c35183cd5cb69ab1ca71b9a73587b2ee9027a8c9f3a6d4d2c2f922"
+      "e8f44ab752bb3050abc7a387f58371d54ab7665a490f645d37ed8c7d606b3130",
+      "bdeb3f9034e701b1101865e9d502c7c3b9f5b9e1adc69c842e5f7b9ca0dce5fd"
     ],
     "observability-report": [
-      "959318b8dd19751c8a93cac6800f4c9dbf6e434b5d78a172e20da87cb85df86b",
+      "408ec94abd76088f7fdf750492255343359ce2f7b8ba695d80531af34f219678",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "976443ec09ed20b4d24b451e25e27354e7ae9586c0c2f399342feba7d7875384",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "9e0d2a9929a06f386557fc71eb89c260e00208c5940e16e239c745857488f2f8",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "70ce04d42cd95dead82b46956b7995f36798bc8a0e2a710927fa0d47c133fe6f",
-      "976443ec09ed20b4d24b451e25e27354e7ae9586c0c2f399342feba7d7875384",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "f7ed0399d240fabd16421243534e8cda2bbe6a3c9a040d34ba0790cb501e87b4",
+      "9e0d2a9929a06f386557fc71eb89c260e00208c5940e16e239c745857488f2f8",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "portability-report": [
-      "631a5b0cd2cfe9fbed61b2a4bf70e45e311dc0be8e078da44283258d288f25a4",
-      "0633d75b24c35183cd5cb69ab1ca71b9a73587b2ee9027a8c9f3a6d4d2c2f922"
+      "c9f1a0e218394fe7b61697cfccd1cb4b60ab6ec7bf520d10b21ec6c11a2449c5",
+      "bdeb3f9034e701b1101865e9d502c7c3b9f5b9e1adc69c842e5f7b9ca0dce5fd"
     ],
     "refs-report": [
-      "1b480865b4fe964068e5733b17e9c1a03b0035a2cf3948083f8be58e5672a26a",
+      "42895e9cb0481d274338368304f0e9521b1bd9241f346d151362320fe265caf1",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "8aded19664877c3ac057167c7323f0a323d5cda080f6d78023ffd1b4d17421e4",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "fbe33292352893c0deccba14b5d7d203e785a654f5ba2f4027d6978dd0ce5545",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "70ce04d42cd95dead82b46956b7995f36798bc8a0e2a710927fa0d47c133fe6f",
-      "976443ec09ed20b4d24b451e25e27354e7ae9586c0c2f399342feba7d7875384",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "f7ed0399d240fabd16421243534e8cda2bbe6a3c9a040d34ba0790cb501e87b4",
+      "9e0d2a9929a06f386557fc71eb89c260e00208c5940e16e239c745857488f2f8",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "d94c50f6571cd5b2a455f2f122c7c117effd04b561d15ec7ac33114bde676147",
-      "8aded19664877c3ac057167c7323f0a323d5cda080f6d78023ffd1b4d17421e4",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "a9a27627db161f6f8c79d1c15f636c62c5a683b9a26497643aee687576f8ad50",
+      "fbe33292352893c0deccba14b5d7d203e785a654f5ba2f4027d6978dd0ce5545",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "d94c50f6571cd5b2a455f2f122c7c117effd04b561d15ec7ac33114bde676147",
-      "8aded19664877c3ac057167c7323f0a323d5cda080f6d78023ffd1b4d17421e4",
-      "ac231aa6d497ee934683b27a2604272e40f80185eb98868378cfb3c7290ce9ed"
+      "a9a27627db161f6f8c79d1c15f636c62c5a683b9a26497643aee687576f8ad50",
+      "fbe33292352893c0deccba14b5d7d203e785a654f5ba2f4027d6978dd0ce5545",
+      "d72f40cdd8795787f1bfa10402013eeb9c93b7556b6f968e4d90539a30938a90"
     ]
   },
   "rewrites": [
@@ -1284,13 +1284,25 @@
       },
       "dropped_heads": 1,
       "why": "round 63: bytecode cannot move the container fingerprint"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T20:44:45+00:00",
+        "prev": "",
+        "root": "096f02583126dbf62edcee1723838ebb4ae2b762453c4b55eb24cede5467afda",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 63: the container receipt lands in the tree"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T20:44:45+00:00",
+    "created": "2026-12-12T21:05:25+00:00",
     "prev": "",
-    "root": "096f02583126dbf62edcee1723838ebb4ae2b762453c4b55eb24cede5467afda",
+    "root": "9d37e2fa47550e1b4e5c6f8500a7454efd5b166ff2a11d4bc1b3ee4b42848d12",
     "size": 10
   }
 }

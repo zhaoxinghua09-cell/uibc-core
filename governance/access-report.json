@@ -28,7 +28,7 @@
       "state": "MET"
     },
     {
-      "detail": "13 non-authoritative page(s) state a structural coverage number and the gate recomputes it (13 match); every name the source marks as code is looked up in the page (76 of 156 kept, translations keep all of theirs); 1 ambiguity report(s) on file; the table names the source sections each page does not reach",
+      "detail": "13 non-authoritative page(s) state a structural coverage number and the gate recomputes it (13 match); every name the source marks as code is looked up in the page (77 of 159 kept, translations keep all of theirs); 1 ambiguity report(s) on file; the table names the source sections each page does not reach",
       "gap": "",
       "id": "TRANSLATION_DRIFT_VISIBLE",
       "state": "MET"
@@ -52,10 +52,10 @@
       "state": "MET"
     },
     {
-      "detail": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
-      "gap": "the image was never built on a machine with a docker daemon",
+      "detail": "a machine with a daemon built the image and ran the four steps inside it; the receipt survives its own checks against this tree",
+      "gap": "built elsewhere, not here: the run id, the image id and the log hash are quoted from another machine and no offline reader can tell a produced receipt from a pasted one",
       "id": "DOCKER_TESTED",
-      "state": "NOT_MET"
+      "state": "PARTIAL"
     },
     {
       "detail": "3 case(s), 3 as expected",
@@ -147,9 +147,13 @@
     "problems": [],
     "reason": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
     "record": {
+      "commit": "1be2543476b2d75dd5f5e1b2e0e01c5cd477467b",
+      "image": "sha256:60175eec44fcfbb6371d58a0685d4c9a1fb9ddb9b0d566252cbc72dbcae57c10",
       "problems": [],
-      "reason": "no container record on file: the image may well have been built, but this tree cannot say so",
-      "recorded": false
+      "reason": "built and run inside the image in run 49024705229; the run id, the image id and the log hash come from a machine this gate is not on, so they are quoted, not verified",
+      "recorded": true,
+      "run_url": "https://github.com/UIBC/uibc-core/actions/runs/49024705229",
+      "valid": true
     },
     "remote_add": false
   },
@@ -241,8 +245,8 @@
   "verdict": {
     "criteria": 12,
     "met": 9,
-    "not_met": 2,
-    "partial": 1,
+    "not_met": 1,
+    "partial": 2,
     "state": "PARTIAL"
   }
 }

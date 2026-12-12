@@ -23,7 +23,7 @@ can catch a field renamed in Chinese.
 | `docs/GLOSSARY.zh-CN.md` | translation | `docs/GLOSSARY.md` | 1 | 1 | 100% | 100% | 6 | 6 | 0 |
 | `docs/TRANSLATION-POLICY.zh-CN.md` | translation | `docs/TRANSLATION-POLICY.md` | 6 | 6 | 100% | 100% | 7 | 7 | 0 |
 | `docs/CONTRIBUTOR-LADDER.zh-CN.md` | translation | `docs/CONTRIBUTOR-LADDER.md` | 2 | 2 | 100% | 100% | 9 | 9 | 0 |
-| `docs/ACCESSIBILITY.zh-CN.md` | summary | `docs/ACCESSIBILITY.md` | 6 | 7 | 100% | 100% | 14 | 3 | 0 |
+| `docs/ACCESSIBILITY.zh-CN.md` | summary | `docs/ACCESSIBILITY.md` | 6 | 7 | 100% | 100% | 17 | 4 | 0 |
 | `docs/ECOSYSTEM.zh-CN.md` | translation | `docs/ECOSYSTEM.md` | 9 | 10 | 100% | 100% | 35 | 35 | 0 |
 
 ## Names that did not survive
@@ -44,7 +44,7 @@ losses are published rather than forgiven.
 - `docs/SECURITY.zh-CN.md` (summary): 5 of 7 — `CHANGELOG.md`, `failure_corpus/`, `tests/`, `independent_verifier/`, `README.md`
 - `docs/CONTRIBUTING.zh-CN.md` (summary): 7 of 8 — `CHANGELOG.md`, `requires-python`, `pyproject.toml`, `independent_verifier`, `fixtures/`, `LICENSE`, `tools/check_dco.py`
 - `docs/FAQ.zh-CN.md` (summary): 1 of 9 — `docs/CONTRIBUTOR-LADDER.md`
-- `docs/ACCESSIBILITY.zh-CN.md` (summary): 11 of 14 — `MULTILINGUAL_SPEC`, `GLOSSARY_UNIFIED`, `TRANSLATION_DRIFT_VISIBLE`, `DOCS_EIGHT_ROLES`, `ZERO_INSTALL_OFFLINE`, `PACKAGE_INSTALL_OFFLINE`, `DOCKER_TESTED`, `EXAMPLE_DATASET`, `ONE_CLICK_REPORT`, `RESOURCE_FLOOR`, `CONTRIBUTOR_LADDER`
+- `docs/ACCESSIBILITY.zh-CN.md` (summary): 13 of 17 — `MULTILINGUAL_SPEC`, `GLOSSARY_UNIFIED`, `TRANSLATION_DRIFT_VISIBLE`, `DOCS_EIGHT_ROLES`, `ZERO_INSTALL_OFFLINE`, `PACKAGE_INSTALL_OFFLINE`, `DOCKER_TESTED`, `EXAMPLE_DATASET`, `ONE_CLICK_REPORT`, `RESOURCE_FLOOR`, `CONTRIBUTOR_LADDER`, `uibc_core/` …(+1)
 
 ## What it does not tell you
 

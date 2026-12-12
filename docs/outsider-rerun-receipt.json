@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-12T09:35:34Z",
- "tree_sha256": "aa9b432c6ceb71dc3fba2be7e60d83e682c9590f49879162dc8ed1787eea0465",
+ "generated_at": "2026-12-12T09:36:02Z",
+ "tree_sha256": "6b31ec1a28449851b4ceed386e1c6aec98a72be4a6df007ab4176b650d31ae6c",
  "files_hashed": 3243,
- "content_sha256": "65661eaf2aaee8b2cd9334803ddd148576867b33c52aeee51be096b9ad66e076",
+ "content_sha256": "acf735d690d89bf3c7cad4e2e613bfd5877dfb71b51722a227fc29a36f525cb9",
  "content_files": 3243,
- "content_lf_sha256": "001619f344f5898a867f9cd3586f53f7a648e1a25f5211da0375779ce39113e8",
+ "content_lf_sha256": "e82f646827deeb379c9e3e5c634710ed8e473751e79e7e17c562b69cef533ed7",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "ff630512e925553d9351fe18c4dc431a692f2b6ad0eb33ba5334416f9f98665a",
+  "sha256": "9be65d104687dcf6535d8ab363a239125b2f1db10d2c136220d111b011c71f54",
   "entries": 3243
  },
  "files_manifest_lf": {
@@ -1415,7 +1415,7 @@
   "docs/THRESHOLDS.md": "7c7f04e797d556aefbb392829535e366a23154d822efd7183dfb62eebcffbf29",
   "docs/TIMESTAMP-IN-ANCHOR.md": "a601289da84c943e5b8fdd75f6af8a71418aec51022f1111a5c0d8dceb1e029c",
   "docs/TLOG-INCLUSION.md": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e",
-  "docs/TRACKED-FILES.txt": "2fdf7c82120a14111aea4e29802576a4bc696a11e087fc68c30ecab171900fa7",
+  "docs/TRACKED-FILES.txt": "ad7de25467def284c8e2c05a231da3360f56b7b7eebc8d89fa734bbe06701155",
   "docs/TRANSLATION-POLICY.md": "506acd34a46c4188046f54397ce36dddc36be9fd365033190951da2eca6a9584",
   "docs/TRANSLATION-POLICY.zh-CN.md": "b86c376a922070043c0bc985f58f711386f16c5e7d87fa38ba681fdaf92d6ba6",
   "docs/TRANSPARENCY-LOG.md": "fb9a21d57e4f13472c397a1acb223f0aef574e70dab1302cffc4de4e0696925b",
@@ -3400,7 +3400,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 0.6,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3443,9 +3443,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 8.8,
+   "seconds": 7.7,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 7.89s"
+   "tail": "45 passed in 6.90s"
   }
  ],
  "ok": true

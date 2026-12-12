@@ -5,6 +5,7 @@ ones that take a passing tree, change one thing that a policy document would
 have promised, and require the gate to notice.
 """
 
+import datetime
 import json
 import os
 import subprocess
@@ -239,9 +240,17 @@ def test_eight_metrics_and_none_of_them_silently_zero_for_missing_data():
     report = econ.acceptance(ROOT)
     assert len(report["metrics"]) == 8
     by_id = {m["id"]: m for m in report["metrics"]}
-    for mid in ("issue-handling-efficiency", "commercial-support-of-core"):
-        assert by_id[mid]["state"] == "UNKNOWN"
-        assert by_id[mid]["value"] is None
+    # Issue handling moved from UNKNOWN to a dated snapshot; it may still read
+    # UNKNOWN (no snapshot, or one older than 180 days), but it must never be a
+    # silent 0 with no source behind it.
+    issue = by_id["issue-handling-efficiency"]
+    assert issue["state"] in ("UNKNOWN", "MEASURED"), issue
+    if issue["state"] == "UNKNOWN":
+        assert issue["value"] is None, issue
+    else:
+        assert "snapshot" in issue["source"], issue
+    assert by_id["commercial-support-of-core"]["state"] == "UNKNOWN"
+    assert by_id["commercial-support-of-core"]["value"] is None
     assert by_id["funding-transparency"]["state"] == "NONE"
 
 
@@ -329,3 +338,42 @@ def test_the_counts_add_up(key):
     assert c["met"] + c["partial"] + c["not_met"] == c["criteria"]
     assert key in c
     assert econ.summary(report).startswith("ECON ")
+
+def _snapshot(tmp, as_of, total=13, answered=0, open_=8, oldest=17.4):
+    import json as _json
+    d = os.path.join(tmp, "governance", "econ")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "issues.json"), "w", encoding="utf-8") as fh:
+        _json.dump({"as_of": as_of, "issues_total": total,
+                    "issues_with_a_response": answered, "issues_open": open_,
+                    "oldest_open_issue_days": oldest}, fh)
+
+
+def test_issue_metric_says_unknown_when_no_one_took_a_snapshot(tmp_path):
+    m = econ.issue_metric(str(tmp_path))
+    assert m["state"] == "UNKNOWN", m
+    assert "issue_stats.py" in m["source"], m
+
+
+def test_issue_metric_reports_coverage_not_a_median_from_nothing(tmp_path):
+    """On 2026-12-12 the real snapshot had 13 issues and 0 answers.
+
+    A median latency computed from zero samples would be a number the page could
+    display and no reader could check. Coverage is what the data supports.
+    """
+    today = datetime.date.today().isoformat()
+    _snapshot(str(tmp_path), today)
+    m = econ.issue_metric(str(tmp_path))
+    assert m["state"] == "MEASURED", m
+    assert m["value"] == 0, m
+    assert "13" in m["source"] and today in m["source"], m
+    assert "median latency is null" in m["source"], m
+
+
+def test_an_old_snapshot_stops_being_a_measurement(tmp_path):
+    """A number nobody refreshed is history; past 180 days it reads UNKNOWN."""
+    old = (datetime.date.today() - datetime.timedelta(days=200)).isoformat()
+    _snapshot(str(tmp_path), old)
+    m = econ.issue_metric(str(tmp_path))
+    assert m["state"] == "UNKNOWN", m
+    assert "200 days" in m["source"] or "180" in m["source"], m

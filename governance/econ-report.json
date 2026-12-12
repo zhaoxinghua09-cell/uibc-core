@@ -152,8 +152,8 @@
    "state": "PARTIAL"
   },
   {
-   "detail": "5 of 8 metrics carry a number from a committed source, 2 UNKNOWN, 1 NONE",
-   "gap": "issue latency, funding totals and commercial revenue have no source at all",
+   "detail": "6 of 8 metrics carry a number from a committed source, 1 UNKNOWN, 1 NONE",
+   "gap": "funding totals and commercial revenue have no source at all; issue handling is coverage from a dated snapshot, not a live latency",
    "id": "ECOSYSTEM_METRICS",
    "state": "PARTIAL"
   },
@@ -252,9 +252,9 @@
   },
   {
    "id": "issue-handling-efficiency",
-   "source": "no API call is made from this gate; latency is not measured here",
-   "state": "UNKNOWN",
-   "value": null
+   "source": "0% of 13 issue(s) ever got a comment from someone other than the author (snapshot as of 2026-12-12, 8 open, oldest 17.4 days); median latency is null because nothing was answered",
+   "state": "MEASURED",
+   "value": 0
   },
   {
    "id": "funding-transparency",

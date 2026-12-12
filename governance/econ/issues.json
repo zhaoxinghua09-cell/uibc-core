@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-12",
+  "first_response_hours_max": null,
+  "first_response_hours_median": null,
+  "issues_closed": 5,
+  "issues_open": 8,
+  "issues_total": 13,
+  "issues_with_a_response": 0,
+  "measured_at": "2026-12-12T02:11:50Z",
+  "method": "pull requests excluded; a comment by the author is not a response; median over issues that have any response",
+  "oldest_open_issue_days": 17.4,
+  "pull_requests": 875,
+  "source": "GitHub REST: /repos/UIBC/uibc-core/issues?state=all (all pages), then /issues/<n>/comments"
+}

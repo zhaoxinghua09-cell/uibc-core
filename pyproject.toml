@@ -52,7 +52,7 @@ test = ["pytest>=9.0.3"]
 # skipped once langchain-core is present). CI runs this extra in `test-with-extras`.
 interop = [
   "agent-action-capsule==0.19.0",
-  "langchain-core>=0.3",
+  "langchain-core>=1.7.7",
   "opentimestamps-client>=0.7",
   "pynostr>=0.6",
   "coincurve>=18",

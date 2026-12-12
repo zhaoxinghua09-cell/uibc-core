@@ -5,12 +5,22 @@ come from pytest's summary line, not from the exit code.
 
 | | |
 |---|---|
-| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segment 3 at `6984415e`), verify extra installed |
-| modules | 220 |
-| modules not attempted | 290 |
-| passed / failed / skipped / errors | 2058 / 3 / 51 / 0 |
-| green / red / env_gap / timed out | 219 / 1 / 0 / 0 |
-| wall clock | 2609.0 s cumulative (927.7 + 1032.7 + 648.6) |
+| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segments 3-4 at `6984415e`), verify extra installed |
+| modules | 280 |
+| modules not attempted | 230 |
+| passed / failed / skipped / errors | 2841 / 5 / 70 / 0 |
+| green / red / env_gap / timed out | 279 / 1 / 0 / 0 |
+| wall clock | 5443.6 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6) |
+
+Segment 4 added 60 modules and 783 passing cases, and finished in `2834.6 s` - four
+times segment 3's budget, because this slice ran the manifest, provenance and
+`trusted` families. The failing count moved from 3 to 5 for the same single module:
+`test_ci_gate_commands.py` keeps its three (the worktree pointer, unchanged) and
+`test_makefile_parses.py` contributes two that are **not** code failures: this Windows
+box has no GNU `make`, so both tests die in `subprocess.Popen` with
+`FileNotFoundError` before they can parse anything. The runner cannot tell an
+environment gap from a red, so it files them red - recorded as what they are,
+two cases that never got to make a judgement.
 
 Segment 3 added 60 modules and 582 passing cases. It also confirmed the round-96 diagnosis
 from a second side: `test_ci_gate_commands.py` reports 18 passed / **3** failed in the worktree
@@ -20,7 +30,8 @@ so this reading predates it and keeps the module red.
 
 ## Modules with a failure
 
-- `test_ci_gate_commands.py`
+- `test_ci_gate_commands.py` - 18 passed / 3 failed: the worktree pointer (round 96 diagnosis)
+- `test_makefile_parses.py` - 1 passed / 2 failed: **no `make` on this box**, not a reading
 
 ## Slowest modules
 
@@ -43,6 +54,7 @@ neither.
 | 1 | 1-80 | `05169889` (before the five `tar -f -` fixes) | 927.7 s |
 | 2 | 81-160 | `ea7163af` | 1032.7 s |
 | 3 | 161-220 | `6984415e` | 648.6 s |
+| 4 | 221-280 | `6984415e` | 2834.6 s |
 | retry | `test_absence_orphans_table_is_true.py` | `ea7163af` | 284.1 s, 12 passed |
 | retry | `test_build_from_commit.py` | `ea7163af` | 25.0 s, 6 passed |
 | retry | `test_ci_gate_commands.py` | `ea7163af` | 413.5 s, 18 passed / 1 failed |
@@ -55,7 +67,7 @@ uncommitted work, and passes in a fresh clone of the pushed commit - which is wh
 It is filed red here rather than excused: on this machine, the tree under test was not the
 thing the test describes.
 
-Not attempted: 290 of the 510 modules in `tests/test_*.py` (the runner counts files, not cases).
+Not attempted: 230 of the 510 modules in `tests/test_*.py` (the runner counts files, not cases).
 
 ## A timeout now takes the children with it
 

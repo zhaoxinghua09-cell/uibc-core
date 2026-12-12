@@ -24,6 +24,7 @@ permissions:
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: write   # writes the release assets, this job only
     steps:

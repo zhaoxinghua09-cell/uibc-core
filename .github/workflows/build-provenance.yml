@@ -34,6 +34,7 @@ permissions:
 jobs:
   build-and-attest:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       id-token: write      # OIDC token for sigstore / SLSA provenance
       attestations: write  # REQUIRED to persist the attestation via the Attestations API
@@ -117,6 +118,7 @@ jobs:
   # archive was produced by a hermetic build; the page says so in those words.
   attest-conformance:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       id-token: write
       attestations: write

@@ -144,6 +144,7 @@ test:
 	$(PYTHON) tools/rebuild.py --stable
 	$(PYTEST) tests -q $(IGNORES)
 	$(PYTHON) tools/status_page.py --check
+	$(PYTHON) tools/canonicalize_threeway.py --check
 	$(PYTHON) tools/check_outsider_entry.py
 
 controls:

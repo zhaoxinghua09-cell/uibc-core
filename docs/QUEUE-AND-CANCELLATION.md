@@ -188,3 +188,34 @@ spawn 长命子进程并写下 pid 的模块，超时后断言那个子进程已
 `independent_verifier.iverify`、`tools/verify-js` 的 jcs）由 `tools/canonicalize_threeway.py`
 出同一张表，但**这张表不在 CI、也不在 Makefile**，只有 `tests/test_canonicalize_threeway.py`
 会跑它——有工具、没有门。这一格 cosign 领先，不给我们自己记分。
+
+## 第 98 轮：一封没人读的表，和一句说窄了的话
+
+第 97 条轴写完当天就该补的一句：**CI 里其实有一个比两套实现的作业。** `ci.yml` 的
+`second-implementation`（25 步）里有「Two implementations, one set of failing checks」
+「The line of anchors, judged by both implementations」「The second implementation must not drift」。
+第 97 轮写的「本仓没有两套实现互校的门」把范围说窄了——不在 CI 的**只有 canonicalisation
+的三方表**。这条更正记在这里，不改上一轮的措辞，让两句话并排放着。
+
+同一件事的另一半：那张三方表 `docs/canonicalize-threeway.json` 是 2026-12-03 写的，
+`js_source_sha256` 记的是 `9bc8c678…`。**2026-12-08 的 `verify.mjs` 改动（经 main `2f25e855`）
+之后，表上的摘要就与代码不符了，五天里没有任何一步会注意到。** 第 98 轮加了 `--check`
+（忽略 `date` 字段，逐字段比对，不符退 3 并点名），挂进 `make test`。
+**它第一次跑就抓到这张表已漂移**——不是假想中的护栏，是当场发现的一处陈旧。
+
+## 每个作业现在都说了自己能跑多久
+
+第 96 轮数出 39 个作业没有 `timeout-minutes`（第 98 轮重新数是 40 个，45 个作业里 5 个有）。
+没有上限的作业可以一直占着 runner 到平台六小时的天花板；跑不完就没有读数——第 97 轮修的是
+「进程组」，这一条修的是「作业本身」。现在 44 个作业各有一条上限，值取 60（测试与构建类；
+原有 5/10/15/20/45 的五处保留），另有一个 `uses:` 复用调用 `lgd-ci.yml` 按规则豁免。
+`tests/test_every_job_declares_a_timeout.py` 三问：有没有缺的、值是否在 5..120、豁免名单是否
+仍只有那一个。
+
+## 第 98 条轴：失败之后机器上还剩下什么
+
+五仓 `upload-artifact` 逐条看条件：cosign 1 处（SARIF）、rekor 6 处（**全部 `if: failure()`**，
+E2E/sharding/docker compose 日志）、trivy 4 处（canary 发行件）、in-toto 1 处（发行件）、
+slsa-verifier 4 处（1 处 `dist` 在 diff 失败时上传）。**1/5 有真正的失败现场并落盘**。
+本仓 11 处、7 处 `if: always()`，但 `junit` / `test-results` / `--json-report` **一处也没有**：
+测试失败时传的是别的报告，不是按模块的测试结果。这一格我们与 cosign/trivy/in-toto 同档，落后 rekor。

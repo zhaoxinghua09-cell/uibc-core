@@ -7,7 +7,7 @@
   "iverify": "independent_verifier.iverify.canon_bytes",
   "verify-js": "tools/verify-js/verify.mjs function jcs, extracted by tools/verify-js/jcs-cli.mjs"
  },
- "js_source_sha256": "9bc8c67862a035f2fb2df4ccd21a1778acbb08e7a31afbe5320bec770faae082",
+ "js_source_sha256": "5cd2d340fe7bafcb997364dcf915cfc71a7896125e7431e7c9336674bc352329",
  "canonicalization": [
   {
    "id": "C1_key_sort_basic",

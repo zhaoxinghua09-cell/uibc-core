@@ -52,6 +52,7 @@ jobs:
   # this job is what refuses a stale or hand-edited copy of any of them.
   generated-in-sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -153,6 +154,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Python
@@ -212,6 +214,7 @@ jobs:
     # single cause hard to see. The claims themselves are text assertions; running
     # them on one interpreter is enough, and a failure here names the sentence.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Python
@@ -294,6 +297,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       # fail-fast: false - measured on 2026-12-07: when 3.11 failed at 21:10:34,
       # GitHub cancelled 3.10, 3.12 and 3.13 eighteen seconds later, inside their
@@ -364,6 +368,7 @@ jobs:
   # suite on a second POSIX flavour; the lock test is what actually differs.
   test-macos:
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -423,6 +428,7 @@ jobs:
   # cannot be reproduced on a Linux runner, so it needs its own job.
   windows-clone-bytes:
     runs-on: windows-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -533,6 +539,7 @@ jobs:
 
   test-with-extras:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -581,6 +588,7 @@ jobs:
   # a missing directory in MANIFEST.in fail the pull request instead.
   sdist-self-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -625,6 +633,7 @@ jobs:
   # stranger opens as a PR.
   register-self-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -645,6 +654,7 @@ jobs:
 
   second-implementation:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -848,6 +858,7 @@ jobs:
   # quietly. It also re-checks the generated evidence index against its sources.
   crosswalk-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -886,6 +897,7 @@ jobs:
   # does NOT establish is that a stranger ran it.
   trust-chain:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -925,6 +937,7 @@ jobs:
   # Same command as a reader would run, so the workflow and the reader agree.
   windows-probes:
     runs-on: windows-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -971,6 +984,7 @@ jobs:
   # corpus alive between pushes, not to replace the vectors.
   fuzz-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1005,6 +1019,7 @@ jobs:
   reseal-gate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1024,6 +1039,7 @@ jobs:
   pin-recompute:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1038,6 +1054,7 @@ jobs:
   chase-nightly:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1071,6 +1088,7 @@ jobs:
     if: always()
     needs: [generated-in-sync, lint, docs-claims, test, test-macos, windows-clone-bytes, test-with-extras, sdist-self-check, register-self-check, second-implementation, crosswalk-gate, trust-chain, windows-probes, fuzz-smoke, reseal-gate, pin-recompute, chase-nightly]
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -33,6 +33,7 @@ permissions:
 jobs:
   base-pin:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -47,6 +48,7 @@ jobs:
 
   container-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     needs: base-pin
     permissions:
       contents: read

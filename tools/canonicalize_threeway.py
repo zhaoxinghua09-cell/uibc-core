@@ -195,12 +195,32 @@ def measure() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/canonicalize-threeway.json")
+    ap.add_argument("--check", action="store_true",
+                    help="compare with the committed table instead of rewriting it; "
+                         "exit 3 when a leg moved, naming the vector")
     args = ap.parse_args()
     res = measure()
     s = res["summary"]
     unavailable = [r["id"] for r in res["canonicalization"] if "UNAVAILABLE" in r["hashes"].values()]
-    Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
-                              encoding="utf-8", newline="\n")
+    if args.check:
+        # 2026-12-13: the table was a tool nobody gated - three implementations, one
+        # document, no step that notices when a leg moves. `--check` is that step. The
+        # `date` field is the day the table was taken, not part of the claim, so it is
+        # left out of the comparison; every other field - each vector's three hashes,
+        # the rejection parity, the JS source digest - has to match byte for byte.
+        committed = json.loads(Path(args.out).read_text(encoding="utf-8"))
+        live = dict(res)
+        committed.pop("date", None); live.pop("date", None)
+        if committed != live:
+            differing = [k for k in set(committed) | set(live)
+                         if committed.get(k) != live.get(k)]
+            print("the committed table has moved: %s" % sorted(differing))
+            print("run without --check to rewrite %s, then reseal" % args.out)
+            return 3
+        print("table agrees with the three legs: %s" % args.out)
+    else:
+        Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
+                                  encoding="utf-8", newline="\n")
     print("canonicalization: %d/%d agree | disagree: %s" % (s["agree"], s["vectors"], s["disagree"] or "none"))
     print("rejection parity: %s | not in parity: %s" % (s["rejection_parity"], s["rejection_not_in_parity"]))
     print("js source sha256: %s" % res["js_source_sha256"])

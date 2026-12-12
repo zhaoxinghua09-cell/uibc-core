@@ -2,8 +2,8 @@
 
 **Project**: uibc-core 0.5.9  ·  **Licence**: Apache-2.0  ·  **Author**: Steven Zhao (Xinghua Zhao)
 **Canonical repository**: https://github.com/UIBC/uibc-core
-**Branch / commit**: `feat/verifiable-by-a-stranger-r2` / `59bb4e2f35d85310cfae179028814d9652b94096`
-**Generated (UTC)**: 2026-12-12T03:24:15Z
+**Branch / commit**: `feat/verifiable-by-a-stranger-r2` / `3617d57b578b9e0143ed18e32d7722a5044c872f`
+**Generated (UTC)**: 2026-12-12T04:07:20Z
 
 ---
 
@@ -14,9 +14,9 @@ This is the **attribution five-piece set** for this repository as published:
 | Piece | Where it is |
 |---|---|
 | 1. Inner anchor (author + repo + version, inside the artifact) | this paragraph, and `manifest.json → anchors.internal` |
-| 2. Outer anchor (an identifier outside this repo) | commit `59bb4e2f35d85310cfae179028814d9652b94096` on `feat/verifiable-by-a-stranger-r2`; Zenodo concept DOI `10.5281/zenodo.22456647` covers the LGD doctrine, **not this package** — a DOI for the 0.5.9 deposit is **not yet assigned**, so it must not be cited as this package's DOI |
-| 3. Hash | `manifest.json → files[*].sha256` for 3991 tracked files; manifest digest `sha256:c292b533cfdcf7b958789cc3aa345885e8b0a2842d6963b838f536dffa520d5e` |
-| 4. Timestamp | `2026-12-12T03:24:15Z` (UTC), recorded both here and in `manifest.json` |
+| 2. Outer anchor (an identifier outside this repo) | commit `3617d57b578b9e0143ed18e32d7722a5044c872f` on `feat/verifiable-by-a-stranger-r2`; Zenodo concept DOI `10.5281/zenodo.22456647` covers the LGD doctrine, **not this package** — a DOI for the 0.5.9 deposit is **not yet assigned**, so it must not be cited as this package's DOI |
+| 3. Hash | `manifest.json → files[*].sha256` for 3992 tracked files; manifest digest `sha256:b6e302ead60b6e87c5c319238a80e9a359ceb7e50d9553231194504a868bf3b2` |
+| 4. Timestamp | `2026-12-12T04:07:20Z` (UTC), recorded both here and in `manifest.json` |
 | 5. Licence + notice | Apache-2.0; disclaimer below |
 
 ## How to check it yourself, offline

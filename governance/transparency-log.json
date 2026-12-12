@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "67261a87b72688ee9a213e82086a71b3a673cdcd8b384b24541bf7d9bcce7bde"
+      "sha256": "ba5b522f8fd3182c5e623d3f23ea9e9e03b5f239849335704a0cf6065296e10b"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "bdc1af0726461966591e5edbd628f945b41c1f3237d79ffcf5251b58b570802f"
+      "sha256": "1b7b2e8ac2fa96ac97d5ab42488e28c82527109728ec0d91c7bdca86232e85b8"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "66b85fecfb22ebd6b45d3068ee149e95f8bdb57e899ab4d586fd4d664f246a6a"
+      "sha256": "0401d043a6e825ae3ddbeea426d46727af56a592cf7f43a9eec37a92a6bcbbb8"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "8e2ced15ed2e089a4a6d9ab2ae7266ae91790062976f7bbbbc8745700a8ffb7a"
+      "sha256": "88360214a859607e62cea2495824e04de3cda4c13f92b6a8864699a6b90812e7"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "f748b59f82ea3f93bd6e3215f82bb83646498d49b855a99c4e0e2e4e476cfb55"
+      "sha256": "4d6bba181a4fdf25246af858f5681531cc508656c26c7fd0f35cc6be69c87f7d"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "580f416df3c44f357804fbc6a4e705cbd90a1b1f15789a83d20b5f0526cd4e48"
+      "sha256": "f447ffe9bdd33b2a233b3942c75318e8da218c9bed71d35bb031712d688674dd"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T06:32:55+00:00",
+      "created": "2026-12-12T07:23:59+00:00",
       "prev": "",
-      "root": "b930daf236f92316518f5a3c380f77d765dd507bc0c3443b2b83e9ecbb35d196",
+      "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "b91e95e1f8bea5ecbe3e88eb6ff2a8a43d2628ff5fcce2cb159aec31c4121922",
+      "f7d55ce8c9d4280596c5fcf159a54718ca0b0bab07ddb2e64e1a61202f649597",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "292fcf40bb78ccda6e285f2c54e8fd5264fc1c3a21f5eab1e125315e45c4eb2a",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "event-log": [
-      "9aeede9537bc31874d754cda09223d191f214e0ffc53f7050d9f08b99b7ed942",
+      "2f87e41128896dce1c6ebe932cad25f5c670b6f56272b4be28f88b7bc5437af8",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "7861cf0526636a7bc8d559300e9723cd486e22ae7585ddf8f17b44185bb72fe0",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "export-bundle": [
-      "ff5a7def2489970ef35479aaa9107d6a2d3b0e491a65366e9d8fcb38c54312e6",
-      "39d0208622a7e49c2a9ec65018412761bb3eff43ba2506c94dd28c8e5a4d882a"
+      "33b301533ffaa4d05eb1c0858fb975d9e2097d90952cf6b576db474544532675",
+      "2a4da670d0df540492973431cca92dbace98fbf9ea1280949985488f3300ad9d"
     ],
     "observability-report": [
-      "323ba87dd037d4cc9c761a0d05b9fe139a930d6c701c1bdb334f488b2723486c",
+      "fc8ea4483c7f47937d4298d458191c6e1ac07df6dc08284749d0f7d2ef289b3f",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "7861cf0526636a7bc8d559300e9723cd486e22ae7585ddf8f17b44185bb72fe0",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "7c102c3512636982d7647dff0a2e2c52e90328dfa203e88bc2c42823becadba1",
-      "7861cf0526636a7bc8d559300e9723cd486e22ae7585ddf8f17b44185bb72fe0",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "4572945a3001dbee23ee12c943df631222854c2a407294bea18257c8bdacc58e",
+      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "portability-report": [
-      "b88707548638da24a08a807c2559b5546874da50404e1fb23fc411e3a16fd249",
-      "39d0208622a7e49c2a9ec65018412761bb3eff43ba2506c94dd28c8e5a4d882a"
+      "b4def99ebc54af4e18e575842b16610235886598a7ff15b2ac86d636df4513c7",
+      "2a4da670d0df540492973431cca92dbace98fbf9ea1280949985488f3300ad9d"
     ],
     "refs-report": [
-      "2cbe4a9ca8c914a8e65e3ed68ff7600ef62d819027d426bd0d89c1fe9d34067c",
+      "b2247c8b24680c462675f939abbae6bf3cc4a77bb2f7ce0a3e7a3db8c782484d",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "292fcf40bb78ccda6e285f2c54e8fd5264fc1c3a21f5eab1e125315e45c4eb2a",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "7c102c3512636982d7647dff0a2e2c52e90328dfa203e88bc2c42823becadba1",
-      "7861cf0526636a7bc8d559300e9723cd486e22ae7585ddf8f17b44185bb72fe0",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "4572945a3001dbee23ee12c943df631222854c2a407294bea18257c8bdacc58e",
+      "4cf1fc7cf4d64e4625975417f3bebcc22bd1fb1123d85f4d0e63ffe6572122b2",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "170d8c1a9b8fae6e7b0f91086446d364b98b194916f951cf3ac2a49984a829fd",
-      "292fcf40bb78ccda6e285f2c54e8fd5264fc1c3a21f5eab1e125315e45c4eb2a",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "58804088ebd2e9557410b96e652be7eb7ca921d28da58712959886813458cb86",
+      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "170d8c1a9b8fae6e7b0f91086446d364b98b194916f951cf3ac2a49984a829fd",
-      "292fcf40bb78ccda6e285f2c54e8fd5264fc1c3a21f5eab1e125315e45c4eb2a",
-      "ea46f472f91566c68f934868d89098b30581a9bd5b1763632e688774ccfbdca7"
+      "58804088ebd2e9557410b96e652be7eb7ca921d28da58712959886813458cb86",
+      "9334e76afec86f44386067778e64dc73edf0971696c15f3e8835305f4460c023",
+      "4f9a6258af94d82365d3ed5536124b514f30908002b8ece400fab57a02a4ca0c"
     ]
   },
   "rewrites": [
@@ -780,13 +780,49 @@
       },
       "dropped_heads": 1,
       "why": "translation drift is now measured per page (docs/I18N-DRIFT.md); ACCESS moves from 8 MET to 9 MET of 12"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T06:32:55+00:00",
+        "prev": "",
+        "root": "b930daf236f92316518f5a3c380f77d765dd507bc0c3443b2b83e9ecbb35d196",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "the drift table now looks up every code-marked name in the Chinese page; translations lose none"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T07:21:59+00:00",
+        "prev": "",
+        "root": "a5899662bb23ebacde0caca7b90a176ea98af77799cf0a45a9214c7f4f38ca13",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "regen index after the name check"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T07:22:28+00:00",
+        "prev": "",
+        "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "docs/I18N-DRIFT.md now also looks up every code-marked name in the Chinese page; the four pages labelled translation lose none, and summaries publish theirs"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T06:32:55+00:00",
+    "created": "2026-12-12T07:23:59+00:00",
     "prev": "",
-    "root": "b930daf236f92316518f5a3c380f77d765dd507bc0c3443b2b83e9ecbb35d196",
+    "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
     "size": 10
   }
 }

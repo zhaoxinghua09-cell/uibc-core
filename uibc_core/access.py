@@ -616,17 +616,27 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
     # headings; a summary is not, because a summary is allowed to be an index.
     thin = [r["page"] for r in drift
             if r["nature"] == "translation" and r["coverage"] < 80]
+    # A page called a translation may not rename what the English page marks as a
+    # name. This is the only check here that can catch a field renamed in Chinese;
+    # a heading count never can.
+    renamed = [r["page"] for r in drift
+               if r["nature"] == "translation" and r["names_missing"]]
     add("TRANSLATION_DRIFT_VISIBLE",
-        "MET" if drift and not (no_number or wrong or thin) else "PARTIAL",
+        "MET" if drift and not (no_number or wrong or thin or renamed) else "PARTIAL",
         f"{len(drift)} non-authoritative page(s) state a structural coverage number "
         f"and the gate recomputes it ({len(drift) - len(no_number) - len(wrong)} "
-        f"match); {len(amb.get('items', []))} ambiguity report(s) on file; the table "
-        f"names the source sections each page does not reach",
-        None if not (no_number or wrong or thin) else
+        f"match); every name the source marks as code is looked up in the page "
+        f"({sum(r['names_en'] - len(r['names_missing']) for r in drift)} of "
+        f"{sum(r['names_en'] for r in drift)} kept, "
+        f"translations keep all of theirs); {len(amb.get('items', []))} ambiguity "
+        f"report(s) on file; the table names the source sections each page does not "
+        f"reach",
+        None if not (no_number or wrong or thin or renamed) else
         "no number: " + (", ".join(no_number) or "none")
         + "; number does not match: " + (", ".join(wrong) or "none")
         + "; translation under 80% of its source's headings: "
-        + (", ".join(thin) or "none"))
+        + (", ".join(thin) or "none")
+        + "; translation losing a name: " + (", ".join(renamed) or "none"))
 
     add("DOCS_EIGHT_ROLES",
         "MET" if en_ok and not zh_missing else "PARTIAL",

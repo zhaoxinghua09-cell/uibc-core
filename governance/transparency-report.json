@@ -56,11 +56,14 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (i18n drift table measured per page; ACCESS 8->9 MET); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (regen after index); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (translation drift is now measured per page (docs/I18N-DRIFT.md); ACCESS moves from 8 MET to 9 MET of 12); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (the drift table now looks up every code-marked name in the Chinese page; translations lose none); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (regen index after the name check); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (docs/I18N-DRIFT.md now also looks up every code-marked name in the Chinese page; the four pages labelled translation lose none, and summaries publish theirs); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 54,
-  "root": "b930daf236f92316518f5a3c380f77d765dd507bc0c3443b2b83e9ecbb35d196",
-  "sth": "60bb7913f243edf98d62b29aad9b0d0d0f121d7dad35427f51ec460e1c2e6b98",
+  "resets": 57,
+  "root": "9eadc8bed81016854cdbb2a09e613543993e093e8f139a0ac78c18116fa58745",
+  "sth": "c73e8d1b2e5f69901fd5bee6f712e6f2bef989007972e4351ab7dda522cd20d4",
   "witness_established": false,
   "witnesses": 0
 }

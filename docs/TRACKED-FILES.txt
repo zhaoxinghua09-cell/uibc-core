@@ -2458,6 +2458,7 @@ tests/test_interop_result.py
 tests/test_iverify_pubkey_pin.py
 tests/test_jcs.py
 tests/test_jcs_number_form.py
+tests/test_jwk_curves.py
 tests/test_keccak.py
 tests/test_key_revocation_list.py
 tests/test_key_revocation_list_corpus.py
@@ -3213,6 +3214,7 @@ uibc_core/id_code_cn.py
 uibc_core/id_space.py
 uibc_core/identity_adapter.py
 uibc_core/interop_result.py
+uibc_core/jwk_curves.py
 uibc_core/keccak.py
 uibc_core/key_revocation_list.py
 uibc_core/lei.py

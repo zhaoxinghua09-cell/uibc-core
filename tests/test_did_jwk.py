@@ -13,6 +13,11 @@ import pytest
 from uibc_core import did, identity_adapter as ia
 
 ED25519_X = "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"   # 32-byte ed25519 public key, base64url
+# P-256's generator, so the EC case below is a point that exists. The pair this
+# file used before was the SAME 32 bytes twice, which is not a P-256 point at
+# all -- and the build accepted it for six rounds.
+P256_GX = "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY"
+P256_GY = "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
 
 
 def _b64url(obj):
@@ -74,8 +79,14 @@ def test_adapter_says_verified_for_ed25519_and_inconclusive_for_other_key_types(
     # P-256 的文档照样能解出来，但本仓的 ed25519 提取器读不出它：
     # 这时该说的话是"文档拿到了，键没提取出来"，不是"通过"，也不是"标识错了"。
     p256 = ia.check("did:jwk:" + _b64url({"kty": "EC", "crv": "P-256",
-                                          "x": ED25519_X, "y": ED25519_X}))
+                                          "x": P256_GX, "y": P256_GY}))
     assert p256.state == "INCONCLUSIVE"
+
+    # 同一个旧断言的反面：把 Ed25519 的 x 当 P-256 的坐标，现在不再是"文档拿到了
+    # 但读不出键"，而是"这个标识本身就是错的"——因为那份文档本来就不该存在。
+    bogus = ia.check("did:jwk:" + _b64url({"kty": "EC", "crv": "P-256",
+                                           "x": ED25519_X, "y": ED25519_X}))
+    assert bogus.state == "INVALID"
 
 
 def test_did_jwk_is_listed_as_supported_and_jwk_is_not():

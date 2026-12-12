@@ -2645,6 +2645,7 @@ tests/verify_html_parity/run_parity.mjs
 timestamps/README.md
 timestamps/uibc-core-0.2.1.zip.ots
 timestamps/uibc-core-0.2.1.zip.sha256
+tools/_lrmem.py
 tools/_mini_cose.py
 tools/accel_benchmark.py
 tools/access_gate.py

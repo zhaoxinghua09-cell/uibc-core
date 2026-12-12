@@ -47,11 +47,15 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (portability bundle re-rendered; leaves re-hashed); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (ECON 7/2/2: paid-certificate and hidden-failure scans replace prose for two fair-competition rules); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal after observability/portability/tamper rebuild triggered by the workflow edits); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal on main 1343f51 after #890 moved the baseline; ECON 7/2/2 unchanged); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after the observability/portability/tamper rebuild); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (ACCESS 8/2/2: low-resource mode with a streaming leaf hash replaces the prose admission); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after observability/portability/tamper rebuild); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 45,
-  "root": "1cc34f87da60cb7d86ec1dc691ebc85300d1579817e9358a7cb1ff405d9314ce",
-  "sth": "46a52c36037c51558a9bfbd7a0e140c2b60674c231851528372aab752549ca84",
+  "resets": 49,
+  "root": "9abf076886eb41fa43df2270763b8643863bd0d67f82ff4f01cb6c88468612bf",
+  "sth": "5050597018487ef688a97d6fdc56bc0099832a96cba76959b6e25fbecdcb54d8",
   "witness_established": false,
   "witnesses": 0
 }

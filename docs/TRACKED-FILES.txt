@@ -1330,6 +1330,7 @@ docs/PERF-LOG.md
 docs/PERFORMANCE.md
 docs/PILOTS.md
 docs/PILOTS.zh-CN.md
+docs/PLC.md
 docs/PORTABILITY.md
 docs/PORTABILITY.zh-CN.md
 docs/PRIVACY.md
@@ -2208,6 +2209,7 @@ tests/fixtures/did-pkh/did_pkh_tezos_NetXdQprcVkpaWU_tz3agP9LGe2cXmKQyYn6T68BHKj
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem
+tests/fixtures/plc_log.json
 tests/stress_test.py
 tests/test_a2a_adapter.py
 tests/test_aac_emit.py
@@ -2379,6 +2381,7 @@ tests/test_did_host_resolution.py
 tests/test_did_jwk.py
 tests/test_did_peer.py
 tests/test_did_pkh.py
+tests/test_did_plc.py
 tests/test_did_wba.py
 tests/test_did_web_hardening.py
 tests/test_did_web_policy.py
@@ -3179,6 +3182,7 @@ uibc_core/did.py
 uibc_core/did_cn.py
 uibc_core/did_peer.py
 uibc_core/did_pkh.py
+uibc_core/did_plc.py
 uibc_core/did_webvh.py
 uibc_core/econ.py
 uibc_core/ed25519.py

@@ -185,6 +185,12 @@ def did_jwk_document(did):
         raise DIDError("did:jwk carries private key members %s; a DID is a public "
                        "identifier and must never be built from a private key"
                        % ", ".join(leaked))
+    # Round 68: a `kty` and no private members is not yet a key. The coordinates
+    # have to be a point, and the width has to be the width the curve names -- the
+    # test that proved this used two identical 32-byte blobs as a P-256 key and
+    # got a verification method back.
+    from . import jwk_curves  # local import: jwk_curves imports this module's DIDError
+    jwk_curves.validate(jwk)
     return {
         "@context": ["https://www.w3.org/ns/did/v1"],
         "id": did,

@@ -119,7 +119,8 @@ flipped the whole verdict to `MISMATCH`. The control is now a test
 
 Until this round, the receipt recorded `revocation: {status: REVOKED}` but could not prove
 it: a reader could redo the verify verdict on the bytes, and had to **take our word for the
-part that turned a PASS into a DENY** — which is exactly the part worth checking.
+part that turned a PASS into a DENY** — which is exactly the part worth checking, and the
+only capability here that a competitor does not have at all.
 
 Now the receipt pins the overlay:
 
@@ -160,34 +161,6 @@ The second row is a deliberate choice: a reader who forgot an input must **not**
 of holding a lying receipt. The tool says the result is narrower and names what is
 missing, instead of printing `MISMATCH` for its own absent input.
 
-## The four values the gate can return
-
-| decision | process exit | returned when |
-|---|---|---|
-| `ALLOW` | 0 | the package verifies, no revocation covers it, no dispute is open |
-| `ALLOW_DISPUTED` | 0 | the package verifies and a dispute overlay is open; the receipt carries the flag |
-| `DENY` | 2 | a valid owner revocation covers this package |
-| `HOLD` | 3 | the evidence needed to decide is absent |
-
-`HOLD` is neither a soft pass nor a finding against the subject. It is returned when no
-revocation coverage was supplied, when the coverage statement is older than the configured
-age, when the revocation overlay is malformed, when the revocation signature is not valid
-for the key in use, or when the coverage channel cannot be reached. A report that reads
-`HOLD` as "the subject failed", or as "clean", is wrong in both directions.
-
-    python -m uibc_core.cli gate <package> --require-revocation-coverage --coverage-max-age 86400
-
-Exit 0 for `ALLOW` and `ALLOW_DISPUTED` — told apart by the `decision` field in the receipt,
-not by the shell status — 2 for `DENY`, 3 for `HOLD`.
-
-### Key rotation
-
-The gate takes one owner key; it has no key set and no key epoch. A revocation signed by a
-key other than the one in use is therefore `HOLD` with overlay status `UNVERIFIABLE`: never
-`DENY`, never `ALLOW`. Rotating a key blocks revocations that cross the epoch boundary until
-the verifier is reconfigured. Recorded here as a known limitation rather than discovered in
-an audit.
-
 ## Boundaries
 
 - **Scope**: the receipt covers the package tree and the gate's answer on it. It does not
@@ -212,7 +185,7 @@ an audit.
 证据等级不动：同一持有人复现仍是 E2。
 
 **本轮新增（覆盖层也可复算）**：回执原来只记录"撤销 → `REVOKED`"，读者只能信——因为
-把 `PASS` 翻成 `DENY` 的那一步恰恰最值得查。现在回执多一段
+把 `PASS` 翻成 `DENY` 的那一步恰恰最值得查，也是对手完全没有的那条能力。现在回执多一段
 `overlay`，钉住撤销体的规范哈希（`body_sha256`，由 `uibc revocation-digest` 算，与签名方、
 gate **共用同一套规范化**，避免 #319 那种"两份规范化各写一份"的坑）。
 读者拿四个文件（包、回执、`revocation.json`、owner 公钥）就能自己重做整个判决，

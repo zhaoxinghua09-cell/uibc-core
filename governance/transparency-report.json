@@ -78,11 +78,16 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (round 61: the lifecycle walk joins the portability verdict); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 62: participation is counted by receipt, revenue is declared); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 62: participation is counted by receipt, revenue is declared); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 62: participation is counted by receipt, revenue is declared); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 62: participation is counted by receipt, revenue is declared); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (round 62: participation is counted by receipt, revenue is declared); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 76,
-  "root": "c81d3a4d0e250458cd9b5558161bd333e27490378636929bd31f0357797895c9",
-  "sth": "3fea85a00a9d130b424ceba641c59fd3d8e9708ea5e6a7cdfd5b38b46679095f",
+  "resets": 81,
+  "root": "175de25423492bacbeea2b172ea0be9e29c54302f64cc50190faa2f109c801f2",
+  "sth": "dada16be3df974ef260a1e8f92592afd7dcf75b62c25d8319932f0400d6e6a5a",
   "witness_established": false,
   "witnesses": 0
 }

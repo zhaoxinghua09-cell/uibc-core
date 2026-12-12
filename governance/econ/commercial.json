@@ -1,0 +1,9 @@
+{
+ "as_of": "2026-12-12",
+ "audited": false,
+ "basis": "no invoice, grant, sponsorship or support contract has been issued or received under this project name as of the date above",
+ "declared_by": "maintainer (single, unpaid)",
+ "note": "This is a declaration, not an audit. The gate reports it in state DECLARED and never counts it among the measured metrics. A reader who knows of revenue this file denies can contradict it with one link, which is the point of writing it down instead of leaving UNKNOWN.",
+ "revenue": 0,
+ "version": 1
+}

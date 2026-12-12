@@ -24,7 +24,7 @@ can catch a field renamed in Chinese.
 | `docs/TRANSLATION-POLICY.zh-CN.md` | translation | `docs/TRANSLATION-POLICY.md` | 6 | 6 | 100% | 100% | 7 | 7 | 0 |
 | `docs/CONTRIBUTOR-LADDER.zh-CN.md` | translation | `docs/CONTRIBUTOR-LADDER.md` | 2 | 2 | 100% | 100% | 9 | 9 | 0 |
 | `docs/ACCESSIBILITY.zh-CN.md` | summary | `docs/ACCESSIBILITY.md` | 6 | 7 | 100% | 100% | 14 | 3 | 0 |
-| `docs/ECOSYSTEM.zh-CN.md` | translation | `docs/ECOSYSTEM.md` | 8 | 9 | 100% | 100% | 33 | 33 | 0 |
+| `docs/ECOSYSTEM.zh-CN.md` | translation | `docs/ECOSYSTEM.md` | 9 | 10 | 100% | 100% | 35 | 35 | 0 |
 
 ## Names that did not survive
 

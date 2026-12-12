@@ -4,7 +4,7 @@
 
 The subject of this page is money, incentives and fairness, which is the least machine-checkable thing this project has attempted. So the page is built the only way that keeps it honest: every line below is anchored to a file that exists, a hash that matches, a count that can be recomputed, or a static scan of the code that decides verdicts. Where there is no data, the page says UNKNOWN or NONE instead of printing a zero that reads like good news.
 
-**Reading: ECON PARTIAL: 7 MET / 2 PARTIAL / 2 NOT_MET, 11 criteria, 8 metric(s)**
+**Reading: ECON PARTIAL: 7 MET / 2 PARTIAL / 2 NOT_MET, 11 criteria, 9 metric(s)**
 
 7 MET, 2 PARTIAL, 2 NOT_MET across 11 criteria. There is no composite score, and the two NOT_MET lines are the two that matter most.
 
@@ -20,9 +20,9 @@ The subject of this page is money, incentives and fairness, which is the least m
 | `ASSET_OWNERSHIP` | MET | 5 of 5 asset classes have an owner in CODEOWNERS | — |
 | `TRADEMARK_BOUNDARY` | MET | TRADEMARK.md states nominative use, withholds the marks from the license, and admits no registration exists | — |
 | `EXIT_AND_SUCCESSION` | PARTIAL | SUCCESSION.md exists and states bus factor 1 | no successor is named; the file says so itself |
-| `ECOSYSTEM_METRICS` | PARTIAL | 6 of 8 metrics carry a number from a committed source, 1 UNKNOWN, 1 NONE | funding totals and commercial revenue have no source at all; issue handling is coverage from a dated snapshot, not a live latency |
+| `ECOSYSTEM_METRICS` | PARTIAL | 7 of 9 metrics carry a number from a committed source, 0 UNKNOWN, 1 NONE, 1 DECLARED | funding totals have no source at all; issue handling is coverage from a dated snapshot, not a live latency; revenue is a declaration, not an audit |
 | `SINGLE_ENTITY_CONTINUITY` | NOT_MET | one organisation, one funder, bus factor 1 | the code would still verify if this entity stopped; nothing else would continue, and no second party has agreed to take over |
-| `INDEPENDENT_PARTICIPATION` | NOT_MET | 0 external participant(s) on record | no outside person has contributed a patch, a vector or a review; the channels are open and unused |
+| `INDEPENDENT_PARTICIPATION` | NOT_MET | 0 external participant(s) in the contributor ledger, 0 valid participation entr(ies) in the receipt-bound ledger, 0 of 8 rung(s) covered | no outside person has contributed a patch, a vector or a review; the channels are open and unused, and the ledger cannot be padded because every row is re-hashed against the receipt it names |
 
 ## The public core, and what is licensed how
 
@@ -57,7 +57,7 @@ Named here so that its absence is visible: none of these is sold by this project
 |---|---|---|
 | `same-standard-regardless-of-relationship` | MET | no verdict module reads an author, affiliation or sponsor field — the verdict path reads the artifact, not the sender |
 | `no-purchase-of-a-pass` | MET | static scan of the verdict modules for payment vocabulary — 4 module(s) scanned, 0 hit(s) |
-| `certification-not-for-sale` | MET | no certificate is issued by a code path reachable from payment terms — 741 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path |
+| `certification-not-for-sale` | MET | no certificate is issued by a code path reachable from payment terms — 742 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path |
 | `unfavourable-results-not-hidden` | MET | failures are recorded in the tree, not only in release notes — 21 workflow file(s) carry no continue-on-error; 3 committed row(s) record a shortfall |
 | `ranking-is-not-verification` | MET | the parity board scores this repository and 41 others by the same rule set — the parity board is public and scores us by the same rules |
 | `conflicts-declared` | MET | governance/conflicts.json names who grades what — governance/conflicts.json names 1 maintainer(s) |
@@ -73,9 +73,16 @@ Named here so that its absence is visible: none of these is sold by this project
 | `issue-handling-efficiency` | 0 | MEASURED | 0% of 13 issue(s) ever got a comment from someone other than the author (snapshot as of 2026-12-12, 8 open, oldest 17.4 days); median latency is null because nothing was answered |
 | `funding-transparency` | 0 | NONE | no funding record exists; an empty ledger is reported as NONE, not as 100% transparent |
 | `maintenance-concentration` | 99 | MEASURED | share of commits by the busiest ledger author; 99% means one person does that much of the work |
-| `commercial-support-of-core` | — | UNKNOWN | no commercial revenue is recorded anywhere; 0 would be a number we do not have |
+| `external-participants` | 0 | MEASURED | governance/participation/ledger.json: 0 entr(ies) from 0 person(s), 0 of 8 rung(s) covered; each row's receipt is re-hashed here, so the number cannot be typed in |
+| `commercial-support-of-core` | 0 | DECLARED | governance/econ/commercial.json: no invoice, grant, sponsorship or support contract has been issued or received under this project name as of the date above, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit |
 
-Two of these are UNKNOWN and one is NONE, and that is the reading, not a formatting accident: issue latency needs the API, revenue needs a ledger, and funding needs something to have been funded. A page that printed 0 for all three would look tidier and would be false.
+7 of these carry a number from a committed source; 1 are NONE, 1 are DECLARED and 0 are UNKNOWN. None of those four reads as good news: NONE means the ledger exists and is empty, DECLARED means we wrote the number ourselves, UNKNOWN means there is no file at all. The counts in this paragraph are computed from the table above, not typed -- the previous version of this page hard-coded "two UNKNOWN and one NONE", which is the same bug as a hard-coded acceptance total.
+
+## Who has taken part
+
+**Zero.** No one outside this project has an entry in `governance/participation/ledger.json`.
+
+The zero is checked, not assumed. Each row of that ledger names an artifact and a receipt, and the gate re-hashes the receipt against the sha256 in the row; a row whose receipt has moved, whose artifact is missing, or whose rung does not match the kind of artifact it points at is reported as a problem instead of counted. So the only way this number goes up is for somebody else to leave a file behind. 0 of 8 rungs covered, 0 entr(ies) without official assistance, 0 row(s) rejected.
 
 ## Assets, owners, and the way out
 

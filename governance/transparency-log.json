@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "715c0fd0ea3f8b53c23843efff90a2b01838b70e47906bbc10adb9a0a0fbf0c0"
+      "sha256": "e3d7ded17eb4ca73c0748fdf13390fdc766108f44482b439aeabf03fe633003a"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "185e7af15e02b15c0577ee7af09eb1a6613667e84758c127895291a02ef236d5"
+      "sha256": "9b733d783a9b3c3e438015e8fa42e6445e106e440736a57725b037caadfd2d10"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "a6c0d02957a72f9708b16f636fb51cdc2e9f4fb86009597b428f6a6002e377e3"
+      "sha256": "9d1e1c646964b4746170c17d63625bb08690d840a23d10665cd077b1c56764a4"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "f9037947ff6c8f71943c42e7decc92bbdc93efed0fb33e1676d592a4dde88c38"
+      "sha256": "67d818cd43b57553a7cead4c2f9692232f40d73f14113d98a80477ec7202fffe"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "b534e42e6eb93a82e5da1f7f9de04288ebe6673289034f724432620dca548e0d"
+      "sha256": "21a51dc91c5a0f31ac25a730838de3be1867be218525ddfc913877359066de7e"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "beb62fedcdf61d72e9d4b57cb798c7e76fd21909c3eae0fb9a80587b32ab0ff3"
+      "sha256": "82c4a140f42d843ea96ac78affbdd115e7b037b5fb146ba0d42f727337103a9f"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T15:25:10+00:00",
+      "created": "2026-12-12T18:35:49+00:00",
       "prev": "",
-      "root": "c81d3a4d0e250458cd9b5558161bd333e27490378636929bd31f0357797895c9",
+      "root": "4f674cede178c16727f5aa9544d0bc4f02277dbf578d06b522ccffa79d168ad6",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "770e3877e02cfbeaf55e110d0e11b4042589a1ad0030a93383e78093dc76ab5c",
+      "69bffaa3be556ecf9305ffab3fd40f22ac08c82fd1346ef86c2f3f5f31f1d301",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "b4c7bd3dc5022d34271975d42287ad02af4baed0a1df4a588bfcd23b6aafff5d",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "b968c5709071d2caecec1374fc3b4b4d220068852f5bd9129c78c1e50e10fbd1",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "event-log": [
-      "0dfe0efae9b65626b5481fc40c051fac80b4b18ecb0dacd7d4f1e16827e71219",
+      "2af8d476c1acad6cc5aa6249cdcfeef81769e4d5efee218c005e31448237cc96",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "7f9fb3df00af12311e57639bdfd11121e213eed72d058667434cfd332e21f7c5",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "7a173a8cbc9504d778fa2752eb610ac5eebbea1a1cd34739d271e675ed2217a3",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "export-bundle": [
-      "20531a6aa3b774e8f23c11a929aef0a9c8988e2611b6bd527acfb6d4db86ada2",
-      "bf74668d887a75a70921fb5b71c3658592378c933d836f687fc544830e9ddc84"
+      "6ae7b9b5535e76efd221093472bdb29076cde88e4c05e3ac54428c8f8720972e",
+      "cdbe46ddbac8f29dd1cce885e41bb41db558a87eface2e57bd7e806056055732"
     ],
     "observability-report": [
-      "50edb1752612836d9f103174b63eace95a1774f3a336dc4d25ca43fb92d5c044",
+      "7b9fa5202f4ff1be0e81e08c30feae70bebaf453d883c3e0090311f5c633fe9a",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "7f9fb3df00af12311e57639bdfd11121e213eed72d058667434cfd332e21f7c5",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "7a173a8cbc9504d778fa2752eb610ac5eebbea1a1cd34739d271e675ed2217a3",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "623c10e53ea3ec815d82ecf9752b1b4a59075a06351acce9a03215b6a337a954",
-      "7f9fb3df00af12311e57639bdfd11121e213eed72d058667434cfd332e21f7c5",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "e2a69c1883367d15fac6e57652f6800544729605fe449d912bcfb793a64375a2",
+      "7a173a8cbc9504d778fa2752eb610ac5eebbea1a1cd34739d271e675ed2217a3",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "portability-report": [
-      "e7203f5b56b27294a1cc7a6f40bae729e062f6338a0427c2fd3fbd53cf6ebf35",
-      "bf74668d887a75a70921fb5b71c3658592378c933d836f687fc544830e9ddc84"
+      "43aa6641aa9ce8a0a1346c4d06e74f79f4e575437b5fb9f4379441623090449d",
+      "cdbe46ddbac8f29dd1cce885e41bb41db558a87eface2e57bd7e806056055732"
     ],
     "refs-report": [
-      "89ad076894ac587fed998142d5edd245f4a8cca8566007eef2cee153b78ed43f",
+      "bb04208a000ea6e0ee4f260c4e6e77254be2ff7252d8513cb165eaeca11f9a38",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "b4c7bd3dc5022d34271975d42287ad02af4baed0a1df4a588bfcd23b6aafff5d",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "b968c5709071d2caecec1374fc3b4b4d220068852f5bd9129c78c1e50e10fbd1",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "623c10e53ea3ec815d82ecf9752b1b4a59075a06351acce9a03215b6a337a954",
-      "7f9fb3df00af12311e57639bdfd11121e213eed72d058667434cfd332e21f7c5",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "e2a69c1883367d15fac6e57652f6800544729605fe449d912bcfb793a64375a2",
+      "7a173a8cbc9504d778fa2752eb610ac5eebbea1a1cd34739d271e675ed2217a3",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "c1ef360432392f9671e5b1c35923a809d9f5afb7fb83cfe095302f44492472f0",
-      "b4c7bd3dc5022d34271975d42287ad02af4baed0a1df4a588bfcd23b6aafff5d",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "e7a6769e7c027256edda14ce85467a222a05f68a70b94a22f43065baeccc5b2b",
+      "b968c5709071d2caecec1374fc3b4b4d220068852f5bd9129c78c1e50e10fbd1",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "c1ef360432392f9671e5b1c35923a809d9f5afb7fb83cfe095302f44492472f0",
-      "b4c7bd3dc5022d34271975d42287ad02af4baed0a1df4a588bfcd23b6aafff5d",
-      "17ebfe06df02dc986485cf418bbbbec4057e17096f35aeae10dc0f2b9d302c09"
+      "e7a6769e7c027256edda14ce85467a222a05f68a70b94a22f43065baeccc5b2b",
+      "b968c5709071d2caecec1374fc3b4b4d220068852f5bd9129c78c1e50e10fbd1",
+      "0fab76b11c405c6765629d9e86942a96b749e0f1218d2fe85bfc6d997d5de1bd"
     ]
   },
   "rewrites": [
@@ -1044,13 +1044,169 @@
       },
       "dropped_heads": 1,
       "why": "round 61: the lifecycle walk joins the portability verdict"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T15:25:10+00:00",
+        "prev": "",
+        "root": "c81d3a4d0e250458cd9b5558161bd333e27490378636929bd31f0357797895c9",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T15:59:01+00:00",
+        "prev": "",
+        "root": "285baf22a861ddbabef2e4f7ad8ebf1b954977ff97fb3a62b5725ac2574374d9",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T16:14:10+00:00",
+        "prev": "",
+        "root": "1492f98577078e23791919760d734c8eec5f9359bde2439f749870ccf26b51f6",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T16:25:11+00:00",
+        "prev": "",
+        "root": "23034cdc4dac2416c20d47aaabf920a0d5009aefd9c2f9ac84111bcf39e2e7ef",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T16:38:22+00:00",
+        "prev": "",
+        "root": "175de25423492bacbeea2b172ea0be9e29c54302f64cc50190faa2f109c801f2",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T16:38:47+00:00",
+        "prev": "",
+        "root": "175de25423492bacbeea2b172ea0be9e29c54302f64cc50190faa2f109c801f2",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T16:45:59+00:00",
+        "prev": "",
+        "root": "175de25423492bacbeea2b172ea0be9e29c54302f64cc50190faa2f109c801f2",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T17:07:23+00:00",
+        "prev": "",
+        "root": "125ef4a9ccf41213ae876e9e0a18ef3dc5ffccb79216e1bc671e10de81fb1e9e",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T17:21:30+00:00",
+        "prev": "",
+        "root": "81e450830b858a9f106dc7177646e66d316291bbc0732d73cc334ec125ea39dc",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T17:24:13+00:00",
+        "prev": "",
+        "root": "81e450830b858a9f106dc7177646e66d316291bbc0732d73cc334ec125ea39dc",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T17:29:50+00:00",
+        "prev": "",
+        "root": "7bde5ae355769dfb3d8a12a4bea4c4c02385166d24b36a49cb0611ff7a94f550",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T18:03:15+00:00",
+        "prev": "",
+        "root": "04e7d8597fd56eae215b0af9512c42f8b1fda9bc5e81316f04ceb66917e376dd",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T18:15:50+00:00",
+        "prev": "",
+        "root": "a8ad67e30236a8129f44255ead6f7f7ac9135f01a568b66de38e28ba5066d26e",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T15:25:10+00:00",
+    "created": "2026-12-12T18:35:49+00:00",
     "prev": "",
-    "root": "c81d3a4d0e250458cd9b5558161bd333e27490378636929bd31f0357797895c9",
+    "root": "4f674cede178c16727f5aa9544d0bc4f02277dbf578d06b522ccffa79d168ad6",
     "size": 10
   }
 }

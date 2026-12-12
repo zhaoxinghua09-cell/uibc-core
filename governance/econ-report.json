@@ -152,8 +152,8 @@
    "state": "PARTIAL"
   },
   {
-   "detail": "6 of 8 metrics carry a number from a committed source, 1 UNKNOWN, 1 NONE",
-   "gap": "funding totals and commercial revenue have no source at all; issue handling is coverage from a dated snapshot, not a live latency",
+   "detail": "7 of 9 metrics carry a number from a committed source, 0 UNKNOWN, 1 NONE, 1 DECLARED",
+   "gap": "funding totals have no source at all; issue handling is coverage from a dated snapshot, not a live latency; revenue is a declaration, not an audit",
    "id": "ECOSYSTEM_METRICS",
    "state": "PARTIAL"
   },
@@ -164,8 +164,8 @@
    "state": "NOT_MET"
   },
   {
-   "detail": "0 external participant(s) on record",
-   "gap": "no outside person has contributed a patch, a vector or a review; the channels are open and unused",
+   "detail": "0 external participant(s) in the contributor ledger, 0 valid participation entr(ies) in the receipt-bound ledger, 0 of 8 rung(s) covered",
+   "gap": "no outside person has contributed a patch, a vector or a review; the channels are open and unused, and the ledger cannot be padded because every row is re-hashed against the receipt it names",
    "id": "INDEPENDENT_PARTICIPATION",
    "state": "NOT_MET"
   }
@@ -190,7 +190,7 @@
   {
    "anchor": "no certificate is issued by a code path reachable from payment terms",
    "id": "certification-not-for-sale",
-   "note": "741 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path",
+   "note": "742 document(s) scanned, 91 mention certificates, none prices one; verdict modules import no payment or network path",
    "state": "MET"
   },
   {
@@ -269,12 +269,63 @@
    "value": 99
   },
   {
+   "id": "external-participants",
+   "source": "governance/participation/ledger.json: 0 entr(ies) from 0 person(s), 0 of 8 rung(s) covered; each row's receipt is re-hashed here, so the number cannot be typed in",
+   "state": "MEASURED",
+   "value": 0
+  },
+  {
    "id": "commercial-support-of-core",
-   "source": "no commercial revenue is recorded anywhere; 0 would be a number we do not have",
-   "state": "UNKNOWN",
-   "value": null
+   "source": "governance/econ/commercial.json: no invoice, grant, sponsorship or support contract has been issued or received under this project name as of the date above, declared by maintainer (single, unpaid), audited=false -- a declaration a reader can contradict, not an audit",
+   "state": "DECLARED",
+   "value": 0
   }
  ],
+ "participation": {
+  "detail": [],
+  "entries": 0,
+  "people": 0,
+  "problems": [],
+  "rungs": [
+   {
+    "count": 0,
+    "rung": "doc-fix"
+   },
+   {
+    "count": 0,
+    "rung": "test-case"
+   },
+   {
+    "count": 0,
+    "rung": "bug-report"
+   },
+   {
+    "count": 0,
+    "rung": "compat-run"
+   },
+   {
+    "count": 0,
+    "rung": "independent-impl"
+   },
+   {
+    "count": 0,
+    "rung": "security-report"
+   },
+   {
+    "count": 0,
+    "rung": "spec-proposal"
+   },
+   {
+    "count": 0,
+    "rung": "maintainer"
+   }
+  ],
+  "rungs_covered": 0,
+  "rungs_total": 8,
+  "valid": true,
+  "version": 1,
+  "without_official_assist": 0
+ },
  "paywall_scan": {
   "hits": [],
   "modules_scanned": 4

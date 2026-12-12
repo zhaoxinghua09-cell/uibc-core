@@ -588,9 +588,6 @@ def metrics_rows(root, ledger, funding, succession):
     def measured(value, source):
         return {"value": value, "source": source, "state": "MEASURED"}
 
-    def unknown(why):
-        return {"value": None, "source": why, "state": "UNKNOWN"}
-
     def none(why):
         return {"value": 0, "source": why, "state": "NONE"}
 
@@ -621,10 +618,56 @@ def metrics_rows(root, ledger, funding, succession):
          **measured(concentration,
                     "share of commits by the busiest ledger author; %d%% means one "
                     "person does that much of the work" % concentration)},
+        {"id": "external-participants",
+         **external_participants(root)},
         {"id": "commercial-support-of-core",
-         **unknown("no commercial revenue is recorded anywhere; 0 would be a "
-                   "number we do not have")},
+         **commercial_support(root)},
     ]
+
+
+def external_participants(root):
+    """The count order 24 and order 25 both need, made expensive to pad.
+
+    `uibc_core.participation` recomputes the sha256 of the receipt each entry
+    names, so the only way to raise this number is for someone else to leave a
+    file behind. Zero is the honest reading today and it is a *checked* zero.
+    """
+    from uibc_core import participation  # local: keeps econ importable alone
+
+    rep = participation.report(root)
+    if rep["problems"]:
+        return {"value": None, "state": "UNKNOWN",
+                "source": "governance/participation/ledger.json has %d row(s) that "
+                          "cannot prove themselves (%s); an unprovable row is not a "
+                          "count" % (len(rep["problems"]), rep["problems"][0])}
+    return {"value": rep["entries"], "state": "MEASURED",
+            "source": "governance/participation/ledger.json: %d entr(ies) from %d "
+                      "person(s), %d of %d rung(s) covered; each row's receipt is "
+                      "re-hashed here, so the number cannot be typed in"
+                      % (rep["entries"], rep["people"], rep["rungs_covered"],
+                         rep["rungs_total"])}
+
+
+def commercial_support(root):
+    """Revenue, or an explicit statement that there is none, labelled as such.
+
+    UNKNOWN was the old reading and it was accurate-but-useless: it told a reader
+    nothing except that we had not written anything down. A declaration is a
+    weaker object than an audit -- so it gets its own state, DECLARED, and the
+    page never counts it as a measurement.
+    """
+    path = os.path.join(root, "governance", "econ", "commercial.json")
+    decl = load_json(path, None)
+    if not isinstance(decl, dict) or "revenue" not in decl:
+        return {"value": None, "state": "UNKNOWN",
+                "source": "no declaration at governance/econ/commercial.json; 0 "
+                          "would be a number we do not have"}
+    return {"value": decl.get("revenue"), "state": "DECLARED",
+            "source": "governance/econ/commercial.json: %s, declared by %s, "
+                      "audited=%s -- a declaration a reader can contradict, not an "
+                      "audit" % (decl.get("basis", "no basis given"),
+                                 decl.get("declared_by", "unnamed"),
+                                 str(bool(decl.get("audited"))).lower())}
 
 
 def issue_metric(root):
@@ -681,6 +724,13 @@ def count_third_party(root):
 
 
 # --- the twelve criteria ----------------------------------------------------
+
+
+def participation_report(root):
+    """The ledger read through the module that verifies it, import kept local."""
+    from uibc_core import participation
+
+    return participation.report(root)
 
 
 def acceptance(root):
@@ -757,12 +807,14 @@ def acceptance(root):
 
     m_measured = sum(1 for m in metrics if m["state"] == "MEASURED")
     add("ECOSYSTEM_METRICS", "PARTIAL",
-        "%d of %d metrics carry a number from a committed source, %d UNKNOWN, %d NONE"
+        "%d of %d metrics carry a number from a committed source, %d UNKNOWN, %d "
+        "NONE, %d DECLARED"
         % (m_measured, len(metrics),
            sum(1 for m in metrics if m["state"] == "UNKNOWN"),
-           sum(1 for m in metrics if m["state"] == "NONE")),
-        "funding totals and commercial revenue have no source at all; issue "
-        "handling is coverage from a dated snapshot, not a live latency")
+           sum(1 for m in metrics if m["state"] == "NONE"),
+           sum(1 for m in metrics if m["state"] == "DECLARED")),
+        "funding totals have no source at all; issue handling is coverage from a "
+        "dated snapshot, not a live latency; revenue is a declaration, not an audit")
 
     # These two are the point of the order and neither can be argued upward.
     add("SINGLE_ENTITY_CONTINUITY", "NOT_MET",
@@ -771,14 +823,19 @@ def acceptance(root):
         "continue, and no second party has agreed to take over")
 
     ext = [p for p in ledger.get("people", []) if p.get("affiliation") == "external"]
+    part = participation_report(root)
     add("INDEPENDENT_PARTICIPATION", "NOT_MET",
-        "%d external participant(s) on record" % len(ext),
+        "%d external participant(s) in the contributor ledger, %d valid "
+        "participation entr(ies) in the receipt-bound ledger, %d of %d rung(s) covered"
+        % (len(ext), part["entries"], part["rungs_covered"], part["rungs_total"]),
         "no outside person has contributed a patch, a vector or a review; the "
-        "channels are open and unused")
+        "channels are open and unused, and the ledger cannot be padded because "
+        "every row is re-hashed against the receipt it names")
 
     return {
         "version": 1,
         "criteria": crit,
+        "participation": part,
         "licenses": lic,
         "public_core": core,
         "core_problems": cp,

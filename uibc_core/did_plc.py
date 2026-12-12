@@ -89,17 +89,12 @@ _ORDERS = {
 
 #: did:key multicodec prefixes: secp256k1-pub (0xe7, varint 0xe7 0x01),
 #: p256-pub (0x80 0x24)
-_KEY_PREFIXES = {b"\xe7\x01": ("secp256k1", 33), b"\x80\x24": ("p256", 33)}
-
-_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
-
-
 class PlcError(ValueError):
     """A did:plc artefact that the specification's own rules refuse."""
 
 
 # --------------------------------------------------------------------------- #
-# base32 (RFC 4648, lower-case alphabet, no padding) and base58btc
+# base32 (RFC 4648, lower-case alphabet, no padding)
 # --------------------------------------------------------------------------- #
 
 def base32_encode(raw):
@@ -107,19 +102,6 @@ def base32_encode(raw):
     bits = "".join(format(byte, "08b") for byte in raw)
     bits += "0" * (-len(bits) % 5)
     return "".join(ALPHABET[int(bits[i:i + 5], 2)] for i in range(0, len(bits), 5))
-
-
-def _b58decode(text):
-    if not text:
-        raise PlcError("empty base58btc string")
-    value = 0
-    for char in text:
-        if char not in _B58:
-            raise PlcError("base58btc alphabet is %r, not %r" % (_B58, char))
-        value = value * 58 + _B58.index(char)
-    body = value.to_bytes((value.bit_length() + 7) // 8, "big") if value else b""
-    leading = len(text) - len(text.lstrip("1"))
-    return b"\x00" * leading + body
 
 
 # --------------------------------------------------------------------------- #
@@ -262,22 +244,18 @@ def _decode_signature(text):
 
 
 def _curve_key(key_did):
-    """(curve name, cryptography public key) for a did:key secp256k1/p256 key."""
-    from cryptography.hazmat.primitives.asymmetric import ec
+    """(curve name, cryptography public key) for a did:key secp256k1/p256 key.
 
-    if not key_did.startswith("did:key:z"):
-        raise PlcError("rotation keys are did:key strings")
-    raw = _b58decode(key_did[len("did:key:z"):])
-    curve_name, length = None, None
-    for candidate, (name, size) in _KEY_PREFIXES.items():
-        if raw.startswith(candidate):
-            curve_name, length = name, size
-            break
-    if length is None or len(raw) != 2 + length:
-        raise PlcError("only secp256k1 (0xe7 0x01) and P-256 (0x80 0x24) are supported")
+    The multicodec table lives in `did.py`; this module borrows it rather than
+    keeping a second copy, so a rotation key and a did:key document are decoded by
+    one implementation or by none.
+    """
+    from .did import DIDError, ecdsa_public_key
 
-    curve = ec.SECP256K1() if curve_name == "secp256k1" else ec.SECP256R1()
-    return curve_name, ec.EllipticCurvePublicKey.from_encoded_point(curve, raw[2:])
+    try:
+        return ecdsa_public_key(key_did)
+    except DIDError as exc:
+        raise PlcError(str(exc)) from None
 
 
 def _verify_with(key_did, signature, message_digest):

@@ -1213,6 +1213,7 @@ docs/DELEGATION.md
 docs/DEPLOY.md
 docs/DEPRECATION.md
 docs/DIAGNOSTICS.md
+docs/DID-KEY-TYPES.md
 docs/DID-LANDSCAPE.md
 docs/DIDCN-PROBE.md
 docs/DIDCN-RECHECK-20261212.md
@@ -2379,6 +2380,7 @@ tests/test_did_cn.py
 tests/test_did_cn_live_form.py
 tests/test_did_host_resolution.py
 tests/test_did_jwk.py
+tests/test_did_key_types.py
 tests/test_did_peer.py
 tests/test_did_pkh.py
 tests/test_did_plc.py

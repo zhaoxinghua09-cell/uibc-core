@@ -24,6 +24,12 @@ dist/
 # loop is right to call that "not generated" - so keep it out of the status it reads.
 build/
 
+# 2026-12-12 (round 95): `rebuild.py` takes the advisory lock by creating this file and
+# releases the lock without unlinking it, so on a tree where it was never tracked the
+# reseal loop read it as "a changed path that is not generated" and refused every pass.
+# It is a lock, not an artifact: keep it out of the status the loop reads.
+.rebuild.lock
+
 # a CI log bundle is a download, not a source file (see tools/outsider_rerun.py ARTEFACT_PATTERNS)
 logs*.zip
 

@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "e991699faa1cd1499ba93da83375bbe0d67011af",
+      "commit": "fd528712c5978d737bcced40c3c6c3ab3c8b7206",
       "doi": null
     },
     "internal": {
@@ -12,7 +12,7 @@
   },
   "author": "Steven Zhao (Xinghua Zhao)",
   "disclaimer": "This attestation records provenance only. It is not a certification, not a regulatory clearance, not an audit opinion, and not a claim that the software is fit for any particular use. A uibc PASS means: within the observed evidence boundary, no violation was detected. It does not claim the agent was correct, safe, or wise; that the recorded inputs were true or complete; or that any real-world outcome followed.",
-  "file_count": 3992,
+  "file_count": 3995,
   "files": [
     {
       "bytes": 440,
@@ -6472,7 +6472,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "c7bb7831be5c4a3add28c097ab1728565466f49931e87f6b2e0d0a880456ad4e"
+      "sha256": "fc7b4e478abe60dc94f413ec9073136eef223b42be812ed4f460b1be5bc52b37"
     },
     {
       "bytes": 1932,
@@ -6480,9 +6480,9 @@
       "sha256": "a64faa827ee8575c3519930f96301536b1fb5aa5acb15dcf117184296302891a"
     },
     {
-      "bytes": 472888,
+      "bytes": 473225,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "f0ac24a1e49c55c4939d9dee9fc2e8c72bfe4e5f513eb6298b6282c0567e4604"
+      "sha256": "ad1aaeaf5802c1ad84826d04795c6b8ff1d8405c276856e327a2deeac4edfd3d"
     },
     {
       "bytes": 4063,
@@ -6492,7 +6492,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "299a8050960d79b0ce2b2b1960d901fe5b8364aca0392bab24a373b32c2dd54c"
+      "sha256": "09f2286ea141775cfe67cf0bd9642164fd241a334ca936d3281abcb5948a665c"
     },
     {
       "bytes": 7006,
@@ -6645,9 +6645,9 @@
       "sha256": "47eee4e3b32f2a04dda00a8bdb6e93c1a6e3a35a18cff9264bceda7c1220b667"
     },
     {
-      "bytes": 12639,
+      "bytes": 13647,
       "path": "docs/QUEUE-AND-CANCELLATION.md",
-      "sha256": "7dfef2e05f561d177dffb44f1038db105d375a0a4564687a22af994c985673fd"
+      "sha256": "0cadd0841564aa9abdbf3fd1741ce67a4f67f6211e1b94e475cbe493c3eeb5a7"
     },
     {
       "bytes": 4633,
@@ -6897,7 +6897,7 @@
     {
       "bytes": 27484,
       "path": "docs/SKIP-LEDGER.md",
-      "sha256": "27c0c69f912d372c327f80dbbf400218c44130a606a9fb821f806dabf8c2d6dd"
+      "sha256": "5e221b3a10610eb7192b86eb65053fe68c76cb5a0443dcb1d574cad14876f1fe"
     },
     {
       "bytes": 1512,
@@ -7015,9 +7015,9 @@
       "sha256": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e"
     },
     {
-      "bytes": 209558,
+      "bytes": 209697,
       "path": "docs/TRACKED-FILES.txt",
-      "sha256": "54960ce12de94282a61b8f965e308c469489a88b68bff1130270a55f4feaa032"
+      "sha256": "440216d0d718e9ea65460c50be16ab4c68da22c2c25cea426510708ef23c1c88"
     },
     {
       "bytes": 3914,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "2d3aa71f8772630231cb41451fbb21e59953db9283bf9df590df9c3f02b52353"
+      "sha256": "be709b79809144bf9cbb284f22abff22c889271d733941295e4f10fca01b0d79"
     },
     {
-      "bytes": 670,
+      "bytes": 600,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "7579390bf3c0969a3a7ea573ab0ea76f58fd64ea2e4a0c9c98340f1d248ef9da"
+      "sha256": "15d3c2ecbad7da648a2f5997b6b464b2d4c806afc8ad6815d8239319d2aa57df"
     },
     {
       "bytes": 15363,
@@ -11065,9 +11065,9 @@
       "sha256": "8c71391504460c491433c9758c73e995f343e4da732faa4c2cb355e6b12d9210"
     },
     {
-      "bytes": 4948,
+      "bytes": 5002,
       "path": "docs/queue-window.json",
-      "sha256": "b256fc8e79c5d2e26b4988d908a3e04688ab9b264747efaecd85521ee8a4ab7a"
+      "sha256": "850a025f3f2856f7eb86d050b0a09e0410e9a5d0a305ebe5792ba329b9506dc7"
     },
     {
       "bytes": 7251,
@@ -14085,9 +14085,9 @@
       "sha256": "dce5ef715502ec9f3cdfd11f8cc384b31a6141023d3e7595e9908a81cb6241bd"
     },
     {
-      "bytes": 1096,
+      "bytes": 1006,
       "path": "tests/fixtures/jobs/UNOBSERVED.json",
-      "sha256": "5ed4ff1acd4f728b4f518f1013e52c4b5441baee40b28a4fc81b1ade4e146e5d"
+      "sha256": "f2beb5f539b080bafe94db841020d6342d134d00ba362377fc908d94315dedb9"
     },
     {
       "bytes": 25269,
@@ -14243,6 +14243,21 @@
       "bytes": 6797,
       "path": "tests/fixtures/jobs/jobs-48442137080.provenance.json",
       "sha256": "bacdfd76bec6bbcf372e33a6b8080b02154d0f08519dc0cfd728b9560f0c2a30"
+    },
+    {
+      "bytes": 4672,
+      "path": "tests/fixtures/jobs/jobs-48943689271.json.gz",
+      "sha256": "270263c9aa6f6e5ae497938356e73b1dded7981cd857b1b721e55aa5977b4e2e"
+    },
+    {
+      "bytes": 6804,
+      "path": "tests/fixtures/jobs/jobs-48943689271.provenance.json",
+      "sha256": "2c1ede3fa7e7413d0fc10f43f8e718d35ac999ddd63dc376f066875460685ca3"
+    },
+    {
+      "bytes": 12134,
+      "path": "tests/fixtures/jobs/run-48943689271.json",
+      "sha256": "d5999224089981e8aa87708d0dbf7d7a640736ceb7ccdf7a0ce45fa17b90c78d"
     },
     {
       "bytes": 750,
@@ -15565,9 +15580,9 @@
       "sha256": "8095cb6053ea5d0570f71b02f3be07d9cf81d8cc97244340fbb26ed57c0cd259"
     },
     {
-      "bytes": 58629,
+      "bytes": 63907,
       "path": "tests/test_job_verdicts_fixtures.py",
-      "sha256": "2bbada779ac8f458b98d50aeeea6a4b0564f2aa93a7d631c48dfa5f1066d33e8"
+      "sha256": "076ac4809745aaa6e847453e405b6d61801ad72224d460e5d39d4ab2e54a72b6"
     },
     {
       "bytes": 12101,
@@ -19975,14 +19990,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T06:39:38Z",
+  "generated_at": "2026-12-12T07:44:28Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "e991699faa1cd1499ba93da83375bbe0d67011af",
+    "commit": "fd528712c5978d737bcced40c3c6c3ab3c8b7206",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

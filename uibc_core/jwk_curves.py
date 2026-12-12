@@ -20,6 +20,9 @@ Checked here, per key type:
   compressed-point-decoded: JWK has no compressed form for EC.
 * OKP -- `crv` is one of Ed25519, Ed448, X25519, X448; `x` decodes to 32 bytes
   for the 25519 pair and 57 for the 448 pair.
+* RSA -- `n` and `e` present, canonical (no leading zero octet, RFC 7518 6.3.1.1),
+  `n` odd, `e` odd and within 3..2^32-1. The modulus size is reported and
+  deliberately not judged.
 * anything else -- refused by name, not passed through. An unknown `kty` cannot be
   "provisionally fine": a resolver that shrugs is the component that decides.
 """
@@ -68,10 +71,16 @@ def _field_bytes(name):
 
 
 def _decode_member(jwk, member):
+    """Decode one member, naming the kty in the refusal.
+
+    The message used to read "EC JWK has no %r member" regardless of kty, which
+    an RSA JWK without `n` was reported through: the reader is told about a curve
+    problem for a key that has no curve.
+    """
     from .did import _b64url_decode
     value = jwk.get(member)
     if not isinstance(value, str) or not value:
-        raise DIDError("EC JWK has no %r member" % (member,))
+        raise DIDError("%s JWK has no %r member" % (jwk.get("kty"), member))
     return _b64url_decode(value)
 
 
@@ -126,6 +135,47 @@ def validate_okp(jwk):
     return crv, raw
 
 
+RSA_MIN_EXPONENT = 3
+RSA_MAX_EXPONENT = 2 ** 32 - 1
+
+
+def validate_rsa(jwk):
+    """Check the shape of an RSA public JWK; return (modulus bits, exponent).
+
+    Shape only. The exponent is bounded (odd, 3 <= e <= 2^32-1) because an even
+    or unit exponent is not RSA at all: with e = 1 the "signature" is the message
+    and every verification passes. The modulus size is *reported*, not judged --
+    a resolver that silently drops a 1024-bit key has made a policy decision
+    inside the component that is supposed to report, and this repository keeps
+    its policy floors where they can be named and audited.
+    """
+    n_raw = _decode_member(jwk, "n")
+    e_raw = _decode_member(jwk, "e")
+    if int.from_bytes(n_raw, "big") < 3:
+        raise DIDError("RSA JWK 'n' is %d; no modulus below 3 has an odd factor"
+                       % int.from_bytes(n_raw, "big"))
+    for member, raw in (("n", n_raw), ("e", e_raw)):
+        if raw[0] == 0x00:
+            raise DIDError("RSA JWK %r starts with a zero octet; RFC 7518 6.3.1.1 "
+                           "encodes these unsigned big-endian without leading zeros" % member)
+    modulus = int.from_bytes(n_raw, "big")
+    exponent = int.from_bytes(e_raw, "big")
+    if modulus % 2 == 0:
+        raise DIDError("RSA JWK 'n' is even; an RSA modulus is the product of two "
+                       "odd primes")
+    if exponent % 2 == 0:
+        raise DIDError("RSA JWK 'e' is even (%d); no inverse exists for an even exponent "
+                       "modulo an even-totient group, so nothing verifies uniquely"
+                       % exponent)
+    if exponent == 1:
+        raise DIDError("RSA JWK 'e' is 1: with e = 1 the signature *is* the message and "
+                       "every check passes; that is not a key")
+    if not RSA_MIN_EXPONENT <= exponent <= RSA_MAX_EXPONENT:
+        raise DIDError("RSA JWK 'e' is %d, outside %d..%d"
+                       % (exponent, RSA_MIN_EXPONENT, RSA_MAX_EXPONENT))
+    return modulus.bit_length(), exponent
+
+
 def validate(jwk):
     """Dispatch on `kty`. Returns a short description of what was checked."""
     kty = jwk.get("kty")
@@ -135,15 +185,22 @@ def validate(jwk):
     if kty == "OKP":
         crv, raw = validate_okp(jwk)
         return "OKP/%s x %d bytes" % (crv, len(raw))
-    raise DIDError("kty %r is not one this build can validate; known: EC, OKP" % (kty,))
+    if kty == "RSA":
+        bits, exponent = validate_rsa(jwk)
+        return "RSA/%d-bit modulus, e=%d (size not judged)" % (bits, exponent)
+    raise DIDError("kty %r is not one this build can validate; known: EC, OKP, RSA" % (kty,))
 
 
 SPEC = {
-    "kty_supported": ["EC", "OKP"],
+    "kty_supported": ["EC", "OKP", "RSA"],
     "ec_curves": sorted(EC_CURVES),
     "okp_curves": sorted(OKP_WIDTHS),
     "not_checked": [
-        "RSA and other kty values are refused rather than passed through",
+        "modulus size: reported (RSA/2048-bit, ...) but never refused, because a "
+        "size floor is a policy and this repository keeps policy floors where they "
+        "can be named and audited, not inside a resolver",
+        "whether the modulus is a product of two primes (that is a private-key "
+        "question; a public JWK does not carry it)",
         "whether the key is controlled by anyone (did:jwk binds by arithmetic only)",
     ],
 }

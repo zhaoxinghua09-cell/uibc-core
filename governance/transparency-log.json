@@ -65,7 +65,7 @@
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T17:21:30+00:00",
+      "created": "2026-12-12T17:24:13+00:00",
       "prev": "",
       "root": "81e450830b858a9f106dc7177646e66d316291bbc0732d73cc334ec125ea39dc",
       "size": 10
@@ -1140,11 +1140,23 @@
       },
       "dropped_heads": 1,
       "why": "round 62: participation is counted by receipt, revenue is declared"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T17:21:30+00:00",
+        "prev": "",
+        "root": "81e450830b858a9f106dc7177646e66d316291bbc0732d73cc334ec125ea39dc",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 62: participation is counted by receipt, revenue is declared"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T17:21:30+00:00",
+    "created": "2026-12-12T17:24:13+00:00",
     "prev": "",
     "root": "81e450830b858a9f106dc7177646e66d316291bbc0732d73cc334ec125ea39dc",
     "size": 10

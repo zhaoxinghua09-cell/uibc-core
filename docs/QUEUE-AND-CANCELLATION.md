@@ -149,3 +149,42 @@ python tools/job_verdicts.py <jobs.json> --declare-from docs/volatile-jobs.json 
 ```
 
 退出码不因 `--run-conclusion` 改变：0 全绿、3 判不了、1 有红。run 的结论只是一句话，不参与定价，因为平台的红色和作业的红色本来就不同价。
+
+## 第 97 轮：超时留下的是孤儿，不是读数
+
+第 96 轮把「一个什么都没干的重跑」修好了，留下的账是另一条：跑超时的模块被 `subprocess.run`
+杀掉时，只死父进程。第 96 轮那次工具调用超时因此留下四个孤儿（`refs_check.py --run`、
+`converge.py --check`、`diagnose.py --check`、`number_check.py --check`），下一轮再跑就与幽灵抢机器。
+
+修法：`one_module` 让 pytest 在自己的会话里起（POSIX `start_new_session=True`），超时后
+**杀整个进程组**（POSIX `os.killpg`，Windows `taskkill /F /T`），再读残缺输出。测试种一个会
+spawn 长命子进程并写下 pid 的模块，超时后断言那个子进程已死；用 `subprocess.run(timeout=)` 时
+这条测试是红的——这正是它存在的理由。
+
+同一个 `--stable` 类的老问题也在本轮收口：`tests/test_ci_gate_commands.py` 在 worktree 里
+（`.git` 是文件）会把副本与**另一个 clone 的 HEAD** 比对，于是刚封好板的树被报三处 stale。
+第 96 轮把它记作红并写明机制；本轮改成 `WORKTREE` 守卫下带理由 skip，CI 与干净 clone 仍跑。
+读数（第三段，60 个模块，tip `6984415e`）：**18 passed / 3 failed**，三处失败同因。
+
+第三段读数：220 / 510 个模块，**2058 passed / 3 failed / 51 skipped**，219 绿 / 1 红 / 0 超时，
+本段墙钟 648.6 s（累计 2609.0 s）。仍然只读了 220 个，**290 个未读**。
+
+## 第 97 条轴：CI 里有没有别人的判断
+
+问法：陌生人在 CI 配置里能不能看到「这套测试不归被测者自己出题」。
+
+五仓（2026-12-12，`/home/user/work/c91`）逐仓数 `.github/workflows` 里的外部测试套件：
+
+| 仓 | workflow 数 | 外部测试套件 | 测试里提到第二种实现 |
+|---|---|---|---|
+| cosign | 18 | `sigstore/sigstore-conformance`（`conformance.yml` 钉到 v0.0.29 的 commit，另有 nightly 跟 main） | 4 个文件 |
+| rekor | 10 | 无 | 30 个文件提到 cosign，全在 `release.yml` 给自己签名 |
+| trivy | 32 | 无 | 0 |
+| in-toto | 4 | 无 | 0 |
+| slsa-verifier | 14 | 无 | 0 |
+
+读数：**1/5 在 CI 里跑不归自己维护的套件**（cosign，出题人是 sigstore 项目）；**0/5 在 CI 里让
+两套实现互相对表**。本仓：0 个外部套件；仓内三套实现（`uibc_core.canonical`、
+`independent_verifier.iverify`、`tools/verify-js` 的 jcs）由 `tools/canonicalize_threeway.py`
+出同一张表，但**这张表不在 CI、也不在 Makefile**，只有 `tests/test_canonicalize_threeway.py`
+会跑它——有工具、没有门。这一格 cosign 领先，不给我们自己记分。

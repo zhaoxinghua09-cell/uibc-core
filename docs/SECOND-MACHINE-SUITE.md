@@ -5,12 +5,18 @@ come from pytest's summary line, not from the exit code.
 
 | | |
 |---|---|
-| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree of ea7163af (segment 1 taken on 05169889), verify extra installed |
-| modules | 160 |
-| modules not attempted | 350 |
-| passed / failed / skipped / errors | 1476 / 3 / 33 / 0 |
-| green / red / env_gap / timed out | 159 / 1 / 0 / 0 |
-| wall clock | 2200.0 s |
+| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segment 3 at `6984415e`), verify extra installed |
+| modules | 220 |
+| modules not attempted | 290 |
+| passed / failed / skipped / errors | 2058 / 3 / 51 / 0 |
+| green / red / env_gap / timed out | 219 / 1 / 0 / 0 |
+| wall clock | 2609.0 s cumulative (927.7 + 1032.7 + 648.6) |
+
+Segment 3 added 60 modules and 582 passing cases. It also confirmed the round-96 diagnosis
+from a second side: `test_ci_gate_commands.py` reports 18 passed / **3** failed in the worktree
+(round 96 saw 1 failed on Linux in a clone), i.e. all three `--stable` pairs fail on the pointer,
+none on a real `.git`. The skip was added afterwards (`test_ci_gate_commands.py`, guard `WORKTREE`),
+so this reading predates it and keeps the module red.
 
 ## Modules with a failure
 
@@ -36,6 +42,7 @@ neither.
 |---|---|---|---|
 | 1 | 1-80 | `05169889` (before the five `tar -f -` fixes) | 927.7 s |
 | 2 | 81-160 | `ea7163af` | 1032.7 s |
+| 3 | 161-220 | `6984415e` | 648.6 s |
 | retry | `test_absence_orphans_table_is_true.py` | `ea7163af` | 284.1 s, 12 passed |
 | retry | `test_build_from_commit.py` | `ea7163af` | 25.0 s, 6 passed |
 | retry | `test_ci_gate_commands.py` | `ea7163af` | 413.5 s, 18 passed / 1 failed |
@@ -48,4 +55,14 @@ uncommitted work, and passes in a fresh clone of the pushed commit - which is wh
 It is filed red here rather than excused: on this machine, the tree under test was not the
 thing the test describes.
 
-Not attempted: 350 of the 510 modules in `tests/test_*.py` (the runner counts files, not cases).
+Not attempted: 290 of the 510 modules in `tests/test_*.py` (the runner counts files, not cases).
+
+## A timeout now takes the children with it
+
+Round 96 lost two rows to this and left four orphans: `subprocess.run(timeout=...)` kills the
+pytest parent, and whatever that parent had started keeps running, so the next run contends
+with ghosts. `one_module` now starts pytest in its own session and, on timeout, kills the whole
+process group (`os.killpg` on POSIX, `taskkill /F /T` on Windows) before reading the partial
+output. `tests/test_second_machine_suite.py` plants a module that spawns a long child, writes
+down its pid, and sleeps; the test asserts the child is gone after the timeout. Without the
+group kill that test fails - which is the point of having it.

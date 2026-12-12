@@ -1,0 +1,6 @@
+{
+ "as_of": "2026-12-12",
+ "entries": [],
+ "note": "Rows are added by uibc_core.participation: each must name an artifact in the tree, a receipt file, and that receipt's sha256. tools/econ_gate.py re-hashes the receipt, so a row cannot be typed in -- and an empty list is reported as zero, not hidden.",
+ "version": 1
+}

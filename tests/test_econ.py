@@ -245,9 +245,9 @@ def test_relock_records_why_and_clears_the_finding(tmp_path):
 # --- metrics that must not be rounded up -----------------------------------
 
 
-def test_eight_metrics_and_none_of_them_silently_zero_for_missing_data():
+def test_nine_metrics_and_none_of_them_silently_zero_for_missing_data():
     report = econ.acceptance(ROOT)
-    assert len(report["metrics"]) == 8
+    assert len(report["metrics"]) == 9
     by_id = {m["id"]: m for m in report["metrics"]}
     # Issue handling moved from UNKNOWN to a dated snapshot; it may still read
     # UNKNOWN (no snapshot, or one older than 180 days), but it must never be a
@@ -258,9 +258,21 @@ def test_eight_metrics_and_none_of_them_silently_zero_for_missing_data():
         assert issue["value"] is None, issue
     else:
         assert "snapshot" in issue["source"], issue
-    assert by_id["commercial-support-of-core"]["state"] == "UNKNOWN"
-    assert by_id["commercial-support-of-core"]["value"] is None
+    # Revenue is allowed to be DECLARED (a file we signed) but never MEASURED:
+    # a declaration is not an audit, and the state has to say which one it is.
+    revenue = by_id["commercial-support-of-core"]
+    assert revenue["state"] in ("UNKNOWN", "DECLARED"), revenue
+    if revenue["state"] == "DECLARED":
+        assert "not an audit" in revenue["source"], revenue
+        assert "audited=false" in revenue["source"], revenue
+    else:
+        assert revenue["value"] is None, revenue
     assert by_id["funding-transparency"]["state"] == "NONE"
+    # The participation count is the one that must never be typed in: it is
+    # MEASURED only through rows whose receipts are re-hashed.
+    part = by_id["external-participants"]
+    assert part["state"] in ("MEASURED", "UNKNOWN"), part
+    assert "re-hashed" in part["source"], part
 
 
 def test_the_contributor_ledger_says_one_person_and_no_outsider():
@@ -295,6 +307,25 @@ def test_the_report_carries_all_eleven_criteria():
     ids = {c["id"] for c in report["criteria"]}
     assert {"NO_PAYWALL_VERIFICATION", "LICENSE_LOCKED",
             "EXIT_AND_SUCCESSION"} <= ids
+
+
+def test_the_page_counts_its_own_metric_states():
+    """A sentence that names how many metrics are UNKNOWN must be computed.
+
+    The acceptance total was hard-coded once ("4 of 6" while the criteria summed
+    to 7) and the metrics sentence was hard-coded the same way ("two UNKNOWN and
+    one NONE"). Both are the same defect: a number that cannot follow its own
+    data. This test recomputes from the report and looks for that number.
+    """
+    report = econ.acceptance(ROOT)
+    with open(os.path.join(ROOT, "docs", "ECOSYSTEM.md"), encoding="utf-8") as fh:
+        page = fh.read()
+    n_measured = sum(1 for m in report["metrics"] if m["state"] == "MEASURED")
+    assert "%d of these carry a number from a committed source" % n_measured in page
+    for state in ("NONE", "DECLARED", "UNKNOWN"):
+        n = sum(1 for m in report["metrics"] if m["state"] == state)
+        assert "%d are %s" % (n, state) in page, (state, n)
+    assert "Two of these are UNKNOWN" not in page
 
 
 # --- the gate itself --------------------------------------------------------

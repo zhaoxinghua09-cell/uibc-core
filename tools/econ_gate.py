@@ -98,10 +98,40 @@ def render(report):
     for m in report["metrics"]:
         val = "—" if m["value"] is None else m["value"]
         w("| `%s` | %s | %s | %s |\n" % (m["id"], val, m["state"], m["source"]))
-    w("\nTwo of these are UNKNOWN and one is NONE, and that is the reading, not a "
-      "formatting accident: issue latency needs the API, revenue needs a ledger, "
-      "and funding needs something to have been funded. A page that printed 0 for "
-      "all three would look tidier and would be false.\n")
+    w("\n%d of these carry a number from a committed source; %d are NONE, %d are "
+      "DECLARED and %d are UNKNOWN. None of those four reads as good news: NONE "
+      "means the ledger exists and is empty, DECLARED means we wrote the number "
+      "ourselves, UNKNOWN means there is no file at all. The counts in this "
+      "paragraph are computed from the table above, not typed -- the previous "
+      "version of this page hard-coded \"two UNKNOWN and one NONE\", which is the "
+      "same bug as a hard-coded acceptance total.\n"
+      % (sum(1 for m in report["metrics"] if m["state"] == "MEASURED"),
+         sum(1 for m in report["metrics"] if m["state"] == "NONE"),
+         sum(1 for m in report["metrics"] if m["state"] == "DECLARED"),
+         sum(1 for m in report["metrics"] if m["state"] == "UNKNOWN")))
+
+    w("\n## Who has taken part\n\n")
+    part = report.get("participation") or {}
+    if part.get("entries"):
+        w("| who | rung | artifact | receipt sha256 |\n|---|---|---|---|\n")
+        for e in part["detail"]:
+            w("| %s | `%s` | `%s` | `%s` |\n"
+              % (e["who"], e["rung"], e["artifact"], e["receipt_sha256"]))
+    else:
+        w("**Zero.** No one outside this project has an entry in "
+          "`governance/participation/ledger.json`.\n\n")
+    w("The zero is checked, not assumed. Each row of that ledger names an artifact "
+      "and a receipt, and the gate re-hashes the receipt against the sha256 in the "
+      "row; a row whose receipt has moved, whose artifact is missing, or whose rung "
+      "does not match the kind of artifact it points at is reported as a problem "
+      "instead of counted. So the only way this number goes up is for somebody else "
+      "to leave a file behind. %d of %d rungs covered, %d entr(ies) without "
+      "official assistance, %d row(s) rejected.\n"
+      % (part.get("rungs_covered", 0), part.get("rungs_total", 0),
+         part.get("without_official_assist", 0), len(part.get("problems") or [])))
+    if part.get("problems"):
+        for p in part["problems"]:
+            w("- rejected: %s\n" % p)
 
     w("\n## Assets, owners, and the way out\n\n| kind | path | owner |\n|---|---|---|\n")
     for a in report["assets"]:

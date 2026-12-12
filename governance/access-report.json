@@ -146,6 +146,11 @@
     "present": true,
     "problems": [],
     "reason": "the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has",
+    "record": {
+      "problems": [],
+      "reason": "no container record on file: the image may well have been built, but this tree cannot say so",
+      "recorded": false
+    },
     "remote_add": false
   },
   "docs": [

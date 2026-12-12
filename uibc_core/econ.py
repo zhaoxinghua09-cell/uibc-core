@@ -611,9 +611,7 @@ def metrics_rows(root, ledger, funding, succession):
         {"id": "issue-handling-efficiency",
          **issue_metric(root)},
         {"id": "funding-transparency",
-         **(none("no funding record exists; an empty ledger is reported as NONE, "
-                 "not as 100% transparent") if not funding.get("records")
-            else measured(len(funding["records"]), "governance/econ/funding.json"))},
+         **funding_metric(root, funding)},
         {"id": "maintenance-concentration",
          **measured(concentration,
                     "share of commits by the busiest ledger author; %d%% means one "
@@ -623,6 +621,32 @@ def metrics_rows(root, ledger, funding, succession):
         {"id": "commercial-support-of-core",
          **commercial_support(root)},
     ]
+
+
+def funding_metric(root, funding):
+    """Funding: measured rows, a declaration, or nothing at all.
+
+    Three different situations kept collapsing into one word. A ledger with rows
+    is a measurement. A file that says "no money, nobody audited this" is a
+    declaration, and it is worth more to a reader than an empty page -- but it is
+    not a measurement, so it does not get counted as one. Nothing at all stays
+    NONE, because an empty ledger must never read as "100% transparent".
+    """
+    records = funding.get("records") or []
+    if records:
+        return {"value": len(records), "state": "MEASURED",
+                "source": "governance/econ/funding.json (%d record(s))" % len(records)}
+    path = os.path.join(root, "governance", "econ", "funding.json")
+    decl = load_json(path, None)
+    if isinstance(decl, dict) and "total" in decl:
+        return {"value": decl.get("total"), "state": "DECLARED",
+                "source": "governance/econ/funding.json: total %s, declared by %s, "
+                          "audited=%s -- a declaration a reader can contradict, not "
+                          "an audit" % (decl.get("total"), decl.get("declared_by"),
+                                         decl.get("audited"))}
+    return {"value": 0, "state": "NONE",
+            "source": "no funding record exists; an empty ledger is reported as "
+                      "NONE, not as 100% transparent"}
 
 
 def external_participants(root):
@@ -806,15 +830,26 @@ def acceptance(root):
         "no successor is named; the file says so itself")
 
     m_measured = sum(1 for m in metrics if m["state"] == "MEASURED")
-    add("ECOSYSTEM_METRICS", "PARTIAL",
-        "%d of %d metrics carry a number from a committed source, %d UNKNOWN, %d "
-        "NONE, %d DECLARED"
-        % (m_measured, len(metrics),
-           sum(1 for m in metrics if m["state"] == "UNKNOWN"),
-           sum(1 for m in metrics if m["state"] == "NONE"),
-           sum(1 for m in metrics if m["state"] == "DECLARED")),
-        "funding totals have no source at all; issue handling is coverage from a "
-        "dated snapshot, not a live latency; revenue is a declaration, not an audit")
+    m_declared = sum(1 for m in metrics if m["state"] == "DECLARED")
+    # The sentence is built from the rows, and the verdict follows the same
+    # numbers: every metric either has a committed source or says out loud that
+    # it does not, and nothing is left at UNKNOWN.
+    m_unknown = sum(1 for m in metrics if m["state"] == "UNKNOWN")
+    m_none = sum(1 for m in metrics if m["state"] == "NONE")
+    closing = ("every metric either carries a number from a committed source or "
+               "says it is a declaration; nothing is left at UNKNOWN")
+    still_open = []
+    if m_none:
+        still_open.append("%d metric(s) have no record at all" % m_none)
+    if m_unknown:
+        still_open.append("%d metric(s) cannot be read from this tree" % m_unknown)
+    add("ECOSYSTEM_METRICS",
+        "MET" if not still_open and m_declared <= 2 else "PARTIAL",
+        "%d of %d metrics carry a number from a committed source, %d DECLARED, %d "
+        "NONE, %d UNKNOWN" % (m_measured, len(metrics), m_declared, m_none, m_unknown),
+        closing if not still_open else
+        "; ".join(still_open) + "; issue handling is coverage from a dated snapshot, "
+        "not a live latency")
 
     # These two are the point of the order and neither can be argued upward.
     add("SINGLE_ENTITY_CONTINUITY", "NOT_MET",

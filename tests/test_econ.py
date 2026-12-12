@@ -267,7 +267,13 @@ def test_nine_metrics_and_none_of_them_silently_zero_for_missing_data():
         assert "audited=false" in revenue["source"], revenue
     else:
         assert revenue["value"] is None, revenue
-    assert by_id["funding-transparency"]["state"] == "NONE"
+    fund = by_id["funding-transparency"]
+    assert fund["state"] in ("NONE", "DECLARED"), fund
+    if fund["state"] == "DECLARED":
+        assert "not an audit" in fund["source"], fund
+        assert "audited=false" in fund["source"], fund
+    else:
+        assert fund["value"] == 0, fund
     # The participation count is the one that must never be typed in: it is
     # MEASURED only through rows whose receipts are re-hashed.
     part = by_id["external-participants"]

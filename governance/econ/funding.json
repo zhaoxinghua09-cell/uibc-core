@@ -1,6 +1,10 @@
 {
- "version": 1,
- "as_of": "2026-12-11",
- "note": "An empty list is the honest state: no grant, no sponsorship, no donation, no customer revenue. There is nothing to disclose, and an empty ledger is not the same claim as a published total of zero.",
- "records": []
+ "version": 2,
+ "as_of": "2026-12-13",
+ "audited": false,
+ "basis": "no grant, sponsorship, donation, support contract or customer payment has been issued or received under this project name as of the date above",
+ "declared_by": "maintainer (single, unpaid)",
+ "note": "Two objects, kept apart on purpose. `records` is a ledger of things that happened, and it is empty. `total` is a declaration of what we believe those things add up to, and nobody has audited it. An empty ledger alone reads as 'nothing to disclose', which is not the same sentence as 'zero, and here is who says so'. A reader who knows of money this file denies can contradict it with one link.",
+ "records": [],
+ "total": 0
 }

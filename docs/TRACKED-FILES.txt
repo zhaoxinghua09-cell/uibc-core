@@ -1368,6 +1368,7 @@ docs/REVIEW-LOG.md
 docs/ROBUSTNESS.md
 docs/ROW-NOTE-RECONCILE.md
 docs/ROW-OK-RECONCILE.md
+docs/RSA-VERIFY.md
 docs/RUN-RECORD-linux-20261119.md
 docs/RUN-RECORD-second-machine-20261118.md
 docs/RUNS.md
@@ -2595,6 +2596,7 @@ tests/test_revocation_reasons.py
 tests/test_robustness.py
 tests/test_row_note_reconcile.py
 tests/test_row_ok_reconcile.py
+tests/test_rsa_verify.py
 tests/test_ruler_archive.py
 tests/test_run_all_evidence.py
 tests/test_run_registry.py
@@ -3268,6 +3270,7 @@ uibc_core/revocation_delta.py
 uibc_core/revocation_list.py
 uibc_core/row_note_reconcile.py
 uibc_core/row_ok_reconcile.py
+uibc_core/rsa.py
 uibc_core/runtime.py
 uibc_core/scitt_cose.py
 uibc_core/scitt_cose_emit.py

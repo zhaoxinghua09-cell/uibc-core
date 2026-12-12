@@ -87,6 +87,13 @@ EXPECTED = {
     # in_progress - "six runs, conclusions not awaited". It is green now, and the payload is
     # here, so the streak is four payloads rather than four remembered conclusions.
     "48442137080": ("465deba", 23, 20, 3, 0, 0, 0),
+    # round 91's fixture, and the first payload captured from a run this branch produced
+    # itself: 24 instances, 21 success including the judge, 3 declared skips, nothing
+    # cancelled - and the first sidecar whose `run_conclusion` is not null. It is also the
+    # payload that ends round 87's UNOBSERVED entry: the `verdict` job really did run
+    # "Ask whether this machine could push", so the step is no longer unobserved and the
+    # registry entry has to go, which is the rule the registry was written with.
+    "48943689271": ("6271a68", 23, 20, 3, 0, 0, 0),
 }
 
 # The steps round 63 named, as (job, step number, step name). Nothing else may appear.
@@ -576,21 +583,30 @@ def _workflow_steps():
 
 
 def _unobserved():
-    """{job: [step names no payload has ever seen]}, from UNOBSERVED.json.
+    """{job: {"steps": [...], "first_seen_in": run}}, from UNOBSERVED.json.
 
-    Round 87 added two steps to the `verdict` job. The pin walks ci.yml against what a real
-    run returned, so a new step makes it red - correctly, because nothing has executed it.
-    The answer is not to invent a payload row: it is to name the step as unobserved, allow it
-    only at the end of its job, and require the entry to disappear the moment a payload does
-    contain it.
+    Round 87 added a step to the `verdict` job. The pin walks ci.yml against what a real run
+    returned, so a new step made it red - correctly, because nothing had executed it. The
+    answer was to name the step as unobserved, allow it only at the end of its job, and
+    require the entry to leave the moment a payload contained it.
+
+    Round 91 is that moment. Run 48943689271 executed the step, so the entry did *not*
+    simply vanish: a payload that predates the step legitimately lacks it, and deleting the
+    entry would have made those fifteen payloads fail for a step that did not exist when
+    they ran. The entry now carries `first_seen_in`: the run whose payload first contains
+    the step. Payloads older than that run may cut the step from the end of the comparison;
+    that run and anything after it must show the step.
     """
     path = os.path.join(FIXTURES, "UNOBSERVED.json")
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as fh:
         d = json.load(fh)
-    assert d["schema"] == "uibc-ci-steps-unobserved/1", "this registry predates its schema"
-    return {job: list(v["steps"]) for job, v in d["jobs"].items()}
+    assert d["schema"] == "uibc-ci-steps-unobserved/2", "this registry predates its schema"
+    out = {}
+    for job, v in d["jobs"].items():
+        out[job] = {"steps": list(v["steps"]), "first_seen_in": v.get("first_seen_in")}
+    return out
 
 
 def test_a_step_no_payload_has_seen_is_named_as_such():
@@ -599,7 +615,8 @@ def test_a_step_no_payload_has_seen_is_named_as_such():
     unchecked."""
     unobs = _unobserved()
     named_now = _workflow_steps()
-    for job, steps in sorted(unobs.items()):
+    for job, entry in sorted(unobs.items()):
+        steps, first_seen = entry["steps"], entry["first_seen_in"]
         assert job in named_now, "UNOBSERVED.json names job %r, which ci.yml no longer has" % job
         names = named_now[job][0]
         for step in steps:
@@ -609,13 +626,29 @@ def test_a_step_no_payload_has_seen_is_named_as_such():
             "job %r lists %d unobserved step(s), and they must be the last %d steps - a gap in "
             "the middle is a step that went missing, not a step that was added\n  tail: %s"
             % (job, len(steps), len(steps), names[-len(steps):]))
-        for step in steps:
-            for run in runs():
-                prov = _provenance(run)
-                if job in prov["steps"]:
-                    assert step not in prov["steps"][job], (
-                        "payload %s already ran %r, so UNOBSERVED.json is stale: the step has "
-                        "been seen" % (run, step))
+        seen_where = []
+        for run in runs():
+            prov = _provenance(run)
+            if job not in prov["steps"]:
+                continue
+            for step in steps:
+                if step in prov["steps"][job]:
+                    seen_where.append(run)
+        if first_seen is None:
+            assert seen_where == [], (
+                "payload %s already ran %r, so UNOBSERVED.json is stale: the step has been "
+                "seen, and the entry has to say which run saw it" % (seen_where[0], steps[0]))
+        else:
+            assert first_seen in runs(), (
+                "the run that first saw %r (%s) has no payload here - a claim about when a step "
+                "appeared cannot rest on a run this repository cannot walk" % (steps[0], first_seen))
+            assert first_seen in seen_where, (
+                "%r is recorded as first seen in %s, and that payload does not contain it"
+                % (steps[0], first_seen))
+            earlier = [r for r in seen_where if int(r) < int(first_seen)]
+            assert earlier == [], (
+                "payload(s) %s ran %r before the run that supposedly first saw it - the "
+                "ordering in this registry is wrong" % (", ".join(earlier), steps[0]))
 
 
 @pytest.mark.parametrize("run", runs())
@@ -646,8 +679,12 @@ def test_the_steps_the_workflow_names_ran_in_that_order(run):
             continue
         assert job in prov["steps"], "the payload has steps for %s but the sidecar drops them" % job
         ran = prov["steps"][job]
-        unobs = _unobserved().get(job, [])
-        named = named[:len(named) - len(unobs)] if unobs else named
+        entry = _unobserved().get(job)
+        unobs = entry["steps"] if entry else []
+        # A payload older than the run that first saw a step may legitimately lack it; that
+        # run and later ones must show it. The cut is therefore per payload, not global.
+        cuts = bool(unobs) and entry["first_seen_in"] and int(run) < int(entry["first_seen_in"])
+        named = named[:len(named) - len(unobs)] if cuts else named
         i = 0
         for step in named:
             assert step in ran[i:], ("step %r is gone from what ran, or moved: the fixture "
@@ -984,6 +1021,19 @@ CLAIMED_COLOURS = {
         "observed_on_why": CLAIM_OBSERVED_WHY,
         "rereadable_offline": False,
     },
+    # The first claim in this table that a machine wrote. `source: api` because the run's own
+    # answer is in the repository beside the payload (`artifact`), `observed_on` is the day it
+    # was fetched, and it is the only row whose colour can be re-read offline. The other
+    # fifteen stay as they were: readout rows a person copied off a page, with their reason.
+    "48943689271": {
+        "colour": "success",
+        "source": "api",
+        "claimed_on": "2026-12-12",
+        "observed_on": "2026-12-12",
+        "observed_on_why": "",
+        "rereadable_offline": True,
+        "artifact": "tests/fixtures/jobs/run-48943689271.json",
+    },
 }
 
 
@@ -1012,8 +1062,15 @@ def test_the_colour_we_claim_for_each_fixture_is_one_its_jobs_make_possible():
                 "%s carries a colour from a machine read, but its claim still says `%s` "
                 "with no observation date - the two files would disagree about who saw it"
                 % (run, claim["source"]))
-        assert "does not carry" in prov["run_conclusion_why"] or "not the run's" in prov[
-            "run_conclusion_why"], prov["run_conclusion_why"]
+        if prov["run_conclusion"] is None:
+            assert "does not carry" in (prov["run_conclusion_why"] or "") or "not the run's" in (
+                prov["run_conclusion_why"] or ""), prov["run_conclusion_why"]
+        else:
+            # Round 91: the sidecar holds the colour, so "who decided it" has an answer here
+            # and no apology is needed. What has to hold is that the answer on disk agrees.
+            answer = json.load(open(os.path.join(ROOT, claim["artifact"]), encoding="utf-8"))
+            assert answer["conclusion"] == prov["run_conclusion"], (answer["conclusion"], prov["run_conclusion"])
+            assert not prov["run_conclusion_why"], prov["run_conclusion_why"]
         doc = job_verdicts.verdicts(job_verdicts._drop(job_verdicts._jobs(json.loads(_payload(run))),
                                                        ["verdict"]), DECLARED)
         possible = job_verdicts.possible_run_colours(doc["counts"])
@@ -1056,9 +1113,12 @@ def test_every_claim_names_its_source_and_which_date_is_which():
     import datetime
 
     for run, claim in CLAIMED_COLOURS.items():
-        assert sorted(claim) == sorted([
-            "colour", "source", "claimed_on", "observed_on", "observed_on_why",
-            "rereadable_offline"]), run
+        allowed = {"colour", "source", "claimed_on", "observed_on", "observed_on_why",
+                   "rereadable_offline"}
+        extra = set(claim) - allowed
+        assert extra <= {"artifact"}, "%s carries a field nothing reads: %r" % (run, sorted(extra))
+        assert "artifact" not in claim or claim["rereadable_offline"], (
+            "%s names an artifact but says it cannot be re-read offline" % run)
         assert claim["colour"] in ("success", "failure", "cancelled"), run
         assert claim["source"] in CLAIM_SOURCES, (run, claim["source"])
         datetime.date.fromisoformat(claim["claimed_on"])
@@ -1081,18 +1141,31 @@ def test_every_claim_names_its_source_and_which_date_is_which():
             assert not claim["observed_on_why"], run
 
 
-def test_no_colour_here_is_recheckable_offline_yet_and_the_gap_is_counted():
-    """Fifteen claims, and none of them can be re-checked from this repository: the colour
-    lives on a page, the bytes on disk stop at the jobs table.
+def test_exactly_one_colour_is_recheckable_offline_and_its_artifact_is_on_disk():
+    """Round 91 closed the gap this test used to hold open, and closed it the way it asked:
+    a machine answer stored beside the payload, not a flipped boolean.
 
-    Written as a count rather than a sentence, so that closing the gap is a code change
-    with an artefact attached - a flipped boolean would not do.
+    Fifteen claims are still readout rows - a person copied a colour off a page - and their
+    `rereadable_offline` stays False. Exactly one row (`48943689271`) names an `artifact`,
+    that artifact is in the tree, and the colour and moment inside it are the ones the row
+    shows. Written as a count of 1 of 16 so the next machine-read colour is another code
+    change with another file behind it.
     """
     offline = [r for r, c in CLAIMED_COLOURS.items() if c["rereadable_offline"]]
-    assert offline == [], (
-        "%d claim(s) became re-readable: store the machine answer beside the payload and "
-        "give the row an `artifact` path that exists (%s)" % (len(offline), ", ".join(offline)))
-    assert len(CLAIMED_COLOURS) == 15, (
+    assert offline == ["48943689271"], (
+        "%d claim(s) are re-readable now (%s): each needs its machine answer stored beside "
+        "the payload and an `artifact` path that exists" % (len(offline), ", ".join(offline)))
+    claim = CLAIMED_COLOURS["48943689271"]
+    path = os.path.join(ROOT, claim["artifact"])
+    assert os.path.exists(path), "the artifact a claim names is not in the tree: %s" % path
+    with open(path, encoding="utf-8") as fh:
+        answer = json.load(fh)
+    assert answer["id"] == 48943689271 == int(claim["observed_on_why"] or 48943689271)
+    assert answer["conclusion"] == claim["colour"], (answer["conclusion"], claim["colour"])
+    assert answer["updated_at"].startswith(claim["observed_on"]), (
+        "the moment the answer was read is %s, the claim dates it %s"
+        % (answer["updated_at"], claim["observed_on"]))
+    assert len(CLAIMED_COLOURS) == 16, (
         "the count in this docstring is part of the claim - update both together")
 
 
@@ -1122,19 +1195,26 @@ def test_a_run_answer_becomes_the_colour_and_the_moment_the_sidecar_lacks():
     assert "no conclusion yet" in str(exc.value)
 
 
-def test_no_fixture_carries_a_colour_yet_and_the_cross_file_rule_is_vacuous():
-    """The rule above binds only when a sidecar has a colour. Fifteen of them do not, so
-    the rule is true today for the least interesting reason: both files say nothing.
-
-    Written as a count, so that the first machine-read colour is a code change with a
-    fetch behind it, not a doc sentence somebody edited.
+def test_exactly_one_sidecar_carries_a_machine_read_colour_and_the_rest_say_why_not():
+    """The first machine-read colour landed in round 91, and it is the file whose claim row
+    now says `source: api` - the two files agree, which is what the cross-file rule was waiting
+    for. The other fifteen sidecars still carry `null` *and a reason*, so "we did not read it"
+    stays a statement rather than an absence.
     """
     filled = [r for r in runs() if _provenance(r)["run_conclusion"] is not None]
-    assert filled == [], (
-        "%d fixture(s) now carry a machine-read colour (%s): the claim rows for those must "
-        "name `api` and a real `observed_on`, and the doc paragraph about the null must go"
+    assert filled == ["48943689271"], (
+        "%d fixture(s) carry a machine-read colour (%s) - each needs a claim row naming `api`"
         % (len(filled), ", ".join(filled)))
+    prov = _provenance("48943689271")
+    assert prov["run_conclusion"] == "success", prov["run_conclusion"]
+    assert prov["run_conclusion_at"] == "2026-12-12T06:59:23Z", prov["run_conclusion_at"]
+    assert not prov["run_conclusion_why"], (
+        "a sidecar that holds the colour still explains why it does not")
+    assert CLAIMED_COLOURS["48943689271"]["colour"] == prov["run_conclusion"]
+    assert CLAIMED_COLOURS["48943689271"]["observed_on"] == prov["run_conclusion_at"][:10]
     for run in runs():
-        prov = _provenance(run)
-        assert prov["run_conclusion_at"] is None, run
-        assert prov["run_conclusion_why"], run
+        if run == "48943689271":
+            continue
+        other = _provenance(run)
+        assert other["run_conclusion_at"] is None, run
+        assert other["run_conclusion_why"], run

@@ -1,7 +1,7 @@
 {
   "anchors": {
     "external": {
-      "commit": "d589d32652504f8a96b6511ea9ca359bd65c72f0",
+      "commit": "4158e91807c7d2ab98646f53a764969f74807e3e",
       "doi": null
     },
     "internal": {
@@ -6102,7 +6102,7 @@
     {
       "bytes": 2507,
       "path": "docs/EVIDENCE-INDEX.md",
-      "sha256": "ef700aab011987e3f2d1fa6d619900e7968d960901e0350083db2f4e48f80b36"
+      "sha256": "b04aed4ddc5071a1576b78ccc622742d5c3f3ee22ad961db684924c5919d43a8"
     },
     {
       "bytes": 2980,
@@ -6452,7 +6452,7 @@
     {
       "bytes": 6548,
       "path": "docs/OUR-STANDING.md",
-      "sha256": "fddec27799dca31c97b64c9886823f5dcfb95f46fa629c1d4ecdc292d8bfc93c"
+      "sha256": "3dbdb6e94d6faccee11add498e9ab40bec7bb2968311e49fa24015801a2d09fc"
     },
     {
       "bytes": 2169,
@@ -6467,7 +6467,7 @@
     {
       "bytes": 8004,
       "path": "docs/OUTSIDER-BOARD.html",
-      "sha256": "455f012913b42c034e7e6d4d7ef055797002d241c12c734c0bc122456af16627"
+      "sha256": "8943c1986c07a3efca2d9d814875c26af2de0ce44f4b750f8f4fb16937ea196e"
     },
     {
       "bytes": 1932,
@@ -6475,9 +6475,9 @@
       "sha256": "a64faa827ee8575c3519930f96301536b1fb5aa5acb15dcf117184296302891a"
     },
     {
-      "bytes": 475477,
+      "bytes": 475478,
       "path": "docs/OUTSIDER-FILES.txt",
-      "sha256": "00d7b7f8f30c7566964d6e4673da324ec6ee2b04664d2ebd870ca67cd6dd71a4"
+      "sha256": "94e502a8f8f281c024a137bdbc3c51a6a1808431bf628b33ecf0ad0c09ce8b7c"
     },
     {
       "bytes": 4063,
@@ -6487,7 +6487,7 @@
     {
       "bytes": 7585,
       "path": "docs/OUTSIDER-RERUN.md",
-      "sha256": "9451fdcadd97e05018888b9a004c93b2111b38a75ea090499a8b060620284c3b"
+      "sha256": "6eb36153d58d60fbc03f262d6bbd247b0f7e9107a981be0bcdbf79f8a97ceb38"
     },
     {
       "bytes": 7006,
@@ -6640,9 +6640,9 @@
       "sha256": "47eee4e3b32f2a04dda00a8bdb6e93c1a6e3a35a18cff9264bceda7c1220b667"
     },
     {
-      "bytes": 18723,
+      "bytes": 22897,
       "path": "docs/QUEUE-AND-CANCELLATION.md",
-      "sha256": "b10d13c3bffb0798a1bc95d9dbb5efe626e0b72ee23af5f8a42d06c1fe43ed6b"
+      "sha256": "2e263a46d389803d837fc9b52f135f9b4bbada3b8ebfc1a9aeba8e57642a0511"
     },
     {
       "bytes": 4633,
@@ -6865,9 +6865,9 @@
       "sha256": "e93303b999d3ea70d0897492ba8e0a7bca6de5c49e916b897a2789b7d480d967"
     },
     {
-      "bytes": 1223,
+      "bytes": 2154,
       "path": "docs/SECOND-MACHINE-SUITE.md",
-      "sha256": "f7fea4da47f0306e691ef86a68f681946c4713939050f72d102c57e525f51831"
+      "sha256": "2d85ad862ead1faf187be34702b762a78ffee8b1d0ed49775f0bbe2063963031"
     },
     {
       "bytes": 3044,
@@ -7015,9 +7015,9 @@
       "sha256": "e923f89b27c9b234ffe22cfa403d50fd99b9ca2c22c22e9d859ceec51fdf1b1e"
     },
     {
-      "bytes": 210563,
+      "bytes": 210564,
       "path": "docs/TRACKED-FILES.txt",
-      "sha256": "e9c51ca4fb1b262a8af6769d9c3456d9704ea5e86e38e44a04c3111eae2a0e07"
+      "sha256": "51013bb096d69f4ec6507a7da997631c9bb823eff2378749da0d233b7c65198d"
     },
     {
       "bytes": 3914,
@@ -7697,7 +7697,7 @@
     {
       "bytes": 26842,
       "path": "docs/foreign-to-product.json",
-      "sha256": "1ea489cbc5565abcf20be54ac1a1da3b95962c2d6d68902accc5659a9c3b4082"
+      "sha256": "8985350a8358d843d274b365e2bd83e41be6f2610779d9464bec27ac7013ad79"
     },
     {
       "bytes": 9853,
@@ -10847,7 +10847,7 @@
     {
       "bytes": 7311,
       "path": "docs/our-standing.json",
-      "sha256": "76f47c3347daf5c9fb829658c7fb79daf8e1fcf8b76848154b3aca8d7ae59fe6"
+      "sha256": "b4d926247131c0832a32b3b0008819a8c46694dd4c21bd7764554aff912daba4"
     },
     {
       "bytes": 2790,
@@ -10952,12 +10952,12 @@
     {
       "bytes": 4221,
       "path": "docs/outsider-rerun-receipt.json",
-      "sha256": "9cffba03bb39078015a2f66027d088177d20a54905bc6eb5000e6b3c0e994d4a"
+      "sha256": "185ccf10960b0c2cb592bfe3516983f7e0ec9e1dd643424c3a9436946111ad19"
     },
     {
       "bytes": 705,
       "path": "docs/outsider-rerun-receipt.json.ots",
-      "sha256": "18c8cdc53461c10b7445eec11ca59a397f71973c2998e7df1e30412fe2e785d3"
+      "sha256": "21ec40ec7eea9ff867387b60f4246e3c6014558b52cfe69bb21ccb398e752c05"
     },
     {
       "bytes": 15363,
@@ -11135,9 +11135,9 @@
       "sha256": "61a913a3b04f9a13f3e3b8112f4309a6367255fc6fb2bb0ba72bb2d27f767f8f"
     },
     {
-      "bytes": 20859,
-      "path": "docs/second-machine-read80.json",
-      "sha256": "240cd23f5665ffc7f148b414760933d246a2396f1b5f2176009c9c7b6a4e1ec8"
+      "bytes": 40679,
+      "path": "docs/second-machine-read160.json",
+      "sha256": "299a3ac9bf42ab0ae2c2f802e5e3bfcabafbf0c2334dac8c0a2cc69491a3d48d"
     },
     {
       "bytes": 2761,
@@ -16555,9 +16555,9 @@
       "sha256": "380d6580a98b55577231ac5d479cad2817b6869fcc58ca0cbd57d75b8051e650"
     },
     {
-      "bytes": 6274,
+      "bytes": 9942,
       "path": "tests/test_second_machine_suite.py",
-      "sha256": "f6c72318098df2b117c93569f9c06afd17b1f598f12908cf35fecf5314a04f29"
+      "sha256": "9f1d8d58775f8ba4fcc03989dc85cb83c7b058547ce57f37ca1ed0723142509c"
     },
     {
       "bytes": 2713,
@@ -19120,9 +19120,9 @@
       "sha256": "7563b0edfca998e6fffdfa902c7004fff1d764498e75b2dc53782e55859c7d27"
     },
     {
-      "bytes": 13586,
+      "bytes": 14962,
       "path": "tools/second_machine_suite.py",
-      "sha256": "069dbaef7f143bc2c31a9746d69e62c32a8eb501fc3844966e92094802d07fb2"
+      "sha256": "e1b04ca9b79f7c5c8d64ffc20f85c7ec7ea29ece6e26ded1634ec9fbab090ba5"
     },
     {
       "bytes": 37731,
@@ -20095,14 +20095,14 @@
       "sha256": "236c2f760710fefbc3087ac712ae69bdd1969f36e23a739328b6f32a01aa76f3"
     }
   ],
-  "generated_at": "2026-12-12T13:16:05Z",
+  "generated_at": "2026-12-12T14:55:02Z",
   "licence": "Apache-2.0",
   "project": "uibc-core",
   "reproduce": "python tools/attest.py  (then compare manifest digests)",
   "schema": "uibc.attestation/1",
   "source": {
     "branch": "feat/verifiable-by-a-stranger-r2",
-    "commit": "d589d32652504f8a96b6511ea9ca359bd65c72f0",
+    "commit": "4158e91807c7d2ab98646f53a764969f74807e3e",
     "repo": "https://github.com/UIBC/uibc-core"
   },
   "version": "0.5.9"

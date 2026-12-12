@@ -6,7 +6,7 @@
 > was executed on one machine, and it names the criteria that no amount of
 > reading can settle: whether a stranger can do this alone.
 
-**PARTIAL**: 7 MET / 3 PARTIAL / 2 NOT_MET, 12 criteria
+**PARTIAL**: 8 MET / 2 PARTIAL / 2 NOT_MET, 12 criteria
 
 ## Criteria
 
@@ -21,7 +21,7 @@
 | `DOCKER_TESTED` | NOT_MET | the image was never built here: that needs a daemon and a deliberate decision, neither of which this gate has | the image was never built on a machine with a docker daemon |
 | `EXAMPLE_DATASET` | MET | 3 case(s), 3 as expected |  |
 | `ONE_CLICK_REPORT` | MET | tools/quick_report.py produced 5 step(s) |  |
-| `RESOURCE_FLOOR` | PARTIAL | peak under 64 MB of Python allocations for the demo (measured=True) | no low-resource *mode* exists — only a small footprint, which is not the same thing |
+| `RESOURCE_FLOOR` | MET | a low-resource mode exists: ceiling 8 MB of Python allocations enforced, peak flat as evidence grows 1 MB -> 16 MB (measured=True) and as packages grow 1 -> 12 (measured=True), and the run refuses to answer when the ceiling would be crossed (measured=True) |  |
 | `CONTRIBUTOR_LADDER` | PARTIAL | eight rungs documented; 0 recorded outside contribution(s) | no outside contributor has climbed any rung |
 | `EXTERNAL_PARTICIPANTS` | NOT_MET | 0 participant(s) completed deployment, test and report with no maintainer operating the keyboard | this is the order's own acceptance test and it has not been run |
 

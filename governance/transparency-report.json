@@ -2,6 +2,10 @@
   "append_only": false,
   "entries": 10,
   "gaps": [
+    "DRIFT_CONTENT: governance/event-log.json changed since it was logged",
+    "DRIFT_CONTENT: governance/observability-report.json changed since it was logged",
+    "DRIFT_CONTENT: governance/export-bundle.json changed since it was logged",
+    "DRIFT_CONTENT: governance/portability-report.json changed since it was logged",
     "RESET_RECORDED: the log was reset on 2026-12-10 (the first published chain carried four intermediate heads from local rebuilds; this chain starts at the merged tree, and the earlier heads remain in the git history of governance/transparency-log.json); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (parity and refs evidence re-rendered after the merge with main); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-10 (leaves are now hashed with CRLF folded to LF, so a clone on another machine gets the same leaf); append-only cannot be claimed across it",
@@ -47,11 +51,16 @@
     "RESET_RECORDED: the log was reset on 2026-12-12 (portability bundle re-rendered; leaves re-hashed); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (ECON 7/2/2: paid-certificate and hidden-failure scans replace prose for two fair-competition rules); append-only cannot be claimed across it",
     "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal after observability/portability/tamper rebuild triggered by the workflow edits); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal on main 1343f51 after #890 moved the baseline; ECON 7/2/2 unchanged); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after the observability/portability/tamper rebuild); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (ACCESS 8/2/2: low-resource mode with a streaming leaf hash replaces the prose admission); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (second pass after observability/portability/tamper rebuild); append-only cannot be claimed across it",
+    "RESET_RECORDED: the log was reset on 2026-12-12 (re-seal on main 3811d6e after #892/#893 moved the baseline); append-only cannot be claimed across it",
     "WITNESS_NONE: no second party has recorded a tree head"
   ],
-  "resets": 45,
-  "root": "1cc34f87da60cb7d86ec1dc691ebc85300d1579817e9358a7cb1ff405d9314ce",
-  "sth": "46a52c36037c51558a9bfbd7a0e140c2b60674c231851528372aab752549ca84",
+  "resets": 50,
+  "root": "8df304532d7fdfaee8f32234064d79bd47fb421a7fd754ad1c74679193370f9c",
+  "sth": "1c0b6f6333cfd237338587ef460a0deb29f9e4f2ac827263ef355adcf88e7585",
   "witness_established": false,
   "witnesses": 0
 }

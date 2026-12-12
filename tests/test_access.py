@@ -207,3 +207,81 @@ def test_root_is_not_accepted_as_a_non_root_user():
             fh.write(text)
         probe = access.probe_docker(tmp)
     assert probe["non_root"] is False
+
+
+# -- the memory floor: a mode, not a hope -----------------------------------
+
+def test_the_streamed_leaf_hash_is_the_same_bytes(tmp_path):
+    """Streaming may change the footprint. It may not change the hash."""
+    from uibc_core import merkle as mk
+
+    blob = tmp_path / "e.bin"
+    blob.write_bytes(bytes(range(256)) * 9000)      # 2.3 MB, multi-chunk
+    raw = blob.read_bytes()
+    for profile in ("rfc6962", "aer1"):
+        assert mk.leaf_hash_file(str(blob), profile) == mk.leaf_hash(raw, profile)
+
+
+def test_a_big_evidence_file_no_longer_costs_twice_its_size(tmp_path):
+    """The measurement, with its own negative control.
+
+    Before this, the leaf loop did `leaf_hash(fh.read())`: a 32 MB evidence file
+    cost 68 MB of peak. The control below restores that line and shows the same
+    measurement catching it, so a green result here is not a measurement that
+    cannot fail.
+    """
+    import tracemalloc
+
+    from uibc_core import merkle as mk
+    from uibc_core import access
+
+    pkg = access._build_case(ROOT, str(tmp_path), "big", 6)
+    ev = os.path.join(pkg, "evidence", "files")
+    target = os.path.join(ev, sorted(os.listdir(ev))[0])
+
+    def peak_of(fn):
+        tracemalloc.start()
+        try:
+            fn()
+            return tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+
+    size = os.path.getsize(target)
+    streamed = peak_of(lambda: mk.leaf_hash_file(target))
+    assert streamed < size / 2, (streamed, size)
+
+    real = mk.leaf_hash_file
+    try:
+        mk.leaf_hash_file = lambda p, *a, **k: mk.leaf_hash(open(p, "rb").read())
+        buffered = peak_of(lambda: mk.leaf_hash_file(target))
+    finally:
+        mk.leaf_hash_file = real
+    assert buffered > size * 0.9, (buffered, size)
+    assert buffered > streamed * 2
+
+
+def test_the_low_resource_mode_refuses_rather_than_dying_halfway(tmp_path):
+    from uibc_core import access
+
+    pkg = access._build_case(ROOT, str(tmp_path), "one", 2)
+    out = subprocess.run([sys.executable, "-m", "uibc_core.cli", "verify", pkg,
+                          "--low-resource", "1"], cwd=ROOT,
+                         capture_output=True, text=True)
+    assert out.returncode == 7, out.stdout + out.stderr
+    assert "RESOURCE ceiling" in out.stderr
+
+
+def test_the_low_resource_mode_does_not_kill_a_hosts_own_tracing(tmp_path):
+    """A tool that stops someone else's tracemalloc has edited their measurement."""
+    import tracemalloc
+
+    from uibc_core import access
+
+    pkg = access._build_case(ROOT, str(tmp_path), "two", 1)
+    code, peak, refused = access._peak_of(ROOT, ["verify", pkg, "--low-resource",
+                                                 "32"])
+    assert code in (0, 3)
+    assert not refused
+    assert peak > 0
+    assert not tracemalloc.is_tracing()      # left exactly as we found it

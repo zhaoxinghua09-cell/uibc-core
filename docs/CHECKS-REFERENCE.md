@@ -17,8 +17,8 @@
 | S10 | attestation closure declared | 六个证明闭包成分都被声明并给了摘要（只声明，不验内容）？ | 草案明文规定 | 证明闭包六成分（draft-sharif-agent-audit-trail-03 §13.6） | 1124 |
 | S11 | strict serialization | 序列化严格（重复成员名、非 ECMAScript 数值都会被拒）？ | 思想来源（非直接规定） | JCS 严格序列化；重复成员名拒收为加固（RFC 8785） | 390 |
 | S12 | timestamp and identifier strictness | 时间戳与标识符严格（2 月 30 日这样的日期不可能通过；evidence_id 缺失或重复也在此拒收）？ | 无 | 时间戳与标识符按不可能值拒收（本项目自定） | 805 |
-| S13 | merkle inclusion proofs | merkle 包含证明可复算，且证明与被证明项对应？ | 思想来源（非直接规定） | 包含证明的构造；本包证明格式自定（RFC 6962） | 875 |
-| S14 | strict base64 | base64 严格（缺填充、混入杂字符都不接受）？ | 思想来源（非直接规定） | 严格 base64：不得缺填充、不得混入杂字符（RFC 4648 §4） | 912 |
+| S13 | merkle inclusion proofs | merkle 包含证明可复算，且证明与被证明项对应？ | 思想来源（非直接规定） | 包含证明的构造；本包证明格式自定（RFC 6962） | 876 |
+| S14 | strict base64 | base64 严格（缺填充、混入杂字符都不接受）？ | 思想来源（非直接规定） | 严格 base64：不得缺填充、不得混入杂字符（RFC 4648 §4） | 913 |
 | S15 | anchor event resolution | 锚定事件可解析，锚覆盖的根可由包内内容重算出来？ | 无 | 锚定事件解析与根重算（本项目自定） | 938 |
 | S16 | external timestamp (RFC 3161) | 存在真实的第三方时间戳（RFC 3161），且它覆盖的是本包的链头？ | 草案明文规定 | 时间戳协议本体；「须覆盖本包链头」的判定自定（RFC 3161） | 954 |
 | S17 | linear receipt chain | 收据链线性、无分叉、无伪造的创世前驱？ | 草案明文规定 | 收据与摘要（draft-marques-asqav-compliance-receipts-01） | 1021 |

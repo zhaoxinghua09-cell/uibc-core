@@ -81,6 +81,30 @@ def node_hash(left: bytes, right: bytes, profile: str = DEFAULT_PROFILE) -> byte
     return _sha256(NODE_PREFIX + left + right)
 
 
+def leaf_hash_file(path, profile: str = DEFAULT_PROFILE,
+                   chunk: int = 1 << 20) -> bytes:
+    """Leaf hash of a file, read in fixed-size chunks.
+
+    Byte-for-byte the same value as `leaf_hash(open(path,"rb").read())`, without
+    ever holding the file. The difference is the only thing that matters on a
+    small machine: a 32 MB evidence file used to cost 68 MB of peak Python
+    allocations, so a 1 GB file could not be verified on a 1 GB device at all.
+    A verifier that only works when the evidence is small is a verifier that
+    decides which evidence gets checked by how big it is.
+    """
+    _check_profile(profile)
+    h = hashlib.sha256()
+    if profile != PROFILE_AER1:
+        h.update(LEAF_PREFIX)
+    with open(path, "rb") as fh:
+        while True:
+            block = fh.read(chunk)
+            if not block:
+                break
+            h.update(block)
+    return h.digest()
+
+
 def _largest_pow2_below(n: int) -> int:
     k = 1
     while k * 2 < n:

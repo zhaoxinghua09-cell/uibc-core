@@ -43,6 +43,7 @@ def build(root):
         "verify_offline": None,
         "install": access.probe_install(root),
         "resources": resources,
+        "low_resource": access.probe_low_resource(root),
         "local_test_mode": access.probe_local_test_mode(root),
     }
     # one more dataset, because verify needs a real directory on disk

@@ -2851,6 +2851,8 @@ tests/fixtures/jobs/jobs-48442137080.json.gz
 tests/fixtures/jobs/jobs-48442137080.provenance.json
 tests/fixtures/jobs/jobs-48943689271.json.gz
 tests/fixtures/jobs/jobs-48943689271.provenance.json
+tests/fixtures/jobs/jobs-48952901011.json.gz
+tests/fixtures/jobs/jobs-48952901011.provenance.json
 tests/fixtures/jobs/run-48198944036.json
 tests/fixtures/jobs/run-48209932105.json
 tests/fixtures/jobs/run-48214753000.json
@@ -2867,6 +2869,7 @@ tests/fixtures/jobs/run-48433390460.json
 tests/fixtures/jobs/run-48435412528.json
 tests/fixtures/jobs/run-48442137080.json
 tests/fixtures/jobs/run-48943689271.json
+tests/fixtures/jobs/run-48952901011.json
 tests/fixtures/neutral-anchor/anchor.json
 tests/fixtures/neutral-anchor/timestamps/anchor.tsr
 tests/fixtures/neutral-anchor/timestamps/ca.pem

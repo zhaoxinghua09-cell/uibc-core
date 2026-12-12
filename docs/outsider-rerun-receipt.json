@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-12T16:48:23Z",
- "tree_sha256": "20b85189dc0f682daf904e14fbc1aec004001529b1a4a4c840895323799531b3",
+ "generated_at": "2026-12-12T17:09:02Z",
+ "tree_sha256": "d74c447c55eb151963a509afb65f9451842eae6d7aacaac6b886e3e1a7346481",
  "files_hashed": 3281,
- "content_sha256": "7dd4f399b8e594ccaec8fbd5d1f7c2f3141ef9e722619330a397ddfcfdaf61a1",
+ "content_sha256": "9f9de1f3cd878ace4e931a1d7d81e03e78ac4ecd6d415d799a2fa98f1d1cc4b3",
  "content_files": 3281,
- "content_lf_sha256": "df5ba482ef1b33717fd8c941412e11d980893b5428c614762ee4ecb3b77af4ad",
+ "content_lf_sha256": "4cbce0810b6d84f1f6f3a8c9953a956f7df194da93e9b9095f19f3b3ace1d62e",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "5f2b91f20d37210756747314151dde736e3727778db77461dbe66f855f90f03e",
+  "sha256": "b258c1dcf0512248307d2739eaf80be0c7b67c9079c945a6d018d8349ad706dc",
   "entries": 3281
  },
  "files_manifest_lf": {
@@ -1358,7 +1358,7 @@
   "docs/REASON-COVERAGE.md": "0d3e87a97374cac9c19660999b4c0d757d6a8b6d7c484aca5e5d4296d58d7c65",
   "docs/REASON-LOCATOR.md": "c53aee2a091e94a037a97cbbf18d6a9fc57fc92305a605ff0c306802a8f47000",
   "docs/RECEIPT-FORMAT.md": "8f770a5b403bd8175b20f04a916518d79824133131a92279a6bb71b488f1baad",
-  "docs/REFS-DIRECT.md": "0294b402b860c062247dcb17db56354598ca4c4ee5cf5ab77cf486e6b74abc10",
+  "docs/REFS-DIRECT.md": "71cbe07f4cbdc03ad4708cd0b5ff6c1768329213dd4282923b4e7aaf59d0fe76",
   "docs/REFUSED-FLAG-RECONCILE.md": "b58b53aeceeafdcf032b52430f80d3578e1ef441dfd95ae5bb05ab02b13bc276",
   "docs/REGISTRY-CENSUS.json": "9e54594963b1b35ddc5c1a1b4b0418432f67366844b6ff21fc70ea14ee951612",
   "docs/REGISTRY-CENSUS.md": "eb4b3be6de146c3ab5e3f5f342481cf83b1c047854aa19b41bb3bff1150d57c0",
@@ -1539,7 +1539,7 @@
   "docs/platform-suite-readings.json": "7ea18108bd6a42337b95ce230e94fbff41cfc7698fa41dd6a33bcee680cd2703",
   "docs/prepush-sdist-report.json": "70547ae2d47982f95225a0956ba2eb180b5caf16da44178c6e08dac77fb85ff9",
   "docs/pypi-0.3.0-release.md": "5e279a6d5e02479441a57809da643b15d013e6fb0f9b4e277e2508024b8bffab",
-  "docs/refs-report.json": "2a5f17255f066ef6711b4e797227ae7867c18d9bc7a0ffa2812a8bd68b8586d3",
+  "docs/refs-report.json": "fff8ba01be3b6289a63084f74b0dda4152a7b31ae48a6f8a95a75d703e66413c",
   "docs/repro-axis-snapshot-20261202T0253Z.json": "520008012ae8084d7716c31acd0b4b9328cd0596bc5cb3250c6e4744a75b7c71",
   "docs/repro-axis-snapshot-20261202T0743Z.json": "b197bfa61aee1d3fb9fd968f31d1d699b038636c8f42c65860f5fc185036fef3",
   "docs/repro-axis-snapshot-20261202T0808Z.json": "e70f548c6c5340356c110d6a74ca0c36d8f1490f791f24842f9d50b7ba4a34d8",
@@ -2130,7 +2130,7 @@
   "governance/supply-report.json": "49f751a633e0b6ff7750875eb00f60f1be51c36e773b19ee820161f7fc8771d9",
   "governance/tasks.json": "1b2e94f569abffa7da3da716532c9f44f07f18064102f5e944a4e7d2a9ac6644",
   "governance/test-assets.json": "38a3e5d7ca3683f9552e14befb277cd67ce3ad78f0f2dbc866c81fdf4bb04350",
-  "governance/transparency-log.json": "ab196406ef6b330f4d1ef2cb014b47ad58220a16cc2cffac4c90dab64c60e036",
+  "governance/transparency-log.json": "387e93fab8efcf9ec956feed788c10df3dcfe6fac679d74f16c9f033cd8cd86f",
   "governance/transparency-report.json": "46b49d08397b933dee744c7736d376d4425845905c2d21346337c4c0854231d9",
   "governance/trials.json": "d0ba4fec487d845a78cf011c50d81a5c08b0e7d5cc2178ed47785e9313cf41ca",
   "governance/verifier-network-report.json": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8",
@@ -2176,7 +2176,7 @@
   "mcp_server/server.py": "bed5212987cb37ce8096b207e6684fb82b085de90744794c8530e999565cc07b",
   "miao29-wimsey-run.html": "3fa7fdbfae10e1756a2fb6e1ffa09218ae93071e856011eb7646d68840a43d37",
   "paper/paper.bib": "27e4763fb929b27435e55c7da2c93135b4ea6cf23bbc6c25395b9d285afaf679",
-  "paper/paper.md": "472437ba851ed4d1fb8c568282d22c77dbb7d5ff7b3550ed3df7e53b243fdeb6",
+  "paper/paper.md": "3d049bba89c1d2dd7ef60db96391ab923bea897429a775d70f7e37531347bf20",
   "partOfEcosystem.json": "ce6f0d4a5d85d512d389395207360cee965650ee70afd74264fe0df7193f1f64",
   "proposals/tri_state_revocation/README.md": "658d350b701f5bde83c2949545fdc092c6fe1b151b2150fc3f880e02ad3dc5eb",
   "proposals/tri_state_revocation/test_tri_state.py": "39ced79c68f73da98c6fbbc7fd17d2d169ee4e331b07903427e29ee2555f1a46",
@@ -3438,7 +3438,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.9,
+   "seconds": 0.7,
    "stdout_sha256": "5e12fa3725d323bd994ffa45469fa7ef027fd4f8510357bfc39b900891b4c6f2",
    "tail": "GATE OK"
   },
@@ -3453,7 +3453,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 1.3,
+   "seconds": 1.1,
    "stdout_sha256": "146cb0a66d006f88c748290d20e083a4a8c65e9fe95362dd5caa44d16f355ab6",
    "tail": "PARITY OK: 41 repositories pinned and re-scored, best competitor 4/10, this repository 10/10"
   },
@@ -3467,7 +3467,7 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 0.4,
+   "seconds": 0.3,
    "stdout_sha256": "96ad7c7274e78f4d3b138957aec96cc67f217585d9f1479216a81d8507063309",
    "tail": "ALL OK"
   },
@@ -3481,9 +3481,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 10.4,
+   "seconds": 9.9,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 9.21s"
+   "tail": "45 passed in 8.93s"
   }
  ],
  "ok": true

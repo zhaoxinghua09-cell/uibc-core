@@ -13,6 +13,15 @@
 # than guessing which ones matter.
 
 include README.md LICENSE NOTICE NOTICE.md CITATION.cff CITATION.bib codemeta.json
+
+# Twelfth pass, 2026-12-11. Two files the repository names as governing documents were
+# absent from every sdist built so far: NOTICE.md points readers at LICENSE-TEXT for the
+# text licence, and CONTRIBUTOR-LADDER.md sends contributors to INTEROP-REGISTRY.md.
+# A package that cites a file it does not carry is the same failure class as shipping a
+# test whose input was not grafted. Measured before this change: neither file present in
+# uibc_core-0.5.8.tar.gz; both present after (6,427,853 -> 6,431,156 bytes).
+include LICENSE-TEXT
+include INTEROP-REGISTRY.md
 # The register is part of what the package says about itself, and a test reads it
 # from the archive. Shipping tests/ without the file a test opens is the same
 # failure class as the .github gap that made main red between #288 and #294.

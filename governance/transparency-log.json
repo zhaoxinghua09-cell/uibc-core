@@ -17,13 +17,13 @@
       "added": "2026-12-12",
       "id": "competitor-parity",
       "path": "docs/competitor-parity.json",
-      "sha256": "2e0595a1cf496cff4bb4c014e954fb4aff30d3e8c9a1786f3b16d16a8d3084ab"
+      "sha256": "9e9a91dcb2adbc17dcb7ca1032676148f7e6df51aab172895dfb7fa6c170a38a"
     },
     {
       "added": "2026-12-12",
       "id": "refs-report",
       "path": "docs/refs-report.json",
-      "sha256": "1b4b49b740cd58cad0f92dc183b6618579739d717e16c1dfa2c5b3dbc0e2ce83"
+      "sha256": "a8e0dff855bbd804d560ce3d950e57ccb40f30eaefaeeae2d5cb95cb12c2e154"
     },
     {
       "added": "2026-12-12",
@@ -41,33 +41,33 @@
       "added": "2026-12-12",
       "id": "event-log",
       "path": "governance/event-log.json",
-      "sha256": "05b3e52c148977e53064fd0f45a53a36af9ec415baa246105875132e28d9fd81"
+      "sha256": "a5e93c5e68f18c0eef415922dc56737d4f866420d60ed13d67ded15b6cb7d963"
     },
     {
       "added": "2026-12-12",
       "id": "observability-report",
       "path": "governance/observability-report.json",
-      "sha256": "1a6f93a082cb8377bbed26df81082c6ef2209bc39eb6ee6bd53b7c95ede87f5b"
+      "sha256": "60cf3b3d6055e6f752a4d9c8f62213dee90fe2c595af46655eb7bc3e645e996e"
     },
     {
       "added": "2026-12-12",
       "id": "export-bundle",
       "path": "governance/export-bundle.json",
-      "sha256": "254b9eabc78bb3752ed810f10d4952df52994928951e369b51c42565d9154131"
+      "sha256": "f8718b969a2840e5ff9e2b232a52bc7f53253378dd469b1dff7b6ac4b7913492"
     },
     {
       "added": "2026-12-12",
       "id": "portability-report",
       "path": "governance/portability-report.json",
-      "sha256": "f0a197d0ca7b6599ca2a0ffbe1af862ad645b7ae8d4fbc9cdacb04d68ed5c564"
+      "sha256": "2ce128dbbc9135ff7ccd9fa4ac19203d00802067c60a806d4223f41a28ba69a7"
     }
   ],
   "history": [
     {
       "algorithm": "rfc6962-sha256",
-      "created": "2026-12-12T14:05:17+00:00",
+      "created": "2026-12-12T14:23:32+00:00",
       "prev": "",
-      "root": "74d30e4218a467c530e0323f3f9569160fb1668f366b4c61780fa4e4e1628519",
+      "root": "06bb404f63ebb07dcd06ada7f92d05a7ba1203ddb9e951864ea36a9166b02e81",
       "size": 10
     }
   ],
@@ -76,60 +76,60 @@
   ],
   "proofs": {
     "competitor-parity": [
-      "9c7867f0ccd183bd74259b16cd0ba6285577ffa86a63895bf0fa84a470a70a7a",
+      "2e6e174e277ec5e8d02f99d9e7f9b9bc2d6d826d2ded4f602b90715c08dc68e4",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "90443b1483e3b5c30e88355ea2b9ebdfeb5b5ef41256861d33b11381133e1acb",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "29e2f6c443967746cef3d74b9c3e226a8a41367b3231c394536b91b0ad6af1be",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "event-log": [
-      "8932f86e393eb81105e105a770d1e4488d6b500ff34b91e03469dc097dacafc7",
+      "bd4b8ad17068b8c1f62d42cdef1e21ac3792e92fc5ec6f7b0469559236e68c73",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "3b984d38f696b2d9616d4d28c1a2c6614a54f375572e3cc715e61d80c82265b7",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "8f21b69be708da33aa7d522eab9dfa27e66b348292272cc7d4ddf86023c55db5",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "export-bundle": [
-      "f3bf288d27c86f238fb0e3a25714288efb7ee65c9befc9de07ca4ebfcfe9cf5e",
-      "40d0d1b0c45d836fb53f4c019d34a8f4d1fcca5c353d4ca44ebef16e86f1ee5b"
+      "0591eb6da54eb0d20b1b748d8610ef9ae27cb1eb1a4bc644acf6d62bf130e040",
+      "fe60a9bae49aa5649fc562751a4e35c92bca3a92c213e8a76e7f5cbad217e3ca"
     ],
     "observability-report": [
-      "14edb165f7d3089f94a9e656fe6950d02b66ddc5f956ab8f588ebe583ec47f75",
+      "c43f7905e98b6d48ee82cd971e2e91b3d80aa608e4b23e7cdb603b329ca64b79",
       "c45ae0b37c943a7ff46551eb6c03ddbb30bd3d6e3ab5771a224fa9ac5d66c1ca",
-      "3b984d38f696b2d9616d4d28c1a2c6614a54f375572e3cc715e61d80c82265b7",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "8f21b69be708da33aa7d522eab9dfa27e66b348292272cc7d4ddf86023c55db5",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "pilot-report": [
       "8806d733074329a6db40563352aede0301f26dfda61c0d9d7e0d98dd6cd86619",
-      "b3b6b92643d6b6b60b39ff89aeda80b490b0ae3d565f1d224a6609b7f5e3539a",
-      "3b984d38f696b2d9616d4d28c1a2c6614a54f375572e3cc715e61d80c82265b7",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "64b757ec23997e8a4ddb8ea12a8325c0eaf402cae9cf6934c330fdeb67ada3fc",
+      "8f21b69be708da33aa7d522eab9dfa27e66b348292272cc7d4ddf86023c55db5",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "portability-report": [
-      "f8b6668df3cfb5164cd61514c9035c88f33a43807388949035053632d07e2e80",
-      "40d0d1b0c45d836fb53f4c019d34a8f4d1fcca5c353d4ca44ebef16e86f1ee5b"
+      "729ac19aec49234200b30390b9b812d582443db22b2d6c94a560e2114cbc0cbd",
+      "fe60a9bae49aa5649fc562751a4e35c92bca3a92c213e8a76e7f5cbad217e3ca"
     ],
     "refs-report": [
-      "636df2ed8df653faad5c031e090364d55f5bee4aec48f2cd95b93f52c8a77776",
+      "5e77deda849a27f3a6118d40453f85063c4b88f024eb6a11a3f93f8ae076005b",
       "693f5103a75abecfd325e80f5cac55cff0ea90dd857593a59f4d0dc2cb95e57c",
-      "90443b1483e3b5c30e88355ea2b9ebdfeb5b5ef41256861d33b11381133e1acb",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "29e2f6c443967746cef3d74b9c3e226a8a41367b3231c394536b91b0ad6af1be",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "sbom": [
       "c0aff4f33baa886618ea4575ab4ca6cdebebd03a1c959eb13a0f958fedb31c59",
-      "b3b6b92643d6b6b60b39ff89aeda80b490b0ae3d565f1d224a6609b7f5e3539a",
-      "3b984d38f696b2d9616d4d28c1a2c6614a54f375572e3cc715e61d80c82265b7",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "64b757ec23997e8a4ddb8ea12a8325c0eaf402cae9cf6934c330fdeb67ada3fc",
+      "8f21b69be708da33aa7d522eab9dfa27e66b348292272cc7d4ddf86023c55db5",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "verifier-network": [
       "3a78be9a629e056ebec177ebba1205196dc1301f2d3149e0b0756fe0e83adf43",
-      "4ec5d47c75179ab4b42af3ddd1d110abc4d4590618ee7b489bf0444ae562a82c",
-      "90443b1483e3b5c30e88355ea2b9ebdfeb5b5ef41256861d33b11381133e1acb",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "4638e93c71732dc6c95893a138cc85c393393d7dca2ed5ead922e42d984e5f30",
+      "29e2f6c443967746cef3d74b9c3e226a8a41367b3231c394536b91b0ad6af1be",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ],
     "verifier-probe": [
       "625847ca129ca6ec3b05ebc350d2b3a14ae85ff4e83bb78060befa3b23108965",
-      "4ec5d47c75179ab4b42af3ddd1d110abc4d4590618ee7b489bf0444ae562a82c",
-      "90443b1483e3b5c30e88355ea2b9ebdfeb5b5ef41256861d33b11381133e1acb",
-      "50a6414c96424152ab710fd60a5ef24544d583c49021f5829c5c5cdddaf625c8"
+      "4638e93c71732dc6c95893a138cc85c393393d7dca2ed5ead922e42d984e5f30",
+      "29e2f6c443967746cef3d74b9c3e226a8a41367b3231c394536b91b0ad6af1be",
+      "4225b13a4e75ea8fe6bc8ef06dbd442b6eadb7938c889713cfefb517401d224a"
     ]
   },
   "rewrites": [
@@ -960,13 +960,37 @@
       },
       "dropped_heads": 1,
       "why": "round 61: the lifecycle walk joins the portability verdict"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T14:05:17+00:00",
+        "prev": "",
+        "root": "74d30e4218a467c530e0323f3f9569160fb1668f366b4c61780fa4e4e1628519",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 61: the lifecycle walk joins the portability verdict"
+    },
+    {
+      "at": "2026-12-12",
+      "dropped_head": {
+        "algorithm": "rfc6962-sha256",
+        "created": "2026-12-12T14:22:46+00:00",
+        "prev": "",
+        "root": "17c678da837532dc5eb1ebe94edfc066c4fe506cbe70061307c931df5beb1276",
+        "size": 10
+      },
+      "dropped_heads": 1,
+      "why": "round 61: the lifecycle walk joins the portability verdict"
     }
   ],
   "sth": {
     "algorithm": "rfc6962-sha256",
-    "created": "2026-12-12T14:05:17+00:00",
+    "created": "2026-12-12T14:23:32+00:00",
     "prev": "",
-    "root": "74d30e4218a467c530e0323f3f9569160fb1668f366b4c61780fa4e4e1628519",
+    "root": "06bb404f63ebb07dcd06ada7f92d05a7ba1203ddb9e951864ea36a9166b02e81",
     "size": 10
   }
 }

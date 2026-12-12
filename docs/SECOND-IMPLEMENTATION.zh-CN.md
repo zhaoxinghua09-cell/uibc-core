@@ -2,6 +2,8 @@
 
 > 本页是 `docs/SECOND-IMPLEMENTATION.md` 的中文摘要，不是逐条译文。有分歧时以英文页为准。
 
+> 结构覆盖：83%（英文源 6 节，本页 5 节；按二级/三级标题计，不按语义计，见 `docs/I18N-DRIFT.md`）。
+
 ## 它是什么
 
 `tools/verify-js/verify.mjs`：只用 Node 标准库复核 UIBC 包。不 import `uibc-core`，

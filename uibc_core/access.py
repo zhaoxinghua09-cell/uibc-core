@@ -608,10 +608,25 @@ def acceptance(root, deployment, docs, glossary, dataset, docker, report_probe,
         "; ".join(glossary_problems(root)[:2]) or None)
 
     amb = load_json(os.path.join(root, "governance", "i18n", "ambiguities.json"), {}) or {}
-    add("TRANSLATION_DRIFT_VISIBLE", "PARTIAL",
-        f"every page declares language and nature; {len(amb.get('items', []))} "
-        f"ambiguity report(s) on file",
-        "no page is a full translation, so drift is declared rather than measured")
+    from . import i18n_drift
+    drift = i18n_drift.rows(root)
+    no_number = [r["page"] for r in drift if r["claimed"] is None]
+    wrong = [r["page"] for r in drift if r["claimed"] is not None and not r["matches"]]
+    # A page the registry calls a full translation is held to 80% of its source's
+    # headings; a summary is not, because a summary is allowed to be an index.
+    thin = [r["page"] for r in drift
+            if r["nature"] == "translation" and r["coverage"] < 80]
+    add("TRANSLATION_DRIFT_VISIBLE",
+        "MET" if drift and not (no_number or wrong or thin) else "PARTIAL",
+        f"{len(drift)} non-authoritative page(s) state a structural coverage number "
+        f"and the gate recomputes it ({len(drift) - len(no_number) - len(wrong)} "
+        f"match); {len(amb.get('items', []))} ambiguity report(s) on file; the table "
+        f"names the source sections each page does not reach",
+        None if not (no_number or wrong or thin) else
+        "no number: " + (", ".join(no_number) or "none")
+        + "; number does not match: " + (", ".join(wrong) or "none")
+        + "; translation under 80% of its source's headings: "
+        + (", ".join(thin) or "none"))
 
     add("DOCS_EIGHT_ROLES",
         "MET" if en_ok and not zh_missing else "PARTIAL",

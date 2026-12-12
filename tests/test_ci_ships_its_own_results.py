@@ -33,13 +33,26 @@ def test_the_test_leg_writes_a_case_file():
     assert legs, "the leg step was renamed; this test names it on purpose"
     run = "\n".join(filter(None, [legs[0].get("run")]))
     assert "--junitxml=" in run, run
-    assert ".ci-junit" in run, run
+    assert "ci-junit" in run, run
 
 
 def test_the_case_file_is_kept_on_failure_too():
     keep = [s for s in _doc()["jobs"]["test"]["steps"]
             if s.get("uses", "").startswith("actions/upload-artifact")
-            and ".ci-junit" in str(s.get("with", {}).get("path", ""))]
-    assert keep, "nothing uploads .ci-junit; the file dies with the runner"
+            and "ci-junit" in str(s.get("with", {}).get("path", ""))]
+    assert keep, "nothing uploads ci-junit; the file dies with the runner"
     assert str(keep[0].get("if", "")).strip() == "always()", keep[0].get("if")
     assert keep[0]["with"].get("retention-days") == 7
+
+
+def test_the_case_file_is_not_in_a_hidden_directory():
+    """upload-artifact 的 include-hidden-files 默认 false，点开头的目录整份被丢掉。
+
+    第一次上线就是这么丢的：pytest 写了文件，上传步骤报 no files were found，
+    而且只在一条 warning 里说。目录名看不见就不许用。
+    """
+    keep = [s for s in _doc()["jobs"]["test"]["steps"]
+            if s.get("uses", "").startswith("actions/upload-artifact")
+            and "junit" in str(s.get("with", {}).get("path", ""))]
+    path = str(keep[0]["with"]["path"])
+    assert not path.startswith("."), path

@@ -253,3 +253,11 @@ pytest 的 `tmp_path` 在 C: 盘，两个 outsider 测试就死在这一行「�
 且红进 `make check`、因此也进 CI。它**不判理由对不对**，这句写在表头里。
 口径：领先的是「把沉默变成红」，不是「跳过更少」——数量那一栏不比，Go 的 `t.Skip` 与
 Python 的 skip 也不是同一种东西。
+
+**同一次试验里的两个错，都记在这里。** ① 改了 `ci.yml` 的测试腿却忘了重算
+`tests/fixtures/jobs/ci-workflow-digests.json`，四条矩阵腿和 `test-with-extras` 一起红：
+`step 6 of test changed its digest: 'f1f02ed0' -> '4036f836'`。摘要文件本来就是「改了就重算」，
+`--digests` 一条命令的事，漏了。② 目录起名 `.ci-junit`，pytest 确实写了文件，
+上传步骤却报 `No files were found with the provided path`——`upload-artifact` 的
+`include-hidden-files` 默认 false，点开头的目录整份被当成隐藏文件。改成 `ci-junit`，
+并加了一条测试钉住「不许用点开头的目录名」。

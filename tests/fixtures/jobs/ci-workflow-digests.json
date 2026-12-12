@@ -626,11 +626,18 @@
         "with_digest": null
       },
       {
-        "digest": "f1f02ed0",
+        "digest": "70bcf0eb",
         "step": "The CI test leg, as the Makefile defines it",
         "uses": null,
         "uses_sha": null,
         "with_digest": null
+      },
+      {
+        "digest": null,
+        "step": "Keep the scene this leg made, pass or fail",
+        "uses": "actions/upload-artifact",
+        "uses_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "with_digest": "389fe904"
       }
     ],
     "test-macos": [

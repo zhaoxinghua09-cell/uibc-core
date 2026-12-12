@@ -41,4 +41,4 @@ logs*.zip
 /verdicts.rc
 /needs.json
 # 2026-12-13 (round 99): the test leg writes its own per-case result here.
-.ci-junit/
+ci-junit/

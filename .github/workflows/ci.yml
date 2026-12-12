@@ -359,9 +359,13 @@ jobs:
         # five repos and found exactly one (rekor) that leaves a downloadable scene
         # when its tests fail; ours left a red tally on a page that expires. The
         # file below is that scene: one row per test with its own duration.
+        #
+        # The directory is `ci-junit`, not `.ci-junit`: upload-artifact's
+        # include-hidden-files defaults to false, and a dot-directory is hidden.
+        # The first run of this step uploaded nothing for exactly that reason.
         run: |
-          mkdir -p .ci-junit
-          make test PYTHON=python PYTEST="python -m pytest --junitxml=.ci-junit/junit.xml"
+          mkdir -p ci-junit
+          make test PYTHON=python PYTEST="python -m pytest --junitxml=ci-junit/junit.xml"
 
       - name: Keep the scene this leg made, pass or fail
         # `if: always()` is the point: a scene that only survives success is not a
@@ -371,7 +375,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: junit-${{ matrix.python-version }}
-          path: .ci-junit/
+          path: ci-junit/
           retention-days: 7
 
   # Measured 2026-11-19: 15 of the 16 skipped tests were skipping for one reason only -

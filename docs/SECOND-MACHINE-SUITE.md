@@ -5,12 +5,22 @@ come from pytest's summary line, not from the exit code.
 
 | | |
 |---|---|
-| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segments 3-4 at `6984415e`), verify extra installed |
-| modules | 280 |
-| modules not attempted | 230 |
-| passed / failed / skipped / errors | 2841 / 5 / 70 / 0 |
-| green / red / env_gap / timed out | 278 / 1 / 1 / 0 |
-| wall clock | 5443.6 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6) |
+| machine | DESKTOP-IGJBTUB, Windows, Python 3.12.10, worktree (segments 1-2 at `ea7163af`, segments 3-5 at `6984415e`), verify extra installed |
+| modules | 340 |
+| modules not attempted | 170 |
+| passed / failed / skipped / errors | 3310 / 9 / 72 / 0 |
+| green / red / env_gap / timed out | 336 / 3 / 1 / 0 |
+| wall clock | 5835.8 s cumulative (927.7 + 1032.7 + 648.6 + 2834.6 + 392.2) |
+
+Segment 5 added 60 modules and 469 passing cases in `392.2 s` - the mcp, manifest and
+outsider families, which are quick. It also produced two reds nowhere else in the
+reading: `test_outsider_stamp_guard.py` and `test_outsider_seal_preflight.py` failed
+with `ValueError: path is on mount 'C:', start on mount 'D:'`. The cause was one
+line printing the proof's name with `os.path.relpath`, and on this box pytest's
+`tmp_path` sits on C: while the checkout sits on D:. Fixed in round 99
+(`signal_name()` in `tools/anchor_ots.py` now falls back to the absolute path;
+`tests/test_anchor_signal_name.py`); the reading keeps them red because it was
+taken before the fix. `test_ci_gate_commands.py` remains the only code-side red.
 
 Segment 4 added 60 modules and 783 passing cases, and finished in `2834.6 s` - four
 times segment 3's budget, because this slice ran the manifest, provenance and
@@ -31,6 +41,9 @@ so this reading predates it and keeps the module red.
 ## Modules with a failure
 
 - `test_ci_gate_commands.py` - 18 passed / 3 failed: the worktree pointer (round 96 diagnosis)
+- `test_outsider_stamp_guard.py`, `test_outsider_seal_preflight.py` - C:/D: drive
+  mismatch in the line that prints a proof's name; fixed in round 99, red here
+  because this reading predates the fix
 - `test_makefile_parses.py` - 1 passed / 2 failed: **no `make` on this box**, not a reading
 
 ## Slowest modules
@@ -55,6 +68,7 @@ neither.
 | 2 | 81-160 | `ea7163af` | 1032.7 s |
 | 3 | 161-220 | `6984415e` | 648.6 s |
 | 4 | 221-280 | `6984415e` | 2834.6 s |
+| 5 | 281-340 | `6984415e` | 392.2 s |
 | retry | `test_absence_orphans_table_is_true.py` | `ea7163af` | 284.1 s, 12 passed |
 | retry | `test_build_from_commit.py` | `ea7163af` | 25.0 s, 6 passed |
 | retry | `test_ci_gate_commands.py` | `ea7163af` | 413.5 s, 18 passed / 1 failed |

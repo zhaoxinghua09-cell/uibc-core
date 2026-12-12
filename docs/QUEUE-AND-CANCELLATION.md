@@ -229,3 +229,27 @@ E2E/sharding/docker compose 日志）、trivy 4 处（canary 发行件）、in-t
 slsa-verifier 4 处（1 处 `dist` 在 diff 失败时上传）。**1/5 有真正的失败现场并落盘**。
 本仓 11 处、7 处 `if: always()`，但 `junit` / `test-results` / `--json-report` **一处也没有**：
 测试失败时传的是别的报告，不是按模块的测试结果。这一格我们与 cosign/trivy/in-toto 同档，落后 rekor。
+
+## 第 99 轮：跳过账在五个对手里是唯一一份，测试腿开始留现场
+
+**两处修正。** ① CI 的测试腿现在同时写一份按用例的结果文件（`--junitxml=.ci-junit/junit.xml`），
+并在 `if: always()` 下上传、保留 7 天——第 98 条轴读出来的差距（rekor 六处失败日志，我们十一份
+报告却没一份是测试自己的结果），这是补上的那一份。`tests/test_ci_ships_its_own_results.py`
+同时钉住两半：参数必须在，上传必须无条件。② `tools/anchor_ots.py` 的 `signal_name()`
+在 `os.path.relpath` 抛 `ValueError`（跨盘）时退到绝对路径——第 5 段在 D: 盘的工作树上跑、
+pytest 的 `tmp_path` 在 C: 盘，两个 outsider 测试就死在这一行「打印证明的名字」上。
+
+**第 98 轮写错的数字，本轮更正。** 第二台机器第 4 段那张桶行我写成了 `279 / 1 / 0 / 0`，
+工具自己的摘要写的是 `278 / 1 / 1 / 0`，并把 `test_makefile_parses.py` 列在「只缺这台机器上
+的依赖」下面（这台 Windows 没有 GNU `make`）。更要紧的是我随后写了一段「runner 分不清
+环境缺口与真红」——它从第 94 轮起就在分，而且这一段里确实分了。两个数现在都是从生成的摘要
+里抄的，不是手打的。第 5 段同理按 `read.json` 重算：336 绿 / 3 红 / 1 环境缺口 / 0 超时，
+累计 5835.8 s，340/510。
+
+**第 99 条轴：谁把「不跑的决定」写成一张能核的表。** 五仓按原生语法数跳过点：cosign 7 处
+`t.Skip`、rekor **126** 处、trivy 27 处、in-toto 8 处 `pytest.mark.skip`、slsa-verifier 0 处；
+**成页的跳过账 0/5**。本仓 `docs/SKIP-LEDGER.md` 由 `tools/skip_ledger.py` 从源码 AST 生成，
+165 处 / 95 个文件，`--check` 只判一件事：不许沉默——没有理由或理由短于 25 字符直接红，
+且红进 `make check`、因此也进 CI。它**不判理由对不对**，这句写在表头里。
+口径：领先的是「把沉默变成红」，不是「跳过更少」——数量那一栏不比，Go 的 `t.Skip` 与
+Python 的 skip 也不是同一种东西。

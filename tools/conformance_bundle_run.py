@@ -228,8 +228,8 @@ def main():
     ap.add_argument("--require-all-checks", action="store_true",
                     help="a refusal must name every expected check, not just one. "
                          "Measured 2026-11-27 on the 200-case corpus: with name-one a "
-                         "blanket 'FAIL + [S4]' scores 42.0% and 'FAIL + [S12]' 32.5%; "
-                         "with name-all the same liars score 13.5% and 9.5%, while the "
+                         "blanket 'FAIL + [S4]' scores 42.0%% and 'FAIL + [S12]' 32.5%%; "
+                         "with name-all the same liars score 13.5%% and 9.5%%, while the "
                          "reference implementation stays at 200/200")
     ap.add_argument("--receipt", default="receipt.json",
                     help="where to write the run receipt; '' to skip")

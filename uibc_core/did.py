@@ -64,7 +64,7 @@ __all__ = [
     "SUPPORTED_METHODS",
 ]
 
-SUPPORTED_METHODS = ("key", "web", "jwk", "peer", "wba", "webvh")
+SUPPORTED_METHODS = ("key", "web", "jwk", "peer", "wba", "webvh", "pkh")
 
 # did:method:specific-id  (specific-id is intentionally loose: each method has
 # its own grammar and we validate per method below)
@@ -482,6 +482,9 @@ def resolve(did, timeout=10, fetcher=None, endpoint=None, with_result=False):
     if method == "peer":
         from . import did_peer  # local import: did_peer imports this module's helpers
         return did_peer.resolve(did)
+    if method == "pkh":
+        from . import did_pkh  # local import: did_pkh imports this module's helpers
+        return did_pkh.resolve(did)
     if method in ("web", "wba"):
         url = _https_did_url(did, method)
         if not url.startswith("https://"):

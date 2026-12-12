@@ -36,7 +36,8 @@ did:wba:example.com:user:alice  VERIFIED      （HTTPS，文档 id 对上；2026
 did:wba:…:e1_abc               INCONCLUSIVE  （文档与 id 都对，proof 未验：无 JCS）
 did:webvh:Qm…:example.com      VERIFIED      （链、参数、逐条签名、见证人阈值全过）
   （同一条日志若声明了阈值却拿不到 `did-witness.json`，是 UNRESOLVED，不是 VALID）
-did:pkh:…                     UNSUPPORTED   （有公开发布规则但我们未写分支）
+did:pkh:…                     VERIFIED      （文档由 CAIP-10 账户推导；链上归属未查）
+  （Solana 的账户 id 就是 Ed25519 公钥，可验签；eip155/bip122/tezos/arweave 只公布键哈希，验签止步 INCONCLUSIVE）
 did:ethr:…
 ```
 
@@ -72,7 +73,7 @@ did:ethr:…
 | `did:webvh` | **已接（2026-12-13）** | 已落地：`did.jsonl` 逐条校验（entryHash 链、`N-` 编号无缺口、`versionTime` UTC 严格递增且不超未来 5 分钟、SCID 由首版重算、预轮换 keys 必须哈希进上一版承诺）；RFC 8785 规范化用规范原文向量钉住 | 已落地（2026-12-13 补上签名层）：条目签名按 active `updateKeys` 逐条验，见证人按 `did-witness.json` 计权重、一人只计一次；**测试里的见证人是我们自己造的键**，无第三方真见证 | P0 → 已清结构层，签名层列为下一步 |
 | `did:bid` | **已接（本次）** | 星火·链网 BIF；ABNF 两形状（主链 `ef…` / 子链 `AC01:…`）+ `byol` 例外；`read` 走 GET，端点由调用方给 | 已完成（1 天） | — |
 | `did:jwk` | **已接（本次）** | 离线、无网络、私钥成员拒绝、4096 字节上限 | 已完成 | — |
-| `did:pkh` | 未接 | 可接：CAIP-10 账户 → 多链地址；纯离线可推导文档形状，链上归属需外部查询 | 低（离线形状 0.5 天；链上成员性另算） | P1 |
+| `did:pkh` | **已接（2026-12-13）** | 纯离线：`did:pkh:<CAIP-2 命名空间>:<链>:<地址>` → 文档（`#blockchainAccountId` 验签方法、四条关系、Solana/Tezos 各多一条参数方法），地址按命名空间校验（eip155 40 hex、bip122 base58check 含链对应版本字节、solana/arweave 32 字节、tezos tz 前缀与 base58check）。**规范正文与它自己的测试向量不一致**（正文只说两条关系、只一条方法），本仓跟向量走并写明；十个官方向量逐字节复现。链上成员性、余额、键控制均未查询 | 已落地（0.5 天，离线形状）；链上归属仍另算 | — |
 | `did:peer` | **已接（本次）** | 离线推导文档：numalgo 0（与 `did:key` 同键）与 numalgo 2（按 A/E/V/I/D 建关系）；numalgo 1/3/4 为 `UNRESOLVED`（文档不在标识里，需对方给长形态）。"不可解析"是设计而非缺陷，已写明 | 已完成（1 天） | — |
 | `did:wba` | **已接（2026-12-12）** | 读取侧与 `did:web` 同族（`:`→`/`、`/.well-known`、`did.json`、端口 `%3A` 解码），复用 https 强制/禁降级/2 MiB 上限/私有地址拒绝；`e1_` 路径型要求顶层 `proof`，本构建无 JCS 规范化，故只到 `INCONCLUSIVE` 并写明理由 | 已落地 | P1 → 已清（写入侧仍为 0，与全仓口径一致） |
 | `did:ion` | 未接 | 可接：Sidetree，需 IPFS + Bitcoin 锚定；只读解析可以走公开节点，但"跑得起来"依赖外部服务 | 中–高 | P2（北美企业侧） |
@@ -135,7 +136,7 @@ did:ethr:…
 0. `did:wba` —— 已于 2026-12-12 落地读取侧（见 §3 与 `tests/test_did_wba.py`）。
 1. `did:webvh` 的第三方见证人：验签与阈值已在 2026-12-13 落地，但 `did-witness.json` 的样本全部由本仓自造，缺一条「与本事无关的见证人用他自己的键签的日志」——这条只能等真见证发生，不能自造。
 3. `did:wba`（P1，1 天）：HTTPS 域名 + 路径结构 → 验收：与 `did:web` 共用取文档通道，超限/降级负例复用。
-4. `did:pkh`（P1，1 天）：只做形状与"链上成员性另算"的诚实表态（`did:peer` 已完成，见 §1）。
+4. ~~`did:pkh`~~：已于 2026-12-13 落地离线形状（见 §3），链上成员性仍另算。
 5. 写 `docs/DRIVER-CONTRACT.md`：外部 driver 注册契约 + 负例清单（把"广度"变成接口，而不是承诺）。
 
 > 本页任何一行都不主张"已兼容某家"。已接 = 有代码有测试；未接 = 写明补法。

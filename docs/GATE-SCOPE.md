@@ -240,3 +240,36 @@ did:wba:…:e1_abc（键不在文档里、只给引用）   INCONCLUSIVE    解�
 看板（`docs/OUTSIDER-BOARD.html`）里嵌的是收据的快照，所以「重封收据 → 再渲染看板」这个顺序是硬要求。它此前只写在文档里，靠操作的人记：这一轮两版都栽在同一处——最后一次 `--stamp` 改了收据的 `tree_sha256`／`content_sha256`，看板还是旧的，于是 `sdist-self-check` 里 `test_the_page_matches_the_receipt` 报 `page says d31f838a…, receipt says 70de5e33…`，而仓内同一棵树在别的机器上是绿的。
 
 改法不是再写一遍顺序，而是把顺序去掉：`outsider_rerun.py --stamp` 成功后，若看板存在就顺手按刚封的收据重渲染一次，重渲染失败则整条 stamp 返回 1。看板本身在收据摘要的排除名单里，所以「先渲染再提交」不会把收据再弄脏——这条闭环现在由工具保证，不由记忆保证。
+
+### 规范与它自己的测试向量打架时，跟谁走（2026-12-13）
+
+`did:pkh` 这轮接的是一条纯离线方法：标识就是 CAIP-10 账户，文档由查表推导，不取任何东西——和 `did:peer`、`did:key` 同一个性质，所以能被任何人多年后逐字节复现。
+
+接的过程中遇到一处必须先讲清的矛盾。规范正文（"Read (Resolve)" 段）说：一个验签方法，id 是 `<did>#blockchainAccountId`，只列在 `authentication` 与 `assertionMethod` 两条关系下。而同一个仓库自带的测试向量里：四条关系全列；Solana 与 Tezos 的文档还多出一条参数方法（`#SolanaMethod2021`、`#TezosMethod2021`），Solana 的第一条方法 id 后缀是 `#controller` 而不是 `#blockchainAccountId`。
+
+两边挑一边悄悄实现，产出的字节就只有自己认。本仓跟**向量**走：向量是外人能 diff 的物件，正文是描述。差异写进 `docs/DID-LANDSCAPE.md`，`verificationMethod[0]` 始终是正文说的那一条，只要正文那一份的调用方读第一项即可。
+
+十个官方向量（arweave、bip122×2、eip155×3、solana、tezos×3）已收进 `tests/fixtures/did-pkh/`，`SHA256SUMS` 钉住，测试要求**逐字节相等**而不是"字段差不多"。收的过程中被向量纠正了三次：
+
+* arweave 地址是 **base64url**，不是 base58——用 base58 解码器会直接报非法字符，而只查长度会放行一个意思完全不同的 base58 串；
+* bip122 的版本字节随链走：Bitcoin 主网 p2pkh/p2sh 是 `0x00/0x05`，Dogecoin 是 `0x1e/0x16`。把 Doge 地址放在 Bitcoin 创世哈希下面，checksum 是好的，但它指的是另一条链，必须拒；
+* tezos 的 `tz1/tz2/tz3` 版本前缀是**三字节**（`06a19f`、`06a1a1`、`06a1a4`），不是两字节。按两字节判会把真地址判成 23 字节而拒掉；而只按字符串前三位判，会把 `tz1…` 改名的 `tz2` 地址放过去。
+
+还有一处不在规范里、属于我们的边界：Solana 的账户 id **就是** Ed25519 公钥，所以那条签名真能验（`verify_signature`）；eip155/bip122/tezos/arweave 只公布键哈希，从签名还原公钥要 secp256k1 recovery 或 BLAKE2b 派生，本构建没有——那里 `verify_signature` **抛错**而不是返回 `False`，因为 `False` 会被读成"签名是错的"，而实际是"什么都没验"。
+
+链上归属（账户是否真存在、余额、谁控私钥）一条都没查。这一条写在文档里，不靠读者猜。
+
+#### 同一次推送里被 Windows 拒掉的东西（2026-12-12，PR #901）
+
+上面说"跟向量走"，第一版就是把向量的**文件名**也照抄下来：每个文件叫 `did:pkh:…jsonld`。git 接受冒号，Linux 接受冒号，CI 里的 `windows-probes` 与 `windows-clone-bytes` 两个作业当场拒了：
+
+```
+invalid path 'tests/fixtures/did-pkh/did:pkh:arweave:7wIU:kY9RAgTJEImkBpiKgVeXrsGV02T-D4dI3ZvSpnn7HSk.jsonld'
+git.exe failed with exit code 128
+```
+
+也就是说，在那个分支上，Windows 上根本 `git clone` 不出来。这不是风格问题——本仓对外的说法之一就是同一棵树在三个平台都能取下、都能复跑；一个只有 Linux 能检出的固定物把这句话证伪了。
+
+改法是只改本地文件名（`:` 折叠成 `_`），**文件字节一个没动**，`SHA256SUMS` 仍按上游原名逐行钉住，测试用一张折叠表把上游名映射到本地名，然后照旧逐字节比对。另加一条守卫：`tests/fixtures/` 下任何名字只要含 `: < > " | ? * \` 或以 `.`/空格结尾就判红。
+
+写进这一节的原因：这类错误自己跑十遍全量都看不见（Linux 上全绿），只有"在另一台机器上从零克隆"才暴露。凡是把外部产物搬进仓库，先问一句"换个文件系统还叫这个名字吗"。

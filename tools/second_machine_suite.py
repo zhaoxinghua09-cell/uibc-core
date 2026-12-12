@@ -256,7 +256,7 @@ def main(argv=None):
     if args.limit:
         paths = paths[:args.limit]
     rows = []
-    if args.resume and os.path.exists(args.out):
+    if (args.resume or args.report_only) and os.path.exists(args.out):
         with open(args.out, encoding="utf-8") as fh:
             rows = json.load(fh).get("rows", [])
     done = {r["module"] for r in rows}
@@ -276,8 +276,9 @@ def main(argv=None):
                               "reading": summarise(rows)})
 
     reading = summarise(rows)
-    write_json(args.out, {"schema": SCHEMA, "where": args.where, "rows": rows,
-                          "reading": reading})
+    if not args.report_only:
+        write_json(args.out, {"schema": SCHEMA, "where": args.where, "rows": rows,
+                              "reading": reading})
     if args.markdown:
         write_markdown(args.markdown, reading, args.where or "unstated", total=len(paths))
     print("---")

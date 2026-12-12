@@ -102,3 +102,19 @@ def test_the_file_is_rewritten_after_every_module_so_a_kill_keeps_a_reading(tmp_
     second = json.loads(out.read_text(encoding="utf-8"))
     assert len(second["rows"]) == 5, "resume adds the rest instead of starting over"
     assert [r["module"] for r in second["rows"]] == sorted(r["module"] for r in second["rows"])
+
+
+def test_report_only_does_not_throw_the_reading_away(tmp_path):
+    """Round 95, caught by losing a 164-module reading to it.
+
+    `--report-only` promised to write the markdown from what was already there, and it
+    wrote the markdown from *rows*, which it had just initialised to empty - overwriting
+    the file it was told to read. The reading is the only copy; a reporter that erases it
+    is worse than no reporter.
+    """
+    tests = _plant(tmp_path)
+    out = tmp_path / "reading.json"
+    sms.main(["--tests", str(tests), "--out", str(out), "--limit", "2"])
+    before = out.read_text(encoding="utf-8")
+    sms.main(["--tests", str(tests), "--out", str(out), "--report-only"])
+    assert out.read_text(encoding="utf-8") == before, "the rows are still there, unchanged"

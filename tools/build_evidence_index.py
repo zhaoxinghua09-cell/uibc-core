@@ -97,6 +97,9 @@ def mentions(cid, roots, pattern=None):
     return sorted(hits)
 
 
+_LAST_UNMEASURED: dict = {}
+
+
 def red_team_coverage():
     """Which check caught which attack, measured by running the audit.
 
@@ -112,14 +115,32 @@ def red_team_coverage():
         import outsider_audit as oa
         result = oa.run_all(os.path.join(_REPO, "fixtures", "clean.uibc"), None)
     except Exception as exc:                       # noqa: BLE001
+        _LAST_UNMEASURED.clear()
+        _LAST_UNMEASURED["*"] = "the audit did not run: %s: %s" % (
+            type(exc).__name__, exc)
         return {}, "unavailable: %s: %s" % (type(exc).__name__, exc)
     coverage = {}
-    for stage in result.values():
+    unmeasured = {}
+    for stage_name, stage in result.items():
         if not isinstance(stage, dict) or "rows" not in stage:
             continue
         for row in stage["rows"]:
+            if row.get("mutation_error"):
+                # The attack could not be built, so nothing was measured. A row
+                # that was never constructed must not be read as "this check
+                # failed to catch it": a zero from a skipped stage is a
+                # statement about this machine, not about the check.
+                named = [cid for cid in re.findall(
+                    r"\b(S\d+)\b", str(row["mutation_error"]))]
+                for cid in named or ["*"]:
+                    unmeasured.setdefault(cid, []).append(
+                        "%s: %s" % (row.get("name"),
+                                    str(row["mutation_error"])[:160]))
+                continue
             for cid in row.get("failed_checks") or []:
                 coverage.setdefault(cid, []).append(row["name"])
+    _LAST_UNMEASURED.clear()
+    _LAST_UNMEASURED.update(unmeasured)
     return coverage, None
 
 
@@ -127,6 +148,7 @@ def build():
     declared = checks_declared()
     reached, verdict = checks_reached()
     coverage, coverage_error = red_team_coverage()
+    unmeasured = dict(_LAST_UNMEASURED)
     rows = []
     for cid in sorted(declared, key=lambda c: int(c[1:])):
         rows.append({
@@ -135,10 +157,14 @@ def build():
             "reached_by_shipped_package": cid in reached,
             "tests": mentions(cid, ["tests"]),
             "red_team": coverage.get(cid, []),
+            "red_team_unmeasured": unmeasured.get(cid) or unmeasured.get("*") or [],
             "docs": mentions(cid, ["docs"]),
         })
     gaps = [r["id"] for r in rows if not r["tests"]]
-    unwitnessed = [r["id"] for r in rows if not r["red_team"]]
+    unwitnessed = [r["id"] for r in rows
+                   if not r["red_team"] and not r["red_team_unmeasured"]]
+    unmeasured_ids = [r["id"] for r in rows
+                      if not r["red_team"] and r["red_team_unmeasured"]]
     return {
         "check_count": len(rows),
         "shipped_package_verdict": verdict,
@@ -146,6 +172,7 @@ def build():
         "rows": rows,
         "no_test": gaps,
         "no_red_team_mention": unwitnessed,
+        "red_team_unmeasured": unmeasured_ids,
         "red_team_measurement_error": coverage_error,
         "note": "red_team is measured, not grepped: the audit is run and each "
                 "row's failed_checks recorded",
@@ -167,9 +194,10 @@ def render(index):
         reach = "是" if r["reached_by_shipped_package"] else "否"
         tests = len(r["tests"])
         rt = len(r["red_team"])
+        rt_cell = str(rt) if not (rt == 0 and r["red_team_unmeasured"]) else "—"
         docs = len(r["docs"])
-        lines.append("| %s | %s | %s | %d | %d | %d |"
-                     % (r["id"], r["name"], reach, tests, rt, docs))
+        lines.append("| %s | %s | %s | %d | %s | %d |"
+                     % (r["id"], r["name"], reach, tests, rt_cell, docs))
     lines.append("")
     lines.append("出厂包判定：`%s`，走到 %d/%d 项（未签名的包停在 S6，后面不越过去）。"
                  % (index["shipped_package_verdict"],
@@ -182,6 +210,11 @@ def render(index):
     if index["no_red_team_mention"]:
         lines.append("\n**红队实测中从未被任何攻击抓到的检查**：%s"
                      % ", ".join(index["no_red_team_mention"]))
+    if index.get("red_team_unmeasured"):
+        lines.append("\n**红队列记为「—」的检查，是本轮没测成，不是测过没抓到**：%s"
+                     "（攻击没能构造出来或审计没跑起来；一个跳过的阶段给不出零，"
+                     "只给得出「未判定」）。下次能跑起来时这一列会变成数字。"
+                     % ", ".join(index["red_team_unmeasured"]))
     for r in index["rows"]:
         if r["id"] == "S0":
             lines.append("（S0 不是检查：它是验证器自身异常时的兜底条目，"

@@ -127,12 +127,17 @@ def _in_hex_run(text: str, start: int, end: int) -> bool:
 
 
 def _id_checksum_ok(value: str) -> bool:
-    weights = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
-    codes = "10X98765432"
+    """Is this 18-character number consistent under MOD 11-2?
+
+    The arithmetic lives in `uibc_core.id_code_cn`, and it is called from here
+    rather than copied: the scanner and the reader must agree about which
+    numbers are checksum-valid, or a file this build calls "valid" and the
+    scanner calls "not valid" would disagree about the same string.
+    """
     if len(value) != 18 or not value[:17].isdigit():
         return False
-    total = sum(int(d) * w for d, w in zip(value[:17], weights))
-    return codes[total % 11] == value[17].upper()
+    from .id_code_cn import check_char
+    return check_char(value[:17]) == value[17].upper()
 
 
 def _ip_is_documentation(value: str) -> bool:

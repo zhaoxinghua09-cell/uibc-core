@@ -52,6 +52,50 @@ class TestEvidenceIndex(unittest.TestCase):
     def test_json_is_serialisable(self):
         json.dumps(self.index, ensure_ascii=False)
 
+
+    def test_a_stage_that_never_ran_is_not_read_as_a_zero(self):
+        """A skipped stage must not print "never caught by any attack".
+
+        Measured 2026-12-12: the page was generated once from a virtualenv
+        without `cryptography`, where the S16 stage cannot build its attacks.
+        Every one of its four rows came back with a mutation_error and no
+        failed_checks, the column read `0`, and the page then asserted that
+        S16 had never been caught by any attack -- a statement about that
+        machine's missing dependency, printed as a fact about the check.
+        """
+        import outsider_audit
+
+        def stage_that_could_not_run(*_args, **_kwargs):
+            return {"stage_redteam_s16": {
+                "stage": "red-team-s16", "ok": False,
+                "rows": [{"name": "claim the token dates another file",
+                          "failed_checks": [],
+                          "mutation_error": "AssertionError: S16 does not pass "
+                                            "on a real FreeTSA token: {}"},
+                         {"name": "flip one byte in the token",
+                          "failed_checks": [],
+                          "mutation_error": "AssertionError: S16 does not pass "
+                                            "on a real FreeTSA token: {}"}],
+                "failed": ["claim the token dates another file"],
+                "count": 2}}
+
+        real = outsider_audit.run_all
+        outsider_audit.run_all = stage_that_could_not_run
+        try:
+            index = bei.build()
+        finally:
+            outsider_audit.run_all = real
+            bei._LAST_UNMEASURED.clear()
+        row = {r["id"]: r for r in index["rows"]}["S16"]
+        self.assertEqual(row["red_team"], [])
+        self.assertTrue(row["red_team_unmeasured"])
+        self.assertIn("S16", index["red_team_unmeasured"])
+        self.assertNotIn("S16", index["no_red_team_mention"])
+        page = bei.render(index)
+        self.assertIn("| S16 | external timestamp (RFC 3161) | 否 | 12 | — | 29 |",
+                      page)
+        self.assertIn("红队列记为「—」的检查", page)
+
     def test_the_doc_in_the_repo_matches_a_fresh_build(self):
         path = os.path.join(_REPO, "docs", "EVIDENCE-INDEX.md")
         with open(path, encoding="utf-8") as f:

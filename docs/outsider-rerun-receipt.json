@@ -1,16 +1,16 @@
 {
  "_type": "https://in-toto.io/Statement/v1",
  "predicateType": "https://github.com/UIBC/uibc-core/attestation/outsider-rerun/v0.1",
- "generated_at": "2026-12-12T19:23:28Z",
- "tree_sha256": "26afeb40746e8e982e15fd49de7bdd39ddd4c95f0271d3e473d9232ce68166e3",
+ "generated_at": "2026-12-12T19:26:29Z",
+ "tree_sha256": "54851f5e9bcee8f6602cad9f0d10b92f6ac950cdc99de644385d681012caf9c2",
  "files_hashed": 3292,
- "content_sha256": "bb4313ef5462ffc8416d58313b177865f29a8910b840525fb95fa914a49d65ae",
+ "content_sha256": "a1b8f4ba60143d0488f0e66c41c74dfa2774e2d69f60b31b043914cbc55c76a5",
  "content_files": 3292,
- "content_lf_sha256": "6cb8a5e495c4254feff1b07e860ada307c6fa039e3af4d2d643b2c1d21f0dbf3",
+ "content_lf_sha256": "d2b1a4eca4e37fd90683c7e3c437136e870ef30c542bb0b7be3a25b9ad93dcfa",
  "delivery": "commit",
  "files_manifest": {
   "path": "docs/OUTSIDER-FILES.txt",
-  "sha256": "8456a11e028d25c2daa23ab226c590bb6aec6924993808aa50ed52a516f6111e",
+  "sha256": "21ce0913f21ace0c41294a1b82e51211578a0f089f56226db4f8964a28ca974f",
   "entries": 3292
  },
  "files_manifest_lf": {
@@ -1245,7 +1245,7 @@
   "docs/EQMS-SAMPLE.md": "62d86a9211221d3248f86852bcdc7c84ba5fc6ec451e84e342348c941072cef5",
   "docs/ERRATA.md": "e1b38755bb64b8d9d84cd9325159958f9a1750d3d0cfcc599666715e55920467",
   "docs/EVIDENCE-DASHBOARD.svg": "b8a63a11a9f8295cdba1faffb2b635f5794443cae0c6cd1b019c879f14bee346",
-  "docs/EVIDENCE-INDEX.md": "0a3190ea4151ba43eaf2e0d5c88840e9985eebdb1cef76bcad4e95b3be70d1a6",
+  "docs/EVIDENCE-INDEX.md": "32eb2b017b7d0a6e66c9af1513418b539f1494ae2174d4501050d9f6c4296337",
   "docs/EVOLUTION.md": "56bd4f7b5d42687f1160b50aa261ed71be4f84db11608c04532d624bcac9d56f",
   "docs/EVOLUTION.zh-CN.md": "06cebe54c8a4e6f932006208561a222390e968cf7e7f1aa372873260db75cbc7",
   "docs/EXIT-CODES.md": "fe3987b426dbebec2baea594e685af49e5345156276f3045d7787f78a1334d0a",
@@ -2130,7 +2130,7 @@
   "governance/supply-report.json": "49f751a633e0b6ff7750875eb00f60f1be51c36e773b19ee820161f7fc8771d9",
   "governance/tasks.json": "1b2e94f569abffa7da3da716532c9f44f07f18064102f5e944a4e7d2a9ac6644",
   "governance/test-assets.json": "38a3e5d7ca3683f9552e14befb277cd67ce3ad78f0f2dbc866c81fdf4bb04350",
-  "governance/transparency-log.json": "9f6e38ccc8dcf6f6956e3bb90ed4a832f9a353ef7ae6ba545dffc3f9aac016b2",
+  "governance/transparency-log.json": "93ebb824f480decbc89a4fc9003d5f6d6e0381c8bd0b5a78f0890c30858d8cd8",
   "governance/transparency-report.json": "46b49d08397b933dee744c7736d376d4425845905c2d21346337c4c0854231d9",
   "governance/trials.json": "d0ba4fec487d845a78cf011c50d81a5c08b0e7d5cc2178ed47785e9313cf41ca",
   "governance/verifier-network-report.json": "b2e0388f4db24f08759df1b12c95ac9ca086476d255f5bae2da6cd5facd243e8",
@@ -3492,9 +3492,9 @@
    ],
    "missing": [],
    "ok": true,
-   "seconds": 7.7,
+   "seconds": 8.4,
    "stdout_sha256": "ecfb06404dbc920c7e69b142bf3abd4916b502631b14d76a01115a6104aee289",
-   "tail": "45 passed in 6.93s"
+   "tail": "45 passed in 7.59s"
   }
  ],
  "ok": true

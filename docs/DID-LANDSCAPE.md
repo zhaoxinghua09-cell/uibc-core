@@ -1,6 +1,6 @@
 # DID 对接全景（2026-11）
 
-这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 12 种（`did:wba` 于 2026-12-12 接入读取侧），剩下的是分层排期而不是"接不上"。**
+这份文件回答一句话：**"是不是都能对接了？"** 答：**不能全接，也不需要全接；但被生态真正使用的那些，我们已经覆盖到 13 种（`did:wba` 于 2026-12-12 接入读取侧；`did:plc` 于 2026-12-12 接入**离线复算**，不解析），剩下的是分层排期而不是"接不上"。**
 
 本页只写能核对的东西：每一条"已接"对应代码与测试；每一条"未接"写清理由与补法。数字与外部事实均标注出处，不靠记忆。
 
@@ -22,6 +22,7 @@
 | `did:peer` | **离线**：文档由标识本身推导（numalgo 0/2），无端点、无注册中心 | `VERIFIED`（numalgo 0 与 did:key 同键；numalgo 2 按 A/E/V/I/D 建关系）；numalgo 1/3/4 为 `UNRESOLVED`（文档不在标识里，需要对方给长形态） | `did_peer.py`；`tests/test_did_peer.py`（24 条） |
 | `did:bid` | 星火·链网 BIF：`read` 走 HTTP GET，端点必须调用方给 | `UNRESOLVED` / `VERIFIED`；另识别 `did:bid:byol` 这一规范明列的例外 | `did_cn.py::_check_bid`；`tests/test_did_bid.py`（14 条） |
 | `did:ctid` | **只校验不解析**（文档由厂商 SDK 用 SM2 签发，无公开 read API） | `INVALID`（写法不符）/ 合法则 `UNRESOLVED`，并说明"通道未发布" | 同上 |
+| `did:plc` | **离线复算**：标识符 = `base32(SHA-256(DAG-CBOR(创世操作)))[:24]`；操作日志逐条 CID/`prev`/签名可离线重算，不需要目录服务器 | `VERIFIED`（公开日志 4 条：CID 逐位复现、`prev` 相接、签名在它自己列出的 rotation key 下验过，low-S、64 字节 raw）；只有形状时 `INCONCLUSIVE`；**不解析**（目录服务器/授权历史/handle 绑定都没查） | `did_plc.py`；`tests/test_did_plc.py`（23 条）；`docs/PLC.md` |
 | `did:oan` | **只校验不解析**（规范未定义 HTTP read API） | 同上 | 同上 |
 
 实测探针（2026-11-24，本机）：

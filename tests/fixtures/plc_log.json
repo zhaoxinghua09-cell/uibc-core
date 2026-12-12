@@ -1,0 +1,104 @@
+{
+ "did": "did:plc:ewvi7nxzyoun6zhxrhs64oiz",
+ "source": "https://plc.directory/did:plc:ewvi7nxzyoun6zhxrhs64oiz/log/audit (fetched 2026-12-12, with a User-Agent; the bare request returned 503)",
+ "note": "Four published operations of a public atproto identity, carried verbatim so the encoder can be pinned against values it did not produce. No claim about the entity.",
+ "entries": [
+  {
+   "cid": "bafyreibfvkh3n6odvdpwj54j4xxdsgnn4zo5utbyf7z7nfbyikhtygzjcq",
+   "operation": {
+    "sig": "lza4at_jCtGo_TYgL5PC1ZNP7lhF4DV8H50LWHhvdHcB143x1wEwqZ43xvV36Pws6OOnJLJrkibEUFDFqkhIhg",
+    "prev": null,
+    "type": "plc_operation",
+    "services": {
+     "atproto_pds": {
+      "type": "AtprotoPersonalDataServer",
+      "endpoint": "https://bsky.social"
+     }
+    },
+    "alsoKnownAs": [
+     "at://atprotocol.bsky.social"
+    ],
+    "rotationKeys": [
+     "did:key:zQ3shhCGUqDKjStzuDxPkTxN6ujddP4RkEKJJouJGRRkaLGbg",
+     "did:key:zQ3shpKnbdPx3g3CmPf5cRVTPe1HtSwVn5ish3wSnDPQCbLJK"
+    ],
+    "verificationMethods": {
+     "atproto": "did:key:zQ3shXjHeiBuRCKmM36cuYnm7YEMzhGnCmCyW92sRJ9pribSF"
+    }
+   }
+  },
+  {
+   "cid": "bafyreihljrd4zlm6egppxzwq52fgzdrh7hv2bkjnbgyjteqasmpjgqmryi",
+   "operation": {
+    "sig": "lRDLz1RRcauzDos9LZ0Q5bi3YzJXbpgrUpZ51e__tdg89xYgHiWWtnKcrAJanBMkgW0uloD40TYWMVXyZWi4mw",
+    "prev": "bafyreibfvkh3n6odvdpwj54j4xxdsgnn4zo5utbyf7z7nfbyikhtygzjcq",
+    "type": "plc_operation",
+    "services": {
+     "atproto_pds": {
+      "type": "AtprotoPersonalDataServer",
+      "endpoint": "https://bsky.social"
+     }
+    },
+    "alsoKnownAs": [
+     "at://atproto.com"
+    ],
+    "rotationKeys": [
+     "did:key:zQ3shhCGUqDKjStzuDxPkTxN6ujddP4RkEKJJouJGRRkaLGbg",
+     "did:key:zQ3shpKnbdPx3g3CmPf5cRVTPe1HtSwVn5ish3wSnDPQCbLJK"
+    ],
+    "verificationMethods": {
+     "atproto": "did:key:zQ3shXjHeiBuRCKmM36cuYnm7YEMzhGnCmCyW92sRJ9pribSF"
+    }
+   }
+  },
+  {
+   "cid": "bafyreihevsrjgmed5yvvfucpqfvyygat6mozxllhomkt2x4lcbk75k6use",
+   "operation": {
+    "sig": "8qNRGHFze984cG-iWLXD8T13hDT9G9qu-YxpcwPeEVgwuDACZFlrhAxLIiT3ZxEpaJj4DqYx9OlXEZd8ym8_fw",
+    "prev": "bafyreihljrd4zlm6egppxzwq52fgzdrh7hv2bkjnbgyjteqasmpjgqmryi",
+    "type": "plc_operation",
+    "services": {
+     "atproto_pds": {
+      "type": "AtprotoPersonalDataServer",
+      "endpoint": "https://enoki.us-east.host.bsky.network"
+     }
+    },
+    "alsoKnownAs": [
+     "at://atproto.com"
+    ],
+    "rotationKeys": [
+     "did:key:zQ3shhCGUqDKjStzuDxPkTxN6ujddP4RkEKJJouJGRRkaLGbg",
+     "did:key:zQ3shpKnbdPx3g3CmPf5cRVTPe1HtSwVn5ish3wSnDPQCbLJK"
+    ],
+    "verificationMethods": {
+     "atproto": "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w"
+    }
+   }
+  },
+  {
+   "cid": "bafyreibubop456crstzlppxmrk5jlky6vlzf3vwm6h263zg5dhlcu7vj6i",
+   "operation": {
+    "sig": "rCCzbK5_KDHA15-ad7W7OR0YkaUILpI0d00_2RK7RWQ_yNKlYyLAZAVIsVyoehTg4LKdfHjcphBdEyW6bJwQuw",
+    "prev": "bafyreihevsrjgmed5yvvfucpqfvyygat6mozxllhomkt2x4lcbk75k6use",
+    "type": "plc_operation",
+    "services": {
+     "atproto_pds": {
+      "type": "AtprotoPersonalDataServer",
+      "endpoint": "https://enoki.us-east.host.bsky.network"
+     }
+    },
+    "alsoKnownAs": [
+     "at://atproto.com"
+    ],
+    "rotationKeys": [
+     "did:key:zQ3shhCGUqDKjStzuDxPkTxN6ujddP4RkEKJJouJGRRkaLGbg",
+     "did:key:zQ3shpKnbdPx3g3CmPf5cRVTPe1HtSwVn5ish3wSnDPQCbLJK"
+    ],
+    "verificationMethods": {
+     "atproto": "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w",
+     "atproto_kem": "did:key:zDnaej28VnfLR54y1x1HgS3zLK2Q8YdbwcSuoYKxR3G8peE5L"
+    }
+   }
+  }
+ ]
+}
